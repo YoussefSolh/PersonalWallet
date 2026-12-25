@@ -48,6 +48,13 @@ data class RecurringTransaction(
     /** True once its last date has been dealt with: nothing comes any more. */
     val hasEnded: Boolean get() = !isWithinEnd(nextDate)
 
+    /** What the date with this number costs. Always the usual amount, except for the last one of a purchase in instalments. */
+    fun amountOf(index: Int): BigDecimal =
+        if (instalmentTotal == null || index + 1 != times) amount else instalmentTotal - amount * index.toBigDecimal()
+
+    /** What the next date costs. */
+    val nextAmount: BigDecimal get() = amountOf(nextIndex)
+
     /** How many dates it has in all. Null when it goes on for good. */
     val times: Int? get() = endDate?.let { Recurrence.count(startDate, frequency, it) }
 
@@ -55,7 +62,19 @@ data class RecurringTransaction(
     val runsNumberOfTimes: Boolean get() = times.let { it != null && it > 0 && dateOf(it - 1) == endDate }
 
     /** What the dates to come add up to with the usual amount. Null when it goes on for good. */
-    val amountToCome: BigDecimal? get() = times?.let { amount * (it - nextIndex).coerceAtLeast(0).toBigDecimal() }
+    val amountToCome: BigDecimal?
+        get() = times?.let { times ->
+            val left = (times - nextIndex).coerceAtLeast(0)
+            if (left == 0) amount * BigDecimal.ZERO else amount * (left - 1).toBigDecimal() + amountOf(times - 1)
+        }
+
+    /** Whether [instalmentTotal] can be what all dates add up to, with something left for the last one. */
+    val hasSoundInstalments: Boolean
+        get() {
+            val total = instalmentTotal ?: return true
+            val times = times ?: return false
+            return type == TransactionType.EXPENSE && times > 0 && amount.signum() > 0 && total > amount * (times - 1).toBigDecimal()
+        }
 
     fun dateOf(index: Int): Long = Recurrence.date(startDate, frequency, index)
 
@@ -98,7 +117,7 @@ data class RecurringTransaction(
  * The transaction for the next date of the rule. A bill may turn out to be more or less than
  * usual, and may have been paid on another day.
  */
-fun RecurringTransaction.toTransaction(now: Long, amount: BigDecimal = this.amount, date: Long = nextDate) = Transaction(
+fun RecurringTransaction.toTransaction(now: Long, amount: BigDecimal = nextAmount, date: Long = nextDate) = Transaction(
     id = UUID.randomUUID().toString(),
     amount = amount,
     type = type,

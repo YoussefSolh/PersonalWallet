@@ -25,6 +25,7 @@ import com.youssefsolh.personalwallet.data.repository.CategoryRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.CurrencyRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.PersonDebtRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.RecurringTransactionRepositoryImpl
+import com.youssefsolh.personalwallet.data.repository.TagRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.TransactionRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.UserDataRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.WalletRepositoryImpl
@@ -40,6 +41,7 @@ import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AnswerBacklogUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AnswerBillUseCase
+import com.youssefsolh.personalwallet.domain.usecase.ChangeTagUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CheckBalancesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CompareBalanceUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CreateCategoryUseCase
@@ -54,7 +56,9 @@ import com.youssefsolh.personalwallet.domain.usecase.GetBudgetStatusUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetReportComparisonUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetReportUseCase
+import com.youssefsolh.personalwallet.domain.usecase.InstalmentsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ListTransactionsUseCase
+import com.youssefsolh.personalwallet.domain.usecase.ObserveCardUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ObserveForecastUseCase
 import com.youssefsolh.personalwallet.domain.usecase.PersonDebtUseCase
 import com.youssefsolh.personalwallet.domain.usecase.RecentlyDeletedUseCase
@@ -74,14 +78,14 @@ import com.youssefsolh.personalwallet.domain.usecase.UpdateTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
 import com.youssefsolh.personalwallet.presentation.exporting.TranslatedExportWords
 import io.mockk.mockk
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancel
 import java.io.Closeable
 import java.io.File
 import java.io.FileOutputStream
 import java.math.BigDecimal
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 
 /**
  * Everything of the app that is below its screens, put together as Hilt does it: a real database in a
@@ -122,6 +126,7 @@ class AppWithoutScreens(private val folder: File, val name: String = "app") : Cl
     val photoFiles = PhotoStore(File(folder, "$name-photos")) { FileOutputStream(it) }
     val photos = AttachmentRepositoryImpl(context, database.attachmentDao(), photoFiles, PictureInbox(context), owner, runner)
     val imports = ImportRepositoryImpl(database.importDao(), owner)
+    val tags = TagRepositoryImpl(database.tagDao(), owner)
     val lastImport = LastImportStoreImpl(settings, owner, FakeKeyVault())
     val backups = BackupRepositoryImpl(
         database.walletDao(), database.transactionDao(), database.categoryDao(), database.currencyDao(), database.budgetDao(),
@@ -144,6 +149,7 @@ class AppWithoutScreens(private val folder: File, val name: String = "app") : Cl
     val goals = SavingsGoalUseCase(wallets, transactions, recurring, addTransaction, deleteWallet, balances, runner)
     val personDebts = PersonDebtUseCase(debts, transactions, wallets, addTransaction, deleteTransaction, undoDelete, runner)
 
+    val changeTag = ChangeTagUseCase(tags, runner)
     val addCurrency = AddCurrencyUseCase(currencies, runner)
     val setDefaultCurrency = SetDefaultCurrencyUseCase(currencies, runner)
     val updateRates = UpdateExchangeRatesUseCase(
@@ -160,6 +166,8 @@ class AppWithoutScreens(private val folder: File, val name: String = "app") : Cl
     val answerBacklog = AnswerBacklogUseCase(recurring, addDue, runner, dailyWork)
     val answerBill = AnswerBillUseCase(recurring, wallets, addTransaction, runner)
     val undoAddedBill = UndoAddedBillUseCase(answerBill, undoSaved, runner)
+    val instalments = InstalmentsUseCase(recurring, transactions, addTransaction, deleteTransaction, runner)
+    val observeCard = ObserveCardUseCase(wallets, transactions, recurring, categories)
 
     val periodSettings = FakePeriodSettings()
     val periods = GetPeriodsUseCase(periodSettings)

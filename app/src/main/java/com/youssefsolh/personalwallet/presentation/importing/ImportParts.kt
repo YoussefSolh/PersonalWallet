@@ -31,6 +31,7 @@ import com.youssefsolh.personalwallet.domain.importing.EntryKind
 import com.youssefsolh.personalwallet.domain.importing.FileEntry
 import com.youssefsolh.personalwallet.domain.importing.UnreadableRow
 import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.presentation.tags.tagsInList
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.formatCount
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
@@ -145,7 +146,7 @@ internal fun EntryRow(entry: FileEntry, currencies: List<Currency>, modifier: Mo
         Column(modifier = Modifier.weight(1f)) {
             Text(text = title, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
-                text = listOfNotNull(formatDate(entry.time), entry.wallet.name.ifEmpty { null }, kind.takeIf { entry.description.isNotEmpty() })
+                text = listOfNotNull(formatDate(entry.time), entry.wallet.name.ifEmpty { null }, kind.takeIf { entry.description.isNotEmpty() }, tagsInList(entry.tags))
                     .joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

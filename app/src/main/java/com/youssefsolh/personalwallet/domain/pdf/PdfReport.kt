@@ -43,7 +43,9 @@ data class PdfWallet(
     /** Transfers from and to other wallets are in here and in [moneyOut]. */
     val moneyIn: BigDecimal,
     val moneyOut: BigDecimal,
-    val closing: BigDecimal
+    val closing: BigDecimal,
+    /** For a credit card the balances are below zero as long as something is owed. */
+    val isCard: Boolean = false
 )
 
 /** One transaction in the list. */

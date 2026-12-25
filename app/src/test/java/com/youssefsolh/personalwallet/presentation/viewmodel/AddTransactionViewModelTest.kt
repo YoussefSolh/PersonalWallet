@@ -117,7 +117,8 @@ class AddTransactionViewModelTest {
         getEntryHabitsUseCase,
         findDescriptionsUseCase,
         currencyRepository,
-        savedEntries
+        savedEntries,
+        mockk()
     )
 
     /** What was written down before, the latest first. */

@@ -28,6 +28,16 @@ class WalletRolesTest {
     }
 
     @Test
+    fun `a credit card is an everyday wallet, and no goal`() {
+        val card = wallet("card", WalletKind.CARD, "-50")
+        assertThat(card.isCard).isTrue()
+        assertThat(card.isGoal).isFalse()
+        assertThat((all + card).everyday()).containsExactly(cash, bank, card).inOrder()
+        assertThat((all + card).forTransfers()).containsExactly(cash, bank, card, goal).inOrder()
+        assertThat(all.none { it.isCard }).isTrue()
+    }
+
+    @Test
     fun `a finished goal that has money again is open`() {
         assertThat(done.isFinishedGoal).isTrue()
         assertThat(done.isOpenGoal).isFalse()

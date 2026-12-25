@@ -20,6 +20,9 @@ interface ImportRepository {
     /** Whether all these wallets are the user's. Ones that the user has deleted count too. */
     suspend fun hasWallets(ids: Collection<String>): Boolean
 
+    /** The tags that transactions have, however each is written. */
+    suspend fun getTags(): List<String>
+
     /** Removes the transactions of an import for good. */
     suspend fun deleteEntriesOf(importId: String)
 

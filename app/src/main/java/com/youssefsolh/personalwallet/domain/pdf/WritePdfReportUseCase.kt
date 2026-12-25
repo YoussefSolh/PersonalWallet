@@ -26,6 +26,7 @@ import com.youssefsolh.personalwallet.domain.usecase.GetReportComparisonUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetReportUseCase
 import com.youssefsolh.personalwallet.domain.util.changesByWallet
 import com.youssefsolh.personalwallet.domain.util.everyday
+import com.youssefsolh.personalwallet.domain.util.isCard
 import com.youssefsolh.personalwallet.domain.util.isGoal
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -115,7 +116,7 @@ class WritePdfReportUseCase @Inject constructor(
             val isFromLater = wallet.createdAt > choice.period.end && opening.compareTo(wallet.openingBalance) == 0
             // A wallet that was empty all the time, or that did not exist yet, says nothing about the period
             if (isUntouched && (isFromLater || closing.signum() == 0)) return@mapNotNull null
-            PdfWallet(names.ofWallet(wallet.id), names.unitOf(wallet.currency), opening, came, left, closing)
+            PdfWallet(names.ofWallet(wallet.id), names.unitOf(wallet.currency), opening, came, left, closing, wallet.isCard)
         }
     }
 

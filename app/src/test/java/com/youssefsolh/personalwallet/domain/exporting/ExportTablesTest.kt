@@ -105,6 +105,29 @@ class ExportTablesTest {
     }
 
     @Test
+    fun `a credit card says its limit and its days, and a purchase in instalments its price`() {
+        val visa = Wallet(
+            id = "visa", name = "Visa", balance = BigDecimal("-50"), openingBalance = BigDecimal("-50"), currency = "USD", kind = WalletKind.CARD,
+            creditLimit = BigDecimal("500"), statementDay = 5, dueDay = 20
+        )
+        // It was a card once
+        val former = cash.copy(creditLimit = BigDecimal("9"), statementDay = 1)
+        val tv = RecurringTransaction(
+            id = "tv", amount = BigDecimal("33.33"), type = TransactionType.EXPENSE, description = "TV", categoryId = "rent", fromWalletId = "visa",
+            toWalletId = null, frequency = RecurrenceFrequency.MONTHLY, startDate = time.at("2026-12-01"), endDate = time.at("2027-02-01"),
+            instalmentTotal = BigDecimal("100")
+        )
+        val tables = tables(ExportData(listOf(former, visa), categories, currencies, recurring = listOf(tv, tv.copy(instalmentTotal = null))))
+        val wallets = tables.find(ExportTable.WALLETS)
+        assertThat(wallets.column(ExportColumn.CREDIT_LIMIT)).containsExactly(null, "500.00").inOrder()
+        assertThat(wallets.column(ExportColumn.STATEMENT_DAY)).containsExactly(null, "5").inOrder()
+        assertThat(wallets.column(ExportColumn.CARD_DUE_DAY)).containsExactly(null, "20").inOrder()
+        assertThat(tables.find(ExportTable.RECURRING).column(ExportColumn.PRICE_IN_ALL)).containsExactly("-100.00", null).inOrder()
+        // Who has none of this gets no empty columns
+        assertThat(tables(data()).find(ExportTable.WALLETS).columns).doesNotContain(ExportColumn.CREDIT_LIMIT)
+    }
+
+    @Test
     fun `with a period they have what was in them before and after it`() {
         // The transactions come from the beginning of the period to the last one there is
         val tables = tables(data(), ExportChoice(period = november), history.drop(1))

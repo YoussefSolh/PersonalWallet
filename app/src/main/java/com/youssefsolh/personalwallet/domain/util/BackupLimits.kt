@@ -99,10 +99,13 @@ fun BackupData.withTextsCut(): BackupData = copy(
     },
     // Only where needed: there can be tens of thousands
     transactions = transactions.map {
-        if (it.description.length > Limits.DESCRIPTION_LENGTH || it.parts.any { part -> part.description.length > Limits.DESCRIPTION_LENGTH }) {
+        val hasLongText = it.description.length > Limits.DESCRIPTION_LENGTH ||
+            it.parts.any { part -> part.description.length > Limits.DESCRIPTION_LENGTH }
+        if (hasLongText || it.tags.isNotEmpty()) {
             it.copy(
                 description = it.description.cutTo(Limits.DESCRIPTION_LENGTH),
-                parts = it.parts.map { part -> part.copy(description = part.description.cutTo(Limits.DESCRIPTION_LENGTH)) }
+                parts = it.parts.map { part -> part.copy(description = part.description.cutTo(Limits.DESCRIPTION_LENGTH)) },
+                tags = it.tags.tidyTags()
             )
         } else {
             it

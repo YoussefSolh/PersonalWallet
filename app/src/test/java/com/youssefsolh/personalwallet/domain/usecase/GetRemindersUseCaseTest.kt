@@ -10,13 +10,15 @@ import com.youssefsolh.personalwallet.domain.model.Reminder
 import com.youssefsolh.personalwallet.domain.model.ReminderSettings
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
+import io.mockk.mockk
+import java.math.BigDecimal
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
-import java.math.BigDecimal
 
 /** What is mentioned on which day, and what is not. */
 class GetRemindersUseCaseTest {
@@ -25,7 +27,10 @@ class GetRemindersUseCaseTest {
     val time = FixedTime("Europe/Berlin")
 
     private val store = InMemoryWalletStore()
-    private val getReminders = GetRemindersUseCase(store.recurringRepository, store.personDebtRepository)
+    private val getReminders = GetRemindersUseCase(
+        store.recurringRepository, store.personDebtRepository,
+        ObserveCardUseCase(store.walletRepository, store.transactionRepository, store.recurringRepository, mockk())
+    )
     private val wasAnythingEntered = WasAnythingEnteredUseCase(store.transactionRepository, store.recurringRepository)
 
     private fun bill(
@@ -56,6 +61,7 @@ class GetRemindersUseCaseTest {
         when (it) {
             is Reminder.Bill -> "${it.rule.id} ${it.index} ${it.daysLeft}"
             is Reminder.Debt -> "${it.debt.debt.id} ${it.daysLeft}"
+            is Reminder.CardBill -> "${it.card.id} ${it.amount.toPlainString()} ${it.daysLeft}"
         }
     }
 
@@ -152,6 +158,50 @@ class GetRemindersUseCaseTest {
             id = id, amount = BigDecimal.ONE, type = TransactionType.EXPENSE, description = "", categoryId = "c",
             fromWalletId = "bank", toWalletId = null, timestamp = time.at(dated), createdAt = time.at(typed)
         )
+    }
+
+    private fun card(statement: Int?, due: Int?, vararg entries: Pair<String, String>) {
+        store.addWallet("card", "0")
+        store.wallets["card"] = store.wallets.getValue("card").copy(kind = WalletKind.CARD, statementDay = statement, dueDay = due)
+        entries.forEachIndexed { index, (date, amount) ->
+            val isPayment = amount.startsWith("+")
+            store.transactions["card$index"] = Transaction(
+                id = "card$index", amount = BigDecimal(amount.removePrefix("+")), description = "", categoryId = "c",
+                type = if (isPayment) TransactionType.TRANSFER else TransactionType.EXPENSE,
+                fromWalletId = if (isPayment) "bank" else "card", toWalletId = "card".takeIf { isPayment }, timestamp = time.at(date)
+            )
+        }
+    }
+
+    @Test
+    fun `the bill of a card is mentioned when it is due, and once more when it has passed`() = runTest {
+        card(5, 20, "2026-03-01" to "80", "2026-03-10" to "30")
+        assertThat(reminders("2026-03-19T09:00", "2026-03-18")).isEmpty()
+        assertThat(reminders("2026-03-20T09:00", "2026-03-19")).containsExactly("card 80 0")
+        assertThat(reminders("2026-03-21T09:00", "2026-03-20")).containsExactly("card 80 -1")
+        assertThat(reminders("2026-03-22T09:00", "2026-03-21")).isEmpty()
+        assertThat(reminders("2026-03-17T09:00", "2026-03-16", ReminderSettings(daysBefore = 3))).containsExactly("card 80 3")
+        assertThat(reminders("2026-03-20T09:00", "2026-03-19", ReminderSettings(cards = false))).isEmpty()
+        // What was open before is asked for as well
+        assertThat(reminders("2026-04-20T09:00", "2026-04-19")).containsExactly("card 110 0")
+    }
+
+    @Test
+    fun `a bill that is paid, or that is not made yet, is not mentioned`() = runTest {
+        card(5, 20, "2026-03-01" to "80", "2026-03-06" to "30", "2026-03-12" to "+80")
+        assertThat(reminders("2026-03-20T09:00", "2026-03-19")).isEmpty()
+        assertThat(reminders("2026-04-04T09:00", "2026-04-03", ReminderSettings(daysBefore = 7))).isEmpty()
+        card(5, null, "2026-03-01" to "80")
+        assertThat(reminders("2026-03-20T09:00", "2026-03-19")).isEmpty()
+        card(null, 20, "2026-03-01" to "80")
+        assertThat(reminders("2026-03-20T09:00", "2026-03-19")).isEmpty()
+    }
+
+    @Test
+    fun `a purchase in instalments was written down by the user`() = runTest {
+        bill("tv", "2026-03-15T18:00") { copy(nextIndex = 1, asksFirst = false, instalmentTotal = BigDecimal("100")) }
+        entry("tv", "2026-03-15T18:00", typed = "2026-03-15T18:00")
+        assertThat(wasAnythingEntered(time.at("2026-03-15T20:00")).getOrThrow()).isTrue()
     }
 
     @Test

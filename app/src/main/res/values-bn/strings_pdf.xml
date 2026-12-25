@@ -27,6 +27,10 @@
     <string name="pdf_wallet_in">টাকা এসেছে</string>
     <string name="pdf_wallet_out">টাকা গেছে</string>
     <string name="pdf_wallet_end">শেষে</string>
+    <string name="pdf_cards">ক্রেডিট কার্ড</string>
+    <string name="pdf_cards_note">কত বাকি আছে তা দেখায়। কেনাকাটা মানে টাকা গেছে। বিল দেওয়া একটি ট্রান্সফার, খরচ নয়।</string>
+    <string name="pdf_card_start">শুরুতে বাকি</string>
+    <string name="pdf_card_end">শেষে বাকি</string>
     <string name="pdf_transactions_note">ট্রান্সফার, ধার ও ব্যালেন্স সমন্বয়ও তালিকায় আছে, যদিও এগুলো আয়ও নয়, খরচও নয়।</string>
     <string name="pdf_page">পৃষ্ঠা %1$s / %2$s</string>
     <string name="help_pdf_question">কাউকে কাগজে রিপোর্ট দেব কীভাবে?</string>

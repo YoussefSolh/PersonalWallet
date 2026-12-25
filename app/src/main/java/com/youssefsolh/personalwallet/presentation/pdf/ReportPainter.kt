@@ -175,16 +175,24 @@ class ReportPainter(context: Context, override val paper: Paper) : ReportPages {
         isPart = indent > 0
     )
 
-    private fun wallets(wallets: List<PdfWallet>) {
+    private fun wallets(all: List<PdfWallet>) {
+        val (cards, wallets) = all.partition { it.isCard }
+        balances(wallets, R.string.pdf_wallets, R.string.pdf_wallets_note, R.string.pdf_wallet_start, R.string.pdf_wallet_end)
+        // People think of a card by what they owe
+        val owed = cards.map { it.copy(opening = it.opening.negate(), closing = it.closing.negate()) }
+        balances(owed, R.string.pdf_cards, R.string.pdf_cards_note, R.string.pdf_card_start, R.string.pdf_card_end)
+    }
+
+    private fun balances(wallets: List<PdfWallet>, @StringRes title: Int, @StringRes note: Int, @StringRes start: Int, @StringRes end: Int) {
         if (wallets.isEmpty()) return
-        sheet.heading(words.text(R.string.pdf_wallets), words.text(R.string.pdf_wallets_note))
+        sheet.heading(words.text(title), words.text(note))
         sheet.table(
             listOf(
-                Column(words.text(R.string.export_column_wallet), share = 1.5f),
-                Column(words.text(R.string.pdf_wallet_start), isAmount = true),
+                Column(words.text(if (wallets.first().isCard) R.string.card_title else R.string.export_column_wallet), share = 1.5f),
+                Column(words.text(start), isAmount = true),
                 Column(words.text(R.string.pdf_wallet_in), isAmount = true),
                 Column(words.text(R.string.pdf_wallet_out), isAmount = true),
-                Column(words.text(R.string.pdf_wallet_end), isAmount = true)
+                Column(words.text(end), isAmount = true)
             )
         )
         for (wallet in wallets) {

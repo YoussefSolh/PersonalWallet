@@ -23,6 +23,8 @@ import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.Reminder
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.model.toTransaction
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.presentation.navigation.OpenScreenActivity
@@ -31,6 +33,8 @@ import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
+import java.math.BigDecimal
+import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
@@ -41,8 +45,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
-import java.math.BigDecimal
-import java.util.Locale
 
 /** What notifications say, with and without app lock, and what their buttons do. */
 @RunWith(RobolectricTestRunner::class)
@@ -154,6 +156,34 @@ class ReminderNotifierTest {
         assertThat(add.isAuthenticationRequired).isTrue()
         assertThat(later.title.toString()).isEqualTo("Later")
         assertThat(later.actionIntent.isDoneByTheApp()).isTrue()
+    }
+
+    private fun cardBill(id: String, name: String) = Reminder.CardBill(
+        Wallet(id = id, name = name, balance = BigDecimal("-99"), currencySymbol = "$", kind = WalletKind.CARD), BigDecimal("88.8"), DATE, daysLeft = 0
+    )
+
+    @Test
+    fun `the bill of a card says how much is to pay, and opens the card`() = runBlocking<Unit> {
+        notifier.show(listOf(cardBill("visa", "Visa")))
+        val notification = shown().single()
+        assertThat(notification.title()).isEqualTo("Visa: $88.80 to pay")
+        assertThat(notification.text()).isEqualTo("Due today")
+        assertThat(notification.channelId).isEqualTo("cards")
+        assertThat(notification.contentIntent.opens()).isEqualTo("WALLET visa")
+        assertThat(notification.publicVersion.title()).isEqualTo("A card bill is due")
+    }
+
+    @Test
+    fun `with app lock on the bill of a card names neither the card nor the amount`() = runBlocking<Unit> {
+        appLock.value = true
+        notifier.show(listOf(cardBill("visa", "Visa")))
+        assertThat(shown().single().contentIntent.opens()).isEqualTo("WALLET visa")
+        manager.cancelAll()
+        notifier.show(listOf(cardBill("visa", "Visa"), cardBill("master", "Master")))
+        val notification = shown().single()
+        assertThat(notification.title()).isEqualTo("A card bill is due")
+        assertThat(notification.contentIntent.opens()).isEqualTo("HOME")
+        for (secret in listOf("Visa", "Master", "88.8")) assertThat(everythingIn(notification)).doesNotContain(secret)
     }
 
     @Test
@@ -328,7 +358,7 @@ class ReminderNotifierTest {
         // What the phone's settings do when a kind is switched off there
         manager.createNotificationChannel(NotificationChannel("debts", "Debts", NotificationManager.IMPORTANCE_NONE))
         assertThat(notifier.blockedKinds()).containsExactly(ReminderKind.DEBTS)
-        assertThat(manager.notificationChannels.map { it.id }).containsExactly("bills", "debts", "added", "evening")
+        assertThat(manager.notificationChannels.map { it.id }).containsExactly("bills", "debts", "cards", "added", "evening")
     }
 
     @Test

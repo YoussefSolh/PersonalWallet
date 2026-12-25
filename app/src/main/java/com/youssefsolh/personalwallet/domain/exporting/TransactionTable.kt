@@ -78,6 +78,7 @@ class TransactionTable(
         }
         column(ExportColumn.DEFAULT_CURRENCY) { textCell(if (it.inDefault == null) "" else it.transaction.defaultCurrency) }
         column(ExportColumn.PART_NOTE) { textCell(it.part?.description.orEmpty()) }
+        column(ExportColumn.TAGS) { textCell(it.transaction.tags.joinToString(", ")) }
         // Each picture stands there once, so the first row of a transaction has all of them
         if (photoNames != null) column(ExportColumn.PHOTOS) { textCell(if (it.isFirst) photosOf(it.transaction, photoNames) else "") }
         column(ExportColumn.ID) { textCell(it.transaction.id) }
@@ -170,13 +171,13 @@ class TransactionTable(
             ExportColumn.DATE, ExportColumn.TIME, ExportColumn.TYPE, ExportColumn.WALLET, ExportColumn.AMOUNT, ExportColumn.CURRENCY,
             ExportColumn.CATEGORY, ExportColumn.SUBCATEGORY, ExportColumn.DESCRIPTION,
             ExportColumn.OTHER_WALLET, ExportColumn.OTHER_AMOUNT, ExportColumn.OTHER_CURRENCY,
-            ExportColumn.AMOUNT_IN_DEFAULT, ExportColumn.DEFAULT_CURRENCY, ExportColumn.PART_NOTE
+            ExportColumn.AMOUNT_IN_DEFAULT, ExportColumn.DEFAULT_CURRENCY, ExportColumn.PART_NOTE, ExportColumn.TAGS
         )
 
         /** For the short table of one wallet. */
         val BASIC: List<ExportColumn> = listOf(
             ExportColumn.DATE, ExportColumn.TYPE, ExportColumn.WALLET, ExportColumn.AMOUNT, ExportColumn.CURRENCY,
-            ExportColumn.CATEGORY, ExportColumn.SUBCATEGORY, ExportColumn.DESCRIPTION
+            ExportColumn.CATEGORY, ExportColumn.SUBCATEGORY, ExportColumn.DESCRIPTION, ExportColumn.TAGS
         )
 
         /**

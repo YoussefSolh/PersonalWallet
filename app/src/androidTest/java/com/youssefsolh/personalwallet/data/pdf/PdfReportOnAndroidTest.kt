@@ -113,18 +113,18 @@ class PdfReportOnAndroidTest {
     private fun <T> open(file: File, look: (PdfRenderer) -> T): T =
         ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use { PdfRenderer(it).use(look) }
 
-    private fun PdfRenderer.pictureOf(index: Int): Bitmap = openPage(index).use { page ->
-        Bitmap.createBitmap(page.width, page.height, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.WHITE) }
+    private fun PdfRenderer.pictureOf(index: Int, scale: Int = 1): Bitmap = openPage(index).use { page ->
+        Bitmap.createBitmap(page.width * scale, page.height * scale, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.WHITE) }
             .also { page.render(it, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY) }
     }
 
     /** How dark each little square of the page is. */
-    private fun inkOf(picture: Bitmap): IntArray {
-        val columns = picture.width / SQUARE + 1
-        val ink = IntArray(columns * (picture.height / SQUARE + 1))
+    private fun inkOf(picture: Bitmap, square: Int = SQUARE): IntArray {
+        val columns = picture.width / square + 1
+        val ink = IntArray(columns * (picture.height / square + 1))
         val pixels = IntArray(picture.width * picture.height).also { picture.getPixels(it, 0, picture.width, 0, 0, picture.width, picture.height) }
         pixels.forEachIndexed { index, pixel ->
-            ink[index / picture.width / SQUARE * columns + index % picture.width / SQUARE] += 255 - Color.green(pixel)
+            ink[index / picture.width / square * columns + index % picture.width / square] += 255 - Color.green(pixel)
         }
         return ink
     }
@@ -134,12 +134,13 @@ class PdfReportOnAndroidTest {
 
     /** The page in the file is the one that the other tests look at: no text is missing, and none is somewhere else. */
     private fun PdfRenderer.assertLooksLike(pages: ReportPages, index: Int) {
-        val drawn = Bitmap.createBitmap(pages.paper.width, pages.paper.height, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.WHITE) }
-        pages.draw(Canvas(drawn), index)
-        val expected = inkOf(drawn)
-        val difference = inkOf(pictureOf(index)).zip(expected) { a, b -> abs(a - b) }.sum()
-        Log.i("PdfReport", "Page $index differs by $difference of ${expected.sum()}")
-        assertWithMessage("How much page $index differs").that(difference.toDouble() / expected.sum()).isLessThan(0.35)
+        // Large, because thin lines and letters come out paler or darker in a small picture, depending on who draws them
+        val drawn = Bitmap.createBitmap(pages.paper.width * LARGE, pages.paper.height * LARGE, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.WHITE) }
+        pages.draw(Canvas(drawn).apply { scale(LARGE.toFloat(), LARGE.toFloat()) }, index)
+        val expected = inkOf(drawn, SQUARE * LARGE)
+        val difference = inkOf(pictureOf(index, LARGE), SQUARE * LARGE).zip(expected) { a, b -> abs(a - b).toLong() }.sum()
+        val part = difference.toDouble() / expected.sumOf { it.toLong() }
+        assertWithMessage("How much page $index in ${Locale.getDefault()} differs").that(part).isLessThan(0.25)
     }
 
     /** The names of the objects in a PDF are not packed. Text that can be selected has a font and a way back from its signs to letters. */
@@ -246,6 +247,7 @@ class PdfReportOnAndroidTest {
 
         /** In points. About as large as a word. */
         const val SQUARE = 20
+        const val LARGE = 3
     }
 }
 

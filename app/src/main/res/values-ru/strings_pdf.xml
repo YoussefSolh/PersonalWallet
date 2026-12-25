@@ -29,6 +29,10 @@
     <string name="pdf_wallet_in">Поступило</string>
     <string name="pdf_wallet_out">Списано</string>
     <string name="pdf_wallet_end">В конце</string>
+    <string name="pdf_cards">Кредитные карты</string>
+    <string name="pdf_cards_note">Сколько нужно вернуть. Покупки — это списания. Оплата выписки — перевод, а не расход.</string>
+    <string name="pdf_card_start">Долг в начале</string>
+    <string name="pdf_card_end">Долг в конце</string>
     <string name="pdf_transactions_note">Переводы, долги и корректировки баланса тоже есть в списке, хотя это не доход и не расход.</string>
     <string name="pdf_page">Страница %1$s из %2$s</string>
     <string name="help_pdf_question">Как передать кому-то отчёт на бумаге?</string>

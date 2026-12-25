@@ -4,6 +4,7 @@ import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import com.youssefsolh.personalwallet.data.exporting.Spreadsheet
 import com.youssefsolh.personalwallet.data.exporting.ZipExportTarget
+import com.youssefsolh.personalwallet.data.local.entity.tagsFromText
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.exporting.CsvStyle
@@ -223,6 +224,9 @@ class ExportCheck(private val app: AppWithoutScreens, private val clock: PhoneCl
     private fun Books.describe(entry: Books.Row): String {
         val kind = if (entry["categoryId"] in Books.NOT_REPORTED) "balance" else entry.text("type")
         val arrived = if (entry["type"] == "TRANSFER") entry.arrived().plain() else ""
-        return listOf(entry.time("timestamp") / 1_000, kind, entry.number("amount").plain(), coinOf(entry), arrived, shares(entry).map { it.second.plain() }).joinToString(" ")
+        return listOf(
+            entry.time("timestamp") / 1_000, kind, entry.number("amount").plain(), coinOf(entry), arrived, shares(entry).map { it.second.plain() },
+            tagsFromText(entry["tags"])
+        ).joinToString(" ")
     }
 }

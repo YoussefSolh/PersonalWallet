@@ -12,6 +12,9 @@ enum class ReminderKind(val channel: String, @StringRes private val nameRes: Int
     BILLS("bills", R.string.notify_group_bills, NotificationManagerCompat.IMPORTANCE_DEFAULT),
     DEBTS("debts", R.string.notify_group_debts, NotificationManagerCompat.IMPORTANCE_DEFAULT),
 
+    /** The bills of credit cards. */
+    CARDS("cards", R.string.notify_group_cards, NotificationManagerCompat.IMPORTANCE_DEFAULT),
+
     /** Without a sound: it is only for information. */
     ADDED("added", R.string.notify_group_added, NotificationManagerCompat.IMPORTANCE_LOW),
     EVENING("evening", R.string.notify_group_evening, NotificationManagerCompat.IMPORTANCE_DEFAULT);

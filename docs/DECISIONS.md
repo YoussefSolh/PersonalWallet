@@ -108,9 +108,33 @@ fine, but it should be made on purpose.
 - **Only the user closes a goal**, not the day it is reached. Finishing and deleting ask where the
   money goes. A finished goal keeps its history, and its recurring transfers are paused.
 
+## Credit cards and instalments
+
+- **A credit card is a wallet of its own kind.** What is bought with it is an expense of that day, what is
+  owed is a balance below zero, and paying the bill is a transfer. So nothing is ever spent twice. A
+  wallet can become a card and a wallet again; its transactions are not touched, and the limit and the
+  days are remembered.
+- **Bills are not stored**, they follow from the transactions, the statement day and the due day. When the
+  user corrects the statement day all of them are cut anew, and what is owed stays the same.
+- **A purchase on the statement day belongs to the bill of that day.** The 29th to the 31st are the last day of
+  a shorter month. A due day after the statement day is in the same month, any other in the next.
+- **Whatever comes in counts against the oldest open bill**: a payment, a refund, a correction. What is paid
+  too much is a credit for the next purchases.
+- **What a card starts with** is on the first bill made after the day it was added. Nobody knows on which
+  bills it really is, and it must not look overdue on the first day.
+- **The total counts cards**, with what is owed taken off. "Left until pay day" does not count them among the
+  money; bills that are due before pay day are planned payments, with what recurring transactions will still
+  put on them, less the payments that are planned already. What is due later is named below them.
+  Without a statement day and a due day all that is owed counts, because too little is safer than too much.
+- **Instalments are a recurring expense** that runs a number of times and knows the whole price. The parts are
+  rounded down, and the last one takes the rest, so that they add up to the cent. Each part is an
+  expense of its month, as on the bill, but the whole rest is taken off what is available on the card.
+- **The price and the dates of a purchase in instalments can't be edited**, only its name, category and wallet.
+  Paying the rest at once adds one expense of today. Someone who made a mistake deletes it and enters it again.
+
 ## Left until pay day
 
-- **The number** is the money in the wallets that count towards the total, without savings goals, less
+- **The number** is the money in the wallets that count towards the total, without savings goals and cards, less
   everything that is planned before pay day, less what the budgets still have for the days until then.
   `domain/left` has the rule, and the page behind the card shows every line of it.
 - **Money that should come in counts when it is there.** A bill is sure to come. Money may come later
@@ -186,6 +210,24 @@ fine, but it should be made on purpose.
 - **The balance check** runs about once a month. It never changes a balance: the user says which of
   the two numbers is right. If the data file is damaged, nothing is cleared away in it, and the
   app looks again every week.
+
+## Tags
+
+- **A tag exists as long as a transaction has it.** There is no list of tags next to the transactions,
+  so there are none that nobody uses, and backups, undoing and deleting need nothing of their own.
+- **Capitals and accents make no other tag**, as in the search. A tag is written the way it was written
+  before, in the form and in an import. Data from elsewhere can hold several spellings; they count as one.
+- **At most ten for a transaction, thirty characters each**, wherever they come from. A comma ends a tag, in
+  the form as in a file, so no tag has one in it.
+- **Renaming a tag to the name of another one joins the two.** The form says so before, and undoing parts
+  them again, because it goes by the transactions and not by the name.
+- **Deleting a tag never deletes a transaction**, so there is no question before it, only a way back. Deleted
+  transactions change along, and are not kept any longer for it.
+- **A line in a list names a tag only where there is room**: not next to a category and a wallet, or to two wallets. The details
+  have all of them, each as a way to its page.
+- **The page of a tag is the list of all transactions, narrowed to it**, with debts and corrections, which reports
+  leave out: whoever gave them the tag wants to see them.
+- **The fee of a transfer and recurring transactions have none.**
 
 ## Forms and deleting
 
@@ -357,6 +399,7 @@ fine, but it should be made on purpose.
 - **The numbers are those of the reports page**, from `GetReportUseCase`. The balances are counted back
   from today's, as in the tables of the export. So opening, money in, money out and closing always add up.
 - **Transfers are part of money in and money out** of a wallet, and never of income and expenses. The page says so.
+- **Credit cards have a table of their own**, with what is owed as a number above zero. Paying one is a transfer.
 - **A report about some wallets names no others**, not even as the other side of a transfer.
 - **Amounts are there also while they are hidden in the app**, because somebody else has to read them.
 - **It says what it is**: made from what the user has noted, and not by a bank. It has no name in it that
@@ -385,6 +428,7 @@ fine, but it should be made on purpose.
   narrower one, "Taxi" for example, stays a category of its own.
 - **Half a transfer changes the balance** and is neither income nor spending, when the other
   half is not in the file.
+- **Labels and events of other apps become tags.** An event in Money Lover is what a tag is here.
 - **Undoing an import removes its transactions for good**, those the user has changed as well.
   What came with them goes too, unless something else uses it by now. A wallet the user had before
   gets its start back exactly, whatever has become of the transactions in the meantime. For that

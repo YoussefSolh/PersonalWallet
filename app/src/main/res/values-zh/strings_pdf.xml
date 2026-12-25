@@ -26,6 +26,10 @@
     <string name="pdf_wallet_in">流入</string>
     <string name="pdf_wallet_out">流出</string>
     <string name="pdf_wallet_end">期末</string>
+    <string name="pdf_cards">信用卡</string>
+    <string name="pdf_cards_note">表示欠款金额。消费计为流出。还款是转账，不是支出。</string>
+    <string name="pdf_card_start">期初欠款</string>
+    <string name="pdf_card_end">期末欠款</string>
     <string name="pdf_transactions_note">转账、债务和余额调整也列在其中，但它们既不是收入也不是支出。</string>
     <string name="pdf_page">第 %1$s 页，共 %2$s 页</string>
     <string name="help_pdf_question">怎样给别人一份纸质报表？</string>

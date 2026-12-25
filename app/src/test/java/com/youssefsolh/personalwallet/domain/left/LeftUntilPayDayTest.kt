@@ -27,6 +27,7 @@ class LeftUntilPayDayTest {
             is PlannedMoney.Source.Rule -> it.rule.id
             is PlannedMoney.Source.Entry -> it.transaction.id
             is PlannedMoney.Source.Debt -> it.debt.person
+            is PlannedMoney.Source.Card -> it.card.id
         }
 
     /** The names of what is planned, in its order. */

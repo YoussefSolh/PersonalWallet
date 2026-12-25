@@ -28,6 +28,10 @@
     <string name="pdf_wallet_in">Entradas</string>
     <string name="pdf_wallet_out">Salidas</string>
     <string name="pdf_wallet_end">Al final</string>
+    <string name="pdf_cards">Tarjetas de crédito</string>
+    <string name="pdf_cards_note">Lo que se debe. Las compras son salidas. Pagar la tarjeta es una transferencia y no un gasto.</string>
+    <string name="pdf_card_start">Deuda al inicio</string>
+    <string name="pdf_card_end">Deuda al final</string>
     <string name="pdf_transactions_note">También figuran las transferencias, las deudas y los ajustes de saldo, aunque no son ingresos ni gastos.</string>
     <string name="pdf_page">Página %1$s de %2$s</string>
     <string name="help_pdf_question">¿Cómo le doy a alguien un informe en papel?</string>

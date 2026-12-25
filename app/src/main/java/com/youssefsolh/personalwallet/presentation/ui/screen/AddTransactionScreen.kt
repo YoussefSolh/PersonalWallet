@@ -61,6 +61,7 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.presentation.cards.InstalmentOption
 import com.youssefsolh.personalwallet.presentation.entry.CategoryFields
 import com.youssefsolh.personalwallet.presentation.entry.CategoryPage
 import com.youssefsolh.personalwallet.presentation.entry.DebtSwitch
@@ -73,6 +74,7 @@ import com.youssefsolh.personalwallet.presentation.entry.WalletAndDay
 import com.youssefsolh.personalwallet.presentation.entry.canBeDebt
 import com.youssefsolh.personalwallet.presentation.entry.rememberEntryKeyboard
 import com.youssefsolh.personalwallet.presentation.photos.RecordPhotos
+import com.youssefsolh.personalwallet.presentation.tags.EntryTags
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.DayPickerDialog
@@ -108,6 +110,7 @@ class AddTransactionActions(
     val onReceivedChanged: (String) -> Unit = {},
     val onFeeChanged: (String) -> Unit = {},
     val onDebtToggled: (Boolean) -> Unit = {},
+    val onInstalmentsChanged: (months: String?) -> Unit = {},
     val onDatePicked: (pickerMillis: Long) -> Unit = {},
     val onSuggestionChosen: (EntrySuggestion) -> Unit = {},
     val onMatchChosen: (EntrySuggestion) -> Unit = {},
@@ -166,6 +169,7 @@ fun AddTransactionScreen(
             onReceivedChanged = viewModel::onReceivedChanged,
             onFeeChanged = viewModel::onFeeChanged,
             onDebtToggled = viewModel::onDebtToggled,
+            onInstalmentsChanged = viewModel::onInstalmentsChanged,
             onDatePicked = viewModel::onDatePicked,
             onSuggestionChosen = viewModel::onSuggestionChosen,
             onMatchChosen = viewModel::onMatchChosen,
@@ -192,6 +196,7 @@ fun AddTransactionScreen(
         onNavigateBack = askBeforeLeaving(hasChanges, onNavigateBack),
         onNavigateToAddCategory = { name -> onNavigateToAddCategory(shown.type, name) },
         onNavigateToAddWallet = onNavigateToAddWallet,
+        tags = { onOpen -> EntryTags(shown.tags, viewModel::onTagsChanged, onOpen, Modifier.padding(horizontal = 16.dp)) },
         photos = { if (shown.recordId.isNotEmpty()) photos(shown.recordId) }
     )
 }
@@ -204,6 +209,7 @@ fun AddTransactionContent(
     onNavigateBack: () -> Unit,
     onNavigateToAddCategory: (name: String) -> Unit,
     onNavigateToAddWallet: () -> Unit = {},
+    tags: @Composable (onOpen: () -> Unit) -> Unit = {},
     photos: @Composable () -> Unit = {}
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -245,6 +251,7 @@ fun AddTransactionContent(
                 choosingCategory = true
             },
             onAddWallet = onNavigateToAddWallet,
+            tags = tags,
             photos = photos
         )
     }
@@ -261,6 +268,7 @@ private fun EntryForm(
     onNavigateBack: () -> Unit,
     onChooseCategory: (part: Int?) -> Unit,
     onAddWallet: () -> Unit,
+    tags: @Composable (onOpen: () -> Unit) -> Unit,
     photos: @Composable () -> Unit
 ) {
     val showsForm = state.loadError == null && !state.isLoading && !state.needsWallet
@@ -342,6 +350,7 @@ private fun EntryForm(
                     verticalArrangement = Arrangement.spacedBy(GAP)
                 ) {
                     EntryFields(state, actions, keyboard, scroll::viewportSize, onChooseCategory, onAddWallet, onSave)
+                    tags(keyboard::stepAside)
                     Box(Modifier.padding(top = 8.dp)) { photos() }
                     if (state.isEditMode && state.canBeRepeated) RepeatButton(actions.onRepeat)
                     keyboard.Effect()
@@ -417,6 +426,7 @@ private fun ColumnScope.EntryFields(
     }
 
     DescriptionField(state, actions, visibleHeight, onSave)
+    InstalmentOption(state, actions.onInstalmentsChanged, onSave, sides.padding(top = 8.dp))
     if (state.canBeDebt) DebtSwitch(state.isDebt, actions.onDebtToggled, sides.padding(top = 8.dp))
 
     if (choosingDay) {

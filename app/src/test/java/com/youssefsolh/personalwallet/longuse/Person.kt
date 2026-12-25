@@ -32,11 +32,16 @@ enum class Deed(val weight: Int, val run: suspend Person.() -> Unit) {
     PUT_BACK(5, { putBack() }),
     DELETE_FOR_GOOD(2, { deleteForGood() }),
     RENAME(1, { rename() }),
+    CHANGE_TAG(4, { changeTag() }),
     CHANGE_DEBT(1, { changeDebt() }),
     DELETE_DEBT(1, { deleteDebt() }),
     NEW_WALLET(4, { newWallet() }),
     CHANGE_WALLET(5, { changeWallet() }),
     DELETE_WALLET(2, { deleteWallet() }),
+    CHANGE_CARD(4, { changeCard() }),
+    BUY_IN_INSTALMENTS(4, { buyInInstalments() }),
+    PAY_OFF(2, { payOffPurchase() }),
+    PAY_CARD(4, { payCard() }),
     NEW_GOAL(3, { newGoal() }),
     CHANGE_GOAL(2, { changeGoal() }),
     PUT_ASIDE(5, { putAside() }),
@@ -255,8 +260,8 @@ class Person(val app: AppWithoutScreens, val clock: PhoneClock) {
         else -> -random.nextInt(0, 60)
     } - random.nextLong(DAY)
 
-    fun Books.everyday() = wallets.filter { it["kind"] == "NORMAL" }
-    fun Books.goals() = wallets.filter { it["kind"] != "NORMAL" }
+    fun Books.everyday() = wallets.filterNot { it.isGoal }
+    fun Books.goals() = wallets.filter { it.isGoal }
 
     /** A finished goal that got money again counts as open, because no money may be where nobody sees it. */
     fun Books.openGoals() = goals().filter { it["kind"] == "SAVINGS" || it.number("balance").signum() != 0 }

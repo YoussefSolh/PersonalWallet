@@ -93,6 +93,22 @@ class QueryPlansTest {
         }
     }
 
+    /** Few transactions have a tag, and the index has those together. */
+    @Test
+    fun `a tag is found without looking at what has none`() = forEachStateOfKnowledge { state ->
+        val filters = listOf(
+            TransactionFilter(tagSpellings = setOf("a")),
+            TransactionFilter(tagSpellings = setOf("a", "A"), walletId = WALLET, start = 1L, end = 2L, text = "tea")
+        )
+        for (filter in filters) {
+            val query = TransactionQuery(OWNER, filter)
+            for (sql in listOf(query.rows(limit = 200), query.rows(limit = null), query.amounts())) {
+                val plan = planOf(sql)
+                assertWithMessage("$state, $filter: $plan").that(plan.first()).contains("index_transactions_tags (tags>?")
+            }
+        }
+    }
+
     /** Whatever the filter, the list is read from its newest entry on, and stops when a page is full. */
     @Test
     fun `a page of the list is not sorted first`() = forEachStateOfKnowledge { state ->

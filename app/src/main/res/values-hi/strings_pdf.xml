@@ -27,6 +27,10 @@
     <string name="pdf_wallet_in">पैसा आया</string>
     <string name="pdf_wallet_out">पैसा गया</string>
     <string name="pdf_wallet_end">अंत में</string>
+    <string name="pdf_cards">क्रेडिट कार्ड</string>
+    <string name="pdf_cards_note">कितना बाकी है। ख़रीदारी गया हुआ पैसा है। बिल चुकाना ट्रांसफ़र है, खर्च नहीं।</string>
+    <string name="pdf_card_start">शुरुआत में बाकी</string>
+    <string name="pdf_card_end">अंत में बाकी</string>
     <string name="pdf_transactions_note">ट्रांसफ़र, उधार और बैलेंस में सुधार भी सूची में हैं, हालाँकि वे न आय हैं, न खर्च।</string>
     <string name="pdf_page">पेज %1$s / %2$s</string>
     <string name="help_pdf_question">किसी को काग़ज़ पर रिपोर्ट कैसे दूँ?</string>

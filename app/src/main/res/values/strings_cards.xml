@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What a wallet is, in its form and in lists. The other choice is “Wallet” -->
+    <string name="card_title">Credit card</string>
+    <string name="card_wallet_line">Credit card · %1$s</string>
+
+    <!-- The form of a credit card. The two days are days of the month, from 1 to 31 -->
+    <string name="card_owed_now_label">What you owe now</string>
+    <string name="card_limit_label">Credit limit (optional)</string>
+    <string name="card_statement_day_label">Statement day (optional)</string>
+    <string name="card_statement_day_hint">The day of the month on which the bank makes the bill. 31 is always the last day of the month.</string>
+    <string name="card_due_day_label">Due day (optional)</string>
+    <string name="card_due_day_hint">The day of the month by which the bill has to be paid.</string>
+    <string name="error_card_day">Enter a day from 1 to 31.</string>
+    <string name="error_card_statement_missing">Enter the statement day as well.</string>
+
+    <!-- The page of a credit card. %1$s and %2$s are amounts, or dates where it says so -->
+    <string name="card_credit">Paid in advance</string>
+    <string name="card_available">%1$s of %2$s available</string>
+    <string name="card_over_limit">%1$s over the limit of %2$s</string>
+
+    <!-- %1$s is the date on which the bill was made -->
+    <string name="card_bill_of">Bill of %1$s</string>
+    <string name="card_next_bill">Next bill, on %1$s</string>
+    <string name="card_bill_paid">Paid</string>
+    <string name="card_bill_open">%1$s still to pay</string>
+    <string name="card_older_open">%1$s still open from earlier bills</string>
+    <string name="card_no_days">With the statement day and the due day, you see each bill here and can be reminded of it.</string>
+    <string name="card_add_days">Enter the days</string>
+    <string name="card_pay_bill">Pay the bill</string>
+    <string name="card_pay">Pay the card</string>
+
+    <!-- Paying a card: how much. %1$s is an amount -->
+    <string name="card_pay_due">The bill: %1$s</string>
+    <string name="card_pay_all">All you owe: %1$s</string>
+    <string name="card_need_wallet_message">A card is paid from one of your other wallets.</string>
+
+    <!-- A purchase that is paid in several parts, one each month -->
+    <string name="card_instalments_title">Pay in instalments</string>
+    <string name="card_instalments_message">One part each month, the first one now</string>
+    <string name="card_months_label">Number of months</string>
+    <string name="card_each_month">%1$s each month</string>
+    <string name="card_each_month_last">%1$s each month, %2$s in the last one</string>
+    <string name="error_card_months">Enter a number from %1$d to %2$d.</string>
+    <string name="error_card_too_little">The amount is too small for so many months.</string>
+    <string name="card_instalments_saved">Saved in instalments: %1$s</string>
+    <string name="card_instalments">Instalments</string>
+    <string name="card_pay_off">Pay the rest now</string>
+    <string name="card_pay_off_message">This adds an expense of %1$s today. No more instalments come after it.</string>
+
+    <!-- %1$s is what was bought -->
+    <string name="card_paid_off">Paid off: %1$s</string>
+    <string name="card_price_in_all">%1$s in all, paid in instalments</string>
+    <string name="card_instalments_fixed">The amount and the dates stay as they were agreed. If they are wrong, delete this and enter the purchase again.</string>
+
+    <!-- “Left until pay day”: the bill of a card among what is planned. %1$s are names of cards -->
+    <string name="card_no_due_day">no due day entered</string>
+    <string name="card_due_later">Card bills due after pay day are not counted: %1$s</string>
+
+    <!-- Comparing a card with the bank -->
+    <string name="card_bank_label">What you owe according to the bank</string>
+
+    <!-- Reminders. In the notification, %1$s is the name of the card and %2$s the amount -->
+    <string name="reminders_cards">Card bills</string>
+    <string name="notify_group_cards">Card bills that are due</string>
+    <string name="notify_card_bill">%1$s: %2$s to pay</string>
+    <string name="notify_locked_card">A card bill is due</string>
+
+    <!-- Names of columns in exported tables -->
+    <string name="export_column_credit_limit">Credit limit</string>
+    <string name="export_column_statement_day">Statement day</string>
+    <string name="export_column_card_due_day">Due day</string>
+    <string name="export_column_price">Price in all</string>
+
+    <!-- Help. %1$s stands for the name of a choice in the app -->
+    <string name="help_card_question">How do I use a credit card in the app?</string>
+    <string name="help_card_answer">Add a wallet, or edit one you have, and choose “%1$s”. What you buy with the card is an expense on that day. Paying the bill is a transfer from another wallet, so nothing counts twice. With the statement day and the due day, the app works out each bill. If you ever want a plain wallet again, change it back. Nothing gets lost.</string>
+    <string name="help_instalments_question">What happens when I pay something in instalments?</string>
+    <string name="help_instalments_answer">Turn on “%1$s” when you enter an expense with a credit card, and say in how many months. Each month the app adds one part as an expense, and the last one takes what rounding has left over. What is still to come already lowers what is available on the card. On the page of the card you can pay the rest at once.</string>
+</resources>

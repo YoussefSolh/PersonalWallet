@@ -68,7 +68,8 @@ object PdfSamples {
     private val wallets = listOf(
         PdfWallet("Everyday account", dollars, money("1250.40"), money("41100"), money("38912.17"), money("3438.23")),
         PdfWallet("Cash", dollars, money("80"), money("1500"), money("1534.55"), money("45.45")),
-        PdfWallet("Trip to Osaka", yen, BigDecimal.ZERO, BigDecimal("152000"), BigDecimal("98400"), BigDecimal("53600"))
+        PdfWallet("Trip to Osaka", yen, BigDecimal.ZERO, BigDecimal("152000"), BigDecimal("98400"), BigDecimal("53600")),
+        PdfWallet("Blue card", dollars, money("-310"), money("2400"), money("2521.80"), money("-431.80"), isCard = true)
     )
 
     fun summary(title: String = "", withTransactions: Boolean = true, count: Int = 325) = PdfSummary(

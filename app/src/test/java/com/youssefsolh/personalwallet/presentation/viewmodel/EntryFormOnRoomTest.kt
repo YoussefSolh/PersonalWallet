@@ -15,12 +15,15 @@ import com.youssefsolh.personalwallet.domain.usecase.GetCategoryByIdUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetTransactionByIdUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SettleDebtUseCase
 import com.youssefsolh.personalwallet.domain.util.EntryHabits
+import com.youssefsolh.personalwallet.presentation.cards.offersInstalments
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.entry.arrivesAtBothRates
 import com.youssefsolh.personalwallet.presentation.entry.available
 import com.youssefsolh.personalwallet.presentation.entry.canBeDebt
+import com.youssefsolh.personalwallet.presentation.entry.canBeSplit
 import com.youssefsolh.personalwallet.presentation.entry.hasRate
 import com.youssefsolh.personalwallet.presentation.entry.isBetweenCurrencies
+import com.youssefsolh.personalwallet.presentation.entry.isSplit
 import com.youssefsolh.personalwallet.presentation.entry.overdraws
 import com.youssefsolh.personalwallet.presentation.entry.received
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
@@ -35,8 +38,8 @@ import io.mockk.mockk
 import java.math.BigDecimal
 import java.util.concurrent.Executors
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
@@ -94,6 +97,7 @@ class EntryFormOnRoomTest {
         mockk { coEvery { this@mockk(any(), any(), any()) } returns emptyList() },
         room.currencies,
         savedEntries,
+        room.instalments,
         saved
     ).apply {
         opened += this
@@ -125,6 +129,46 @@ class EntryFormOnRoomTest {
     )
 
     private suspend fun undoLast() = room.undoSaved(savedEntries.notice.value!!.entry!!).getOrThrow()
+
+    // Tags
+
+    @Test
+    fun `tags are saved, kept while Android closes the app, and come along when it is repeated`() = runBlocking<Unit> {
+        val saved = SavedStateHandle()
+        form(saved) { start(walletId = "cash") }.apply {
+            onAmountChanged("5")
+            onTagsChanged(listOf("Holiday 2027", "Rome"))
+        }
+        form(saved.afterProcessDeath()) { start(walletId = "cash") }.apply {
+            assertThat(uiState.value.tags).containsExactly("Holiday 2027", "Rome").inOrder()
+            saveIt()
+        }
+        val first = all().single()
+        assertThat(first.tags).containsExactly("Holiday 2027", "Rome").inOrder()
+
+        form { start(repeatId = first.id) }.apply {
+            assertThat(uiState.value.tags).containsExactly("Holiday 2027", "Rome").inOrder()
+            onTagsChanged(listOf("Rome"))
+            saveIt()
+        }
+        assertThat(all().map { it.tags }).containsExactly(listOf("Holiday 2027", "Rome"), listOf("Rome"))
+        undoLast()
+        assertThat(all().single().tags).hasSize(2)
+    }
+
+    @Test
+    fun `the tags of an edited transaction can be taken away, and that can be undone`() = runBlocking<Unit> {
+        room.add(RoomWallet.transfer("t", "10.00").copy(tags = listOf("Trip"))).getOrThrow()
+        form { start(transactionId = "t") }.apply {
+            assertThat(hasChanges.first()).isFalse()
+            onTagsChanged(emptyList())
+            assertThat(hasChanges.first()).isTrue()
+            saveIt()
+        }
+        assertThat(room.stored("t").tags).isEmpty()
+        undoLast()
+        assertThat(room.stored("t").tags).containsExactly("Trip")
+    }
 
     // What the bank has
 
@@ -165,6 +209,103 @@ class EntryFormOnRoomTest {
         val interest = all().single()
         assertThat(interest.isChecked).isTrue()
         assertThat(interest.amount).isEqualTo(BigDecimal("8.00"))
+    }
+
+    // Instalments
+
+    private suspend fun addCard() = room.wallets.insertWallet(
+        Wallet(id = "card", name = "Visa", balance = BigDecimal.ZERO, currency = "USD", kind = WalletKind.CARD, creditLimit = BigDecimal("1000"))
+    )
+
+    @Test
+    fun `a purchase in instalments is written down with its first part, and undone as a whole`() = runBlocking {
+        addCard()
+        form { start(walletId = "card", type = TransactionType.EXPENSE) }.apply {
+            onAmountChanged("100")
+            onDescriptionChanged("TV")
+            assertThat(uiState.value.offersInstalments).isTrue()
+            onInstalmentsChanged("")
+            save()
+            assertThat(uiState.value.instalmentsError).isNotNull()
+            onInstalmentsChanged("3")
+            saveIt()
+        }
+        assertThat(all().single().amount).isEqualTo(BigDecimal("33.33"))
+        with(room.recurring.getAll().first().single()) {
+            assertThat(instalmentTotal).isEqualTo(BigDecimal("100.00"))
+            assertThat(description).isEqualTo("TV")
+            assertThat(times).isEqualTo(3)
+            assertThat(nextIndex).isEqualTo(1)
+        }
+        room.assertBalances("card" to "-33.33")
+
+        assertThat(savedEntries.notice.value!!.undo!!.act()).isTrue()
+        assertThat(all()).isEmpty()
+        assertThat(room.recurring.getAll().first()).isEmpty()
+        room.assertBalances("card" to "0.00")
+    }
+
+    @Test
+    fun `a purchase is split or paid in instalments, not both`() = runBlocking {
+        addCard()
+        form { start(walletId = "card", type = TransactionType.EXPENSE) }.apply {
+            assertThat(uiState.value.canBeSplit).isTrue()
+            onInstalmentsChanged("3")
+            assertThat(uiState.value.canBeSplit).isFalse()
+            split.onSplit()
+            assertThat(uiState.value.isSplit).isFalse()
+            onInstalmentsChanged(null)
+            split.onSplit()
+            assertThat(uiState.value.isSplit).isTrue()
+            assertThat(uiState.value.offersInstalments).isFalse()
+        }
+        Unit
+    }
+
+    @Test
+    fun `what was typed about instalments does not count for another wallet or type`() = runBlocking {
+        addCard()
+        form { start(walletId = "card", type = TransactionType.EXPENSE) }.apply {
+            onAmountChanged("100")
+            onInstalmentsChanged("3")
+            onWalletSelected(wallets.getValue("bank"))
+            assertThat(uiState.value.offersInstalments).isFalse()
+            saveIt()
+        }
+        assertThat(all().single().amount).isEqualTo(BigDecimal("100.00"))
+        assertThat(room.recurring.getAll().first()).isEmpty()
+    }
+
+    @Test
+    fun `the number of months is still there after Android has closed the app`() = runBlocking {
+        addCard()
+        val saved = SavedStateHandle()
+        val open: AddTransactionViewModel.() -> Unit = { start(walletId = "card", type = TransactionType.EXPENSE) }
+        form(saved, open).apply {
+            onAmountChanged("0.05")
+            onInstalmentsChanged("6")
+        }
+        form(saved.afterProcessDeath(), open).apply {
+            assertThat(uiState.value.instalments).isEqualTo("6")
+            save()
+            // Less than a cent a month
+            assertThat(uiState.value.instalmentsError).isNotNull()
+        }
+        assertThat(all()).isEmpty()
+    }
+
+    @Test
+    fun `paying a card is no debt, and spending more than there is on it needs no warning`() = runBlocking {
+        addCard()
+        form { start(walletId = "bank", type = TransactionType.TRANSFER) }.apply {
+            onAmountChanged("5000")
+            onDestinationSelected(wallets.getValue("card"))
+            assertThat(uiState.value.canBeDebt).isFalse()
+            assertThat(uiState.value.overdraws).isTrue()
+            onWalletSelected(wallets.getValue("card"))
+            assertThat(uiState.value.overdraws).isFalse()
+        }
+        Unit
     }
 
     // What a transfer cost

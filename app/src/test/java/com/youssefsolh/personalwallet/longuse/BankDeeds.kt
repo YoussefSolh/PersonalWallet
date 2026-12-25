@@ -29,7 +29,9 @@ suspend fun Person.lookAtTheBank() {
             val difference = anyAmount(books.decimals(coin)).let { if (oneIn(2)) it else it.negate() }
             note("$difference $coin left over in ${wallet["name"]}")
             val changes = mapOf(id to difference)
-            val booked = expect(books.refusesAmount(difference.abs(), coin, changes), changes) { app.compare.adjust(id, difference) } ?: return
+            val booked = expect(books.refusesAmount(difference.abs(), coin, changes), changes) {
+                app.compare.adjust(id, difference, app.compare.observe(id, clock.now).first()!!.amount, clock.now)
+            } ?: return
             assertThat(books().entry(booked.id).isSet("isChecked")).isTrue()
             offerUndo(booked.id, books, previous = null)
         }

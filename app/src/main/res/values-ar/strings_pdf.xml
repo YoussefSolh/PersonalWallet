@@ -31,6 +31,10 @@
     <string name="pdf_wallet_in">الوارد</string>
     <string name="pdf_wallet_out">الصادر</string>
     <string name="pdf_wallet_end">في النهاية</string>
+    <string name="pdf_cards">بطاقات الائتمان</string>
+    <string name="pdf_cards_note">المبالغ المستحقة. المشتريات من الصادر، أما دفع الفاتورة فهو تحويل وليس مصروفًا.</string>
+    <string name="pdf_card_start">المستحق في البداية</string>
+    <string name="pdf_card_end">المستحق في النهاية</string>
     <string name="pdf_transactions_note">التحويلات والديون وتعديلات الرصيد مذكورة أيضًا، مع أنها ليست دخلًا ولا مصروفًا.</string>
     <string name="pdf_page">صفحة %1$s من %2$s</string>
     <string name="help_pdf_question">كيف أعطي شخصًا تقريرًا مطبوعًا؟</string>

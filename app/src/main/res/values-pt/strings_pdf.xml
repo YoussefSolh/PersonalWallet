@@ -28,6 +28,10 @@
     <string name="pdf_wallet_in">Entradas</string>
     <string name="pdf_wallet_out">Saídas</string>
     <string name="pdf_wallet_end">No fim</string>
+    <string name="pdf_cards">Cartões de crédito</string>
+    <string name="pdf_cards_note">O que se deve. As compras são saídas. Pagar a fatura é uma transferência, e não uma despesa.</string>
+    <string name="pdf_card_start">Dívida no início</string>
+    <string name="pdf_card_end">Dívida no fim</string>
     <string name="pdf_transactions_note">Transferências, dívidas e ajustes de saldo também aparecem na lista, embora não sejam receita nem despesa.</string>
     <string name="pdf_page">Página %1$s de %2$s</string>
     <string name="help_pdf_question">Como entrego um relatório em papel a alguém?</string>

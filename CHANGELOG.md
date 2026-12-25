@@ -11,6 +11,13 @@ What each version means for the people who use the app. The form follows
   the period before, a chart, spending by category, and each wallet with its balance before and after.
   If you want, it lists every transaction. "Report as PDF" is in the menu of the reports. You can save
   it, print it, or send it to a partner or the tax office.
+- Credit cards. A wallet can be a credit card, with a limit, a statement day and a due day if you like. Its
+  page shows what you owe, what is still available, the last bill with the day it is due and the next
+  one. "Pay the bill" fills in the amount. A wallet you have can become a card, and a wallet again.
+- Reminders of card bills, on the day they are due and, if you like, some days before.
+- "Left until pay day" plans the card bills that are due before that day.
+- An expense with a credit card can be paid in instalments. Each month one part is added, and the parts add
+  up to the price to the last cent. The rest can be paid at once from the page of the card.
 - A currency can have a second exchange rate, for countries with an official rate and another one that
   people really get. You type it, no update changes it, and a switch decides which of the two counts.
   A transfer between currencies offers what arrives at either rate.
@@ -23,6 +30,17 @@ What each version means for the people who use the app. The form follows
   your wallet and the list have one transaction. Each part can have a note, and the search finds it.
 - Exported tables have one line for each part of a split transaction, with the same code. The import
   of this app puts them together again.
+- Tags such as "Holiday 2027" hold together transactions of any category and wallet, up to ten for each.
+  A tap on a tag shows everything that has it and what it adds up to. The search and the filters know
+  tags too, and under Settings > Tags they are renamed, joined and deleted.
+- Tags are in the exported tables, and come along when transactions are imported: labels, tags or
+  events of Money Lover, Bluecoins, Money Manager, Wallet by BudgetBakers, Spendee, 1Money and My
+  Expenses, or a column with tags in any other file.
+
+### Fixed
+
+- A second, very quick tap on "Adjust balance" while comparing with the bank no longer books the
+  difference twice.
 
 ## [0.3.0] - 2026-12-24
 

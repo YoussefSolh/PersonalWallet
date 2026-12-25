@@ -28,6 +28,10 @@
     <string name="pdf_wallet_in">Entrées</string>
     <string name="pdf_wallet_out">Sorties</string>
     <string name="pdf_wallet_end">À la fin</string>
+    <string name="pdf_cards">Cartes de crédit</string>
+    <string name="pdf_cards_note">Ce qui est dû. Les achats sont des sorties. Payer le relevé est un transfert et non une dépense.</string>
+    <string name="pdf_card_start">Dû au début</string>
+    <string name="pdf_card_end">Dû à la fin</string>
     <string name="pdf_transactions_note">Les transferts, les dettes et les ajustements du solde figurent aussi dans la liste, bien qu\'ils ne soient ni des revenus ni des dépenses.</string>
     <string name="pdf_page">Page %1$s sur %2$s</string>
     <string name="help_pdf_question">Comment remettre un rapport sur papier à quelqu\'un ?</string>

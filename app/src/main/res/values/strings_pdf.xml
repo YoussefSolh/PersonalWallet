@@ -38,6 +38,11 @@
     <string name="pdf_wallet_in">Money in</string>
     <string name="pdf_wallet_out">Money out</string>
     <string name="pdf_wallet_end">At the end</string>
+    <!-- A table like that of the wallets. For a card the numbers are what is owed -->
+    <string name="pdf_cards">Credit cards</string>
+    <string name="pdf_cards_note">What is owed. Purchases are money out. Paying the bill is a transfer, and no expense.</string>
+    <string name="pdf_card_start">Owed at the start</string>
+    <string name="pdf_card_end">Owed at the end</string>
     <string name="pdf_transactions_note">Transfers, debts and balance adjustments are listed as well, although they are neither income nor spending.</string>
     <!-- At the foot of each page -->
     <string name="pdf_page">Page %1$s of %2$s</string>

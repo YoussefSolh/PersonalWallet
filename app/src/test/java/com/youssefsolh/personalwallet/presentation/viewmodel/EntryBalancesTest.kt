@@ -74,7 +74,8 @@ class EntryBalancesTest {
         mockk { coEvery { this@mockk(any()) } returns EntryHabits.NONE },
         mockk { coEvery { this@mockk(any(), any(), any()) } returns emptyList() },
         store.currencyRepository,
-        savedEntries
+        savedEntries,
+        mockk()
     )
 
     private fun balances() = store.wallets.values.map { it.balance.toPlainString() }

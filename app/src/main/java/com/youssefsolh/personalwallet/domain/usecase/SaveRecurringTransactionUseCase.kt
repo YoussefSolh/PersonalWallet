@@ -10,6 +10,7 @@ import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.Recurrence
 import com.youssefsolh.personalwallet.domain.util.RuleSchedule
 import com.youssefsolh.personalwallet.domain.util.resultOf
+import com.youssefsolh.personalwallet.domain.util.withSoundInstalments
 import javax.inject.Inject
 
 /**
@@ -86,7 +87,13 @@ class SaveRecurringTransactionUseCase @Inject constructor(
     }
 
     private fun RecurringTransaction.on(schedule: RuleSchedule, times: Int?): RecurringTransaction {
-        val planned = copy(startDate = schedule.start, nextIndex = schedule.done, endDate = times?.let(schedule::lastOf) ?: endDate)
+        val planned = copy(
+            startDate = schedule.start,
+            nextIndex = schedule.done,
+            endDate = times?.let(schedule::lastOf) ?: endDate,
+            // Of a purchase in instalments, only what is still counted from here on
+            instalmentTotal = instalmentTotal?.minus(amount * schedule.doneBefore.toBigDecimal())
+        ).withSoundInstalments()
         // The user has picked a day that happens to be one of the dates: a moment beside it, it stays one, see runsNumberOfTimes
         return if (times == null && planned.runsNumberOfTimes) planned.copy(endDate = planned.endDate?.xor(1L)) else planned
     }

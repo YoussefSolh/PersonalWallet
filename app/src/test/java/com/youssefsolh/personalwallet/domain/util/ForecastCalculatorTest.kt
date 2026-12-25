@@ -99,6 +99,20 @@ class ForecastCalculatorTest {
     }
 
     @Test
+    fun `the bill of a card is what is owed on it, and does not count twice, before it is paid and after`() = runTest {
+        home.card("card", statement = 5, due = 20)
+        home.spend("80", on = "2026-03-01", from = "card")
+        home.spend("30", on = "2026-03-10", from = "card")
+        val before = forecast()
+        assertThat(before.balances().distinct()).containsExactly("890")
+        home.move("80", on = "2026-03-15", from = "bank", to = "card")
+        assertThat(forecast().balances()).isEqualTo(before.balances())
+        // Written down for the due day of the next one
+        home.move("30", on = "2026-04-20", from = "bank", to = "card")
+        assertThat(forecast().balances()).isEqualTo(before.balances())
+    }
+
+    @Test
     fun `a transfer counts only when it leaves the wallets in the total, and saving is none of those`() = runTest {
         home.goal("holiday", "500")
         home.wallet("shop", "9999", isInTotal = false)

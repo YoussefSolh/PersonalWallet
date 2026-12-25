@@ -26,6 +26,10 @@
     <string name="pdf_wallet_in">Uang masuk</string>
     <string name="pdf_wallet_out">Uang keluar</string>
     <string name="pdf_wallet_end">Di akhir</string>
+    <string name="pdf_cards">Kartu kredit</string>
+    <string name="pdf_cards_note">Jumlah utang. Pembelian adalah uang keluar. Membayar tagihan adalah transfer, bukan pengeluaran.</string>
+    <string name="pdf_card_start">Utang di awal</string>
+    <string name="pdf_card_end">Utang di akhir</string>
     <string name="pdf_transactions_note">Transfer, utang, dan penyesuaian saldo juga dicantumkan, meskipun bukan pemasukan maupun pengeluaran.</string>
     <string name="pdf_page">Halaman %1$s dari %2$s</string>
     <string name="help_pdf_question">Bagaimana cara memberi seseorang laporan di atas kertas?</string>

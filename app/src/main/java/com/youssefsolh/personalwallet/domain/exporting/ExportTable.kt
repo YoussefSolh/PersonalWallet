@@ -29,6 +29,9 @@ enum class ExportColumn {
     /** What was written about a part of a transaction in several categories. */
     PART_NOTE,
 
+    /** Separated by commas, which no tag has in it. */
+    TAGS,
+
     /** The names of the pictures that belong to it. */
     PHOTOS,
     ID,
@@ -40,6 +43,11 @@ enum class ExportColumn {
     BALANCE_AFTER,
     CURRENT_BALANCE,
     IS_IN_TOTAL,
+
+    // Only when there are credit cards
+    CREDIT_LIMIT,
+    STATEMENT_DAY,
+    CARD_DUE_DAY,
     TARGET,
     TARGET_DATE,
     IS_FINISHED,
@@ -57,6 +65,9 @@ enum class ExportColumn {
     LAST_DAY,
     ASKS_FIRST,
     IS_PAUSED,
+
+    /** Only when something is paid in instalments: what it costs altogether. */
+    PRICE_IN_ALL,
 
     // Debts
     PERSON,

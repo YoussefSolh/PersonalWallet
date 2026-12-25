@@ -1,11 +1,15 @@
 package com.youssefsolh.personalwallet.domain.model
 
+import java.math.BigDecimal
+
 /** What the user wants to be reminded of, and at what time of the day. */
 data class ReminderSettings(
     /** Bills on the day they are due. */
     val bills: Boolean = true,
     /** Debts with people, on the due date and once more when it has passed. */
     val debts: Boolean = true,
+    /** Bills of credit cards, just like debts. */
+    val cards: Boolean = true,
     /** Another reminder of a bill or a debt so many days before. 0 for none. */
     val daysBefore: Int = 0,
     /** Tells quietly what was added by itself while the app was closed. */
@@ -23,7 +27,7 @@ data class ReminderSettings(
     }
 }
 
-/** A bill or a debt that has to be mentioned today. */
+/** A bill, a debt or the bill of a credit card that has to be mentioned today. */
 sealed interface Reminder {
     /** The day it is due. */
     val date: Long
@@ -40,4 +44,7 @@ sealed interface Reminder {
     ) : Reminder
 
     data class Debt(val debt: PersonDebtWithPayments, override val date: Long, override val daysLeft: Int) : Reminder
+
+    /** The bill of a credit card, with the [amount] that is open on it and on those before it. */
+    data class CardBill(val card: Wallet, val amount: BigDecimal, override val date: Long, override val daysLeft: Int) : Reminder
 }

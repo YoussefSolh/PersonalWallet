@@ -12,6 +12,7 @@ import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionPart
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
 import com.youssefsolh.personalwallet.domain.util.changesByWallet
 import com.youssefsolh.personalwallet.testutil.FixedTime
@@ -191,6 +192,27 @@ class WritePdfReportUseCaseTest {
         }
         assertThat(outcome.exceptionOrNull()).isInstanceOf(CancellationException::class.java)
         assertThat(stopped.rows).hasSize(500)
+    }
+
+    @Test
+    fun `a credit card is paid with a transfer, and only what was bought with it is spent`() = runBlocking<Unit> {
+        val cash = app.allWallets().first { it.id == "cash" }
+        app.wallets.insertWallet(
+            cash.copy(id = "card", name = "Card", kind = WalletKind.CARD, currency = "EUR", balance = BigDecimal.ZERO, openingBalance = BigDecimal.ZERO)
+        )
+        val day = time.at("2024-02-02")
+        fun entry(id: String, amount: String, type: TransactionType, category: String, from: String, to: String? = null) = Transaction(
+            id = id, amount = BigDecimal(amount), type = type, description = id, categoryId = category, fromWalletId = from, toWalletId = to, timestamp = day
+        )
+        app.add(entry("shoes", "80", TransactionType.EXPENSE, "expense_shopping", "card")).getOrThrow()
+        app.add(entry("bill", "30", TransactionType.TRANSFER, SystemCategories.TRANSFER, "bank", "card")).getOrThrow()
+
+        val year = ReportBuckets.Range(time.at("2024-01-01"), time.at("2025-01-01") - 1)
+        val paper = report(PdfChoice(year, withTransactions = true))
+        assertThat(paper.wallet("Card").numbers()).isEqualTo(listOf("0", "30", "80", "-50"))
+        assertThat(paper.wallet("Card").isCard).isTrue()
+        assertThat(paper.summary.report.totalExpense).isEquivalentAccordingToCompareTo(BigDecimal("80"))
+        assertThat(paper.rows.single { it.description == "bill" }.changes.map { it.wallet }).containsExactly("Bank; \"old\", main", "Card").inOrder()
     }
 
     @Test

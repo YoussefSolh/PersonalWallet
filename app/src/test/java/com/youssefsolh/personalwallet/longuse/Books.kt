@@ -23,6 +23,9 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
         fun time(column: String): Long = text(column).toLong()
         fun isSet(column: String): Boolean = text(column) == "1"
 
+        /** For a wallet. A credit card is none. */
+        val isGoal: Boolean get() = text("kind") in setOf("SAVINGS", "FINISHED_GOAL")
+
         /** Two rows say the same when only the time of their last change differs, or the zeros at the end of a number. */
         val meaning: String = columns.filterKeys { it !in CHANGED }.entries.joinToString { (column, value) ->
             "$column=" + if (column in NUMBERS && value != null) BigDecimal(value).stripTrailingZeros().toPlainString() else value
@@ -263,7 +266,7 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
         )
         private val CHANGED = setOf("updatedAt", "updated_at")
         private val NUMBERS = setOf(
-            "balance", "openingBalance", "goalAmount", "amount", "destination_amount", "amount_in_default_currency", "exchange_rate",
+            "balance", "openingBalance", "goalAmount", "creditLimit", "instalmentTotal", "amount", "destination_amount", "amount_in_default_currency", "exchange_rate",
             "exchange_rate_to_default"
         )
         private val DEBT_CATEGORIES = setOf("debt_lent", "debt_borrowed", "debt_repaid_to_me", "debt_repaid_by_me")
