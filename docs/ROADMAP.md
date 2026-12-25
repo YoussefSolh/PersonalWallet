@@ -37,16 +37,9 @@ screen reader and every language are checked by people, not only by tests.
 From 0.3 on, later versions may add to what is stored but not change it, and every update
 keeps all data.
 
-## After 1.0
-
-Sharing wallets with a partner or the family, without a server: each phone puts its
-changes, encrypted, into a folder that both can open. It starts only when people ask for it, and
-when simulated phones have changed the same things at the same time for thousands of rounds
-without a wrong balance.
-
 ## Not planned
 
-Connecting to banks, reading bank messages, advertising, and services that need the user's
+Connecting to banks, reading bank messages, advertising, sharing wallets between phones, and services that need the user's
 data to leave the phone.
 
 ## Gates
