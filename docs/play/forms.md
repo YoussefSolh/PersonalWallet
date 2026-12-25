@@ -195,6 +195,7 @@ and *share* means to pass it on to somebody else. This is everything that leaves
 | Notes about crashes | The app sends nothing. It hands a text to the user's own mail app, and the user decides. Google exempts what a user starts and expects |
 | Exports, reports as PDF and backups in a folder | The same: the user starts it and chooses where |
 | Entries, photos, names of people | They stay on the phone |
+| A sentence that fills in the form, typed or spoken | It is read on the phone and not kept. The keyboard app hears the voice; this app has no permission for the microphone and gets text only |
 
 **The open word is "accesses".** When a user restores a backup, the app reads it. Two readings are possible:
 
@@ -312,6 +313,7 @@ Each line is a sentence in the policy. The code has to keep it. Before a release
 | Google may delete the backups when its permission is taken back | The app keeps the permission after "Disconnect", says what may happen when it is taken back, and gives it back itself only after deleting the backups. [The list of tests](google-cloud.md) covers it |
 | The widgets show no amount while the app lock is on | `BalanceWidgetState.Locked`, and `WidgetGuard` for the other two |
 | The app reads no contacts and no other photos | No such permission in the finished manifest |
+| The app does not hear the user's voice | No `RECORD_AUDIO` in the finished manifest. Speech comes from the keyboard as text |
 | No advertising ID | No `com.google.android.gms.permission.AD_ID` in the finished manifest |
 | Data stays out of Android's own backup | `allowBackup="false"` and the rules for the transfer to a new phone |
 | Mails are deleted after one year at the latest | Not code: a yearly reminder in your calendar |

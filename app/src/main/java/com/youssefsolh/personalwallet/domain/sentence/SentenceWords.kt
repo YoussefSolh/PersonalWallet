@@ -1,0 +1,182 @@
+package com.youssefsolh.personalwallet.domain.sentence
+
+import com.youssefsolh.personalwallet.domain.sentence.words.arabicWords
+import com.youssefsolh.personalwallet.domain.sentence.words.bengaliWords
+import com.youssefsolh.personalwallet.domain.sentence.words.chineseWords
+import com.youssefsolh.personalwallet.domain.sentence.words.englishWords
+import com.youssefsolh.personalwallet.domain.sentence.words.frenchWords
+import com.youssefsolh.personalwallet.domain.sentence.words.hindiWords
+import com.youssefsolh.personalwallet.domain.sentence.words.indonesianWords
+import com.youssefsolh.personalwallet.domain.sentence.words.portugueseWords
+import com.youssefsolh.personalwallet.domain.sentence.words.russianWords
+import com.youssefsolh.personalwallet.domain.sentence.words.spanishWords
+
+/**
+ * The words of one language that mean something in a sentence about money. Each language is data in
+ * a file of its own; how the words are used is the same for all of them.
+ *
+ * A list is a text with commas between the entries. An entry can have several words. Capitals and
+ * accents make no difference.
+ */
+class SentenceWords(
+    /** Which day it was, by how many days ago that is: "yesterday" is 1. */
+    val daysAgo: Map<Int, String>,
+    /** From Monday to Sunday. The last one before today is meant. */
+    val weekdays: List<String>,
+    /** The same, for words that also mean something else. They count only after [beforeDay] or next to nothing. */
+    val unclearWeekdays: List<String> = emptyList(),
+    /** What stands in front of a day and goes with it: "on", "last". */
+    val beforeDay: String,
+    val afterDay: String = "",
+    /** From January to December. */
+    val months: List<String>,
+    /** Makes a number the day of a month: before it, or behind it. */
+    val beforeDayNumber: String = "",
+    val afterDayNumber: String = "",
+    /** Days of the month as words: "fifth=5". They need [beforeDayNumber]. */
+    val dayNumbers: String = "",
+    /** Whether [beforeDayNumber] is enough to make a number a day, as in "el 5". In "the 5 guys" it is not. */
+    val plainDayNumbers: Boolean = true,
+    val betweenDayAndMonth: String = "",
+    /** Whether the day can stand behind the month. */
+    val dayAfterMonth: Boolean = false,
+    /** Whether 5/12 is the 12th of May, unless the region says so. Null where it can be either, as in English. */
+    val monthFirst: Boolean? = false,
+    /** "3 days ago": what stands before the number, the words for days and weeks, and what stands behind them. */
+    val beforeAgo: String = "",
+    val afterAgo: String = "",
+    /** Behind the number of a year: "2026年". */
+    val yearWords: String = "",
+    val dayWords: String,
+    val weekWords: String,
+
+    /**
+     * Number words, "twenty=20". One that multiplies what stands before it is "ten=x10", and one that is added to a single
+     * digit before it "teen=+10". From 100 on all of them multiply, as "hundred" does.
+     */
+    val numbers: String,
+    /** Between number words: "two hundred and five". */
+    val numberJoins: String = "",
+    /** After a number: "and a half=0.5". */
+    val fractionsAfter: String = "",
+    /** Before a number, as in Hindi. */
+    val fractionsBefore: String = "",
+    /** What is said for the separator: "three point five". */
+    val pointWords: String = "",
+    /** "Three fifty" is 3.50. */
+    val pairsAreDecimals: Boolean = false,
+    /** The word with which a second number becomes the decimals: "tres con cincuenta". */
+    val decimalJoins: String = "",
+    /** The last digit counts tenths of the word before it: 一百五 is 150. */
+    val lastDigitIsTenth: Boolean = false,
+    /** Single digits come before the tens: "five and twenty". */
+    val unitsFirst: Boolean = false,
+    /** 60 and 80 go on to 79 and 99, as in French. */
+    val sixtyGoesOn: Boolean = false,
+
+    /** The words for a currency, or for all that share a name, see [CurrencyFamilies]. */
+    val currencies: Map<String, String>,
+    /** Everyday words, such as "livre", that are a currency only together with a word of [countries]. */
+    val currenciesWithCountry: Map<String, String> = emptyMap(),
+    /** Words for a country by the code of its currency, before or behind the currency: "Canadian" dollars. */
+    val countries: Map<String, String> = emptyMap(),
+    /** Hundredths, or thousandths where the currency has them. */
+    val smallCoins: String = "",
+    /** Tenths, as in Chinese. */
+    val tenthCoins: String = "",
+
+    /** Units, and things that are counted: the number before them is no amount. */
+    val countedThings: String,
+    /** Words whose number is a name: "bus 42". */
+    val numberedThings: String,
+    /** The same, for words whose number may also be the price. It is a name only beside another amount: "bus 42 3.50". */
+    val sometimesNumbered: String = "",
+    /** The last letters of a word for several things. A small number before it may be how many there are. */
+    val pluralEnding: String = "",
+    val beforeTime: String = "",
+    val unclearBeforeTime: String = "",
+    val afterTime: String = "",
+    /** "In total": the amount that counts stands next to it. */
+    val totals: String,
+
+    /** What stands before or behind the name of a wallet and goes with it: "with", "paid by". */
+    val beforeWallet: String,
+    val afterWallet: String = "",
+    /**
+     * Words for the same kind of wallet, each kind a list of its own. They find a wallet that is called just that: "debit"
+     * finds the wallet "Card", but "card" is not "Card of the bank", because there may be others.
+     */
+    val walletKinds: List<String>,
+
+    /** What stands before or behind an amount and goes with it: "for", "cost". */
+    val beforeAmount: String,
+    val afterAmount: String = "",
+    /** After an amount: more comes on top, and nobody has said how much. */
+    val more: String = "",
+    /** Between a price and how often it was paid: "3.50 times 2". */
+    val times: String = "",
+    /** What is given on top of a price. With another amount, or after "and", nobody has said what it comes to. */
+    val tips: String,
+    /**
+     * "Instead of". In front of an amount it says that this one was not paid. Where it stands between two amounts, as in
+     * Hindi, people don't agree which of them it was, so then it is neither.
+     */
+    val beforeUnpaid: String = "",
+    val betweenUnpaid: String = "",
+    /** Before two amounts that are the ends of a range. */
+    val between: String,
+    /** Between two amounts of which only one is right, or none: "10 or 12", "10 to 12". */
+    val or: String,
+    /** What stands between the parts of a category's name: "Food and drinks". Signs do so in every language. */
+    val nameJoins: String,
+    /** Says that money was spent. */
+    val spending: String,
+    /** Says that money came in, wherever it stands. */
+    val income: String,
+    /** The same, but only right before an amount: "got 50". */
+    val incomeBeforeAmount: String = "",
+    val transfer: String,
+    /** Says that money went somewhere. With [toWallet] and one of the user's wallets it is a transfer: "sent 50 to Savings". */
+    val sending: String,
+    val toWallet: String,
+    /** What follows a word of [transfer] or [debt] and makes it something to pay for: "transfer fee". */
+    val payable: String = "",
+    val debt: String,
+    /** Two words of a debt that can have a name between them: "paid=back". */
+    val debtPairs: String = "",
+    /** Small words that nobody wants at the beginning or end of a description. */
+    val beginnings: String,
+    val endings: String,
+
+    /** What the language writes together with a word, in front of it or behind it. */
+    val prefixes: String = "",
+    val suffixes: String = "",
+    /** Words that must not be taken apart, in a language without spaces. */
+    val wholeWords: String = "",
+    /** The ones of [prefixes] that a name can have or not. */
+    val article: String = ""
+) {
+    companion object {
+        /** The languages in which the app offers to read a sentence, by their two-letter codes. */
+        val offered: Set<String> = setOf("en", "ar", "es", "fr", "pt", "ru", "id", "hi", "bn", "zh")
+
+        /** Whether the app offers it in this language. Older versions of Java call Indonesian "in". */
+        fun isOffered(language: String): Boolean = (if (language == "in") "id" else language) in offered
+
+        /** The words of a language by its two-letter code, or null when it has none. */
+        fun of(language: String): SentenceWords? = when (language) {
+            "en" -> englishWords
+            "ar" -> arabicWords
+            "es" -> spanishWords
+            "fr" -> frenchWords
+            "pt" -> portugueseWords
+            "ru" -> russianWords
+            // The older code for Indonesian is what Java gives
+            "id", "in" -> indonesianWords
+            "hi" -> hindiWords
+            "bn" -> bengaliWords
+            "zh" -> chineseWords
+            else -> null
+        }
+    }
+}

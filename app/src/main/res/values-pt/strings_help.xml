@@ -42,6 +42,10 @@
     <string name="contact_no_mail_message">Você pode escrever para este endereço de outro dispositivo:</string>
 
     <string name="about_version">Versão %1$s</string>
+    <string-array name="whats_new_0_5_0">
+        <item>Registre uma despesa em uma frase, como “café 3,50 ontem dinheiro”. O app preenche o formulário e você salva.</item>
+        <item>Você também pode dizê-la, com o microfone do teclado.</item>
+    </string-array>
     <string-array name="whats_new_0_4_0">
         <item>Um recibo, várias categorias: divida uma transação, e os relatórios e orçamentos contam cada parte.</item>
         <item>Cartões de crédito com limite, fatura mensal e lembrete antes do vencimento. As compras podem ser pagas em parcelas.</item>

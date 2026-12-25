@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sentence_open">用一句话记账</string>
+    <string name="sentence_label">用一句话记账</string>
+    <string name="sentence_example">咖啡15元昨天现金</string>
+    <string name="sentence_hint">也可以说出来：点按键盘上的麦克风。</string>
+    <string name="sentence_fill_in">填写</string>
+    <string name="sentence_fill_in_anyway">仍然填写</string>
+    <string name="sentence_understood">已根据您的话填写</string>
+    <string name="sentence_part">%1$s: %2$s</string>
+    <string name="sentence_amount_missing">金额不够明确，请输入。</string>
+    <string name="sentence_other_currency">金额的货币是 %1$s，与钱包的货币不同。请输入金额。</string>
+    <string name="sentence_is_transfer">这看起来是钱包之间的转账。一句话只能填写收入和支出。如需转账，请在顶部选择“%1$s”。</string>
+    <string name="sentence_is_debt">这看起来是债务。一句话只能填写收入和支出。债务请在“%1$s”中添加。</string>
+
+    <string name="help_sentence_question">可以用一句话写下或说出一笔支出吗？</string>
+    <string name="help_sentence_answer">可以。点按“添加”，再点按“%1$s”。例如输入“%2$s”，然后点按“%3$s”。应用会填写金额、日期、钱包、类别和说明。请检查表单并自己保存：在此之前不会保存任何内容。想用说的，请点按键盘上的麦克风。转账和债务需在各自的表单中填写。</string>
+
+    <string name="privacy_sentence_title">用一句话记账</string>
+    <string name="privacy_sentence_text">应用在本设备上读取这句话，不会保留，也不会发送到任何地方。如果您用说的，是手机的键盘应用在聆听并把语音转成文字，适用其自己的隐私政策。本应用从不听取您的声音，也不会请求麦克风权限。</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A new transaction as a sentence, typed or spoken, on the form of a transaction -->
+    <!-- A small button -->
+    <string name="sentence_open">In one sentence</string>
+    <string name="sentence_label">In one sentence</string>
+    <!-- An example. Use what people pay for in your language, and words the app understands -->
+    <string name="sentence_example">coffee 3.50 yesterday cash</string>
+    <string name="sentence_hint">You can also speak: tap the microphone on your keyboard.</string>
+    <string name="sentence_fill_in">Fill in</string>
+    <string name="sentence_fill_in_anyway">Fill in anyway</string>
+    <!-- Above what the app has filled in from the sentence -->
+    <string name="sentence_understood">Filled in from your sentence</string>
+    <!-- One part of it. Example: Amount: $3.50 -->
+    <string name="sentence_part">%1$s: %2$s</string>
+    <string name="sentence_amount_missing">The amount wasn\'t clear. Please enter it.</string>
+    <!-- %1$s is the code of a currency, such as EUR -->
+    <string name="sentence_other_currency">The amount is in %1$s, but the wallet has another currency. Please enter the amount.</string>
+    <!-- %1$s is the name of what to choose there -->
+    <string name="sentence_is_transfer">This sounds like a transfer between wallets. A sentence can only fill in income and expenses. For a transfer, choose “%1$s” at the top.</string>
+    <string name="sentence_is_debt">This sounds like a debt. A sentence can only fill in income and expenses. You add debts under “%1$s”.</string>
+
+    <string name="help_sentence_question">Can I write or say an expense in one sentence?</string>
+    <!-- %1$s, %2$s and %3$s are the button, the example and the button from above -->
+    <string name="help_sentence_answer">Yes. Tap Add and then “%1$s”. Type, for example, “%2$s” and tap “%3$s”. The app fills in the amount, the day, the wallet, the category and the description. Check the form and save it yourself: nothing is saved before you do. To speak instead, tap the microphone on your keyboard. Transfers and debts have to be entered in their own forms.</string>
+
+    <string name="privacy_sentence_title">Entries as a sentence</string>
+    <string name="privacy_sentence_text">The app reads a sentence on this device. It does not keep the sentence and sends it nowhere. If you speak, the keyboard app of your phone listens and turns your voice into text, under its own privacy policy. This app never hears your voice and does not ask for the microphone.</string>
+</resources>

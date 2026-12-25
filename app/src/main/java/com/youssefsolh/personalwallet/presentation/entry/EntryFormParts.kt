@@ -235,7 +235,7 @@ private fun ChoiceButton(label: String, value: String, icon: ImageVector, onClic
 
 /** "Today", "Yesterday" or the date. */
 @Composable
-private fun dayLabel(timestamp: Long): String {
+internal fun dayLabel(timestamp: Long): String {
     val day = PickerDates.toPickerMillis(timestamp)
     val today = PickerDates.toPickerMillis(System.currentTimeMillis())
     return when (day) {
@@ -369,7 +369,9 @@ fun SuggestionChips(
     showsAmount: (EntrySuggestion) -> Boolean,
     onChosen: (EntrySuggestion) -> Unit,
     modifier: Modifier = Modifier,
-    chosen: PastEntry? = null
+    chosen: PastEntry? = null,
+    /** Another way to fill in the form, before them. */
+    first: (@Composable () -> Unit)? = null
 ) {
     val fillIn = stringResource(R.string.entry_suggestion_use)
     Row(
@@ -379,6 +381,7 @@ fun SuggestionChips(
             .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
+        first?.invoke()
         suggestions.forEach { suggestion ->
             val isChosen = suggestion.entry == chosen
             val name = suggestion.entry.description.ifBlank { suggestion.category?.displayName().orEmpty() }
