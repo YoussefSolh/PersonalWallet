@@ -118,7 +118,7 @@
     <string name="icon_tree">أشجار</string>
     <string name="icon_flower">زهرة</string>
     <string name="icon_sun">شمس</string>
-    <string name="icon_umbrella">مظلة</string>
+    <string name="icon_rain">مطر</string>
     <string name="icon_star">نجمة</string>
     <string name="icon_diamond">مجوهرات</string>
 </resources>

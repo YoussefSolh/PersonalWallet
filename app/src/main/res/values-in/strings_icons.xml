@@ -118,7 +118,7 @@
     <string name="icon_tree">Pohon</string>
     <string name="icon_flower">Bunga</string>
     <string name="icon_sun">Matahari</string>
-    <string name="icon_umbrella">Payung</string>
+    <string name="icon_rain">Hujan</string>
     <string name="icon_star">Bintang</string>
     <string name="icon_diamond">Perhiasan</string>
 </resources>

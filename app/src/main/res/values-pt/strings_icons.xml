@@ -118,7 +118,7 @@
     <string name="icon_tree">Árvores</string>
     <string name="icon_flower">Flor</string>
     <string name="icon_sun">Sol</string>
-    <string name="icon_umbrella">Guarda-chuva</string>
+    <string name="icon_rain">Chuva</string>
     <string name="icon_star">Estrela</string>
     <string name="icon_diamond">Joias</string>
 </resources>

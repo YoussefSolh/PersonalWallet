@@ -118,7 +118,7 @@
     <string name="icon_tree">গাছপালা</string>
     <string name="icon_flower">ফুল</string>
     <string name="icon_sun">সূর্য</string>
-    <string name="icon_umbrella">ছাতা</string>
+    <string name="icon_rain">বৃষ্টি</string>
     <string name="icon_star">তারা</string>
     <string name="icon_diamond">গয়না</string>
 </resources>

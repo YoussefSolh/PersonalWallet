@@ -135,7 +135,7 @@ enum class CategoryIcon(
     TREE(IconGroup.TRAVEL, R.string.icon_tree, R.drawable.symbol_forest, "🌲", "🌳"),
     FLOWER(IconGroup.TRAVEL, R.string.icon_flower, R.drawable.symbol_local_florist, "🌸", "🌺", "🌻", "🌹", "🌷", "💐"),
     SUN(IconGroup.TRAVEL, R.string.icon_sun, R.drawable.symbol_sunny, "☀️"),
-    UMBRELLA(IconGroup.TRAVEL, R.string.icon_umbrella, R.drawable.symbol_umbrella, "☂️", "☔"),
+    RAIN(IconGroup.TRAVEL, R.string.icon_rain, R.drawable.symbol_rainy, "☔", "☂️"),
     STAR(IconGroup.TRAVEL, R.string.icon_star, R.drawable.symbol_star, "⭐", "🌟");
 
     companion object {

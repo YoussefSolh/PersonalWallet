@@ -118,7 +118,7 @@
     <string name="icon_tree">पेड़</string>
     <string name="icon_flower">फूल</string>
     <string name="icon_sun">सूरज</string>
-    <string name="icon_umbrella">छाता</string>
+    <string name="icon_rain">बारिश</string>
     <string name="icon_star">तारा</string>
     <string name="icon_diamond">गहने</string>
 </resources>

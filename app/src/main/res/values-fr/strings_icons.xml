@@ -118,7 +118,7 @@
     <string name="icon_tree">Arbres</string>
     <string name="icon_flower">Fleur</string>
     <string name="icon_sun">Soleil</string>
-    <string name="icon_umbrella">Parapluie</string>
+    <string name="icon_rain">Pluie</string>
     <string name="icon_star">Étoile</string>
     <string name="icon_diamond">Bijoux</string>
 </resources>

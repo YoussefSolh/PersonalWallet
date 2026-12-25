@@ -118,7 +118,7 @@
     <string name="icon_tree">Деревья</string>
     <string name="icon_flower">Цветок</string>
     <string name="icon_sun">Солнце</string>
-    <string name="icon_umbrella">Зонт</string>
+    <string name="icon_rain">Дождь</string>
     <string name="icon_star">Звезда</string>
     <string name="icon_diamond">Украшения</string>
 </resources>

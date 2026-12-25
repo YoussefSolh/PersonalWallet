@@ -119,7 +119,7 @@
     <string name="icon_tree">Trees</string>
     <string name="icon_flower">Flower</string>
     <string name="icon_sun">Sun</string>
-    <string name="icon_umbrella">Umbrella</string>
+    <string name="icon_rain">Rain</string>
     <string name="icon_star">Star</string>
     <string name="icon_diamond">Jewelry</string>
 </resources>

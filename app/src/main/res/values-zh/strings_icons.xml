@@ -118,7 +118,7 @@
     <string name="icon_tree">树木</string>
     <string name="icon_flower">花</string>
     <string name="icon_sun">太阳</string>
-    <string name="icon_umbrella">雨伞</string>
+    <string name="icon_rain">雨</string>
     <string name="icon_star">星星</string>
     <string name="icon_diamond">珠宝</string>
 </resources>
