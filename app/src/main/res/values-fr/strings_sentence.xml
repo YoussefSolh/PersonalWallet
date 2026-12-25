@@ -3,18 +3,18 @@
     <string name="sentence_open">En une phrase</string>
     <string name="sentence_label">En une phrase</string>
     <string name="sentence_example">café 3,50 hier espèces</string>
-    <string name="sentence_hint">Vous pouvez aussi parler : touchez le micro de votre clavier.</string>
+    <string name="sentence_hint">Vous pouvez aussi parler : touchez le micro de votre clavier.</string>
     <string name="sentence_fill_in">Remplir</string>
     <string name="sentence_fill_in_anyway">Remplir quand même</string>
     <string name="sentence_understood">Rempli à partir de votre phrase</string>
     <string name="sentence_part">%1$s: %2$s</string>
     <string name="sentence_amount_missing">Le montant n\'était pas clair. Veuillez le saisir.</string>
     <string name="sentence_other_currency">Le montant est en %1$s, mais le portefeuille a une autre devise. Veuillez saisir le montant.</string>
-    <string name="sentence_is_transfer">Cela ressemble à un transfert entre portefeuilles. Une phrase ne peut remplir que des revenus et des dépenses. Pour un transfert, choisissez « %1$s » en haut.</string>
-    <string name="sentence_is_debt">Cela ressemble à une dette. Une phrase ne peut remplir que des revenus et des dépenses. Les dettes s\'ajoutent sous « %1$s ».</string>
+    <string name="sentence_is_transfer">Cela ressemble à un transfert entre portefeuilles. Une phrase ne peut remplir que des revenus et des dépenses. Pour un transfert, choisissez « %1$s » en haut.</string>
+    <string name="sentence_is_debt">Cela ressemble à une dette. Une phrase ne peut remplir que des revenus et des dépenses. Les dettes s\'ajoutent sous « %1$s ».</string>
 
-    <string name="help_sentence_question">Puis-je écrire ou dicter une dépense en une phrase ?</string>
-    <string name="help_sentence_answer">Oui. Appuyez sur Ajouter, puis sur « %1$s ». Écrivez par exemple « %2$s » et appuyez sur « %3$s ». L\'application remplit le montant, le jour, le portefeuille, la catégorie et la description. Vérifiez le formulaire et enregistrez-le vous-même : rien n\'est enregistré avant. Pour parler, touchez le micro de votre clavier. Les transferts et les dettes se saisissent dans leurs propres formulaires.</string>
+    <string name="help_sentence_question">Puis-je écrire ou dicter une dépense en une phrase ?</string>
+    <string name="help_sentence_answer">Oui. Appuyez sur Ajouter, puis sur « %1$s ». Écrivez par exemple « %2$s » et appuyez sur « %3$s ». L\'application remplit le montant, le jour, le portefeuille, la catégorie et la description. Vérifiez le formulaire et enregistrez-le vous-même : rien n\'est enregistré avant. Pour parler, touchez le micro de votre clavier. Les transferts et les dettes se saisissent dans leurs propres formulaires.</string>
 
     <string name="privacy_sentence_title">Saisir en une phrase</string>
     <string name="privacy_sentence_text">L\'application lit la phrase sur cet appareil. Elle ne la conserve pas et ne l\'envoie nulle part. Si vous parlez, c\'est l\'application de clavier de votre téléphone qui écoute et transforme votre voix en texte, selon sa propre politique de confidentialité. Cette application n\'entend jamais votre voix et ne demande pas l\'accès au micro.</string>

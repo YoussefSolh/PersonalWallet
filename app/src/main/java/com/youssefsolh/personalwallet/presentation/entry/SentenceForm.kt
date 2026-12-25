@@ -62,10 +62,13 @@ data class FilledIn(
     fun canBeUndone(state: AddTransactionUiState): Boolean = state.contents() == after
 }
 
-/** A sentence is offered for a new income or expense, as long as nobody has begun to fill in the form. */
+/**
+ * A sentence is offered for a new income or expense, as long as nobody has begun to fill in the form. It stays
+ * beside a suggestion that was tapped, so that the others keep their places.
+ */
 val AddTransactionUiState.offersSentence: Boolean
     get() = sentence == null && !isEditMode && !isSplit && type != TransactionType.TRANSFER && foundInWalletId == null &&
-        !byHand.amount && !byHand.description
+        !byHand.amount && !byHand.description && (chosenSuggestion != null || amount.isEmpty() && description.isEmpty())
 
 private fun AddTransactionUiState.contents(): List<Any?> = listOf(
     type, amount, description, categoryId, parts, sourceWalletId, destinationWalletId, tags, instalments, timestamp.takeIf { byHand.date }
