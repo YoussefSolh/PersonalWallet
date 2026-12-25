@@ -65,6 +65,8 @@ LONGEST_NAME = 30
 # About what a phone shows under an icon
 SHORT_NAME = 12
 DOMAIN = r"([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]"
+# The pages can also be in a folder of a website that is there already
+FOLDER = r"(/[a-z0-9]([a-z0-9-]*[a-z0-9])?)*"
 
 
 class Problem(Exception):
@@ -78,8 +80,9 @@ def read(path):
 # ---------------------------------------------------------------- the values
 
 def default_id(domain):
-    """tally.example becomes example.tally."""
-    result = ".".join(reversed(domain.split("."))).replace("-", "_")
+    """tally.example becomes example.tally, and big-house.example/tally becomes example.big_house.tally."""
+    host, *folders = domain.split("/")
+    result = ".".join([*reversed(host.split(".")), *folders]).replace("-", "_")
     if re.search(r"(^|\.)[^a-z]", result):
         raise Problem(f"{result} can't be an application id, because each part has to begin with a letter. "
                       "Choose one yourself with --application-id")
@@ -106,8 +109,9 @@ def problems_of(values):
         yield "--name: there is a space too many"
     if len(name) > LONGEST_NAME:
         yield f"--name: {len(name)} characters, Google Play allows {LONGEST_NAME}"
-    if not re.fullmatch(DOMAIN, domain):
-        yield "--domain: it should be like example.org, in small letters and without https:// (one with other letters in its form with xn--)"
+    if not re.fullmatch(DOMAIN + FOLDER, domain):
+        yield ("--domain: it should be like example.org or example.org/app, in small letters and without https:// "
+               "(one with other letters in its form with xn--)")
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]*@" + DOMAIN, mail):
         yield "--mail: it should be like help@example.org"
     if not developer or developer != " ".join(developer.split()) or len(developer) > 50 or re.search(r"[\[\]<>\"\\]", developer):
@@ -248,8 +252,9 @@ def by_hand(values, root):
     steps = []
     if len(values["name"]) > SHORT_NAME:
         steps.append(f"Look at the name under the icon: with {len(values['name'])} characters many phones cut it off.")
-    if not values["mail"].endswith(("@" + values["domain"], "." + values["domain"])):
-        steps.append(f"{values['mail']} is not on {values['domain']}. The address becomes public: is it really not your private one?")
+    host = values["domain"].split("/")[0]
+    if not values["mail"].endswith(("@" + host, "." + host)):
+        steps.append(f"{values['mail']} is not on {host}. The address becomes public: is it really not your private one?")
     if not values["repository"]:
         steps.append("The address of the source code, once it is certain: app.sourceUrl in gradle.properties and "
                      "\"repository\" in website/site.json. --repository fills in both.")
@@ -279,17 +284,18 @@ def by_hand(values, root):
 def self_test():
     first = {"name": "Kesh & Sue's", "domain": "kesh-sue.example", "mail": "help@kesh-sue.example", "developer": "Sam Müller",
              "application_id": "example.kesh_sue", "repository": ""}
-    second = {"name": "محفظتي 7", "domain": "wallet7.example", "mail": "help@wallet7.example", "developer": "Sam",
-              "application_id": "example.wallet7", "repository": "https://code.example/sam/wallet7"}
+    second = {"name": "محفظتي 7", "domain": "big-house.example/wallet7", "mail": "help@big-house.example", "developer": "Sam",
+              "application_id": "example.big_house.wallet7", "repository": "https://code.example/sam/wallet7"}
 
     assert default_id("my-app.co.example") == "example.co.my_app"
+    assert default_id("big-house.example/wallet7") == "example.big_house.wallet7"
     assert plain("Kesh & Sue's", "x.y") == "kesh-sues" and plain("Crème", "x.y") == "creme"
     assert plain("محفظتي 7", "example.wallet_7") == plain("Кошелёк X", "example.wallet_7") == "wallet-7"
     for values in (first, second):
         assert not list(problems_of(values)), list(problems_of(values))
     for key, wrong in {
         "name": ["", " Kesh", "Ke  sh", "Kesh\n", "[App name]", "Kesh!", "<Kesh>", 'Ke"sh', "Kesh\\", "7", "★ Kesh", "K" * 31],
-        "domain": ["https://kesh.example", "kesh", "Kesh.example", "kesh.example/", "-kesh.example", "ke sh.example", "käsh.example"],
+        "domain": ["https://kesh.example", "kesh", "Kesh.example", "kesh.example/", "kesh.example/Kesh", "kesh.example//kesh", "-kesh.example", "ke sh.example", "käsh.example"],
         "mail": ["kesh.example", "help@kesh", "help me@kesh.example", "help@[domain].example"],
         "developer": ["", "[Developer name]", "S" * 51, " Sam"],
         "application_id": ["kesh", "example.Kesh", "example.my app", "example.7kesh", "example.my-app", "example..kesh", "com.example.kesh", "com.android.kesh"],
@@ -354,7 +360,7 @@ def self_test():
 def main():
     parser = argparse.ArgumentParser(description="Gives the app its name, its application id and its addresses.")
     parser.add_argument("--name", help="the name of the app, the same in every language")
-    parser.add_argument("--domain", help="such as example.org")
+    parser.add_argument("--domain", help="such as example.org, or example.org/app for a folder of a website")
     parser.add_argument("--mail", help="for questions of the users; it becomes public")
     parser.add_argument("--developer", help="the name that Google Play shows")
     parser.add_argument("--application-id", help="without it, the domain backwards: org.example")

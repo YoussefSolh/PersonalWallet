@@ -84,7 +84,8 @@ def check_site(site):
     rules = {
         "name": (r"\S(.*\S)?", "the name of the app"),
         "developer": (r"\S(.*\S)?", "the name Google Play shows as the developer"),
-        "domain": (r"([a-z0-9-]+\.)+[a-z]{2,}", "a domain such as example.org, without https://"),
+        "domain": (r"([a-z0-9-]+\.)+[a-z]{2,}(/[a-z0-9-]+)*",
+                   "a domain such as example.org, or a folder of one such as example.org/app, without https://"),
         "mail": (r"[^@\s]+@([a-z0-9-]+\.)+[a-z]{2,}", "a mail address"),
         "repository": (r"https://\S+[^/\s]", "an address that starts with https://"),
         "date": (r"\d{4}-\d\d-\d\d", "a date such as 2027-01-14"),
@@ -388,7 +389,8 @@ def build_website(site, folder, release):
     # GitHub Pages forgets the domain when a new version of the pages comes without this file,
     # and without the other one it treats the pages as templates of its own
     (folder / ".nojekyll").touch()
-    if release:
+    # A folder of another website has nothing to tell GitHub
+    if release and "/" not in site["domain"]:
         write(folder / "CNAME", site["domain"] + "\n")
     return check_pages(folder)
 

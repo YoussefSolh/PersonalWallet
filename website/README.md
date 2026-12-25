@@ -26,7 +26,7 @@ here and in the app.
 |---|---|
 | `name` | The name of the app, the same in every language. With up to 9 characters, every store title keeps its full addition ("Name: Expense tracker"); with a longer name the script takes a shorter one |
 | `developer` | The name Google Play shows as the developer. It [may differ from your legal name](https://support.google.com/googleplay/android-developer/answer/13628312), but Google Play shows that one too |
-| `domain` | Your domain without `https://`, for example `example.org` |
+| `domain` | Your domain without `https://`, for example `example.org`. If the pages go into a folder of a website you have, with the folder: `example.org/app` |
 | `mail` | An address on this domain, not your private one. Set up forwarding and send yourself a test mail first |
 | `repository` | The address of the source code. It shows your GitHub name. If you do not want that, move the repository to a free GitHub organisation before |
 | `date` | The day from which the privacy policy and the terms apply, as `2027-01-14` |
@@ -47,6 +47,10 @@ The three pictures come from `app/src/test/screenshots`. Names of buttons come f
 when the app no longer has such a text. `python3 website/build.py --self-test` tests the script itself.
 
 ## 3. Put the pages online
+
+**In a folder of a website you have:** copy everything in `website/build/` into that folder, `app` for `example.org/app`, as it is. The
+pages are plain files, so this works beside WordPress as well: a real folder comes before WordPress' own addresses. Then open every
+page on your phone and go on with step 9. The rest of this section is for a domain of its own.
 
 [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) costs nothing for a
 public repository.
