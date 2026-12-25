@@ -58,7 +58,8 @@ class GuidePicturesTest : ScreenPictures() {
                 }
                 LaunchedEffect(Unit) {
                     targets.want(target)
-                    targets.find(target, inList = true)
+                    // The page is only there after the first layout
+                    while (!targets.find(target, inList = true)) withFrameNanos { }
                     targets.bringIntoView(target)
                 }
                 GuideOverlay(

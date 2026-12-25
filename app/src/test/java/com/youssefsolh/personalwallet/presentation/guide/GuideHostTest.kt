@@ -325,7 +325,9 @@ class GuideHostTest {
         rule.onNodeWithText("Add wallet").assertDoesNotExist()
         begin()
         text(R.string.guide_elsewhere).assertIsDisplayed()
-        rule.onNodeWithText("Add wallet").assertIsDisplayed()
+        // The whole of it
+        val button = rule.onNodeWithText("Add wallet").fetchSemanticsNode()
+        assertThat(button.boundsInRoot.height).isWithin(1f).of(button.size.height.toFloat())
         // The purse was not there. Nobody has to know that a step was left out
         text(R.string.guide_step, 1, 4).assertIsDisplayed()
     }
