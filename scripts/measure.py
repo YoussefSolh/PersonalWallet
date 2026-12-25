@@ -18,9 +18,9 @@ import subprocess
 import sys
 import time
 
-from emulator import PACKAGE, adb, install, prepare, print_log
+from emulator import CODE, PACKAGE, adb, install, prepare, print_log
 
-BENCHMARKS = f"{PACKAGE}.baselineprofile"
+BENCHMARKS = f"{CODE}.baselineprofile"
 ROUNDS = 5
 METRICS = {
     "timeToInitialDisplayMs": "until Home is there",
@@ -34,7 +34,7 @@ def places():
     # As on a phone that has had the app for a while: the code is compiled
     adb("shell", "cmd", "package", "compile", "-m", "speed", "-f", PACKAGE)
     adb("logcat", "-c")
-    adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.measured.MeasureActivity", "--ei", "rounds", str(ROUNDS))
+    adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/{CODE}.measured.MeasureActivity", "--ei", "rounds", str(ROUNDS))
     deadline = time.time() + 20 * 60
     while time.time() < deadline:
         lines = [line.split("Measured: ", 1)[1].strip() for line in adb("logcat", "-d", "-v", "tag", "-s", "Measured").splitlines()

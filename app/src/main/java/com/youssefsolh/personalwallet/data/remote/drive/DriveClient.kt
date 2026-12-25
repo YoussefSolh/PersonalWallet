@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.data.remote.drive
 
+import com.youssefsolh.personalwallet.BuildConfig
 import com.youssefsolh.personalwallet.data.backup.BackupFiles
 import com.youssefsolh.personalwallet.data.backup.StoredPhoto
 import com.youssefsolh.personalwallet.data.util.readTextUpTo
@@ -191,7 +192,7 @@ class DriveClient(
             // The token is for Google. Nothing that answers may send it, or a backup, somewhere else
             instanceFollowRedirects = false
             // Instead of the phone's model and Android version, which are sent by default
-            setRequestProperty("User-Agent", "PersonalWallet")
+            setRequestProperty("User-Agent", BuildConfig.PLAIN_NAME)
             if (token != null) setRequestProperty("Authorization", "Bearer $token")
         }
 

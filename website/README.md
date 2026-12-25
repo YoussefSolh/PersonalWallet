@@ -9,7 +9,7 @@ policy says. The page with the pictures weighs about 220 kB, the others less tha
 
 | | |
 |---|---|
-| `site.json` | the name of the app, its maker and all addresses on the pages. The app itself takes them from [gradle.properties](../docs/RELEASING.md#once-the-addresses-in-the-app) |
+| `site.json` | the name of the app, its maker and all addresses on the pages. The app itself takes them from [gradle.properties](../docs/RELEASING.md#once-the-name-the-application-id-and-the-addresses) |
 | `build.py` | fills them in, checks everything and writes the results. Needs Python 3.10 or later, nothing else |
 | `pages/en`, `pages/ar` | the texts of the pages |
 | `layout.html`, `style.css` | what all pages share |
@@ -19,6 +19,8 @@ policy says. The page with the pictures weighs about 220 kB, the others less tha
 ## 1. Fill in `site.json`
 
 Everything in [brackets] is still to be chosen. All of this becomes public.
+[One command](../docs/RELEASING.md#once-the-name-the-application-id-and-the-addresses) fills in all but `date` and `play`,
+here and in the app.
 
 | Field | What to enter |
 |---|---|

@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.data.exporting
 
+import com.youssefsolh.personalwallet.BuildConfig
 import com.youssefsolh.personalwallet.domain.exporting.CsvStyle
 import com.youssefsolh.personalwallet.domain.exporting.ExportChoice
 import com.youssefsolh.personalwallet.domain.exporting.ExportEverythingUseCase
@@ -42,6 +43,6 @@ class TablesExporter @Inject constructor(
         const val MIME_TYPE = "application/zip"
 
         /** The same in every language, so the files sort by date. */
-        fun fileName(now: Long): String = "personal-wallet-export-" + SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date(now)) + ".zip"
+        fun fileName(now: Long): String = BuildConfig.PLAIN_NAME + "-export-" + SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date(now)) + ".zip"
     }
 }

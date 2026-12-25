@@ -1,11 +1,16 @@
 """What the scripts that try the app on a connected emulator have in common."""
+import pathlib
 import re
 import subprocess
 import time
 import xml.etree.ElementTree as ElementTree
 
-PACKAGE = "com.youssefsolh.personalwallet"
-APP_NAME = "Personal Wallet"
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+# What Android knows the app by, and where its code lies, which is part of the names of its screens
+PACKAGE = re.search(r"^app\.applicationId=(\S+)", (ROOT / "gradle.properties").read_text(encoding="utf-8"), re.M)[1]
+CODE = "com.youssefsolh.personalwallet"
+APP_NAME = next(text.text.replace("\\", "") for text in ElementTree.parse(ROOT / "app/src/main/res/values/strings.xml").iter("string")
+                if text.get("name") == "app_name")
 TIMEOUT = 60
 TRANSFER_TRIES = 3
 # What a field for a password shows for each letter
@@ -195,7 +200,7 @@ def install(apk):
 
 
 def start():
-    adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
+    adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/{CODE}.MainActivity")
 
 
 def android_version():
@@ -244,4 +249,4 @@ def prepare():
 def print_log():
     """What the phone wrote about the app, for when a test has failed."""
     lines = adb("logcat", "-d", check=False).split("\n")
-    print("\n".join([line for line in lines if "AndroidRuntime" in line or PACKAGE in line][-120:]))
+    print("\n".join([line for line in lines if "AndroidRuntime" in line or PACKAGE in line or CODE in line][-120:]))

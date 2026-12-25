@@ -527,6 +527,36 @@ fine, but it should be made on purpose.
 - **Languages** were translated by machine. Each one needs a native reader before it is offered
   in the store. Portuguese is Brazilian, Chinese is simplified.
 
+## Name and application id
+
+- **One command changes the name**, `scripts/rename_app.py`. The name stands in `app_name`, in
+  `gradle.properties`, in `website/site.json` and as the heading of the README, and nowhere else. CI gives a
+  copy another name each time and fails where the old one is still written out.
+- **Sentences take the name from `app_name`**, and speak of "the app" with it where a language would have to
+  bend the name or give it a gender. A sentence that does without the name is better still.
+- **The name is the same in every language** once it is chosen, so people find in the store what a friend has
+  told them. Until then each language has its own.
+- **Exported files begin with the name** in small letters (`app.plainName`). Nothing in the app reads these
+  names: a backup is known by what is in it, so files from before a new name open as ever.
+- **Backups in a folder and in Google Drive are called `wallet-backup` and `wallet_backup`** and never change.
+  The app looks for its backups by these names, and clears away nothing that is called otherwise.
+- **The application id is not the package of the code.** Android and Google Play know the app by the first, and
+  only `app.applicationId` changes. The namespace stays `com.youssefsolh.personalwallet`: nobody sees it, and it is
+  in the names of the classes that WorkManager, the widgets on people's home screens, the folder of the database
+  schemas and the baseline profile remember. For the same reason the names of themes and of the Gradle project stay.
+- **What the app has stored keeps its name**: the database, the preference files and their keys, the keys in the
+  Android Keystore, the action for a new day and the marks inside backups. They are private to the app or part of
+  its files. With another name, an update would find nothing any more.
+- **The addresses of the content providers follow the application id** by themselves. Two apps on one phone can't
+  have the same.
+- **With another id it is another app.** Android installs it beside the old one, empty, and lets neither see
+  the data of the other. The way over is a backup, as a file or in a folder; `BackupOfAnotherAppIdTest` restores one
+  that version 0.4.0 has written. Settings are not part of it. Both apps can keep backups in the same folder, because
+  each clears away only its own. In Google Drive the hidden folder belongs to the project in Google Cloud and not to
+  the id, so the new app sees the old backups only if it belongs to the same project.
+- **The update from the first version is still tested under the first id**, because Android only installs an
+  update over an app with the same one.
+
 ## Speed
 
 - **The measure is ten years of use**: 20,000 transactions in 8 wallets, 60 categories, budgets, debts

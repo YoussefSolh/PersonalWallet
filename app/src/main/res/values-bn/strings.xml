@@ -41,7 +41,7 @@
     <string name="error_currency_in_use">কোনো ওয়ালেট, সঞ্চয়ের লক্ষ্য, বাজেট বা ধারে এখনও এই মুদ্রা ব্যবহার হচ্ছে, তাই এটি মোছা যাবে না।</string>
     <string name="error_currency_not_deletable">এটি আপনার ডিফল্ট মুদ্রা। আগে অন্য একটি মুদ্রা ডিফল্ট করুন।</string>
     <string name="error_currency_no_rate">এই মুদ্রার এখনও কোনো বিনিময় হার নেই। আগে একটি হার লিখুন, তারপর এটি ডিফল্ট করুন।</string>
-    <string name="error_not_a_backup_file">এই ফাইলটি ব্যক্তিগত ওয়ালেটের ব্যাকআপ নয়।</string>
+    <string name="error_not_a_backup_file">এই ফাইলটি এই অ্যাপের ব্যাকআপ নয়।</string>
     <string name="error_nothing_to_undo">পুনরুদ্ধারের আগের ডেটা আর রাখা নেই।</string>
     <string name="error_undo_not_possible">ধারটি বদলে গেছে, তাই এটি আর ফিরিয়ে আনা যাবে না।</string>
     <string name="error_backup_newer_version">এই ব্যাকআপ অ্যাপের আরও নতুন ভার্সনে তৈরি। পুনরুদ্ধার করতে অ্যাপটি আপডেট করুন।</string>
@@ -52,14 +52,14 @@
     <string name="type_transfer">ট্রান্সফার</string>
 
     <!-- Startup and app lock -->
-    <string name="startup_failed_title">ব্যক্তিগত ওয়ালেট নিজের ডেটা খুলতে পারেনি</string>
+    <string name="startup_failed_title">%1$s নিজের ডেটা খুলতে পারেনি</string>
     <string name="recovery_title">আপনার ডেটা খোলা যায়নি</string>
     <string name="recovery_message">এই ডিভাইসে সেভ করা ডেটা অ্যাপটি পড়তে পারছে না, তাই এটি খালি অবস্থায় শুরু হয়েছে। পুরোনো ডেটা মোছা হয়নি, রেখে দেওয়া হয়েছে। ব্যাকআপ থাকলে পরের স্ক্রিন থেকে তা পুনরুদ্ধার করতে পারবেন।</string>
-    <string name="lock_title">ব্যক্তিগত ওয়ালেট লক করা আছে</string>
+    <string name="lock_title">%1$s লক করা আছে</string>
     <string name="lock_unlock">আনলক করুন</string>
     <string name="lock_unavailable">অ্যাপ লক এই ডিভাইসের স্ক্রিন লক ব্যবহার করে, কিন্তু এখন কোনো স্ক্রিন লক সেট করা নেই। অ্যাপটি খুলতে PIN, প্যাটার্ন, পাসওয়ার্ড বা ফিঙ্গারপ্রিন্ট সেট করুন।</string>
     <string name="lock_open_settings">নিরাপত্তা সেটিংস খুলুন</string>
-    <string name="lock_prompt_title">ব্যক্তিগত ওয়ালেট আনলক করুন</string>
+    <string name="lock_prompt_title">%1$s আনলক করুন</string>
 
     <!-- Home -->
     <string name="dashboard_total_balance">মোট ব্যালেন্স</string>

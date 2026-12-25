@@ -3,9 +3,11 @@ package com.youssefsolh.personalwallet
 import com.youssefsolh.personalwallet.widget.BalanceWidgetViews
 import com.youssefsolh.personalwallet.widget.BalanceWidgetState
 import java.util.Locale
+import android.content.res.Configuration
 import android.widget.TextView
 import android.widget.FrameLayout
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -42,13 +44,13 @@ class LanguageTest {
 
     @Test
     fun choosingALanguageChangesTheAppAndCanBeTakenBack() {
-        // On the first screen, or on Home when another test has set the app up before
-        val english = hasText("Personal Wallet")
+        val english = screenIn("en")
+        val arabic = screenIn("ar")
         rule.waitFor(english, TIMEOUT_MS)
         val country = Locale.getDefault().country
 
         choose(AppLanguage.ARABIC)
-        rule.waitFor(hasText("المحفظة الشخصية"), TIMEOUT_MS)
+        rule.waitFor(arabic, TIMEOUT_MS)
         assertThat(AppLanguage.current()).isEqualTo(AppLanguage.ARABIC)
         // Amounts and dates go by the default locale, and the widget finds the language by itself
         assertThat(Locale.getDefault().language).isEqualTo("ar")
@@ -56,12 +58,19 @@ class LanguageTest {
         rule.waitUntil(TIMEOUT_MS) { widgetTitle() == "إجمالي الرصيد" }
 
         choose(AppLanguage.INDONESIAN)
-        rule.waitUntilGone(hasText("المحفظة الشخصية"), TIMEOUT_MS)
+        rule.waitUntilGone(arabic, TIMEOUT_MS)
         assertThat(AppLanguage.current()).isEqualTo(AppLanguage.INDONESIAN)
 
         choose(null)
         rule.waitFor(english, TIMEOUT_MS)
         assertThat(AppLanguage.current()).isNull()
+    }
+
+    /** The first screen, or Home when another test has set the app up before. The name of the app says nothing about the language. */
+    private fun screenIn(language: String): SemanticsMatcher {
+        val app = InstrumentationRegistry.getInstrumentation().targetContext
+        val texts = app.createConfigurationContext(Configuration(app.resources.configuration).apply { setLocale(Locale.forLanguageTag(language)) })
+        return hasText(texts.getString(R.string.first_start_begin)) or hasText(texts.getString(R.string.nav_home))
     }
 
     private fun widgetTitle(): String {

@@ -51,7 +51,7 @@ class FolderBackupNameTest {
     @Test
     fun `files of others are never taken for the app's own`() {
         val others = listOf(
-            "", "notes.json", "personal-wallet-2026-12-24.json", "wallet-backup.json", "wallet-backup-photos",
+            "", "notes.json", "my-app-2026-12-24.json", "wallet-backup.json", "wallet-backup-photos",
             "wallet_backup_1767225600000_1a2b3c4d.json", "my-$name", "$name.txt", name.toString().replace(".json", " (1).json"),
             name.toString().replace("2026-12-24", "2026-13-24"), name.toString().uppercase()
         )

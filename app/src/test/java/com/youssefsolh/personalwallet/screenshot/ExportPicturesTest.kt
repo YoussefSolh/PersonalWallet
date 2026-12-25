@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.screenshot
 
 import android.provider.Settings
+import com.youssefsolh.personalwallet.BuildConfig
 import com.youssefsolh.personalwallet.domain.exporting.ExportPeriod
 import com.youssefsolh.personalwallet.domain.exporting.range
 import com.youssefsolh.personalwallet.domain.model.Wallet
@@ -57,7 +58,7 @@ class ExportPicturesTest : ScreenPictures() {
         )
     }
 
-    private val file = ReadyFile("personal-wallet-export-2026-12-24.zip", size = 348_160, transactionCount = 2_418)
+    private val file = ReadyFile("${BuildConfig.PLAIN_NAME}-export-2026-12-24.zip", size = 348_160, transactionCount = 2_418)
     private val ready = ExportUiState(step = ExportStep.READY, file = file)
 
     private fun show(name: String, state: ExportUiState) = capture(name) { ExportContent(state, ExportActions()) }

@@ -41,7 +41,7 @@
     <string name="error_currency_in_use">यह करेंसी अभी किसी वॉलेट, बचत के लक्ष्य, बजट या उधार में इस्तेमाल हो रही है, इसलिए डिलीट नहीं की जा सकती।</string>
     <string name="error_currency_not_deletable">यह आपकी डिफ़ॉल्ट करेंसी है। पहले किसी दूसरी करेंसी को डिफ़ॉल्ट बनाएँ।</string>
     <string name="error_currency_no_rate">इस करेंसी का अभी कोई एक्सचेंज रेट नहीं है। पहले रेट डालें, फिर इसे डिफ़ॉल्ट बनाएँ।</string>
-    <string name="error_not_a_backup_file">यह फ़ाइल पर्सनल वॉलेट का बैकअप नहीं है।</string>
+    <string name="error_not_a_backup_file">यह फ़ाइल इस ऐप का बैकअप नहीं है।</string>
     <string name="error_nothing_to_undo">रीस्टोर से पहले का डेटा अब उपलब्ध नहीं है।</string>
     <string name="error_undo_not_possible">इसे अब वापस नहीं लिया जा सकता, क्योंकि उधार बदल चुका है।</string>
     <string name="error_backup_newer_version">यह बैकअप ऐप के नए वर्शन से बनाया गया था। इसे रीस्टोर करने के लिए ऐप अपडेट करें।</string>
@@ -52,14 +52,14 @@
     <string name="type_transfer">ट्रांसफ़र</string>
 
     <!-- Startup and app lock -->
-    <string name="startup_failed_title">पर्सनल वॉलेट अपना डेटा नहीं खोल सका</string>
+    <string name="startup_failed_title">%1$s ऐप अपना डेटा नहीं खोल सका</string>
     <string name="recovery_title">आपका डेटा नहीं खुल सका</string>
     <string name="recovery_message">ऐप इस डिवाइस पर सेव किया गया डेटा नहीं पढ़ पा रहा है, इसलिए वह खाली शुरू हुआ है। पुराना डेटा डिलीट नहीं किया गया, उसे रखा गया है। अगर आपके पास बैकअप है, तो उसे अगली स्क्रीन पर रीस्टोर कर सकते हैं।</string>
-    <string name="lock_title">पर्सनल वॉलेट लॉक है</string>
+    <string name="lock_title">%1$s ऐप लॉक है</string>
     <string name="lock_unlock">अनलॉक करें</string>
     <string name="lock_unavailable">ऐप लॉक इस डिवाइस के स्क्रीन लॉक का इस्तेमाल करता है, जो अब सेट नहीं है। ऐप खोलने के लिए PIN, पैटर्न, पासवर्ड या फ़िंगरप्रिंट सेट करें।</string>
     <string name="lock_open_settings">सुरक्षा सेटिंग खोलें</string>
-    <string name="lock_prompt_title">पर्सनल वॉलेट अनलॉक करें</string>
+    <string name="lock_prompt_title">%1$s अनलॉक करें</string>
 
     <!-- Home -->
     <string name="dashboard_total_balance">कुल बैलेंस</string>

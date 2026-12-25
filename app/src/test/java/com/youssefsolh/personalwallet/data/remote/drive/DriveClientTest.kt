@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.data.remote.drive
 
 import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.BuildConfig
 import com.youssefsolh.personalwallet.data.backup.StoredPhoto
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
@@ -54,7 +55,7 @@ class DriveClientTest {
         val (first, second) = server.requests
         assertThat("${first.method} ${first.path}").isEqualTo("GET /drive/v3/files")
         assertThat(first.header("Authorization")).isEqualTo("Bearer token-1")
-        assertThat(first.header("User-Agent")).isEqualTo("PersonalWallet")
+        assertThat(first.header("User-Agent")).isEqualTo(BuildConfig.PLAIN_NAME)
         assertThat(first.query).containsExactly(
             "spaces", "appDataFolder", "q", "name contains 'wallet_backup'", "orderBy", "createdTime desc",
             "fields", "nextPageToken,files(id,name,createdTime,size)"
