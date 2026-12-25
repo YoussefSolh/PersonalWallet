@@ -182,6 +182,10 @@ fine, but it should be made on purpose.
 - **Changing the default currency keeps what everything is worth.** When the new default uses its second rate, the other
   currencies get a second one as well, because their first ones have to stay comparable with online rates
   (`countedFrom`). Those second rates are not updated online. Going back takes them away again.
+- **An online rate next to second ones says so.** When the others are counted with a second rate of the default currency,
+  a currency with only its online rate makes totals wrong. Its form and the list say it, and the form offers the rate that fits,
+  if all come from the internet and from one day. It is nowhere stored which of two currencies a second rate is about, so it is told by
+  the numbers (`missingSecondRate`): at that rate the default currency is worth less. A rate the user has typed is taken at its word.
 - **A tap on a rate in a transfer is about the rate.** When the amount changes afterwards, what arrives follows at that
   rate. What somebody has typed as arrived stays as it is.
 - **Restoring a backup never changes what counts.** A second rate that is missing here is added, but not switched on.

@@ -179,6 +179,7 @@ fun AddCurrencyContent(state: AddCurrencyUiState, actions: AddCurrencyActions, o
                     defaultCode = defaultCode,
                     onRateChanged = actions.onSecondRateChanged,
                     onUsedChanged = actions.onSecondRateUsed,
+                    missing = state.missingSecondRate,
                     // The last thing to fill in
                     onDone = actions.onSave
                 )

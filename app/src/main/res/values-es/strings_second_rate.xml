@@ -12,4 +12,9 @@
     <string name="export_column_uses_second_rate">Convertida con el segundo tipo de cambio</string>
     <string name="help_second_rate_question">Mi moneda tiene un tipo de cambio oficial, pero obtengo otro. ¿Qué puedo hacer?</string>
     <string name="help_second_rate_answer">Abre la moneda en “%2$s”, dentro de %1$s, y escribe un segundo tipo de cambio. La opción “%3$s” decide cuál de los dos cuenta para los totales y los informes. En una transferencia entre monedas puedes elegir cualquiera de los dos con un toque. El segundo tipo de cambio solo lo cambias tú.</string>
+    <string name="second_rate_missing">El tipo de cambio en línea de %2$s no encaja con el segundo tipo de cambio de %1$s con el que se calculan tus otras monedas. Los totales con %2$s serían incorrectos. Escribe abajo un segundo tipo de cambio y úsalo para convertir.</string>
+    <string name="second_rate_missing_list">El tipo de cambio en línea no encaja con el segundo tipo de cambio de %1$s con el que se calculan tus otras monedas. Los totales con %2$s son incorrectos. Toca aquí y escribe un segundo tipo de cambio.</string>
+    <string name="second_rate_missing_later">El tipo de cambio en línea de %2$s no encaja con el segundo tipo de cambio de %1$s con el que se calculan tus otras monedas. Los totales con %2$s serían incorrectos. Después de guardar, abre %2$s en los ajustes, en “%3$s”, y escribe un segundo tipo de cambio.</string>
+    <string name="second_rate_missing_use">Usar como segundo tipo de cambio: %1$s</string>
+    <string name="second_rate_missing_unknown">La app no puede calcular este tipo de cambio. Para eso hacen falta tipos de cambio en línea del mismo día para todas estas monedas.</string>
 </resources>

@@ -146,7 +146,8 @@ fun AddWalletContent(
                     stringResource(R.string.currency_rate_missing)
                 else -> null
             },
-            enabled = !state.currencyLocked
+            enabled = !state.currencyLocked,
+            currencies = state.currencies
         )
         SwitchRow(
             title = stringResource(R.string.wallet_in_total_title),

@@ -12,4 +12,9 @@
     <string name="export_column_uses_second_rate">Convertida pela segunda taxa</string>
     <string name="help_second_rate_question">Minha moeda tem uma taxa oficial, mas consigo outra. O que posso fazer?</string>
     <string name="help_second_rate_answer">Abra a moeda em “%2$s”, em %1$s, e informe uma segunda taxa. A opção “%3$s” decide qual das duas vale para totais e relatórios. Em uma transferência entre moedas, você pode escolher qualquer uma com um toque. A segunda taxa só é alterada por você.</string>
+    <string name="second_rate_missing">A taxa online de %2$s não combina com a segunda taxa de %1$s, usada para calcular suas outras moedas. Os totais com %2$s ficariam errados. Informe uma segunda taxa abaixo e use-a para converter.</string>
+    <string name="second_rate_missing_list">A taxa online não combina com a segunda taxa de %1$s, usada para calcular suas outras moedas. Os totais com %2$s estão errados. Toque aqui e informe uma segunda taxa.</string>
+    <string name="second_rate_missing_later">A taxa online de %2$s não combina com a segunda taxa de %1$s, usada para calcular suas outras moedas. Os totais com %2$s ficariam errados. Depois de salvar, abra %2$s nos ajustes, em “%3$s”, e informe uma segunda taxa.</string>
+    <string name="second_rate_missing_use">Usar como segunda taxa: %1$s</string>
+    <string name="second_rate_missing_unknown">O app não consegue calcular essa taxa para você. Para isso são necessárias taxas online do mesmo dia para todas essas moedas.</string>
 </resources>

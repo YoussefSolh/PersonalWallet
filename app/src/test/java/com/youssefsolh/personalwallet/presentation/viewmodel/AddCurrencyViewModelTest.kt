@@ -7,6 +7,7 @@ import com.youssefsolh.personalwallet.domain.repository.ExchangeRateSource
 import com.youssefsolh.personalwallet.domain.usecase.AddCurrencyUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetOnlineRateUseCase
 import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
+import com.youssefsolh.personalwallet.domain.util.MissingSecondRate
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import com.youssefsolh.personalwallet.testutil.LocaleRule
@@ -242,6 +243,52 @@ class AddCurrencyViewModelTest {
         viewModel.save()
         advanceUntilIdle()
         assertThat(stored("EUR").secondRate).isEqualTo(worked)
+    }
+
+    /** The pound was made the default while its second rate, 90,000 for a dollar, was in use. The first one is 15,000. */
+    private fun poundIsDefault() {
+        store.currencies.clear()
+        store.currencies["LBP"] = Currency(code = "LBP", name = "Pound", symbol = "L", isDefault = true, createdAt = 1L)
+        store.currencies["USD"] = Currency(
+            code = "USD", name = "US Dollar", symbol = "$", exchangeRateToDefault = BigDecimal.ONE.divide(BigDecimal(15_000), Currency.RATE_PRECISION),
+            createdAt = 1L, lastRateUpdate = System.currentTimeMillis(), secondRate = BigDecimal.ONE.divide(BigDecimal(90_000), Currency.RATE_PRECISION),
+            usesSecondRate = true
+        )
+    }
+
+    @Test
+    fun `a new currency whose online rate does not go with the others says so, and one tap puts it right`() = runTest(testDispatcher) {
+        poundIsDefault()
+        answer = CompletableDeferred(Result.success(mapOf("USD" to BigDecimal.ONE, "LBP" to BigDecimal(15_000), "GBP" to BigDecimal("0.75"))))
+        viewModel.start(null)
+        advanceUntilIdle()
+        choose("GBP")
+        assertThat(state.missingSecondRate).isNull()
+        viewModel.fetchRate()
+        advanceUntilIdle()
+        val suggestion = state.missingSecondRate!!.suggestion!!
+
+        viewModel.onSecondRateChanged(suggestion.toPlainString())
+        // It is there, but does not count yet
+        assertThat(state.missingSecondRate).isNotNull()
+        viewModel.onSecondRateUsed(true)
+        assertThat(state.missingSecondRate).isNull()
+        viewModel.save()
+        advanceUntilIdle()
+        assertThat(stored("GBP").convert(BigDecimal("75"), stored("USD"))).isEqualTo(BigDecimal("100.00"))
+        assertThat(stored("GBP").convert(BigDecimal("75"), stored("LBP"))).isEqualTo(BigDecimal("9000000.00"))
+    }
+
+    @Test
+    fun `an existing one says so as well, but not about a rate the user types`() = runTest(testDispatcher) {
+        poundIsDefault()
+        store.currencies["EUR"] = eur.copy(exchangeRateToDefault = BigDecimal("0.00006"))
+        viewModel.start("EUR")
+        advanceUntilIdle()
+        // Fetched on another day than that of the dollar
+        assertThat(state.missingSecondRate).isEqualTo(MissingSecondRate(suggestion = null))
+        viewModel.onRateChanged("0.00001")
+        assertThat(state.missingSecondRate).isNull()
     }
 
     @Test

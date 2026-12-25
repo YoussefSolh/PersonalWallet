@@ -15,7 +15,9 @@ import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.CurrencySymbols
 import com.youssefsolh.personalwallet.domain.util.Limits
+import com.youssefsolh.personalwallet.domain.util.MissingSecondRate
 import com.youssefsolh.personalwallet.domain.util.cutTo
+import com.youssefsolh.personalwallet.domain.util.missingSecondRate
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.domain.util.withShownSymbols
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
@@ -340,6 +342,18 @@ data class AddCurrencyUiState(
     /** A rate can be left out at first, but not be taken away again: budgets may be counted with it. A second one needs a first. */
     val needsRate: Boolean
         get() = !isDefault && (secondRate.text.isNotBlank() || inApp.any { it.code == code && it.hasRate })
+
+    /** Set when the online rate on the form does not go with those that the other currencies are counted with. */
+    val missingSecondRate: MissingSecondRate?
+        get() = rate.value?.let { first ->
+            inApp.missingSecondRate(
+                Currency(
+                    code = code, name = name, symbol = symbol, exchangeRateToDefault = first, isDefault = isDefault,
+                    isManualRate = !isUpdatedOnline, createdAt = 0L, lastRateUpdate = rate.fetchedAt,
+                    secondRate = secondRate.value, usesSecondRate = usesSecondRate
+                )
+            )
+        }
 
     private val others: List<Currency> get() = inApp.filterNot { it.code == code }
 

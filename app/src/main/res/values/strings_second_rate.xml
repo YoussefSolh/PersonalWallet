@@ -19,4 +19,10 @@
     <string name="help_second_rate_question">My currency has an official rate, but I get another one. What can I do?</string>
     <!-- %1$s: Settings, %2$s: Currencies, %3$s: the name of a switch -->
     <string name="help_second_rate_answer">Open the currency under “%2$s” in %1$s and enter a second rate. The switch “%3$s” decides which of the two counts for totals and reports. In a transfer between currencies you can choose either one with a tap. The second rate is only changed by you.</string>
+    <!-- %1$s: the code of the default currency, %2$s: that of this currency, %3$s: Currencies, a page of the settings -->
+    <string name="second_rate_missing">The online rate of %2$s does not fit the second rate of %1$s that your other currencies are counted with. Totals with %2$s would be wrong. Please enter a second rate below and use it for converting.</string>
+    <string name="second_rate_missing_list">The online rate does not fit the second rate of %1$s that your other currencies are counted with. Totals with %2$s are wrong. Tap here and enter a second rate.</string>
+    <string name="second_rate_missing_later">The online rate of %2$s does not fit the second rate of %1$s that your other currencies are counted with. Totals with %2$s would be wrong. After saving, please open %2$s in the settings under “%3$s” and enter a second rate.</string>
+    <string name="second_rate_missing_use">Use as second rate: %1$s</string>
+    <string name="second_rate_missing_unknown">The app can’t work out this rate for you. That takes online rates of the same day for all these currencies.</string>
 </resources>

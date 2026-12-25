@@ -15,6 +15,8 @@ import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
+import com.youssefsolh.personalwallet.domain.util.missingSecondRate
+import com.youssefsolh.personalwallet.presentation.rates.MissingSecondRateNote
 import com.youssefsolh.personalwallet.presentation.viewmodel.NewCurrency
 
 /**
@@ -33,7 +35,9 @@ fun CurrencySection(
     modifier: Modifier = Modifier,
     error: UiText? = null,
     hint: String? = null,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    /** Those of the app, for telling whether the rate of a [new] one goes with theirs. */
+    currencies: List<Currency> = emptyList()
 ) {
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         PickerField(
@@ -60,6 +64,11 @@ fun CurrencySection(
                 onRateChanged = onRateChanged,
                 onFetch = onFetchRate
             )
+            if (currencies.missingSecondRate(new.toCurrency(now = 0L)) != null) {
+                MissingSecondRateNote(
+                    stringResource(R.string.second_rate_missing_later, defaultCode, new.currency.code, stringResource(R.string.settings_currencies))
+                )
+            }
         }
     }
 }

@@ -247,7 +247,8 @@ private fun MoneyFields(state: EditPersonDebtUiState, actions: EditPersonDebtAct
             defaultCode = state.defaultCurrencyCode,
             onRateChanged = actions.onRateChanged,
             onFetchRate = actions.onFetchRate,
-            error = state.currencyError
+            error = state.currencyError,
+            currencies = state.currencies
         )
     }
 }

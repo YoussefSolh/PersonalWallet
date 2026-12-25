@@ -12,4 +12,9 @@
     <string name="export_column_uses_second_rate">Dikonversi dengan kurs kedua</string>
     <string name="help_second_rate_question">Mata uang saya punya kurs resmi, tetapi saya mendapat kurs lain. Apa yang bisa saya lakukan?</string>
     <string name="help_second_rate_answer">Buka mata uang itu di “%2$s” dalam %1$s, lalu masukkan kurs kedua. Tombol “%3$s” menentukan kurs mana yang dipakai untuk total dan laporan. Saat transfer antar mata uang, Anda bisa memilih salah satunya dengan sekali ketuk. Kurs kedua hanya diubah oleh Anda.</string>
+    <string name="second_rate_missing">Kurs online %2$s tidak cocok dengan kurs kedua %1$s yang dipakai untuk menghitung mata uang Anda yang lain. Total dengan %2$s akan salah. Masukkan kurs kedua di bawah dan pakai untuk konversi.</string>
+    <string name="second_rate_missing_list">Kurs online tidak cocok dengan kurs kedua %1$s yang dipakai untuk menghitung mata uang Anda yang lain. Total dengan %2$s salah. Ketuk di sini dan masukkan kurs kedua.</string>
+    <string name="second_rate_missing_later">Kurs online %2$s tidak cocok dengan kurs kedua %1$s yang dipakai untuk menghitung mata uang Anda yang lain. Total dengan %2$s akan salah. Setelah menyimpan, buka %2$s di pengaturan pada “%3$s” dan masukkan kurs kedua.</string>
+    <string name="second_rate_missing_use">Pakai sebagai kurs kedua: %1$s</string>
+    <string name="second_rate_missing_unknown">Aplikasi tidak bisa menghitung kurs ini untuk Anda. Untuk itu diperlukan kurs online dari hari yang sama untuk semua mata uang ini.</string>
 </resources>

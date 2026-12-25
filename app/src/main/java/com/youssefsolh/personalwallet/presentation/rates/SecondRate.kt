@@ -1,20 +1,31 @@
 package com.youssefsolh.personalwallet.presentation.rates
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
+import com.youssefsolh.personalwallet.domain.util.MissingSecondRate
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.presentation.ui.common.NumberField
+import com.youssefsolh.personalwallet.presentation.ui.common.QuietButton
 import com.youssefsolh.personalwallet.presentation.ui.common.SwitchRow
 import com.youssefsolh.personalwallet.presentation.ui.common.bothDirections
 import com.youssefsolh.personalwallet.presentation.ui.common.formatOpenly
@@ -31,16 +42,36 @@ fun SecondRateSection(
     defaultCode: String,
     onRateChanged: (String) -> Unit,
     onUsedChanged: (Boolean) -> Unit,
+    missing: MissingSecondRate? = null,
     onDone: (() -> Unit)? = null
 ) {
     val value = rate.value
+    if (missing != null) {
+        MissingSecondRateNote(stringResource(R.string.second_rate_missing, defaultCode, code)) {
+            if (missing.suggestion == null) {
+                Text(stringResource(R.string.second_rate_missing_unknown), style = MaterialTheme.typography.bodyMedium)
+            } else {
+                QuietButton(
+                    onClick = {
+                        onRateChanged(missing.suggestion.toPlainString())
+                        onUsedChanged(true)
+                    }
+                ) { Text(stringResource(R.string.second_rate_missing_use, formatRate(defaultCode, missing.suggestion, code))) }
+            }
+        }
+    }
     NumberField(
         value = rate.text,
         onValueChange = onRateChanged,
         label = stringResource(R.string.second_rate_label, defaultCode, 1),
         symbol = code,
         error = rate.error,
-        hint = if (value != null) bothDirections(value, code, defaultCode) else stringResource(R.string.second_rate_hint),
+        hint = when {
+            value != null -> bothDirections(value, code, defaultCode)
+            // That says it can be left empty
+            missing != null -> null
+            else -> stringResource(R.string.second_rate_hint)
+        },
         onDone = onDone
     )
     if (value != null) {
@@ -50,6 +81,23 @@ fun SecondRateSection(
             checked = isUsed,
             onCheckedChange = onUsedChanged
         )
+    }
+}
+
+/** Says that a rate does not go with the others. It appears when a rate has been fetched, and is read out then. */
+@Composable
+fun MissingSecondRateNote(text: String, modifier: Modifier = Modifier, more: @Composable () -> Unit = {}) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Icon(Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(text, style = MaterialTheme.typography.bodyMedium)
+            more()
+        }
     }
 }
 

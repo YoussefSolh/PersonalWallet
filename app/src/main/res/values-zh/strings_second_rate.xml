@@ -12,4 +12,9 @@
     <string name="export_column_uses_second_rate">按第二汇率换算</string>
     <string name="help_second_rate_question">我的货币有官方汇率，但我实际换到的不同，怎么办？</string>
     <string name="help_second_rate_answer">在%1$s的“%2$s”中打开该货币，输入第二汇率。“%3$s”开关决定总额和报表按哪个汇率计算。在不同货币之间转账时，点一下即可选用其中任意一个。第二汇率只有你自己能更改。</string>
+    <string name="second_rate_missing">%2$s 的在线汇率与计算你其他货币所用的 %1$s 第二汇率不匹配。包含 %2$s 的总额会出错。请在下方输入第二汇率，并用它换算。</string>
+    <string name="second_rate_missing_list">在线汇率与计算你其他货币所用的 %1$s 第二汇率不匹配。包含 %2$s 的总额不正确。点按此处并输入第二汇率。</string>
+    <string name="second_rate_missing_later">%2$s 的在线汇率与计算你其他货币所用的 %1$s 第二汇率不匹配。包含 %2$s 的总额会出错。保存后，请在设置的“%3$s”中打开 %2$s，并输入第二汇率。</string>
+    <string name="second_rate_missing_use">用作第二汇率：%1$s</string>
+    <string name="second_rate_missing_unknown">应用无法为你算出这个汇率。这需要所有这些货币同一天的在线汇率。</string>
 </resources>
