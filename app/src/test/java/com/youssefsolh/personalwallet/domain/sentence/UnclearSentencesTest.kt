@@ -156,6 +156,44 @@ class UnclearSentencesTest {
     }
 
     @Test
+    fun `a bare number beside a price with decimals or a currency may be a price as well`() {
+        val sentences = mapOf(
+            "en" to listOf("lunch 12 coffee 3.20", "coffee 4 and cake 3.50", "now 65 was 89.99", "taxi 20 \$5 coffee", "taxi 20 5 dollars coffee", "lunch 12 groceries 3.20"), "ar" to listOf("غداء 12 قهوة 3.20", "قهوة 4 وكيك 3.50"),
+            "es" to listOf("almuerzo 12 café 3.20", "ahora 65 antes 89.99"), "fr" to listOf("déjeuner 12 café 3.20", "café 4 et gâteau 3.50"), "pt" to listOf("almoço 12 café 3.20", "café 4 e bolo 3.50"),
+            "ru" to listOf("обед 12 кофе 3.20"), "hi" to listOf("खाना 12 कॉफ़ी 3.20"), "bn" to listOf("খাবার 12 কফি 3.20"), "zh" to listOf("午饭12咖啡3.20")
+        )
+        for ((language, list) in sentences) check(language) { for (sentence in list) amounts(sentence to null) }
+        check("en") {
+            amounts(
+                "bus 14 2.50" to "2.50", "2 tickets \$26" to "26.00", "2 shirts \$26" to "26.00", "2 shirts 26.50" to "26.50", "\$26 2 shirts" to "26.00", "bus 14 \$3" to "3.00", "BA 245 89.50" to "89.50",
+                "insurance 2026 450.50" to "450.50", "coffee 3.50 at 8" to "3.50", "size 42 shoes 59.90" to "59.90", "2 kg apples 3.20" to "3.20", "2 coffees at 3.50" to null, "beer 2 x 3.50" to "3.50", "dinner 45.50 for 4" to "45.50"
+            )
+        }
+    }
+
+    @Test
+    fun `split between so many is not said for sure`() {
+        for ((language, sentence) in mapOf("en" to "dinner 48 between 4", "es" to "cena 48 entre 4", "fr" to "dîner 48 entre 4", "pt" to "jantar 48 entre 4")) check(language) { amounts(sentence to null) }
+    }
+
+    @Test
+    fun `the price of each one in Arabic needs no preposition`() = check("ar") {
+        amounts("اقلام الواحد 4" to null, "تذاكر الواحدة 50" to null, "3 تذاكر الواحد 50" to null)
+    }
+
+    @Test
+    fun `things that are usually counted are not shared`() = check("en") {
+        amounts("eggs 30 for 4" to null, "bottles 24 for 6" to null, "dinner 45 for 4" to "45.00")
+    }
+
+    @Test
+    fun `wages in the plural are paid rather than received`() {
+        for ((language, sentence) in listOf("en" to "salaries staff 900", "en" to "salaries 900", "es" to "sueldos 900", "fr" to "salaires 900", "pt" to "salários 900", "ar" to "رواتب 900")) {
+            assertThat(sentence to SentenceReader().read(sentence, language, context()).run { type to isTypeUnsure }).isEqualTo(sentence to (null to true))
+        }
+    }
+
+    @Test
     fun `quantities are not prices`() = check("en") {
         amounts("water 6x1.5l 4" to "4.00", "paper 3 rolls 6" to "6.00", "levis 501 80" to "80.00", "2 cola 4 chips 3" to null, "3 oranges 2" to null, "12 a head 48" to null)
     }

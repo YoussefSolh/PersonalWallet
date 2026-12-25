@@ -242,8 +242,9 @@ fine, but it should be made on purpose.
 ## An entry as a sentence
 
 - **An empty field is better than a wrong amount.** The number with a currency is the amount, else the one with decimals.
-  Of two or more bare numbers none is taken, with three exceptions: people or things that share a much larger amount
-  over 12 ("45 for 4"), a quantity ("2 kg", "2 shirts"), and a name right before the price ("bus 42 3").
+  But as soon as another number could be a price too, before or behind it, none is taken: "lunch 12 coffee 3.20" and
+  "coffee 3 cake 4" stay empty. A number is no price when it says how many share a much larger amount over 12 ("45 for 4"),
+  when it counts something ("2 kg", "2 shirts"), and when it is a name or a time right before the price ("bus 42 3").
   Nothing is added up. Change, coupons, banknotes, old prices, tips, ranges and the price of one piece leave the amount
   empty, and the form asks for it. Rules for paying with a note and for old and new prices existed for a day; they made
   "gave 20 for 4" a 4.

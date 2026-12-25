@@ -120,7 +120,7 @@ internal val portugueseWords = SentenceWords(
     more = "mais gorjeta, mais a gorjeta, e gorjeta, e a gorjeta, mais entrega, mais a entrega, mais frete, mais o frete, mais taxa, mais iva, mais, e pouco, e picos, e tal",
     tips = "gorjeta, gorjetas, caixinha",
     beforeUnpaid = "em vez de, ao invés de, em lugar de, no lugar de",
-    sharedBy = "para, pra, entre",
+    sharedBy = "para, pra",
     forOne = "cada, cada um, cada uma, por pessoa, por cabeça, por unidade, a unidade, o quilo, por quilo, a peça, por hora, a hora, o litro, o metro",
     beforePrice = "a",
     beforeForOne = "cada um a, cada uma a, cada um por, preço unitário, cada um, cada uma",
@@ -134,6 +134,7 @@ internal val portugueseWords = SentenceWords(
     spending = "paguei, gastei, comprei, pagamos, gastamos, compramos, pagar, comprar, gasto, compra, pedi, custou, custaram, encomendei",
     income = "outras receitas, ganhei, ganho, reembolso, restituição, devolução, renda, rendimento, rendimentos, receita, me pagaram, me pagou, " +
         "pagaram-me, pagou-me, me deram, me deu, deram-me, deu-me, vendi, venda de, me transferiu, caiu o salário, cashback, dividendos",
+    severalWages = "salários, ordenados, pensões, aposentadorias, mesadas",
     besideWages = "mensal, semanal, anual, empresa, trabalho, escritório, primeiro, primeira, novo, mês, ano, natal, natalino, projeto, adiantamento, líquido, bruto, banco, caiu, fim, este, 13º, extra",
     wages = "trabalho autônomo, freela, salário, ordenado, bônus, bónus, décimo terceiro, aposentadoria, pensão, mesada, vencimento",
     received = "recebi, recebido, recebemos",

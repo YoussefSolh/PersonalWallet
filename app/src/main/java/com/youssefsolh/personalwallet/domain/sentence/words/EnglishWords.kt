@@ -169,6 +169,7 @@ internal val englishWords = SentenceWords(
     spending = "paid, spent, bought, pay, spend, buy, purchased, cost, costs, ordered",
     income = "earned, earn, got paid, paid me, pays me, refund, refunded, got back, income, sold, tips received, cashback, reimbursement, " +
         "reimbursed, freelance income, dividend, dividends, gave me, sent me, was paid, been paid",
+    severalWages = "salaries, bonuses, pensions, paychecks, stipends",
     besideWages = "monthly, weekly, annual, yearly, year, end, year end, first, second, last, new, christmas, holiday, company, employer, work, office, job, project, advance, payment, net, gross, bank, deposit, month, extra, raise, arrived, came, transfer, full, half, part time",
     wages = "freelance, salary, wage, wages, paycheck, paycheque, payday, bonus, pension, stipend",
     received = "received, receive, won",

@@ -258,3 +258,5 @@ pendapatan sewa 900.000 tanggal 1 rekening bank | 900000 | income day=2026-03-01
 arisan 100.000 senin | 100000 | day=2026-03-16 | arisan
 minuman Rp7.500 tunai hari ini | 7500 | currency=IDR wallet=cash day=2026-03-18 | minuman
 grooming 75.000 kartu biru #bimo | 75000 | wallet=blue #bimo | grooming
+// Not from the exam that was judged blind: two prices, of which only the second has decimals
+soto 12.000 kopi 3.200 | - | ~ | ~

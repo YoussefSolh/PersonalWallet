@@ -257,3 +257,5 @@ interest 4.12 joint | 4.12 | income/- wallet=joint | interest
 utilities 133.07 | 133.07 | category=utilities | utilities
 gas and snacks 52.30 on wed | 52.30 | day=2026-03-11/2026-03-18/- category=fuel/coffee/- | gas and snacks (on wed)
 vending machine $1.25 cash today | 1.25 | currency=USD wallet=cash day=2026-03-18 | vending machine
+// Not from the exam that was judged blind: two prices, of which only the second has decimals
+lunch 12 coffee 3.20 | - | ~ | ~

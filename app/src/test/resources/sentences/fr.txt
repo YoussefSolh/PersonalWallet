@@ -257,3 +257,5 @@ revenus locatifs 900 le 1er compte bancaire | 900 | income day=2026-03-01 wallet
 écran 1299 | 1299 |  | écran
 distributeur 1,25 aujourdhui | 1.25 | day=2026-03-18/- | distributeur (aujourdhui)
 canapé 459 euros compte bancaire 28 février | 459 | currency=EUR day=2026-02-28 wallet=bank | canapé
+// Not from the exam that was judged blind: two prices, of which only the second has decimals
+déjeuner 12 café 3,20 | - | ~ | ~

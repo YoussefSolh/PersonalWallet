@@ -258,3 +258,5 @@ ontem 17 reais sorvete | 17 | currency=BRL day=2026-03-17 | sorvete
 marmita 18 vr | 18 |  | marmita (vr)
 ônibus pra santos 63 reais 9 de março #trabalho | 63 | currency=BRL day=2026-03-09 #trabalho | ônibus pra santos
 condomínio 612,48 conta bancária dia 10 | 612.48 | day=2026-03-10 wallet=bank | condomínio
+// Not from the exam that was judged blind: two prices, of which only the second has decimals
+almoço 12 café 3,20 | - | ~ | ~

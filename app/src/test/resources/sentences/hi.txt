@@ -258,3 +258,5 @@ coffee 150 yesterday | 150 | day=2026-03-17/- | coffee (yesterday)
 सिनेमा और पॉपकॉर्न शनिवार शाम 734 नीला कार्ड | 734 | day=2026-03-14 wallet=blue | सिनेमा और पॉपकॉर्न (शाम)
 कल 70 रुपये आइसक्रीम | 70 | currency=INR day=2026-03-17 | आइसक्रीम
 bhai ko 500 diye | 500 | ~ | ~
+// Not from the exam that was judged blind: two prices, of which only the second has decimals
+खाना 12 कॉफ़ी 3.20 | - | ~ | ~

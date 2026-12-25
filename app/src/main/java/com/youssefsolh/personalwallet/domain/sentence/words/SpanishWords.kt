@@ -129,7 +129,7 @@ internal val spanishWords = SentenceWords(
     more = "más propina, más la propina, y propina, y la propina, más iva, más envío, más el envío, más, y pico",
     tips = "propina, propinas",
     beforeUnpaid = "en vez de, en lugar de, en vez de los",
-    sharedBy = "para, entre",
+    sharedBy = "para",
     forOne = "cada uno, cada una, cada, por persona, por cabeza, por unidad, la unidad, el kilo, por kilo, la pieza, por pieza, la hora, por hora, el litro, el metro, c/u",
     beforePrice = "a",
     beforeForOne = "cada uno a, cada una a, precio unitario, cada uno, cada una",
@@ -144,6 +144,7 @@ internal val spanishWords = SentenceWords(
     income = "ingresos por alquiler, ingreso por alquiler, cobré, cobrado, he cobrado, ingreso, ingresos, gané, ganado, reembolso, devolución, " +
         "me devolvieron, reintegro, me pagaron, me pagó, me dieron, me dio, vendí, venta de, propinas recibidas, me ingresaron, " +
         "me regalaron, me regaló, me han pagado, me depositaron, me transfirió, cashback, dividendos",
+    severalWages = "salarios, sueldos, nóminas, bonos, aguinaldos, pensiones",
     besideWages = "mensual, semanal, anual, empresa, trabajo, oficina, primer, primera, primero, nuevo, nueva, mes, año, navidad, navideña, extra, proyecto, anticipo, neto, bruto, banco, llegó, este, fin, verano",
     wages = "trabajo independiente, salario, sueldo, nómina, quincena, bono, aguinaldo, paga extra, pensión",
     received = "recibí, recibido, he recibido",

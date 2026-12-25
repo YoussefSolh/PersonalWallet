@@ -43,8 +43,8 @@ class SentenceExamTest {
     @Test fun chinese() = exam("zh")
 
     @Test
-    fun `every language has 200 sentences, none of them twice`() {
-        LANGUAGES.forEach { language -> assertEquals(language, 200, read(language).questions.distinctBy { it.text }.size) }
+    fun `every language has 200 sentences and one that was added, none of them twice`() {
+        LANGUAGES.forEach { language -> assertEquals(language, 201, read(language).questions.distinctBy { it.text }.size) }
     }
 
     @Test

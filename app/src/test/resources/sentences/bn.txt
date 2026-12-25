@@ -258,3 +258,5 @@ bazar 1540 cash | 1540 | wallet=cash/- | bazar (cash)
 foodpanda order ৩৪৫.৫০ | 345.50 |  | foodpanda order
 pathao ১২০ টাকা আজ | 120 | currency=BDT day=2026-03-18 | pathao
 grocery ১২৫০ বিকাশ গতকাল | 1250 | day=2026-03-17 | grocery (বিকাশ)
+// Not from the exam that was judged blind: two prices, of which only the second has decimals
+খাবার ১২ কফি ৩.২০ | - | ~ | ~
