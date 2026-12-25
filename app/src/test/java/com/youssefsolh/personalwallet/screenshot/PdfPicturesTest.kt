@@ -95,7 +95,10 @@ class PdfPicturesTest : ScreenPictures() {
     fun `in the other languages the headings fit`() {
         for (tag in listOf("es", "fr", "in", "pt", "ru")) {
             use(tag)
-            report(PdfSamples.summary(), PdfSamples.transactions(10)).save(tag, 0, 1)
+            val report = report(PdfSamples.summary(), PdfSamples.transactions(10))
+            repeat(report.count) { assertStaysOnThePaper(report.pictureOf(it), "$tag, page $it") }
+            // The longest words
+            if (tag == "fr" || tag == "ru") report.save(tag, 0, 1)
         }
     }
 
@@ -103,7 +106,7 @@ class PdfPicturesTest : ScreenPictures() {
     fun `everything as long as it can be, on Letter`() {
         val report = report(PdfSamples.long, PdfSamples.longTransactions, Paper.LETTER)
         repeat(report.count) { assertStaysOnThePaper(report.pictureOf(it), "the long one, page $it") }
-        report.save("long", 0, 1, 2, 3, 5)
+        report.save("long", 0, 3)
     }
 
     @Test
