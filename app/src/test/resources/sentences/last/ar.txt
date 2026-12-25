@@ -1,0 +1,110 @@
+// Sentences and what must be read from them. See SentenceExamTest for how this is written.
+@language ar
+@zone Africa/Cairo
+@now 2026-03-18T14:20
+@separators ٫ ٬
+@currency EGP ج.م
+@currency USD $
+@currency EUR €
+@wallet cash EGP نقد
+@wallet bank EGP حساب بنكي
+@wallet blue EGP البطاقة الزرقاء
+@wallet travel EUR كاش السفر
+@wallet joint EGP مصروف البيت
+@category +salary راتب
+@category +freelance عمل حر
+@category +investment استثمار
+@category +gift هدية
+@category +bonus مكافأة
+@category +rental دخل الإيجار
+@category +refund استرداد
+@category +other دخل آخر
+@category rent الإيجار أو القرض العقاري
+@category food الطعام
+@category groceries البقالة
+@category transport المواصلات
+@category utilities الماء والكهرباء
+@category entertainment الترفيه
+@category shopping التسوق
+@category health الصحة والعلاج
+@category education التعليم
+@category travel السفر
+@category bills الفواتير
+@category fitness الرياضة واللياقة
+@category pets الحيوانات الأليفة
+@category home المنزل والحديقة
+@category subscriptions الاشتراكات
+@category insurance التأمين
+@category personal_care العناية الشخصية
+@category clothing الملابس
+@category fuel الوقود
+@category internet الإنترنت والهاتف
+@category coffee القهوة والوجبات الخفيفة
+@category gifts هدايا للآخرين
+@category charity الصدقات والتبرعات
+@category car_maintenance صيانة السيارة
+@category restaurants المطاعم والمقاهي
+@category loans القروض والديون
+@category savings المدخرات
+@category children الأطفال ورعايتهم
+@category business مصاريف العمل
+@category parking المواقف ورسوم الطرق
+@category laundry الغسيل والتنظيف
+@category books الكتب والوسائط
+@category furniture الأثاث والأجهزة
+@category taxes الضرائب
+@category other مصروف آخر
+@category gym الجيم
+@category catfood أكل القطة
+@category mila ميلا
+
+قهوه ٣٥ | 35 | category=coffee/- | قهوه
+بنزين ٥٠٠ البطاقه الزرقاء | 500 | wallet=blue category=fuel/- | بنزين
+الايجار 6,000 يوم 1 | 6000 | day=2026-03-01 category=rent/- | الايجار
+الراتب 15,000 جنيه امبارح | 15000 | income currency=EGP day=2026-03-17 category=+salary/- | الراتب
+قبضت المرتب 9500 | 9500 | income category=+salary/- | (قبضت) المرتب
+مكافاة 2500 امس | 2500 | income day=2026-03-17 category=+bonus | مكافاة
+امبارح نقد | - | day=2026-03-17 wallet=cash |
+حوالي 60 او 70 جنيه مش فاكر | - | currency=EGP/- | ~
+٢ شاي ٣٠ جنيه | 30 | currency=EGP | ٢ شاي
+30 بيضة 165 | 165 |  | 30 بيضة
+لعبة بلايستيشن 5 1899.00 | 1899 |  | لعبة بلايستيشن 5
+٤ تذاكر سينما ٤٨٠ جنيه السبت | 480 | currency=EGP day=2026-03-14 | ٤ تذاكر سينما
+دكتور الاسنان ٤٠٠ يوم ٥ | 400 | day=2026-03-05 | دكتور الاسنان
+دكتور الأسنان 400 يوم 5 مارس | 400 | day=2026-03-05 | دكتور الأسنان
+دكتور 400 في 5/3/2026 | 400 | day=2026-03-05 | دكتور
+ورد 150 14 فبراير | 150 | day=2026-02-14 | ورد
+صيدلية 173.5 يوم التلات | 173.50 | day=2026-03-17 | صيدلية
+فطار 45 النهارده | 45 | day=2026-03-18 | فطار
+مبارح فطور ٣٠ ليرة | 30 | day=2026-03-17 currency=LBP/SYP/TRY/- | فطور
+عشرين جنيه بقشيش | 20 | currency=EGP | بقشيش
+حلويات مية وعشرين | 120 |  | حلويات
+الجيم 400 | 400 | category=gym | الجيم
+اشتراك الجيم ٤٠٠ البطاقة الزرقاء | 400 | wallet=blue category=gym | اشتراك (الجيم)
+المواصلات ٢٥ | 25 | category=transport | المواصلات
+التعليم 3500 حساب بنكي مصاريف المدرسة | 3500 | wallet=bank category=education | (التعليم) مصاريف المدرسة
+السفر 7400 تذاكر طيران | 7400 | category=travel | (السفر) تذاكر طيران
+اشتراكات نتفليكس 200 | 200 | category=subscriptions/- | (اشتراكات) نتفليكس
+قطار 42 يورو | 42 | currency=EUR | قطار
+تذكار 23 كاش السفر | 23 | wallet=travel | تذكار
+عطر 95 ريال سعودي | 95 | currency=SAR/- | عطر
+عطر 95 ريال | 95 | currency=SAR/QAR/OMR/YER/- | عطر
+نص كيلو جبنة رومي 140 | 140 |  | نص كيلو جبنة رومي
+منظفات 85 من مصروف البيت | 85 | wallet=joint | منظفات (من)
+مياه وغاز ١٦٠ مصروف البيت | 160 | wallet=joint | مياه وغاز
+كاش 60 سندوتشات | 60 | wallet=cash/- | (كاش) سندوتشات
+سندوتشات 60 كاش | 60 | wallet=cash/- | سندوتشات (كاش)
+رسوم بنكية 25 | 25 |  | رسوم بنكية
+شحن موبايل ١٠٠ | 100 |  | شحن موبايل
+رصيد ج.م 50 | 50 | currency=EGP | رصيد
+عشاء الساعة 8:30 340 جنيه | 340 | currency=EGP | عشاء (الساعة 8:30)
+عشاء 400 زائد 40 بقشيش | - |  | ~
+ساندوتش 45 في 2 | 45/- |  | ~
+غرفة 214 ميني بار 90 | 90 |  | غرفة 214 ميني بار
+حذاء مقاس 42 بسعر 590 جنيه | 590 | currency=EGP | حذاء مقاس 42 (بسعر)
+شقة 12 صيانة 150 مصروف البيت | 150 | wallet=joint | شقة 12 صيانة
+ايجار شقة الساحل وصلني 4000 | 4000 | income/- category=+rental/rent/- | ~
+دخل الإيجار 4000 يوم 1 حساب بنكي | 4000 | income day=2026-03-01 wallet=bank category=+rental | دخل الإيجار
+سلفت كريم 500 | 500/- | ~ other=DEBT | ~
+ادفع لي المربية 800 | 800 |  | ~
+الاطفال لعب 199 الحد | 199 | day=2026-03-15/- category=children/- | (الاطفال) لعب (الحد)

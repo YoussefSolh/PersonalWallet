@@ -1,0 +1,209 @@
+// Sentences and what must be read from them. See SentenceExamTest for how this is written.
+@language es
+@zone Europe/Madrid
+@now 2026-03-18T00:20
+@separators , .
+@currency EUR €
+@currency USD $
+@wallet cash EUR Efectivo
+@wallet bank EUR Cuenta bancaria
+@wallet blue EUR Tarjeta azul
+@wallet travel EUR Efectivo viaje
+@wallet joint EUR Piso
+@category +salary Salario
+@category +freelance Trabajo independiente
+@category +investment Inversiones
+@category +gift Regalo
+@category +bonus Bono
+@category +rental Ingresos por alquiler
+@category +refund Reembolso
+@category +other Otros ingresos
+@category rent Alquiler o hipoteca
+@category food Comida
+@category groceries Supermercado
+@category transport Transporte
+@category utilities Servicios básicos
+@category entertainment Entretenimiento
+@category shopping Compras
+@category health Salud y medicina
+@category education Educación
+@category travel Viajes
+@category bills Facturas
+@category fitness Ejercicio y deporte
+@category pets Mascotas
+@category home Hogar y jardín
+@category subscriptions Suscripciones
+@category insurance Seguros
+@category personal_care Cuidado personal
+@category clothing Ropa
+@category fuel Combustible
+@category internet Internet y teléfono
+@category coffee Café y snacks
+@category gifts Regalos a otros
+@category charity Donaciones
+@category car_maintenance Mantenimiento del vehículo
+@category restaurants Restaurantes y bares
+@category loans Préstamos y deudas
+@category savings Ahorro
+@category children Hijos y cuidado infantil
+@category business Gastos del negocio
+@category parking Estacionamiento y peajes
+@category laundry Lavandería y limpieza
+@category books Libros y multimedia
+@category furniture Muebles y electrodomésticos
+@category taxes Impuestos
+@category other Otros gastos
+@category gym Gimnasio
+@category catfood Comida del gato
+@category mila Mila
+
+café 1,50 ayer efectivo | 1.50 | day=2026-03-17 wallet=cash category=coffee/- | café
+cafe 1,50 | 1.50 | category=coffee/- | cafe
+cafe 1.50 | 1.50 | category=coffee/- | cafe
+comida con sara 24,80 tarjeta azul | 24.80 | wallet=blue category=food | (comida) con sara
+supermercado 86,42 cuenta bancaria | 86.42 | wallet=bank category=groceries | supermercado
+super 54,10 ayer | 54.10 | day=2026-03-17 | super
+gasolina 45 | 45 |  | gasolina
+gasolina 45€ | 45 | currency=EUR | gasolina
+gasolina 45 euros anteayer | 45 | currency=EUR day=2026-03-16 | gasolina
+taxi al aeropuerto 28 € | 28 | currency=EUR | taxi al aeropuerto
+taxi €28 | 28 | currency=EUR | taxi
+2 cafes 3,20 | 3.20 | category=coffee/- | 2 cafes
+bus 42 1,40 | 1.40 |  | bus 42
+alquiler 1.200,00 el 1 | 1200 | day=2026-03-01 category=rent/- | alquiler
+he pagado 60 de luz | 60 |  | (he pagado) (de) luz
+factura de la luz 74,13 lunes | 74.13 | day=2026-03-16 category=bills/- | factura de la luz
+cena 38 viernes tarjeta azul | 38 | day=2026-03-13 wallet=blue | cena
+cena 38 el viernes | 38 | day=2026-03-13 | cena
+pizza domingo 21,50 | 21.50 | day=2026-03-15 | pizza
+peluqueria 25 euros | 25 | currency=EUR | peluqueria
+veinte euros de parking | 20 | currency=EUR | (de) parking
+café uno cincuenta | 1.50 | category=coffee/- | café
+menú del día doce euros | 12 | currency=EUR | menú del día
+gimnasio 30 | 30 | category=gym | gimnasio
+comida del gato 14,99 tarjeta azul ayer | 14.99 | day=2026-03-17 wallet=blue category=catfood | comida del gato
+salario 1850 | 1850 | income category=+salary | salario
+nomina 1.850,36 | 1850.36 | income category=+salary/- | nomina
+me dio 50 la abuela | 50 | income/- | (me dio) la abuela
++50 cumpleaños | 50 | income | cumpleaños
++ 200 trabajo independiente | 200 | income category=+freelance | trabajo independiente
+bono 500 ayer | 500 | income day=2026-03-17 category=+bonus | bono
+cobré 340 de clases particulares | 340 | income | (cobré) (de) clases particulares
+café | - | category=coffee/- | café
+café ayer | - | day=2026-03-17 category=coffee/- | café
+comida con tomás viernes | - | day=2026-03-13 category=food | (comida) con tomás
+ayer efectivo | - | day=2026-03-17 wallet=cash |
+12,50 | 12.50 |  |
+12,50 efectivo | 12.50 | wallet=cash |
+taxi 10 o 15 | - |  | ~
+cena entre 20 y 30 | - |  | ~
+cervezas 5 o 6 euros no me acuerdo | - | currency=EUR/- | ~
+funda iphone 15 19,99 | 19.99 |  | funda iphone 15
+juego ps5 59,99 | 59.99 |  | juego ps5
+cable usb 2m 11,49 | 11.49 |  | cable usb 2m
+3 cañas 7,50 | 7.50 |  | 3 cañas
+una docena de huevos 2,75 | 2.75 |  | una docena de huevos
+26 euros por 2 entradas | 26 | currency=EUR | (por) 2 entradas
+4 ruedas 380 sábado cuenta bancaria | 380 | day=2026-03-14 wallet=bank | 4 ruedas
+4 ruedas 380 el sabado | 380 | day=2026-03-14 | 4 ruedas
+12 rosas 35 tarjeta azul | 35 | wallet=blue | 12 rosas
+pañales talla 4 17,50 | 17.50 |  | pañales talla 4
+uber 14,75 anoche | 14.75 | day=2026-03-17/- | uber (anoche)
+uber 14,75 #trabajo | 14.75 | #trabajo | uber
+hotel 320 #viaje #lisboa | 320 | #viaje #lisboa | hotel
+comida 18 #cliente ayer tarjeta azul | 18 | day=2026-03-17 wallet=blue category=food #cliente | comida
+museo 15 efectivo viaje | 15 | wallet=travel | museo
+recuerdos 23 dólares efectivo viaje | 23 | currency=USD wallet=travel | recuerdos
+libro 12 dolares | 12 | currency=USD category=books/- | libro
+té 4 libras | 4 | currency=GBP/- | té
+té £4 | 4 | currency=GBP/- | té
+tacos 250 pesos | 250 | currency=MXN/ARS/COP/CLP/- | tacos
+ceviche 45 soles | 45 | currency=PEN/- | ceviche
+cuaderno 5 eur | 5 | currency=EUR | cuaderno
+farmcia 17,35 ayer | 17.35 | day=2026-03-17 | farmcia
+farmacia 17,35 el martes | 17.35 | day=2026-03-17 | farmacia
+farmacia 17,35 el jueves pasado | 17.35 | day=2026-03-12 | farmacia (pasado)
+panaderia miercoles 5,60 | 5.60 | day=2026-03-11/2026-03-18/- | panaderia (miercoles)
+restaurnte 47 vier | 47 | day=2026-03-13/- | restaurnte (vier)
+chicle ,99 | 0.99 |  | chicle
+chicle 0,99 | 0.99 |  | chicle
+portátil 1.349,99 | 1349.99 |  | portátil
+portátil 1349,99 tarjeta azul 3 de marzo | 1349.99 | day=2026-03-03 wallet=blue | portátil
+portatil 1,349.99 | 1349.99 |  | portatil
+dentista 150 el 5 | 150 | day=2026-03-05 | dentista
+dentista 150 el 5 de marzo | 150 | day=2026-03-05 | dentista
+dentista 150 5/3 | 150 | day=2026-03-05 | dentista
+dentista 150 05/03/2026 | 150 | day=2026-03-05 | dentista
+flores 25 14 de febrero | 25 | day=2026-02-14 | flores
+regalos 180 el 20 de diciembre | 180 | day=2025-12-20 category=gifts/- | regalos
+seguros 96 el 2 de marzo cuenta bancaria | 96 | day=2026-03-02 wallet=bank category=insurance | seguros
+concierto 75 10 de abril de 2026 | 75 | day=2026-04-10 | concierto
+papel de cocina 8,49 antes de ayer | 8.49 | day=2026-03-16 | papel de cocina
+clase de natación mila 40 | 40 | category=mila | clase de natación (mila)
+ropa 70 vaqueros | 70 | category=clothing | (ropa) vaqueros
+mascotas 60 veterinario | 60 | category=pets | (mascotas) veterinario
+impuestos 412 cuenta bancaria | 412 | wallet=bank category=taxes | impuestos
+netflix 13,99 | 13.99 |  | netflix
+educacion 95 euros libros de ingles | 95 | currency=EUR category=education | (educacion) libros de ingles
+he comprado una chaqueta por 89 euros | 89 | currency=EUR | (he comprado) una chaqueta (por)
+me gasté 23 en el almuerzo ayer | 23 | day=2026-03-17 | (me gasté) (en) (el) almuerzo
+ayer pagué 12,40 por sellos y sobres | 12.40 | day=2026-03-17 | (pagué) (por) sellos y sobres
+cenamos en el tailandés y fueron 56,70 | 56.70 |  | (cenamos) (en) (el) tailandés (y fueron)
+añade 35 de la canguro | 35 |  | (añade) (de) (la) canguro
+cuarenta y dos euros en la frutería | 42 | currency=EUR | (en) (la) frutería
+ciento veinte euros zapatos | 120 | currency=EUR | zapatos
+cien euros fontanero | 100 | currency=EUR | fontanero
+dos mil euros tejado | 2000 | currency=EUR | tejado
+mil doscientos de alquiler | 1200 | category=rent/- | (de) alquiler
+3 euros con 50 pan | 3.50/- | currency=EUR | ~
+un café 1 euro | 1 | currency=EUR category=coffee/- | un café
+dos cafés tres euros | 3 | currency=EUR category=coffee/- | dos cafés
+caña 2 pavos | 2 | currency=EUR/- | caña (pavos)
+café 1,50 a las 8:30 | 1.50 | category=coffee/- | café (a las 8:30)
+desayuno a las 9 6,50 | 6.50 |  | desayuno (a las 9)
+zapatos 50% descuento 40 | 40 |  | zapatos 50% descuento
+2 x 4,50 bocadillo | 4.50/- |  | ~
+habitación 214 minibar 9 | 9 |  | habitación 214 minibar
+vuelo ib 3117 189,00 | 189 |  | vuelo ib 3117
+botas talla 42 129 | 129 |  | botas talla 42
+pedido 88213 24,99 | 24.99 |  | pedido 88213
+aparcamiento 6 efectivo #centro | 6 | wallet=cash #centro | aparcamiento
+telefono 38 cuenta bancaria 10 marzo | 38 | day=2026-03-10 wallet=bank category=internet/- | telefono
+CAFÉ 1,80 EFECTIVO | 1.80 | wallet=cash category=coffee/- | café
+Café, 1,80, efectivo | 1.80 | wallet=cash category=coffee/- | café
+café 1,80. | 1.80 | category=coffee/- | café
+cafe1,80 | 1.80/- | category=coffee/- | ~
+comisión banco 5 | 5 | wallet=bank/- | comisión banco
+tarta azul de cumple 22 | 22 |  | tarta azul de cumple
+polo azul 22 tarjeta azul | 22 | wallet=blue | polo azul
+butano 17,63 piso | 17.63 | wallet=joint | butano
+pagado con piso 63,18 limpieza | 63.18 | wallet=joint category=laundry/- | (pagado con) limpieza
+efectivo viaje 20 postales | 20 | wallet=travel | postales
+donación 25 cruz roja martes | 25 | day=2026-03-17 category=charity/- | donación cruz roja
+donaciones 25 | 25 | category=charity | donaciones
+cine y palomitas el sábado por la noche 33,40 tarjeta azul | 33.40 | day=2026-03-14 wallet=blue | cine y palomitas (por la noche)
+regalo de boda para lena y pablo 150 cuenta bancaria el 12 | 150 | day=2026-03-12 wallet=bank income/- category=+gift/- | (regalo) de boda para lena y pablo
+ingresos por alquiler 900 el 1 cuenta bancaria | 900 | income day=2026-03-01 wallet=bank category=+rental | ingresos por alquiler
+intereses 4,12 | 4.12 | income/- | intereses
+paga extra 1.100 | 1100 | income/- category=+bonus/- | paga extra
+mañana dentista 80 | 80 |  | (mañana) dentista
+pasta de dientes 3.49 | 3.49 |  | pasta de dientes
+monitor 1.299 | 1299 |  | monitor
+pan 2,5 leche 1,8 | 1.8/- |  | ~
+manzanas 3,20 y peras 4,10 | 4.10/- |  | ~
+cargador 19,99 en vez de 29,99 | -/19.99 |  | ~
+lotería 20 lunes | 20 | day=2026-03-16 | lotería
+maquina de vending 1,25 € efectivo hoy | 1.25 | currency=EUR wallet=cash day=2026-03-18 | maquina de vending
+peluquero del perro 55 tarjeta azul #toby | 55 | wallet=blue #toby | peluquero del perro
+clase de yoga veintidós euros lunes | 22 | currency=EUR day=2026-03-16 | clase de yoga
+bocata y agua 6,8 | 6.80 |  | bocata y agua
+ayer 7 euros helado | 7 | currency=EUR day=2026-03-17 | helado
+devolví 30 a lena | 30/- | ~ other=DEBT | ~
+zumo 2 l 1,95 | 1.95 |  | zumo 2 l
+parking 3,40 hoy efectivo | 3.40 | day=2026-03-18 wallet=cash | parking
+ayer cañas 11 efectivo | 11 | day=2026-03-17 wallet=cash | cañas
+gimnasio 2 de marzo 30 euros | 30 | currency=EUR day=2026-03-02 category=gym | gimnasio
+tren madrid 63 € 9 de marzo #trabajo | 63 | currency=EUR day=2026-03-09 #trabajo | tren madrid
+hipoteca 612,48 cuenta bancaria el dia 1 | 612.48 | day=2026-03-01 wallet=bank category=rent/- | hipoteca
+quince euros flores domingo | 15 | currency=EUR day=2026-03-15 | flores
+estanco 5,35 | 5.35 |  | estanco
