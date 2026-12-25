@@ -208,7 +208,7 @@ class PanesTest {
         var next = WIDE
         tester.setContent {
             // Set before anything is drawn, as in a new activity
-            remember { width = next }
+            remember { next.also { width = it } }
             App()
         }
         go { navigate(DebtsRoute) }

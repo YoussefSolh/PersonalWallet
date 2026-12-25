@@ -151,20 +151,20 @@ class Panes internal constructor(private val navController: NavHostController, p
 
     @Composable
     internal fun Show(entry: NavBackStackEntry, page: ListPage, lifecycleOwner: LifecycleOwner, openLine: String?) {
-        val content = contents.getOrPut(entry.id) {
-            movableContentOf { shown: NavBackStackEntry, lifecycle: LifecycleOwner, line: String? ->
-                CompositionLocalProvider(
-                    LocalViewModelStoreOwner provides shown,
-                    LocalSavedStateRegistryOwner provides shown,
-                    LocalLifecycleOwner provides lifecycle,
-                    LocalListLines provides remember(line) { ListLines(line) { tapped = it } }
-                ) {
-                    ForgetWithEntry(shown)
-                    holder.SaveableStateProvider(shown.id) { scope.page(shown) }
-                }
-            }
-        }
+        val content = remember(entry.id) { contents.getOrPut(entry.id) { movable(page) } }
         content(entry, lifecycleOwner, openLine)
+    }
+
+    private fun movable(page: ListPage) = movableContentOf { shown: NavBackStackEntry, lifecycle: LifecycleOwner, line: String? ->
+        CompositionLocalProvider(
+            LocalViewModelStoreOwner provides shown,
+            LocalSavedStateRegistryOwner provides shown,
+            LocalLifecycleOwner provides lifecycle,
+            LocalListLines provides remember(line) { ListLines(line) { tapped = it } }
+        ) {
+            ForgetWithEntry(shown)
+            holder.SaveableStateProvider(shown.id) { scope.page(shown) }
+        }
     }
 
     @Composable
