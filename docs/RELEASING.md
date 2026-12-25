@@ -212,10 +212,10 @@ A new id makes it another app for Android. Your own data comes along with a back
 in the old app, and choose "I have a backup" on the first screen of the new one. Remove the old app only
 when you have compared the balances. The settings have to be made again.
 
-The command fills in what the app needs to know about you: `gradle.properties` has three lines for the ways in which people reach you: `app.supportEmail`,
-`app.website` and `app.sourceUrl`. They have to be there before the first release, which stops without them.
-While they are empty the app has no "Contact" and no links to the privacy policy and to the source
-code.
+The command also fills in `app.supportEmail`, `app.website` and, with `--repository`, `app.sourceUrl` in
+`gradle.properties`: the ways in which people reach you. They have to be there before the first release,
+which stops without them. While they are empty the app has no "Contact" and no links to the privacy
+policy and to the source code.
 
 ## Once: Google
 

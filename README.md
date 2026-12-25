@@ -116,7 +116,7 @@ app/src/main/java/com/youssefsolh/personalwallet/
 app/src/testShared/  the data of ten years, for tests and for measuring
 app/schemas/     the layout of each database version
 baselineprofile/ measures the app from outside and makes its baseline profile
-scripts/         checks that CI runs, and a tool that opens locked backups
+scripts/         checks that CI runs, a tool that opens locked backups, and one that renames the app
 docs/            roadmap, decisions, privacy policy, how to release, what Google asks for
 design/          the icon, and the script that draws it
 store/           texts and pictures for the store
