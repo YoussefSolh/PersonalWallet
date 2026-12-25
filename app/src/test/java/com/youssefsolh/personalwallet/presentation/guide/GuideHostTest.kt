@@ -112,7 +112,7 @@ class GuideHostTest {
                     composable<FirstStartRoute> { Text("First start") }
                     composable<HomeRoute> { Home() }
                     composable<EditWalletRoute> { Form(GuideTarget.WALLET_BALANCE, GuideTarget.SAVE_WALLET) { hasPurse = false } }
-                    composable<AddWalletRoute> { Form(GuideTarget.WALLET_NAME, GuideTarget.SAVE_WALLET) {} }
+                    composable<AddWalletRoute> { NewWallet() }
                     composable<AddTransactionRoute> { Form(GuideTarget.AMOUNT, GuideTarget.SAVE_ENTRY) { hasEntries = true } }
                     composable<SettingsRoute> { Text("The settings") }
                     composable<RemindersRoute> { Text("The reminders", Modifier.guideTarget(GuideTarget.REMINDER_KINDS)) }
@@ -143,6 +143,30 @@ class GuideHostTest {
     private fun Go(name: String, target: GuideTarget, route: Any) =
         Button(onClick = { navigation.navigate(route) }, Modifier.guideTarget(target)) { Text(name) }
 
+    /** Asks for the kind first, and then has a form in its place. */
+    @Composable
+    private fun NewWallet() {
+        var kind by rememberSaveable { mutableStateOf<String?>(null) }
+        if (kind == null) {
+            Button(onClick = { kind = "Bank" }, Modifier.guideTarget(GuideTarget.WALLET_KIND)) { Text("Bank") }
+        } else {
+            Form(GuideTarget.WALLET_NAME, GuideTarget.SAVE_WALLET) {}
+        }
+    }
+
+    /** With a button that opens a page with everything there is to choose from, in the place of the form. */
+    @Composable
+    private fun Categories() {
+        var chosen by rememberSaveable { mutableStateOf("Food") }
+        var isOpen by rememberSaveable { mutableStateOf(false) }
+        if (isOpen) {
+            GuidePause()
+            Button(onClick = { isOpen = false; chosen = "Books" }) { Text("Books") }
+        } else {
+            Button(onClick = { isOpen = true }, Modifier.guideTarget(GuideTarget.CATEGORY, done = chosen)) { Text("More than $chosen") }
+        }
+    }
+
     @Composable
     private fun Form(field: GuideTarget, save: GuideTarget, onSaved: () -> Unit) {
         var text by rememberSaveable { mutableStateOf("") }
@@ -150,6 +174,7 @@ class GuideHostTest {
         val leave = askBeforeLeaving(text.isNotEmpty() && !isSaved) { navigation.popBackStack() }
         Column {
             Button(onClick = leave) { Text("Arrow") }
+            if (field == GuideTarget.AMOUNT) Categories()
             TextField(text, { text = it }, Modifier.fillMaxWidth().testTag("field").guideTarget(field, done = text.ifEmpty { null }))
             Button(
                 onClick = {
@@ -314,6 +339,32 @@ class GuideHostTest {
     }
 
     @Test
+    fun `what there was to choose from may be gone after the choice`() {
+        open()
+        begin()
+        onScreen(guide::nextStep)
+        tap("Add wallet")
+        text(R.string.guide_wallet_kind).assertIsDisplayed()
+        tap("Bank")
+        text(R.string.guide_wallet_name).assertIsDisplayed()
+    }
+
+    @Test
+    fun `the tour waits while something is chosen on a page of its own`() {
+        open()
+        begin()
+        repeat(2) { onScreen(guide::nextStep) }
+        tap("Add expense")
+        tap(R.string.guide_next)
+        tap("More than Food")
+        repeat(3) { onScreen { } }
+        rule.onNodeWithText("Books").assertIsDisplayed()
+        text(R.string.guide_expense_category).assertDoesNotExist()
+        tap("Books")
+        assertThat(target).isEqualTo(GuideTarget.SAVE_ENTRY)
+    }
+
+    @Test
     fun `Back ends the tour and nothing else`() {
         open()
         begin()
@@ -440,7 +491,7 @@ class GuideHostTest {
         text(R.string.guide_elsewhere).assertDoesNotExist()
         text(R.string.guide_not_now).assertIsDisplayed()
         tap("Add wallet")
-        text(R.string.guide_wallet_name).assertExists()
+        text(R.string.guide_wallet_kind).assertExists()
     }
 
     @Test

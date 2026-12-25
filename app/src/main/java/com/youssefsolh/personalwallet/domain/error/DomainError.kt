@@ -6,6 +6,7 @@ package com.youssefsolh.personalwallet.domain.error
  */
 enum class DomainError {
     WALLET_NOT_FOUND,
+    DEBIT_CARD_NOT_FOUND,
     TRANSACTION_NOT_FOUND,
     CATEGORY_NOT_FOUND,
     CATEGORY_PARENT_NOT_POSSIBLE,

@@ -47,6 +47,10 @@ class GuideTargets {
     var timesLeft by mutableStateOf(0)
         private set
 
+    /** Pages that lie over the marked one for a moment, such as the one with all categories. */
+    private var pauses by mutableStateOf(0)
+    val isPaused: Boolean get() = pauses > 0
+
     val hasList: Boolean get() = lists.isNotEmpty()
 
     fun isThere(target: GuideTarget): Boolean = target in places
@@ -103,6 +107,14 @@ class GuideTargets {
         if (wanted == node.target && places[node.target] === node && node.target in done) timesLeft++
     }
 
+    internal fun pause() {
+        pauses++
+    }
+
+    internal fun goOn() {
+        pauses--
+    }
+
     internal fun add(list: LazyListState) {
         lists += list
     }
@@ -132,6 +144,16 @@ fun GuideList(state: LazyListState) {
     DisposableEffect(targets, state) {
         targets.add(state)
         onDispose { targets.remove(state) }
+    }
+}
+
+/** For a page that takes the place of another one for a moment, to choose something. A tour waits as long as it is there. */
+@Composable
+fun GuidePause() {
+    val targets = LocalGuideTargets.current ?: return
+    DisposableEffect(targets) {
+        targets.pause()
+        onDispose { targets.goOn() }
     }
 }
 

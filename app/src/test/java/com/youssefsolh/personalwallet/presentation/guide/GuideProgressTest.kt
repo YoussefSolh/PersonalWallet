@@ -99,8 +99,8 @@ class GuideProgressTest {
 
     @Test
     fun `a field that is not there is passed over, and the step still counts`() {
-        val next = at(GuideTarget.WALLET_KIND).withoutTarget(nothingDue)!!
-        assertThat(next.move.target).isEqualTo(GuideTarget.WALLET_BALANCE)
+        val next = at(GuideTarget.WALLET_CURRENCY).withoutTarget(nothingDue)!!
+        assertThat(next.move.target).isEqualTo(GuideTarget.SAVE_WALLET)
         // Without any expense, Home still shows what there is
         val total = at(GuideTarget.LATEST).copy(hasShown = false).withoutTarget(nothingDue)!!
         assertThat(total.move.target).isEqualTo(GuideTarget.TOTAL)

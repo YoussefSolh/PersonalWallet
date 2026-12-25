@@ -32,6 +32,9 @@ enum class ExportColumn {
     /** Separated by commas, which no tag has in it. */
     TAGS,
 
+    /** Only when there are any: what it was paid with. */
+    DEBIT_CARD,
+
     /** The names of the pictures that belong to it. */
     PHOTOS,
     ID,
@@ -43,6 +46,12 @@ enum class ExportColumn {
     BALANCE_AFTER,
     CURRENT_BALANCE,
     IS_IN_TOTAL,
+
+    // Only when somebody has said so
+    ACCOUNT_TYPE,
+    IS_EVERYDAY,
+    LOW_BALANCE,
+    INTEREST_RATE,
 
     // Only when there are credit cards
     CREDIT_LIMIT,

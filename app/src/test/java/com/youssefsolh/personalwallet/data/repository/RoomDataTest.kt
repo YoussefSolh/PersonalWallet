@@ -84,11 +84,11 @@ class RoomDataTest {
     private val debts = PersonDebtRepositoryImpl(database.personDebtDao(), owner, runner)
     private val userData = UserDataRepositoryImpl(
         database.walletDao(), database.transactionDao(), database.categoryDao(), database.currencyDao(),
-        database.budgetDao(), database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), database.ownerDao()
+        database.budgetDao(), database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), database.debitCardDao(), database.ownerDao()
     )
     private val backups = BackupRepositoryImpl(
         database.walletDao(), database.transactionDao(), database.categoryDao(), database.currencyDao(),
-        database.budgetDao(), database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(),
+        database.budgetDao(), database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), database.debitCardDao(),
         userData, mockk(), mockk(), owner, runner, times
     )
 
@@ -353,7 +353,7 @@ class RoomDataTest {
         val updater = WalletBalanceUpdater(wallets, currencies)
         val add = AddTransactionUseCase(transactions, updater, runner)
         val goals = SavingsGoalUseCase(
-            wallets, transactions, recurring, add, DeleteWalletUseCase(wallets, transactions, runner), updater, runner
+            wallets, transactions, recurring, add, DeleteWalletUseCase(wallets, transactions, DebitCardRepositoryImpl(database.debitCardDao(), owner), runner), updater, runner
         )
         val observe = ObserveGoalsUseCase(wallets, transactions, currencies, GetPeriodsUseCase(FakePeriodSettings()))
         val check = CheckBalancesUseCase(wallets, transactions, runner)

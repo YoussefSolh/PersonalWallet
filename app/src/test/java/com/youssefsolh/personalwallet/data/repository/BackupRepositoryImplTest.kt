@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.data.local.dao.AttachmentDao
 import com.youssefsolh.personalwallet.data.local.dao.BudgetDao
 import com.youssefsolh.personalwallet.data.local.dao.CategoryDao
 import com.youssefsolh.personalwallet.data.local.dao.CurrencyDao
+import com.youssefsolh.personalwallet.data.local.dao.DebitCardDao
 import com.youssefsolh.personalwallet.data.local.dao.OwnerDao
 import com.youssefsolh.personalwallet.data.local.dao.PersonDebtDao
 import com.youssefsolh.personalwallet.data.local.dao.RecurringTransactionDao
@@ -62,6 +63,7 @@ class BackupRepositoryImplTest {
     private val recurringTransactionDao: RecurringTransactionDao = mockk(relaxed = true)
     private val personDebtDao: PersonDebtDao = mockk(relaxed = true)
     private val attachmentDao: AttachmentDao = mockk(relaxed = true)
+    private val debitCardDao: DebitCardDao = mockk(relaxed = true)
     private val ownerDao: OwnerDao = mockk(relaxed = true)
     private val driveFiles: DriveFiles = mockk()
     private val currencyDao: CurrencyDao = mockk(relaxed = true)
@@ -172,6 +174,7 @@ class BackupRepositoryImplTest {
         every { personDebtDao.getDebts(any()) } returns flowOf(emptyList())
         every { personDebtDao.getPayments(any()) } returns flowOf(emptyList())
         every { attachmentDao.getAll(any()) } returns flowOf(emptyList())
+        every { debitCardDao.getAllIncludingDeleted(any()) } returns flowOf(emptyList())
         coEvery { walletDao.countWallets(any()) } returns 0
         repository = BackupRepositoryImpl(
             walletDao,
@@ -182,8 +185,10 @@ class BackupRepositoryImplTest {
             recurringTransactionDao,
             personDebtDao,
             attachmentDao,
+            debitCardDao,
             UserDataRepositoryImpl(
-                walletDao, transactionDao, categoryDao, currencyDao, budgetDao, recurringTransactionDao, personDebtDao, attachmentDao, ownerDao
+                walletDao, transactionDao, categoryDao, currencyDao, budgetDao, recurringTransactionDao, personDebtDao, attachmentDao,
+                debitCardDao, ownerDao
             ),
             driveFiles,
             DriveConnection(google, driveFiles, owner, userPreferences),

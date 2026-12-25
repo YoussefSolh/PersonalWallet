@@ -28,7 +28,7 @@
     <string name="guide_purse_save">Now save it. From here on, the app counts along with you.</string>
     <string name="guide_elsewhere">Do you have money anywhere else, such as in a bank account, on a card or in another currency? Tap here to add it. The app calls every place where you keep money a wallet.</string>
     <string name="guide_wallet_name">Give it a name that you will recognize, such as the name of your bank.</string>
-    <string name="guide_wallet_kind">Here you say what kind of place it is.</string>
+    <string name="guide_wallet_kind">What kind of place is it? Tap what fits best.</string>
     <string name="guide_wallet_balance">How much is there now? The app is not connected to your bank. It only knows what you write here.</string>
     <string name="guide_wallet_currency">If it is in another currency, you can change that here.</string>
     <string name="guide_wallet_save">Save it, and it is added to your total.</string>
@@ -139,7 +139,5 @@
 
     <!-- Questions that belong to the manual, like those in strings_help.xml. %1$s and %2$s are names of buttons -->
     <string name="help_held_question">My bank only pays out part of my money. How do I show that?</string>
-    <string name="help_held_answer">Give that money a wallet of its own, so that you don\'t take it for money you can spend. If you turn off “%1$s” there, it is left out of your total balance. If you get less for it in cash than the bank says, use “%2$s”: you choose the name of the currency and how much it is really worth, and the wallet uses that.</string>
-    <string name="help_debit_question">Where do I enter my debit card?</string>
-    <string name="help_debit_answer">A debit card has no money of its own: what you pay with it goes straight from your bank account. So you need no wallet for it. Enter what you paid as an expense from the account the card belongs to. A prepaid card is different, because it has money of its own, so give it a wallet.</string>
+    <string name="help_held_answer">Give that money a wallet of its own, so that you don\'t take it for money you can spend. If you turn off “%1$s” there, it stays in your total, but is not counted as left until pay day. If you get less for it in cash than the bank says, use “%2$s”: you choose the name of the currency and how much it is really worth, and the wallet uses that.</string>
 </resources>

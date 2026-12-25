@@ -28,7 +28,7 @@
     <string name="guide_purse_save">现在保存。从这里开始，应用会和你一起记账。</string>
     <string name="guide_elsewhere">你在别的地方还有钱吗？例如银行账户、卡里，或者其他货币。点按这里添加。应用把每个放钱的地方都叫作钱包。</string>
     <string name="guide_wallet_name">取一个你认得出的名称，例如银行的名字。</string>
-    <string name="guide_wallet_kind">在这里说明它是什么样的地方。</string>
+    <string name="guide_wallet_kind">它是什么样的地方？点按最合适的一项。</string>
     <string name="guide_wallet_balance">现在里面有多少钱？应用没有连接你的银行，只知道你在这里写下的内容。</string>
     <string name="guide_wallet_currency">如果是其他货币，可以在这里更改。</string>
     <string name="guide_wallet_save">保存后，它就会计入你的总额。</string>
@@ -139,7 +139,5 @@
 
     <!-- Questions that belong to the manual, like those in strings_help.xml. %1$s and %2$s are names of buttons -->
     <string name="help_held_question">银行只让我取出一部分钱，该怎么记录？</string>
-    <string name="help_held_answer">为这笔钱单独建一个钱包，这样就不会和可以花的钱混在一起。如果在那里关闭“%1$s”，它就不计入总余额。如果取现金时拿到的比银行显示的少，可以使用“%2$s”：你来决定货币的名称和它实际值多少，再让钱包使用它。</string>
-    <string name="help_debit_question">借记卡记在哪里？</string>
-    <string name="help_debit_answer">借记卡本身没有钱：用它付的钱直接从你的银行账户扣除，所以它不需要钱包。把付的钱记为该卡所属账户的支出就可以了。预付卡不一样，它有自己的钱，所以请为它建一个钱包。</string>
+    <string name="help_held_answer">为这笔钱单独建一个钱包，这样就不会和可以花的钱混在一起。如果在那里关闭“%1$s”，它仍在总额中，但不计入发薪日前可用的钱。如果取现金时拿到的比银行显示的少，可以使用“%2$s”：你来决定货币的名称和它实际值多少，再让钱包使用它。</string>
 </resources>

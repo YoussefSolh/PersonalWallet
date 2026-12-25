@@ -14,6 +14,7 @@ import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
+import com.youssefsolh.personalwallet.testutil.FakeDebitCards
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -82,7 +83,7 @@ class ExportEverythingUseCaseTest {
         val budgets: BudgetRepository = mockk { coEvery { getBudgets() } returns flowOf(emptyList()) }
         val recurring: RecurringTransactionRepository = mockk { coEvery { getAll() } returns flowOf(emptyList()) }
         val debts: PersonDebtRepository = mockk { coEvery { getAll() } returns flowOf(emptyList()) }
-        return ExportEverythingUseCase(entries, categories, currencies, budgets, recurring, debts, attachments, runner)
+        return ExportEverythingUseCase(entries, categories, currencies, budgets, recurring, debts, attachments, FakeDebitCards(), runner)
     }
 
     private suspend fun ExportEverythingUseCase.run(choice: ExportChoice = ExportChoice(), onStep: (Float) -> Unit = {}) =

@@ -28,7 +28,7 @@
     <string name="guide_purse_save">Sekarang simpan. Mulai dari sini, aplikasi ikut menghitung.</string>
     <string name="guide_elsewhere">Apakah Anda punya uang di tempat lain, misalnya di rekening bank, di kartu, atau dalam mata uang lain? Ketuk di sini untuk menambahkannya. Aplikasi menyebut setiap tempat menyimpan uang sebagai dompet.</string>
     <string name="guide_wallet_name">Beri nama yang mudah Anda kenali, misalnya nama bank Anda.</string>
-    <string name="guide_wallet_kind">Di sini Anda tentukan tempat seperti apa itu.</string>
+    <string name="guide_wallet_kind">Tempat seperti apa itu? Ketuk yang paling cocok.</string>
     <string name="guide_wallet_balance">Berapa isinya sekarang? Aplikasi tidak terhubung ke bank Anda. Yang diketahuinya hanya yang Anda tulis di sini.</string>
     <string name="guide_wallet_currency">Jika mata uangnya lain, Anda bisa mengubahnya di sini.</string>
     <string name="guide_wallet_save">Simpan, dan jumlahnya masuk ke total Anda.</string>
@@ -139,7 +139,5 @@
 
     <!-- Questions that belong to the manual, like those in strings_help.xml. %1$s and %2$s are names of buttons -->
     <string name="help_held_question">Bank saya hanya mencairkan sebagian uang saya. Bagaimana mencatatnya?</string>
-    <string name="help_held_answer">Buat dompet tersendiri untuk uang itu, supaya tidak tercampur dengan uang yang bisa Anda pakai. Jika “%1$s” dimatikan di sana, uang itu tidak masuk ke saldo total. Jika tunai yang Anda terima lebih sedikit daripada angka di bank, pakai “%2$s”: Anda menentukan nama mata uangnya dan berapa nilai sebenarnya, lalu dompet itu memakainya.</string>
-    <string name="help_debit_question">Di mana saya mencatat kartu debit saya?</string>
-    <string name="help_debit_answer">Kartu debit tidak punya uang sendiri: yang Anda bayar langsung diambil dari rekening bank. Jadi kartu itu tidak perlu dompet. Catat yang Anda bayar sebagai pengeluaran dari rekening pemilik kartu itu. Kartu prabayar berbeda, karena punya uang sendiri, jadi buatkan dompet untuknya.</string>
+    <string name="help_held_answer">Buat dompet tersendiri untuk uang itu, supaya tidak tercampur dengan uang yang bisa Anda pakai. Jika “%1$s” dimatikan di sana, uang itu tetap ada di total, tetapi tidak dihitung dalam sisa sampai gajian. Jika tunai yang Anda terima lebih sedikit daripada angka di bank, pakai “%2$s”: Anda menentukan nama mata uangnya dan berapa nilai sebenarnya, lalu dompet itu memakainya.</string>
 </resources>

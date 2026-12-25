@@ -83,6 +83,7 @@ class MainFlowTest {
 
         scrollTo(button(R.string.dashboard_add_wallet))
         tap(button(R.string.dashboard_add_wallet))
+        tap(button(R.string.account_bank))
         type(field(R.string.wallet_name_label), "Pocket")
         type(field(R.string.wallet_starting_balance_label), "100")
         rule.onNode(button(R.string.add_wallet_submit)).performScrollTo().performClick()

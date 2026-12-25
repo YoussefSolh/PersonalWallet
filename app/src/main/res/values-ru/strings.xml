@@ -83,6 +83,7 @@
     <string name="category_income_salary">Зарплата</string>
     <string name="category_income_freelance">Фриланс</string>
     <string name="category_income_investment">Инвестиции</string>
+    <string name="category_income_interest">Проценты по вкладу</string>
     <string name="category_income_gift">Подарок</string>
     <string name="category_income_bonus">Премия</string>
     <string name="category_income_rental">Доход от аренды</string>

@@ -54,7 +54,9 @@ enum class ManualChapter(
             ManualStep(R.string.manual_wallets_3, R.string.type_transfer),
             ManualStep(R.string.manual_wallets_4, R.string.card_pay_bill)
         ),
-        listOf(HelpTopic.BALANCE, HelpTopic.DEBIT_CARD, HelpTopic.CARD, HelpTopic.INSTALMENTS, HelpTopic.HELD_MONEY),
+        listOf(
+            HelpTopic.BALANCE, HelpTopic.DEBIT_CARD, HelpTopic.CARD, HelpTopic.INSTALMENTS, HelpTopic.SAVINGS_ACCOUNT, HelpTopic.HELD_MONEY
+        ),
         GuideTour.WALLETS
     ),
     CURRENCIES(

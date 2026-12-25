@@ -129,7 +129,9 @@ class ExportRoomTest {
         assertThat(exported.summary.rows[ExportTable.TRANSACTIONS]).isEqualTo(count)
         assertThat(transactions.rows.map { it.getValue("Date") + it.getValue("Time") }).isInOrder()
 
-        val text = files.values.joinToString("\n") { it.toString(Charsets.UTF_8) }
+        // The codes of some transactions are random, and can have any three digits in them
+        val code = Regex("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}")
+        val text = files.values.joinToString("\n") { it.toString(Charsets.UTF_8) }.replace(code, "")
         for (word in listOf(ExportExample.SECRET, "Deleted again", "Goes with its wallet", "666")) assertThat(text).doesNotContain(word)
         // The wallet is gone and so are its expenses, but the transfer from it is a part of another wallet's history
         assertThat(files.table(ExportTable.WALLETS).rows.map { it["Wallet"] }).doesNotContain("Old account")

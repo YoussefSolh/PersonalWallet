@@ -99,6 +99,7 @@ class FirstMonthTest {
     fun `a wallet in another currency counts as soon as there is a rate`() {
         app.setUp()
         app.tap(R.string.dashboard_add_wallet)
+        app.tap(hasText(app.text(R.string.account_bank)) and hasClickAction())
         app.type(R.string.wallet_name_label, "Trip")
         app.type(R.string.wallet_starting_balance_label, "150")
         app.tap(hasText(app.text(R.string.wallet_currency_label)) and hasClickAction())

@@ -93,6 +93,15 @@ class QueryPlansTest {
         }
     }
 
+    @Test
+    fun `what was paid with a debit card is found without looking at the rest`() = forEachStateOfKnowledge { state ->
+        val query = TransactionQuery(OWNER, TransactionFilter(type = TransactionType.EXPENSE, debitCardId = "a", start = 1L, end = 2L, onlyInReports = true))
+        for (sql in listOf(query.rows(limit = 200), query.amounts())) {
+            val plan = planOf(sql)
+            assertWithMessage("$state: $plan").that(plan.first()).contains("index_transactions_debitCardId (debitCardId=?")
+        }
+    }
+
     /** Few transactions have a tag, and the index has those together. */
     @Test
     fun `a tag is found without looking at what has none`() = forEachStateOfKnowledge { state ->

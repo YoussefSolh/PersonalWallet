@@ -21,7 +21,6 @@ import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -34,7 +33,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -63,7 +61,8 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.usecase.MonthSpending
 import com.youssefsolh.personalwallet.domain.usecase.UpcomingEntry
-import com.youssefsolh.personalwallet.domain.util.isCard
+import com.youssefsolh.personalwallet.presentation.accounts.AccountKind
+import com.youssefsolh.personalwallet.presentation.accounts.accountIcon
 import com.youssefsolh.personalwallet.presentation.amounts.HideAmountsButton
 import com.youssefsolh.personalwallet.presentation.amounts.HideAmountsViewModel
 import com.youssefsolh.personalwallet.presentation.goals.GoalsRoute
@@ -88,7 +87,6 @@ import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
-import com.youssefsolh.personalwallet.presentation.ui.icons.PictureShape
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.WithoutRateNote
 import com.youssefsolh.personalwallet.presentation.ui.common.amountColor
@@ -97,6 +95,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.formatSignedMoney
+import com.youssefsolh.personalwallet.presentation.ui.icons.AccountAvatar
 import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetBar
 import com.youssefsolh.personalwallet.presentation.ui.screen.budgetRemainder
 
@@ -480,7 +479,7 @@ private fun UpcomingRow(entry: UpcomingEntry, today: Long, onOpen: () -> Unit) {
 private fun WalletRow(wallet: Wallet, state: HomeUiState, onOpen: () -> Unit) {
     val balance = formatMoney(wallet.balance, wallet.unit)
     val notes = listOfNotNull(
-        stringResource(R.string.card_title).takeIf { wallet.isCard },
+        AccountKind.of(wallet)?.let { stringResource(it.title) },
         wallet.currency.takeIf { it != state.currencyCode },
         when {
             !wallet.isInTotal -> stringResource(R.string.wallet_not_in_total)
@@ -495,20 +494,7 @@ private fun WalletRow(wallet: Wallet, state: HomeUiState, onOpen: () -> Unit) {
         description = (listOf(wallet.name, stringResource(R.string.wallet_balance_value, balance)) + notes).joinToString(separator),
         onClick = onOpen,
         subtitle = notes.joinToString(" · "),
-        leading = {
-            Surface(
-                modifier = Modifier.size(36.dp),
-                shape = PictureShape,
-                color = MaterialTheme.colorScheme.secondaryContainer
-            ) {
-                Icon(
-                    imageVector = if (wallet.isCard) Icons.Default.CreditCard else Icons.Default.AccountBalanceWallet,
-                    contentDescription = null,
-                    modifier = Modifier.padding(8.dp),
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer
-                )
-            }
-        }
+        leading = { AccountAvatar(wallet.accountIcon, size = 36.dp) }
     )
 }
 

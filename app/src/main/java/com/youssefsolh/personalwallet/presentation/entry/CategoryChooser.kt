@@ -56,6 +56,7 @@ import com.youssefsolh.personalwallet.domain.util.CategoryArrangement
 import com.youssefsolh.personalwallet.domain.util.CategoryGroup
 import com.youssefsolh.personalwallet.domain.util.Limits
 import com.youssefsolh.personalwallet.domain.util.cutTo
+import com.youssefsolh.personalwallet.presentation.guide.GuidePause
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.builtInCategoryNameRes
@@ -103,6 +104,7 @@ fun CategoryPage(
     onNoneSelected: () -> Unit = {}
 ) {
     BackHandler(onBack = onClose)
+    GuidePause()
     var query by rememberSaveable { mutableStateOf("") }
     val isLow = isWindowLow()
     Scaffold(

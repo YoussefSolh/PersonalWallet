@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.model.DefaultCategories
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.TransactionType
@@ -40,6 +41,7 @@ fun builtInCategoryNameRes(categoryId: String): Int? = when (categoryId) {
     "income_bonus" -> R.string.category_income_bonus
     "income_rental" -> R.string.category_income_rental
     "income_refund" -> R.string.category_income_refund
+    DefaultCategories.INTEREST -> R.string.category_income_interest
     "income_other" -> R.string.category_income_other
     "expense_rent" -> R.string.category_expense_rent
     "expense_food" -> R.string.category_expense_food

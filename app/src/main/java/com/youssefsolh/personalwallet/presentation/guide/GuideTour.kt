@@ -65,7 +65,7 @@ enum class GuideAction {
     /** Write something into it. The tour goes on when the user leaves the field, or with "Next". */
     FILL,
 
-    /** Choose one of what is there. */
+    /** Choose one of what is there. What there was to choose from may be gone after that. */
     CHOOSE,
 
     /** Tap it, which saves the form and closes it. The tour never does that. */
@@ -106,8 +106,8 @@ private val PURSE = GuideStep(
 
 private val ELSEWHERE = GuideStep(
     GuideMove(GuidePlace.HOME, GuideTarget.ADD_WALLET, GuideAction.OPEN, R.string.guide_elsewhere),
+    GuideMove(GuidePlace.NEW_WALLET, GuideTarget.WALLET_KIND, GuideAction.CHOOSE, R.string.guide_wallet_kind),
     GuideMove(GuidePlace.NEW_WALLET, GuideTarget.WALLET_NAME, GuideAction.FILL, R.string.guide_wallet_name),
-    GuideMove(GuidePlace.NEW_WALLET, GuideTarget.WALLET_KIND, GuideAction.LOOK, R.string.guide_wallet_kind),
     GuideMove(GuidePlace.NEW_WALLET, GuideTarget.WALLET_BALANCE, GuideAction.FILL, R.string.guide_wallet_balance),
     GuideMove(GuidePlace.NEW_WALLET, GuideTarget.WALLET_CURRENCY, GuideAction.LOOK, R.string.guide_wallet_currency),
     GuideMove(GuidePlace.NEW_WALLET, GuideTarget.SAVE_WALLET, GuideAction.SAVE, R.string.guide_wallet_save)

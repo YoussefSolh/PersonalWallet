@@ -28,7 +28,7 @@
     <string name="guide_purse_save">Ahora guárdalo. A partir de aquí, la app lleva la cuenta contigo.</string>
     <string name="guide_elsewhere">¿Tienes dinero en otro lugar, como en una cuenta del banco, en una tarjeta o en otra moneda? Toca aquí para agregarlo. La app llama billetera a cada lugar donde guardas dinero.</string>
     <string name="guide_wallet_name">Ponle un nombre que reconozcas, como el de tu banco.</string>
-    <string name="guide_wallet_kind">Aquí indicas qué tipo de lugar es.</string>
+    <string name="guide_wallet_kind">¿Qué tipo de lugar es? Toca lo que mejor encaje.</string>
     <string name="guide_wallet_balance">¿Cuánto hay ahora? La app no está conectada a tu banco. Solo sabe lo que escribes aquí.</string>
     <string name="guide_wallet_currency">Si está en otra moneda, puedes cambiarla aquí.</string>
     <string name="guide_wallet_save">Guárdala y se sumará a tu total.</string>
@@ -139,7 +139,5 @@
 
     <!-- Questions that belong to the manual, like those in strings_help.xml. %1$s and %2$s are names of buttons -->
     <string name="help_held_question">Mi banco solo me entrega una parte de mi dinero. ¿Cómo lo muestro?</string>
-    <string name="help_held_answer">Pon ese dinero en una billetera aparte, para no confundirlo con el que puedes gastar. Si allí desactivas “%1$s”, queda fuera de tu saldo total. Si en efectivo recibes menos de lo que dice el banco, usa “%2$s”: tú eliges el nombre de la moneda y cuánto vale de verdad, y la billetera usa esa moneda.</string>
-    <string name="help_debit_question">¿Dónde anoto mi tarjeta de débito?</string>
-    <string name="help_debit_answer">Una tarjeta de débito no tiene dinero propio: lo que pagas con ella sale directamente de tu cuenta del banco. Por eso no necesita una billetera. Anota lo que pagaste como gasto de la cuenta a la que pertenece la tarjeta. Una tarjeta prepago es distinta, porque tiene su propio dinero; a esa sí ponle una billetera.</string>
+    <string name="help_held_answer">Pon ese dinero en una billetera aparte, para no confundirlo con el que puedes gastar. Si allí desactivas “%1$s”, sigue en tu total, pero no cuenta en lo que te queda hasta el día de pago. Si en efectivo recibes menos de lo que dice el banco, usa “%2$s”: tú eliges el nombre de la moneda y cuánto vale de verdad, y la billetera usa esa moneda.</string>
 </resources>

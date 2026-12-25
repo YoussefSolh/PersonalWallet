@@ -15,6 +15,8 @@ data class TransactionFilter(
     val categoryIds: Set<String> = emptySet(),
     /** Every way one tag is written, see UsedTag. */
     val tagSpellings: Set<String> = emptySet(),
+    /** Paid with this debit card. */
+    val debitCardId: String? = null,
     /** The first and the last moment. */
     val start: Long? = null,
     val end: Long? = null,

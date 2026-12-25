@@ -28,7 +28,7 @@
     <string name="guide_purse_save">Enregistrez-le. À partir de là, l\'application compte avec vous.</string>
     <string name="guide_elsewhere">Avez-vous de l\'argent ailleurs, par exemple sur un compte bancaire, sur une carte ou dans une autre devise ? Appuyez ici pour l\'ajouter. L\'application appelle portefeuille chaque endroit où vous gardez de l\'argent.</string>
     <string name="guide_wallet_name">Donnez-lui un nom que vous reconnaîtrez, comme celui de votre banque.</string>
-    <string name="guide_wallet_kind">Indiquez ici de quel genre d\'endroit il s\'agit.</string>
+    <string name="guide_wallet_kind">De quel genre d\'endroit s\'agit-il ? Appuyez sur ce qui convient le mieux.</string>
     <string name="guide_wallet_balance">Combien y a-t-il maintenant ? L\'application n\'est pas reliée à votre banque. Elle ne sait que ce que vous écrivez ici.</string>
     <string name="guide_wallet_currency">Si c\'est dans une autre devise, vous pouvez la changer ici.</string>
     <string name="guide_wallet_save">Enregistrez, et cela s\'ajoute à votre total.</string>
@@ -139,7 +139,5 @@
 
     <!-- Questions that belong to the manual, like those in strings_help.xml. %1$s and %2$s are names of buttons -->
     <string name="help_held_question">Ma banque ne me verse qu\'une partie de mon argent. Comment le montrer ?</string>
-    <string name="help_held_answer">Mettez cet argent dans un portefeuille à part, pour ne pas le confondre avec celui que vous pouvez dépenser. Si vous y désactivez « %1$s », il ne figure pas dans votre solde total. Si vous en recevez moins en espèces que ce que dit la banque, utilisez « %2$s » : vous choisissez le nom de la devise et ce qu\'elle vaut vraiment, et le portefeuille l\'utilise.</string>
-    <string name="help_debit_question">Où saisir ma carte de débit ?</string>
-    <string name="help_debit_answer">Une carte de débit n\'a pas d\'argent à elle : ce que vous payez part directement de votre compte bancaire. Elle n\'a donc pas besoin d\'un portefeuille. Saisissez ce que vous avez payé comme dépense du compte auquel la carte est liée. Une carte prépayée est différente, car elle contient son propre argent : donnez-lui un portefeuille.</string>
+    <string name="help_held_answer">Mettez cet argent dans un portefeuille à part, pour ne pas le confondre avec celui que vous pouvez dépenser. Si vous y désactivez « %1$s », il reste dans votre total, mais ne compte pas dans ce qu\'il reste jusqu\'au jour de paie. Si vous en recevez moins en espèces que ce que dit la banque, utilisez « %2$s » : vous choisissez le nom de la devise et ce qu\'elle vaut vraiment, et le portefeuille l\'utilise.</string>
 </resources>

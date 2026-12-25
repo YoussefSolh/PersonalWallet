@@ -108,10 +108,11 @@ private fun RunningTour(
             while (true) {
                 snapshotFlow { targets.isThere(move.target) }.first { !it }
                 isReady = false
-                if (!targets.waitFor(move.target)) break
+                snapshotFlow { targets.isPaused }.first { !it }
+                if (!targets.waitFor(move.target, tries = if (move.action == GuideAction.CHOOSE) FEW_TRIES else TRIES)) break
                 isReady = true
             }
-            viewModel.withoutTarget()
+            if (move.action == GuideAction.CHOOSE) viewModel.next() else viewModel.withoutTarget()
         }
     }
     GoOnWhenDone(progress, moveKey, isReady, targets, viewModel)
@@ -150,17 +151,24 @@ private fun RunningTour(
 /** Keeps its value in the saved state of the screen, so it is a text. */
 private fun GuideProgress.asKey(): String = "${tour.name}/$stepIndex/$moveIndex"
 
+/** What was chosen when a move began. It stays that, also when the user goes to a page with more to choose from and comes back. */
+private class BeforeTheMove(var isKnown: Boolean = false, var done: Any? = null)
+
 /** Goes on as soon as the user has done what the move asks for. What opens or closes a page is seen by the page. */
 @Composable
 private fun GoOnWhenDone(progress: GuideProgress, key: Any, isReady: Boolean, targets: GuideTargets, viewModel: GuideViewModel) {
     val target = progress.move.target ?: return
     val current by rememberUpdatedState(viewModel)
+    val before = remember(key) { BeforeTheMove() }
     LaunchedEffect(key, isReady) {
         if (!isReady) return@LaunchedEffect
+        if (!before.isKnown) {
+            before.isKnown = true
+            before.done = targets.doneAt(target)
+        }
         when (progress.move.action) {
             GuideAction.CHOOSE -> {
-                val before = targets.doneAt(target)
-                snapshotFlow { targets.doneAt(target) }.first { it != null && it != before }
+                snapshotFlow { targets.doneAt(target) }.first { it != null && it != before.done }
                 current.next()
             }
             GuideAction.FILL -> {
@@ -187,9 +195,9 @@ private fun BringIntoView(target: GuideTarget?, targets: GuideTargets) {
 }
 
 /** A page takes a moment until its data is there. A list is searched once at the beginning and once at the end. */
-private suspend fun GuideTargets.waitFor(target: GuideTarget): Boolean {
-    repeat(TRIES) { attempt ->
-        if (find(target, inList = attempt == FIRST_SEARCH || attempt == TRIES - 1)) return true
+private suspend fun GuideTargets.waitFor(target: GuideTarget, tries: Int = TRIES): Boolean {
+    repeat(tries) { attempt ->
+        if (find(target, inList = attempt == FIRST_SEARCH || attempt == tries - 1)) return true
         delay(PATIENCE_MS / TRIES)
     }
     return false
@@ -197,6 +205,7 @@ private suspend fun GuideTargets.waitFor(target: GuideTarget): Boolean {
 
 private const val PATIENCE_MS = 1000L
 private const val TRIES = 10
+private const val FEW_TRIES = 2
 private const val FIRST_SEARCH = 1
 
 /** The keyboard moves up in many small steps. */

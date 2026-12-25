@@ -28,7 +28,7 @@
     <string name="guide_purse_save">Agora salve. Daqui em diante, o app faz as contas com você.</string>
     <string name="guide_elsewhere">Você tem dinheiro em outro lugar, como em uma conta no banco, em um cartão ou em outra moeda? Toque aqui para adicionar. O app chama de carteira cada lugar onde você guarda dinheiro.</string>
     <string name="guide_wallet_name">Dê um nome que você reconheça, como o do seu banco.</string>
-    <string name="guide_wallet_kind">Aqui você diz que tipo de lugar é.</string>
+    <string name="guide_wallet_kind">Que tipo de lugar é? Toque no que combina melhor.</string>
     <string name="guide_wallet_balance">Quanto há agora? O app não está conectado ao seu banco. Ele só sabe o que você escreve aqui.</string>
     <string name="guide_wallet_currency">Se for em outra moeda, você pode mudar aqui.</string>
     <string name="guide_wallet_save">Salve, e o valor entra no seu total.</string>
@@ -139,7 +139,5 @@
 
     <!-- Questions that belong to the manual, like those in strings_help.xml. %1$s and %2$s are names of buttons -->
     <string name="help_held_question">Meu banco só me paga uma parte do meu dinheiro. Como mostro isso?</string>
-    <string name="help_held_answer">Coloque esse dinheiro em uma carteira separada, para não confundi-lo com o que você pode gastar. Se você desativar “%1$s” ali, ele fica fora do saldo total. Se em dinheiro vivo você recebe menos do que o banco diz, use “%2$s”: você escolhe o nome da moeda e quanto ela vale de verdade, e a carteira usa essa moeda.</string>
-    <string name="help_debit_question">Onde anoto meu cartão de débito?</string>
-    <string name="help_debit_answer">Um cartão de débito não tem dinheiro próprio: o que você paga com ele sai direto da sua conta no banco. Por isso ele não precisa de carteira. Anote o que pagou como despesa da conta à qual o cartão pertence. Um cartão pré-pago é diferente, porque tem dinheiro próprio; esse, sim, merece uma carteira.</string>
+    <string name="help_held_answer">Coloque esse dinheiro em uma carteira separada, para não confundi-lo com o que você pode gastar. Se você desativar “%1$s” ali, ele continua no total, mas não conta no que resta até o dia do pagamento. Se em dinheiro vivo você recebe menos do que o banco diz, use “%2$s”: você escolhe o nome da moeda e quanto ela vale de verdade, e a carteira usa essa moeda.</string>
 </resources>

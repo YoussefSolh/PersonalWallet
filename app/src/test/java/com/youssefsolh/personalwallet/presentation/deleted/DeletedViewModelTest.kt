@@ -116,7 +116,7 @@ class DeletedViewModelTest {
 
     @Test
     fun `deleted for good are the chosen ones, or those that nobody can put back`() = runBlocking {
-        DeleteWalletUseCase(room.wallets, room.transactions, room.runner)("bank").getOrThrow()
+        DeleteWalletUseCase(room.wallets, room.transactions, room.debitCards, room.runner)("bank").getOrThrow()
         show()
         assertThat(viewModel.uiState.value.lostIds).containsExactly("rent")
         viewModel.onToggled("shop")

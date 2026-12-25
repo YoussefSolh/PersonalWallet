@@ -22,6 +22,14 @@ enum class ExportWord {
     /** For a wallet that nobody knows the name of any more. */
     DELETED_WALLET,
 
+    CASH,
+    BANK_ACCOUNT,
+    SAVINGS_ACCOUNT,
+    CREDIT_CARD,
+    PREPAID_CARD,
+    E_WALLET,
+    OTHER_ACCOUNT,
+
     ALL_SPENDING,
     MONTH,
     WEEK,

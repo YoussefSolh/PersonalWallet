@@ -30,9 +30,11 @@ internal object CategoryAliases {
             "الراتب, مرتب, رواتب, salaires, paie, মাইনে, ordenado, holerite, оклад, заработная плата, gajian, upah",
         "income_freelance" to "freelancing, side job, side hustle, 兼职, 副业, trabajo extra, freelance, عمل إضافي, عمل مستقل, autônomo, " +
             "подработка, kerja sampingan",
-        "income_investment" to "investments, dividend, dividends, interest, interests, interest money, interests dividends, investment income, " +
-            "capital gains, 利息, 理财, 理财收益, 股息, ब्याज, inversión, intereses, dividendos, استثمارات, أرباح, فوائد, investissements, intérêts, " +
-            "dividendes, সুদ, investimento, juros, rendimentos, проценты, дивиденды, инвестиция, bunga, dividen",
+        "income_investment" to "investments, dividend, dividends, interests dividends, investment income, " +
+            "capital gains, 理财, 理财收益, 股息, inversión, dividendos, استثمارات, أرباح, investissements, " +
+            "dividendes, investimento, rendimentos, дивиденды, инвестиция, dividen",
+        "income_interest" to "interest, interests, interest money, interest income, bank interest, 利息, 利息收入, ब्याज, intereses, فوائد, فائدة, intérêts, " +
+            "সুদ, juros, проценты, bunga, bunga bank",
         "income_gift" to "gifts, gift received, present, presents, 礼物, 红包, 收礼, तोहफ़ा, regalos, هدايا, cadeaux, presentes, подарки, kado",
         "income_bonus" to "bonuses, award, awards, prize, tip, tips, 奖励, bonificación, premio, premios, مكافآت, bonus, primes, bônus, prêmio, " +
             "премии, бонус, бонусы, THR",
