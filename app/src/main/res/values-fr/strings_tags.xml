@@ -25,5 +25,5 @@
     <string name="filter_all_tags">Toutes les étiquettes</string>
     <string name="export_column_tags">Étiquettes</string>
     <string name="help_tags_question">Comment voir ce que des vacances ont coûté ?</string>
-    <string name="help_tags_answer">Donnez la même étiquette à tout ce qui en fait partie, avec « %3$s » dans le formulaire d\'une transaction, quels que soient la catégorie et le portefeuille. Touchez l\'étiquette dans une transaction, ou sous « %2$s » dans %1$s, pour tout voir avec le total.</string>
+    <string name="help_tags_answer">Donnez la même étiquette à tout ce qui en fait partie, avec « %3$s » dans le formulaire d\'une transaction, quels que soient la catégorie et le portefeuille. Appuyez sur l\'étiquette dans une transaction, ou sous « %2$s » dans %1$s, pour tout voir avec le total.</string>
 </resources>
