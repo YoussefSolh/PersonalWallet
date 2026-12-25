@@ -89,6 +89,12 @@ def default_id(domain):
     return result
 
 
+def id_without_option(root, domain):
+    """An id that was chosen once stays: with another one, the phones of the testers would get a second, empty app."""
+    chosen = properties(root)["app.applicationId"]
+    return default_id(domain) if chosen == CODE else chosen
+
+
 def plain(name, application_id):
     """The name for files: small letters without accents, and no spaces. One in another script has none of these."""
     letters = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower().replace("'", "")
@@ -333,6 +339,7 @@ def self_test():
                 == json.loads(read(root / SITE))
             assert read(root / README).startswith(f"# {values['name']}\n")
             assert not prepare(root, values)[0], "The second time there is nothing left to do"
+            assert id_without_option(root, "other.example") == values["application_id"], "Another domain must not change the id"
             assert by_hand(values, root)
             if number == 0:
                 # A name of one word can be a word like any other
@@ -363,7 +370,7 @@ def main():
     parser.add_argument("--domain", help="such as example.org, or example.org/app for a folder of a website")
     parser.add_argument("--mail", help="for questions of the users; it becomes public")
     parser.add_argument("--developer", help="the name that Google Play shows")
-    parser.add_argument("--application-id", help="without it, the domain backwards: org.example")
+    parser.add_argument("--application-id", help="without it, the domain backwards: org.example. Once chosen, it changes only with this option")
     parser.add_argument("--repository", default="", help="the address of the source code")
     parser.add_argument("--dry-run", action="store_true", help="show what would change, and change nothing")
     parser.add_argument("--self-test", action="store_true", help="test this script")
@@ -378,7 +385,7 @@ def main():
         parser.error(f"missing: {', '.join(missing)}")
     try:
         if values["application_id"] is None:
-            values["application_id"] = default_id(values["domain"])
+            values["application_id"] = id_without_option(ROOT, values["domain"])
         old = {*names_in(ROOT).values(), properties(ROOT)["app.plainName"], properties(ROOT)["app.applicationId"]} - {CODE}
         changes, titles = prepare(ROOT, values)
     except Problem as problem:
