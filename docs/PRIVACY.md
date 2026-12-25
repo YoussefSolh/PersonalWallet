@@ -129,8 +129,9 @@ keeps the transactions you add, but no copy of the file, and sends nothing of it
 
 ## Exports and backup files
 
-An export is a copy of your records as tables that every spreadsheet app can open. You make it
-yourself: of everything, of some wallets or some time, or of one wallet from its menu. The file is
+An export is a copy of your records as tables that every spreadsheet app can open, or a report as a
+PDF. You make it yourself: of everything, of some wallets or some time, or of one wallet from its
+menu. A report has no name in it, unless you write one at its top or in your entries. The file is
 created on your device and goes only to the place or the app you choose. Photos are only in it if
 you turn that on, and then as normal pictures. The app deletes its own copy when you close the page
 on which you made it. A file that you sent to another app stays for a day, so that the other app can

@@ -47,6 +47,7 @@ the app behaves the way it does.
 - **Import** of transactions from CSV files of other apps and of banks. The last one can be undone.
 - **Export** of everything into one file, as tables for a spreadsheet, or of the transactions of one
   wallet.
+- **Reports as PDF** of a month, a year or any dates, with every transaction if you want.
 - **Privacy**: app lock with fingerprint, face or the phone's PIN, an eye that hides all amounts, and
   a button that deletes all your data. [docs/PRIVACY.md](docs/PRIVACY.md) says what leaves the phone,
   and when.
