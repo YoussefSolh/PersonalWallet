@@ -181,9 +181,9 @@ class GuideHostTest {
     private val target get() = guide.progress.value?.move?.target
     private fun bounds(node: SemanticsNodeInteraction): Rect = node.fetchSemanticsNode().boundsInRoot
 
-    /** Whether a screen reader gets to it. Android leaves out what is covered. */
+    /** Whether a screen reader gets to it. For what is covered Android has only an empty answer, without even the app's name. */
     private fun isReachable(node: SemanticsNodeInteraction): Boolean =
-        view.accessibilityNodeProvider.createAccessibilityNodeInfo(node.fetchSemanticsNode().id) != null
+        view.accessibilityNodeProvider.createAccessibilityNodeInfo(node.fetchSemanticsNode().id)?.packageName != null
 
     @Test
     fun `the tour goes on when the user does what it says`() {
