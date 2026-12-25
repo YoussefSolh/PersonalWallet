@@ -242,8 +242,9 @@ fine, but it should be made on purpose.
 ## An entry as a sentence
 
 - **An empty field is better than a wrong amount.** Exactly one number becomes the amount: the one with a
-  currency, then the one with decimals, then the last one. Nothing is added up or multiplied. "10 or 12",
-  "20 plus tip" and "20 to 30" leave the amount empty, and the form asks for it.
+  currency, then the one with decimals. Of two bare numbers neither is taken ("coffee 3 cake 4"), unless the
+  words say what the other one is: "bus 42 3", "2 shirts 40", "dinner 45 for 4". Nothing is added up or
+  multiplied. "10 or 12", "20 plus tip" and "20 to 30" leave the amount empty, and the form asks for it.
 - **The rules are the same for all languages, and the words are data** (`domain/sentence/words`), one file for
   each. A language is offered only when it reaches the goal on sentences that the author of the rules has not
   seen: at least 95 percent of the amounts right and no more than 1 percent wrong. `SentenceWords.offered` is
@@ -255,6 +256,10 @@ fine, but it should be made on purpose.
   back the form and the sentence, until something else is changed.
 - **A transfer or a debt is named, not guessed.** Both need two sides, and a form of their own asks for them.
   Because the app can be wrong about that, a second tap fills in the form all the same.
+- **A currency that is not in the app is recognised too**, by its code or its sign. Its number must not pass for
+  one in another currency. Codes that are words as well, such as TRY and ALL, count only in capitals.
+- **Pay is income only when the sentence is about nothing else.** "Salary 3000" came in, "maid salary 200" went out.
+- **A day to come is named, not taken.** What was paid was paid already, so the form says that the date needs a look.
 - **"5 euros" chooses a wallet in euros** when the sentence names none. Without one the amount stays empty: the
   same number in another currency is another amount.
 - **The app does not listen.** The speech key of the keyboard types into the field like any other. A recogniser

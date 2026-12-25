@@ -79,6 +79,11 @@ class SentenceExamTest {
         println(score.report(language))
         val (right, _, wrong) = score.amounts
         assertTrue("$language: ${score.summary()}", right >= LEAST_RIGHT && wrong <= MOST_WRONG || !SentenceWords.isOffered(language))
+        MOST_MISSED.forEach { (field, most) ->
+            // Indonesian says "makan siang" for lunch, and "makan" is a part of the name of a category
+            val allowed = if (language == "id" && field == "category") 18 else most
+            assertTrue("$language, $field: ${score.report(language)}", score.missed(field) <= allowed)
+        }
     }
 
     private fun grade(exam: Exam, score: Score) {
@@ -198,6 +203,8 @@ class SentenceExamTest {
 
         val amounts: IntArray get() = counts.getValue(AMOUNT)
 
+        fun missed(field: String): Int = counts[field]?.let { it[EMPTY] + it[WRONG] } ?: 0
+
         fun add(field: String, result: Int, text: String, expected: String, given: String?) {
             counts.getOrPut(field) { IntArray(3) }[result]++
             if (result != RIGHT) mistakes += "  $field ${if (result == EMPTY) "empty" else "WRONG"}: $text -> $given instead of $expected"
@@ -224,6 +231,9 @@ class SentenceExamTest {
         const val SECOND_ORDINARY_RIGHT = 9
         const val ORDINARY = "ordinary"
         const val ANY_EXPENSE = "*"
+
+        /** How many of the other fields may be empty or wrong: about as many as there are. */
+        val MOST_MISSED = mapOf("currency" to 3, "type" to 2, "day" to 2, "wallet" to 2, "category" to 6)
 
         const val RIGHT = 0
         const val EMPTY = 1

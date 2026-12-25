@@ -27,7 +27,9 @@ data class SentenceContext(
     val decimalSeparator: Char = '.',
     val groupingSeparator: Char? = ',',
     /** Whether 5/12 is the 12th of May where the user lives. Null: as is usual in the language, and none in English. */
-    val monthFirst: Boolean? = null
+    val monthFirst: Boolean? = null,
+    /** What the form is for as long as the sentence says nothing else. Null for an expense. */
+    val type: TransactionType? = null
 )
 
 /** What a sentence was about when it was not about an income or an expense. */
@@ -49,5 +51,7 @@ data class ReadSentence(
     /** Without the "#". */
     val tags: List<String> = emptyList(),
     /** Set for "sent 50 to savings" or "lent Omar 50", which the form for a sentence cannot fill in. */
-    val otherKind: OtherKind? = null
+    val otherKind: OtherKind? = null,
+    /** The sentence speaks of a day to come: "tomorrow". Then [day] is null. */
+    val isInFuture: Boolean = false
 )

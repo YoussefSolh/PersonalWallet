@@ -28,6 +28,13 @@ class SentenceWords(
     /** What stands in front of a day and goes with it: "on", "last". */
     val beforeDay: String,
     val afterDay: String = "",
+    /** Days to come. What was paid has a day in the past, so they are only named. */
+    val tomorrow: String,
+    /** What makes something else of a word of [tomorrow]: "la mañana" is the morning. */
+    val beforeNotTomorrow: String = "",
+    /** Before or behind a weekday, for the next one: "next Friday", "vendredi prochain". */
+    val beforeNext: String = "",
+    val afterNext: String = "",
     /** From January to December. */
     val months: List<String>,
     /** Makes a number the day of a month: before it, or behind it. */
@@ -123,6 +130,10 @@ class SentenceWords(
      */
     val beforeUnpaid: String = "",
     val betweenUnpaid: String = "",
+    /** Between a price and how many shared it: "45 for 4". */
+    val sharedBy: String = "",
+    /** Change, discounts and what was handed over: beside them a second number may be any of these. */
+    val settling: String,
     /** Before two amounts that are the ends of a range. */
     val between: String,
     /** Between two amounts of which only one is right, or none: "10 or 12", "10 to 12". */
@@ -133,7 +144,13 @@ class SentenceWords(
     val spending: String,
     /** Says that money came in, wherever it stands. */
     val income: String,
-    /** The same, but only right before an amount: "got 50". */
+    /** Pay for work. It is income only when the sentence is about nothing else: "maid salary 200" was paid by the user. */
+    val wages: String,
+    /** Says that something came in, which is money only beside an amount or [wages]: not in "received parcel 5". */
+    val received: String,
+    /** What stands before the one who paid, and can follow [wages]: "salary from Acme". */
+    val from: String = "",
+    /** Says so only right before an amount: "got 50". */
     val incomeBeforeAmount: String = "",
     val transfer: String,
     /** Says that money went somewhere. With [toWallet] and one of the user's wallets it is a transfer: "sent 50 to Savings". */

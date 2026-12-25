@@ -34,7 +34,7 @@ internal class NumberFinder(
             if (number != null) found += number
             place = number?.end ?: (place + 1)
         }
-        return if (words.pairsAreDecimals) joinPairs(found) else found
+        return (if (words.pairsAreDecimals) joinPairs(found) else found).filterNot { it.value == SHOP }
     }
 
     /** "Three fifty" and "twelve ninety nine". Of more numbers in a row the last two belong together. */
@@ -45,9 +45,7 @@ internal class NumberFinder(
             val value = number.value
             val cents = next?.value
             val isPair = next != null && value != null && cents != null && number.end == next.first && number.isWord && next.isWord &&
-                !number.hasDecimals && !next.hasDecimals && value.toInt() in 1..99 && cents.toInt() in 10..99 &&
-                // A shop
-                !(value.toInt() == 7 && cents.toInt() == 11)
+                !number.hasDecimals && !next.hasDecimals && value.toInt() in 1..99 && cents.toInt() in 10..99
             if (isPair) {
                 joined[joined.lastIndex] = FoundNumber(number.first, next!!.end, value!! + cents!!.movePointLeft(2), hasDecimals = true, isWord = true)
             } else {
@@ -78,6 +76,10 @@ internal class NumberFinder(
                 continue
             }
             val word = vocabulary.numbers.at(tokens, place)
+            // "5 k": thousands, or something else. Only not five
+            if (word != null && !sum.isEmpty && word.value.value >= THOUSAND && !canStandAt(tokens, place, word.length)) {
+                return FoundNumber(first, place + word.length, null, hasDecimals = false, isWord = !hasDigits)
+            }
             // "3 thousand 500"
             val digits = tokens[place].takeIf { it.isNumber && sum.hasScale && end == place }?.let { readDigits(it.text) }
             if (tokens[place].isNumber && fraction != null && sum.isEmpty) {
@@ -265,6 +267,8 @@ internal class NumberFinder(
     }
 
     private companion object {
+        /** "Seven eleven" sells things, but costs nothing. */
+        val SHOP = BigDecimal("7.11")
         val HUNDRED: BigDecimal = BigDecimal(100)
         val THOUSAND: BigDecimal = BigDecimal(1000)
         val MILLION: BigDecimal = BigDecimal(1_000_000)

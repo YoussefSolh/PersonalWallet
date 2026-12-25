@@ -16,6 +16,9 @@ internal val portugueseWords = SentenceWords(
     unclearWeekdays = listOf("segunda", "", "quarta", "quinta", "", "", ""),
     beforeDay = "na, no, na última, no último, nesta, neste, nessa, nesse, última, último, desta, da, do, dia, à, ao, aos, em",
     afterDay = "passada, passado, de manhã, à noite, à tarde, de noite, de tarde, última",
+    tomorrow = "amanhã, depois de amanhã, amanhã de manhã",
+    beforeNext = "próxima, próximo, na próxima, no próximo",
+    afterNext = "que vem, próxima, próximo",
     months = listOf(
         "janeiro, jan", "fevereiro, fev", "março", "abril, abr", "maio", "junho, jun", "julho, jul", "agosto, ago",
         "setembro, set", "outubro, out", "novembro, nov", "dezembro, dez"
@@ -79,7 +82,7 @@ internal val portugueseWords = SentenceWords(
         "cafés, cervejas, pastéis, ovos, maçãs, pizzas, livros, pães, camisetas",
     numberedThings = "número, nº, n°, capítulo, temporada, episódio, windows, iphone, galaxy, pixel, ipad, ps, playstation, xbox, tamanho, nível, versão, " +
         "volume, página",
-    sometimesNumbered = "pedido, fatura, portão, andar, plataforma, classe, série, rodovia, semana, parte, saída, terminal, ônibus, autocarro, linha, rota, elétrico, bonde, trem, comboio, metrô, metro, quarto, assento, voo, mesa, apartamento, apto, sala, prédio, casa, zona, top, táxi",
+    sometimesNumbered = "pedido, fatura, portão, andar, plataforma, classe, série, rodovia, semana, parte, saída, terminal, ônibus, autocarro, linha, rota, elétrico, bonde, trem, comboio, metrô, metro, quarto, assento, voo, mesa, apartamento, apto, sala, prédio, casa, zona, top",
     pluralEnding = "s",
     beforeTime = "às, até às, até as, pelas, as",
     afterTime = "am, pm, da manhã, da tarde, da noite, em ponto",
@@ -98,13 +101,16 @@ internal val portugueseWords = SentenceWords(
     more = "mais gorjeta, mais a gorjeta, e gorjeta, e a gorjeta, mais entrega, mais a entrega, mais frete, mais o frete, mais taxa, mais iva, mais, e pouco, e picos, e tal",
     tips = "gorjeta, gorjetas, caixinha",
     beforeUnpaid = "em vez de, ao invés de, em lugar de, no lugar de, e não, não, antes, preço original, preço normal, era antes",
+    sharedBy = "para, pra, entre",
+    settling = "desconto, troco, dei, paguei com, cupom, menos, abatimento",
     between = "entre",
     or = "ou, talvez, ou talvez, a, até",
     nameJoins = "e, ou",
     spending = "paguei, gastei, comprei, pagamos, gastamos, compramos, pagar, comprar, gasto, compra, pedi, custou, custaram, encomendei",
-    income = "trabalho autônomo, outras receitas, salário, ordenado, recebi, recebido, recebemos, ganhei, ganho, reembolso, restituição, devolução, bônus, bónus, décimo terceiro, renda, rendimento, rendimentos, receita, " +
-        "me pagaram, me pagou, pagaram-me, pagou-me, me deram, me deu, deram-me, deu-me, vendi, venda de, aposentadoria, pensão, mesada, me transferiu, caiu o salário, " +
-        "cashback, dividendos, vencimento, freela",
+    income = "outras receitas, ganhei, ganho, reembolso, restituição, devolução, renda, rendimento, rendimentos, receita, me pagaram, me pagou, " +
+        "pagaram-me, pagou-me, me deram, me deu, deram-me, deu-me, vendi, venda de, me transferiu, caiu o salário, cashback, dividendos",
+    wages = "trabalho autônomo, freela, salário, ordenado, bônus, bónus, décimo terceiro, aposentadoria, pensão, mesada, vencimento",
+    received = "recebi, recebido, recebemos",
     transfer = "transferi, transferência, transferir, movi, saquei, saque, levantei, levantamento, depositei, depósito na, depósito em, passei para, guardei",
     sending = "enviei, mandei, pus, coloquei, botei, passei, transferi",
     toWallet = "para, para a, para o, para minha, para meu, pra, pro, na, no, à, ao, na minha, no meu, para a conta, na conta",
