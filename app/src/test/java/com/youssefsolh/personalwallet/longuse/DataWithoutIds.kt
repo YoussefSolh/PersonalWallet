@@ -16,6 +16,7 @@ fun BackupData.withoutIds(): List<String> {
     categories.filterNot { it.isDefault }.forEach { names[it.id] = "[category ${it.name}]" }
     transactions.forEach { names[it.id] = "[entry ${it.createdAt} ${it.amount} ${it.description}]" }
     personDebts.forEach { names[it.id] = "[debt ${it.createdAt} ${it.person}]" }
+    debitCards.forEach { names[it.id] = "[debit card ${it.createdAt} ${it.name}]" }
     fun name(id: String?): String = names[id] ?: "[$id]"
     fun main(category: Category): String = name(category.parentId?.takeIf { it in categoriesById })
 
@@ -25,10 +26,10 @@ fun BackupData.withoutIds(): List<String> {
             categories.filterNot { it.isDefault }.map { it.copy(id = "", parentId = null).toString() + main(it) } +
             transactions.map {
                 it.copy(
-                    id = "", categoryId = "", fromWalletId = null, toWalletId = null, relatedTransactionId = null,
+                    id = "", categoryId = "", fromWalletId = null, toWalletId = null, relatedTransactionId = null, debitCardId = null,
                     parts = it.parts.map { part -> part.copy(categoryId = name(part.categoryId)) }
                 ).toString() +
-                    listOf(it.categoryId, it.fromWalletId, it.toWalletId, it.relatedTransactionId).map(::name)
+                    listOf(it.categoryId, it.fromWalletId, it.toWalletId, it.relatedTransactionId, it.debitCardId).map(::name)
             } +
             budgets.map { it.copy(id = "", categoryId = "").toString() + name(it.categoryId) } +
             recurring.map {
@@ -37,7 +38,8 @@ fun BackupData.withoutIds(): List<String> {
             } +
             personDebts.map { it.copy(id = "", transactionId = null).toString() + name(it.transactionId) } +
             debtPayments.map { it.copy(id = "", debtId = "", transactionId = null).toString() + name(it.debtId) + name(it.transactionId) } +
-            attachments.map { it.copy(id = "", recordId = "").toString() + name(it.recordId) }
+            attachments.map { it.copy(id = "", recordId = "").toString() + name(it.recordId) } +
+            debitCards.map { it.copy(id = "", walletId = "").toString() + name(it.walletId) }
         ).sorted()
 }
 

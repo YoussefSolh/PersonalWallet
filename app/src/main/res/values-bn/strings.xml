@@ -83,6 +83,7 @@
     <string name="category_income_salary">বেতন</string>
     <string name="category_income_freelance">ফ্রিল্যান্স</string>
     <string name="category_income_investment">বিনিয়োগ</string>
+    <string name="category_income_interest">সুদ</string>
     <string name="category_income_gift">উপহার</string>
     <string name="category_income_bonus">বোনাস</string>
     <string name="category_income_rental">ভাড়া থেকে আয়</string>

@@ -83,6 +83,7 @@
     <string name="category_income_salary">Salaire</string>
     <string name="category_income_freelance">Travail indépendant</string>
     <string name="category_income_investment">Placements</string>
+    <string name="category_income_interest">Intérêts</string>
     <string name="category_income_gift">Cadeau</string>
     <string name="category_income_bonus">Prime</string>
     <string name="category_income_rental">Revenus locatifs</string>

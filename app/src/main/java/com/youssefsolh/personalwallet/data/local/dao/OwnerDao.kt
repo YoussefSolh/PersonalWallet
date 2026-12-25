@@ -24,6 +24,7 @@ interface OwnerDao {
             UNION ALL SELECT userId, updatedAt FROM person_debts
             UNION ALL SELECT userId, createdAt FROM debt_payments
             UNION ALL SELECT userId, createdAt FROM attachments
+            UNION ALL SELECT userId, updatedAt FROM debit_cards
         ) GROUP BY userId
     """)
     suspend fun lastChanges(): List<OwnerChange>
@@ -54,6 +55,7 @@ interface OwnerDao {
             OR EXISTS (SELECT 1 FROM person_debts WHERE userId = :owner AND updatedAt > :time)
             OR EXISTS (SELECT 1 FROM debt_payments WHERE userId = :owner AND createdAt > :time)
             OR EXISTS (SELECT 1 FROM attachments WHERE userId = :owner AND createdAt > :time)
+            OR EXISTS (SELECT 1 FROM debit_cards WHERE userId = :owner AND updatedAt > :time)
     """)
     suspend fun wasChangedAfter(owner: String, time: Long): Boolean
 
@@ -67,6 +69,7 @@ interface OwnerDao {
         UNION SELECT userId FROM person_debts WHERE userId >= :prefix AND userId < :prefix || '~'
         UNION SELECT userId FROM debt_payments WHERE userId >= :prefix AND userId < :prefix || '~'
         UNION SELECT userId FROM attachments WHERE userId >= :prefix AND userId < :prefix || '~'
+        UNION SELECT userId FROM debit_cards WHERE userId >= :prefix AND userId < :prefix || '~'
     """)
     suspend fun ownersWith(prefix: String): List<String>
 }

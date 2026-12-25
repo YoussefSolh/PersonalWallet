@@ -83,6 +83,7 @@
     <string name="category_income_salary">Salário</string>
     <string name="category_income_freelance">Trabalho autônomo</string>
     <string name="category_income_investment">Investimentos</string>
+    <string name="category_income_interest">Juros</string>
     <string name="category_income_gift">Presente</string>
     <string name="category_income_bonus">Bônus</string>
     <string name="category_income_rental">Renda de aluguel</string>

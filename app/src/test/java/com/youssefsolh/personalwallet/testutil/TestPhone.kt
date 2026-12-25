@@ -84,14 +84,14 @@ class TestPhone(private val name: String, private val space: File, startsAt: Lon
 
     private val userData = UserDataRepositoryImpl(
         database.walletDao(), database.transactionDao(), database.categoryDao(), database.currencyDao(),
-        database.budgetDao(), database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), database.ownerDao()
+        database.budgetDao(), database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), database.debitCardDao(), database.ownerDao()
     )
     val drive = FakeDrive()
     private val driveConnection = DriveConnection(FakeDrive.OpenDoor, drive, owner, preferences)
     private val driveStorage = DriveStorage(drive, driveConnection, owner)
     private val realRepository = BackupRepositoryImpl(
         database.walletDao(), database.transactionDao(), database.categoryDao(), database.currencyDao(),
-        database.budgetDao(), database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(),
+        database.budgetDao(), database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), database.debitCardDao(),
         userData, drive, driveConnection, owner, runner, preferences
     )
     val repository = object : BackupRepository by realRepository {

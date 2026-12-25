@@ -177,6 +177,23 @@ class CardBillsTest {
     }
 
     @Test
+    fun `what the card started with is on the last bill as far as the user has said so`() {
+        val card = card(start = "-200.00", since = "2026-03-10T09:00")
+        assertThat(card.copy(openingOnBill = BigDecimal("150.00")).bills("2026-03-10")).containsExactly(
+            "2026-03-05 to 2026-03-20: 150.00 open of 150.00", "2026-04-05 to 2026-04-20: 50.00 open of 50.00"
+        ).inOrder()
+        assertThat(card.copy(openingOnBill = BigDecimal("200")).on("2026-03-10").toPay).isEqualTo(BigDecimal("200"))
+        // Nothing, and more than there was
+        assertThat(card.copy(openingOnBill = BigDecimal.ZERO).bills("2026-03-10")).containsExactly("2026-04-05 to 2026-04-20: 200.00 open of 200.00")
+        assertThat(card.copy(openingOnBill = BigDecimal("900")).on("2026-03-10").owed).isEqualTo(BigDecimal("200.00"))
+        // Added on the very day of a bill, it is that one and not the one of the month before
+        val sameDay = card(start = "-80", since = "2026-03-05T18:00").copy(openingOnBill = BigDecimal("80"))
+        assertThat(sameDay.bills("2026-03-05")).containsExactly("2026-03-05 to 2026-03-20: 80 open of 80")
+        // Without the days there is no bill that it could be on
+        assertThat(card(statement = null, start = "-80").copy(openingOnBill = BigDecimal("80")).on("2026-03-10").owed).isEqualTo(BigDecimal("80"))
+    }
+
+    @Test
     fun `what is written down for a later day is on the bill of that day`() {
         assertThat(card().bills("2026-03-10", change("2026-03-08", "-5"), change("2026-04-20", "-7"))).containsExactly(
             "2026-04-05 to 2026-04-20: 5 open of 5", "2026-05-05 to 2026-05-20: 7 open of 7"
