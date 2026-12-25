@@ -39,14 +39,9 @@ keeps all data.
 First an expense as a sentence, "coffee 3.50 yesterday": understood on the phone, and only filled
 into the form. Then by voice, with the phone's own speech keyboard.
 
-After that, sharing wallets with a partner or the family, without a server: each phone puts its
-changes, encrypted, into a folder that both can open. It starts only when people ask for it, and
-when simulated phones have changed the same things at the same time for thousands of rounds
-without a wrong balance.
-
 ## Not planned
 
-Connecting to banks, reading bank messages, advertising, and services that need the user's
+Connecting to banks, reading bank messages, advertising, sharing wallets between phones, and services that need the user's
 data to leave the phone.
 
 ## Gates
