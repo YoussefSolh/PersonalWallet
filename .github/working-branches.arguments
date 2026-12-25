@@ -1,0 +1,16 @@
+testDebugUnitTest
+-Ponefork
+--tests
+*.LockedCopyPicturesTest
+--tests
+*.PasswordNoticeTest
+--tests
+*.PeopleFlowTest
+--tests
+*.TimesTest
+--tests
+*.AmountFieldTest
+--tests
+*.RatesCreditTest
+--tests
+*.AppLockTest
