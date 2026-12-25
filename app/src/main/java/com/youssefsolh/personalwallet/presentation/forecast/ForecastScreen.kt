@@ -8,10 +8,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.ShowChart
-import androidx.compose.material.icons.filled.TableRows
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -100,7 +97,7 @@ fun ForecastContent(state: ForecastUiState, actions: ForecastActions, onNavigate
                 forecast == null -> LoadingState()
 
                 !forecast.hasWallets -> EmptyState(
-                    icon = Icons.Default.AccountBalanceWallet,
+                    icon = R.drawable.symbol_account_balance_wallet,
                     title = stringResource(R.string.forecast_title),
                     message = stringResource(R.string.forecast_no_wallets)
                 )
@@ -168,7 +165,7 @@ private fun MonthsCard(forecast: Forecast, startsWithTable: Boolean) {
             SectionHeading(stringResource(R.string.forecast_chart_title), Modifier.weight(1f).padding(top = 12.dp))
             IconButton(onClick = { showTable = !showTable }) {
                 Icon(
-                    imageVector = if (showTable) Icons.Default.ShowChart else Icons.Default.TableRows,
+                    painter = painterResource(if (showTable) R.drawable.symbol_show_chart else R.drawable.symbol_table_rows),
                     contentDescription = stringResource(if (showTable) R.string.cd_reports_show_chart else R.string.cd_reports_show_table)
                 )
             }

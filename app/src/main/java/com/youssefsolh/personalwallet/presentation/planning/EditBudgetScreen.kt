@@ -7,9 +7,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +21,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -117,7 +115,7 @@ fun EditBudgetContent(state: EditBudgetUiState, actions: EditBudgetActions, onNa
         actions = {
             if (state.existing != null) {
                 IconButton(onClick = actions.onDelete) {
-                    Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.action_delete))
+                    Icon(painterResource(R.drawable.symbol_delete), contentDescription = stringResource(R.string.action_delete))
                 }
             }
         }
@@ -211,7 +209,7 @@ private fun PeriodChoice(state: EditBudgetUiState, actions: EditBudgetActions, o
             value = formatDate(state.startDate),
             placeholder = "",
             onClick = onChooseStart,
-            trailingIcon = Icons.Default.CalendarToday
+            trailingIcon = R.drawable.symbol_calendar_today
         )
     }
     val quiet = MaterialTheme.colorScheme.onSurfaceVariant

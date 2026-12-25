@@ -434,23 +434,12 @@
     <string name="color_red">Red</string>
     <string name="color_pink">Pink</string>
     <string name="color_purple">Purple</string>
-    <string name="color_deep_purple">Deep purple</string>
-    <string name="color_indigo">Indigo</string>
     <string name="color_blue">Blue</string>
-    <string name="color_light_blue">Light blue</string>
-    <string name="color_cyan">Cyan</string>
     <string name="color_teal">Teal</string>
     <string name="color_green">Green</string>
-    <string name="color_light_green">Light green</string>
-    <string name="color_lime">Lime</string>
     <string name="color_yellow">Yellow</string>
-    <string name="color_amber">Amber</string>
     <string name="color_orange">Orange</string>
-    <string name="color_deep_orange">Deep orange</string>
-    <string name="color_brown">Brown</string>
     <string name="color_gray">Gray</string>
-    <string name="color_blue_gray">Blue gray</string>
-    <string name="color_black">Black</string>
     <string name="color_custom">Custom</string>
 
     <!-- Currencies -->

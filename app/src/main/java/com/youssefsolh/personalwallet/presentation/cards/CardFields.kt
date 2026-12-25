@@ -4,9 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.CreditCard
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -107,13 +104,13 @@ fun CardChoice(isCard: Boolean, onChosen: (isCard: Boolean) -> Unit) {
             selected = !isCard,
             onClick = { onChosen(false) },
             label = stringResource(R.string.wallet_title_fallback),
-            icon = Icons.Default.AccountBalanceWallet
+            icon = R.drawable.symbol_account_balance_wallet
         )
         ChoiceChip(
             selected = isCard,
             onClick = { onChosen(true) },
             label = stringResource(R.string.card_title),
-            icon = Icons.Default.CreditCard
+            icon = R.drawable.symbol_credit_card
         )
     }
 }

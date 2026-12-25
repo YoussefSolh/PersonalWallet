@@ -419,23 +419,12 @@
     <string name="color_red">Rouge</string>
     <string name="color_pink">Rose</string>
     <string name="color_purple">Violet</string>
-    <string name="color_deep_purple">Violet foncé</string>
-    <string name="color_indigo">Indigo</string>
     <string name="color_blue">Bleu</string>
-    <string name="color_light_blue">Bleu clair</string>
-    <string name="color_cyan">Cyan</string>
     <string name="color_teal">Bleu canard</string>
     <string name="color_green">Vert</string>
-    <string name="color_light_green">Vert clair</string>
-    <string name="color_lime">Citron vert</string>
     <string name="color_yellow">Jaune</string>
-    <string name="color_amber">Ambre</string>
     <string name="color_orange">Orange</string>
-    <string name="color_deep_orange">Orange foncé</string>
-    <string name="color_brown">Marron</string>
     <string name="color_gray">Gris</string>
-    <string name="color_blue_gray">Gris-bleu</string>
-    <string name="color_black">Noir</string>
     <string name="color_custom">Personnalisée</string>
 
     <!-- Currencies -->

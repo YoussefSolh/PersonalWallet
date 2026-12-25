@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -162,7 +160,7 @@ fun DeletedContent(state: DeletedUiState, actions: DeletedActions, onNavigateBac
 
 @Composable
 private fun NothingDeleted() = EmptyState(
-    icon = Icons.Default.DeleteOutline,
+    icon = R.drawable.symbol_delete,
     title = stringResource(R.string.deleted_empty_title),
     message = stringResource(R.string.deleted_intro, DataMaintenance.KEEP_DELETED_DAYS)
 )

@@ -4,6 +4,7 @@ import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,9 +13,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LockOpen
-import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -30,9 +28,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -161,11 +159,11 @@ fun PdfContent(state: PdfUiState, actions: PdfActions) {
 }
 
 @Composable
-private fun Hint(icon: ImageVector, text: String) = Row(
+private fun Hint(@DrawableRes icon: Int, text: String) = Row(
     modifier = Modifier.padding(horizontal = 16.dp).semantics(mergeDescendants = true) {},
     horizontalArrangement = Arrangement.spacedBy(12.dp)
 ) {
-    Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+    Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
     Text(text, style = MaterialTheme.typography.bodyMedium)
 }
 
@@ -213,8 +211,8 @@ private fun ChoiceStep(state: PdfUiState, actions: PdfActions, modifier: Modifie
                 hint = stringResource(R.string.pdf_heading_hint),
                 onDone = { focus.clearFocus() }
             )
-            Hint(Icons.Default.LockOpen, stringResource(R.string.pdf_readable))
-            if (areAmountsHidden) Hint(Icons.Default.Visibility, stringResource(R.string.pdf_shows_amounts))
+            Hint(R.drawable.symbol_lock_open, stringResource(R.string.pdf_readable))
+            if (areAmountsHidden) Hint(R.drawable.symbol_visibility, stringResource(R.string.pdf_shows_amounts))
         }
     }
     when (dialog) {

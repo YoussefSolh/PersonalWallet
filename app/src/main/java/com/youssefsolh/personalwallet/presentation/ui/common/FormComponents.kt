@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.ui.common
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -14,9 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
@@ -45,13 +43,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -162,7 +160,7 @@ fun PickerField(
     enabled: Boolean = true,
     /** What a screen reader says instead of [label], where several fields have the same one. */
     spokenLabel: String = label,
-    trailingIcon: ImageVector = Icons.Default.ArrowDropDown,
+    @DrawableRes trailingIcon: Int = R.drawable.symbol_arrow_drop_down,
     leading: (@Composable () -> Unit)? = null
 ) {
     val shown = value ?: placeholder
@@ -200,7 +198,7 @@ fun PickerField(
             isError = error != null,
             label = { Text(label) },
             leadingIcon = leading,
-            trailingIcon = { Icon(imageVector = trailingIcon, contentDescription = null) },
+            trailingIcon = { Icon(painter = painterResource(trailingIcon), contentDescription = null) },
             supportingText = supportingLine(error, hint = null),
             colors = colors,
             container = {
@@ -399,7 +397,7 @@ fun WarningText(text: String, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Icon(
-            imageVector = Icons.Default.Warning,
+            painter = painterResource(R.drawable.symbol_warning),
             contentDescription = null,
             modifier = Modifier.size(20.dp),
             tint = MaterialTheme.colorScheme.error

@@ -82,8 +82,6 @@
     <string name="goal_submit">添加目标</string>
     <string name="goal_name_label">名称</string>
     <string name="goal_name_hint">例如：旅行</string>
-    <string name="goal_symbol_choose">选择图标</string>
-    <string name="goal_symbol_own">或输入表情符号</string>
     <string name="goal_target_label">目标金额</string>
     <string name="goal_currency_locked">此目标已有转账，无法更改。</string>
     <string name="goal_currency_no_rate">此货币没有汇率，因此该目标不计入总额。你可以在“设置”的“货币”中设置汇率。</string>
