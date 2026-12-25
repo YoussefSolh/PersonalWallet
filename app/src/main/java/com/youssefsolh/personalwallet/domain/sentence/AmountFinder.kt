@@ -106,7 +106,7 @@ internal class AmountFinder(
             countedEnd = number.end + counted!!.length
             if (value > BigDecimal.ONE) severalEnd = countedEnd
         }
-        if (isCounted || isNotAnAmount(number, hasCurrency = after != null || before != null || coinsAt(number.end, value) != null)) return null
+        if (isCounted || isNotAnAmount(number, hasCurrency = after != null || before != null || coinsAt(number.end, value) != null, isAlone = all.size == 1)) return null
 
         if (after != null || before != null) {
             val end = number.end + (after?.length ?: 0)
@@ -179,7 +179,7 @@ internal class AmountFinder(
     }
 
     /** Times, percentages, names such as "7up", and numbers no price looks like. */
-    private fun isNotAnAmount(number: FoundNumber, hasCurrency: Boolean): Boolean {
+    private fun isNotAnAmount(number: FoundNumber, hasCurrency: Boolean, isAlone: Boolean = false): Boolean {
         val next = tokens.getOrNull(number.end)
         val previous = tokens.getOrNull(number.first - 1)
         if (next != null && next.text in TIMES && tokens.getOrNull(number.end + 1)?.isNumber == true) {
@@ -204,13 +204,27 @@ internal class AmountFinder(
             if (tokens[number.first].isGlued && previous?.kind == TokenKind.WORD && !isSmallWordBefore(number.first)) return true
         } else {
             val isSmall = number.value!!.toInt() < 10 && !number.hasDecimals
-            if (number.value.compareTo(BigDecimal.ONE) == 0 || isSmall && isFollowedByWord(number.end)) return true
+            val isOne = number.value.compareTo(BigDecimal.ONE) == 0
+            if ((isOne || isSmall && isFollowedByWord(number.end)) && !mayBeSmallPrice(number, isAlone)) return true
         }
         // "Jam 8.30": with a point, as in many countries
         val isHour = number.value!!.toInt() in 0..24 && (!number.hasDecimals || !number.isWord && TIME_WITH_POINT.matches(tokens[number.first].text))
         // "At half past three" can be 3.5 in words, too
         if (number.value.toInt() in 0..24 && vocabulary.beforeTime.before(tokens, number.first) != null) return true
         return isHour && (isFree(number.end) && vocabulary.afterTime.at(tokens, number.end) != null)
+    }
+
+    /**
+     * "Bread two milk three": behind a thing even a small number may be its price, as long as there is another one. At the
+     * beginning and behind a small word it counts: "two coffees 7", "lunch with two friends 38".
+     */
+    private fun mayBeSmallPrice(number: FoundNumber, isAlone: Boolean): Boolean {
+        val place = number.first - 1
+        // In Chinese many words have a number in them, such as 一共 and 星期五
+        if (number.value!!.signum() == 0 || isInName(number.first) || isSmallWord(number.first)) return false
+        if (isAlone || place < 0 || !tokens[place].isWord || !isFree(place) || isSmallWordBefore(number.first)) return false
+        // "Tomé un café": there it is an article
+        return !(vocabulary.articles.at(tokens, number.first) != null && isFollowedByWord(number.end))
     }
 
     /** In Indonesian "jam" is an hour that is counted, and "at" before one. */
@@ -261,9 +275,7 @@ internal class AmountFinder(
             isCountAtStart(other, price) || isTimes(other, price)
         else -> isAtSomeTime(other) || isTimes(price, other) ||
             isRightBefore(price, other) && isHowMany(other, price) ||
-            vocabulary.sharedBy.before(tokens, other.first)?.length == other.first - price.end ||
-            // Next to digits a small number word is mostly another word, such as the Hindi "do"
-            other.number.isWord && !price.number.isWord && other.value < BigDecimal.TEN
+            vocabulary.sharedBy.before(tokens, other.first)?.length == other.first - price.end
     }
 
     private fun isTimes(one: Candidate, next: Candidate) = next.first == one.end + 1 && tokens[one.end].text in TIMES

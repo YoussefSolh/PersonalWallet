@@ -194,6 +194,31 @@ class UnclearSentencesTest {
     }
 
     @Test
+    fun `a small number word behind a thing may be its price`() {
+        val sentences = mapOf(
+            "en" to listOf(
+                "eggs 4.20 milk two", "sushi 27.50 beer six", "groceries 64.50 coffee three", "lunch \$12 coffee three", "coffee three and lunch 12.50", "coffee three lunch 12", "coffee three lunch 12.50", "bread two milk 3",
+                "bread two milk three", "bread two and milk three", "coffee two cake four tea one", "parking 6 tip one", "taxi 12 tip two", "beer five wine nine", "water one sandwich 6", "tea two yesterday cake 4",
+                "lunch 12.50 tip two", "taxi 12.50 plus two"
+            ),
+            "pt" to listOf("farmácia 36.90 band-aid sete", "pão três leite 6", "pão três leite dois", "almoço 12.50 café dois"), "es" to listOf("comida 12.50 café dos", "pan dos leche 3", "pan dos leche tres"),
+            "fr" to listOf("déjeuner 12.50 café deux", "pain deux lait 3", "pain deux lait trois"), "id" to listOf("makan 12.50 kopi dua", "roti lima susu 6"), "ar" to listOf("غدا 12.50 قهوة خمسة", "خبز خمسة حليب 6", "خبز خمسة حليب ستة"),
+            "hi" to listOf("दवा 85.50 चाय दस", "दवा 85.50 चाय पाँच", "दवा 85.50 चाय दो", "ब्रेड पाँच दूध 60", "ब्रेड पाँच दूध सात"), "zh" to listOf("面包三牛奶8", "药12.5水两块")
+        )
+        for ((language, list) in sentences) check(language) { for (sentence in list) amounts(sentence to null) }
+    }
+
+    @Test
+    fun `a small number word at the beginning or behind a small word counts`() {
+        check("en") { amounts("two coffees 7.50" to "7.50", "lunch with two friends 38" to "38.00", "one coffee 4" to "4.00", "coffee five" to "5.00") }
+        check("es") { amounts("tomé un café 2" to "2.00", "cena 20 con una amiga" to "20.00") }
+        check("fr") { amounts("mangé une pizza 12" to "12.00") }
+        check("pt") { amounts("comi uma pizza 12" to "12.00") }
+        // "Do" is two, and "write it down"
+        check("hi") { amounts("90 रुपये आइसक्रीम लिख दो" to "90.00", "चाय 20 जोड़ दो" to "20.00") }
+    }
+
+    @Test
     fun `quantities are not prices`() = check("en") {
         amounts("water 6x1.5l 4" to "4.00", "paper 3 rolls 6" to "6.00", "levis 501 80" to "80.00", "2 cola 4 chips 3" to null, "3 oranges 2" to null, "12 a head 48" to null)
     }

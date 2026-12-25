@@ -18,6 +18,9 @@ import org.junit.Test
  * their author having seen one. Since then they only make sure that nothing gets worse: whether a later version
  * understands more takes sentences that nobody who works on the rules has read.
  *
+ * At the end of these files are about 40 more for five languages, which judged commit 19edb9d in a review, and one with
+ * two prices for each language.
+ *
  * `sentences/second` has 60 more for each language, most of them with several numbers, which judged the rules at commit
  * c34aeac. `sentences/third` has 60 for Russian and Indonesian, which missed the goal of the second, with thousands as
  * people there write them; they judged commit 46fb7d4. Lines with `==` say of what kind the sentences below them are.
@@ -43,8 +46,8 @@ class SentenceExamTest {
     @Test fun chinese() = exam("zh")
 
     @Test
-    fun `every language has 200 sentences and one that was added, none of them twice`() {
-        LANGUAGES.forEach { language -> assertEquals(language, 201, read(language).questions.distinctBy { it.text }.size) }
+    fun `every language has its 200 sentences and those that were added, none of them twice`() {
+        LANGUAGES.forEach { language -> assertEquals(language, 201 + (ADDED[language] ?: 0), read(language).questions.distinctBy { it.text }.size) }
     }
 
     @Test
@@ -238,6 +241,9 @@ class SentenceExamTest {
         /** The goal for the amounts of 200 sentences: not more than 1 percent wrong. */
         const val MOST_WRONG = 2
 
+        /** Known since a review of the rules at commit 19edb9d. */
+        val ADDED = mapOf("en" to 38, "ar" to 39, "es" to 40, "fr" to 40, "id" to 40)
+
         /** The goal for the amounts of the second and the third 60, and of the 10 ordinary ones among them. */
         const val MOST_WRONG_OF_SIXTY = 1
         const val LEAST_ORDINARY_RIGHT = 9
@@ -247,8 +253,8 @@ class SentenceExamTest {
          * more were right at commit 46fb7d4. Since then a sentence with two bare numbers stays empty by decision.
          */
         val LEAST_RIGHT = mapOf(
-            "en" to 195, "ar" to 195, "es" to 197, "fr" to 197, "pt" to 197,
-            "ru" to 198, "id" to 197, "hi" to 197, "bn" to 196, "zh" to 199
+            "en" to 231, "ar" to 235, "es" to 237, "fr" to 237, "pt" to 197,
+            "ru" to 198, "id" to 237, "hi" to 197, "bn" to 196, "zh" to 199
         )
         val SECOND_LEAST_RIGHT = mapOf(
             "en" to 53, "ar" to 50, "es" to 54, "fr" to 53, "pt" to 53,

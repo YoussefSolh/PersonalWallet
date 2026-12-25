@@ -35,6 +35,7 @@ internal val portugueseWords = SentenceWords(
         "sessenta=60, setenta=70, oitenta=80, noventa=90, cem=100, cento=100, duzentos=200, duzentas=200, trezentos=300, trezentas=300, quatrocentos=400, " +
         "quatrocentas=400, quinhentos=500, quinhentas=500, seiscentos=600, seiscentas=600, setecentos=700, setecentas=700, oitocentos=800, oitocentas=800, " +
         "novecentos=900, novecentas=900, mil=1000, k=1000, milhão=1000000, milhões=1000000",
+    articles = "um, uma",
     numberJoins = "e",
     fractionsAfter = "e meio=0.5, e meia=0.5",
     pointWords = "vírgula, ponto",

@@ -245,6 +245,7 @@ fine, but it should be made on purpose.
   But as soon as another number could be a price too, before or behind it, none is taken: "lunch 12 coffee 3.20" and
   "coffee 3 cake 4" stay empty. A number is no price when it says how many share a much larger amount over 12 ("45 for 4"),
   when it counts something ("2 kg", "2 shirts"), and when it is a name or a time right before the price ("bus 42 3").
+  That goes for small numbers in words as well: in "bread two milk three" both are prices, in "two coffees 7" one is not.
   Nothing is added up. Change, coupons, banknotes, old prices, tips, ranges and the price of one piece leave the amount
   empty, and the form asks for it. Rules for paying with a note and for old and new prices existed for a day; they made
   "gave 20 for 4" a 4.
@@ -261,6 +262,7 @@ fine, but it should be made on purpose.
   - Since then two bare numbers stay empty more often, by decision. Of the 60 amounts for each language of the second exam 51
     to 56 are right (56 to 59 before), and of the third 55 for Indonesian (56 before). None is wrong. The limits for right
     amounts in the tests went down with that, those for wrong ones and for ordinary sentences did not.
+  - About 40 fresh sentences in each of five languages came from a review of commit 19edb9d. They are in the tests too.
 - **Russian is not offered yet.** Its words and exams stay, and a new exam decides. What still goes wrong: two purchases
   joined by "and", the price of one piece when "each" follows the number of pieces, the abbreviation for watt, which
   is also the one for Tuesday, and a space between thousands in some places.

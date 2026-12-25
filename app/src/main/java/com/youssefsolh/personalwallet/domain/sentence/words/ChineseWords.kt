@@ -35,6 +35,7 @@ internal val chineseWords = SentenceWords(
     weekWords = "周, 星期, 个星期, 礼拜, 个礼拜, 週",
 
     numbers = "半万=5000, 半百=50, 零=0, 〇=0, 一=1, 二=2, 两=2, 兩=2, 俩=2, 三=3, 四=4, 五=5, 六=6, 七=7, 八=8, 九=9, 十=x10, 百=100, 千=1000, 万=10000, 萬=10000, w=10000, k=1000, 亿=100000000",
+    articles = "一",
     pointWords = "点, 點",
     lastDigitIsTenth = true,
 

@@ -259,3 +259,44 @@ distributeur 1,25 aujourdhui | 1.25 | day=2026-03-18/- | distributeur (aujourdhu
 canapé 459 euros compte bancaire 28 février | 459 | currency=EUR day=2026-02-28 wallet=bank | canapé
 // Not from the exam that was judged blind: two prices, of which only the second has decimals
 déjeuner 12 café 3,20 | - | ~ | ~
+// Written for a review of the rules at commit 19edb9d by someone who had not read them. Only the amounts are judged
+coiffeur 28 | 28 | ~ | ~
+déjeuner avec paul 16,50 | 16.50 | ~ | ~
+payé 75 pour l'électricité | 75 | ~ | ~
+essence 52 hier | 52 | ~ | ~
+12 € parking | 12 | ~ | ~
+casque audio 89,90 par carte | 89.90 | ~ | ~
+boulangerie 6,40 ce matin | 6.40 | ~ | ~
+abonnement salle de sport 35 | 35 | ~ | ~
+dentiste 90 mardi dernier | 90 | ~ | ~
+fleurs pour maman 25 | 25 | ~ | ~
+vingt-trois euros de taxi | 23 | ~ | ~
+acheté une veste à 110 | 110 | ~ | ~
+vétérinaire 64 | 64 | ~ | ~
+facture d'eau 48,20 | 48.20 | ~ | ~
+loyer 780 | 780 | ~ | ~
+don 40 | 40 | ~ | ~
+j'ai reçu mon salaire 2100 | 2100 | ~ | ~
+pharmacie 13,75 | 13.75 | ~ | ~
+cinéma 11 | 11 | ~ | ~
+cantine des enfants 62 | 62 | ~ | ~
+pizza 36 pour 3 | 36 | ~ | ~
+resto 120 pour 5 personnes | 120 | ~ | ~
+2 places de ciné 22 | 22 | ~ | ~
+pain 2 lait 1 | - | ~ | ~
+courses 54 et vin 9 | - | ~ | ~
+bus 42 2 | 2 | ~ | ~
+3 kg de pommes 7 | 7 | ~ | ~
+taxi 18 plus 2 de pourboire | - | ~ | ~
+chaussures étaient à 90 maintenant 60 | - | ~ | ~
+6 bières 21 | 21 | ~ | ~
+café 3 donné 10 | - | ~ | ~
+burger 11 frites 4 coca 3 | - | ~ | ~
+2 t-shirts à 15 chacun | - | ~ | ~
+hôtel 3 nuits 240 | 240 | ~ | ~
+apéro 45 à partager entre 5 | - | ~ | ~
+livre 18,90 et stylo 3 | - | ~ | ~
+40 litres d'essence 72 | 72 | ~ | ~
+déjeuner 14 parking 6 | - | ~ | ~
+croissants 6 café 4 | - | ~ | ~
+billet de 50 courses 32 | - | ~ | ~

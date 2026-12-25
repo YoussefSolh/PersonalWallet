@@ -33,6 +33,7 @@ internal val spanishWords = SentenceWords(
         "doscientos=200, doscientas=200, trescientos=300, trescientas=300, cuatrocientos=400, cuatrocientas=400, quinientos=500, quinientas=500, " +
         "seiscientos=600, seiscientas=600, setecientos=700, setecientas=700, ochocientos=800, ochocientas=800, novecientos=900, novecientas=900, " +
         "mil=1000, k=1000, lucas=1000, luca=1000, millón=1000000, millones=1000000",
+    articles = "un, una",
     numberJoins = "y",
     fractionsAfter = "y medio=0.5, y media=0.5, y cuarto=0.25",
     pointWords = "coma, punto",

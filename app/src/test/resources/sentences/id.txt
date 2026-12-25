@@ -260,3 +260,44 @@ minuman Rp7.500 tunai hari ini | 7500 | currency=IDR wallet=cash day=2026-03-18 
 grooming 75.000 kartu biru #bimo | 75000 | wallet=blue #bimo | grooming
 // Not from the exam that was judged blind: two prices, of which only the second has decimals
 soto 12.000 kopi 3.200 | - | ~ | ~
+// Written for a review of the rules at commit 19edb9d by someone who had not read them. Only the amounts are judged
+potong rambut 35 ribu | 35000 | ~ | ~
+makan siang 28rb | 28000 | ~ | ~
+bayar listrik 250000 | 250000 | ~ | ~
+bensin 50rb kemarin | 50000 | ~ | ~
+parkir 5000 | 5000 | ~ | ~
+beli headset 179.000 | 179000 | ~ | ~
+kopi susu 18k | 18000 | ~ | ~
+gaji masuk 6 juta | 6000000 | ~ | ~
+sewa kos 1,5 juta | 1500000 | ~ | ~
+pulsa 100rb | 100000 | ~ | ~
+obat di apotek 42.500 | 42500 | ~ | ~
+belanja sayur 37000 tadi pagi | 37000 | ~ | ~
+dua puluh lima ribu ojek | 25000 | ~ | ~
+sumbangan masjid 50.000 | 50000 | ~ | ~
+beli jaket 325rb pakai kartu | 325000 | ~ | ~
+bayar pln 310000 | 310000 | ~ | ~
+internet bulanan 385rb | 385000 | ~ | ~
+hadiah buat ibu 200 ribu | 200000 | ~ | ~
+laundry 24rb | 24000 | ~ | ~
+dokter gigi 400rb hari senin | 400000 | ~ | ~
+pizza 120rb untuk 3 | 120000 | ~ | ~
+makan malam 450rb buat 6 orang | 450000 | ~ | ~
+2 tiket bioskop 90rb | 90000 | ~ | ~
+roti 12rb susu 20rb | - | ~ | ~
+belanja 150rb sama buah 40rb | - | ~ | ~
+3 kg jeruk 60rb | 60000 | ~ | ~
+gojek 15rb tambah tip 5rb | - | ~ | ~
+sepatu tadinya 400rb sekarang 250rb | - | ~ | ~
+6 botol air 24rb | 24000 | ~ | ~
+kopi 18rb bayar 50rb | - | ~ | ~
+nasi goreng 22rb es teh 5rb kerupuk 2rb | - | ~ | ~
+2 kaos 75rb per kaos | - | ~ | ~
+hotel 2 malam 700rb | 700000 | ~ | ~
+patungan makan 200rb dibagi 5 | - | ~ | ~
+buku 65rb dan pulpen 5rb | - | ~ | ~
+bensin 10 liter 125000 | 125000 | ~ | ~
+makan 30rb parkir 3rb | - | ~ | ~
+bakso 2 porsi 36rb | 36000 | ~ | ~
+beras 5 kilo 72rb | 72000 | ~ | ~
+tol 15000 parkir 5000 | - | ~ | ~

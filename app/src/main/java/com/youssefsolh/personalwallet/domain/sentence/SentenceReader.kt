@@ -48,6 +48,7 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
 
     fun read(): ReadSentence {
         val tags = takeTags()
+        tokens.indices.forEach { place -> vocabulary.requests.at(tokens, place)?.let { take(place, place + it.length) } }
         val days = findDays()
         val future = DayFinder(vocabulary, context).findFuture(tokens, isFree)
         val wallets = names.wallets(

@@ -259,3 +259,44 @@ sofa cama 459 euros cuenta bancaria 28 de febrero | 459 | currency=EUR day=2026-
 pilas aa 4 uds 5,99 | 5.99 |  | pilas aa 4 uds
 // Not from the exam that was judged blind: two prices, of which only the second has decimals
 almuerzo 12 café 3,20 | - | ~ | ~
+// Written for a review of the rules at commit 19edb9d by someone who had not read them. Only the amounts are judged
+peluquería 18 | 18 | ~ | ~
+comida con ana 14,50 | 14.50 | ~ | ~
+pagué 65 de luz | 65 | ~ | ~
+gasolina 45 ayer | 45 | ~ | ~
+12 € aparcamiento | 12 | ~ | ~
+auriculares 59,99 con tarjeta | 59.99 | ~ | ~
+panadería 4,30 esta mañana | 4.30 | ~ | ~
+gimnasio 32 | 32 | ~ | ~
+dentista 80 el martes pasado | 80 | ~ | ~
+flores para mamá 20 | 20 | ~ | ~
+veinticinco euros de taxi | 25 | ~ | ~
+compré una chaqueta por 95 | 95 | ~ | ~
+veterinario 70 | 70 | ~ | ~
+recibo del agua 38,60 | 38.60 | ~ | ~
+alquiler 720 | 720 | ~ | ~
+donativo 30 | 30 | ~ | ~
+cobré la nómina 1650 | 1650 | ~ | ~
+farmacia 9,85 | 9.85 | ~ | ~
+cine 8 | 8 | ~ | ~
+comedor del cole 110 | 110 | ~ | ~
+pizza 33 para 3 | 33 | ~ | ~
+cena 140 para 6 personas | 140 | ~ | ~
+2 entradas de cine 17 | 17 | ~ | ~
+pan 1 leche 2 | - | ~ | ~
+compra 58 y vino 7 | - | ~ | ~
+bus 27 1,50 | 1.50 | ~ | ~
+3 kilos de naranjas 4 | 4 | ~ | ~
+taxi 16 más 2 de propina | - | ~ | ~
+zapatos costaban 80 ahora 55 | - | ~ | ~
+6 cervezas 15 | 15 | ~ | ~
+café 2 le di 10 | - | ~ | ~
+hamburguesa 9 patatas 4 refresco 2 | - | ~ | ~
+2 camisetas a 12 cada una | - | ~ | ~
+hotel 3 noches 210 | 210 | ~ | ~
+copas 48 entre 4 | - | ~ | ~
+libro 17,90 y boli 2 | - | ~ | ~
+30 litros de gasolina 47 | 47 | ~ | ~
+menú 13 parking 5 | - | ~ | ~
+fruta 6 pan 2 | - | ~ | ~
+piso 3 fontanero 90 | - | ~ | ~

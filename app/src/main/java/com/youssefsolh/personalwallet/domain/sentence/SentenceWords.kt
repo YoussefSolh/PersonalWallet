@@ -62,6 +62,10 @@ class SentenceWords(
      * digit before it "teen=+10". From 100 on all of them multiply, as "hundred" does.
      */
     val numbers: String,
+    /** Words for one that are articles as well: "un café". */
+    val articles: String = "",
+    /** Requests that end in a number word, such as "write it down" in Hindi. */
+    val requests: String = "",
     /** Between number words: "two hundred and five". */
     val numberJoins: String = "",
     /** After a number: "and a half=0.5". */

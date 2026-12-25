@@ -34,6 +34,8 @@ internal class Vocabulary private constructor(val words: SentenceWords) {
             else -> NumberWord(BigDecimal(value), NumberWord.Kind.PLAIN)
         }
     })
+    val articles = Phrases.of(words.articles)
+    val requests = Phrases.of(words.requests)
     val numberJoins = Phrases.of(words.numberJoins)
     val fractionsAfter = Phrases(values(words.fractionsAfter).map { (word, value) -> word to BigDecimal(value) })
     val fractionsBefore = Phrases(values(words.fractionsBefore).map { (word, value) -> word to BigDecimal(value) })

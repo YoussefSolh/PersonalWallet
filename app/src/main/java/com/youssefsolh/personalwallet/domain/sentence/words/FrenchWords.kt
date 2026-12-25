@@ -30,6 +30,7 @@ internal val frenchWords = SentenceWords(
         "quinze=15, seize=16, dix-sept=17, dix-huit=18, dix-neuf=19, dix sept=17, dix huit=18, dix neuf=19, vingt=20, trente=30, quarante=40, " +
         "cinquante=50, soixante=60, septante=70, huitante=80, octante=80, nonante=90, quatre-vingt=80, quatre-vingts=80, quatre vingt=80, " +
         "quatre vingts=80, cent=100, cents=100, mille=1000, k=1000, million=1000000, millions=1000000",
+    articles = "un, une",
     numberJoins = "et, -",
     fractionsAfter = "et demi=0.5, et demie=0.5, et quart=0.25",
     pointWords = "virgule, point",

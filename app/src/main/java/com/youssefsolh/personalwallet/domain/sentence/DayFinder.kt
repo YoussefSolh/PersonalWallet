@@ -37,7 +37,9 @@ internal class DayFinder(private val vocabulary: Vocabulary, context: SentenceCo
             val tomorrow = tomorrowAt(tokens, place)
             when {
                 tomorrow != null -> place until place + tomorrow
-                isNextWeekday(tokens, place) || isNextDay(tokens, place) -> place..place
+                isNextWeekday(tokens, place) ->
+                    place until place + (vocabulary.weekdays.at(tokens, place) ?: vocabulary.unclearWeekdays.at(tokens, place))!!.length
+                isNextDay(tokens, place) -> place..place
                 else -> null
             }
         }
