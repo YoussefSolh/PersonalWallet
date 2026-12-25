@@ -25,6 +25,7 @@ import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.TransactionDay
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.userDescription
+import com.youssefsolh.personalwallet.presentation.tags.tagsInList
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.categoryDisplayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
@@ -106,7 +107,10 @@ fun TransactionRow(
     // A tick is about the wallet the user has compared with the bank
     val showTick = item.transaction.isChecked && !showWallet && showPicture
     val title = transactionTitle(item)
-    val where = whereItBelongs(row, showWallet)
+    val where = whereItBelongs(row, showWallet).let { where ->
+        // Next to a category and a wallet, or to the two wallets of a transfer, there is no room for a tag
+        if (where.size > 1 || item.transaction.type == TransactionType.TRANSFER) where else where + listOfNotNull(tagsInList(item.transaction.tags))
+    }
     val separator = stringResource(R.string.list_separator)
     MoneyRow(
         title = title,

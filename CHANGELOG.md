@@ -5,6 +5,15 @@ What each version means for the people who use the app. The form follows
 
 ## [Unreleased]
 
+### Added
+
+- Tags such as "Holiday 2027" hold together transactions of any category and wallet, up to ten for each.
+  A tap on a tag shows everything that has it and what it adds up to. The search and the filters know
+  tags too, and under Settings > Tags they are renamed, joined and deleted.
+- Tags are in the exported tables, and come along when transactions are imported: labels, tags or
+  events of Money Lover, Bluecoins, Money Manager, Wallet by BudgetBakers, Spendee, 1Money and My
+  Expenses, or a column with tags in any other file.
+
 ## [0.3.0] - 2026-12-24
 
 ### Added
