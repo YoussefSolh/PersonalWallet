@@ -21,6 +21,7 @@ import javax.inject.Inject
  * to it, Home points here once. A version that only mends something needs no entry.
  */
 enum class WhatsNew(val version: String, @ArrayRes val points: Int) {
+    V0_4_0("0.4.0", R.array.whats_new_0_4_0),
     V0_3_0("0.3.0", R.array.whats_new_0_3_0),
     V0_1_0("0.1.0", R.array.whats_new_0_1_0);
 
