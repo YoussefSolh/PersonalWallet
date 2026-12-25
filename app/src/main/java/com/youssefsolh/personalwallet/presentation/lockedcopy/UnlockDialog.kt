@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.SecureFlagPolicy
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.presentation.ui.common.FocusAtStart
 import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import kotlinx.coroutines.flow.drop
@@ -76,7 +77,7 @@ fun UnlockDialog(
         properties = DialogProperties(dismissOnClickOutside = false, securePolicy = SecureFlagPolicy.SecureOn),
         title = { Text(stringResource(R.string.backup_unlock_title)) },
         text = {
-            LaunchedEffect(Unit) { focus.requestFocus() }
+            FocusAtStart(focus)
             Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.backup_unlock_text))
                 PasswordField(

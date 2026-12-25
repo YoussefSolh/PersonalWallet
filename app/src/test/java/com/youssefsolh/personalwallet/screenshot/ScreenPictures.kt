@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.platform.app.InstrumentationRegistry
 import com.github.takahirom.roborazzi.InternalRoborazziApi
 import com.github.takahirom.roborazzi.RoborazziActivity
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -106,6 +107,8 @@ abstract class ScreenPictures {
 internal fun drawAtRest(path: String, content: @Composable () -> Unit) {
     val app: Application = ApplicationProvider.getApplicationContext()
     shadowOf(app.packageManager).addActivityIfNotPresent(ComponentName(app, RoborazziActivity::class.java))
+    // As on a phone. Otherwise the first field of a window has the cursor without being asked, and tests before this one decide
+    InstrumentationRegistry.getInstrumentation().setInTouchMode(true)
     ActivityScenario.launch<RoborazziActivity>(RoborazziActivity.createIntent(app)).use { scenario ->
         scenario.onActivity { it.setContent { content() } }
         shadowOf(Looper.getMainLooper()).idleFor(TIME_TO_REST)

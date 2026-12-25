@@ -1,0 +1,12 @@
+testDebugUnitTest
+-Ponefork
+--tests
+*.LockedCopyPicturesTest
+--tests
+*.ImportPicturesTest
+--tests
+*.CurrencyPicturesTest
+--tests
+*.BackupLockScreensTest
+--tests
+*.LockedCopyScreensTest
