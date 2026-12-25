@@ -32,11 +32,11 @@ class AlertMarksStoreTest {
     fun `it forgets what is no more, but not that a bill was answered`() = runTest {
         store.markSeen(listOf("a", "b"))
         store.clear(listOf("a", "c"))
-        store.putOff(listOf("card/visa/20500"), 20_510)
+        store.putOff(listOf("card/gold/20500"), 20_510)
         store.setAnswered("card/visa/20500", "t1")
         store.forgetOthers(setOf("a"), today = 20_600)
         assertThat(marks()).isEqualTo(
-            AlertMarks(setOf("a"), setOf("a"), mapOf("card/visa/20500" to 20_510L), mapOf("card/visa/20500" to "t1"))
+            AlertMarks(setOf("a"), setOf("a"), mapOf("card/gold/20500" to 20_510L), mapOf("card/visa/20500" to "t1"))
         )
         // Years later nobody asks any more
         store.forgetOthers(emptySet(), today = 22_000)
