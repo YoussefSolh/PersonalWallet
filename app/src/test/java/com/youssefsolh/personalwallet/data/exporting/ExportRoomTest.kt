@@ -14,6 +14,7 @@ import com.youssefsolh.personalwallet.domain.model.Attachment
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.model.shares
 import com.youssefsolh.personalwallet.domain.util.Periods
 import com.youssefsolh.personalwallet.domain.util.changesByWallet
 import com.youssefsolh.personalwallet.presentation.exporting.TranslatedExportWords
@@ -315,7 +316,7 @@ class ExportRoomTest {
         assertThat(steps.size).isAtLeast(100_000 / ExportEverythingUseCase.PAGE)
 
         val rows = exported.unpack().table(ExportTable.TRANSACTIONS).rows
-        assertThat(rows).hasSize(app.allTransactions().size)
+        assertThat(rows.size).isEqualTo(app.allTransactions().sumOf { it.shares.size })
         val numbers = rows.mapNotNull { it.getValue("Description").removePrefix("Entry number ").toIntOrNull() }
         assertThat(numbers).hasSize(100_000)
         assertThat(numbers.toSet()).hasSize(100_000)

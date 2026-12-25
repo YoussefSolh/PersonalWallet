@@ -361,7 +361,7 @@ class EntryFormTest {
 
         val saved = savedOne()
         assertThat(saved.parts.map { it.categoryId to it.amount.toPlainString() })
-            .containsExactly("expense_groceries" to "40", "expense_coffee" to "15.00").inOrder()
+            .containsExactly("expense_groceries" to "40.00", "expense_coffee" to "15.00").inOrder()
         assertThat(closed).isEqualTo(1)
     }
 }

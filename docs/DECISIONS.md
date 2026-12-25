@@ -38,6 +38,18 @@ fine, but it should be made on purpose.
 - **Deleting a wallet** deletes its own income and expenses. Transfers with other wallets stay,
   and the other wallets keep their balances.
 - **Budgets** keep the currency they were set in.
+- **A split transaction is one transaction.** Its parts are in its own row, so nothing can lose them
+  when it is deleted, undone, copied or restored. Whoever adds up by category goes through
+  `Transaction.shares`, whoever adds up wallets does not. A form can't save parts that do not make up
+  the amount, and neither can a use case. A restore leaves such parts out and keeps the transaction.
+- **The parts are converted together.** Each converted and rounded by itself, three thirds of a dollar
+  would be 0.99. So a part is worth what the amount up to and with it is worth, less what the amount
+  before it is worth. The categories of a report add up to its total this way.
+- **A list of one category shows what counts there**: 15.00, and below it "of 55.00". Its sum is the
+  number of the report that leads to it. A search for a word counts the whole transaction, because it
+  is about finding and not about a category.
+- **A suggestion takes over one category.** The last receipt from a shop says little about how the next
+  one is split. Repeating a transaction keeps its parts.
 
 ## Debts
 
@@ -297,6 +309,10 @@ fine, but it should be made on purpose.
   before the decimals, or a semicolon and a comma. With the wrong ones a spreadsheet puts the whole
   table into one column, or takes 1.50 for a date. Digits are Western and dates look like 2026-12-24
   in every language.
+- **A split transaction has a row for each part**, so that sums by category are right in a spreadsheet.
+  The rows have the same code and stand together; the import joins those that still do. The short table
+  of a wallet has no code, so there each part comes back as a transaction, and is known when the app
+  has it already.
 - **The import knows the names of the columns in all ten languages** and reads the transactions back
   as they were. A new name goes into `OwnTables.kt` next to the old one: there are files with that.
 - **What was deleted is not in the file.** Only the names of deleted wallets and categories are, where

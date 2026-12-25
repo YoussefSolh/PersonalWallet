@@ -22,13 +22,16 @@ import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
+import com.youssefsolh.personalwallet.domain.model.shares
 import com.youssefsolh.personalwallet.domain.model.userDescription
 import com.youssefsolh.personalwallet.domain.usecase.AddCurrencyUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CheckBalancesUseCase
 import com.youssefsolh.personalwallet.presentation.exporting.TranslatedExportWords
 import com.youssefsolh.personalwallet.presentation.importing.TranslatedCategoryNames
 import com.youssefsolh.personalwallet.presentation.ui.common.AppLanguage
+import com.youssefsolh.personalwallet.testutil.FakeKeyVault
 import com.youssefsolh.personalwallet.testutil.FixedTime
+import com.youssefsolh.personalwallet.testutil.startFileProvider
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineScope
@@ -37,8 +40,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import com.youssefsolh.personalwallet.testutil.FakeKeyVault
-import com.youssefsolh.personalwallet.testutil.startFileProvider
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -221,7 +222,8 @@ class ExportAndImportTest {
             try {
                 new.setUp()
                 import(new, file.readBytes())
-                assertThat(new.allTransactions()).hasSize(rows.size)
+                // Nothing in the short one says which rows are parts of one transaction
+                assertThat(new.allTransactions().size).isEqualTo(if (detailed) rows.size else rows.sumOf { it.transaction.shares.size })
                 val bank = new.allWallets().single { it.name == wallet.name }
                 assertThat(bank.balance.plain()).isEqualTo((wallet.balance - wallet.openingBalance).plain())
                 // Only the detailed one knows the other ends of the transfers

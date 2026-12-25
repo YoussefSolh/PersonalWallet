@@ -957,7 +957,7 @@ class AddTransactionViewModelTest {
         assertThat(saved.captured.categoryId).isEqualTo("food")
         assertThat(saved.captured.hasSoundParts).isTrue()
         assertThat(saved.captured.parts.map { Triple(it.categoryId, it.amount.toPlainString(), it.description) })
-            .containsExactly(Triple("food", "40", ""), Triple("leisure", "15.00", "Cards")).inOrder()
+            .containsExactly(Triple("food", "40.00", ""), Triple("leisure", "15.00", "Cards")).inOrder()
     }
 
     @Test
@@ -977,7 +977,7 @@ class AddTransactionViewModelTest {
         viewModel.split.onAmountChanged(0, "10.5")
         viewModel.save()
         idle()
-        assertThat(changed.captured.parts.map { it.amount.toPlainString() }).containsExactly("10.5", "2.50").inOrder()
+        assertThat(changed.captured.parts.map { it.amount.toPlainString() }).containsExactly("10.50", "2.50").inOrder()
     }
 
     @Test

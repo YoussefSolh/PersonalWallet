@@ -47,7 +47,7 @@ class SplitFormTest {
         assertThat(amounts()).containsExactly("40", "15.00").inOrder()
         assertThat(message()).isEqualTo(R.string.split_done)
         assertThat(state.checkParts().hasErrors).isFalse()
-        assertThat(state.readParts()).containsExactly(part("food", "40"), part("home", "15.00")).inOrder()
+        assertThat(state.readParts()).containsExactly(part("food", "40.00"), part("home", "15.00")).inOrder()
 
         // One more: what was left over stays where it is, and the new one starts with nothing
         actions.onAdd()
@@ -105,7 +105,7 @@ class SplitFormTest {
         actions.onSplit()
         actions.onAmountChanged(0, "55")
         assertThat(state.checkParts().hasErrors).isFalse()
-        assertThat(state.readParts()).containsExactly(part("food", "55"))
+        assertThat(state.readParts()).containsExactly(part("food", "55.00"))
     }
 
     @Test
