@@ -55,6 +55,8 @@ enum class HelpTopic(@StringRes val question: Int, @StringRes val answer: Int, @
     BILL(R.string.help_bill_question, R.string.help_bill_answer, R.string.planning_title, R.string.recurring_asks_title),
     LEFT(R.string.help_left_question, R.string.help_left_answer, R.string.settings_title, R.string.left_title),
     CARD(R.string.help_card_question, R.string.help_card_answer, R.string.card_title),
+    DEBIT_CARD(R.string.help_debit_card_question, R.string.help_debit_card_answer, R.string.debit_card_add, R.string.debit_card_belongs),
+    SAVINGS_ACCOUNT(R.string.help_savings_question, R.string.help_savings_answer, R.string.account_savings),
     INSTALMENTS(R.string.help_instalments_question, R.string.help_instalments_answer, R.string.card_instalments_title),
     BACKUP(R.string.help_backup_question, R.string.help_backup_answer, R.string.settings_title, R.string.settings_backup),
     NEW_PHONE(R.string.help_phone_question, R.string.help_phone_answer, R.string.settings_title, R.string.settings_backup),

@@ -58,7 +58,7 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
         )
         val wallet = walletOf(wallets)
         val isSent = tokens.indices.any { vocabulary.sending.at(tokens, it) != null } && wallets.any { vocabulary.toWallet.before(tokens, it.first) != null }
-        val goesBetweenWallets = isSent || wallets.filter(::isPaidWith).map { it.id }.distinct().size > 1
+        val goesBetweenWallets = isSent || wallets.filter(::isPaidWith).map(::accountOf).distinct().size > 1
         if (wallet != null) takeWallet(wallet)
         val day = takeDay()
         val categories = names.categories(tokens, isFree)
@@ -171,9 +171,13 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
 
     /** Of several wallets the one it was paid with, or none when that is not clear. */
     private fun walletOf(found: List<FoundName>): FoundName? {
-        if (found.map { it.id }.distinct().size < 2) return found.firstOrNull()
-        return found.filter(::isPaidWith).takeIf { named -> named.map { it.id }.distinct().size == 1 }?.first()
+        // A card says more than its account
+        fun best(named: List<FoundName>) = named.firstOrNull { it.id != accountOf(it) } ?: named.firstOrNull()
+        if (found.map(::accountOf).distinct().size < 2) return best(found)
+        return found.filter(::isPaidWith).takeIf { named -> named.map(::accountOf).distinct().size == 1 }?.let(::best)
     }
+
+    private fun accountOf(wallet: FoundName): String = context.wallets.find { it.id == wallet.id }?.accountId ?: wallet.id
 
     private fun takeWallet(wallet: FoundName) {
         val before = vocabulary.beforeWallet.before(tokens, wallet.first)?.length ?: 0

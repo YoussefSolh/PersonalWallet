@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.domain.model.AccountTerms
+import com.youssefsolh.personalwallet.domain.model.AccountType
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
@@ -23,7 +25,7 @@ class SetUpUseCase @Inject constructor(
 ) {
     suspend fun isNeeded(): Boolean = currencyRepository.getDefaultCurrencySync() == null
 
-    /** [walletName] is in the language of the user. Doing it a second time changes nothing. */
+    /** The first wallet is for cash, and [walletName] says so in the language of the user. Doing it a second time changes nothing. */
     suspend operator fun invoke(currency: CatalogCurrency, walletName: String): Result<Unit> = resultOf {
         transactionRunner.runInTransaction {
             if (!isNeeded()) return@runInTransaction
@@ -31,7 +33,9 @@ class SetUpUseCase @Inject constructor(
             addCurrency(
                 Currency(code = currency.code, name = currency.name, symbol = currency.symbol, decimals = currency.decimals)
             ).getOrThrow()
-            createWallet(name = walletName, initialBalance = BigDecimal.ZERO, currency = currency.code)
+            createWallet(
+                name = walletName, initialBalance = BigDecimal.ZERO, currency = currency.code, account = AccountTerms(AccountType.CASH)
+            )
         }
     }
 }

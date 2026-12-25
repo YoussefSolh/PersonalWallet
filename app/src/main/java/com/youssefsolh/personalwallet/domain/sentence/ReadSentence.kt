@@ -4,8 +4,8 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import java.math.BigDecimal
 import java.util.TimeZone
 
-/** A wallet that can be named in a sentence. */
-data class NamedWallet(val id: String, val name: String, val currencyCode: String)
+/** A wallet that can be named in a sentence, or a debit card. That has the account it pays from as its [accountId]. */
+data class NamedWallet(val id: String, val name: String, val currencyCode: String, val accountId: String = id)
 
 /** A category that can be named in a sentence, with the [name] it has on the screen. */
 data class NamedCategory(val id: String, val name: String, val type: TransactionType)

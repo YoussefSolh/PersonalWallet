@@ -18,6 +18,7 @@ import com.youssefsolh.personalwallet.domain.exporting.ExportEverythingUseCase
 import com.youssefsolh.personalwallet.domain.exporting.PlainWords
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.model.DebitCard
 import com.youssefsolh.personalwallet.domain.model.Report
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
@@ -42,6 +43,7 @@ import com.youssefsolh.personalwallet.domain.util.EntryHabits
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
 import com.youssefsolh.personalwallet.presentation.cards.offersInstalments
+import com.youssefsolh.personalwallet.presentation.entry.PreparedEntry
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.entry.arrivesAtBothRates
 import com.youssefsolh.personalwallet.presentation.entry.available
@@ -130,6 +132,7 @@ class EntryFormOnRoomTest {
         room.currencies,
         savedEntries,
         room.instalments,
+        room.debitCards,
         saved
     ).apply {
         opened += this
@@ -164,6 +167,83 @@ class EntryFormOnRoomTest {
         waitFor { state -> state.categories.any { it.id == id } }.categories.first { it.id == id }
 
     private suspend fun undoLast() = room.undoSaved(savedEntries.notice.value!!.entry!!).getOrThrow()
+
+    // Debit cards, and what the app has prepared
+
+    private suspend fun addVisa() = DebitCard("visa", "bank", "Visa").also { room.debitCards.insert(it) }
+
+    @Test
+    fun `what was paid with a card is booked in its account, and the next one begins with it`() = runBlocking<Unit> {
+        val visa = addVisa()
+        form { start(walletId = "cash") }.apply {
+            waitFor { it.debitCards.isNotEmpty() }
+            onPaidWith(wallets.getValue("bank"), visa)
+            onAmountChanged("12.50")
+            saveIt()
+        }
+        val lunch = all().single()
+        assertThat(lunch.fromWalletId to lunch.debitCardId).isEqualTo("bank" to "visa")
+        room.assertBalances("bank" to "987.50", "cash" to "100.00")
+
+        // Another wallet has no such card
+        form { start(transactionId = lunch.id) }.apply {
+            waitFor { it.debitCard == visa }
+            onWalletSelected(wallets.getValue("cash"))
+            assertThat(uiState.value.debitCard).isNull()
+            saveIt()
+        }
+        assertThat(all().single().debitCardId).isNull()
+        room.assertBalances("bank" to "1000.00", "cash" to "87.50")
+    }
+
+    @Test
+    fun `a card that was deleted stays on what was paid with it, and is on nothing new`() = runBlocking<Unit> {
+        val visa = addVisa()
+        form { start(walletId = "bank") }.apply {
+            waitFor { it.debitCards.isNotEmpty() }
+            onPaidWith(wallets.getValue("bank"), visa)
+            onAmountChanged("5")
+            saveIt()
+        }
+        room.debitCards.update(visa.copy(isDeleted = true))
+        val stored = all().single()
+        form { start(transactionId = stored.id) }.apply {
+            waitFor { it.debitCard?.id == "visa" }
+            onAmountChanged("6")
+            saveIt()
+        }
+        assertThat(all().single().debitCardId).isEqualTo("visa")
+        form { start(repeatId = stored.id) }.apply {
+            waitFor { !it.isLoading && it.allDebitCards.isNotEmpty() }
+            saveIt()
+        }
+        assertThat(all().map { it.debitCardId }).containsExactly("visa", null)
+        room.assertBalances("bank" to "988.00", "cash" to "100.00")
+    }
+
+    @Test
+    fun `cash taken out with a card, and interest that is due, come filled in`() = runBlocking<Unit> {
+        addVisa()
+        form { start("bank", TransactionType.TRANSFER, prepared = PreparedEntry(toWalletId = "cash", debitCardId = "visa")) }.apply {
+            waitFor { it.debitCard != null }
+            onAmountChanged("40")
+            onFeeChanged("1")
+            saveIt()
+        }
+        room.assertBalances("bank" to "959.00", "cash" to "140.00")
+        assertThat(all().map { it.debitCardId }.distinct()).containsExactly("visa")
+
+        val day = LocalDays.number(System.currentTimeMillis()) - 3
+        form { start("bank", TransactionType.INCOME, prepared = PreparedEntry("4.20", "income_interest", day)) }.apply {
+            waitFor { it.selectedCategory != null }
+            assertThat(uiState.value.amount).isEqualTo("4.20")
+            saveIt()
+        }
+        val interest = all().single { it.type == TransactionType.INCOME }
+        assertThat(interest.categoryId).isEqualTo("income_interest")
+        assertThat(LocalDays.number(interest.timestamp)).isEqualTo(day)
+        room.assertBalances("bank" to "963.20", "cash" to "140.00")
+    }
 
     // Tags
 
@@ -352,7 +432,7 @@ class EntryFormOnRoomTest {
             folder,
             ExportEverythingUseCase(
                 exported, room.categories, room.currencies, BudgetRepositoryImpl(room.database.budgetDao(), room.owner, room.runner), room.recurring,
-                PersonDebtRepositoryImpl(room.database.personDebtDao(), room.owner, room.runner), photosOf(), room.runner
+                PersonDebtRepositoryImpl(room.database.personDebtDao(), room.owner, room.runner), photosOf(), room.debitCards, room.runner
             )
         ) { TranslatedExportWords(context) }
         suspend fun table(): List<Map<String, String>> {

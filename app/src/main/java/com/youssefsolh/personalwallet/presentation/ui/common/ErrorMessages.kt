@@ -19,6 +19,7 @@ import javax.net.ssl.SSLException
 @StringRes
 fun DomainError.messageRes(): Int = when (this) {
     DomainError.WALLET_NOT_FOUND -> R.string.error_wallet_not_found
+    DomainError.DEBIT_CARD_NOT_FOUND -> R.string.error_debit_card_not_found
     DomainError.TRANSACTION_NOT_FOUND -> R.string.error_transaction_not_found
     DomainError.CATEGORY_NOT_FOUND -> R.string.error_category_not_found
     DomainError.CATEGORY_PARENT_NOT_POSSIBLE -> R.string.error_category_parent
