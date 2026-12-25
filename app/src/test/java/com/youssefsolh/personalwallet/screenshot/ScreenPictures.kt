@@ -59,6 +59,13 @@ abstract class ScreenPictures {
         Locale.setDefault(previousLocale)
     }
 
+    /**
+     * Compose has one queue for all tests of a process. When a test changes a state at its very end, the news of it still
+     * waits there, and would block the queue: no later picture had its cursor, or anything else that begins with an effect.
+     */
+    @After
+    fun finishWhatWaits() = shadowOf(Looper.getMainLooper()).idle()
+
     /** In the light and in the dark theme. */
     protected fun capture(name: String, content: @Composable () -> Unit) {
         draw("${name}_light", ThemeMode.LIGHT, content)
