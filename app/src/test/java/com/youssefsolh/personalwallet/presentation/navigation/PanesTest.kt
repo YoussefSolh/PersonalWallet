@@ -320,7 +320,10 @@ class PanesTest {
 
     @Test
     fun `what was open beside a tab is there again when the tab is`() {
-        open(PlanningRoute, TransactionListRoute())
+        open()
+        // The way every tab is opened. Navigation keeps what belongs to a tab only then
+        go { openTab(TopLevelTab.PLANNING) }
+        go { navigate(TransactionListRoute()) }
         go { openTab(TopLevelTab.HOME) }
         assertShown("Home")
         assertGone("Planning", "What it was spent on")
