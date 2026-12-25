@@ -40,7 +40,7 @@ internal class Vocabulary private constructor(val words: SentenceWords) {
     val decimalJoins = Phrases.of(words.decimalJoins)
 
     val currencies: List<Pair<String, String>> =
-        words.currencies.flatMap { (name, list) -> list.pieces().map { it to name } } + CurrencyFamilies.signs
+        words.currencies.flatMap { (name, list) -> list.pieces().map { it to name } } + CurrencyFamilies.signs + currenciesOfCountries()
     val smallCoins = Phrases.of(words.smallCoins)
     val tenthCoins = Phrases.of(words.tenthCoins)
     val countedThings = Phrases.of(words.countedThings)
@@ -53,21 +53,30 @@ internal class Vocabulary private constructor(val words: SentenceWords) {
 
     val beforeWallet = Phrases.of(words.beforeWallet)
     val afterWallet = Phrases.of(words.afterWallet)
-    val kindsOfWallets = words.walletKinds + SentenceWords.walletBrands
-    val walletKinds = Phrases.numbered(kindsOfWallets)
+    val walletKinds = Phrases.numbered(words.walletKinds)
     val beforeAmount = Phrases.of(words.beforeAmount)
     val afterAmount = Phrases.of(words.afterAmount)
     val more = Phrases.of(words.more)
+    val between = Phrases.of(words.between)
     val or = Phrases.of(words.or)
     val nameJoins = Phrases.of(words.nameJoins)
     val spending = Phrases.of(words.spending)
     val income = Phrases.of(words.income)
     val incomeBeforeAmount = Phrases.of(words.incomeBeforeAmount)
     val transfer = Phrases.of(words.transfer)
+    val sending = Phrases.of(words.sending)
+    val toWallet = Phrases.of(words.toWallet)
     val payable = Phrases.of(words.payable)
     val debt = Phrases.of(words.debt)
+    val debtPairs = values(words.debtPairs).map { (first, second) -> Phrases.of(first) to Phrases.of(second) }
     val beginnings = Phrases.of(words.beginnings)
     val endings = Phrases.of(words.endings)
+
+    /** "Canadian dollars" and "dollars canadiens", from the words for the country and those for its currency. */
+    private fun currenciesOfCountries(): List<Pair<String, String>> = words.countries.flatMap { (code, countries) ->
+        val nouns = words.currencies.filterKeys { it != code && code in CurrencyFamilies.codesOf(it) }.values.flatMap { it.pieces() }
+        countries.pieces().flatMap { country -> nouns.flatMap { listOf("$country $it" to code, "$it $country" to code) } }
+    }
 
     companion object {
         private val known = java.util.concurrent.ConcurrentHashMap<String, Vocabulary>()

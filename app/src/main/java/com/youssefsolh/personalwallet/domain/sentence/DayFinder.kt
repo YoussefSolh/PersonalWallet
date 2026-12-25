@@ -20,7 +20,7 @@ internal class FoundDay(
 internal class DayFinder(private val vocabulary: Vocabulary, context: SentenceContext) {
     private val words = vocabulary.words
     private val today = LocalDays.number(context.now, context.zone)
-    private val monthFirst: Boolean? = context.monthFirst
+    private val monthFirst: Boolean? = context.monthFirst ?: vocabulary.words.monthFirst
     private val thisYear: Int
     private val thisMonth: Int
 
@@ -65,7 +65,8 @@ internal class DayFinder(private val vocabulary: Vocabulary, context: SentenceCo
         val unit = vocabulary.agoUnits.at(tokens, numberPlace + length) ?: return null
         val end = numberPlace + length + unit.length
         val after = if (words.afterAgo.isEmpty()) null else (vocabulary.afterAgo.at(tokens, end) ?: return null)
-        if (number !in 0..MOST_DAYS) return null
+        // "300 a week ago" is an amount and a day
+        if (number !in 0..MOST_DAYS / unit.value) return null
         return FoundDay(place, end + (after?.length ?: 0), today - number.toLong() * unit.value)
     }
 
@@ -232,7 +233,7 @@ internal class DayFinder(private val vocabulary: Vocabulary, context: SentenceCo
     private fun utc() = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
 
     private companion object {
-        const val MOST_DAYS = 400
+        const val MOST_DAYS = 99
         const val MONTHS_BACK = 3
         val YEARS = 1990..2100
 

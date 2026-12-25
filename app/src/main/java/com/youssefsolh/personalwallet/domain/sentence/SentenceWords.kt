@@ -40,6 +40,8 @@ class SentenceWords(
     val betweenDayAndMonth: String = "",
     /** Whether the day can stand behind the month. */
     val dayAfterMonth: Boolean = false,
+    /** Whether 5/12 is the 12th of May, unless the region says so. Null where it can be either, as in English. */
+    val monthFirst: Boolean? = false,
     /** "3 days ago": what stands before the number, the words for days and weeks, and what stands behind them. */
     val beforeAgo: String = "",
     val afterAgo: String = "",
@@ -70,6 +72,8 @@ class SentenceWords(
 
     /** The words for a currency, or for all that share a name, see [CurrencyFamilies]. */
     val currencies: Map<String, String>,
+    /** Words for a country by the code of its currency, before or behind the currency: "Canadian" dollars. */
+    val countries: Map<String, String> = emptyMap(),
     /** Hundredths, or thousandths where the currency has them. */
     val smallCoins: String = "",
     /** Tenths, as in Chinese. */
@@ -92,7 +96,10 @@ class SentenceWords(
     /** What stands before or behind the name of a wallet and goes with it: "with", "paid by". */
     val beforeWallet: String,
     val afterWallet: String = "",
-    /** Words that people use for the same kind of wallet, each kind a list of its own. */
+    /**
+     * Words for the same kind of wallet, each kind a list of its own. They find a wallet that is called just that: "debit"
+     * finds the wallet "Card", but "card" is not "Card of the bank", because there may be others.
+     */
     val walletKinds: List<String>,
 
     /** What stands before or behind an amount and goes with it: "for", "cost". */
@@ -100,7 +107,9 @@ class SentenceWords(
     val afterAmount: String = "",
     /** After an amount: more comes on top, and nobody has said how much. */
     val more: String = "",
-    /** Between two amounts of which only one is right. */
+    /** Before two amounts that are the ends of a range. */
+    val between: String,
+    /** Between two amounts of which only one is right, or none: "10 or 12", "10 to 12". */
     val or: String,
     /** What stands between the parts of a category's name: "Food and drinks". Signs do so in every language. */
     val nameJoins: String,
@@ -111,9 +120,14 @@ class SentenceWords(
     /** The same, but only right before an amount: "got 50". */
     val incomeBeforeAmount: String = "",
     val transfer: String,
+    /** Says that money went somewhere. With [toWallet] and one of the user's wallets it is a transfer: "sent 50 to Savings". */
+    val sending: String,
+    val toWallet: String,
     /** What follows a word of [transfer] or [debt] and makes it something to pay for: "transfer fee". */
     val payable: String = "",
     val debt: String,
+    /** Two words of a debt that can have a name between them: "paid=back". */
+    val debtPairs: String = "",
     /** Small words that nobody wants at the beginning or end of a description. */
     val beginnings: String,
     val endings: String,
@@ -125,11 +139,11 @@ class SentenceWords(
     val article: String = ""
 ) {
     companion object {
-        /** Kinds of wallets with the same name everywhere. */
-        internal val walletBrands = listOf(
-            "visa", "mastercard, master card", "amex, american express", "maestro", "paypal", "revolut", "wise", "n26", "apple pay", "google pay",
-            "instapay", "vodafone cash", "stc pay", "payoneer"
-        )
+        /** The languages in which the app offers to read a sentence, by their two-letter codes. */
+        val offered: Set<String> = setOf("en", "ar", "es", "fr", "pt", "ru", "id", "hi", "bn", "zh")
+
+        /** Whether the app offers it in this language. Older versions of Java call Indonesian "in". */
+        fun isOffered(language: String): Boolean = (if (language == "in") "id" else language) in offered
 
         /** The words of a language by its two-letter code, or null when it has none. */
         fun of(language: String): SentenceWords? = when (language) {

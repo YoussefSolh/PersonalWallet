@@ -9,7 +9,7 @@ import org.junit.Test
 class EnglishSentencesTest {
 
     private val context = SentenceCheck.context(
-        NamedWallet("cash", "Cash", "USD"), NamedWallet("visa", "Visa Gold", "USD"), NamedWallet("bank", "Bank of Cairo", "EGP"),
+        NamedWallet("cash", "Cash", "USD"), NamedWallet("visa", "Visa Gold", "USD"), NamedWallet("bank", "Bank of Cairo", "EGP"), NamedWallet("card", "Card", "USD"),
         categories = SentenceCheck.expenses(
             "food" to "Food & dining", "groceries" to "Groceries", "transport" to "Transportation", "coffee" to "Coffee & snacks",
             "rent" to "Rent/mortgage", "restaurants" to "Restaurants & bars", "pets" to "Pets", "books" to "Books & media", "travel" to "Travel"
@@ -32,7 +32,7 @@ class EnglishSentencesTest {
         check.expect("dinner with Anna 40 from Bank of Cairo last friday", "40.00", "dinner with Anna", 5, "bank")
         check.expect("bus 42 3.50", "3.50", "bus 42")
         check.expect("2 coffees 7", "7.00", "2 coffees", category = null)
-        check.expect("taxi, 15, visa", "15.00", "taxi", wallet = "visa")
+        check.expect("taxi, 15, debit card", "15.00", "taxi", wallet = "card")
     }
 
     @Test
@@ -47,6 +47,8 @@ class EnglishSentencesTest {
         "coffee 0" to null, "tax 0105" to null, "coffee" to null, "3 nights hotel 240" to "240.00", "hotel 240 for 3 nights" to "240.00",
         "lunch 12.345" to "12345.00", "coffee 3.5" to "3.50", "phone +201001234567" to null, "2k laptop" to "2000.00", "laptop 1.2k" to "1200.00",
         "shoes was 80 now 60" to "60.00", "24/7 store 9" to "9.00", "sandwich 6.75 at seven eleven" to "6.75", "bus 42" to "42.00",
+        "between 10 and 12 for lunch" to null, "lunch 10 to 12" to null, "beer 3.50 x 2" to "3.50", "beer 3.50x2" to "3.50", "beer 2 x 3.50" to "3.50", "beer 3 x 2" to null,
+        "beer x2 7" to "7.00", "laptop 1 200" to "1200.00", "laptop 1 200.50 yesterday" to "1200.50", "dinner at 8 120" to "120.00", "coffee 5 day before yesterday" to "5.00",
         "coffee 5 EGP" to "5.00", "E£50 taxi" to "50.00", "coffee ٣٫٥٠" to "3.50", "for 2 people 30" to "30.00", "5 bucks for parking" to "5.00",
         "two beers 11" to "11.00", "20 lunch" to "20.00", "20 lunch yesterday" to "20.00", "50 groceries cash" to "50.00", "gas 40 dollars 10 gallons" to "40.00"
     )
@@ -88,7 +90,8 @@ class EnglishSentencesTest {
     @Test
     fun `what the form cannot do is said`() = check.others(
         "transferred 50 to savings" to OtherKind.TRANSFER, "lent Omar 50" to OtherKind.DEBT, "Omar owes me 20" to OtherKind.DEBT, "transfer fee 3" to null,
-        "100 from Cash to Visa Gold" to OtherKind.TRANSFER, "coffee 5 cash" to null
+        "100 from Cash to Visa Gold" to OtherKind.TRANSFER, "coffee 5 cash" to null,
+        "sent 50 to Visa Gold" to OtherKind.TRANSFER, "paid Omar back 20" to OtherKind.DEBT, "paid my brother Omar back 20" to OtherKind.DEBT, "paid 20 for a back massage" to null
     )
 
     @Test
@@ -98,6 +101,8 @@ class EnglishSentencesTest {
         check.expect("dog food for Rex 30 #pets #rex", "30.00", "dog food for Rex", category = "food", tags = listOf("pets", "rex"))
         check.expect("lunch 5 pounds", "5.00", "lunch", currency = "EGP")
         check.expect("lunch 5 euros", "5.00", "lunch", currency = "EUR")
+        check.expect("lunch 5 Canadian dollars", "5.00", "lunch", currency = "CAD")
+        check.expect("lunch 5 egyptian pounds", "5.00", "lunch", currency = "EGP")
         check.expect("salary 3000", "3000.00", "salary", type = INCOME, category = "income_salary")
         check.expect("lunch at Joe's, 12", "12.00", "lunch at Joe's")
         check.expect("birthday card for mum 4", "4.00", "birthday card for mum")
