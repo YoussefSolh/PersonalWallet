@@ -14,6 +14,7 @@ import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.shares
 import com.youssefsolh.personalwallet.domain.util.CategoryArrangement
 import com.youssefsolh.personalwallet.domain.util.changesByWallet
 import com.youssefsolh.personalwallet.domain.util.isFinishedGoal
@@ -73,10 +74,10 @@ class ExportTables(private val data: ExportData, private val choice: ExportChoic
         val (inPeriod, later) = transactions.partition { choice.period == null || it.timestamp <= choice.period.end }
         changes.addAll(inPeriod)
         laterChanges.addAll(later)
-        return inPeriod.filter(::isInFile).map { transaction ->
-            usedCategories.addAll(categoryNames.withMain(transaction.categoryId))
+        return inPeriod.filter(::isInFile).flatMap { transaction ->
+            transaction.shares.forEach { usedCategories.addAll(categoryNames.withMain(it.categoryId)) }
             usedCurrencies.addAll(listOf(transaction.fromWalletId, transaction.toWalletId).mapNotNull { currencyOf[it] } + transaction.defaultCurrency)
-            this.transactions.row(transaction, walletIds::contains)
+            this.transactions.rows(transaction, walletIds::contains)
         }
     }
 

@@ -46,6 +46,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
  */
 enum class HelpTopic(@StringRes val question: Int, @StringRes val answer: Int, @StringRes vararg val names: Int) {
     MISTAKE(R.string.help_mistake_question, R.string.help_mistake_answer, R.string.action_undo),
+    SPLIT(R.string.help_split_question, R.string.help_split_answer, R.string.split_action),
     BALANCE(R.string.help_balance_question, R.string.help_balance_answer, R.string.wallet_menu_edit),
     BUDGET(R.string.help_budget_question, R.string.help_budget_answer, R.string.planning_title),
     BILL(R.string.help_bill_question, R.string.help_bill_answer, R.string.planning_title, R.string.recurring_asks_title),

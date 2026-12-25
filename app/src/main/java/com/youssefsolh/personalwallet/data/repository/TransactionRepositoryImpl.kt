@@ -16,7 +16,11 @@ import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import java.math.BigDecimal
@@ -24,6 +28,7 @@ import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @Singleton
 class TransactionRepositoryImpl @Inject constructor(
     private val transactionDao: TransactionDao,
@@ -41,13 +46,22 @@ class TransactionRepositoryImpl @Inject constructor(
     }
 
     override suspend fun search(filter: TransactionFilter, limit: Int?): Flow<List<Transaction>> {
-        val query = TransactionQuery(owner.id(), filter)
-        return transactionDao.search(query.rows(limit)).toDomain()
+        return queries(filter).flatMapLatest { transactionDao.search(it.rows(limit)) }.toDomain()
+    }
+
+    /** The query for [filter], and another one when the text turns up in the note of another part. */
+    private suspend fun queries(filter: TransactionFilter): Flow<TransactionQuery> {
+        val userId = owner.id()
+        if (filter.text.isEmpty()) return flowOf(TransactionQuery(userId, filter))
+        return transactionDao.getNotes(userId)
+            .map { rows -> rows.filter { TransactionQuery.hasInNotes(partsFromText(it.parts), filter.text) }.map { it.id }.toSet() }
+            .distinctUntilChanged()
+            .map { TransactionQuery(userId, filter, idsByNote = it) }
+            .flowOn(Dispatchers.Default)
     }
 
     override suspend fun amounts(filter: TransactionFilter): Flow<List<TransactionAmount>> {
-        val query = TransactionQuery(owner.id(), filter)
-        return transactionDao.amounts(query.amounts()).map { rows -> rows.map { it.toDomain() } }.flowOn(Dispatchers.Default)
+        return queries(filter).flatMapLatest { transactionDao.amounts(it.amounts()) }.map { rows -> rows.map { it.toDomain() } }.flowOn(Dispatchers.Default)
     }
 
     override suspend fun hasTransactions(walletId: String): Boolean =

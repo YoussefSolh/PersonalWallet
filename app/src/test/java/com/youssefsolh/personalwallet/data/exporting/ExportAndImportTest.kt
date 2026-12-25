@@ -123,8 +123,8 @@ class ExportAndImportTest {
         val wallets = ExportRepositoryImpl(database.exportDao(), database.attachmentDao(), mockk { coEvery { id() } returns "alex" })
             .getWalletsEvenIfDeleted().associate { it.id to (names[it.id] ?: it.name) + " " + it.currency }
         val categories = categories.getAllCategoriesIncludingDeleted().first().associateBy { it.id }
-        fun category(entry: Transaction): String {
-            val category = categories.getValue(entry.categoryId)
+        fun category(categoryId: String): String {
+            val category = categories.getValue(categoryId)
             // The built-in ones are the same in both apps, the others have new ids
             fun name(id: String) = categories.getValue(id).let { if (it.isDefault) it.id else it.name }
             return listOfNotNull(category.parentId?.let(::name), name(category.id)).joinToString(" > ")
@@ -132,11 +132,12 @@ class ExportAndImportTest {
         return allTransactions().map { entry ->
             val isCorrection = entry.categoryId in SystemCategories.notInReports
             val kind = if (isCorrection) "balance" else entry.type.name
-            val what = if (isCorrection || entry.type == TransactionType.TRANSFER) "" else category(entry)
+            val what = if (isCorrection || entry.type == TransactionType.TRANSFER) "" else category(entry.categoryId)
             val arrived = if (entry.type == TransactionType.TRANSFER) entry.destinationAmount else null
             listOf(
                 entry.timestamp / 1_000, kind, entry.amount.plain(), wallets[entry.fromWalletId], wallets[entry.toWalletId], arrived?.plain(), what,
-                entry.userDescription.replace("\n", " ")
+                entry.userDescription.replace("\n", " "),
+                entry.parts.map { listOf(category(it.categoryId), it.amount.plain(), it.description.replace("\n", " ")) }
             ).joinToString(" | ")
         }.sorted()
     }

@@ -4,6 +4,7 @@ import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.TransactionPart
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
@@ -231,7 +232,8 @@ class SaveImportUseCase @Inject constructor(
                 // Zero when there is no rate, so that nobody takes the amount for one in the default currency
                 exchangeRate = if (inDefault == null || currency == null) BigDecimal.ZERO else currency.exchangeRateToDefault,
                 destinationAmount = if (entry.kind == EntryKind.TRANSFER) entry.receivedAmount ?: entry.amount else null,
-                importId = importId
+                importId = importId,
+                parts = entry.parts.map { TransactionPart(categoryOf(entry.copy(category = it.category)), it.amount, it.note) }
             ).requireStorable()
         }
 

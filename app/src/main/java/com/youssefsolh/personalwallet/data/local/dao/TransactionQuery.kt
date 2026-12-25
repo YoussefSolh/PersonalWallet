@@ -5,13 +5,20 @@ import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
+import com.youssefsolh.personalwallet.domain.model.TransactionPart
+import com.youssefsolh.personalwallet.domain.util.forSearch
 import com.youssefsolh.personalwallet.domain.util.sameInSearch
 
 /**
  * Writes the query for a [TransactionFilter]. It has only the conditions that are set, so that
  * the database finds the quickest way for each of them.
  */
-internal class TransactionQuery(private val userId: String, private val filter: TransactionFilter) {
+internal class TransactionQuery(
+    private val userId: String,
+    private val filter: TransactionFilter,
+    /** Transactions with the text in the note of a part. That is JSON, which not every SQLite can read, see [hasInNotes]. */
+    private val idsByNote: Set<String> = emptySet()
+) {
 
     /** Whole transactions, the newest first. */
     fun rows(limit: Int?): SupportSQLiteQuery =
@@ -43,8 +50,8 @@ internal class TransactionQuery(private val userId: String, private val filter: 
             val names = filter.textCategoryIds
             val orCategory = if (names.isEmpty()) "" else " OR " + belongsTo(names)
             val orFee = if (filter.textNamesFees) " OR $IS_FEE" else ""
-            val pattern = patternFor(filter.text)
-            add("(description GLOB ? OR $IS_NOTE_OF_PART$orCategory$orFee)", pattern, pattern, *twice(names))
+            val orNote = if (idsByNote.isEmpty()) "" else " OR id IN (${idsByNote.joinToString(",") { "?" }})"
+            add("(description GLOB ?$orCategory$orNote$orFee)", patternFor(filter.text), *twice(names), *idsByNote.toTypedArray())
         }
         val where = conditions.joinToString(" AND ")
         val walletId = filter.walletId
@@ -91,20 +98,22 @@ internal class TransactionQuery(private val userId: String, private val filter: 
             if (forms.size > 1 || char in "*?[") forms.joinToString("", prefix = "[", postfix = "]") else char.toString()
         }
 
-    private companion object {
+    companion object {
+        /** Whether one of the notes has the text of a search in it. The same letters count as the same as for the database. */
+        fun hasInNotes(parts: List<TransactionPart>, text: String): Boolean {
+            val wanted = text.take(MAX_SEARCH_LENGTH).forSearch()
+            return parts.any { it.description.forSearch().contains(wanted) }
+        }
+
         /** The same as [com.youssefsolh.personalwallet.domain.model.isTransferFee]. */
-        const val IS_FEE = "(type = 'EXPENSE' AND relatedTransactionId IS NOT NULL)"
+        private const val IS_FEE = "(type = 'EXPENSE' AND relatedTransactionId IS NOT NULL)"
 
-        const val IS_CATEGORY_OF_PART = """instr(parts, '"categoryId":"' || ? || '"') > 0"""
-
-        /** Hardly any transaction has parts, so this looks into very few of them. */
-        const val IS_NOTE_OF_PART =
-            "(parts IS NOT NULL AND EXISTS (SELECT 1 FROM json_each(parts) WHERE json_extract(value, '$.description') GLOB ?))"
+        private const val IS_CATEGORY_OF_PART = """instr(parts, '"categoryId":"' || ? || '"') > 0"""
 
         /** The rest of a longer text makes no difference, and SQLite refuses patterns that are very long. */
-        const val MAX_SEARCH_LENGTH = 100
+        private const val MAX_SEARCH_LENGTH = 100
 
-        const val AMOUNT_COLUMNS =
+        private const val AMOUNT_COLUMNS =
             "type, amount, fromWalletId, toWalletId, original_currency, destination_amount, timestamp, isChecked, parts"
     }
 }

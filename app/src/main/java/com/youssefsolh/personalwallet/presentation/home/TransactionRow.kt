@@ -26,7 +26,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionDay
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.userDescription
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
-import com.youssefsolh.personalwallet.presentation.ui.common.categoryDisplayName
+import com.youssefsolh.personalwallet.presentation.ui.common.categoryNames
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.formatSignedMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.labelRes
@@ -106,14 +106,19 @@ fun TransactionRow(
     // A tick is about the wallet the user has compared with the bank
     val showTick = item.transaction.isChecked && !showWallet && showPicture
     val title = transactionTitle(item)
+    // In a list of one category, only what belongs there counts. Below it stands how much the whole transaction was
+    val whole = row.countedAmount?.let { stringResource(R.string.split_of, unsignedAmountText(row)) }
+    val amount = row.countedAmount?.let { formatSignedMoney(it, item.unit, item.isIncoming) } ?: amountText(row)
+    val spokenAmount = row.countedAmount?.let { formatMoney(it, item.unit) } ?: unsignedAmountText(row)
     val where = whereItBelongs(row, showWallet)
     val separator = stringResource(R.string.list_separator)
     MoneyRow(
         title = title,
-        amount = amountText(row),
+        amount = amount,
         description = listOfNotNull(
             title,
-            stringResource(R.string.cd_transaction_amount, stringResource(item.transaction.type.labelRes()), unsignedAmountText(row)),
+            stringResource(R.string.cd_transaction_amount, stringResource(item.transaction.type.labelRes()), spokenAmount),
+            whole,
             where.takeIf { it.isNotEmpty() }?.joinToString(separator),
             more,
             date,
@@ -127,7 +132,7 @@ fun TransactionRow(
             { Text(text = it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         },
         amountColor = amountColor(row),
-        note = date ?: arrivedText(row),
+        note = date ?: whole ?: arrivedText(row),
         marks = listOfNotNull(Icons.Default.AttachFile.takeIf { row.hasPhoto }, Icons.Default.Check.takeIf { showTick }),
         isChosen = isChosen,
         leading = if (showPicture) {
@@ -146,7 +151,7 @@ private fun whereItBelongs(row: ListedTransaction, showWallet: Boolean): List<St
         when {
             transaction.type == TransactionType.TRANSFER -> transferRoute(row)
             transaction.userDescription.isEmpty() -> null
-            else -> categoryDisplayName(transaction.categoryId, row.item.category?.name)
+            else -> categoryNames(row.item)
         },
         when {
             transaction.type == TransactionType.TRANSFER || !showWallet -> null

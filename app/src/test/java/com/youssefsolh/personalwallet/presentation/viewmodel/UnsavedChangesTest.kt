@@ -841,4 +841,26 @@ class UnsavedChangesTest {
         takeBack = { onNewNameChanged("Sam") },
         save = { saveName() }
     )
+
+    @Test
+    fun `the parts of a transaction in several categories`() = check(
+        open = { openEntry(it) },
+        hasChanges = { hasChanges },
+        held = { uiState.value.fields() + uiState.value.parts },
+        change = {
+            split.onSplit()
+            onAmountChanged("20")
+            split.onAmountChanged(0, "12")
+            split.onCategorySelected(0, food)
+            split.onCategorySelected(1, food)
+            split.onNoteChanged(1, "Bread")
+        },
+        takeBack = {
+            split.onUseOneCategory()
+            split.onSplit()
+            split.onRemove(0)
+            onAmountChanged("")
+        },
+        save = { save() }
+    )
 }

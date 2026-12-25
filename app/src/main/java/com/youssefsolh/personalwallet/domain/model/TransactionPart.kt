@@ -30,6 +30,13 @@ val Transaction.hasSoundParts: Boolean
     get() = parts.isEmpty() || type != TransactionType.TRANSFER && parts.size >= 2 && parts.all { it.amount.signum() > 0 } &&
         parts.first().categoryId == categoryId && parts.fold(BigDecimal.ZERO) { sum, part -> sum + part.amount }.compareTo(amount) == 0
 
+/** What was written about the whole with what was written about one part of it, where there is one place for both. */
+fun withNote(description: String, note: String): String = when {
+    note.isEmpty() || note == description -> description
+    description.isEmpty() -> note
+    else -> "$description – $note"
+}
+
 /** So many a receipt can be split into by hand. A backup may bring a few more. */
 const val MAX_PARTS = 20
 

@@ -23,6 +23,13 @@ interface TransactionDao {
     @RawQuery(observedEntities = [TransactionEntity::class])
     fun search(query: SupportSQLiteQuery): Flow<List<TransactionEntity>>
 
+    /** The split transactions that have a note at one of their parts, deleted ones too. Hardly any have parts at all. */
+    @Query("""
+        SELECT id, parts FROM transactions INDEXED BY index_transactions_parts
+        WHERE parts > '' AND +userId = :userId AND instr(parts, '"description"') > 0
+    """)
+    fun getNotes(userId: String): Flow<List<NotesRow>>
+
     @RawQuery(observedEntities = [TransactionEntity::class])
     fun amounts(query: SupportSQLiteQuery): Flow<List<TransactionAmountRow>>
 
@@ -135,6 +142,8 @@ interface TransactionDao {
     """)
     suspend fun deleteIncomeAndExpensesForWallet(walletId: String, userId: String, timestamp: Long = System.currentTimeMillis())
 }
+
+data class NotesRow(val id: String, val parts: String)
 
 /** What is read of a transaction for a report. */
 data class ReportEntryRow(

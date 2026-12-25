@@ -341,4 +341,27 @@ class EntryFormTest {
         button(R.string.category_expense_groceries)
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))
     }
+
+    @Test
+    fun `a receipt for two categories, with the page of all categories in between`() {
+        open()
+        amount.performTextInput("55")
+        button(R.string.category_expense_groceries).performClick()
+        button(R.string.split_action).performScrollTo().performClick()
+        rule.waitForIdle()
+        // The amount of the whole, and of each part
+        val amounts = rule.onAllNodes(hasText(text(R.string.transaction_amount_label)) and hasSetTextAction())
+        amounts[1].performScrollTo().performTextInput("40")
+        rule.onNode(hasContentDescription(text(R.string.split_choose), substring = true) and hasClickAction()).performScrollTo().performClick()
+        rule.waitForIdle()
+        rule.onAllNodes(hasText(text(R.string.category_expense_coffee), substring = true) and hasClickAction())[0].performClick()
+        rule.waitForIdle()
+        button(R.string.action_save).performClick()
+        rule.waitForIdle()
+
+        val saved = savedOne()
+        assertThat(saved.parts.map { it.categoryId to it.amount.toPlainString() })
+            .containsExactly("expense_groceries" to "40", "expense_coffee" to "15.00").inOrder()
+        assertThat(closed).isEqualTo(1)
+    }
 }

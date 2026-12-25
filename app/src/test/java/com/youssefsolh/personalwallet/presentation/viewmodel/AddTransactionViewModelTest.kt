@@ -10,9 +10,11 @@ import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.PastEntry
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.TransactionPart
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
+import com.youssefsolh.personalwallet.domain.model.hasSoundParts
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.FindDescriptionsUseCase
@@ -34,8 +36,6 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
-import java.math.BigDecimal
-import java.util.TimeZone
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -49,6 +49,8 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import java.math.BigDecimal
+import java.util.TimeZone
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AddTransactionViewModelTest {
@@ -925,5 +927,105 @@ class AddTransactionViewModelTest {
         viewModel.save()
         idle()
         assertThat(edited.captured.amount).isEqualTo(BigDecimal("12.505"))
+    }
+
+    // In several categories
+
+    private val receipt get() = stored(description = "Market").copy(
+        parts = listOf(TransactionPart("food", BigDecimal("10.00")), TransactionPart("leisure", BigDecimal("2.50"), "Cards"))
+    )
+
+    @Test
+    fun `a new transaction in two categories is saved with both`() {
+        startNew()
+        viewModel.onAmountChanged("55")
+        viewModel.onCategorySelected(food)
+        viewModel.split.onSplit()
+        viewModel.split.onAmountChanged(0, "40")
+        viewModel.save()
+        idle()
+        // The second one has no category yet
+        assertThat(state.isSaved).isFalse()
+        assertThat(state.parts[1].categoryError).isNotNull()
+
+        viewModel.split.onCategorySelected(1, leisure)
+        viewModel.split.onNoteChanged(1, " Cards ")
+        viewModel.save()
+        idle()
+
+        assertThat(state.isSaved).isTrue()
+        assertThat(saved.captured.categoryId).isEqualTo("food")
+        assertThat(saved.captured.hasSoundParts).isTrue()
+        assertThat(saved.captured.parts.map { Triple(it.categoryId, it.amount.toPlainString(), it.description) })
+            .containsExactly(Triple("food", "40", ""), Triple("leisure", "15.00", "Cards")).inOrder()
+    }
+
+    @Test
+    fun `editing shows the parts, and another amount has to be assigned`() {
+        val changed = slot<Transaction>()
+        coEvery { updateTransactionUseCase(any(), capture(changed)) } returns Result.success(Unit)
+        startEditing(receipt)
+        assertThat(state.parts.map { Triple(it.categoryId, it.amount, it.note) })
+            .containsExactly(Triple("food", "10.00", ""), Triple("leisure", "2.50", "Cards")).inOrder()
+
+        viewModel.onAmountChanged("13")
+        viewModel.save()
+        idle()
+        assertThat(state.splitError).isNotNull()
+        assertThat(state.isSaved).isFalse()
+
+        viewModel.split.onAmountChanged(0, "10.5")
+        viewModel.save()
+        idle()
+        assertThat(changed.captured.parts.map { it.amount.toPlainString() }).containsExactly("10.5", "2.50").inOrder()
+    }
+
+    @Test
+    fun `a split transaction can go into one category, or become a transfer`() {
+        val changed = slot<Transaction>()
+        coEvery { updateTransactionUseCase(any(), capture(changed)) } returns Result.success(Unit)
+        startEditing(receipt)
+        viewModel.split.onRemove(0)
+        viewModel.save()
+        idle()
+        assertThat(changed.captured.parts).isEmpty()
+        assertThat(changed.captured.categoryId).isEqualTo("leisure")
+    }
+
+    @Test
+    fun `a transfer has no parts`() {
+        val changed = slot<Transaction>()
+        coEvery { updateTransactionUseCase(any(), capture(changed), any(), any()) } returns Result.success(Unit)
+        startEditing(receipt)
+        viewModel.onTypeSelected(TransactionType.TRANSFER)
+        viewModel.onDestinationSelected(savings)
+        viewModel.save()
+        idle()
+        assertThat(changed.captured.type).isEqualTo(TransactionType.TRANSFER)
+        assertThat(changed.captured.hasSoundParts).isTrue()
+        assertThat(changed.captured.parts).isEmpty()
+    }
+
+    @Test
+    fun `a copy keeps the parts, without categories that are gone`() {
+        coEvery { getCategoryByIdUseCase.evenIfDeleted("leisure") } returns leisure.copy(isDeleted = true)
+        startRepeating(receipt)
+        assertThat(state.parts.map { it.categoryId }).containsExactly("food", null).inOrder()
+        assertThat(state.parts.map { it.amount }).containsExactly("10.00", "2.50").inOrder()
+    }
+
+    @Test
+    fun `a category made for one part goes there`() {
+        startNew()
+        viewModel.split.onSplit()
+        viewModel.split.onNewCategory(1)
+        viewModel.onCategoryCreated("leisure")
+        assertThat(state.parts.map { it.categoryId }).containsExactly(null, "leisure").inOrder()
+        assertThat(state.categoryId).isNull()
+
+        viewModel.split.onNewCategory(null)
+        viewModel.split.onUseOneCategory()
+        viewModel.onCategoryCreated("food")
+        assertThat(state.categoryId).isEqualTo("food")
     }
 }
