@@ -26,6 +26,8 @@ def main(apk):
         adb("logcat", "-c")
         start()
         tap("Start")
+        # The tour is offered once
+        tap("Later")
         # The first wallet, which the first start creates. The wallets are at the end of Home
         look_for("Cash", scroll=True)
         tap("Add wallet", scroll=True)

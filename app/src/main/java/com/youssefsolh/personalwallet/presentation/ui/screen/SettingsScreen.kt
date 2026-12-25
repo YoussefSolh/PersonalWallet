@@ -51,7 +51,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.local.ThemeMode
-import com.youssefsolh.personalwallet.presentation.help.HelpRoute
+import com.youssefsolh.personalwallet.presentation.guide.ManualRoute
 import com.youssefsolh.personalwallet.presentation.help.OpenSourceRoute
 import com.youssefsolh.personalwallet.presentation.help.WhatsNewRoute
 import com.youssefsolh.personalwallet.presentation.help.rememberContact
@@ -308,9 +308,9 @@ fun SettingsContent(
             HorizontalDivider()
             SettingsSection(stringResource(R.string.settings_section_about))
             SettingsRow(
-                title = stringResource(R.string.help_title),
-                subtitle = stringResource(R.string.help_hint),
-                onClick = { actions.onOpenAbout(HelpRoute) }
+                title = stringResource(R.string.manual_title),
+                subtitle = stringResource(R.string.manual_hint),
+                onClick = { actions.onOpenAbout(ManualRoute) }
             )
             SettingsRow(
                 title = stringResource(R.string.whats_new_title),

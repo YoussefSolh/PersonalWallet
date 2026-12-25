@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Settings > About, and the titles of the screens behind it -->
-    <string name="help_title">Help</string>
-    <string name="help_hint">Answers to common questions</string>
     <string name="whats_new_title">What\'s new</string>
     <string name="whats_new_hint">What changed in each version</string>
     <string name="contact_title">Contact</string>

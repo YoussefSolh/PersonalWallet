@@ -79,6 +79,8 @@ import com.youssefsolh.personalwallet.presentation.entry.TypeTitle
 import com.youssefsolh.personalwallet.presentation.entry.WalletAndDay
 import com.youssefsolh.personalwallet.presentation.entry.canBeDebt
 import com.youssefsolh.personalwallet.presentation.entry.rememberEntryKeyboard
+import com.youssefsolh.personalwallet.presentation.guide.GuideTarget
+import com.youssefsolh.personalwallet.presentation.guide.guideTarget
 import com.youssefsolh.personalwallet.presentation.photos.RecordPhotos
 import com.youssefsolh.personalwallet.presentation.tags.EntryTags
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
@@ -316,7 +318,9 @@ private fun EntryForm(
                         SaveButton(
                             onClick = onSave,
                             busy = state.isSaving || state.isSaved,
-                            modifier = Modifier.padding(horizontal = 8.dp)
+                            modifier = Modifier
+                                .padding(horizontal = 8.dp)
+                                .guideTarget(GuideTarget.SAVE_ENTRY, done = true.takeIf { state.isSaved })
                         )
                     }
                 },
@@ -405,7 +409,7 @@ private fun ColumnScope.EntryFields(
         value = state.amount,
         onValueChange = actions.onAmountChanged,
         label = stringResource(R.string.transaction_amount_label),
-        modifier = sides.focusRequester(keyboard.amountField),
+        modifier = sides.guideTarget(GuideTarget.AMOUNT, done = state.amount.ifEmpty { null }).focusRequester(keyboard.amountField),
         unit = state.sourceWallet?.unit,
         error = state.amountError,
         onDone = onSave
@@ -422,7 +426,7 @@ private fun ColumnScope.EntryFields(
             onChosen = actions.onSuggestionChosen,
             chosen = state.chosenSuggestion,
             first = if (offersSentence) {
-                { SentenceChip(actions.sentence.onOpen) }
+                { Box(Modifier.guideTarget(GuideTarget.SENTENCE)) { SentenceChip(actions.sentence.onOpen) } }
             } else {
                 null
             }

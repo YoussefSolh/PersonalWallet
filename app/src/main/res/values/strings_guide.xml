@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The guide: a tour that darkens the screen, points at one button and says what to do. It speaks like a friend
+         who sits next to you, to someone who has never used such an app. %1$s and %2$s are names of buttons and pages -->
+    <string name="guide_offer_title">Welcome</string>
+    <string name="guide_offer_text">Shall I show you around? In about a minute you will see how much you have and what you spent. You can stop at any time.</string>
+    <string name="guide_offer_yes">Show me around</string>
+    <string name="guide_offer_later">Later</string>
+    <!-- For screen readers, when the tour says something new -->
+    <string name="guide_pane">Tour</string>
+    <string name="guide_step">Step %1$d of %2$d</string>
+    <string name="guide_next">Next</string>
+    <string name="guide_not_now">Not now</string>
+    <string name="guide_done">Done</string>
+    <string name="guide_yes">Yes, please</string>
+    <!-- When there is no room for the words and the button at once: takes the words away and shows the button they speak of -->
+    <string name="guide_show_place">Show me where</string>
+    <string name="guide_end">End the tour</string>
+    <!-- While the user is on another page than the tour -->
+    <string name="guide_waits">The tour is waiting for you.</string>
+    <string name="guide_go_on">Go on</string>
+    <string name="guide_stop">End the tour</string>
+    <string name="guide_tap_here">Tap here.</string>
+
+    <!-- The first tour -->
+    <string name="guide_purse">How much money is in your purse right now? Tap here to write it down.</string>
+    <string name="guide_purse_amount">Type the amount. A rough number is fine, you can correct it at any time.</string>
+    <string name="guide_purse_save">Now save it. From here on, the app counts along with you.</string>
+    <string name="guide_elsewhere">Do you have money anywhere else, such as in a bank account, on a card or in another currency? Tap here to add it. The app calls every place where you keep money a wallet.</string>
+    <string name="guide_wallet_name">Give it a name that you will recognize, such as the name of your bank.</string>
+    <string name="guide_wallet_kind">Here you say what kind of place it is.</string>
+    <string name="guide_wallet_balance">How much is there now? The app is not connected to your bank. It only knows what you write here.</string>
+    <string name="guide_wallet_currency">If it is in another currency, you can change that here.</string>
+    <string name="guide_wallet_save">Save it, and it is added to your total.</string>
+    <string name="guide_expense">What did you last spend money on? A coffee, the bus, some shopping? Tap here to write it down.</string>
+    <string name="guide_expense_amount">How much was it?</string>
+    <string name="guide_expense_category">What was it for? Tap what fits best.</string>
+    <string name="guide_expense_save">That is all it takes. Tap “%1$s”.</string>
+    <string name="guide_latest">Here is what you wrote down last. Tap it whenever you want to change or delete it.</string>
+    <string name="guide_total">And this is how much you have left, in all places together.</string>
+    <string name="guide_remind">Some of what you have written down has to be paid on a certain day. Would you like to be told before it is due?</string>
+    <string name="guide_remind_kinds">Here you choose what you want to be reminded of, and when.</string>
+    <!-- %1$s is the name of the manual -->
+    <string name="guide_manual">That is all you need to begin. If you have a question later, open the settings here and look for “%1$s”.</string>
+
+    <!-- The other tours, which start from the manual -->
+    <string name="guide_wallets_list">Here are all your wallets. Tap one to see what came in and what went out.</string>
+    <string name="guide_wallets_transfer">When you get cash from a machine, the money only moves from one place to another. Tap “%1$s” and choose “%2$s” at the top, so that it does not count as an expense.</string>
+    <string name="guide_reminders_open">The reminders are in the settings. Tap here.</string>
+    <string name="guide_backup_open">Everything you write down is only on this device. A backup brings it back if the device breaks or gets lost. It starts in the settings: tap here.</string>
+    <string name="guide_backup_state">Here you see at a glance whether your data is safe.</string>
+    <string name="guide_backup_folder">Choose a folder, and the app saves a backup there by itself.</string>
+    <string name="guide_backup_drive">Or let it save the backups to your own Google Drive. Then they are safe even if this device is gone.</string>
+    <string name="guide_backup_password">With a password, nobody else can read your backups. Write it down somewhere safe, because without it you can\'t open them either.</string>
+    <string name="guide_budget_open">A budget is a limit you set for yourself, for example for eating out. Tap here to add one.</string>
+    <string name="guide_budget_amount">How much do you want to spend at most?</string>
+    <string name="guide_budget_save">Save it. From then on you see here how much is left. Nothing is ever blocked.</string>
+    <string name="guide_entry_open">There are quicker ways to write something down. Tap here first.</string>
+    <!-- %1$s is an example of a sentence: coffee 3.50 yesterday cash -->
+    <string name="guide_entry_sentence">Tap this to write it the way you would say it, such as “%1$s”. The app fills in the form for you.</string>
+    <string name="guide_entry_split">Food and soap on one receipt? “%1$s” lets you say how much was for what.</string>
+
+    <!-- Once on a page, for someone who sees it for the first time -->
+    <string name="guide_tip_reports">Here you see what your money went on. Tap a category to see what is behind it. The more you write down, the more it can tell you.</string>
+    <string name="guide_tip_planning">This page looks ahead: limits for your spending, bills that come again, and money you put aside for something.</string>
+    <string name="guide_tip_backup">Your data is only on this device. Choose a place for backups once, and the app takes care of the rest.</string>
+
+    <!-- The manual. Its chapters have a title, a line about what is in them, and a few short steps -->
+    <string name="manual_title">Manual</string>
+    <string name="manual_hint">How things work, and tours that show you where to tap</string>
+    <string name="manual_search">Search the manual</string>
+    <string name="manual_nothing_found">Nothing found. Try another word, or fewer words.</string>
+    <string name="manual_show_me">Show me</string>
+    <string name="manual_questions">Questions and answers</string>
+    <!-- The number in front of a step -->
+    <string name="manual_step_number">%1$d.</string>
+
+    <string name="manual_start_title">First steps</string>
+    <string name="manual_start_summary">How to begin, and what you get out of it</string>
+    <string name="manual_start_1">Write down how much money you have: in your purse, in the bank, on a card. The app calls each of these places a wallet.</string>
+    <string name="manual_start_2">Whenever you spend something, tap “%1$s”, enter the amount and tap what it was for. It takes a few seconds.</string>
+    <string name="manual_start_3">After a few days, “%1$s” shows how much you have left and what you spent this month. “%2$s” shows what you spent it on.</string>
+
+    <string name="manual_entries_title">Income and expenses</string>
+    <string name="manual_entries_summary">Write them down, correct them, find them again</string>
+    <string name="manual_entries_1">Tap “%1$s”. The title at the top of the form says that it is an expense. Tap the title if it is income or a transfer.</string>
+    <string name="manual_entries_2">The amount and the category are enough. If you like, add a description, another day, tags or a photo of the receipt.</string>
+    <string name="manual_entries_3">Tap a transaction in a list to see everything about it. There you can edit, repeat or delete it.</string>
+    <string name="manual_entries_4">Deleted something by mistake? For 30 days you can put it back: open “%2$s” in the menu of “%1$s”.</string>
+
+    <string name="manual_wallets_title">Accounts, cards and cash</string>
+    <string name="manual_wallets_summary">A wallet for each place where you keep money</string>
+    <string name="manual_wallets_1">On Home, tap “%1$s” for each place where you keep money: your purse, a bank account, a credit card.</string>
+    <string name="manual_wallets_2">The app is not connected to your bank, so it goes by what you enter. Check it against your bank statement from time to time. “%1$s” in the menu of a wallet helps you with that.</string>
+    <string name="manual_wallets_3">Money that only moves from one of your wallets to another is a transfer: choose “%1$s” in the title of the form. Cash from a machine is one, too.</string>
+    <string name="manual_wallets_4">The page of a credit card shows what you owe and when it is due. Paid it? Then tap “%1$s” there, so that the app knows.</string>
+
+    <string name="manual_currencies_title">Currencies</string>
+    <string name="manual_currencies_summary">Money in more than one currency, and one total</string>
+    <string name="manual_currencies_1">Every wallet has its own currency. You choose it when you add the wallet.</string>
+    <string name="manual_currencies_2">To add everything up, the app needs exchange rates. In %1$s, under “%2$s”, you can type them or let the app get them from the internet.</string>
+    <string name="manual_currencies_3">When you exchange money, enter a transfer between the two wallets and type what you really got for it.</string>
+
+    <string name="manual_planning_title">Budgets, bills and goals</string>
+    <string name="manual_planning_summary">Know early what is still to come</string>
+    <string name="manual_planning_1">A budget is a limit you set yourself, for one category or for everything. You add it in “%1$s” and see at any time how much is left.</string>
+    <string name="manual_planning_2">Rent, a salary, a subscription: enter once what comes again and again, and the app adds it on its day or asks you first.</string>
+    <string name="manual_planning_3">For a holiday or a new phone, add a savings goal and put money aside for it whenever you can.</string>
+    <string name="manual_planning_4">“%1$s” on Home shows what you can still spend after bills and budgets.</string>
+
+    <string name="manual_reminders_title">Reminders</string>
+    <string name="manual_reminders_summary">Hear about bills before they are due</string>
+    <string name="manual_reminders_1">In %1$s, open “%2$s” and choose what you want to be reminded of, and when.</string>
+    <string name="manual_reminders_2">Your phone then asks whether the app may send notifications. If you don\'t want that, “%1$s” still shows you what is due.</string>
+    <string name="manual_reminders_3">Android saves battery and may deliver a reminder a little later than the time you chose.</string>
+
+    <string name="manual_debts_title">Lent and borrowed</string>
+    <string name="manual_debts_summary">Who owes whom, and how much is still open</string>
+    <string name="manual_debts_1">Lent money to a friend, or borrowed some? Write it down in “%1$s”, under “%2$s”.</string>
+    <string name="manual_debts_2">When part of it is paid back, enter that as a payment. The app shows how much is still open.</string>
+    <string name="manual_debts_3">The page of a person has everything between the two of you, and a summary that you can send.</string>
+
+    <string name="manual_reports_title">Reports</string>
+    <string name="manual_reports_summary">What your money went on</string>
+    <string name="manual_reports_1">“%1$s” shows a week, a month or a year: what came in, what went out, and for what.</string>
+    <string name="manual_reports_2">Tap a category to see the transactions behind the number.</string>
+    <string name="manual_reports_3">Looking for one thing? In “%1$s” you can search for a word or an amount, and filter by wallet, category or time.</string>
+
+    <string name="manual_backup_title">Backups and a new phone</string>
+    <string name="manual_backup_summary">So that nothing gets lost</string>
+    <string name="manual_backup_1">In %1$s, open “%2$s” and choose a place for your backups: a folder or your own Google Drive.</string>
+    <string name="manual_backup_2">From then on, the app makes the backups by itself. At the top of that page you see whether your data is safe.</string>
+    <string name="manual_backup_3">On a new phone, install the app and choose on its first screen that you have a backup.</string>
+
+    <string name="manual_privacy_title">Privacy and app lock</string>
+    <string name="manual_privacy_summary">Who can see your numbers</string>
+    <string name="manual_privacy_1">Someone looking over your shoulder? Tap the eye on “%1$s”, and all amounts are hidden until you tap it again.</string>
+    <string name="manual_privacy_2">With “%2$s” in %1$s, the app only opens with your fingerprint, your face or the PIN of your phone.</string>
+
+    <!-- Questions that belong to the manual, like those in strings_help.xml. %1$s and %2$s are names of buttons -->
+    <string name="help_held_question">My bank only pays out part of my money. How do I show that?</string>
+    <string name="help_held_answer">Give that money a wallet of its own, so that you don\'t take it for money you can spend. If you turn off “%1$s” there, it is left out of your total balance. If you get less for it in cash than the bank says, use “%2$s”: you choose the name of the currency and how much it is really worth, and the wallet uses that.</string>
+    <string name="help_debit_question">Where do I enter my debit card?</string>
+    <string name="help_debit_answer">A debit card has no money of its own: what you pay with it goes straight from your bank account. So you need no wallet for it. Enter what you paid as an expense from the account the card belongs to. A prepaid card is different, because it has money of its own, so give it a wallet.</string>
+</resources>

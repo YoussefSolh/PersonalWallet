@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="help_title">Aide</string>
-    <string name="help_hint">Réponses aux questions courantes</string>
     <string name="whats_new_title">Nouveautés</string>
     <string name="whats_new_hint">Ce qui a changé dans chaque version</string>
     <string name="contact_title">Contact</string>

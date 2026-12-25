@@ -18,13 +18,13 @@ class HelpRoutesTest {
     private val controller = NavHostController(ApplicationProvider.getApplicationContext<Context>()).apply {
         navigatorProvider.addNavigator(ComposeNavigator())
         val controller = this
-        graph = createGraph(startDestination = HelpRoute) { helpScreens(controller) }
+        graph = createGraph(startDestination = WhatsNewRoute) { helpScreens(controller) }
     }
 
     /** Home and Settings know the routes only as objects. */
     @Test
     fun `every screen behind About can be opened`() {
-        listOf<Any>(WhatsNewRoute, OpenSourceRoute, LicenseRoute(), CrashReportRoute, HelpRoute).forEach { route ->
+        listOf<Any>(OpenSourceRoute, LicenseRoute(), CrashReportRoute, WhatsNewRoute).forEach { route ->
             controller.navigate(route)
             assertThat(controller.currentDestination!!.hasRoute(route::class)).isTrue()
         }

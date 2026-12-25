@@ -32,6 +32,8 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.presentation.guide.GuideTarget
+import com.youssefsolh.personalwallet.presentation.guide.guideTarget
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.FormTextField
@@ -64,10 +66,10 @@ internal fun CategoryFields(
         selectedId = state.categoryId,
         onSelected = actions.onCategorySelected,
         onMore = { onChoose(null) },
-        modifier = modifier
+        modifier = modifier.guideTarget(GuideTarget.CATEGORY, done = state.categoryId)
     )
     if (state.offersSplit) {
-        ButtonWithIcon(Icons.Default.CallSplit, stringResource(R.string.split_action), actions.split.onSplit, modifier)
+        ButtonWithIcon(Icons.Default.CallSplit, stringResource(R.string.split_action), actions.split.onSplit, modifier.guideTarget(GuideTarget.SPLIT))
     } else if (state.isKeptWholeByInstalments) {
         Text(
             text = stringResource(R.string.split_not_in_instalments),

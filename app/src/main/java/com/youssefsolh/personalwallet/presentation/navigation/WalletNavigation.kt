@@ -78,6 +78,14 @@ import com.youssefsolh.personalwallet.presentation.exporting.ExportRoute
 import com.youssefsolh.personalwallet.presentation.exporting.exportScreens
 import com.youssefsolh.personalwallet.presentation.forecast.forecastScreens
 import com.youssefsolh.personalwallet.presentation.goals.goals
+import com.youssefsolh.personalwallet.presentation.guide.GuideHost
+import com.youssefsolh.personalwallet.presentation.guide.GuideTargets
+import com.youssefsolh.personalwallet.presentation.guide.GuideTips
+import com.youssefsolh.personalwallet.presentation.guide.GuideTour
+import com.youssefsolh.personalwallet.presentation.guide.GuideViewModel
+import com.youssefsolh.personalwallet.presentation.guide.LocalGuideTargets
+import com.youssefsolh.personalwallet.presentation.guide.LocalGuideTips
+import com.youssefsolh.personalwallet.presentation.guide.manualScreens
 import com.youssefsolh.personalwallet.presentation.help.helpScreens
 import com.youssefsolh.personalwallet.presentation.home.PlanningTab
 import com.youssefsolh.personalwallet.presentation.home.TransactionDetailsRoute
@@ -234,13 +242,18 @@ fun WalletApp(
 
     val savedEntry: SavedEntryViewModel = hiltViewModel()
     val messages = remember { SnackbarHostState() }
+    val guide: GuideViewModel = hiltViewModel()
+    val guideTargets = remember { GuideTargets() }
+    val openTips by guide.openTips.collectAsState()
     val openTag: (String) -> Unit = { tag ->
         navController.currentBackStackEntry?.let { entry -> navController.from(entry) { navigate(transactionsWith(tag)) } }
     }
     CompositionLocalProvider(
         LocalFrameMessages provides messages,
         LocalOpenTag provides openTag,
-        LocalPaneState provides remember(isWide) { PaneState(isWide) }
+        LocalPaneState provides remember(isWide) { PaneState(isWide) },
+        LocalGuideTargets provides guideTargets,
+        LocalGuideTips provides remember(openTips) { GuideTips(openTips, guide::onTipRead) }
     ) {
         WalletAppScaffold(
             currentTab = currentTab,
@@ -254,13 +267,17 @@ fun WalletApp(
                 list = list,
                 top = backStackEntry,
                 needsSetUp = needsSetUp,
+                onSetUp = guide::onSetUp,
+                onShowTour = guide::start,
                 onDataDeleted = {
                     savedEntry.forget()
+                    guide.end()
                     navController.showFirstStart()
                 },
                 modifier = contentModifier
             )
         }
+        GuideHost(guide, guideTargets, navController, currentDestination)
     }
 
     // When Android had closed the app in the background, the screens come back as they were,
@@ -395,12 +412,14 @@ private fun WalletNavHost(
     list: NavBackStackEntry?,
     top: NavBackStackEntry?,
     needsSetUp: Boolean,
+    onSetUp: () -> Unit,
+    onShowTour: (GuideTour) -> Unit,
     onDataDeleted: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     // Made here and not by NavHost, because the list beside it has to know the pages, too
     val graph = remember(navController, needsSetUp) {
-        navController.walletGraph(panes, if (needsSetUp) FirstStartRoute else HomeRoute, onDataDeleted)
+        navController.walletGraph(panes, if (needsSetUp) FirstStartRoute else HomeRoute, onSetUp, onShowTour, onDataDeleted)
     }
     PanesRow(panes, list, top, modifier) {
         NavHost(
@@ -413,11 +432,23 @@ private fun WalletNavHost(
 }
 
 /** Every page of the app. Lists that have their details beside them in a wide window are a listPage. */
-private fun NavHostController.walletGraph(panes: Panes, startDestination: Any, onDataDeleted: () -> Unit): NavGraph {
+private fun NavHostController.walletGraph(
+    panes: Panes,
+    startDestination: Any,
+    onSetUp: () -> Unit,
+    onShowTour: (GuideTour) -> Unit,
+    onDataDeleted: () -> Unit
+): NavGraph {
     val navController = this
     panes.clear()
     return createGraph(startDestination = startDestination) {
-        startScreens(navController, onReady = navController::showHome)
+        startScreens(
+            navController,
+            onReady = {
+                onSetUp()
+                navController.showHome()
+            }
+        )
 
         homeScreens(navController, panes)
 
@@ -470,6 +501,7 @@ private fun NavHostController.walletGraph(panes: Panes, startDestination: Any, o
             PrivacyScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
         }
 
+        manualScreens(navController, onShowTour)
         helpScreens(navController)
 
         composable<WalletDetailRoute> { entry ->

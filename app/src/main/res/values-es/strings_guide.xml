@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The guide: a tour that darkens the screen, points at one button and says what to do. It speaks like a friend
+         who sits next to you, to someone who has never used such an app. %1$s and %2$s are names of buttons and pages -->
+    <string name="guide_offer_title">Te damos la bienvenida</string>
+    <string name="guide_offer_text">¿Quieres que te muestre cómo funciona? En más o menos un minuto verás cuánto tienes y qué has gastado. Puedes parar en cualquier momento.</string>
+    <string name="guide_offer_yes">Muéstrame</string>
+    <string name="guide_offer_later">Más tarde</string>
+    <!-- For screen readers, when the tour says something new -->
+    <string name="guide_pane">Recorrido</string>
+    <string name="guide_step">Paso %1$d de %2$d</string>
+    <string name="guide_next">Siguiente</string>
+    <string name="guide_not_now">Ahora no</string>
+    <string name="guide_done">Listo</string>
+    <string name="guide_yes">Sí, por favor</string>
+    <!-- When there is no room for the words and the button at once: takes the words away and shows the button they speak of -->
+    <string name="guide_show_place">Muéstrame dónde</string>
+    <string name="guide_end">Terminar el recorrido</string>
+    <!-- While the user is on another page than the tour -->
+    <string name="guide_waits">El recorrido te espera.</string>
+    <string name="guide_go_on">Continuar</string>
+    <string name="guide_stop">Terminar el recorrido</string>
+    <string name="guide_tap_here">Toca aquí.</string>
+
+    <!-- The first tour -->
+    <string name="guide_purse">¿Cuánto dinero llevas ahora encima? Toca aquí para anotarlo.</string>
+    <string name="guide_purse_amount">Escribe el importe. Basta con un número aproximado; puedes corregirlo cuando quieras.</string>
+    <string name="guide_purse_save">Ahora guárdalo. A partir de aquí, la app lleva la cuenta contigo.</string>
+    <string name="guide_elsewhere">¿Tienes dinero en otro lugar, como en una cuenta del banco, en una tarjeta o en otra moneda? Toca aquí para agregarlo. La app llama billetera a cada lugar donde guardas dinero.</string>
+    <string name="guide_wallet_name">Ponle un nombre que reconozcas, como el de tu banco.</string>
+    <string name="guide_wallet_kind">Aquí indicas qué tipo de lugar es.</string>
+    <string name="guide_wallet_balance">¿Cuánto hay ahora? La app no está conectada a tu banco. Solo sabe lo que escribes aquí.</string>
+    <string name="guide_wallet_currency">Si está en otra moneda, puedes cambiarla aquí.</string>
+    <string name="guide_wallet_save">Guárdala y se sumará a tu total.</string>
+    <string name="guide_expense">¿En qué gastaste dinero por última vez? ¿Un café, el autobús, unas compras? Toca aquí para anotarlo.</string>
+    <string name="guide_expense_amount">¿Cuánto fue?</string>
+    <string name="guide_expense_category">¿En qué fue? Toca lo que mejor encaje.</string>
+    <string name="guide_expense_save">Eso es todo. Toca “%1$s”.</string>
+    <string name="guide_latest">Aquí está lo último que anotaste. Tócalo cuando quieras cambiarlo o eliminarlo.</string>
+    <string name="guide_total">Y esto es lo que te queda, en todos los lugares juntos.</string>
+    <string name="guide_remind">Parte de lo que anotaste se paga en una fecha fija. ¿Quieres que la app te avise antes?</string>
+    <string name="guide_remind_kinds">Aquí eliges qué quieres que te recuerde la app, y cuándo.</string>
+    <!-- %1$s is the name of the manual -->
+    <string name="guide_manual">Con esto ya puedes empezar. Si más adelante tienes una pregunta, abre aquí los ajustes y busca “%1$s”.</string>
+
+    <!-- The other tours, which start from the manual -->
+    <string name="guide_wallets_list">Aquí están todas tus billeteras. Toca una para ver qué entró y qué salió.</string>
+    <string name="guide_wallets_transfer">Cuando sacas efectivo del cajero, el dinero solo pasa de un lugar a otro. Toca “%1$s” y elige “%2$s” arriba, para que no cuente como gasto.</string>
+    <string name="guide_reminders_open">Los recordatorios están en los ajustes. Toca aquí.</string>
+    <string name="guide_backup_open">Todo lo que anotas está solo en este dispositivo. Una copia de seguridad lo recupera si se rompe o lo pierdes. Se empieza en los ajustes: toca aquí.</string>
+    <string name="guide_backup_state">Aquí ves de un vistazo si tus datos están a salvo.</string>
+    <string name="guide_backup_folder">Elige una carpeta y la app guardará allí las copias por sí sola.</string>
+    <string name="guide_backup_drive">O deja que guarde las copias en tu propio Google Drive. Así estarán a salvo aunque ya no tengas este dispositivo.</string>
+    <string name="guide_backup_password">Con una contraseña, nadie más puede leer tus copias. Anótala en un lugar seguro, porque sin ella tú tampoco podrás abrirlas.</string>
+    <string name="guide_budget_open">Un presupuesto es un límite que te pones, por ejemplo para comer fuera. Toca aquí para agregar uno.</string>
+    <string name="guide_budget_amount">¿Cuánto quieres gastar como máximo?</string>
+    <string name="guide_budget_save">Guárdalo. Desde entonces verás aquí cuánto queda. Nunca se bloquea nada.</string>
+    <string name="guide_entry_open">Hay formas más rápidas de anotar algo. Primero toca aquí.</string>
+    <!-- %1$s is an example of a sentence: coffee 3.50 yesterday cash -->
+    <string name="guide_entry_sentence">Toca esto para escribirlo como lo dirías, por ejemplo “%1$s”. La app rellena el formulario por ti.</string>
+    <string name="guide_entry_split">¿Comida y jabón en el mismo recibo? Con “%1$s” indicas cuánto fue para cada cosa.</string>
+
+    <!-- Once on a page, for someone who sees it for the first time -->
+    <string name="guide_tip_reports">Aquí ves en qué se fue tu dinero. Toca una categoría para ver qué hay detrás. Cuanto más anotes, más podrá contarte.</string>
+    <string name="guide_tip_planning">Esta página mira hacia adelante: límites para tus gastos, facturas que se repiten y dinero que apartas para algo.</string>
+    <string name="guide_tip_backup">Tus datos están solo en este dispositivo. Elige una vez un lugar para las copias y la app se ocupa del resto.</string>
+
+    <!-- The manual. Its chapters have a title, a line about what is in them, and a few short steps -->
+    <string name="manual_title">Manual</string>
+    <string name="manual_hint">Cómo funciona todo, y recorridos que te muestran dónde tocar</string>
+    <string name="manual_search">Buscar en el manual</string>
+    <string name="manual_nothing_found">No se encontró nada. Prueba con otra palabra o con menos palabras.</string>
+    <string name="manual_show_me">Muéstrame</string>
+    <string name="manual_questions">Preguntas y respuestas</string>
+    <!-- The number in front of a step -->
+    <string name="manual_step_number">%1$d.</string>
+
+    <string name="manual_start_title">Primeros pasos</string>
+    <string name="manual_start_summary">Cómo empezar y para qué te sirve</string>
+    <string name="manual_start_1">Anota cuánto dinero tienes: en efectivo, en el banco, en una tarjeta. La app llama billetera a cada uno de esos lugares.</string>
+    <string name="manual_start_2">Cada vez que gastes algo, toca “%1$s”, escribe el importe y toca en qué fue. Son unos segundos.</string>
+    <string name="manual_start_3">A los pocos días, “%1$s” muestra cuánto te queda y cuánto gastaste este mes. “%2$s” muestra en qué lo gastaste.</string>
+
+    <string name="manual_entries_title">Ingresos y gastos</string>
+    <string name="manual_entries_summary">Anotarlos, corregirlos y encontrarlos</string>
+    <string name="manual_entries_1">Toca “%1$s”. El título del formulario dice que es un gasto. Toca el título si es un ingreso o una transferencia.</string>
+    <string name="manual_entries_2">Bastan el importe y la categoría. Si quieres, agrega una descripción, otro día, etiquetas o una foto del recibo.</string>
+    <string name="manual_entries_3">Toca una transacción en una lista para ver todo sobre ella. Allí puedes editarla, repetirla o eliminarla.</string>
+    <string name="manual_entries_4">¿Eliminaste algo por error? Durante 30 días puedes recuperarlo: abre “%2$s” en el menú de “%1$s”.</string>
+
+    <string name="manual_wallets_title">Cuentas, tarjetas y efectivo</string>
+    <string name="manual_wallets_summary">Una billetera para cada lugar donde guardas dinero</string>
+    <string name="manual_wallets_1">En el inicio, toca “%1$s” para cada lugar donde guardas dinero: el efectivo, una cuenta del banco, una tarjeta de crédito.</string>
+    <string name="manual_wallets_2">La app no está conectada a tu banco, así que se guía por lo que anotas. Compáralo de vez en cuando con el extracto del banco. “%1$s”, en el menú de una billetera, te ayuda con eso.</string>
+    <string name="manual_wallets_3">El dinero que solo pasa de una de tus billeteras a otra es una transferencia: elige “%1$s” en el título del formulario. Sacar efectivo del cajero también lo es.</string>
+    <string name="manual_wallets_4">La página de una tarjeta de crédito muestra cuánto debes y hasta cuándo se paga. ¿Ya pagaste? Toca allí “%1$s” para que la app lo sepa.</string>
+
+    <string name="manual_currencies_title">Monedas</string>
+    <string name="manual_currencies_summary">Dinero en varias monedas y un solo total</string>
+    <string name="manual_currencies_1">Cada billetera tiene su propia moneda. La eliges al agregar la billetera.</string>
+    <string name="manual_currencies_2">Para sumarlo todo, la app necesita tipos de cambio. En %1$s, en “%2$s”, puedes escribirlos o dejar que la app los obtenga de internet.</string>
+    <string name="manual_currencies_3">Cuando cambies dinero, anota una transferencia entre las dos billeteras y escribe lo que realmente recibiste.</string>
+
+    <string name="manual_planning_title">Presupuestos, facturas y metas</string>
+    <string name="manual_planning_summary">Saber a tiempo lo que está por venir</string>
+    <string name="manual_planning_1">Un presupuesto es un límite que te pones, para una categoría o para todo. Lo agregas en “%1$s” y ves en todo momento cuánto queda.</string>
+    <string name="manual_planning_2">El alquiler, el sueldo, una suscripción: anota una sola vez lo que se repite, y la app lo agrega en su fecha o te pregunta antes.</string>
+    <string name="manual_planning_3">Para unas vacaciones o un teléfono nuevo, agrega una meta de ahorro y aparta dinero cuando puedas.</string>
+    <string name="manual_planning_4">“%1$s”, en el inicio, muestra lo que aún puedes gastar después de facturas y presupuestos.</string>
+
+    <string name="manual_reminders_title">Recordatorios</string>
+    <string name="manual_reminders_summary">Enterarte de los pagos antes de que venzan</string>
+    <string name="manual_reminders_1">En %1$s, abre “%2$s” y elige qué quieres que te recuerde la app, y cuándo.</string>
+    <string name="manual_reminders_2">El teléfono te pregunta entonces si la app puede enviar notificaciones. Si no quieres, “%1$s” te muestra igualmente lo que hay que pagar.</string>
+    <string name="manual_reminders_3">Android ahorra batería y puede entregar un recordatorio un poco después de la hora que elegiste.</string>
+
+    <string name="manual_debts_title">Prestado y debido</string>
+    <string name="manual_debts_summary">Quién debe a quién, y cuánto falta</string>
+    <string name="manual_debts_1">¿Le prestaste dinero a alguien, o te lo prestaron? Anótalo en “%1$s”, en “%2$s”.</string>
+    <string name="manual_debts_2">Cuando se devuelva una parte, anótala como pago. La app muestra cuánto falta.</string>
+    <string name="manual_debts_3">La página de una persona reúne todo lo que hay entre ustedes, y un resumen que puedes enviar.</string>
+
+    <string name="manual_reports_title">Informes</string>
+    <string name="manual_reports_summary">En qué se fue tu dinero</string>
+    <string name="manual_reports_1">“%1$s” muestra una semana, un mes o un año: lo que entró, lo que salió y en qué.</string>
+    <string name="manual_reports_2">Toca una categoría para ver las transacciones que hay detrás del número.</string>
+    <string name="manual_reports_3">¿Buscas algo concreto? En “%1$s” puedes buscar una palabra o un importe, y filtrar por billetera, categoría o fecha.</string>
+
+    <string name="manual_backup_title">Copias de seguridad y teléfono nuevo</string>
+    <string name="manual_backup_summary">Para que no se pierda nada</string>
+    <string name="manual_backup_1">En %1$s, abre “%2$s” y elige un lugar para tus copias: una carpeta o tu propio Google Drive.</string>
+    <string name="manual_backup_2">Desde entonces, la app hace las copias por sí sola. Arriba en esa página ves si tus datos están a salvo.</string>
+    <string name="manual_backup_3">En un teléfono nuevo, instala la app e indica en la primera pantalla que tienes una copia de seguridad.</string>
+
+    <string name="manual_privacy_title">Privacidad y bloqueo</string>
+    <string name="manual_privacy_summary">Quién puede ver tus números</string>
+    <string name="manual_privacy_1">¿Alguien mira por encima de tu hombro? Toca el ojo en “%1$s” y todos los importes quedan ocultos hasta que lo toques de nuevo.</string>
+    <string name="manual_privacy_2">Con “%2$s”, en %1$s, la app solo se abre con tu huella digital, tu rostro o el PIN del teléfono.</string>
+
+    <!-- Questions that belong to the manual, like those in strings_help.xml. %1$s and %2$s are names of buttons -->
+    <string name="help_held_question">Mi banco solo me entrega una parte de mi dinero. ¿Cómo lo muestro?</string>
+    <string name="help_held_answer">Pon ese dinero en una billetera aparte, para no confundirlo con el que puedes gastar. Si allí desactivas “%1$s”, queda fuera de tu saldo total. Si en efectivo recibes menos de lo que dice el banco, usa “%2$s”: tú eliges el nombre de la moneda y cuánto vale de verdad, y la billetera usa esa moneda.</string>
+    <string name="help_debit_question">¿Dónde anoto mi tarjeta de débito?</string>
+    <string name="help_debit_answer">Una tarjeta de débito no tiene dinero propio: lo que pagas con ella sale directamente de tu cuenta del banco. Por eso no necesita una billetera. Anota lo que pagaste como gasto de la cuenta a la que pertenece la tarjeta. Una tarjeta prepago es distinta, porque tiene su propio dinero; a esa sí ponle una billetera.</string>
+</resources>

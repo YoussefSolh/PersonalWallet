@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
@@ -66,6 +67,9 @@ import com.youssefsolh.personalwallet.domain.util.isCard
 import com.youssefsolh.personalwallet.presentation.amounts.HideAmountsButton
 import com.youssefsolh.personalwallet.presentation.amounts.HideAmountsViewModel
 import com.youssefsolh.personalwallet.presentation.goals.GoalsRoute
+import com.youssefsolh.personalwallet.presentation.guide.GuideList
+import com.youssefsolh.personalwallet.presentation.guide.GuideTarget
+import com.youssefsolh.personalwallet.presentation.guide.guideTarget
 import com.youssefsolh.personalwallet.presentation.importing.ImportRoute
 import com.youssefsolh.personalwallet.presentation.left.leftCard
 import com.youssefsolh.personalwallet.presentation.navigation.AddTransactionRoute
@@ -143,13 +147,15 @@ fun HomeContent(
     val snackbarHostState = remember { SnackbarHostState() }
     val openTransaction = rememberOpenTransaction()
     val isReady = !state.isLoading && state.error == null
+    val list = rememberLazyListState()
+    if (isReady) GuideList(list)
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.app_name)) },
                 actions = {
-                    IconButton(onClick = { actions.onOpen(SettingsRoute) }) {
+                    IconButton(onClick = { actions.onOpen(SettingsRoute) }, modifier = Modifier.guideTarget(GuideTarget.SETTINGS)) {
                         Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.nav_settings))
                     }
                 }
@@ -158,7 +164,9 @@ fun HomeContent(
         floatingActionButton = {
             // The first step has a button of its own, in the middle of the screen
             if (isReady && !state.isNew) {
-                AddButton(label = stringResource(R.string.action_add), onClick = { actions.onOpen(AddTransactionRoute()) })
+                Box(Modifier.guideTarget(GuideTarget.ADD)) {
+                    AddButton(label = stringResource(R.string.action_add), onClick = { actions.onOpen(AddTransactionRoute()) })
+                }
             }
         }
     ) { padding ->
@@ -168,7 +176,7 @@ fun HomeContent(
 
                 state.error != null -> ErrorState(message = state.error.asString(), onRetry = actions.onRetry)
 
-                else -> MoneyList {
+                else -> MoneyList(list) {
                     if (!state.isEmpty) {
                         item(key = "total") { TotalCard(state, actions) }
                     }
@@ -214,6 +222,7 @@ private fun LazyListScope.overview(state: HomeUiState, actions: HomeActions, ope
     item(key = "latest") { Heading(stringResource(R.string.home_latest)) }
     items(state.latest, key = { it.id }) { row ->
         TransactionRow(
+            modifier = if (row.id == state.latest.first().id) Modifier.guideTarget(GuideTarget.LATEST) else Modifier,
             row = row,
             onClick = { openTransaction.open(row) },
             date = dayLabel(row.item.transaction.timestamp, state.today)
@@ -227,10 +236,15 @@ private fun LazyListScope.overview(state: HomeUiState, actions: HomeActions, ope
 private fun LazyListScope.wallets(state: HomeUiState, onOpen: (route: Any) -> Unit) {
     item(key = "wallets") { Heading(stringResource(R.string.dashboard_wallets)) }
     items(state.wallets, key = { "wallet-" + it.id }) { wallet ->
-        WalletRow(wallet, state, onOpen = { onOpen(WalletDetailRoute(wallet.id)) })
+        // A tour shows the first of them
+        Box(if (wallet.id == state.wallets.first().id) Modifier.guideTarget(GuideTarget.WALLETS) else Modifier) {
+            WalletRow(wallet, state, onOpen = { onOpen(WalletDetailRoute(wallet.id)) })
+        }
     }
     item(key = "add-wallet") {
-        ListButton(stringResource(R.string.dashboard_add_wallet), icon = Icons.Default.Add, onClick = { onOpen(AddWalletRoute) })
+        Box(Modifier.guideTarget(GuideTarget.ADD_WALLET)) {
+            ListButton(stringResource(R.string.dashboard_add_wallet), icon = Icons.Default.Add, onClick = { onOpen(AddWalletRoute) })
+        }
     }
 }
 
@@ -257,7 +271,8 @@ private fun TotalCard(state: HomeUiState, actions: HomeActions) = Box {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 16.dp)
+            .guideTarget(GuideTarget.TOTAL),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -506,11 +521,16 @@ private fun FirstStep(wallets: List<Wallet>, onOpen: (route: Any) -> Unit) {
             title = stringResource(R.string.home_first_title),
             message = stringResource(R.string.home_first_message),
             action = {
-                Button(onClick = { onOpen(AddTransactionRoute()) }) { Text(stringResource(R.string.shortcut_add_expense)) }
+                Button(onClick = { onOpen(AddTransactionRoute()) }, modifier = Modifier.guideTarget(GuideTarget.ADD)) {
+                    Text(stringResource(R.string.shortcut_add_expense))
+                }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     // The first wallet starts with nothing in it, and only its form can say otherwise
                     wallets.singleOrNull()?.takeIf { it.balance.signum() == 0 }?.let { wallet ->
-                        TextButton(onClick = { onOpen(EditWalletRoute(wallet.id)) }) {
+                        TextButton(
+                            onClick = { onOpen(EditWalletRoute(wallet.id)) },
+                            modifier = Modifier.guideTarget(GuideTarget.FIRST_BALANCE)
+                        ) {
                             Text(stringResource(R.string.home_first_balance), textAlign = TextAlign.Center)
                         }
                     }

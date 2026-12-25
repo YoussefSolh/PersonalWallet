@@ -34,6 +34,7 @@ class FirstDayTest(private val phone: Phone) {
         app.open(phone.tag)
         app.see(phone.currency)
         app.tap(R.string.first_start_begin)
+        app.tap(R.string.guide_offer_later)
 
         app.tap(R.string.home_first_balance)
         app.type(R.string.wallet_current_balance_label, phone.has)

@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The guide: a tour that darkens the screen, points at one button and says what to do. It speaks like a friend
+         who sits next to you, to someone who has never used such an app. %1$s and %2$s are names of buttons and pages -->
+    <string name="guide_offer_title">أهلًا بك</string>
+    <string name="guide_offer_text">هل تريد جولة سريعة؟ خلال دقيقة تقريبًا سترى كم معك وكم أنفقت. يمكنك التوقف في أي وقت.</string>
+    <string name="guide_offer_yes">نعم، أرني</string>
+    <string name="guide_offer_later">لاحقًا</string>
+    <!-- For screen readers, when the tour says something new -->
+    <string name="guide_pane">جولة</string>
+    <string name="guide_step">الخطوة %1$d من %2$d</string>
+    <string name="guide_next">التالي</string>
+    <string name="guide_not_now">ليس الآن</string>
+    <string name="guide_done">تم</string>
+    <string name="guide_yes">نعم، من فضلك</string>
+    <!-- When there is no room for the words and the button at once: takes the words away and shows the button they speak of -->
+    <string name="guide_show_place">أرني المكان</string>
+    <string name="guide_end">إنهاء الجولة</string>
+    <!-- While the user is on another page than the tour -->
+    <string name="guide_waits">الجولة في انتظارك.</string>
+    <string name="guide_go_on">متابعة</string>
+    <string name="guide_stop">إنهاء الجولة</string>
+    <string name="guide_tap_here">اضغط هنا.</string>
+
+    <!-- The first tour -->
+    <string name="guide_purse">كم معك من النقود الآن؟ اضغط هنا لتسجيل ذلك.</string>
+    <string name="guide_purse_amount">اكتب المبلغ. يكفي رقم تقريبي، ويمكنك تصحيحه في أي وقت.</string>
+    <string name="guide_purse_save">احفظه الآن. من هنا يبدأ التطبيق العدّ معك.</string>
+    <string name="guide_elsewhere">هل لديك مال في مكان آخر، مثل حساب في البنك أو بطاقة أو بعملة أخرى؟ اضغط هنا لإضافته. يسمّي التطبيق كل مكان تحتفظ فيه بالمال محفظة.</string>
+    <string name="guide_wallet_name">اختر له اسمًا تعرفه، مثل اسم بنكك.</string>
+    <string name="guide_wallet_kind">هنا تحدد نوع هذا المكان.</string>
+    <string name="guide_wallet_balance">كم فيه الآن؟ التطبيق غير متصل ببنكك، ولا يعرف إلا ما تكتبه هنا.</string>
+    <string name="guide_wallet_currency">إذا كان بعملة أخرى، فيمكنك تغييرها هنا.</string>
+    <string name="guide_wallet_save">احفظ، فيُضاف المبلغ إلى إجمالي ما لديك.</string>
+    <string name="guide_expense">على ماذا أنفقت آخر مرة؟ قهوة، مواصلات، مشتريات؟ اضغط هنا لتسجيل ذلك.</string>
+    <string name="guide_expense_amount">كم كان المبلغ؟</string>
+    <string name="guide_expense_category">على ماذا كان؟ اضغط على الأنسب.</string>
+    <string name="guide_expense_save">هذا كل شيء. اضغط على «%1$s».</string>
+    <string name="guide_latest">هذا آخر ما سجّلته. اضغط عليه متى أردت تعديله أو حذفه.</string>
+    <string name="guide_total">وهذا ما تبقّى لديك في كل الأماكن معًا.</string>
+    <string name="guide_remind">بعض ما سجّلته يجب دفعه في يوم محدد. هل تريد أن يذكّرك التطبيق قبل الموعد؟</string>
+    <string name="guide_remind_kinds">هنا تختار بماذا يذكّرك التطبيق ومتى.</string>
+    <!-- %1$s is the name of the manual -->
+    <string name="guide_manual">هذا كل ما تحتاجه للبداية. إذا كان لديك سؤال لاحقًا، فافتح الإعدادات من هنا وابحث عن «%1$s».</string>
+
+    <!-- The other tours, which start from the manual -->
+    <string name="guide_wallets_list">هذه كل محافظك. اضغط على واحدة لترى ما دخل إليها وما خرج منها.</string>
+    <string name="guide_wallets_transfer">عندما تسحب نقودًا من الصرّاف، ينتقل المال من مكان إلى آخر فقط. اضغط على «%1$s» واختر «%2$s» في الأعلى حتى لا يُحسب مصروفًا.</string>
+    <string name="guide_reminders_open">التذكيرات موجودة في الإعدادات. اضغط هنا.</string>
+    <string name="guide_backup_open">كل ما تسجّله موجود على هذا الجهاز فقط. النسخة الاحتياطية تعيده إذا تعطّل الجهاز أو ضاع. البداية من الإعدادات: اضغط هنا.</string>
+    <string name="guide_backup_state">هنا ترى بنظرة واحدة هل بياناتك في أمان.</string>
+    <string name="guide_backup_folder">اختر مجلدًا، ويحفظ التطبيق النسخ فيه بنفسه.</string>
+    <string name="guide_backup_drive">أو دعه يحفظ النسخ على Google Drive الخاص بك. تبقى هناك في أمان حتى لو لم يعد هذا الجهاز معك.</string>
+    <string name="guide_backup_password">بكلمة مرور لا يستطيع أحد غيرك قراءة نسخك. اكتبها في مكان آمن، فبدونها لن تستطيع أنت أيضًا فتحها.</string>
+    <string name="guide_budget_open">الميزانية سقف تضعه لنفسك، مثلًا للأكل خارج البيت. اضغط هنا لإضافة واحدة.</string>
+    <string name="guide_budget_amount">كم تريد أن تنفق كحد أقصى؟</string>
+    <string name="guide_budget_save">احفظها، وسترى هنا بعد ذلك كم تبقّى. لا يُمنع شيء أبدًا.</string>
+    <string name="guide_entry_open">هناك طرق أسرع للتسجيل. اضغط هنا أولًا.</string>
+    <!-- %1$s is an example of a sentence: coffee 3.50 yesterday cash -->
+    <string name="guide_entry_sentence">اضغط هنا لتكتب كما تتكلم، مثل «%1$s». ويملأ التطبيق النموذج نيابةً عنك.</string>
+    <string name="guide_entry_split">طعام وصابون في إيصال واحد؟ من «%1$s» تحدد كم كان لكل شيء.</string>
+
+    <!-- Once on a page, for someone who sees it for the first time -->
+    <string name="guide_tip_reports">هنا ترى أين ذهب مالك. اضغط على فئة لترى ما وراءها. كلما سجّلت أكثر، عرفت أكثر.</string>
+    <string name="guide_tip_planning">هذه الصفحة تنظر إلى القادم: سقف لمصروفاتك، وفواتير تتكرر، ومال تضعه جانبًا لشيء ما.</string>
+    <string name="guide_tip_backup">بياناتك على هذا الجهاز فقط. اختر مكانًا للنسخ مرة واحدة، ويتولى التطبيق الباقي.</string>
+
+    <!-- The manual. Its chapters have a title, a line about what is in them, and a few short steps -->
+    <string name="manual_title">الدليل</string>
+    <string name="manual_hint">كيف يعمل كل شيء، وجولات تريك أين تضغط</string>
+    <string name="manual_search">البحث في الدليل</string>
+    <string name="manual_nothing_found">لم يُعثر على شيء. جرّب كلمة أخرى أو كلمات أقل.</string>
+    <string name="manual_show_me">أرني</string>
+    <string name="manual_questions">أسئلة وأجوبة</string>
+    <!-- The number in front of a step -->
+    <string name="manual_step_number">%1$d.</string>
+
+    <string name="manual_start_title">الخطوات الأولى</string>
+    <string name="manual_start_summary">كيف تبدأ وماذا تستفيد</string>
+    <string name="manual_start_1">سجّل كم لديك من المال: معك، وفي البنك، وعلى بطاقة. يسمّي التطبيق كل مكان من هذه الأماكن محفظة.</string>
+    <string name="manual_start_2">كلما أنفقت شيئًا، اضغط على «%1$s» وأدخل المبلغ ثم اضغط على ما أنفقته عليه. لا يستغرق ذلك إلا ثواني.</string>
+    <string name="manual_start_3">بعد أيام قليلة تعرض «%1$s» كم تبقّى لديك وكم أنفقت هذا الشهر، وتعرض «%2$s» على ماذا أنفقته.</string>
+
+    <string name="manual_entries_title">الدخل والمصروفات</string>
+    <string name="manual_entries_summary">تسجيلها وتصحيحها والعثور عليها</string>
+    <string name="manual_entries_1">اضغط على «%1$s». عنوان النموذج في الأعلى يقول إنه مصروف. اضغط على العنوان إذا كان دخلًا أو تحويلًا.</string>
+    <string name="manual_entries_2">يكفي المبلغ والفئة. وإن شئت فأضف وصفًا أو يومًا آخر أو وسومًا أو صورة للإيصال.</string>
+    <string name="manual_entries_3">اضغط على معاملة في القائمة لترى كل شيء عنها. ومن هناك يمكنك تعديلها أو تكرارها أو حذفها.</string>
+    <string name="manual_entries_4">حذفت شيئًا بالخطأ؟ يمكنك إعادته خلال 30 يومًا: افتح «%2$s» من قائمة «%1$s».</string>
+
+    <string name="manual_wallets_title">الحسابات والبطاقات والنقد</string>
+    <string name="manual_wallets_summary">محفظة لكل مكان تحتفظ فيه بالمال</string>
+    <string name="manual_wallets_1">في الصفحة الرئيسية اضغط على «%1$s» لكل مكان تحتفظ فيه بالمال: النقود التي معك، حساب في البنك، بطاقة ائتمان.</string>
+    <string name="manual_wallets_2">التطبيق غير متصل ببنكك، لذلك يعتمد على ما تدخله. قارنه بكشف حسابك من وقت لآخر. يساعدك على ذلك «%1$s» في قائمة المحفظة.</string>
+    <string name="manual_wallets_3">المال الذي ينتقل فقط من إحدى محافظك إلى أخرى هو تحويل: اختر «%1$s» من عنوان النموذج. والسحب من الصرّاف تحويل أيضًا.</string>
+    <string name="manual_wallets_4">تعرض صفحة بطاقة الائتمان كم عليك ومتى يستحق. هل دفعت؟ اضغط هناك على «%1$s» ليعرف التطبيق بذلك.</string>
+
+    <string name="manual_currencies_title">العملات</string>
+    <string name="manual_currencies_summary">مال بأكثر من عملة وإجمالي واحد</string>
+    <string name="manual_currencies_1">لكل محفظة عملتها الخاصة، وتختارها عند إضافة المحفظة.</string>
+    <string name="manual_currencies_2">ليجمع التطبيق كل شيء يحتاج إلى أسعار الصرف. في %1$s، ضمن «%2$s»، يمكنك كتابتها أو ترك التطبيق يجلبها من الإنترنت.</string>
+    <string name="manual_currencies_3">عندما تصرف مالًا، سجّل تحويلًا بين المحفظتين واكتب المبلغ الذي وصلك فعلًا.</string>
+
+    <string name="manual_planning_title">الميزانيات والفواتير والأهداف</string>
+    <string name="manual_planning_summary">أن تعرف مبكرًا ما هو قادم</string>
+    <string name="manual_planning_1">الميزانية سقف تضعه لنفسك، لفئة واحدة أو لكل شيء. تضيفها في «%1$s» وترى في أي وقت كم تبقّى.</string>
+    <string name="manual_planning_2">إيجار، راتب، اشتراك: أدخل ما يتكرر مرة واحدة، ويضيفه التطبيق في يومه أو يسألك أولًا.</string>
+    <string name="manual_planning_3">لإجازة أو هاتف جديد، أضف هدف ادخار وضع له مالًا جانبًا كلما استطعت.</string>
+    <string name="manual_planning_4">يعرض «%1$s» في الصفحة الرئيسية كم يمكنك أن تنفق بعد الفواتير والميزانيات.</string>
+
+    <string name="manual_reminders_title">التذكيرات</string>
+    <string name="manual_reminders_summary">أن تعرف بالفواتير قبل موعدها</string>
+    <string name="manual_reminders_1">في %1$s، افتح «%2$s» واختر بماذا يذكّرك التطبيق ومتى.</string>
+    <string name="manual_reminders_2">يسألك هاتفك عندها هل يُسمح للتطبيق بإرسال الإشعارات. وإن لم ترغب في ذلك، فستظل «%1$s» تعرض لك ما يستحق الدفع.</string>
+    <string name="manual_reminders_3">يوفّر Android البطارية، وقد يصل التذكير بعد الوقت الذي اخترته بقليل.</string>
+
+    <string name="manual_debts_title">ما أقرضته وما اقترضته</string>
+    <string name="manual_debts_summary">من عليه لمن، وكم بقي</string>
+    <string name="manual_debts_1">أقرضت مالًا لصديق أو اقترضت منه؟ سجّل ذلك في «%1$s»، ضمن «%2$s».</string>
+    <string name="manual_debts_2">عندما يُسدَّد جزء منه، سجّله كدفعة. ويعرض التطبيق كم بقي.</string>
+    <string name="manual_debts_3">في صفحة الشخص كل ما بينكما، وملخص يمكنك إرساله.</string>
+
+    <string name="manual_reports_title">التقارير</string>
+    <string name="manual_reports_summary">أين ذهب مالك</string>
+    <string name="manual_reports_1">تعرض «%1$s» أسبوعًا أو شهرًا أو سنة: ما دخل وما خرج وعلى ماذا.</string>
+    <string name="manual_reports_2">اضغط على فئة لترى المعاملات التي وراء الرقم.</string>
+    <string name="manual_reports_3">تبحث عن شيء محدد؟ في «%1$s» يمكنك البحث عن كلمة أو مبلغ، والتصفية حسب المحفظة أو الفئة أو الوقت.</string>
+
+    <string name="manual_backup_title">النسخ الاحتياطية والهاتف الجديد</string>
+    <string name="manual_backup_summary">حتى لا يضيع شيء</string>
+    <string name="manual_backup_1">في %1$s، افتح «%2$s» واختر مكانًا للنسخ: مجلدًا أو Google Drive الخاص بك.</string>
+    <string name="manual_backup_2">بعد ذلك ينشئ التطبيق النسخ بنفسه. وفي أعلى تلك الصفحة ترى هل بياناتك في أمان.</string>
+    <string name="manual_backup_3">على هاتف جديد، ثبّت التطبيق واختر في شاشته الأولى أن لديك نسخة احتياطية.</string>
+
+    <string name="manual_privacy_title">الخصوصية وقفل التطبيق</string>
+    <string name="manual_privacy_summary">من يستطيع رؤية أرقامك</string>
+    <string name="manual_privacy_1">هل ينظر أحد إلى شاشتك؟ اضغط على رمز العين في «%1$s» فتختفي كل المبالغ حتى تضغط عليه من جديد.</string>
+    <string name="manual_privacy_2">مع «%2$s» في %1$s، لا يُفتح التطبيق إلا ببصمتك أو وجهك أو رمز PIN لهاتفك.</string>
+
+    <!-- Questions that belong to the manual, like those in strings_help.xml. %1$s and %2$s are names of buttons -->
+    <string name="help_held_question">لا يصرف لي بنكي إلا جزءًا من مالي. كيف أُظهر ذلك؟</string>
+    <string name="help_held_answer">ضع هذا المال في محفظة خاصة به حتى لا تخلطه بما يمكنك إنفاقه. إذا أوقفت «%1$s» فيها، فلن يدخل في رصيدك الإجمالي. وإذا كنت تحصل نقدًا على أقل مما يقوله البنك، فاستخدم «%2$s»: تختار اسم العملة وكم تساوي فعلًا، وتستخدمها المحفظة.</string>
+    <string name="help_debit_question">أين أسجّل بطاقة الخصم الخاصة بي؟</string>
+    <string name="help_debit_answer">ليس في بطاقة الخصم مال خاص بها: ما تدفعه بها يخرج مباشرة من حسابك في البنك، لذلك لا تحتاج إلى محفظة. سجّل ما دفعته مصروفًا من الحساب الذي تتبعه البطاقة. أما البطاقة مسبقة الدفع فمختلفة لأن فيها مالًا خاصًا بها، فأضف لها محفظة.</string>
+</resources>

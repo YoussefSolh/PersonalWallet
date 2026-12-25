@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="help_title">সহায়তা</string>
-    <string name="help_hint">সাধারণ প্রশ্নের উত্তর</string>
     <string name="whats_new_title">নতুন কী আছে</string>
     <string name="whats_new_hint">প্রতিটি ভার্সনে কী বদলেছে</string>
     <string name="contact_title">যোগাযোগ</string>

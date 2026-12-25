@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The guide: a tour that darkens the screen, points at one button and says what to do. It speaks like a friend
+         who sits next to you, to someone who has never used such an app. %1$s and %2$s are names of buttons and pages -->
+    <string name="guide_offer_title">आपका स्वागत है</string>
+    <string name="guide_offer_text">क्या मैं आपको सब कुछ दिखाऊँ? करीब एक मिनट में आप देख लेंगे कि आपके पास कितने पैसे हैं और कितने खर्च हुए। आप कभी भी रुक सकते हैं।</string>
+    <string name="guide_offer_yes">मुझे दिखाएँ</string>
+    <string name="guide_offer_later">बाद में</string>
+    <!-- For screen readers, when the tour says something new -->
+    <string name="guide_pane">टूर</string>
+    <string name="guide_step">%2$d में से चरण %1$d</string>
+    <string name="guide_next">आगे</string>
+    <string name="guide_not_now">अभी नहीं</string>
+    <string name="guide_done">हो गया</string>
+    <string name="guide_yes">हाँ, ज़रूर</string>
+    <!-- When there is no room for the words and the button at once: takes the words away and shows the button they speak of -->
+    <string name="guide_show_place">जगह दिखाएँ</string>
+    <string name="guide_end">टूर खत्म करें</string>
+    <!-- While the user is on another page than the tour -->
+    <string name="guide_waits">टूर आपका इंतज़ार कर रहा है।</string>
+    <string name="guide_go_on">जारी रखें</string>
+    <string name="guide_stop">टूर खत्म करें</string>
+    <string name="guide_tap_here">यहाँ टैप करें।</string>
+
+    <!-- The first tour -->
+    <string name="guide_purse">अभी आपकी जेब में कितने पैसे हैं? लिखने के लिए यहाँ टैप करें।</string>
+    <string name="guide_purse_amount">रकम लिखें। अंदाज़ा भी चलेगा, इसे कभी भी ठीक किया जा सकता है।</string>
+    <string name="guide_purse_save">अब इसे सेव करें। यहाँ से ऐप आपके साथ हिसाब रखता है।</string>
+    <string name="guide_elsewhere">क्या आपके पैसे कहीं और भी हैं, जैसे बैंक खाते में, कार्ड पर या किसी दूसरी करेंसी में? जोड़ने के लिए यहाँ टैप करें। जहाँ भी आप पैसे रखते हैं, ऐप उस जगह को वॉलेट कहता है।</string>
+    <string name="guide_wallet_name">ऐसा नाम दें जिसे आप पहचान सकें, जैसे अपने बैंक का नाम।</string>
+    <string name="guide_wallet_kind">यहाँ बताएँ कि यह किस तरह की जगह है।</string>
+    <string name="guide_wallet_balance">इसमें अभी कितने पैसे हैं? ऐप आपके बैंक से जुड़ा नहीं है। उसे बस वही पता है जो आप यहाँ लिखते हैं।</string>
+    <string name="guide_wallet_currency">अगर पैसे दूसरी करेंसी में हैं, तो उसे यहाँ बदल सकते हैं।</string>
+    <string name="guide_wallet_save">सेव करें, और यह आपके कुल में जुड़ जाएगा।</string>
+    <string name="guide_expense">आपने पिछली बार किस पर पैसे खर्च किए? चाय, बस, कोई खरीदारी? लिखने के लिए यहाँ टैप करें।</string>
+    <string name="guide_expense_amount">कितने लगे?</string>
+    <string name="guide_expense_category">किस चीज़ पर? जो सबसे सही लगे, उस पर टैप करें।</string>
+    <string name="guide_expense_save">बस इतना ही। “%1$s” पर टैप करें।</string>
+    <string name="guide_latest">यह रहा जो आपने अभी-अभी लिखा। इसे बदलना या डिलीट करना हो, तो इस पर टैप करें।</string>
+    <string name="guide_total">और इतने पैसे आपके पास बचे हैं, सब जगह मिलाकर।</string>
+    <string name="guide_remind">आपने जो लिखा है, उसमें से कुछ का भुगतान एक तय दिन पर करना है। क्या आपको पहले से बता दिया जाए?</string>
+    <string name="guide_remind_kinds">यहाँ चुनें कि आपको क्या याद दिलाया जाए, और कब।</string>
+    <!-- %1$s is the name of the manual -->
+    <string name="guide_manual">शुरू करने के लिए इतना काफ़ी है। बाद में कोई सवाल हो, तो यहाँ से सेटिंग खोलें और “%1$s” ढूँढें।</string>
+
+    <!-- The other tours, which start from the manual -->
+    <string name="guide_wallets_list">ये रहे आपके सारे वॉलेट। किसी एक पर टैप करके देखें कि क्या आया और क्या गया।</string>
+    <string name="guide_wallets_transfer">मशीन से नकद निकालने पर पैसे बस एक जगह से दूसरी जगह जाते हैं। “%1$s” पर टैप करें और ऊपर “%2$s” चुनें, ताकि यह खर्च में न गिना जाए।</string>
+    <string name="guide_reminders_open">रिमाइंडर सेटिंग में हैं। यहाँ टैप करें।</string>
+    <string name="guide_backup_open">आप जो भी लिखते हैं, वह सिर्फ़ इसी डिवाइस पर है। डिवाइस खराब हो जाए या खो जाए, तो बैकअप से सब वापस आ जाता है। शुरुआत सेटिंग से होती है: यहाँ टैप करें।</string>
+    <string name="guide_backup_state">यहाँ एक नज़र में दिखता है कि आपका डेटा सुरक्षित है या नहीं।</string>
+    <string name="guide_backup_folder">एक फ़ोल्डर चुनें, और ऐप वहाँ अपने-आप बैकअप सेव करता रहेगा।</string>
+    <string name="guide_backup_drive">या बैकअप को अपने Google Drive में सेव होने दें। यह डिवाइस न रहे, तब भी वे सुरक्षित रहेंगे।</string>
+    <string name="guide_backup_password">पासवर्ड लगाने पर कोई और आपके बैकअप नहीं पढ़ सकता। इसे किसी सुरक्षित जगह लिख लें, क्योंकि इसके बिना आप भी उन्हें नहीं खोल पाएँगे।</string>
+    <string name="guide_budget_open">बजट एक सीमा है जो आप खुद तय करते हैं, जैसे बाहर खाने के लिए। एक जोड़ने के लिए यहाँ टैप करें।</string>
+    <string name="guide_budget_amount">आप ज़्यादा से ज़्यादा कितना खर्च करना चाहते हैं?</string>
+    <string name="guide_budget_save">इसे सेव करें। फिर यहाँ दिखेगा कि कितना बाकी है। कुछ भी रोका नहीं जाता।</string>
+    <string name="guide_entry_open">लिखने के और भी तेज़ तरीके हैं। पहले यहाँ टैप करें।</string>
+    <!-- %1$s is an example of a sentence: coffee 3.50 yesterday cash -->
+    <string name="guide_entry_sentence">यहाँ टैप करके वैसे ही लिखें जैसे आप बोलते हैं, जैसे “%1$s”। फ़ॉर्म ऐप भर देता है।</string>
+    <string name="guide_entry_split">एक ही रसीद पर खाना और साबुन? “%1$s” से आप बता सकते हैं कि किस पर कितना लगा।</string>
+
+    <!-- Once on a page, for someone who sees it for the first time -->
+    <string name="guide_tip_reports">यहाँ दिखता है कि आपके पैसे कहाँ गए। किसी कैटेगरी पर टैप करके देखें कि उसमें क्या-क्या है। जितना ज़्यादा लिखेंगे, उतना ज़्यादा दिखेगा।</string>
+    <string name="guide_tip_planning">यह पेज आगे की बात करता है: खर्च की सीमाएँ, बार-बार आने वाले बिल, और किसी चीज़ के लिए अलग रखे पैसे।</string>
+    <string name="guide_tip_backup">आपका डेटा सिर्फ़ इसी डिवाइस पर है। बैकअप की जगह एक बार चुन लें, बाकी ऐप सँभाल लेगा।</string>
+
+    <!-- The manual. Its chapters have a title, a line about what is in them, and a few short steps -->
+    <string name="manual_title">गाइड</string>
+    <string name="manual_hint">सब कुछ कैसे काम करता है, और टूर जो दिखाते हैं कि कहाँ टैप करना है</string>
+    <string name="manual_search">गाइड में खोजें</string>
+    <string name="manual_nothing_found">कुछ नहीं मिला। कोई दूसरा शब्द या कम शब्द आज़माएँ।</string>
+    <string name="manual_show_me">मुझे दिखाएँ</string>
+    <string name="manual_questions">सवाल और जवाब</string>
+    <!-- The number in front of a step -->
+    <string name="manual_step_number">%1$d.</string>
+
+    <string name="manual_start_title">पहले कदम</string>
+    <string name="manual_start_summary">कैसे शुरू करें, और इससे क्या मिलता है</string>
+    <string name="manual_start_1">लिखें कि आपके पास कितने पैसे हैं: जेब में, बैंक में, कार्ड पर। ऐप ऐसी हर जगह को वॉलेट कहता है।</string>
+    <string name="manual_start_2">जब भी कुछ खर्च करें, “%1$s” पर टैप करें, रकम लिखें और चुनें कि किस पर खर्च हुआ। इसमें कुछ ही सेकंड लगते हैं।</string>
+    <string name="manual_start_3">कुछ दिनों बाद “%1$s” दिखाता है कि कितने पैसे बचे हैं और इस महीने कितना खर्च हुआ। “%2$s” दिखाता है कि किस पर हुआ।</string>
+
+    <string name="manual_entries_title">आय और खर्च</string>
+    <string name="manual_entries_summary">लिखना, ठीक करना और फिर से ढूँढना</string>
+    <string name="manual_entries_1">“%1$s” पर टैप करें। फ़ॉर्म का शीर्षक बताता है कि यह खर्च है। अगर यह आय या ट्रांसफ़र है, तो शीर्षक पर टैप करें।</string>
+    <string name="manual_entries_2">रकम और कैटेगरी काफ़ी हैं। चाहें तो विवरण, कोई और दिन, टैग या रसीद की फ़ोटो जोड़ें।</string>
+    <string name="manual_entries_3">सूची में किसी लेन-देन पर टैप करके उसके बारे में सब कुछ देखें। वहाँ आप उसमें बदलाव कर सकते हैं, उसे दोहरा सकते हैं या डिलीट कर सकते हैं।</string>
+    <string name="manual_entries_4">गलती से कुछ डिलीट हो गया? 30 दिन तक उसे वापस लाया जा सकता है: “%1$s” के मेन्यू में “%2$s” खोलें।</string>
+
+    <string name="manual_wallets_title">खाते, कार्ड और नकद</string>
+    <string name="manual_wallets_summary">पैसे रखने की हर जगह के लिए एक वॉलेट</string>
+    <string name="manual_wallets_1">होम पर, पैसे रखने की हर जगह के लिए “%1$s” पर टैप करें: नकद, बैंक खाता, क्रेडिट कार्ड।</string>
+    <string name="manual_wallets_2">ऐप आपके बैंक से जुड़ा नहीं है, इसलिए वह आपके लिखे पर चलता है। समय-समय पर बैंक स्टेटमेंट से मिला लें। वॉलेट के मेन्यू में “%1$s” इसमें मदद करता है।</string>
+    <string name="manual_wallets_3">जो पैसे बस आपके एक वॉलेट से दूसरे में जाते हैं, वह ट्रांसफ़र है: फ़ॉर्म के शीर्षक में “%1$s” चुनें। मशीन से नकद निकालना भी यही है।</string>
+    <string name="manual_wallets_4">क्रेडिट कार्ड के पेज पर दिखता है कि आप पर कितना बकाया है और कब तक चुकाना है। चुका दिया? वहाँ “%1$s” पर टैप करें, ताकि ऐप को पता चले।</string>
+
+    <string name="manual_currencies_title">करेंसी</string>
+    <string name="manual_currencies_summary">एक से ज़्यादा करेंसी में पैसे, और एक ही कुल</string>
+    <string name="manual_currencies_1">हर वॉलेट की अपनी करेंसी होती है। इसे वॉलेट जोड़ते समय चुनें।</string>
+    <string name="manual_currencies_2">सब कुछ जोड़ने के लिए ऐप को एक्सचेंज रेट चाहिए। %1$s में “%2$s” के नीचे आप इन्हें खुद लिख सकते हैं या ऐप को इंटरनेट से लेने दे सकते हैं।</string>
+    <string name="manual_currencies_3">पैसे बदलवाने पर दोनों वॉलेट के बीच एक ट्रांसफ़र लिखें और डालें कि असल में कितने मिले।</string>
+
+    <string name="manual_planning_title">बजट, बिल और लक्ष्य</string>
+    <string name="manual_planning_summary">आगे क्या आने वाला है, पहले से जानें</string>
+    <string name="manual_planning_1">बजट एक सीमा है जो आप खुद तय करते हैं, एक कैटेगरी के लिए या पूरे खर्च के लिए। इसे “%1$s” में जोड़ें और कभी भी देखें कि कितना बाकी है।</string>
+    <string name="manual_planning_2">किराया, वेतन, सब्सक्रिप्शन: जो बार-बार आता है उसे एक बार लिखें, और ऐप उसे उसके दिन जोड़ देता है या पहले पूछता है।</string>
+    <string name="manual_planning_3">छुट्टियों या नए फ़ोन के लिए बचत का लक्ष्य जोड़ें और जब हो सके, पैसे अलग रखें।</string>
+    <string name="manual_planning_4">होम पर “%1$s” दिखाता है कि बिल और बजट के बाद आप अब भी कितना खर्च कर सकते हैं।</string>
+
+    <string name="manual_reminders_title">रिमाइंडर</string>
+    <string name="manual_reminders_summary">बिल की जानकारी आखिरी दिन से पहले</string>
+    <string name="manual_reminders_1">%1$s में “%2$s” खोलें और चुनें कि आपको क्या याद दिलाया जाए, और कब।</string>
+    <string name="manual_reminders_2">फिर आपका फ़ोन पूछता है कि ऐप सूचनाएँ भेज सकता है या नहीं। अगर आप ऐसा नहीं चाहते, तब भी “%1$s” दिखाता है कि क्या चुकाना है।</string>
+    <string name="manual_reminders_3">Android बैटरी बचाता है, इसलिए रिमाइंडर आपके चुने समय से थोड़ा देर से आ सकता है।</string>
+
+    <string name="manual_debts_title">उधार दिया और लिया</string>
+    <string name="manual_debts_summary">किसे किससे लेना है, और कितना बाकी है</string>
+    <string name="manual_debts_1">किसी दोस्त को पैसे दिए, या उससे लिए? इसे “%1$s” में “%2$s” के नीचे लिखें।</string>
+    <string name="manual_debts_2">कुछ हिस्सा लौट आए, तो उसे भुगतान के रूप में लिखें। ऐप दिखाता है कि कितना बाकी है।</string>
+    <string name="manual_debts_3">हर व्यक्ति के पेज पर आप दोनों के बीच का सारा हिसाब है, और एक सारांश जिसे आप भेज सकते हैं।</string>
+
+    <string name="manual_reports_title">रिपोर्ट</string>
+    <string name="manual_reports_summary">आपके पैसे कहाँ गए</string>
+    <string name="manual_reports_1">“%1$s” में एक हफ़्ता, महीना या साल दिखता है: क्या आया, क्या गया, और किस पर।</string>
+    <string name="manual_reports_2">किसी कैटेगरी पर टैप करके उस संख्या के पीछे के लेन-देन देखें।</string>
+    <string name="manual_reports_3">कोई एक चीज़ ढूँढनी है? “%1$s” में आप शब्द या रकम खोज सकते हैं, और वॉलेट, कैटेगरी या समय से छाँट सकते हैं।</string>
+
+    <string name="manual_backup_title">बैकअप और नया फ़ोन</string>
+    <string name="manual_backup_summary">ताकि कुछ भी खोए नहीं</string>
+    <string name="manual_backup_1">%1$s में “%2$s” खोलें और बैकअप के लिए जगह चुनें: कोई फ़ोल्डर या आपका अपना Google Drive।</string>
+    <string name="manual_backup_2">इसके बाद ऐप अपने-आप बैकअप लेता है। उस पेज पर सबसे ऊपर दिखता है कि आपका डेटा सुरक्षित है या नहीं।</string>
+    <string name="manual_backup_3">नए फ़ोन पर ऐप इंस्टॉल करें और पहली स्क्रीन पर चुनें कि आपके पास बैकअप है।</string>
+
+    <string name="manual_privacy_title">निजता और ऐप लॉक</string>
+    <string name="manual_privacy_summary">आपकी रकमें कौन देख सकता है</string>
+    <string name="manual_privacy_1">कोई आपकी स्क्रीन देख रहा है? “%1$s” पर आँख के निशान पर टैप करें, और दोबारा टैप करने तक सारी रकमें छिपी रहेंगी।</string>
+    <string name="manual_privacy_2">%1$s में “%2$s” चालू करने पर ऐप सिर्फ़ आपके फ़िंगरप्रिंट, चेहरे या फ़ोन के PIN से खुलता है।</string>
+
+    <!-- Questions that belong to the manual, like those in strings_help.xml. %1$s and %2$s are names of buttons -->
+    <string name="help_held_question">मेरा बैंक मेरे पैसों का सिर्फ़ एक हिस्सा देता है। इसे कैसे दिखाऊँ?</string>
+    <string name="help_held_answer">उन पैसों के लिए अलग वॉलेट बनाएँ, ताकि वे खर्च किए जा सकने वाले पैसों में न मिलें। वहाँ “%1$s” बंद करने पर वे कुल बैलेंस में नहीं गिने जाते। अगर नकद में आपको बैंक की बताई रकम से कम मिलता है, तो “%2$s” का इस्तेमाल करें: करेंसी का नाम और उसकी असली कीमत आप तय करते हैं, और वॉलेट उसी में रहता है।</string>
+    <string name="help_debit_question">अपना डेबिट कार्ड कहाँ लिखूँ?</string>
+    <string name="help_debit_answer">डेबिट कार्ड में अपने पैसे नहीं होते: उससे किया भुगतान सीधे आपके बैंक खाते से जाता है। इसलिए उसे वॉलेट की ज़रूरत नहीं। जो चुकाया, उसे उस खाते के खर्च के रूप में लिखें जिसका वह कार्ड है। प्रीपेड कार्ड अलग है, क्योंकि उसमें अपने पैसे होते हैं, इसलिए उसके लिए एक वॉलेट बनाएँ।</string>
+</resources>

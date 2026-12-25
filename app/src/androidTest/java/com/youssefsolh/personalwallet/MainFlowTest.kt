@@ -76,6 +76,8 @@ class MainFlowTest {
     @Test
     fun aNewUserCanCreateAWalletAndSpendFromIt() {
         tap(button(R.string.first_start_begin))
+        // The tour is offered once, right at the beginning
+        tap(button(R.string.guide_offer_later))
         // The first wallet is there already
         scrollTo(wallet(text(R.string.first_wallet_name)))
 
@@ -121,6 +123,7 @@ class MainFlowTest {
         tap(button(R.string.delete_data_confirm))
 
         tap(button(R.string.first_start_begin))
+        tap(button(R.string.guide_offer_later))
         scrollTo(wallet(text(R.string.first_wallet_name)))
         // After the last wallet, so there is no other one between them
         scrollTo(button(R.string.dashboard_add_wallet))
