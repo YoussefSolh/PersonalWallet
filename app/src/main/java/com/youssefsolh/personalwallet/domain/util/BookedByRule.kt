@@ -20,7 +20,13 @@ private fun RecurringTransaction.couldHaveBooked(entry: PastEntry): Boolean =
 private fun RecurringTransaction.couldHaveBooked(type: TransactionType, categoryId: String, description: String, amount: BigDecimal): Boolean {
     if (type != this.type || categoryId != this.categoryId) return false
     val name = this.description.trim()
-    return name.equals(description.trim(), ignoreCase = true) && (name.isNotEmpty() || amount.compareTo(this.amount) == 0)
+    return name.equals(description.trim(), ignoreCase = true) && (name.isNotEmpty() || amount.compareTo(this.amount) == 0 || isRestOfPrice(amount))
+}
+
+/** Whether it is what some number of instalments leaves of the price: the last one, or all that was paid at once. */
+private fun RecurringTransaction.isRestOfPrice(paid: BigDecimal): Boolean {
+    val total = instalmentTotal ?: return false
+    return (1 until (times ?: 0)).any { done -> paid.compareTo(total - amount * done.toBigDecimal()) == 0 }
 }
 
 /**
