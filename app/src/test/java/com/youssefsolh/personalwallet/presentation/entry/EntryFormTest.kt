@@ -169,7 +169,11 @@ class EntryFormTest {
     /** It is read on another thread. */
     private fun fillIn(@StringRes button: Int = R.string.sentence_fill_in, until: () -> Boolean = { viewModel.uiState.value.filledIn != null }) {
         button(button).performClick()
-        rule.waitUntil(timeoutMillis = 10_000) { until() }
+        rule.waitUntil(timeoutMillis = 10_000) {
+            // What comes back from the other thread waits for this one
+            rule.waitForIdle()
+            until()
+        }
         rule.waitForIdle()
     }
 

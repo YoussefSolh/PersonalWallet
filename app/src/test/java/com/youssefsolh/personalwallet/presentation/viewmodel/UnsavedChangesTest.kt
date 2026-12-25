@@ -711,6 +711,23 @@ class UnsavedChangesTest {
     )
 
     @Test
+    fun `a sentence that has not filled in the form yet`() = check(
+        open = { openEntry(it) },
+        hasChanges = { hasChanges },
+        held = { uiState.value.fields() + uiState.value.sentence },
+        change = {
+            sentence.onOpen()
+            sentence.onChanged("tea 4.20 yester")
+        },
+        takeBack = { sentence.onClose() },
+        save = {
+            sentence.onClose()
+            onAmountChanged("4.20")
+            save()
+        }
+    )
+
+    @Test
     fun `a transaction that became a transfer and is an expense again`() = check(
         open = { openEntry(it) },
         hasChanges = { hasChanges },
