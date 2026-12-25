@@ -125,4 +125,21 @@ class EntryPicturesTest : ScreenPictures() {
     fun subcategory() = capture("category_subcategory") {
         AddCategoryContent(state = EntrySampleData.subcategory, actions = AddCategoryActions(), onNavigateBack = {})
     }
+
+    @Test
+    @Config(qualifiers = "+h1000dp")
+    fun split() = capture("entry_split") { Form(SplitSamples.form) }
+
+    @Test
+    @Config(qualifiers = "+h1000dp")
+    fun splitInArabic() = captureArabic("entry_split") { Form(SplitSamples.form) }
+
+    @Test
+    @Config(qualifiers = "+h2000dp")
+    fun splitWithLargeText() = captureLargeText("entry_split") { Form(SplitSamples.form) }
+
+    /** After trying to save it. */
+    @Test
+    @Config(qualifiers = "+h1000dp")
+    fun splitWithSomethingLeft() = capture("entry_split_open") { Form(SplitSamples.withProblems) }
 }

@@ -165,7 +165,7 @@ fun WalletAndDay(
 }
 
 /** From here on two buttons do not fit next to each other. */
-private const val LARGE_TEXT = 1.3f
+internal const val LARGE_TEXT = 1.3f
 
 @Composable
 private fun WalletButton(

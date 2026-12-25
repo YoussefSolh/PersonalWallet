@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="second_rate">سعر الصرف الثاني</string>
+    <string name="second_rate_label">سعر الصرف الثاني مقابل %2$d %1$s</string>
+    <string name="second_rate_hint">يمكنك ترك هذا الحقل فارغًا. وهو لعملة لها سعر رسمي وسعر آخر تحصل عليه فعلًا. لا يغيّره التحديث من الإنترنت أبدًا.</string>
+    <string name="second_rate_use">التحويل بسعر الصرف الثاني</string>
+    <string name="second_rate_on">تُحسب الإجماليات والتقارير والتحويلات بسعر الصرف الثاني.</string>
+    <string name="second_rate_off">تُحسب الإجماليات والتقارير والتحويلات بسعر الصرف الأول.</string>
+    <string name="second_rate_line">سعر الصرف الثاني: %1$s</string>
+    <string name="second_rate_choice_first">بسعر الصرف الأول: %1$s</string>
+    <string name="second_rate_choice_second">بسعر الصرف الثاني: %1$s</string>
+    <string name="export_column_uses_second_rate">محسوبة بسعر الصرف الثاني</string>
+    <string name="help_second_rate_question">لعملتي سعر رسمي لكنني أحصل على سعر آخر. ماذا أفعل؟</string>
+    <string name="help_second_rate_answer">افتح العملة ضمن «%2$s» في %1$s وأدخل سعر صرف ثانيًا. يحدّد خيار «%3$s» أي السعرين يُعتمد في الإجماليات والتقارير. وعند التحويل بين عملتين يمكنك اختيار أي منهما بنقرة. لا يغيّر سعر الصرف الثاني أحد سواك.</string>
+</resources>

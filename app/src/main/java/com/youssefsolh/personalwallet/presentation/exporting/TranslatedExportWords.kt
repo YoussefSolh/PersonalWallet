@@ -62,6 +62,7 @@ class TranslatedExportWords @Inject constructor(@ApplicationContext context: Con
                 ExportTable.TRANSACTIONS -> {
                     line(R.string.export_readme_transactions)
                     line(R.string.export_readme_transfers)
+                    line(R.string.export_readme_parts, of(ExportColumn.ID))
                     line(R.string.export_readme_kinds, of(ExportWord.ADJUSTMENT), of(ExportWord.DEBT))
                     line(R.string.export_readme_worth, of(ExportColumn.AMOUNT_IN_DEFAULT))
                     line(R.string.export_readme_import, text(R.string.settings_import))
@@ -114,6 +115,7 @@ private fun ExportColumn.nameRes(): Int = when (this) {
     ExportColumn.AMOUNT_IN_DEFAULT -> R.string.export_column_in_default
     ExportColumn.DEFAULT_CURRENCY, ExportColumn.IS_DEFAULT -> R.string.export_column_default_currency
     ExportColumn.TAGS -> R.string.export_column_tags
+    ExportColumn.PART_NOTE -> R.string.export_column_part_note
     ExportColumn.PHOTOS -> R.string.photos_title
     ExportColumn.ID -> R.string.export_column_id
     ExportColumn.GOAL -> R.string.export_column_goal
@@ -147,6 +149,8 @@ private fun ExportColumn.nameRes(): Int = when (this) {
     ExportColumn.DECIMALS -> R.string.currency_decimals_label
     ExportColumn.RATE -> R.string.export_column_rate
     ExportColumn.RATE_DATE -> R.string.export_column_rate_date
+    ExportColumn.SECOND_RATE -> R.string.second_rate
+    ExportColumn.USES_SECOND_RATE -> R.string.export_column_uses_second_rate
 }
 
 @StringRes

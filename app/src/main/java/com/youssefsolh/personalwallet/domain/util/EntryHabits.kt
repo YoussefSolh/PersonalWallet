@@ -21,8 +21,8 @@ class EntryHabits(private val entries: List<PastEntry>, private val now: Long) {
     val lastWalletId: String? = entries.maxByOrNull { it.createdAt }?.walletId
 
     /** How much each category is used these days, by its id. Those that are not used are missing. */
-    val categoryUse: Map<String, Double> = entries.groupingBy { it.categoryId }
-        .fold(0.0) { sum, entry -> sum + weightOf(entry.timestamp) }
+    val categoryUse: Map<String, Double> = entries.flatMap { entry -> entry.categoryIds.map { it to entry } }.groupingBy { it.first }
+        .fold(0.0) { sum, (_, entry) -> sum + weightOf(entry.timestamp) }
 
     /**
      * The [count] categories out of [categories] to have at hand: the most used ones, and as long
@@ -44,13 +44,13 @@ class EntryHabits(private val entries: List<PastEntry>, private val now: Long) {
      *
      * Entries with the same description are one suggestion, with the amount that is usual for it.
      * One without a description is only worth offering when the same amount came back: the category
-     * alone is a button already.
+     * alone is a button already. One of several categories has none to call it by.
      */
     fun suggestions(type: TransactionType, walletId: String? = null, count: Int = SUGGESTIONS): List<PastEntry> = entries
         .filter { it.type == type && (walletId == null || it.walletId == walletId) }
         .groupBy { entry -> entry.description.forSearch().ifEmpty { "${entry.categoryId} ${entry.amount.toKey()}" } }
         .values
-        .filter { alike -> alike.first().description.isNotBlank() || alike.size > 1 }
+        .filter { alike -> alike.first().description.isNotBlank() || alike.size > 1 && alike.none { it.categoryIds.size > 1 } }
         .sortedWith(
             compareByDescending<List<PastEntry>> { alike -> alike.sumOf { weightOf(it.timestamp) } }
                 .thenByDescending { alike -> alike.maxOf { it.timestamp } }

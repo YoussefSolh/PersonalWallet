@@ -1,6 +1,8 @@
 package com.youssefsolh.personalwallet.domain.importing
 
+import com.youssefsolh.personalwallet.domain.model.TransactionPart
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.model.withNote
 import java.math.BigDecimal
 import java.util.TimeZone
 
@@ -14,7 +16,8 @@ class SavedEntry(
     val destinationAmount: BigDecimal?,
     val fromWalletId: String?,
     val toWalletId: String?,
-    val description: String
+    val description: String,
+    val parts: List<TransactionPart> = emptyList()
 ) {
     /** What it changed in the balances, by wallet id. */
     inline fun forEachChange(action: (walletId: String, change: BigDecimal) -> Unit) {
@@ -47,6 +50,11 @@ internal class KnownEntries(saved: List<SavedEntry>, private val zone: TimeZone)
         for (entry in saved) {
             entry.forEachChange { walletId, change ->
                 all.getOrPut(key(walletId, entry.time, change)) { HashMap(2) }.merge(entry.description.fold())
+                // The short table of a wallet has only its parts, and nothing that says which of them belong together
+                for (part in entry.parts) {
+                    val changeOfPart = if (change.signum() < 0) part.amount.negate() else part.amount
+                    all.getOrPut(key(walletId, entry.time, changeOfPart)) { HashMap(2) }.merge(withNote(entry.description, part.description).fold())
+                }
             }
         }
     }

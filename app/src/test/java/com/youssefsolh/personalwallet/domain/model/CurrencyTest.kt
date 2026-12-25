@@ -51,6 +51,33 @@ class CurrencyTest {
         assertThat(unknown.convert(BigDecimal("7"), unknown)).isEqualTo(BigDecimal("7"))
     }
 
+    private val pounds = currency("LBP", "15000").copy(secondRate = BigDecimal("89500"))
+
+    @Test
+    fun `the rate that is switched on converts, in both directions`() {
+        val hundred = BigDecimal("100.00")
+        assertThat(usd.convert(hundred, pounds)).isEqualTo(BigDecimal("1500000.00"))
+        val second = pounds.copy(usesSecondRate = true)
+        assertThat(usd.convert(hundred, second)).isEqualTo(BigDecimal("8950000.00"))
+        assertThat(second.convert(BigDecimal("8950000"), usd)).isEqualTo(BigDecimal("100.00"))
+        // Switched on without there being one, or on the default currency, it changes nothing
+        assertThat(eur.copy(usesSecondRate = true).rateInUse).isEqualTo(eur.exchangeRateToDefault)
+        assertThat(eur.copy(usesSecondRate = true, secondRate = BigDecimal.ZERO).rateInUse).isEqualTo(eur.exchangeRateToDefault)
+        assertThat(usd.copy(usesSecondRate = true, secondRate = BigDecimal.TEN).rateInUse).isEqualTo(BigDecimal.ONE)
+    }
+
+    @Test
+    fun `both rates are offered when they make a difference, whichever is switched on`() {
+        val both = BigDecimal("150000.00") to BigDecimal("895000.00")
+        assertThat(usd.convertAtBoth(BigDecimal.TEN, pounds)).isEqualTo(both)
+        assertThat(usd.convertAtBoth(BigDecimal.TEN, pounds.copy(usesSecondRate = true))).isEqualTo(both)
+        assertThat(pounds.convertAtBoth(BigDecimal("15000"), usd)).isEqualTo(BigDecimal("1.00") to BigDecimal("0.17"))
+        // Too little to tell them apart, only one rate, and one that nobody knows
+        assertThat(pounds.convertAtBoth(BigDecimal("10"), usd)).isNull()
+        assertThat(usd.convertAtBoth(BigDecimal.TEN, eur)).isNull()
+        assertThat(pounds.convertAtBoth(BigDecimal.TEN, currency("XYZ", "0"))).isNull()
+    }
+
     @Test
     fun `without a rate nobody knows, in either direction`() {
         val unknown = currency("XYZ", "0")

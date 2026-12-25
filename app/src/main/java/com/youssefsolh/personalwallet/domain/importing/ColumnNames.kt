@@ -40,7 +40,10 @@ enum class ImportField {
     DUE_DATE,
     STATUS,
     SPLIT,
-    ENTRY_ID
+    ENTRY_ID,
+
+    /** What was written about one part of a transaction in several categories. */
+    PART_NOTE
 }
 
 /** Recognises columns by their names in the ten languages of the app. */

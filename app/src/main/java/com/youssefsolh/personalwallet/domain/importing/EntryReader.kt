@@ -65,6 +65,7 @@ class EntryReader(
         var description = ""
         var tags = emptyList<String>()
         var id: String? = null
+        var partNote = ""
         var balance: BigDecimal? = null
 
         /** The word in the type column that nobody knows. */
@@ -157,6 +158,7 @@ class EntryReader(
                 "-" -> {
                     hasParts = true
                     if (row.wallet.isEmpty()) row.wallet = split?.wallet.orEmpty()
+                    if (row.tags.isEmpty()) row.tags = split?.tags.orEmpty()
                     rows.add(row)
                 }
                 else -> {
@@ -301,6 +303,7 @@ class EntryReader(
         when (app) {
             SourceApp.THIS_APP -> {
                 row.id = cells[ImportField.ENTRY_ID].ifEmpty { null }
+                row.partNote = joined(text(cells, ImportField.PART_NOTE), "")
                 val other = text(cells, ImportField.OTHER_WALLET)
                 if (row.role == Role.TRANSFER && other.isNotEmpty()) {
                     completeTransfer(row, other, cells)
@@ -462,8 +465,15 @@ class EntryReader(
         val arrivals = pairs.values.toSet()
 
         val entries = ArrayList<FileEntry>(rows.size)
+        var before: Row? = null
         for (row in rows) {
             if (row in arrivals) continue
+            val first = before
+            before = row
+            if (first != null && row.isSplitWith(first)) {
+                entries[entries.lastIndex] = entries.last().with(row, first)
+                continue
+            }
             val wallet = walletOf(row.wallet, row.currency)
             val arrival = pairs[row]
             val other = when {
@@ -505,6 +515,19 @@ class EntryReader(
         }
         return entries
     }
+
+    /**
+     * This app writes a row for each category of a transaction, one after the other. If somebody has sorted the table, or
+     * put two of them together, they are not next to each other any more: then each row is a transaction by itself.
+     */
+    private fun Row.isSplitWith(before: Row): Boolean = isOwn && id != null && id == before.id &&
+        role == Role.ENTRY && before.role == Role.ENTRY && isIn == before.isIn && wallet == before.wallet && currency == before.currency &&
+        moment.millis == before.moment.millis
+
+    private fun FileEntry.with(row: Row, before: Row): FileEntry = copy(
+        amount = amount + row.amount.abs(),
+        parts = parts.ifEmpty { listOf(FilePart(before.category, amount, before.partNote)) } + FilePart(row.category, row.amount.abs(), row.partNote)
+    )
 
     /** Both rows of a transfer have a note. When an app has written them itself they only repeat the names of the wallets. */
     private fun descriptionOf(out: Row, into: Row): String = when {

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Transactions that belong to several categories -->
+<resources>
+    <string name="split_action">একাধিক ক্যাটাগরিতে ভাগ করুন</string>
+    <string name="split_title">ক্যাটাগরি</string>
+    <string name="split_stop">একটি ক্যাটাগরি ব্যবহার করুন</string>
+    <string name="split_add">ক্যাটাগরি যোগ করুন</string>
+    <string name="split_choose">ক্যাটাগরি বেছে নিন</string>
+    <string name="split_note_label">নোট</string>
+    <string name="split_remove">%1$s সরান</string>
+    <string name="split_open">আরও %1$s ভাগ করা বাকি</string>
+    <string name="split_too_much">%1$s বেশি হয়ে গেছে</string>
+    <string name="split_done">পুরো পরিমাণ ভাগ করা হয়েছে</string>
+    <string name="split_of">মোট %1$s-এর মধ্যে</string>
+    <string name="export_column_part_note">অংশের নোট</string>
+    <string name="export_readme_parts">একাধিক ক্যাটাগরির লেনদেনে প্রতিটি ক্যাটাগরির জন্য একটি করে লাইন থাকে। সেগুলোর “%1$s” একই, আর একসঙ্গে যোগ করলে পুরো পরিমাণ হয়।</string>
+    <string name="help_split_question">এক রসিদে একাধিক ক্যাটাগরির জিনিস আছে। কীভাবে লিখব?</string>
+    <string name="help_split_answer">পুরো পরিমাণ লিখে ক্যাটাগরিগুলোর নিচে “%1$s” চাপুন। তারপর কোনটিতে কত যাবে লিখুন; বাকিটা শেষেরটিতে যায়। ওয়ালেট ও তালিকায় একটিই লেনদেন থাকে, আর বাজেট ও রিপোর্ট প্রতিটি অংশ তার নিজের ক্যাটাগরিতে গোনে।</string>
+</resources>

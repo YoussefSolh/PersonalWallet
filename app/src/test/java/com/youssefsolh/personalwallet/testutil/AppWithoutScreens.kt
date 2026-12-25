@@ -10,6 +10,7 @@ import com.youssefsolh.personalwallet.data.importing.ImportRepositoryImpl
 import com.youssefsolh.personalwallet.data.importing.LastImportStoreImpl
 import com.youssefsolh.personalwallet.data.local.DailyWorkSettings
 import com.youssefsolh.personalwallet.data.local.DataOwner
+import com.youssefsolh.personalwallet.data.local.ForecastSettingsStore
 import com.youssefsolh.personalwallet.data.local.FormerAccounts
 import com.youssefsolh.personalwallet.data.local.RoomDataMaintenance
 import com.youssefsolh.personalwallet.data.local.RoomTransactionRunner
@@ -54,6 +55,7 @@ import com.youssefsolh.personalwallet.domain.usecase.GetBudgetStatusUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetReportUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ListTransactionsUseCase
+import com.youssefsolh.personalwallet.domain.usecase.ObserveForecastUseCase
 import com.youssefsolh.personalwallet.domain.usecase.PersonDebtUseCase
 import com.youssefsolh.personalwallet.domain.usecase.RecentlyDeletedUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ReportAmounts
@@ -174,6 +176,8 @@ class AppWithoutScreens(private val folder: File, val name: String = "app") : Cl
     val observeLeft = ObserveLeftUseCase(
         wallets, currencies, categories, recurring, debts, budgets, transactions, budgetStatus, periods, periodSettings, payDaySettings
     )
+    val observeForecast =
+        ObserveForecastUseCase(wallets, currencies, recurring, debts, transactions, periods, ForecastSettingsStore(settings))
     val checkBalances = CheckBalancesUseCase(wallets, transactions, runner)
     val compare = CompareBalanceUseCase(wallets, transactions, listTransactions, sumTransactions, addTransaction, runner)
     val recentlyDeleted = RecentlyDeletedUseCase(transactions, wallets, photos, listTransactions, undoDelete, runner)

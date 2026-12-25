@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Transactions that belong to several categories -->
+<resources>
+    <string name="split_action">分到多个分类</string>
+    <string name="split_title">分类</string>
+    <string name="split_stop">只用一个分类</string>
+    <string name="split_add">添加分类</string>
+    <string name="split_choose">选择分类</string>
+    <string name="split_note_label">备注</string>
+    <string name="split_remove">移除%1$s</string>
+    <string name="split_open">还有 %1$s 未分配</string>
+    <string name="split_too_much">多了 %1$s</string>
+    <string name="split_done">金额已全部分配</string>
+    <string name="split_of">共 %1$s</string>
+    <string name="export_column_part_note">部分备注</string>
+    <string name="export_readme_parts">包含多个分类的交易，每个分类占一行。这些行的“%1$s”相同，加起来就是全部金额。</string>
+    <string name="help_split_question">一张小票里有多个分类的东西，怎么记？</string>
+    <string name="help_split_answer">输入全部金额，然后点按分类下方的“%1$s”，再填写每个分类各占多少，剩下的归最后一个。钱包和列表里仍是一笔交易，而预算和报表会把每一部分算进各自的分类。</string>
+</resources>

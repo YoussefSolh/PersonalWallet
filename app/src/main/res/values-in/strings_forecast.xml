@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="forecast_title">Dua belas bulan ke depan</string>
+    <string name="forecast_line">Bagaimana saldo Anda bisa berkembang</string>
+    <string name="forecast_end">Saldo pada %1$s</string>
+    <string name="forecast_about">sekitar %1$s</string>
+    <string name="forecast_today_balance">Hari ini: %1$s</string>
+    <string name="forecast_lowest">Terendah pada akhir bulan: sekitar %1$s, pada %2$s</string>
+    <string name="forecast_chart_title">Saldo pada akhir setiap bulan</string>
+    <string name="forecast_chart_description">Diagram garis saldo Anda selama dua belas bulan ke depan. Tampilan tabel mencantumkan jumlahnya.</string>
+    <string name="forecast_chart_hint">Ketuk diagram untuk melihat jumlahnya.</string>
+    <string name="forecast_readout">%1$s: sekitar %2$s</string>
+    <string name="forecast_today">Kini</string>
+    <string name="forecast_flows">Masuk: %1$s · Keluar: %2$s</string>
+    <string name="forecast_estimate_title">Hitung pengeluaran sehari-hari</string>
+    <string name="forecast_estimate_message">Perkiraan: sekitar %1$s per bulan. Ini rata-rata dari %2$s sampai %3$s, tanpa transaksi berulang.</string>
+    <string name="forecast_estimate_missing">Pengeluaran sehari-hari belum termasuk. Aplikasi perlu pengeluaran selama satu bulan penuh untuk memperkirakannya.</string>
+    <string name="forecast_no_income">Tidak ada pemasukan yang dihitung, karena tidak ada pemasukan berulang di aplikasi.</string>
+    <string name="forecast_explained_title">Apa saja yang dihitung</string>
+    <string name="forecast_explained">Dompet dalam total Anda, beserta utang kartu kredit. Transaksi berulang dan tagihan, utang yang punya jatuh tempo, dan transaksi bertanggal kemudian. Uang yang seharusnya sudah dikembalikan kepada Anda tidak dihitung.</string>
+    <string name="forecast_uncertain">Ini dihitung dari apa yang Anda masukkan. Tidak ada yang tahu apa yang akan benar-benar terjadi.</string>
+    <string name="forecast_no_wallets">Tidak ada dompet yang masuk ke total Anda, jadi belum ada titik awalnya.</string>
+    <string name="forecast_load_failed">Tidak dapat menghitung dua belas bulan ke depan.</string>
+</resources>

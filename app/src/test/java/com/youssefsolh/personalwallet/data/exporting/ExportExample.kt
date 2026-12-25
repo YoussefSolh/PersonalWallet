@@ -30,6 +30,7 @@ import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.TransactionPart
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
@@ -114,10 +115,11 @@ class ExportExample(context: Application, private val time: FixedTime) {
         description: String = "",
         arrived: String? = null,
         isDebt: Boolean = false,
-        tags: List<String> = emptyList()
+        tags: List<String> = emptyList(),
+        parts: List<TransactionPart> = emptyList()
     ) = add(
         Transaction(
-            id = id, amount = BigDecimal(amount), description = description, categoryId = category, fromWalletId = from, toWalletId = to,
+            parts = parts, id = id, amount = BigDecimal(amount), description = description, categoryId = category, fromWalletId = from, toWalletId = to,
             type = if (from == null) TransactionType.INCOME else if (to == null) TransactionType.EXPENSE else TransactionType.TRANSFER,
             timestamp = time.at(day), destinationAmount = arrived?.let { BigDecimal(it) }, isDebt = isDebt, tags = tags
         )
@@ -201,6 +203,17 @@ class ExportExample(context: Application, private val time: FixedTime) {
         goals.delete(guitar, "cash").getOrThrow()
 
         enter("t18", "2099-12-31T23:59", "5", "expense_other", from = "bank", description = "Still to come")
+
+        fun part(category: String, amount: String, note: String = "") = TransactionPart(category, BigDecimal(amount), note)
+        enter(
+            "t19", "2026-05-05T18:00", "55.03", "expense_groceries", from = "cash", description = "Market",
+            parts = listOf(part("expense_groceries", "40.01"), part("rolls", "10.02", "=Rolls; \"fresh\", two"), part("rolls", "5", "-1 free")),
+            tags = listOf("Holiday 2027", "Party")
+        )
+        enter(
+            "t20", "2026-05-06T09:00", "100.10", "income_salary", to = "bank",
+            parts = listOf(part("income_salary", "0.10"), part("market", "100", "Chair\nand table"))
+        )
 
         budgets.setBudget(Budget("b1", "expense_groceries", BigDecimal("250"), "EUR"))
         budgets.setBudget(Budget("b2", Budget.ALL_SPENDING, BigDecimal("300"), "EUR", period = BudgetPeriod.WEEK, carriesOver = true))

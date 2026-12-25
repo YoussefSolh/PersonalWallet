@@ -6,6 +6,7 @@ import com.youssefsolh.personalwallet.domain.model.Report
 import com.youssefsolh.personalwallet.domain.model.ReportGranularity
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.TransactionPart
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
@@ -272,5 +273,40 @@ class GetReportUseCaseTest {
         put("e", TransactionType.EXPENSE, "1", "usd", "food")
 
         assertThat(getReport(0, 1000, utc, Calendar.MONDAY).isFailure).isTrue()
+    }
+
+    @Test
+    fun `a split transaction counts in each of its categories, and once`() = runTest {
+        put("plain", TransactionType.EXPENSE, "10.00", "usd", "food")
+        put("receipt", TransactionType.EXPENSE, "55.00", "usd", "food")
+        store.transactions["receipt"] = store.transactions.getValue("receipt").copy(
+            parts = listOf(
+                TransactionPart("food", BigDecimal("30.00")), TransactionPart("rent", BigDecimal("15.00")),
+                TransactionPart("food", BigDecimal("10.00"))
+            )
+        )
+
+        val result = report()
+
+        assertThat(result.totalExpense).isEqualTo(BigDecimal("65.00"))
+        assertThat(result.transactionCount).isEqualTo(2)
+        assertThat(result.categories.map { Triple(it.categoryId, it.totalAmount, it.transactionCount) }).containsExactly(
+            Triple("food", BigDecimal("50.00"), 2), Triple("rent", BigDecimal("15.00"), 1)
+        ).inOrder()
+    }
+
+    @Test
+    fun `converted parts add up to the converted whole`() = runTest {
+        store.addCurrency("EUR", "3")
+        put("receipt", TransactionType.EXPENSE, "3.00", "eur", "food")
+        store.transactions["receipt"] = store.transactions.getValue("receipt").copy(
+            // A third each: 0.33, 0.33 and 0.33 would not make up 1.00
+            parts = listOf("food", "rent", "gone").map { TransactionPart(it, BigDecimal("1.00")) }
+        )
+
+        val result = report()
+
+        assertThat(result.totalExpense).isEqualTo(BigDecimal("1.00"))
+        assertThat(result.categories.map { it.totalAmount }.reduce(BigDecimal::add)).isEqualTo(BigDecimal("1.00"))
     }
 }

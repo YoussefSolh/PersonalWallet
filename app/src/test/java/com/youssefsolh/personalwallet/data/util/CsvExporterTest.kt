@@ -85,11 +85,11 @@ class CsvExporterTest {
         val table = table(text)
         assertThat(table.headings).containsExactly(
             "Date", "Time", "Type", "Wallet", "Amount", "Currency", "Category", "Subcategory", "Description", "Other wallet", "Amount in other wallet",
-            "Currency of other wallet", "Amount in default currency", "Default currency", "Tags", "Transaction code"
+            "Currency of other wallet", "Amount in default currency", "Default currency", "Note on the part", "Tags", "Transaction code"
         ).inOrder()
         // Money coming in is positive, and an incoming transfer has the credited amount
         assertThat(table.rows.last().values.toList()).containsExactly(
-            "2025-06-30", "17:45:00", "Transfer", "大阪 Trip", "41230", "JPY", "Transfer", "", "旅行 🍜", "Bank; \"old\", main", "-250.00", "EUR", "312.50", "USD", "Holiday 2027", "t06"
+            "2025-06-30", "17:45:00", "Transfer", "大阪 Trip", "41230", "JPY", "Transfer", "", "旅行 🍜", "Bank; \"old\", main", "-250.00", "EUR", "312.50", "USD", "", "Holiday 2027", "t06"
         ).inOrder()
     }
 

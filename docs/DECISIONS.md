@@ -38,6 +38,18 @@ fine, but it should be made on purpose.
 - **Deleting a wallet** deletes its own income and expenses. Transfers with other wallets stay,
   and the other wallets keep their balances.
 - **Budgets** keep the currency they were set in.
+- **A split transaction is one transaction.** Its parts are in its own row, so nothing can lose them
+  when it is deleted, undone, copied or restored. Whoever adds up by category goes through
+  `Transaction.shares`, whoever adds up wallets does not. A form can't save parts that do not make up
+  the amount, and neither can a use case. A restore leaves such parts out and keeps the transaction.
+- **The parts are converted together.** Each converted and rounded by itself, three thirds of a dollar
+  would be 0.99. So a part is worth what the amount up to and with it is worth, less what the amount
+  before it is worth. The categories of a report add up to its total this way.
+- **A list of one category shows what counts there**: 15.00, and below it "of 55.00". Its sum is the
+  number of the report that leads to it. A search for a word counts the whole transaction, because it
+  is about finding and not about a category.
+- **A suggestion takes over one category.** The last receipt from a shop says little about how the next
+  one is split. Repeating a transaction keeps its parts.
 
 ## Debts
 
@@ -122,6 +134,28 @@ fine, but it should be made on purpose.
   chosen it. Home asks once. Whoever sends the question away finds the page in the settings.
 - **There is no card** when it would only repeat the balance: nothing is planned before pay day, and
   there are no budgets.
+
+## The next twelve months
+
+- **It starts from the total of Home**, savings goals and credit cards included, and not from the wallets of
+  "Left until pay day". So saving and paying the bill of a card change nothing, and nothing can count twice: what is
+  owed on a card is a balance below zero, and instalments still to come are dates of a recurring expense.
+- **Everyday spending is an average of the last three full months**, without what recurring transactions have booked.
+  Those entries are not marked, so they are told by category and description, or by standing exactly on a date of the
+  rule. In doubt something is left out of the average: the rule counts by itself.
+- **The month somebody began in is not a full one.** Until there is one, there is no estimate, and the page says so.
+- **Overdue money from others is not counted.** Overdue debts of the user are, today.
+- **The lowest point is that of the ends of months.** A low between two of them is what "Left until pay day" is for.
+- **It never sounds certain:** amounts are "about", the line is dashed, and there is no advice.
+
+## Two exchange rates
+
+- **The first rate is the one that updates replace, the second belongs to the user.** Everything converts with the one
+  that is switched on (`Currency.rateInUse`), so there is no choice to make anywhere else but in a transfer.
+- **Changing the default currency keeps what everything is worth.** When the new default uses its second rate, the other
+  currencies get a second one as well, because their first ones have to stay comparable with online rates
+  (`countedFrom`). Those second rates are not updated online. Going back takes them away again.
+- **Restoring a backup never changes what counts.** A second rate that is missing here is added, but not switched on.
 
 ## Home and lists
 
@@ -315,6 +349,10 @@ fine, but it should be made on purpose.
   before the decimals, or a semicolon and a comma. With the wrong ones a spreadsheet puts the whole
   table into one column, or takes 1.50 for a date. Digits are Western and dates look like 2026-12-24
   in every language.
+- **A split transaction has a row for each part**, so that sums by category are right in a spreadsheet.
+  The rows have the same code and stand together; the import joins those that still do. The short table
+  of a wallet has no code, so there each part comes back as a transaction, and is known when the app
+  has it already.
 - **The import knows the names of the columns in all ten languages** and reads the transactions back
   as they were. A new name goes into `OwnTables.kt` next to the old one: there are files with that.
 - **What was deleted is not in the file.** Only the names of deleted wallets and categories are, where

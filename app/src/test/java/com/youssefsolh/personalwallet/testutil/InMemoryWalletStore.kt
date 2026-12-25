@@ -14,6 +14,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.UsedTag
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.isTransferFee
+import com.youssefsolh.personalwallet.domain.model.shares
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
@@ -119,7 +120,7 @@ class InMemoryWalletStore {
             flowOf(
                 active().filter(filter::matches).map {
                     TransactionAmount(
-                        it.type, it.amount, it.fromWalletId, it.toWalletId, it.originalCurrency, it.destinationAmount, it.timestamp, it.isChecked
+                        it.type, it.amount, it.fromWalletId, it.toWalletId, it.originalCurrency, it.destinationAmount, it.timestamp, it.isChecked, it.parts
                     )
                 }
             )
@@ -157,11 +158,11 @@ class InMemoryWalletStore {
         override suspend fun findDebtSettledBy(settlementTransactionId: String): Transaction? =
             active().firstOrNull { it.isDebt && it.relatedTransactionId == settlementTransactionId }
         override suspend fun getIncomeAndExpensesBetween(startDate: Long, endDate: Long, categoryIds: Set<String>?): List<ReportEntry> =
-            active().filter { categoryIds == null || it.categoryId in categoryIds }.filter {
+            active().filter { categoryIds == null || it.shares.any { part -> part.categoryId in categoryIds } }.filter {
                 (it.type == com.youssefsolh.personalwallet.domain.model.TransactionType.INCOME ||
                     it.type == com.youssefsolh.personalwallet.domain.model.TransactionType.EXPENSE) &&
                     it.timestamp in startDate..endDate
-            }.map { ReportEntry(it.type, it.amount, it.categoryId, it.fromWalletId, it.toWalletId, it.timestamp, it.originalCurrency) }
+            }.map { ReportEntry(it.type, it.amount, it.categoryId, it.fromWalletId, it.toWalletId, it.timestamp, it.originalCurrency, it.parts) }
         override suspend fun deleteIncomeAndExpensesForWallet(walletId: String) {
             active().filter {
                 it.type != com.youssefsolh.personalwallet.domain.model.TransactionType.TRANSFER &&

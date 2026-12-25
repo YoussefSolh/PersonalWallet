@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.data.importing
 import com.youssefsolh.personalwallet.data.local.DataOwner
 import com.youssefsolh.personalwallet.data.local.dao.ImportDao
 import com.youssefsolh.personalwallet.data.local.dao.SavedEntryRow
+import com.youssefsolh.personalwallet.data.local.entity.partsFromText
 import com.youssefsolh.personalwallet.data.local.entity.tagsFromText
 import com.youssefsolh.personalwallet.data.local.entity.toEntity
 import com.youssefsolh.personalwallet.domain.importing.ImportRepository
@@ -71,7 +72,8 @@ class ImportRepositoryImpl @Inject constructor(
         destinationAmount = destinationAmount?.let { BigDecimal(it) },
         fromWalletId = fromWalletId,
         toWalletId = toWalletId,
-        description = description
+        description = description,
+        parts = partsFromText(parts)
     )
 
     private companion object {

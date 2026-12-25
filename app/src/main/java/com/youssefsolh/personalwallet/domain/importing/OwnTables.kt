@@ -14,7 +14,7 @@ internal object OwnTables {
     private val fields = listOf(
         ImportField.DATE, ImportField.TIME, ImportField.TYPE, ImportField.WALLET, ImportField.AMOUNT, ImportField.CURRENCY,
         ImportField.CATEGORY, ImportField.SUBCATEGORY, ImportField.DESCRIPTION, ImportField.OTHER_WALLET, ImportField.OTHER_AMOUNT,
-        ImportField.OTHER_CURRENCY, ImportField.ENTRY_ID, ImportField.TAGS
+        ImportField.OTHER_CURRENCY, ImportField.ENTRY_ID
     )
 
     /** Together, no other app has these in its files. */
@@ -35,50 +35,70 @@ internal object OwnTables {
     val formats: List<KnownFormat> = listOf(
         table(
             "date, time, type, wallet, amount, currency, category, subcategory, description, other wallet, amount in other wallet, " +
-                "currency of other wallet, transaction code, tags",
-            debt = "Debt"
+                "currency of other wallet, transaction code",
+            debt = "Debt",
+            partNote = "note on the part",
+            tags = "tags"
         ),
         table(
-            "日期, 时间, 类型, 钱包, 金额, 货币, 分类, 子分类, 说明, 另一个钱包, 另一个钱包的金额, 另一个钱包的货币, 交易代码, 标签",
-            debt = "债务"
+            "日期, 时间, 类型, 钱包, 金额, 货币, 分类, 子分类, 说明, 另一个钱包, 另一个钱包的金额, 另一个钱包的货币, 交易代码",
+            debt = "债务",
+            partNote = "部分备注",
+            tags = "标签"
         ),
         table(
-            "तारीख, समय, प्रकार, वॉलेट, रकम, करेंसी, कैटेगरी, सब-कैटेगरी, विवरण, दूसरा वॉलेट, दूसरे वॉलेट में रकम, दूसरे वॉलेट की करेंसी, लेन-देन का कोड, टैग",
-            debt = "उधार"
+            "तारीख, समय, प्रकार, वॉलेट, रकम, करेंसी, कैटेगरी, सब-कैटेगरी, विवरण, दूसरा वॉलेट, दूसरे वॉलेट में रकम, दूसरे वॉलेट की करेंसी, लेन-देन का कोड",
+            debt = "उधार",
+            partNote = "हिस्से का नोट",
+            tags = "टैग"
         ),
         table(
             "fecha, hora, tipo, billetera, importe, moneda, categoría, subcategoría, descripción, otra billetera, importe en la otra billetera, " +
-                "moneda de la otra billetera, código de la transacción, etiquetas",
-            debt = "Deuda"
+                "moneda de la otra billetera, código de la transacción",
+            debt = "Deuda",
+            partNote = "nota de la parte",
+            tags = "etiquetas"
         ),
         table(
             "التاريخ, الوقت, النوع, المحفظة, المبلغ, العملة, الفئة, الفئة الفرعية, الوصف, المحفظة الأخرى, المبلغ في المحفظة الأخرى, " +
-                "عملة المحفظة الأخرى, رمز المعاملة, الوسوم",
-            debt = "دين"
+                "عملة المحفظة الأخرى, رمز المعاملة",
+            debt = "دين",
+            partNote = "ملاحظة على الجزء",
+            tags = "الوسوم"
         ),
         table(
             "date, heure, type, portefeuille, montant, devise, catégorie, sous-catégorie, description, autre portefeuille, " +
-                "montant dans l'autre portefeuille, devise de l'autre portefeuille, code de la transaction, étiquettes",
-            debt = "Dette"
+                "montant dans l'autre portefeuille, devise de l'autre portefeuille, code de la transaction",
+            debt = "Dette",
+            partNote = "note sur la part",
+            tags = "étiquettes"
         ),
         table(
-            "তারিখ, সময়, ধরন, ওয়ালেট, পরিমাণ, মুদ্রা, ক্যাটাগরি, সাব-ক্যাটাগরি, বিবরণ, অন্য ওয়ালেট, অন্য ওয়ালেটে পরিমাণ, অন্য ওয়ালেটের মুদ্রা, লেনদেনের কোড, ট্যাগ",
-            debt = "ধার"
+            "তারিখ, সময়, ধরন, ওয়ালেট, পরিমাণ, মুদ্রা, ক্যাটাগরি, সাব-ক্যাটাগরি, বিবরণ, অন্য ওয়ালেট, অন্য ওয়ালেটে পরিমাণ, অন্য ওয়ালেটের মুদ্রা, লেনদেনের কোড",
+            debt = "ধার",
+            partNote = "অংশের নোট",
+            tags = "ট্যাগ"
         ),
         table(
             "data, hora, tipo, carteira, valor, moeda, categoria, subcategoria, descrição, outra carteira, valor na outra carteira, " +
-                "moeda da outra carteira, código da transação, etiquetas",
-            debt = "Dívida"
+                "moeda da outra carteira, código da transação",
+            debt = "Dívida",
+            partNote = "nota da parte",
+            tags = "etiquetas"
         ),
         table(
             "дата, время, тип, кошелёк, сумма, валюта, категория, подкатегория, описание, другой кошелёк, сумма в другом кошельке, " +
-                "валюта другого кошелька, код операции, метки",
-            debt = "Долг"
+                "валюта другого кошелька, код операции",
+            debt = "Долг",
+            partNote = "заметка к части",
+            tags = "метки"
         ),
         table(
             "tanggal, jam, jenis, dompet, jumlah, mata uang, kategori, subkategori, keterangan, dompet lain, jumlah di dompet lain, " +
-                "mata uang dompet lain, kode transaksi, tag",
-            debt = "Utang"
+                "mata uang dompet lain, kode transaksi",
+            debt = "Utang",
+            partNote = "catatan bagian",
+            tags = "tag"
         )
     )
 
@@ -96,8 +116,10 @@ internal object OwnTables {
     private const val MAX_HEADER_BYTES = 2_000
 
     /** [debt] is the word in the column of the type for money lent and borrowed. Without the debt it only changed a balance. */
-    private fun table(columns: String, debt: String): KnownFormat {
-        val names = fields.zip(columns.split(", ")) { field, options -> field to options.split('/').map { ColumnNames.fold(it) } }.toMap()
+    private fun table(columns: String, debt: String, partNote: String, tags: String): KnownFormat {
+        val names = (fields + ImportField.PART_NOTE + ImportField.TAGS).zip(columns.split(", ") + partNote + tags) { field, options ->
+            field to options.split('/').map { ColumnNames.fold(it) }
+        }.toMap()
         fun has(header: List<String>, field: ImportField) = names.getValue(field).any { it in header }
         return KnownFormat(
             app = SourceApp.THIS_APP,

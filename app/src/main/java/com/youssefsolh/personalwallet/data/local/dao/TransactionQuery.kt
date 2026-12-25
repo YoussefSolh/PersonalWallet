@@ -6,13 +6,20 @@ import androidx.sqlite.db.SupportSQLiteQuery
 import com.youssefsolh.personalwallet.data.local.entity.TAG_BOUNDARY
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
+import com.youssefsolh.personalwallet.domain.model.TransactionPart
+import com.youssefsolh.personalwallet.domain.util.forSearch
 import com.youssefsolh.personalwallet.domain.util.sameInSearch
 
 /**
  * Writes the query for a [TransactionFilter]. It has only the conditions that are set, so that
  * the database finds the quickest way for each of them.
  */
-internal class TransactionQuery(private val userId: String, private val filter: TransactionFilter) {
+internal class TransactionQuery(
+    private val userId: String,
+    private val filter: TransactionFilter,
+    /** Transactions with the text in the note of a part. That is JSON, which not every SQLite can read, see [hasInNotes]. */
+    private val idsByNote: Set<String> = emptySet()
+) {
 
     /** Whole transactions, the newest first. */
     fun rows(limit: Int?): SupportSQLiteQuery =
@@ -30,7 +37,7 @@ internal class TransactionQuery(private val userId: String, private val filter: 
         }
 
         filter.type?.let { add("type = ?", it.name) }
-        if (filter.categoryIds.isNotEmpty()) add(isOneOf(filter.categoryIds), *filter.categoryIds.toTypedArray())
+        if (filter.categoryIds.isNotEmpty()) add("(${belongsTo(filter.categoryIds)})", *twice(filter.categoryIds))
         if (filter.onlyInReports) {
             add("NOT " + isOneOf(SystemCategories.notInReports), *SystemCategories.notInReports.toTypedArray())
         }
@@ -42,11 +49,15 @@ internal class TransactionQuery(private val userId: String, private val filter: 
         filter.uncheckedSince?.let { add("(isChecked = 0 OR updatedAt >= ?)", it) }
         if (filter.text.isNotEmpty()) {
             val names = filter.textCategoryIds
-            val orCategory = if (names.isEmpty()) "" else " OR " + isOneOf(names)
+            val orCategory = if (names.isEmpty()) "" else " OR " + belongsTo(names)
             val orFee = if (filter.textNamesFees) " OR $IS_FEE" else ""
             // Lists show a tag as "#holiday"
             val tag = patternFor(filter.text.removePrefix("#"))
-            add("(description GLOB ? OR tags GLOB ?$orCategory$orFee)", patternFor(filter.text), tag, *names.toTypedArray())
+            val orNote = if (idsByNote.isEmpty()) "" else " OR id IN (${idsByNote.joinToString(",") { "?" }})"
+            add(
+                "(description GLOB ? OR tags GLOB ?$orCategory$orNote$orFee)",
+                patternFor(filter.text), tag, *twice(names), *idsByNote.toTypedArray()
+            )
         }
         if (filter.tagSpellings.isNotEmpty()) return withTag(columns, conditions, arguments, end)
         val where = conditions.joinToString(" AND ")
@@ -88,6 +99,16 @@ internal class TransactionQuery(private val userId: String, private val filter: 
     private fun isOneOf(ids: Set<String>): String = "categoryId IN (${ids.joinToString(",") { "?" }})"
 
     /**
+     * The transaction or a part of it. What is split stands under the category of its first part, and has all of them as
+     * JSON. An id is looked for there with its name and its quotes, which nothing the user has written can look like.
+     */
+    private fun belongsTo(ids: Set<String>): String =
+        isOneOf(ids) + " OR (parts IS NOT NULL AND (" + ids.joinToString(" OR ") { IS_CATEGORY_OF_PART } + "))"
+
+    /** For the two places that [belongsTo] has for each of them. */
+    private fun twice(ids: Set<String>): Array<String> = (ids.toList() + ids).toTypedArray()
+
+    /**
      * Upper and lower case, accents and the ways to write some Arabic letters are the same to someone
      * who searches, as everywhere in the app, see forSearch. The database knows nothing of that, so each
      * letter is written with its other forms: "*[cC...][aAàÀ...]*". In brackets, the signs that stand
@@ -99,14 +120,23 @@ internal class TransactionQuery(private val userId: String, private val filter: 
             if (forms.size > 1 || char in "*?[") forms.joinToString("", prefix = "[", postfix = "]") else char.toString()
         }
 
-    private companion object {
-        /** The same as [com.youssefsolh.personalwallet.domain.model.isTransferFee]. */
-        const val IS_FEE = "(type = 'EXPENSE' AND relatedTransactionId IS NOT NULL)"
-        /** The rest of a longer text makes no difference, and SQLite refuses patterns that are very long. */
-        const val MAX_SEARCH_LENGTH = 100
+    companion object {
+        /** Whether one of the notes has the text of a search in it. The same letters count as the same as for the database. */
+        fun hasInNotes(parts: List<TransactionPart>, text: String): Boolean {
+            val wanted = text.take(MAX_SEARCH_LENGTH).forSearch()
+            return parts.any { it.description.forSearch().contains(wanted) }
+        }
 
-        const val AMOUNT_COLUMNS =
-            "type, amount, fromWalletId, toWalletId, original_currency, destination_amount, timestamp, isChecked"
+        /** The same as [com.youssefsolh.personalwallet.domain.model.isTransferFee]. */
+        private const val IS_FEE = "(type = 'EXPENSE' AND relatedTransactionId IS NOT NULL)"
+
+        private const val IS_CATEGORY_OF_PART = """instr(parts, '"categoryId":"' || ? || '"') > 0"""
+
+        /** The rest of a longer text makes no difference, and SQLite refuses patterns that are very long. */
+        private const val MAX_SEARCH_LENGTH = 100
+
+        private const val AMOUNT_COLUMNS =
+            "type, amount, fromWalletId, toWalletId, original_currency, destination_amount, timestamp, isChecked, parts"
     }
 }
 
@@ -121,5 +151,6 @@ data class TransactionAmountRow(
     @ColumnInfo(name = "destination_amount")
     val destinationAmount: String?,
     val timestamp: Long,
-    val isChecked: Boolean
+    val isChecked: Boolean,
+    val parts: String?
 )

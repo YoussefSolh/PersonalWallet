@@ -2,7 +2,11 @@ package com.youssefsolh.personalwallet.domain.util
 
 import com.youssefsolh.personalwallet.domain.model.BackupData
 import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.model.SystemCategories
+import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.model.hasSoundParts
+import com.youssefsolh.personalwallet.domain.model.isTransferFee
 import java.math.BigDecimal
 import java.util.UUID
 
@@ -76,6 +80,21 @@ fun BackupData.withOpeningBalances(): BackupData {
     )
 }
 
+/** More than anybody splits a receipt into. */
+private const val MOST_PARTS = 100
+
+/**
+ * Where the parts of a transaction do not make it up, it counts with its whole amount for its own category, as one
+ * that was never split. The money moved, so the transaction itself is never left out.
+ */
+fun BackupData.withSoundParts(): BackupData = copy(
+    transactions = transactions.map { if (it.parts.isEmpty() || it.hasUsableParts) it else it.copy(parts = emptyList()) }
+)
+
+private val Transaction.hasUsableParts: Boolean
+    get() = hasSoundParts && parts.size <= MOST_PARTS && !isTransferFee &&
+        parts.none { it.categoryId.length !in 1..MAX_ID_LENGTH || it.categoryId in SystemCategories.ids }
+
 /**
  * The same data under new ids, for when that of another owner on the device already holds rows
  * with the old ones. Built-in categories belong to nobody and keep theirs.
@@ -97,6 +116,7 @@ fun BackupData.withFreshIds(newId: () -> String = { UUID.randomUUID().toString()
             transaction.copy(
                 id = transactionIds.getValue(transaction.id),
                 categoryId = categoryIds[transaction.categoryId] ?: transaction.categoryId,
+                parts = transaction.parts.map { it.copy(categoryId = categoryIds[it.categoryId] ?: it.categoryId) },
                 fromWalletId = transaction.fromWalletId?.let { walletIds[it] ?: it },
                 toWalletId = transaction.toWalletId?.let { walletIds[it] ?: it },
                 relatedTransactionId = transaction.relatedTransactionId?.let { transactionIds[it] ?: it }

@@ -129,4 +129,14 @@ class EntryHabitsTest {
             .containsExactly("expense_travel" to "5.00", "expense_subscriptions" to "4.99")
         assertThat(entries.withoutBookedBy(emptyList())).isEqualTo(entries)
     }
+
+    @Test
+    fun `a split entry is a use of each of its categories, and no suggestion without a name`() {
+        val split = entry("", 1, category = "own").copy(categoryIds = setOf("own", "expense_pets"))
+        val habits = habits(split, split.copy(timestamp = split.timestamp - day))
+        assertThat(habits.categoryUse.keys).containsExactly("own", "expense_pets")
+        assertThat(habits.categoryUse["own"]).isEqualTo(habits.categoryUse["expense_pets"])
+        assertThat(habits.suggestions(EXPENSE)).isEmpty()
+        assertThat(habits(split.copy(description = "Market")).suggestions(EXPENSE)).hasSize(1)
+    }
 }

@@ -10,6 +10,7 @@ import com.youssefsolh.personalwallet.data.repository.TransactionRepositoryImpl
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
+import com.youssefsolh.personalwallet.domain.model.TransactionPart
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.testutil.matches
 import io.mockk.coEvery
@@ -52,7 +53,11 @@ class TransactionQueryTest {
         transaction("coffee", 70, TransactionType.EXPENSE, "Кофе 100%_", "cafes", from = "cash"),
         transaction("odd", 80, TransactionType.EXPENSE, "a[l^]?*-🍕]", "odd", from = "bank"),
         transaction("bistro", 2, TransactionType.EXPENSE, "Crème brûlée, ŁÓDŹ", "odd", from = "bank"),
-        transaction("arabic", 3, TransactionType.EXPENSE, "أكل وقهوة في المستشفى", "odd", from = "bank")
+        transaction("arabic", 3, TransactionType.EXPENSE, "أكل وقهوة في المستشفى", "odd", from = "bank"),
+        split("market", 90, "Market", "food" to "", "home" to "Bread and Кофе \"extra\"", "home" to "50% [off]"),
+        // What the parts are stored as has words of its own, and somebody can write them, or the id of a category
+        split("strange", 95, "", "odd" to "", "gifts" to "\"categoryId\":\"salary\"", "gifts" to "cafes"),
+        split("both", 97, "", "home" to "", "cafes" to "sam").copy(type = TransactionType.INCOME, fromWalletId = null, toWalletId = "bank")
     ).map { it.copy(isChecked = it.id in setOf("lunch", "saved", "odd"), updatedAt = it.timestamp + 1_000, tags = tags[it.id].orEmpty()) }
 
     private fun transaction(
@@ -62,6 +67,12 @@ class TransactionQueryTest {
         fromWalletId = from, toWalletId = to, timestamp = time, createdAt = time, originalCurrency = "EUR",
         destinationAmount = if (type == TransactionType.TRANSFER) BigDecimal("1.40") else null
     )
+
+    private fun split(id: String, time: Long, description: String, vararg parts: Pair<String, String>) =
+        transaction(id, time, TransactionType.EXPENSE, description, parts.first().first, from = "cash").copy(
+            amount = BigDecimal(parts.size),
+            parts = parts.map { (category, note) -> TransactionPart(category, BigDecimal.ONE, note) }
+        )
 
     private fun insertAll() = runBlocking {
         all.forEach { transactions.insertTransaction(it) }
@@ -77,6 +88,17 @@ class TransactionQueryTest {
             TransactionFilter(walletId = "cash"),
             TransactionFilter(walletId = "nowhere"),
             TransactionFilter(categoryIds = setOf("food", "cafes")),
+            TransactionFilter(categoryIds = setOf("home")),
+            TransactionFilter(categoryIds = setOf("home", "cafes"), walletId = "bank"),
+            TransactionFilter(categoryIds = setOf("salary")),
+            TransactionFilter(categoryIds = setOf("gifts", "odd"), type = TransactionType.EXPENSE, walletId = "cash"),
+            TransactionFilter(text = "bread"),
+            TransactionFilter(text = "\"EXTRA\""),
+            TransactionFilter(text = "% [OFF"),
+            TransactionFilter(text = "amount"),
+            TransactionFilter(text = "categoryId"),
+            TransactionFilter(text = "home"),
+            TransactionFilter(text = "nothing like it", textCategoryIds = setOf("home", "gifts"), walletId = "cash"),
             TransactionFilter(start = 20, end = 50),
             TransactionFilter(start = 21),
             TransactionFilter(end = 19),
@@ -117,9 +139,11 @@ class TransactionQueryTest {
                 .containsExactlyElementsIn(expected).inOrder()
             assertWithMessage("amounts of $filter").that(transactions.amounts(filter).first()).hasSize(expected.size)
         }
+        assertThat(transactions.search(TransactionFilter(text = "BREAD and кофе \"")).first().map { it.id }).containsExactly("market")
+        assertThat(transactions.search(TransactionFilter(categoryIds = setOf("home"))).first().map { it.id }).containsExactly("both", "market")
         // So that the list above can't agree on nothing at all
-        assertThat(transactions.search(TransactionFilter(text = "SAM")).first().map { it.id }).containsExactly("lent", "lunch").inOrder()
-        assertThat(transactions.search(TransactionFilter(text = "кОФЕ")).first()).hasSize(1)
+        assertThat(transactions.search(TransactionFilter(text = "SAM")).first().map { it.id }).containsExactly("both", "lent", "lunch").inOrder()
+        assertThat(transactions.search(TransactionFilter(text = "кОФЕ")).first()).hasSize(2)
         assertThat(transactions.search(TransactionFilter(text = "[L^]?*-🍕")).first()).hasSize(1)
         assertThat(transactions.search(TransactionFilter(text = "*")).first()).hasSize(1)
         assertThat(transactions.search(TransactionFilter(text = "creme BRULEE")).first()).hasSize(1)
@@ -157,9 +181,9 @@ class TransactionQueryTest {
     fun `a limit counts what was found, the newest first`() = runBlocking {
         insertAll()
         val expenses = TransactionFilter(type = TransactionType.EXPENSE)
-        assertThat(transactions.search(expenses, limit = 2).first().map { it.id }).containsExactly("odd", "coffee").inOrder()
+        assertThat(transactions.search(expenses, limit = 2).first().map { it.id }).containsExactly("strange", "market").inOrder()
         assertThat(transactions.search(TransactionFilter(text = "é", textCategoryIds = setOf("cafes")), limit = 1).first().map { it.id })
-            .containsExactly("coffee")
+            .containsExactly("both")
         Unit
     }
 

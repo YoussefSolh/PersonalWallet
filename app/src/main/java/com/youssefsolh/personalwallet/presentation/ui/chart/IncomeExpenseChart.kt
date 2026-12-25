@@ -55,16 +55,16 @@ data class ChartGroup(
     val expense: BigDecimal
 )
 
-private val ChartHeight = 200.dp
+internal val ChartHeight = 200.dp
 private val MaxBarWidth = 16.dp
 private val MinBarHeight = 2.dp
 private val BarGap = 2.dp
 private val BarCorner = 4.dp
 private val BarOutline = 1.5.dp
 private const val HOLLOW_ALPHA = 0.3f
-private val AxisGap = 8.dp
-private val LabelGap = 6.dp
-private val LabelSpacing = 6.dp
+internal val AxisGap = 8.dp
+internal val LabelGap = 6.dp
+internal val LabelSpacing = 6.dp
 
 /**
  * Income and spending side by side for each step of a period, on one value axis.
@@ -239,7 +239,7 @@ internal fun groupIndexAt(x: Float, width: Float, gutter: Float, count: Int, rtl
 
 /** A number on the value axis, shortened to thousands, millions or billions on a large axis. */
 @Composable
-private fun axisLabel(value: BigDecimal, magnitude: ChartScale.Magnitude): String = unlessHidden {
+internal fun axisLabel(value: BigDecimal, magnitude: ChartScale.Magnitude): String = unlessHidden {
     if (value.signum() == 0) return formatNumber(BigDecimal.ZERO)
     val number = formatNumber(ChartScale.inMagnitude(value, magnitude))
     when (magnitude) {

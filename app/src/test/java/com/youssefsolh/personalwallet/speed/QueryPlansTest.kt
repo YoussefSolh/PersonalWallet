@@ -84,7 +84,7 @@ class QueryPlansTest {
             TransactionFilter(walletId = WALLET, type = TransactionType.EXPENSE, categoryIds = setOf("a", "b"), text = "tea")
         )
         for (filter in filters) {
-            val query = TransactionQuery(OWNER, filter)
+            val query = TransactionQuery(OWNER, filter, idsByNote = setOf("x"))
             for (sql in listOf(query.rows(limit = 200), query.rows(limit = null), query.amounts())) {
                 val plan = planOf(sql)
                 assertWithMessage("$state, $filter").that(plan.none { looksAtAllTransactions(it, sql.sql) }).isTrue()
@@ -120,7 +120,7 @@ class QueryPlansTest {
             TransactionFilter(text = "tea", textCategoryIds = setOf("a"))
         )
         for (filter in filters) {
-            val plan = planOf(TransactionQuery(OWNER, filter).rows(limit = 200))
+            val plan = planOf(TransactionQuery(OWNER, filter, idsByNote = setOf("x")).rows(limit = 200))
             assertWithMessage("$state, $filter: $plan").that(plan.first()).contains("index_transactions_userId_timestamp (userId=?")
             // Only entries of the same moment are put in order
             assertWithMessage("$state, $filter: $plan").that(plan).doesNotContain("USE TEMP B-TREE FOR ORDER BY")
