@@ -1,0 +1,107 @@
+package com.youssefsolh.personalwallet.domain.sentence.words
+
+import com.youssefsolh.personalwallet.domain.sentence.SentenceWords
+
+internal val englishWords = SentenceWords(
+    daysAgo = mapOf(
+        0 to "today, this morning, this afternoon, this evening, tonight, just now, right now",
+        1 to "yesterday, yesterday morning, yesterday afternoon, yesterday evening, last night, yday",
+        2 to "the day before yesterday, day before yesterday, two days ago"
+    ),
+    weekdays = listOf(
+        "monday, mon", "tuesday, tue, tues", "wednesday, weds", "thursday, thu, thur, thurs", "friday, fri", "saturday", "sunday"
+    ),
+    unclearWeekdays = listOf("", "", "wed", "", "", "sat", "sun"),
+    beforeDay = "on, last, this last, this past, past, this, on last, from last, from",
+    afterDay = "morning, afternoon, evening, night",
+    months = listOf(
+        "january, jan", "february, feb", "march, mar", "april, apr", "may", "june, jun", "july, jul", "august, aug",
+        "september, sep, sept", "october, oct", "november, nov", "december, dec"
+    ),
+    beforeDayNumber = "on the, the, on",
+    afterDayNumber = "st, nd, rd, th",
+    dayNumbers = "first=1, second=2, third=3, fourth=4, fifth=5, sixth=6, seventh=7, eighth=8, ninth=9, tenth=10, eleventh=11, twelfth=12, " +
+        "thirteenth=13, fourteenth=14, fifteenth=15, sixteenth=16, seventeenth=17, eighteenth=18, nineteenth=19, twentieth=20, " +
+        "twenty first=21, twenty second=22, twenty third=23, twenty fourth=24, twenty fifth=25, twenty sixth=26, twenty seventh=27, " +
+        "twenty eighth=28, twenty ninth=29, thirtieth=30, thirty first=31",
+    plainDayNumbers = false,
+    betweenDayAndMonth = "of",
+    dayAfterMonth = true,
+    afterAgo = "ago",
+    dayWords = "day, days",
+    weekWords = "week, weeks",
+
+    numbers = "one=1, two=2, three=3, four=4, five=5, six=6, seven=7, eight=8, nine=9, ten=10, eleven=11, twelve=12, thirteen=13, fourteen=14, " +
+        "fifteen=15, sixteen=16, seventeen=17, eighteen=18, nineteen=19, twenty=20, thirty=30, forty=40, fourty=40, fifty=50, sixty=60, " +
+        "seventy=70, eighty=80, ninety=90, hundred=100, thousand=1000, k=1000, grand=1000, million=1000000, lakh=100000, lakhs=100000, " +
+        "crore=10000000, crores=10000000",
+    numberJoins = "and",
+    fractionsAfter = "and a half=0.5, and half=0.5, and a quarter=0.25",
+    pointWords = "point, dot",
+    pairsAreDecimals = true,
+
+    currencies = mapOf(
+        "dollar" to "dollar, dollars, buck, bucks",
+        "euro" to "euro, euros",
+        "pound" to "pound, pounds, quid, le, l.e",
+        "rupee" to "rupee, rupees",
+        "peso" to "peso, pesos",
+        "dinar" to "dinar, dinars",
+        "dirham" to "dirham, dirhams, dhs, dh",
+        "riyal" to "riyal, riyals, rial, rials",
+        "ruble" to "ruble, rubles, rouble, roubles",
+        "rupiah" to "rupiah",
+        "taka" to "taka",
+        "yuan" to "yuan, rmb, renminbi",
+        "yen" to "yen",
+        "real" to "reais",
+        "franc" to "franc, francs",
+        "lira" to "lira, liras",
+        "ringgit" to "ringgit"
+    ),
+    smallCoins = "cent, cents, penny, pence, pennies, p, ¢, c, piaster, piasters, piastre, piastres, fils, paise, paisa",
+
+    countedThings = "kg, kgs, kilo, kilos, kilogram, kilograms, g, gram, grams, gr, mg, lb, lbs, oz, ounce, ounces, l, litre, litres, liter, liters, " +
+        "ml, cl, gallon, gallons, km, kms, m, cm, mm, inch, inches, mile, miles, meter, meters, metre, metres, w, kwh, gb, mb, tb, " +
+        "x, pcs, pc, piece, pieces, pack, packs, packet, packets, box, boxes, bottle, bottles, can, cans, cup, cups, bag, bags, dozen, " +
+        "people, persons, person, guests, friends, kids, adults, children, ticket, tickets, nights, night, hour, hours, hr, hrs, h, " +
+        "minute, minutes, min, mins, day, days, week, weeks, month, months, year, years, times, items, slices, pairs, pair, " +
+        "year old, percent, off, st, nd, rd, th, inch, stops, players, rides, seater, bedroom, ply, up, " +
+        "eggs, beers, coffees, teas, burgers, pizzas, donuts, apples, books, shirts, pounds of, loaves",
+    numberedThings = "number, no, nr, chapter, season, episode, windows, iphone, galaxy, pixel, ipad, playstation, ps, xbox, size, type, level, floor, " +
+        "version, volume, vol, order, invoice, ticket number, channel, terminal, class, grade, page, exit, day, week, part, highway, motorway, gate, platform",
+    sometimesNumbered = "bus, line, route, tram, train, metro, room, seat, flight, table, apartment, apt, flat, unit, building, house, area, bay, lot, top, taxi",
+    pluralEnding = "s",
+    beforeTime = "at around, until, till, by",
+    unclearBeforeTime = "at",
+    afterTime = "am, pm, a.m, p.m, o'clock, oclock",
+    totals = "total, in total, altogether, total of, total was, all together, =",
+
+    beforeWallet = "paid with, paid by, paid using, paid from, paid in, paying with, with my, from my, using my, on my, by my, with, by, from, using, in, on, " +
+        "via, out of, out of my, to my, into my, into, to, wallet, account, charged to",
+    afterWallet = "wallet, account, please",
+    walletKinds = listOf("cash", "card, credit card, debit card, credit, debit", "bank, bank account"),
+
+    beforeAmount = "for only, for about, for just, for, cost me, costs me, cost, costs, costing, paid, i paid, spent, i spent, spend, pay, was, it was, " +
+        "which was, came to, at, @, of, about, around, only, just, worth, worth of, price, amount, is, a, -, –, —, :, =, +, ~, total, in total, total of, " +
+        "total was, altogether",
+    afterAmount = "worth of, worth, in total, total, altogether, only, each, /-, /=",
+    more = "plus, and tip, and a tip, and tax, and change",
+    or = "or, maybe",
+    nameJoins = "and, or",
+    spending = "paid, spent, bought, pay, spend, buy, purchased, cost, costs, ordered",
+    income = "salary, wage, wages, paycheck, paycheque, payday, received, receive, earned, earn, got paid, paid me, pays me, refund, refunded, " +
+        "got back, bonus, income, sold, tips received, cashback, reimbursement, reimbursed, freelance income, dividend, dividends, gave me, " +
+        "sent me, was paid, been paid, won, pension",
+    incomeBeforeAmount = "got, i got, made, i made",
+    transfer = "transfer, transferred, transfer to, moved, withdrew, withdraw, withdrawal, withdrawn, took out, cash out, deposited, " +
+        "sent to savings, topped up my, put into savings, put in savings",
+    payable = "fee, fees, charge, charges, commission, cost, ticket",
+    debt = "lent, lend, loaned, borrowed, borrow, owe, owes, owed, paid me back, pay me back, paid back, pay back, repaid",
+    beginnings = "i, i've, ive, have, just, paid, spent, bought, purchased, ordered, got, received, earned, made, add, added, expense, and, for, on, at, of, " +
+        "to, in, from, with, by, my, the, a, an, some, was, is, it, it was, new expense, buy, pay, spend, please, then, also, about, using, via, " +
+        "had, we, we had, went, cost, costs, i got, i bought, i paid, i spent, i had, i received, me, am, um, uh, so, plus",
+    endings = "for, on, at, of, to, in, from, with, by, and, the, a, an, was, is, it, i, my, cost, costs, costed, using, via, only, about, around, paid, " +
+        "spent, just, it cost, that was, it was, which was, came to, please, then, that, cost me, costing, plus, i paid, i spent, wallet, account, " +
+        "and paid, and spent, per, me, for me"
+)
