@@ -231,7 +231,8 @@ fine, but it should be made on purpose.
   have all of them, each as a way to its page.
 - **The page of a tag is the list of all transactions, narrowed to it**, with debts and corrections, which reports
   leave out: whoever gave them the tag wants to see them.
-- **The fee of a transfer and recurring transactions have none.**
+- **The fee of a transfer and recurring transactions have none.** A purchase in instalments is one purchase, though:
+  each instalment gets the tags of the one before, so a tag adds up to the whole price in the end.
 
 ## Forms and deleting
 

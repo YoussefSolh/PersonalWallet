@@ -502,7 +502,7 @@ suspend fun Person.deleteDebt() {
 private val TAGS = listOf("Holiday 2027", "Café", "العمرة", "=1+1", "Work 🚌")
 
 /** Most entries have none. */
-private fun Person.anyTags(): List<String> = if (oneIn(3)) TAGS.shuffled(random).take(random.nextInt(1, 4)) else emptyList()
+fun Person.anyTags(): List<String> = if (oneIn(3)) TAGS.shuffled(random).take(random.nextInt(1, 4)) else emptyList()
 
 /** Renames a tag, joins it with another one, or deletes it. Nothing else changes, and all of it can be undone. */
 suspend fun Person.changeTag() {

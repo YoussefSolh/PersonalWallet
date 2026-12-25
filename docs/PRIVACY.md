@@ -1,6 +1,6 @@
 # Personal Wallet privacy policy
 
-_Draft for the owner to review before publishing. Last updated: 24 December 2026._
+_Draft for the owner to review before publishing. Last updated: 25 December 2026._
 
 Personal Wallet is a personal finance app for Android. It keeps track of your wallets,
 transactions, transfers and debts. It has no accounts and no server: you don't sign in, and
@@ -24,8 +24,8 @@ explains what the app does with your data.
   which account holds your backups, and to ask Google for the same one again. It is kept on
   your device only, and forgotten when you disconnect Google Drive. The app does not ask
   for your name, your photo or anything else about you.
-- **App settings**: theme, language, app lock on or off, amounts hidden or not, automatic
-  backup choices, daily exchange rates on or off, when rates, backups and restores last
+- **App settings**: theme, language, app lock on or off, amounts hidden or not, whether the look at the
+  next twelve months counts everyday spending, automatic backup choices, daily exchange rates on or off, when rates, backups and restores last
   happened, and a random id for this installation. If you choose a folder for backups: its
   address and its name. About the backups in each place: the name of the newest and a checksum
   of what is in it, to notice when something has changed, how many photos still have to be
@@ -132,7 +132,8 @@ keeps the transactions you add, but no copy of the file, and sends nothing of it
 
 An export is a copy of your records as tables that every spreadsheet app can open, or a report as a
 PDF. You make it yourself: of everything, of some wallets or some time, or of one wallet from its
-menu. A report has no name in it, unless you write one at its top or in your entries. The file is
+menu. A report has no name in it, unless you write one at its top or in your entries. It shows all
+amounts, also while you hide them in the app, because it is there to be read. The file is
 created on your device and goes only to the place or the app you choose. Photos are only in it if
 you turn that on, and then as normal pictures. The app deletes its own copy when you close the page
 on which you made it. A file that you sent to another app stays for a day, so that the other app can
@@ -168,7 +169,7 @@ see them without unlocking the tablet, unless app lock is on.
 
 ## Notifications
 
-Reminders name bills and debts with their amounts, for anyone who holds the unlocked phone. On
+Reminders name bills, credit cards and debts with their amounts, for anyone who holds the unlocked phone. On
 the lock screen they follow your phone's settings: where those hide sensitive content, only
 that something is due is shown. While you hide the amounts in the app, reminders leave them out
 as well. While app lock is on, no notification holds a name or an amount. Reminders are made on
@@ -185,8 +186,8 @@ Google Drive or in a file.
 ## Deleting your data
 
 - **Settings > Delete all my data** permanently removes everything the app has on the device:
-  wallets, savings goals, transactions, debts, photos, budgets, recurring transactions, custom
-  categories, currencies, data replaced by a restore, data of other accounts, exported files and
+  wallets, credit cards, savings goals, transactions with their tags, debts, photos, budgets, recurring
+  transactions, custom categories, currencies, data replaced by a restore, data of other accounts, exported files and
   pictures of summaries, databases that could not be opened, the key for locked backups, and the
   settings except for theme, language and app lock.
   If you tick the option, it first deletes your Google Drive backups and the photos there, those of

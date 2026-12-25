@@ -50,7 +50,7 @@ suspend fun Person.buyInInstalments() {
     note("$price ${card["currency"]} with ${card["name"]} in $months months, ${dayOf(day)}")
     val purchase = Transaction(
         id = newId(), amount = price, type = TransactionType.EXPENSE, description = anyText(), categoryId = books.categoriesFor(TransactionType.EXPENSE).pick()!!,
-        fromWalletId = card.text("id"), toWalletId = null, timestamp = day, createdAt = clock.now, updatedAt = clock.now
+        fromWalletId = card.text("id"), toWalletId = null, timestamp = day, createdAt = clock.now, updatedAt = clock.now, tags = anyTags()
     )
     // With whole numbers: so many of the smallest coin in each part, and the rest in the last one
     val each = BigDecimal.valueOf(price.unscaledValue().toLong() / months, decimals)

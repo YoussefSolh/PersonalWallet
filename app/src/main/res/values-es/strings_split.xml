@@ -4,7 +4,7 @@
     <string name="split_action">Repartir en varias categorías</string>
     <string name="split_title">Categorías</string>
     <string name="split_stop">Usar una sola categoría</string>
-    <string name="split_add">Añadir categoría</string>
+    <string name="split_add">Agregar categoría</string>
     <string name="split_choose">Elegir categoría</string>
     <string name="split_note_label">Nota</string>
     <string name="split_remove">Quitar %1$s</string>
@@ -13,7 +13,7 @@
     <string name="split_done">Todo el importe está repartido</string>
     <string name="split_of">de %1$s</string>
     <string name="export_column_part_note">Nota de la parte</string>
-    <string name="export_readme_parts">Una transacción en varias categorías tiene una línea para cada una. Todas llevan el mismo «%1$s» y juntas suman el importe completo.</string>
+    <string name="export_readme_parts">Una transacción en varias categorías tiene una línea para cada una. Todas llevan el mismo “%1$s” y juntas suman el importe completo.</string>
     <string name="help_split_question">Un recibo tiene cosas de varias categorías. ¿Cómo lo anoto?</string>
-    <string name="help_split_answer">Escribe el importe completo y toca «%1$s» debajo de las categorías. Después indica cuánto va a cada una; la última recibe lo que queda. Tu billetera y la lista muestran una sola transacción, y los presupuestos e informes cuentan cada parte en su categoría.</string>
+    <string name="help_split_answer">Escribe el importe completo y toca “%1$s” debajo de las categorías. Después indica cuánto va a cada una; la última recibe lo que queda. Tu billetera y la lista muestran una sola transacción, y los presupuestos e informes cuentan cada parte en su categoría.</string>
 </resources>

@@ -4,10 +4,13 @@ Noter rapidement
 Une dépense se note en trois gestes : ouvrez l'application, saisissez le montant, choisissez une catégorie. L'application propose ce que vous avez déjà saisi. Vous pouvez ajouter une photo du reçu.
 
 Voir le mois
-Les rapports comparent revenus et dépenses par semaine, par mois ou par année et montrent à quelles catégories l'argent est allé. La recherche retrouve n'importe quelle transaction.
+Les rapports comparent revenus et dépenses par semaine, par mois ou par année et montrent à quelles catégories l'argent est allé. La recherche retrouve n'importe quelle transaction. Vous pouvez répartir un reçu sur plusieurs catégories, voir grâce à une étiquette ce que des vacances ont coûté, et enregistrer un mois ou une année en PDF.
 
 Prévoir
-Un budget peut commencer le jour de votre paie, ou durer une ou deux semaines. Loyer, salaire et abonnements se répètent tout seuls, et un rappel arrive avant l'échéance d'une facture. Les objectifs d'épargne montrent ce qu'il manque encore. L'application montre aussi ce qu'il vous reste jusqu'à la paie, une fois déduits les factures et les budgets.
+Un budget peut commencer le jour de votre paie, ou durer une ou deux semaines. Loyer, salaire et abonnements se répètent tout seuls, et un rappel arrive avant l'échéance d'une facture. Les objectifs d'épargne montrent ce qu'il manque encore. L'application montre aussi ce qu'il vous reste jusqu'à la paie, une fois déduits les factures et les budgets. Les douze prochains mois montrent comment votre solde pourrait évoluer.
+
+Cartes de crédit
+Voyez ce que vous devez, ce qui est encore disponible et quand le prochain relevé est à payer. Les achats peuvent être payés en plusieurs fois. L'application ne demande jamais le numéro de votre carte.
 
 Qui doit à qui
 Notez l'argent que vous avez donné à quelqu'un ou emprunté, avec les remboursements partiels et une date d'échéance. Chaque personne a sa propre page, et vous pouvez lui envoyer un récapitulatif.

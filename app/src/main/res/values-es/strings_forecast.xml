@@ -18,7 +18,7 @@
     <string name="forecast_no_income">No se cuenta ningún ingreso, porque no hay ingresos recurrentes en la app.</string>
     <string name="forecast_explained_title">Qué incluye</string>
     <string name="forecast_explained">Las billeteras de tu total, con lo que se debe en las tarjetas de crédito. Las transacciones recurrentes y las facturas, las deudas con fecha de vencimiento y las transacciones con fecha posterior. No se cuenta el dinero que alguien ya debería haberte devuelto.</string>
-    <string name="forecast_uncertain">Esto se calcula a partir de lo que has introducido. Nadie sabe lo que pasará en realidad.</string>
+    <string name="forecast_uncertain">Esto se calcula a partir de lo que has anotado. Nadie sabe lo que pasará en realidad.</string>
     <string name="forecast_no_wallets">Ninguna billetera cuenta para tu total, así que no hay de dónde partir.</string>
     <string name="forecast_load_failed">No se pudieron calcular los próximos doce meses.</string>
 </resources>

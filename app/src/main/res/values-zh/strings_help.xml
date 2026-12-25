@@ -32,7 +32,7 @@
     <string name="help_delete_question">怎样删除所有内容？</string>
     <string name="help_delete_answer">在“%1$s”中选择“%2$s”，然后输入应用要求的文字。这会删除此设备上的所有内容；如果你愿意，也会删除你的 Google 云端硬盘备份。卸载应用同样会删除此设备上的所有内容，但不会删除你保存在别处的备份和文件。已删除的数据只能通过备份找回。</string>
     <string name="help_where_question">我的数据在哪里，谁能看到？</string>
-    <string name="help_where_answer">你的数据保存在此设备上的加密数据库中，其他应用无法打开。没有账号，也没有服务器，应用的制作者看不到你的数据。只有你设置的备份，以及你自己发送的文件和报告，才会离开此设备。</string>
+    <string name="help_where_answer">你的数据保存在此设备上的加密数据库中，其他应用无法打开。没有账号，也没有服务器，应用的制作者看不到你的数据。只有你设置的备份，以及你自己发送的文件和报表，才会离开此设备。</string>
     <string name="help_more_title">没有找到你的问题？</string>
     <string name="help_website">在网站上查看更多帮助</string>
 
@@ -43,12 +43,12 @@
 
     <string name="about_version">版本 %1$s</string>
     <string-array name="whats_new_0_4_0">
-        <item>一张小票，多个类别：拆分交易后，报表和预算会分别计算每一部分。</item>
+        <item>一张小票，多个分类：拆分交易后，报表和预算会分别计算每一部分。</item>
         <item>信用卡：额度、每月账单，以及还款日前的提醒。购物还可以分期付款。</item>
-        <item>一个月或一年的 PDF 报告，可以保存、打印或发送。</item>
-        <item>度假之类的标签，帮你找到相关的所有记录。</item>
-        <item>展望未来十二个月：你的余额大概会是多少。</item>
-        <item>货币可以有第二个汇率，由你选择按哪个计算。</item>
+        <item>一个月或一年的 PDF 报表，可以保存、打印或发送。</item>
+        <item>旅行之类的标签，帮你找到相关的所有交易。</item>
+        <item>展望未来十二个月：你的余额可能如何变化。</item>
+        <item>货币可以有第二汇率，由你选择按哪个计算。</item>
         <item>新的小部件：距发薪日还剩多少，以及你的预算。</item>
         <item>在平板电脑上，列表和详情并排显示。</item>
     </string-array>

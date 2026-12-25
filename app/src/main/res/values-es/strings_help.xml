@@ -43,11 +43,11 @@
 
     <string name="about_version">Versión %1$s</string>
     <string-array name="whats_new_0_4_0">
-        <item>Un recibo, varias categorías: divide una transacción, y los informes y presupuestos cuentan cada parte.</item>
-        <item>Tarjetas de crédito con límite, factura mensual y recordatorio antes del vencimiento. Las compras se pueden pagar en cuotas.</item>
+        <item>Un recibo, varias categorías: reparte una transacción, y los informes y presupuestos cuentan cada parte.</item>
+        <item>Tarjetas de crédito con límite, estado de cuenta mensual y recordatorio antes del vencimiento. Las compras se pueden pagar a plazos.</item>
         <item>Un informe PDF de un mes o de un año, para guardar, imprimir o enviar.</item>
         <item>Etiquetas como Vacaciones, para encontrar todo lo que va junto.</item>
-        <item>Una mirada a los próximos doce meses: cuál será probablemente tu saldo.</item>
+        <item>Una mirada a los próximos doce meses: cómo podría evolucionar tu saldo.</item>
         <item>Un segundo tipo de cambio para una moneda. Tú eliges cuál cuenta.</item>
         <item>Nuevos widgets: lo que queda hasta el día de pago y tus presupuestos.</item>
         <item>En una tableta, la lista y los detalles están uno al lado del otro.</item>

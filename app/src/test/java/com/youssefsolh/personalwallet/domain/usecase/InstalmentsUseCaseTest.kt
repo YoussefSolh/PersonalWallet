@@ -164,6 +164,24 @@ class InstalmentsUseCaseTest {
     }
 
     @Test
+    fun `a tag of the purchase is on every instalment and on the rest`() = runTest {
+        fun tags() = store.transactions.values.sortedBy { it.timestamp }.map { it.tags }
+        val tagged = purchase("100.00", on = "2026-01-10T10:00").copy(tags = listOf("Holiday"))
+        instalments.buy(tagged, 5, decimals = 2, now = time.at("2026-02-12T10:00")).getOrThrow()
+        assertThat(tags()).containsExactly(listOf("Holiday"), listOf("Holiday"))
+
+        addDue(time.at("2026-03-10T10:00")).getOrThrow()
+        assertThat(tags()).hasSize(3)
+        assertThat(tags().last()).containsExactly("Holiday")
+
+        // What the user changes on the last one goes on
+        val last = store.transactions.values.maxBy { it.timestamp }
+        store.transactions[last.id] = last.copy(tags = listOf("Home"))
+        instalments.payOff(rule.id, time.at("2026-03-20T10:00")).getOrThrow()
+        assertThat(tags().last()).containsExactly("Home")
+    }
+
+    @Test
     fun `an ordinary recurring expense can't be paid off`() = runTest {
         buy("100.00", 3, on = "2026-01-10T10:00")
         store.recurring[rule.id] = rule.copy(instalmentTotal = null)
