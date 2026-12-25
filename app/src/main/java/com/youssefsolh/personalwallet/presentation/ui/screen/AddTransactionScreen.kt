@@ -66,7 +66,13 @@ import com.youssefsolh.personalwallet.presentation.entry.CategoryFields
 import com.youssefsolh.personalwallet.presentation.entry.CategoryPage
 import com.youssefsolh.personalwallet.presentation.entry.DebtSwitch
 import com.youssefsolh.personalwallet.presentation.entry.EntryKeyboard
+import com.youssefsolh.personalwallet.presentation.entry.FilledInCard
+import com.youssefsolh.personalwallet.presentation.entry.SentenceActions
+import com.youssefsolh.personalwallet.presentation.entry.SentenceChip
+import com.youssefsolh.personalwallet.presentation.entry.SentenceField
 import com.youssefsolh.personalwallet.presentation.entry.SplitActions
+import com.youssefsolh.personalwallet.presentation.entry.offersSentence
+import com.youssefsolh.personalwallet.presentation.entry.rememberSentenceWording
 import com.youssefsolh.personalwallet.presentation.entry.SuggestionChips
 import com.youssefsolh.personalwallet.presentation.entry.TransferFields
 import com.youssefsolh.personalwallet.presentation.entry.TypeTitle
@@ -117,7 +123,8 @@ class AddTransactionActions(
     val onRepeat: () -> Unit = {},
     val onSave: () -> Unit = {},
     val onMessageShown: () -> Unit = {},
-    val split: SplitActions = SplitActions()
+    val split: SplitActions = SplitActions(),
+    val sentence: SentenceActions = SentenceActions()
 )
 
 /**
@@ -176,7 +183,8 @@ fun AddTransactionScreen(
             onRepeat = viewModel::repeat,
             onSave = viewModel::save,
             onMessageShown = viewModel::clearMessage,
-            split = viewModel.split
+            split = viewModel.split,
+            sentence = viewModel.sentence
         )
     }
 
@@ -386,6 +394,13 @@ private fun ColumnScope.EntryFields(
     if (state.isEditMode) {
         Column(sides) { TypeSelector(selected = state.type, onSelected = actions.onTypeSelected) }
     }
+    val wording = rememberSentenceWording()
+    if (wording != null && state.sentence != null) SentenceField(state, actions.sentence, wording, sides)
+    // What the sentence left open is typed next. Otherwise the keyboard makes room to look at the form
+    LaunchedEffect(state.filledIn) {
+        if (state.filledIn == null) return@LaunchedEffect
+        if (state.amount.isEmpty()) keyboard.amountField.requestFocus() else keyboard.putAway()
+    }
     AmountField(
         value = state.amount,
         onValueChange = actions.onAmountChanged,
@@ -396,13 +411,21 @@ private fun ColumnScope.EntryFields(
         onDone = onSave
     )
 
+    if (state.filledIn != null) FilledInCard(state, actions.sentence.onUndo, sides)
+
     val suggestions = remember(state) { state.suggestions }
-    AnimatedVisibility(visible = suggestions.isNotEmpty()) {
+    val offersSentence = wording != null && state.offersSentence
+    AnimatedVisibility(visible = suggestions.isNotEmpty() || offersSentence) {
         SuggestionChips(
             suggestions = suggestions,
             showsAmount = state::takesAmountOf,
             onChosen = actions.onSuggestionChosen,
-            chosen = state.chosenSuggestion
+            chosen = state.chosenSuggestion,
+            first = if (offersSentence) {
+                { SentenceChip(actions.sentence.onOpen) }
+            } else {
+                null
+            }
         )
     }
 

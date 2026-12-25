@@ -13,6 +13,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.SoftwareKeyboardController
 
 /**
  * The keyboard of the form. It is up as soon as a new form opens, and comes back after whatever
@@ -27,10 +28,17 @@ class EntryKeyboard(private var isWanted: Boolean) {
     /** Whether the user is in one of the fields. */
     var isInField = false
     private var isUp = false
+    private var controller: SoftwareKeyboardController? = null
 
     /** Something is about to take the place of the form. If the keyboard is up now, it comes back afterwards. */
     fun stepAside() {
         if (isUp) isWanted = true
+    }
+
+    /** Makes room to look at the form. */
+    fun putAway() {
+        isWanted = false
+        controller?.hide()
     }
 
     /** Belongs right behind the fields: only there they can be asked to take the focus. */
@@ -38,6 +46,7 @@ class EntryKeyboard(private var isWanted: Boolean) {
     @Composable
     fun Effect() {
         val controller = LocalSoftwareKeyboardController.current
+        SideEffect { this.controller = controller }
         val window = LocalWindowInfo.current
         val isVisible = WindowInsets.isImeVisible
         SideEffect { isUp = isVisible }

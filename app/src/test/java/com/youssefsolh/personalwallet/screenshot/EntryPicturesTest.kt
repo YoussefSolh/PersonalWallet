@@ -53,6 +53,30 @@ class EntryPicturesTest : ScreenPictures() {
     @Config(qualifiers = "+h1300dp")
     fun suggestionsWithLargeText() = captureLargeText("entry_suggestions") { Form(EntrySampleData.withSuggestions) }
 
+    /** While it is being written, after it has filled in the form, and when it was about something else. */
+    @Test
+    fun sentence() = capture("entry_sentence") { Form(EntrySampleData.sentence) }
+
+    @Test
+    fun sentenceInArabic() = captureArabic("entry_sentence") { Form(EntrySampleData.sentence.copy(sentence = "قهوة ٣٥ أمس كاش")) }
+
+    @Test
+    @Config(qualifiers = "+h1300dp")
+    fun sentenceWithLargeText() = captureLargeText("entry_sentence") { Form(EntrySampleData.sentence) }
+
+    @Test
+    fun sentenceUnderstood() = capture("entry_sentence_understood") { Form(EntrySampleData.understood) }
+
+    @Test
+    fun sentenceUnderstoodInArabic() = captureArabic("entry_sentence_understood") { Form(EntrySampleData.understood) }
+
+    @Test
+    @Config(qualifiers = "+h1300dp")
+    fun sentenceUnderstoodWithLargeText() = captureLargeText("entry_sentence_understood") { Form(EntrySampleData.understood) }
+
+    @Test
+    fun sentenceAboutATransfer() = capture("entry_sentence_transfer") { Form(EntrySampleData.sentenceAboutTransfer) }
+
     @Test
     fun typing() = capture("entry_typing") { Form(EntrySampleData.typing) }
 

@@ -42,6 +42,10 @@
     <string name="contact_no_mail_message">你可以在其他设备上写信到此地址：</string>
 
     <string name="about_version">版本 %1$s</string>
+    <string-array name="whats_new_0_5_0">
+        <item>用一句话记一笔支出，例如“咖啡15元昨天现金”。应用填写表单，由您保存。</item>
+        <item>也可以用键盘上的麦克风说出来。</item>
+    </string-array>
     <string-array name="whats_new_0_4_0">
         <item>一张小票，多个分类：拆分交易后，报表和预算会分别计算每一部分。</item>
         <item>信用卡：额度、每月账单，以及还款日前的提醒。购物还可以分期付款。</item>

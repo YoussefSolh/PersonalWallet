@@ -239,6 +239,29 @@ fine, but it should be made on purpose.
 - **The fee of a transfer and recurring transactions have none.** A purchase in instalments is one purchase, though:
   each instalment gets the tags of the one before, so a tag adds up to the whole price in the end.
 
+## An entry as a sentence
+
+- **An empty field is better than a wrong amount.** Exactly one number becomes the amount: the one with a
+  currency, then the one with decimals, then the last one. Nothing is added up or multiplied. "10 or 12",
+  "20 plus tip" and "20 to 30" leave the amount empty, and the form asks for it.
+- **The rules are the same for all languages, and the words are data** (`domain/sentence/words`), one file for
+  each. A language is offered only when it reaches the goal on sentences that the author of the rules has not
+  seen: at least 95 percent of the amounts right and no more than 1 percent wrong. `SentenceWords.offered` is
+  that list; in any other language the button is not there.
+- **The sentence fills in the form and saves nothing.** The app says what it has understood, and one tap brings
+  back the form and the sentence, until something else is changed.
+- **A transfer or a debt is named, not guessed.** Both need two sides, and a form of their own asks for them.
+  Because the app can be wrong about that, a second tap fills in the form all the same.
+- **"5 euros" chooses a wallet in euros** when the sentence names none. Without one the amount stays empty: the
+  same number in another currency is another amount.
+- **The app does not listen.** The speech key of the keyboard types into the field like any other. A recogniser
+  of our own would need the microphone, and on many phones it would send the voice away.
+- **A general word for a card is not one of the user's cards.** "Card" chooses the wallet called "Card", but not
+  "Visa Gold", because the next purchase may be with another one.
+- **A weekday is the last one before today**, and a date without a year is the last time it came round.
+- **The category** comes from the names of the categories first, then from earlier entries with the same or a
+  similar description, if these agree.
+
 ## Forms and deleting
 
 - **There is one form for income, expenses and transfers**, wherever it is opened from, so that

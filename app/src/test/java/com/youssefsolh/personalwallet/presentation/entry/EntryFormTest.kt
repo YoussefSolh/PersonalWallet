@@ -44,6 +44,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.util.EntryHabits
+import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionScreen
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionViewModel
 import io.mockk.coEvery
@@ -161,6 +162,82 @@ class EntryFormTest {
         rule.onNodeWithText(text(R.string.error_amount_required)).assertIsDisplayed()
         assertThat(closed).isEqualTo(0)
         coVerify(exactly = 0) { add(any()) }
+    }
+
+    private val sentence get() = rule.onNode(hasText(text(R.string.sentence_label)) and hasSetTextAction())
+
+    /** It is read on another thread. */
+    private fun fillIn(@StringRes button: Int = R.string.sentence_fill_in, until: () -> Boolean = { viewModel.uiState.value.filledIn != null }) {
+        button(button).performClick()
+        rule.waitUntil(timeoutMillis = 10_000) { until() }
+        rule.waitForIdle()
+    }
+
+    @Test
+    fun `a sentence fills in the form, and only Save saves it`() {
+        open()
+        button(R.string.sentence_open).performClick()
+        // As speech arrives: a few words at a time
+        sentence.assertIsFocused().performTextInput("taxi ")
+        sentence.performTextInput("12.40 yesterday ")
+        sentence.performTextInput("bank #work")
+        fillIn()
+
+        sentence.assertDoesNotExist()
+        rule.onNodeWithText(text(R.string.sentence_understood)).assertIsDisplayed()
+        coVerify(exactly = 0) { add(any()) }
+        button(R.string.action_save).performClick()
+        rule.waitForIdle()
+
+        val saved = savedOne()
+        assertThat(listOf(saved.description, saved.amount, saved.fromWalletId, saved.tags))
+            .containsExactly("taxi", BigDecimal("12.40"), "bank", listOf("work")).inOrder()
+        assertThat(LocalDays.number(saved.timestamp)).isEqualTo(LocalDays.number(now) - 1)
+    }
+
+    @Test
+    fun `what a sentence leaves open is typed next`() {
+        open()
+        button(R.string.sentence_open).performClick()
+        sentence.performTextInput("taxi 10 or 12")
+        fillIn()
+        rule.onNodeWithText(text(R.string.sentence_amount_missing)).assertExists()
+        amount.assertIsFocused().performTextInput("12")
+        rule.waitForIdle()
+        rule.onNodeWithText(text(R.string.sentence_amount_missing)).assertDoesNotExist()
+        // Something was entered since, which going back would lose
+        button(R.string.action_undo).assertDoesNotExist()
+    }
+
+    @Test
+    fun `undo brings back the form and the sentence`() {
+        open()
+        button(R.string.sentence_open).performClick()
+        sentence.performTextInput("taxi 12.40 yesterday bank")
+        fillIn()
+        button(R.string.action_undo).performClick()
+        rule.waitForIdle()
+        rule.onNode(hasText("taxi 12.40 yesterday bank") and hasSetTextAction()).assertIsDisplayed()
+        val state = viewModel.uiState.value
+        assertThat(listOf(state.amount, state.description, state.sourceWalletId, state.filledIn)).containsExactly("", "", "cash", null).inOrder()
+    }
+
+    @Test
+    fun `a transfer is not made an expense without a word`() {
+        open()
+        button(R.string.sentence_open).performClick()
+        sentence.performTextInput("transferred 50 to bank")
+        fillIn(until = { viewModel.uiState.value.sentenceNote != null })
+        assertThat(viewModel.uiState.value.amount).isEmpty()
+        fillIn(R.string.sentence_fill_in_anyway)
+        assertThat(viewModel.uiState.value.amount).isEqualTo("50.00")
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    fun `there is no sentence in a language without words for it`() {
+        open()
+        button(R.string.sentence_open).assertDoesNotExist()
     }
 
     @Test

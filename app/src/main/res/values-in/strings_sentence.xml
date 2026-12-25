@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sentence_open">Dalam satu kalimat</string>
+    <string name="sentence_label">Dalam satu kalimat</string>
+    <string name="sentence_example">kopi 25 ribu kemarin tunai</string>
+    <string name="sentence_hint">Anda juga bisa bicara: ketuk mikrofon di keyboard.</string>
+    <string name="sentence_fill_in">Isi</string>
+    <string name="sentence_fill_in_anyway">Tetap isi</string>
+    <string name="sentence_understood">Diisi dari kalimat Anda</string>
+    <string name="sentence_part">%1$s: %2$s</string>
+    <string name="sentence_amount_missing">Jumlahnya kurang jelas. Silakan masukkan.</string>
+    <string name="sentence_other_currency">Jumlahnya dalam %1$s, tetapi mata uang dompet berbeda. Silakan masukkan jumlahnya.</string>
+    <string name="sentence_is_transfer">Ini sepertinya transfer antar dompet. Kalimat hanya bisa mengisi pemasukan dan pengeluaran. Untuk transfer, pilih “%1$s” di atas.</string>
+    <string name="sentence_is_debt">Ini sepertinya utang. Kalimat hanya bisa mengisi pemasukan dan pengeluaran. Utang ditambahkan di “%1$s”.</string>
+
+    <string name="help_sentence_question">Bisakah saya menulis atau mengucapkan pengeluaran dalam satu kalimat?</string>
+    <string name="help_sentence_answer">Bisa. Ketuk Tambah, lalu “%1$s”. Tulis misalnya “%2$s” dan ketuk “%3$s”. Aplikasi mengisi jumlah, hari, dompet, kategori, dan keterangan. Periksa formulirnya dan simpan sendiri: sebelum itu tidak ada yang disimpan. Untuk bicara, ketuk mikrofon di keyboard. Transfer dan utang dicatat di formulirnya sendiri.</string>
+
+    <string name="privacy_sentence_title">Mencatat dengan kalimat</string>
+    <string name="privacy_sentence_text">Aplikasi membaca kalimat di perangkat ini. Kalimat itu tidak disimpan dan tidak dikirim ke mana pun. Jika Anda bicara, aplikasi keyboard di ponsel Andalah yang mendengar dan mengubah suara menjadi teks, sesuai kebijakan privasinya sendiri. Aplikasi ini tidak pernah mendengar suara Anda dan tidak meminta izin mikrofon.</string>
+</resources>

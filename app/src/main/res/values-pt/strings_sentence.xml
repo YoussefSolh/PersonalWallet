@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sentence_open">Em uma frase</string>
+    <string name="sentence_label">Em uma frase</string>
+    <string name="sentence_example">café 3,50 ontem dinheiro</string>
+    <string name="sentence_hint">Você também pode falar: toque no microfone do teclado.</string>
+    <string name="sentence_fill_in">Preencher</string>
+    <string name="sentence_fill_in_anyway">Preencher mesmo assim</string>
+    <string name="sentence_understood">Preenchido com a sua frase</string>
+    <string name="sentence_part">%1$s: %2$s</string>
+    <string name="sentence_amount_missing">O valor não ficou claro. Digite-o, por favor.</string>
+    <string name="sentence_other_currency">O valor está em %1$s, mas a carteira tem outra moeda. Digite o valor, por favor.</string>
+    <string name="sentence_is_transfer">Parece uma transferência entre carteiras. Uma frase só pode preencher receitas e despesas. Para uma transferência, escolha “%1$s” no alto.</string>
+    <string name="sentence_is_debt">Parece uma dívida. Uma frase só pode preencher receitas e despesas. As dívidas são adicionadas em “%1$s”.</string>
+
+    <string name="help_sentence_question">Posso escrever ou dizer uma despesa em uma frase?</string>
+    <string name="help_sentence_answer">Sim. Toque em Adicionar e depois em “%1$s”. Escreva, por exemplo, “%2$s” e toque em “%3$s”. O app preenche o valor, o dia, a carteira, a categoria e a descrição. Confira o formulário e salve você mesmo: antes disso nada é salvo. Para falar, toque no microfone do teclado. Transferências e dívidas têm formulários próprios.</string>
+
+    <string name="privacy_sentence_title">Registrar com uma frase</string>
+    <string name="privacy_sentence_text">O app lê a frase neste aparelho. Ele não a guarda nem a envia a lugar algum. Se você falar, é o app de teclado do seu telefone que ouve e transforma a voz em texto, conforme a política de privacidade dele. Este app nunca ouve a sua voz e não pede acesso ao microfone.</string>
+</resources>

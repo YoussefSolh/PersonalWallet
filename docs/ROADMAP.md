@@ -26,6 +26,9 @@ have their bills and instalments, a month or a year can be printed as a PDF, a c
 two rates, tags hold together what belongs to a journey, and there are a look at the next twelve
 months, more widgets and a layout for tablets. The database gets new columns, and nothing in it changes.
 
+**0.5: in one sentence.** "Coffee 3.50 yesterday cash", typed or spoken through the keyboard, fills in the form
+of a transaction. It is understood on the phone, in all ten languages.
+
 **0.9: closed test.** At least twelve people use the app for fourteen days. Large text, a
 screen reader and every language are checked by people, not only by tests.
 
@@ -36,10 +39,7 @@ keeps all data.
 
 ## After 1.0
 
-First an expense as a sentence, "coffee 3.50 yesterday": understood on the phone, and only filled
-into the form. Then by voice, with the phone's own speech keyboard.
-
-After that, sharing wallets with a partner or the family, without a server: each phone puts its
+Sharing wallets with a partner or the family, without a server: each phone puts its
 changes, encrypted, into a folder that both can open. It starts only when people ask for it, and
 when simulated phones have changed the same things at the same time for thousands of rounds
 without a wrong balance.
