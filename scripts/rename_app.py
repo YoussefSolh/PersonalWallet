@@ -333,6 +333,7 @@ def self_test():
                 old = {word for word in {*before.values(), before_plain} if re.search(r"[ -]", word)}
             else:
                 old = {first["name"], "Kesh", "kesh-sues", first["domain"], first["application_id"]}
+            old -= {values["name"], found["app.plainName"]}
             left = leftovers(root, files, old) if old else []
             assert not left, "The old name is still there. Take it from app_name, BuildConfig.PLAIN_NAME or gradle.properties:\n" + "\n".join(left)
 
