@@ -24,7 +24,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TEXTS = ROOT / "store/metadata/android"
 # Google's names for the tests: https://developers.google.com/android-publisher/tracks
-TRACKS = {"internal": "qa", "closed": "alpha"}
+TRACKS = {"internal": "internal", "closed": "alpha"}
 LONGEST_NOTE = 500
 SCOPE = "https://www.googleapis.com/auth/androidpublisher"
 HOSTS = {
@@ -193,7 +193,7 @@ def self_test():
             assert [sent[3] for sent in Pretended.seen if "/upload/" in sent[1]] == [b"bundle", b"names"]
             changed = [json.loads(sent[3]) for sent in Pretended.seen if sent[0] == "PUT"]
             assert [change["releases"][0]["status"] for change in changed] == ["completed", "draft"][:len(changed)]
-            assert len(changed) == 1 + is_draft and all(change["track"] == "qa" for change in changed)
+            assert len(changed) == 1 + is_draft and all(change["track"] == "internal" for change in changed)
             assert len(changed[0]["releases"][0]["releaseNotes"]) == 10
             assert Pretended.seen[-1][1].endswith("/edits/7:commit")
         Pretended.is_draft, Pretended.seen = False, []
