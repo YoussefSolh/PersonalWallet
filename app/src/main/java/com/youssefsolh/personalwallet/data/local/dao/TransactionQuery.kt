@@ -63,7 +63,11 @@ internal class TransactionQuery(
         if (filter.tagSpellings.isNotEmpty()) return withTag(columns, conditions, arguments, end)
         val where = conditions.joinToString(" AND ")
         val walletId = filter.walletId
-            ?: return SimpleSQLiteQuery("SELECT $columns FROM transactions WHERE $where$end", arguments.toTypedArray())
+        if (walletId == null) {
+            // The index has the few of a card together. SQLite might go by the time instead, through all there is
+            val index = if (filter.debitCardId == null) "" else " INDEXED BY index_transactions_debitCardId"
+            return SimpleSQLiteQuery("SELECT $columns FROM transactions$index WHERE $where$end", arguments.toTypedArray())
+        }
         return ofWallet(walletId, columns, where, arguments, end)
     }
 

@@ -21,6 +21,7 @@ import com.youssefsolh.personalwallet.presentation.accounts.AccountForm
 import com.youssefsolh.personalwallet.presentation.accounts.AccountKind
 import com.youssefsolh.personalwallet.presentation.accounts.EverydaySwitch
 import com.youssefsolh.personalwallet.presentation.accounts.KindChoice
+import com.youssefsolh.personalwallet.presentation.accounts.QuietLine
 import com.youssefsolh.personalwallet.presentation.cards.CardFields
 import com.youssefsolh.personalwallet.presentation.cards.CardForm
 import com.youssefsolh.personalwallet.presentation.cards.OnBillQuestion
@@ -148,6 +149,8 @@ fun AddWalletContent(
             placeholder = stringResource(R.string.account_kind_unknown),
             onClick = { onChooseKind(true) }
         )
+        // Many call their debit card one
+        if (state.kind == AccountKind.PREPAID_CARD) QuietLine(stringResource(R.string.account_prepaid_about))
         FormTextField(
             value = state.name,
             onValueChange = onNameChanged,

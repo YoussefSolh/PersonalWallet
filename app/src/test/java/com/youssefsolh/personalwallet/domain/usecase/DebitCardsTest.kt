@@ -47,7 +47,7 @@ class DebitCardsTest {
     private fun errorOf(result: Result<*>) = (result.exceptionOrNull() as DomainException).error
 
     @Test
-    fun `what is paid with a card leaves its account and nothing else`() = runBlocking {
+    fun `what is paid with a card leaves its account and nothing else`() = runBlocking<Unit> {
         val card = visa()
         room.add(lunch("lunch", card.id)).getOrThrow()
         room.assertBalances("cash" to "100.00", "bank" to "987.50")
@@ -58,7 +58,7 @@ class DebitCardsTest {
     }
 
     @Test
-    fun `cash that is taken out is moved, and only the fee is spent`() = runBlocking {
+    fun `cash that is taken out is moved, and only the fee is spent`() = runBlocking<Unit> {
         val card = visa()
         val taken = Transaction(
             id = "cash", amount = BigDecimal("50.00"), type = TransactionType.TRANSFER, description = "", categoryId = SystemCategories.TRANSFER,
@@ -75,7 +75,7 @@ class DebitCardsTest {
     }
 
     @Test
-    fun `an entry that moves to another wallet leaves the card behind`() = runBlocking {
+    fun `an entry that moves to another wallet leaves the card behind`() = runBlocking<Unit> {
         val card = visa()
         room.add(lunch("lunch", card.id)).getOrThrow()
         room.update(room.stored("lunch"), room.stored("lunch").copy(amount = BigDecimal("10.00"))).getOrThrow()
@@ -86,7 +86,7 @@ class DebitCardsTest {
     }
 
     @Test
-    fun `deleting a card changes no transaction, and it can come back`() = runBlocking {
+    fun `deleting a card changes no transaction, and it can come back`() = runBlocking<Unit> {
         val card = visa()
         room.add(lunch("lunch", card.id)).getOrThrow()
         cards.delete(card.id).getOrThrow()
@@ -101,7 +101,7 @@ class DebitCardsTest {
     }
 
     @Test
-    fun `a card goes with its account, and does not come back without it`() = runBlocking {
+    fun `a card goes with its account, and does not come back without it`() = runBlocking<Unit> {
         val card = visa()
         delete("bank").getOrThrow()
         assertThat(cards.observe().first()).isEmpty()
@@ -109,7 +109,7 @@ class DebitCardsTest {
     }
 
     @Test
-    fun `only an account can have debit cards`() = runBlocking {
+    fun `only an account can have debit cards`() = runBlocking<Unit> {
         fun terms(type: AccountType) = WalletUse.Account(AccountTerms(type))
         edit("cash", "Cash", null, "USD", use = terms(AccountType.CASH)).getOrThrow()
         assertThat(errorOf(cards.add("cash", "Visa", null))).isEqualTo(DomainError.WALLET_NOT_FOUND)
@@ -124,7 +124,7 @@ class DebitCardsTest {
     }
 
     @Test
-    fun `one card can pay from two accounts`() = runBlocking {
+    fun `one card can pay from two accounts`() = runBlocking<Unit> {
         room.addWallet("euros", "200.00", "EUR")
         visa()
         cards.add("euros", "Visa", null).getOrThrow()

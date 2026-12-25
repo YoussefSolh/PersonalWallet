@@ -17,10 +17,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.usecase.CardOfAccount
 import com.youssefsolh.personalwallet.presentation.ui.common.FormButton
@@ -147,7 +149,12 @@ fun DebitCardContent(state: DebitCardUiState, actions: DebitCardActions, onNavig
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
-                ) { Text(stringResource(R.string.debit_card_month, formatMoney(month.spent, state.account?.unit ?: return@QuietButton))) }
+                ) {
+                    Text(
+                        text = stringResource(R.string.debit_card_month, formatMoney(month.spent, state.account?.unit ?: MoneyUnit(symbol = ""))),
+                        textAlign = TextAlign.Center
+                    )
+                }
                 QuietButton(
                     onClick = { actions.onTakeOutCash(month, state.cashWalletId) },
                     modifier = Modifier

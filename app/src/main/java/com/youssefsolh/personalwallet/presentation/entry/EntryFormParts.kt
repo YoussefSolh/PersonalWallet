@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -187,8 +188,10 @@ private fun WalletButton(
     Box(modifier) {
         ChoiceButton(
             label = stringResource(R.string.wallet_title_fallback),
-            value = wallet?.let { walletAndCard(it.name, card?.name) } ?: stringResource(R.string.wallet_select),
-            icon = Icons.Default.AccountBalanceWallet,
+            // Next to the day there is room for one name. The card is the one that was chosen, and its account follows from it
+            value = card?.name ?: wallet?.name ?: stringResource(R.string.wallet_select),
+            icon = if (card == null) Icons.Default.AccountBalanceWallet else ImageVector.vectorResource(R.drawable.symbol_payment_card),
+            spoken = wallet?.let { walletAndCard(it.name, card?.name) },
             onClick = {
                 onOpen()
                 open = true
@@ -231,7 +234,7 @@ private fun WalletButton(
 
 /** A small button that shows what is chosen and opens the other choices. */
 @Composable
-private fun ChoiceButton(label: String, value: String, icon: ImageVector, onClick: () -> Unit) {
+private fun ChoiceButton(label: String, value: String, icon: ImageVector, spoken: String? = null, onClick: () -> Unit) {
     AssistChip(
         onClick = onClick,
         label = { Text(text = value, maxLines = 1, overflow = TextOverflow.Ellipsis) },
@@ -242,7 +245,7 @@ private fun ChoiceButton(label: String, value: String, icon: ImageVector, onClic
         modifier = Modifier.semantics {
             role = Role.DropdownList
             contentDescription = label
-            stateDescription = value
+            stateDescription = spoken ?: value
         }
     )
 }

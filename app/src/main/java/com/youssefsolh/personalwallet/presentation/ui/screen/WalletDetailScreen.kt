@@ -431,7 +431,9 @@ private fun BalanceCard(wallet: Wallet) {
                     textAlign = TextAlign.Center
                 )
             }
-            if (!wallet.isEveryday) Text(text = stringResource(R.string.everyday_not), style = MaterialTheme.typography.bodyMedium)
+            if (!wallet.isEveryday) {
+                Text(text = stringResource(R.string.everyday_not), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+            }
             if (!wallet.isInTotal) {
                 Text(text = stringResource(R.string.wallet_not_in_total), style = MaterialTheme.typography.bodyMedium)
             }

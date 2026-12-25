@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="account_kind_title">De quel type de portefeuille s\'agit-il ?</string>
+    <string name="account_kind_title">De quel type de portefeuille s\'agit-il ?</string>
     <string name="account_kind_label">Type</string>
     <string name="account_kind_unknown">Pas encore indiqué</string>
     <string name="account_cash">Espèces</string>
@@ -17,7 +17,7 @@
     <string name="account_other">Autre chose</string>
     <string name="account_other_about">Bons d\'achat, points, cagnotte commune.</string>
     <string name="everyday_title">Compte comme argent du quotidien</string>
-    <string name="everyday_message">Désactivez cette option pour l\'argent mis de côté. Il reste dans le total, mais « %1$s » ne le compte pas.</string>
+    <string name="everyday_message">Désactivez cette option pour l\'argent mis de côté. Il reste dans le total, mais « %1$s » ne le compte pas.</string>
     <string name="everyday_not">Ne compte pas comme argent du quotidien</string>
     <string name="low_balance_label">Me prévenir quand il y a moins de (facultatif)</string>
     <string name="low_balance_hint">Par exemple ce que votre banque demande de laisser sur le compte.</string>
@@ -25,7 +25,7 @@
     <string name="interest_rate_label">Taux d\'intérêt annuel (facultatif)</string>
     <string name="interest_rate_hint">Avec lui, l\'application indique à peu près les intérêts à attendre.</string>
     <string name="error_interest_rate">Saisissez un taux supérieur à 0 et jusqu\'à 100.</string>
-    <string name="interest_every_label">Quand les intérêts sont-ils versés ?</string>
+    <string name="interest_every_label">Quand les intérêts sont-ils versés ?</string>
     <string name="interest_every_month">Chaque mois</string>
     <string name="interest_every_quarter">Tous les trois mois</string>
     <string name="interest_every_year">Chaque année</string>
@@ -45,7 +45,7 @@
     <string name="debit_card_add">Ajouter une carte de débit</string>
     <string name="debit_card_belongs">Cette carte appartient à un compte</string>
     <string name="debit_card_explained">Une carte de débit n\'a pas d\'argent à elle. Ce que vous payez avec elle sort du compte. Si elle débite deux comptes, ajoutez-la à chacun.</string>
-    <string name="debit_card_instead_of">Désormais, choisissez cette carte quand vous payez avec elle : l\'argent sort alors de son compte. Le portefeuille « %1$s » reste tel quel, avec tout ce que vous avez saisi. L\'application ne déplace rien.</string>
+    <string name="debit_card_instead_of">Désormais, choisissez cette carte quand vous payez avec elle : l\'argent sort alors de son compte. Le portefeuille « %1$s » reste tel quel, avec tout ce que vous avez saisi. L\'application ne déplace rien.</string>
     <string name="debit_card_name_label">Nom de la carte</string>
     <string name="debit_card_name_hint">Par exemple, Visa</string>
     <string name="debit_card_no_number">L\'application n\'a jamais besoin du numéro d\'une carte.</string>
@@ -67,7 +67,7 @@
     <string name="error_debit_card_account">Choisissez le compte qu\'elle débite.</string>
     <string name="error_debit_card_expiry">Saisissez un mois et une année, par exemple 11/28.</string>
     <string name="error_debit_card_not_found">Cette carte n\'existe plus.</string>
-    <string name="card_on_bill_question">Quelle part figure sur le relevé déjà établi ?</string>
+    <string name="card_on_bill_question">Quelle part figure sur le relevé déjà établi ?</string>
     <string name="card_on_bill_dates">Établi le %1$s, à payer le %2$s</string>
     <string name="card_on_bill_all">La totalité</string>
     <string name="card_on_bill_part">Une partie</string>
@@ -80,8 +80,8 @@
     <string name="export_column_everyday">Argent du quotidien</string>
     <string name="export_column_low_balance">Seuil de solde bas</string>
     <string name="export_column_interest_rate">Taux d\'intérêt annuel en pour cent</string>
-    <string name="help_debit_card_question">Où mettre ma carte de débit ?</string>
-    <string name="help_debit_card_answer">Ouvrez votre compte bancaire et choisissez « %1$s » dans son menu. La carte n\'a pas d\'argent à elle : ce que vous payez avec elle sort aussitôt du compte, et la transaction garde le nom de la carte. Quand vous saisissez une dépense, la carte se trouve sous son compte. Retirer des espèces est un transfert du compte vers vos espèces. Si vous aviez créé un portefeuille pour la carte, le menu de ce portefeuille propose « %2$s ».</string>
-    <string name="help_savings_question">Que fait l\'application pour un compte d\'épargne ?</string>
-    <string name="help_savings_answer">Modifiez le portefeuille, choisissez « %1$s » et saisissez le taux d\'intérêt. La page du compte indique alors à peu près les intérêts à attendre. Le jour venu, vous pouvez les saisir d\'une touche, après avoir corrigé le montant. L\'application ne les saisit jamais toute seule. L\'argent reste dans le total, mais ne compte pas comme argent du quotidien, sauf si vous le demandez.</string>
+    <string name="help_debit_card_question">Où mettre ma carte de débit ?</string>
+    <string name="help_debit_card_answer">Ouvrez votre compte bancaire et choisissez « %1$s » dans son menu. La carte n\'a pas d\'argent à elle : ce que vous payez avec elle sort aussitôt du compte, et la transaction garde le nom de la carte. Quand vous saisissez une dépense, la carte se trouve sous son compte. Retirer des espèces est un transfert du compte vers vos espèces. Si vous aviez créé un portefeuille pour la carte, le menu de ce portefeuille propose « %2$s ».</string>
+    <string name="help_savings_question">Que fait l\'application pour un compte d\'épargne ?</string>
+    <string name="help_savings_answer">Modifiez le portefeuille, choisissez « %1$s » et saisissez le taux d\'intérêt. La page du compte indique alors à peu près les intérêts à attendre. Le jour venu, vous pouvez les saisir d\'une touche, après avoir corrigé le montant. L\'application ne les saisit jamais toute seule. L\'argent reste dans le total, mais ne compte pas comme argent du quotidien, sauf si vous le demandez.</string>
 </resources>
