@@ -8,6 +8,8 @@ PACKAGE = "com.youssefsolh.personalwallet"
 APP_NAME = "Personal Wallet"
 TIMEOUT = 60
 TRANSFER_TRIES = 3
+# What a field for a password shows for each letter
+DOT = "\u2022"
 TYPING_TRIES = 3
 TEXT_FIELD = "android.widget.EditText"
 
@@ -133,11 +135,11 @@ def tap(label, scroll=False):
 
 
 def holds(field, text):
-    """A field for a password shows a dot for each letter. Only the one that is typed into counts: the others may be as long."""
+    """Whether it is in the field letter by letter. One that shows dots can only be compared by its length."""
     shown = field.get("text") or ""
-    if field.get("password") == "true":
+    if shown and set(shown) == {DOT}:
         return field.get("focused") == "true" and len(shown) == len(text)
-    return text in shown
+    return text in shown and (field.get("password") != "true" or field.get("focused") == "true")
 
 
 def is_typed(text):
@@ -159,6 +161,7 @@ def type_text(text):
         adb("shell", "input", "text", text)
         if is_typed(text):
             break
+        print(f"Typed {text!r}, but the fields have {[node.get('text') for node in nodes() if node.get('class') == TEXT_FIELD]}. Again.")
         adb("shell", "input", "keyevent", "KEYCODE_MOVE_END", *["KEYCODE_DEL"] * len(text))
     else:
         raise RuntimeError(f"'{text}' could not be typed. On screen: {labels()}")
