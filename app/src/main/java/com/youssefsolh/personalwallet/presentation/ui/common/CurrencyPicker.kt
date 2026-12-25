@@ -141,7 +141,7 @@ fun CurrencyPickerContent(
     var query by rememberSaveable { mutableStateOf("") }
     val focus = remember { FocusRequester() }
     val isLow = isWindowLow()
-    LaunchedEffect(Unit) { if (!isLow) focus.requestFocus() }
+    FocusAtStart(focus, isWanted = !isLow)
 
     Scaffold(
         topBar = {
