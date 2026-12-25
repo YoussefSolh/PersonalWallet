@@ -40,7 +40,7 @@
     <string name="card_price_in_all">المجموع %1$s، بالتقسيط</string>
     <string name="card_instalments_fixed">يبقى المبلغ والتواريخ كما اتُّفق عليها. إن كان فيها خطأ، فاحذف هذه المعاملة المتكررة وسجّل الشراء من جديد.</string>
     <string name="card_no_due_day">لم يُدخَل يوم الاستحقاق</string>
-    <string name="card_due_later">يستحق بعد يوم الراتب فقط: %1$s</string>
+    <string name="card_due_later">فواتير البطاقات المستحقة بعد يوم الراتب غير محسوبة: %1$s</string>
     <string name="card_bank_label">ما عليك حسب البنك</string>
     <string name="reminders_cards">فواتير البطاقات</string>
     <string name="notify_group_cards">فواتير بطاقات مستحقة</string>

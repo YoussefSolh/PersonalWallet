@@ -40,7 +40,7 @@
     <string name="card_price_in_all">%1$s au total, en plusieurs fois</string>
     <string name="card_instalments_fixed">Le montant et les dates restent comme convenu. S\'ils sont faux, supprimez ceci et saisissez l\'achat à nouveau.</string>
     <string name="card_no_due_day">jour d\'échéance non saisi</string>
-    <string name="card_due_later">À payer seulement après le jour de paie : %1$s</string>
+    <string name="card_due_later">Relevés de carte à payer après le jour de paie, non comptés : %1$s</string>
     <string name="card_bank_label">Ce que vous devez selon la banque</string>
     <string name="reminders_cards">Relevés de carte</string>
     <string name="notify_group_cards">Relevés de carte à échéance</string>

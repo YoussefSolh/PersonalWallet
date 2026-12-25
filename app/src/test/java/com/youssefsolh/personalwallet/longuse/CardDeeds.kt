@@ -137,9 +137,9 @@ fun openBills(statementDay: Int, changes: List<Pair<LocalDate, BigDecimal>>): Ma
 fun dueDayOf(closing: LocalDate, statementDay: Int, dueDay: Int): LocalDate =
     dayIn(YearMonth.from(closing).plusMonths(if (dueDay > statementDay) 0 else 1), dueDay)
 
-/** Everything that has changed the balance of a card, with what it began with. */
-fun Books.cardHistory(card: Books.Row): List<Pair<LocalDate, BigDecimal>> =
+/** Everything that has changed the balance of a card, with what it began with. The clock may have been set back since. */
+fun Books.cardHistory(card: Books.Row, today: LocalDate): List<Pair<LocalDate, BigDecimal>> =
     entriesOf(card.text("id")).map { dayOf(it.time("timestamp")) to effect(it, card.text("id")) } +
-        (dayOf(card.time("createdAt")) to card.number("openingBalance"))
+        (minOf(dayOf(card.time("createdAt")), today) to card.number("openingBalance"))
 
 private const val MOST_PURCHASES = 3

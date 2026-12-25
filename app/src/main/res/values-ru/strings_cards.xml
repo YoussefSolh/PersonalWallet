@@ -40,7 +40,7 @@
     <string name="card_price_in_all">Всего %1$s, в рассрочку</string>
     <string name="card_instalments_fixed">Сумма и даты остаются такими, как договорились. Если в них ошибка, удалите это и запишите покупку заново.</string>
     <string name="card_no_due_day">день платежа не указан</string>
-    <string name="card_due_later">Платить только после дня зарплаты: %1$s</string>
+    <string name="card_due_later">Выписки по картам со сроком после дня зарплаты не учитываются: %1$s</string>
     <string name="card_bank_label">Сколько вы должны по данным банка</string>
     <string name="reminders_cards">Выписки по картам</string>
     <string name="notify_group_cards">Выписки по картам, срок которых подошёл</string>

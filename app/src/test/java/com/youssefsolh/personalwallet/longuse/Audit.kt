@@ -236,7 +236,7 @@ class Audit(private val app: AppWithoutScreens, private val clock: PhoneClock) {
                 continue
             }
             val open = standing.bills.filterNot { it.isPaid }.associate { LocalDate.ofEpochDay(it.closingDay) to it.open.stripTrailingZeros() }
-            val expected = openBills(statementDay, books.cardHistory(card)).mapValues { it.value.stripTrailingZeros() }
+            val expected = openBills(statementDay, books.cardHistory(card, dayOf(clock.now))).mapValues { it.value.stripTrailingZeros() }
             assertWithMessage("Open bills of ${card["name"]}").that(open).isEqualTo(expected)
         }
     }
@@ -262,7 +262,7 @@ class Audit(private val app: AppWithoutScreens, private val clock: PhoneClock) {
                     }
                 }
             // Money that comes after that day comes too late
-            val changes = (books.cardHistory(card) + planned).filter { (day, amount) -> amount.signum() < 0 || day <= lastDay }
+            val changes = (books.cardHistory(card, today) + planned).filter { (day, amount) -> amount.signum() < 0 || day <= lastDay }
             val statementDay = card["statementDay"]?.toInt()
             val dueDay = card["dueDay"]?.toInt()
             if (statementDay == null || dueDay == null) {

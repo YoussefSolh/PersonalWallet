@@ -55,7 +55,7 @@
 
     <!-- “Left until pay day”: the bill of a card among what is planned. %1$s are names of cards -->
     <string name="card_no_due_day">no due day entered</string>
-    <string name="card_due_later">Due only after pay day: %1$s</string>
+    <string name="card_due_later">Card bills due after pay day are not counted: %1$s</string>
 
     <!-- Comparing a card with the bank -->
     <string name="card_bank_label">What you owe according to the bank</string>

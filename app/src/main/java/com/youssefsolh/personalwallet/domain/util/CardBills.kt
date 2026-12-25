@@ -106,7 +106,7 @@ data class CardStanding(
 object CardBills {
 
     fun of(card: Wallet, changes: List<CardChange>, today: Long): CardStanding {
-        val all = changes + startOf(card)
+        val all = changes + startOf(card, today)
         val balance = all.sum()
         return CardStanding(
             owed = balance.negate().max(BigDecimal.ZERO),
@@ -124,8 +124,8 @@ object CardBills {
         listOf(transaction).changesByWallet()[cardId]?.let { CardChange(LocalDays.number(transaction.timestamp), it) }
     }
 
-    /** What the card began with. */
-    fun startOf(card: Wallet): CardChange = CardChange(LocalDays.number(card.createdAt), card.openingBalance)
+    /** What the card began with. That is never still to come, also when the clock was wrong on the day it was added. */
+    private fun startOf(card: Wallet, today: Long) = CardChange(minOf(LocalDays.number(card.createdAt), today), card.openingBalance)
 
     private fun bills(calendar: CardCalendar, changes: List<CardChange>, today: Long): List<CardBill> {
         val (purchases, payments) = changes.filter { it.amount.signum() != 0 }.partition { it.amount.signum() < 0 }

@@ -40,7 +40,7 @@
     <string name="card_price_in_all">共 %1$s，分期付款</string>
     <string name="card_instalments_fixed">金额和日期保持约定不变。如有错误，请删除后重新记录这笔购买。</string>
     <string name="card_no_due_day">未填写还款日</string>
-    <string name="card_due_later">发薪日之后才到期：%1$s</string>
+    <string name="card_due_later">发薪日之后到期的信用卡账单未计入：%1$s</string>
     <string name="card_bank_label">银行显示的欠款</string>
     <string name="reminders_cards">信用卡账单</string>
     <string name="notify_group_cards">到期的信用卡账单</string>

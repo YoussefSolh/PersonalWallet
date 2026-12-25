@@ -40,7 +40,7 @@
     <string name="card_price_in_all">মোট %1$s, কিস্তিতে</string>
     <string name="card_instalments_fixed">পরিমাণ ও তারিখ যেমন ঠিক হয়েছিল তেমনই থাকে। ভুল হলে এটি মুছে কেনাকাটাটি আবার লিখুন।</string>
     <string name="card_no_due_day">দেওয়ার শেষ দিন লেখা নেই</string>
-    <string name="card_due_later">বেতনের দিনের পরে দিতে হবে: %1$s</string>
+    <string name="card_due_later">বেতনের দিনের পরের কার্ড বিল হিসাবে নেই: %1$s</string>
     <string name="card_bank_label">ব্যাংকের হিসাবে কত বাকি</string>
     <string name="reminders_cards">কার্ডের বিল</string>
     <string name="notify_group_cards">যেসব কার্ডের বিলের সময় হয়েছে</string>

@@ -40,7 +40,7 @@
     <string name="card_price_in_all">%1$s en total, a plazos</string>
     <string name="card_instalments_fixed">El importe y las fechas se quedan como se acordaron. Si no son correctos, elimina esto y anota la compra otra vez.</string>
     <string name="card_no_due_day">sin día límite de pago</string>
-    <string name="card_due_later">Vence después del día de pago: %1$s</string>
+    <string name="card_due_later">Los vencimientos de tarjeta posteriores al día de pago no se cuentan: %1$s</string>
     <string name="card_bank_label">Lo que debes según el banco</string>
     <string name="reminders_cards">Tarjetas de crédito</string>
     <string name="notify_group_cards">Tarjetas de crédito que vencen</string>

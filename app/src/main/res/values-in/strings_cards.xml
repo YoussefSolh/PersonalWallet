@@ -40,7 +40,7 @@
     <string name="card_price_in_all">Total %1$s, dibayar dengan cicilan</string>
     <string name="card_instalments_fixed">Jumlah dan tanggalnya tetap seperti yang disepakati. Jika salah, hapus ini dan catat lagi pembeliannya.</string>
     <string name="card_no_due_day">tanggal jatuh tempo belum diisi</string>
-    <string name="card_due_later">Baru jatuh tempo setelah hari gajian: %1$s</string>
+    <string name="card_due_later">Tagihan kartu yang jatuh tempo setelah hari gajian tidak dihitung: %1$s</string>
     <string name="card_bank_label">Utang Anda menurut bank</string>
     <string name="reminders_cards">Tagihan kartu</string>
     <string name="notify_group_cards">Tagihan kartu jatuh tempo</string>

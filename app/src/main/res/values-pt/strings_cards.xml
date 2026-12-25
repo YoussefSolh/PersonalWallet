@@ -40,7 +40,7 @@
     <string name="card_price_in_all">%1$s no total, em parcelas</string>
     <string name="card_instalments_fixed">O valor e as datas ficam como combinado. Se estiverem errados, exclua isto e registre a compra de novo.</string>
     <string name="card_no_due_day">sem dia do vencimento</string>
-    <string name="card_due_later">Vence só depois do dia do pagamento: %1$s</string>
+    <string name="card_due_later">Faturas que vencem depois do dia do pagamento não contam: %1$s</string>
     <string name="card_bank_label">Quanto você deve segundo o banco</string>
     <string name="reminders_cards">Faturas do cartão</string>
     <string name="notify_group_cards">Faturas do cartão que vencem</string>

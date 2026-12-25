@@ -40,7 +40,7 @@
     <string name="card_price_in_all">कुल %1$s, किस्तों में</string>
     <string name="card_instalments_fixed">रकम और तारीखें वैसी ही रहती हैं जैसी तय हुई थीं। गलत हों तो इसे हटाकर खरीदारी फिर से लिखें।</string>
     <string name="card_no_due_day">चुकाने का दिन नहीं लिखा</string>
-    <string name="card_due_later">वेतन के दिन के बाद देय: %1$s</string>
+    <string name="card_due_later">वेतन के दिन के बाद देय कार्ड बिल गिने नहीं गए: %1$s</string>
     <string name="card_bank_label">बैंक के अनुसार कितना बाकी है</string>
     <string name="reminders_cards">कार्ड के बिल</string>
     <string name="notify_group_cards">कार्ड के देय बिल</string>
