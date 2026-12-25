@@ -244,7 +244,7 @@ data class AlertCount(val all: Int = 0, val new: Int = 0)
 @Composable
 fun rememberAlertCount(viewModel: AlertsViewModel = hiltViewModel()): AlertCount {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onShown() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onShown(isUrgent = false) }
     return AlertCount(state.alerts.size, state.newCount)
 }
 

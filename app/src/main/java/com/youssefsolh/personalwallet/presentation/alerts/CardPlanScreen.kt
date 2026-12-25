@@ -286,13 +286,13 @@ private fun SilencedNote(group: ReminderKind, onOpenGroup: (ReminderKind) -> Uni
 private fun daysText(days: Int): String =
     if (days == 0) stringResource(R.string.plan_on_the_day) else pluralStringResource(R.plurals.reminders_before_days, days, days)
 
-/** A plan in one line, such as "3 days before, on the due day · Normal". */
+/** A plan in one line, such as "3 days before · On the due day · Normal". */
 @Composable
 internal fun planSummary(plan: CardReminderPlan): String {
     if (!plan.isOn) return stringResource(R.string.plan_off)
     val days = CardReminderPlan.DAYS_BEFORE.filter { it in plan.daysBefore }.map { daysText(it) }
     val kind = stringResource(plan.kind.label)
-    return if (days.isEmpty()) kind else "${days.joinToString(stringResource(R.string.list_separator))} · $kind"
+    return (days + kind).joinToString(" · ")
 }
 
 /** On the page of a card: when its bills are mentioned, and whether anything can reach the user at all. */
