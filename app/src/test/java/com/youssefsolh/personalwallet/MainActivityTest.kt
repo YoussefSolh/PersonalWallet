@@ -202,6 +202,7 @@ class MainActivityTest {
         val activity = start(launcherIcon)
         waitFor(firstScreen)
         tap(R.string.first_start_begin)
+        tap(R.string.guide_offer_later)
         waitFor(firstWallet)
         waitFor(home)
 
@@ -224,6 +225,7 @@ class MainActivityTest {
         assertThat(runBlocking { database.ownerDao().lastChanges() }).isEmpty()
         assertThat(runBlocking { app.dataStore.data.first() }.asMap().keys).doesNotContain(lastImport)
         tap(R.string.first_start_begin)
+        tap(R.string.guide_offer_later)
         waitFor(firstWallet)
     }
 
