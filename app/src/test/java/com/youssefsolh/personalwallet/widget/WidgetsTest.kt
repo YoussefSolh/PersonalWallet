@@ -230,6 +230,6 @@ class WidgetsTest {
         WidgetDays(app).planNext()
         alarms.scheduledAlarms.single().operation!!.send()
         shadowOf(Looper.getMainLooper()).idle()
-        eventually { verify(exactly = 1) { app.updater.updateInBackground(any()) } }
+        eventually { coVerify(exactly = 1) { app.updater.update() } }
     }
 }

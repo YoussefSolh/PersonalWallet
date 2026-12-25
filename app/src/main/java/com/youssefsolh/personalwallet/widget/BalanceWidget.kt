@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.widget
 
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.os.Bundle
@@ -176,16 +177,6 @@ class BalanceWidgetUpdater @Inject constructor(
         ids.forEach { id -> updateAppWidget(id, build(state, getAppWidgetOptions(id), fromWallpaper).paint(fromWallpaper)) }
         return true
     }
-
-    fun updateInBackground(onDone: () -> Unit) {
-        scope.launch {
-            try {
-                update()
-            } finally {
-                onDone()
-            }
-        }
-    }
 }
 
 /** The width is zero where the home screen does not tell. */
@@ -217,19 +208,29 @@ abstract class WidgetProvider : AppWidgetProvider() {
         fun updater(): BalanceWidgetUpdater
     }
 
-    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = update(context)
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = updateWidgets(context)
 
     /** The widget was made wider or narrower. */
-    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, newOptions: Bundle) = update(context)
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, newOptions: Bundle) =
+        updateWidgets(context)
 
     /** The last one was removed. */
-    override fun onDisabled(context: Context) = update(context)
+    override fun onDisabled(context: Context) = updateWidgets(context)
+}
 
-    private fun update(context: Context) {
-        val pending = goAsync()
-        EntryPointAccessors.fromApplication(context.applicationContext, Dependencies::class.java)
-            .updater()
-            .updateInBackground(onDone = pending::finish)
+private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+/** Keeps the app alive until the widgets are up to date. The system allows some seconds. */
+internal fun BroadcastReceiver.updateWidgets(context: Context) {
+    val pending = goAsync()
+    scope.launch {
+        try {
+            EntryPointAccessors.fromApplication(context.applicationContext, WidgetProvider.Dependencies::class.java).updater().update()
+        } catch (e: Exception) {
+            Log.w("Widget", "Updating the widgets failed", e)
+        } finally {
+            pending.finish()
+        }
     }
 }
 
