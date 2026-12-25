@@ -34,18 +34,19 @@ internal class DayFinder(private val vocabulary: Vocabulary, context: SentenceCo
         val found = mutableListOf<FoundDay>()
         var place = 0
         while (place < tokens.size) {
-            val day = if (isFree(place)) at(tokens, place, isFree, isCurrencyAt) else null
+            // With "last" or "morning" around it: in "senin kemarin" the second word is no day of its own
+            val day = if (isFree(place)) at(tokens, place, isFree, isCurrencyAt)?.let { withWordsAround(tokens, it, isFree) } else null
             if (day != null) found += day
             place = day?.end ?: (place + 1)
         }
-        // "Friday the 5th" is one day, and the number says it more exactly
-        return found.map { withWordsAround(tokens, it, isFree) }
+        return found
     }
 
     private fun at(tokens: List<Token>, place: Int, isFree: (Int) -> Boolean, isCurrencyAt: (Int) -> Boolean): FoundDay? =
         ago(tokens, place)
             ?: vocabulary.daysAgo.at(tokens, place)?.let { FoundDay(place, place + it.length, today - it.value) }
             ?: written(tokens, place)
+            ?: withYearFirst(tokens, place, isCurrencyAt)
             ?: withMonth(tokens, place, isCurrencyAt)
             ?: ofThisMonth(tokens, place, isFree, isCurrencyAt)
             ?: weekday(tokens, place, isFree)
@@ -59,8 +60,9 @@ internal class DayFinder(private val vocabulary: Vocabulary, context: SentenceCo
             (token.toSmallNumber() ?: return null) to 1
         } else {
             val word = vocabulary.numbers.at(tokens, numberPlace)
-            // "A week ago"
-            if (word == null) 1 to (if (vocabulary.agoUnits.at(tokens, numberPlace) != null) 0 else return null) else word.value.value.toInt() to word.length
+            // "A week ago". The Indonesian "minggu lalu" is some day last week
+            val isOne = vocabulary.agoUnits.at(tokens, numberPlace) != null && vocabulary.unclearWeekdays.at(tokens, numberPlace) == null
+            if (word == null) 1 to (if (isOne) 0 else return null) else word.value.value.toInt() to word.length
         }
         val unit = vocabulary.agoUnits.at(tokens, numberPlace + length) ?: return null
         val end = numberPlace + length + unit.length
@@ -119,6 +121,15 @@ internal class DayFinder(private val vocabulary: Vocabulary, context: SentenceCo
         return FoundDay(place, end, day)
     }
 
+    /** "2026年12月5日" */
+    private fun withYearFirst(tokens: List<Token>, place: Int, isCurrencyAt: (Int) -> Boolean): FoundDay? {
+        val year = tokens[place].takeIf { it.text.length == 4 }?.toSmallNumber()?.takeIf { it in YEARS } ?: return null
+        val start = place + 1 + (vocabulary.yearWords.at(tokens, place + 1)?.length ?: return null)
+        val month = vocabulary.months.at(tokens, start) ?: return null
+        val day = dayNumberAt(tokens, start + month.length)?.takeIf { !isCurrencyAt(it.end) } ?: return null
+        return FoundDay(place, day.end, dayIn(year, month.value, day.day) ?: return null)
+    }
+
     /** "The 5th of December 2026", "December 5", "12月5日". */
     private fun withMonth(tokens: List<Token>, place: Int, isCurrencyAt: (Int) -> Boolean): FoundDay? {
         val start = place + (vocabulary.beforeDayNumber.at(tokens, place)?.length ?: 0)
@@ -151,7 +162,9 @@ internal class DayFinder(private val vocabulary: Vocabulary, context: SentenceCo
         val between = vocabulary.betweenDayAndMonth.at(tokens, end)?.length ?: if (tokens.getOrNull(end)?.text == ",") 1 else 0
         val year = tokens.getOrNull(end + between)?.takeIf { it.isNumber && it.text.length == 4 }?.toSmallNumber()
             ?.takeIf { it in YEARS && !isCurrencyAt(end + between + 1) }
-        return FoundDay(first, if (year == null) end else end + between + 1, dayIn(year, month, day) ?: return null)
+        val yearEnd = end + between + 1
+        val last = if (year == null) end else yearEnd + (vocabulary.yearWords.at(tokens, yearEnd)?.length ?: 0)
+        return FoundDay(first, last, dayIn(year, month, day) ?: return null)
     }
 
     /** "On the 5th", "el 5", "5号". */
@@ -197,7 +210,10 @@ internal class DayFinder(private val vocabulary: Vocabulary, context: SentenceCo
         val end = place + found.length
         if (clear == null) {
             val isAtEdge = end == tokens.size || !isFree(end) || !tokens[end].isWord
-            if (vocabulary.beforeDay.before(tokens, place) == null && !isAtEdge) return null
+            // "Quinta passada" is a Thursday, but "minggu lalu" is last week
+            val hasWordAfter = vocabulary.afterDay.at(tokens, end) != null && vocabulary.afterAgo.at(tokens, end) == null
+            val isCounted = tokens.getOrNull(place - 1)?.isNumber == true && vocabulary.agoUnits.at(tokens, place) != null
+            if (isCounted || vocabulary.beforeDay.before(tokens, place) == null && !isAtEdge && !hasWordAfter) return null
         }
         val daysBack = Math.floorMod(weekdayOf(today) - found.value, 7)
         return FoundDay(place, end, today - if (daysBack == 0) 7 else daysBack, isExact = false)

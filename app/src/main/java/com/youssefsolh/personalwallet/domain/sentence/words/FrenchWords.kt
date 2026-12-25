@@ -4,7 +4,7 @@ import com.youssefsolh.personalwallet.domain.sentence.SentenceWords
 
 internal val frenchWords = SentenceWords(
     daysAgo = mapOf(
-        0 to "aujourd'hui, aujourd hui, ce matin, cet après-midi, ce soir, ce midi, à l'instant, maintenant, tout à l'heure",
+        0 to "aujourd'hui, aujourd hui, ce matin, cet après-midi, ce soir, ce midi",
         1 to "hier, hier soir, hier matin, hier après-midi, hier midi, la veille, cette nuit",
         2 to "avant-hier, avant hier, avant-hier soir"
     ),
@@ -23,13 +23,14 @@ internal val frenchWords = SentenceWords(
     dayWords = "jour, jours",
     weekWords = "semaine, semaines",
 
-    numbers = "un=1, une=1, deux=2, trois=3, quatre=4, cinq=5, six=6, sept=7, huit=8, neuf=9, dix=10, onze=11, douze=12, treize=13, quatorze=14, " +
+    numbers = "demi-million=500000, demi million=500000, un=1, une=1, deux=2, trois=3, quatre=4, cinq=5, six=6, sept=7, huit=8, neuf=9, dix=10, onze=11, douze=12, treize=13, quatorze=14, " +
         "quinze=15, seize=16, dix-sept=17, dix-huit=18, dix-neuf=19, dix sept=17, dix huit=18, dix neuf=19, vingt=20, trente=30, quarante=40, " +
         "cinquante=50, soixante=60, septante=70, huitante=80, octante=80, nonante=90, quatre-vingt=80, quatre-vingts=80, quatre vingt=80, " +
         "quatre vingts=80, cent=100, cents=100, mille=1000, k=1000, million=1000000, millions=1000000",
     numberJoins = "et, -",
     fractionsAfter = "et demi=0.5, et demie=0.5, et quart=0.25",
     pointWords = "virgule, point",
+    pairsAreDecimals = true,
     sixtyGoesOn = true,
 
     currencies = mapOf(
@@ -72,9 +73,9 @@ internal val frenchWords = SentenceWords(
         "personnes, personne, amis, enfants, adultes, places, place, billets de, billets, tickets, ticket, nuits, nuit, heure, heures, h, minutes, minute, min, " +
         "jours, jour, semaines, semaine, mois, ans, an, années, année, fois, go, mo, kwh, tranches, " +
         "cafés, bières, croissants, baguettes, pizzas, œufs, oeufs, pommes, livres de, pains",
-    numberedThings = "numéro, no, nº, n°, chapitre, saison, épisode, windows, iphone, galaxy, pixel, ipad, ps, playstation, xbox, taille, pointure, niveau, version, " +
-        "volume, tome, commande, facture, porte, étage, quai, page, classe, autoroute, sortie, semaine, partie, terminal",
-    sometimesNumbered = "bus, ligne, tram, tramway, train, métro, chambre, siège, vol, table, appartement, appart, bâtiment, maison, zone, top, taxi, route",
+    numberedThings = "numéro, no, nº, n°, chapitre, saison, épisode, windows, iphone, galaxy, pixel, ipad, ps, playstation, xbox, taille, pointure, " +
+        "niveau, version, volume, tome, page",
+    sometimesNumbered = "commande, facture, porte, étage, quai, classe, autoroute, sortie, semaine, partie, terminal, bus, ligne, tram, tramway, train, métro, chambre, siège, vol, table, appartement, appart, bâtiment, maison, zone, top, taxi, route",
     pluralEnding = "s",
     beforeTime = "à partir de, jusqu'à, vers",
     unclearBeforeTime = "à",
@@ -91,22 +92,24 @@ internal val frenchWords = SentenceWords(
 
     beforeAmount = "pour, pour seulement, à, de, coûte, coûtent, m'a coûté, a coûté, ont coûté, coûté, j'ai payé, payé, j'ai dépensé, dépensé, était, c'était, ça fait, " +
         "ça m'a coûté, environ, seulement, juste, prix, montant, valeur, soit, un total de, total, au total, en tout, total de, pour un total de, -, –, —, :, =, +, ~",
-    afterAmount = "au total, en tout, total, seulement, environ, chacun, chacune, pièce, de, d', /-",
+    afterAmount = "au total, en tout, total, seulement, environ, chacun, chacune, pièce, /-",
     more = "plus pourboire, plus le pourboire, plus un pourboire, et pourboire, et le pourboire, plus tva, plus livraison, plus la livraison, plus frais, plus, hors taxes, et quelques",
+    tips = "pourboire, pourboires",
+    beforeUnpaid = "au lieu de, au lieu des, à la place de, et non, et pas, pas, avant, prix normal, prix initial, normalement",
     between = "entre",
     or = "ou, peut-être, ou peut-être, à, a, jusqu'à",
     nameJoins = "et, ou",
     spending = "payé, dépensé, acheté, j'ai payé, j'ai acheté, j'ai dépensé, payer, acheter, dépense, achat, commandé, réglé, coûté, coûte, on a payé",
-    income = "salaire, paie, paye, reçu, j'ai reçu, gagné, j'ai gagné, touché, j'ai touché, encaissé, revenu, revenus, remboursement, remboursé, prime, on m'a payé, " +
+    income = "salaire, travail indépendant, reçu, j'ai reçu, gagné, j'ai gagné, touché, j'ai touché, encaissé, revenu, revenus, remboursement, remboursé, prime, on m'a payé, " +
         "m'a payé, m'a donné, on m'a donné, vendu, j'ai vendu, vente de, pension, retraite, allocation, allocations, allocs, m'a envoyé, m'a offert, cashback, dividendes, bourse",
     transfer = "transféré, transfert, transférer, virement, viré, retiré, retrait, déposé, versé sur, mis de côté",
     sending = "envoyé, mis, versé, transféré, j'ai envoyé, j'ai mis, viré",
     toWallet = "à, à mon, à ma, sur, sur mon, sur ma, sur le, sur la, vers, vers mon, vers le, dans, dans mon, au, au compte",
     payable = "frais, frais de, commission, frais du, commission de",
     debt = "prêté, j'ai prêté, emprunté, j'ai emprunté, me doit, doit, je dois, dois, dette, m'a remboursé, j'ai remboursé, m'a prêté, remboursé à",
-    beginnings = "je, j'ai, on a, ai, payé, dépensé, acheté, j'ai payé, j'ai dépensé, j'ai acheté, commandé, reçu, j'ai reçu, gagné, touché, réglé, et, pour, en, à, au, aux, de, du, des, d', la, " +
+    beginnings = "à l'instant, maintenant, tout à l'heure, je, j'ai, on a, ai, payé, dépensé, acheté, j'ai payé, j'ai dépensé, j'ai acheté, commandé, reçu, j'ai reçu, gagné, touché, réglé, et, pour, en, à, au, aux, de, du, des, d', la, " +
         "le, les, l', un, une, mon, ma, mes, avec, par, sur, c'était, était, ajoute, ajouter, note, noter, dépense, dépense de, dépense pour, achat, achat de, achat d', nouvelle dépense, " +
         "s'il te plaît, aussi, puis, depuis, via, plus, euh, ou, j'ai touché, j'ai gagné, paiement, paiement de, chez, dans",
-    endings = "pour, en, à, au, aux, de, du, des, d', la, le, les, un, une, mon, ma, avec, par, sur, et, était, c'était, coûte, a coûté, m'a coûté, coûté, payé, réglé, dépensé, ça fait, soit, environ, " +
+    endings = "à l'instant, maintenant, tout à l'heure, pour, en, à, au, aux, de, du, des, d', la, le, les, un, une, mon, ma, avec, par, sur, et, était, c'était, coûte, a coûté, m'a coûté, coûté, payé, réglé, dépensé, ça fait, soit, environ, " +
         "seulement, juste, depuis, via, s'il te plaît, qui a coûté, qui m'a coûté, plus, ou, ça m'a coûté, j'ai payé, dans"
 )

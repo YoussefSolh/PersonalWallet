@@ -15,15 +15,24 @@ internal class Token(
     /** No space between this one and the one before. */
     val isGlued: Boolean,
     /** What it is compared by: the word itself first, then without what the language writes in front of or behind it. */
-    val forms: List<String>
+    val forms: List<String>,
+    /** Its last sign and the first one of the next belong to one word, as in Chinese, where nothing else shows it. */
+    val belongsToNext: Boolean = false
 ) {
     val key: String get() = forms.first()
     val isNumber: Boolean get() = kind == TokenKind.NUMBER
+    /** A short code in capitals, such as that of an airline. Its number is a name. */
+    fun isCode(): Boolean = kind == TokenKind.WORD && text.length in 1..3 && text.all { it in 'A'..'Z' }
     val isWord: Boolean get() = kind == TokenKind.WORD || kind == TokenKind.CHARACTER
 }
 
 /** Cuts texts into [Token]s. [prefixes] and [suffixes] are what the language writes together with a word. */
-internal class Tokenizer(private val prefixes: List<String> = emptyList(), private val suffixes: List<String> = emptyList()) {
+internal class Tokenizer(
+    private val prefixes: List<String> = emptyList(),
+    private val suffixes: List<String> = emptyList(),
+    /** Words of several characters that must not be taken apart. */
+    private val wholeWords: List<String> = emptyList()
+) {
 
     fun cut(text: String): List<Token> {
         val tokens = mutableListOf<Token>()
@@ -36,6 +45,18 @@ internal class Tokenizer(private val prefixes: List<String> = emptyList(), priva
                 isGlued = false
                 continue
             }
+            // "3 ,50" and ",99"
+            if (char in ",." && text.getOrNull(place + 1)?.isDigit() == true && !isGlued(tokens, isGlued)) {
+                val last = tokens.lastOrNull()
+                val end = numberEnd(text, place + 1)
+                val piece = text.substring(place, end)
+                val joins = last != null && last.isNumber && last.text.all { it.isDigit() } && piece.count { it == char } == 1
+                val number = if (joins) tokens.removeAt(tokens.lastIndex).text + piece else piece
+                tokens += Token(if (joins) last!!.start else place, end, number, TokenKind.NUMBER, if (joins) last!!.isGlued else isGlued, listOf(number.toKey()))
+                place = end
+                isGlued = true
+                continue
+            }
             val (end, kind) = when {
                 char.isDigit() -> numberEnd(text, place) to TokenKind.NUMBER
                 char.isIdeograph() -> place + 1 to TokenKind.CHARACTER
@@ -44,12 +65,20 @@ internal class Tokenizer(private val prefixes: List<String> = emptyList(), priva
                 else -> place + 1 to TokenKind.SIGN
             }
             val piece = text.substring(place, end)
-            tokens += Token(place, end, piece, kind, isGlued && tokens.isNotEmpty(), if (kind == TokenKind.WORD) formsOf(piece.toKey()) else listOf(piece.toKey()))
+            val isInWord = kind == TokenKind.CHARACTER && wholeWords.any { word ->
+                (0 until word.length - 1).any { text.startsWith(word, place - it) }
+            }
+            tokens += Token(
+                place, end, piece, kind, isGlued && tokens.isNotEmpty(), if (kind == TokenKind.WORD) formsOf(piece.toKey()) else listOf(piece.toKey()), isInWord
+            )
             place = end
             isGlued = true
         }
         return tokens
     }
+
+    /** Whether a separator stands right behind a word or a number, where it is only a comma. */
+    private fun isGlued(tokens: List<Token>, isGlued: Boolean) = isGlued && tokens.lastOrNull()?.let { it.kind != TokenKind.SIGN || it.text in "'\"" } == true
 
     private fun numberEnd(text: String, start: Int): Int {
         var end = start
@@ -151,7 +180,7 @@ internal class Phrases<T>(entries: List<Pair<String, T>>, tokenizer: Tokenizer =
         (minOf(longest, place) downTo 1).firstNotNullOfOrNull { length -> at(tokens, place - length)?.takeIf { it.length == length } }
 
     private fun Entry<T>.fits(tokens: List<Token>, place: Int): Boolean =
-        place + keys.size <= tokens.size && keys.indices.drop(1).all { keys[it] in tokens[place + it].forms }
+        place + keys.size <= tokens.size && !tokens[place + keys.size - 1].belongsToNext && tokens.getOrNull(place - 1)?.belongsToNext != true && keys.indices.drop(1).all { keys[it] in tokens[place + it].forms }
 
     /** Those with a value that [isWanted]. */
     fun only(isWanted: (T) -> Boolean): Phrases<T> =

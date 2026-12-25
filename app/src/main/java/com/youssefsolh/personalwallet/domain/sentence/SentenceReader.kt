@@ -54,7 +54,6 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
 
     fun read(): ReadSentence {
         val tags = takeTags()
-        val otherKind = otherKind()
         val days = findDays()
         val wallets = names.wallets(tokens, isFree) { place ->
             tokens[place].isWord && days.none { place in it.first until it.end } && vocabulary.numbers.at(tokens, place) == null
@@ -64,14 +63,17 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
         val goesBetweenWallets = isSent || wallets.filter(::isPaidWith).map { it.id }.distinct().size > 1
         if (wallet != null) takeWallet(wallet)
         val day = takeDay()
+        val categories = names.categories(tokens, isFree)
+        val isInName = { place: Int -> categories.any { it.isWhole && place in it.first until it.end } }
+        val otherKind = otherKind(isInName)
 
         val decimals = decimalsOf(spokenCurrency() ?: currencyOf(wallet?.id ?: context.defaultWalletId))
         val style = MoneyStyle(decimalSeparator = context.decimalSeparator, groupingSeparator = context.groupingSeparator)
         val numbers = NumberFinder(vocabulary) { readDigits(it, decimals, style) }.find(tokens, isFree)
-        val amount = AmountFinder(vocabulary, tokens, currencies, decimals, isFree).find(numbers)
+        val amount = AmountFinder(vocabulary, tokens, currencies, decimals, isFree, isInName).find(numbers)
 
         val type = typeOf(amount)
-        val category = categoryOf(names.categories(tokens) { isFree(it) && (amount == null || it !in amount.first until amount.end) }, type)
+        val category = categoryOf(categories.filter { amount == null || it.end <= amount.first || it.first >= amount.end }, type)
         if (amount != null) takeAmount(amount)
 
         return ReadSentence(
@@ -90,13 +92,16 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
     /** "1 200" is one number, whatever separates thousands in the region. In "line 42 350" and "at 8 120" they are two. */
     private fun joinThousands(tokens: List<Token>): List<Token> {
         val joined = mutableListOf<Token>()
+        val isSpaceUsual = context.groupingSeparator?.isWhitespace() == true
         for (token in tokens) {
             val last = joined.lastOrNull()
             val groups = last?.text?.split(' ').orEmpty()
             val belongs = last != null && last.isNumber && token.isNumber && token.start == last.end + 1 &&
                 groups.all { group -> group.all { it.isDigit() } } && groups.first().length <= 3 && groups.drop(1).all { it.length == 3 } &&
                 groups.first().first().digitToInt() != 0 && token.text.takeWhile { it.isDigit() }.length == 3 &&
-                wordsBeforeOtherNumbers.none { it.before(joined, joined.lastIndex) != null }
+                // "245 000" may be thousands, "245 350" may as well be a flight and its price
+                (groups.size > 1 || groups.first().length < 3 || token.text.startsWith("000") || isSpaceUsual && token.text.take(3).endsWith("00")) &&
+                wordsBeforeOtherNumbers.none { it.before(joined, joined.lastIndex) != null } && joined.getOrNull(joined.lastIndex - 1)?.isCode() != true
             if (belongs) {
                 val text = last!!.text + " " + token.text
                 joined[joined.lastIndex] = Token(last.start, token.end, text, TokenKind.NUMBER, last.isGlued, listOf(text))
@@ -127,8 +132,8 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
     }
 
     /** Transfers and debts are not for this form, but what a transfer costs is. */
-    private fun otherKind(): OtherKind? {
-        for (place in tokens.indices.filter(isFree)) {
+    private fun otherKind(isInName: (Int) -> Boolean): OtherKind? {
+        for (place in tokens.indices.filter { !isInName(it) }) {
             for ((words, kind) in listOf(vocabulary.debt to OtherKind.DEBT, vocabulary.transfer to OtherKind.TRANSFER)) {
                 val found = words.at(tokens, place) ?: continue
                 if (vocabulary.payable.at(tokens, place + found.length) == null && vocabulary.payable.before(tokens, place) == null) return kind
@@ -218,8 +223,8 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
 
     private fun categoryOf(found: List<FoundName>, type: TransactionType?): FoundName? {
         val expenses = found.filter { it.type == TransactionType.EXPENSE }
-        // "Gift 20" and "investment 100" are categories of income, but nothing says that it came in
-        val income = found.filter { it.type == TransactionType.INCOME && (type == TransactionType.INCOME || it.isWhole && it.id !in UNCLEAR_INCOME) }
+        // "Gift 20" and "investment 100" may be categories of income, but nothing says that it came in
+        val income = found.filter { it.type == TransactionType.INCOME && (type == TransactionType.INCOME || it.isWhole && saysIncome(it)) }
         val possible = when (type) {
             TransactionType.INCOME -> income
             TransactionType.EXPENSE -> expenses
@@ -229,6 +234,8 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
         val longest = best.maxOfOrNull { it.end - it.first }
         return best.filter { it.end - it.first == longest }.takeIf { names -> names.map { it.id }.distinct().size == 1 }?.first()
     }
+
+    private fun saysIncome(name: FoundName) = (name.first until name.end).any { vocabulary.income.at(tokens, it) != null }
 
     private fun takeAmount(amount: FoundAmount) {
         var first = amount.first
@@ -243,7 +250,7 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
 
     private fun description(category: FoundName?): String {
         val left = trimmed(tokens.indices.filter(isFree))
-        val words = (if (category?.isWhole == true) withoutName(left, category) else left)
+        val words = (if (category?.isWhole == true && category.type == TransactionType.EXPENSE) withoutName(left, category) else left)
             .ifEmpty { category?.let { (it.first until it.end).toList() }.orEmpty() }
         val text = StringBuilder()
         words.forEachIndexed { index, place ->
@@ -297,6 +304,5 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
         const val PUNCTUATION = ".,;:!?-–—+=،؛؟。，、；：！？।~_/*"
         /** The words of a name between "paid" and "back". */
         const val MOST_BETWEEN = 3
-        val UNCLEAR_INCOME = setOf("income_gift", "income_investment")
     }
 }
