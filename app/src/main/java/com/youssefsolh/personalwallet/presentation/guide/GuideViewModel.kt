@@ -1,0 +1,103 @@
+package com.youssefsolh.personalwallet.presentation.guide
+
+import android.util.Log
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.youssefsolh.personalwallet.domain.usecase.HasDueDatesUseCase
+import com.youssefsolh.personalwallet.domain.util.resultOf
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+/**
+ * The tour that is running, for all screens together. It only knows where the user is in the tour. It never
+ * writes any of the user's data; what is entered on the way is saved by the screens, when the user taps on Save.
+ */
+@HiltViewModel
+@OptIn(ExperimentalCoroutinesApi::class)
+class GuideViewModel @Inject constructor(
+    private val memory: GuideMemory,
+    private val hasDueDates: HasDueDatesUseCase,
+    private val savedState: SavedStateHandle
+) : ViewModel() {
+
+    private val _progress = MutableStateFlow(GuideProgress.ofText(savedState[PROGRESS]))
+    val progress: StateFlow<GuideProgress?> = _progress.asStateFlow()
+
+    /** Read only while a tour is running: the start of the app has better things to do. */
+    val facts: StateFlow<GuideFacts> = _progress.map { it != null }.distinctUntilChanged()
+        .flatMapLatest { isRunning -> if (isRunning) flow { emitAll(hasDueDates()) } else flowOf(false) }
+        .map { GuideFacts(hasDueDates = it) }
+        // Then the tour ends with the way to the manual
+        .catch { e ->
+            Log.w(TAG, "Looking for due dates failed", e)
+            emit(GuideFacts())
+        }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, GuideFacts())
+
+    val isOfferOpen: StateFlow<Boolean> = memory.isOfferOpen.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    val openTips: StateFlow<Set<GuideTip>> = memory.openTips.stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+
+    fun start(tour: GuideTour) {
+        go(GuideProgress.start(tour, facts.value))
+        // Whoever has found a tour does not have to be asked any more
+        remember { memory.onOfferAnswered() }
+    }
+
+    fun onSetUp() {
+        end()
+        remember { memory.onSetUp() }
+    }
+
+    fun onLater() = remember { memory.onOfferAnswered() }
+
+    fun onTipRead(tip: GuideTip) = remember { memory.onTipRead(tip) }
+
+    fun onShown() = change { it.shown() }
+
+    fun next() = change { it.next(facts.value) }
+
+    /** "Not now". */
+    fun nextStep() = change { it.nextStep(facts.value) }
+
+    fun withoutTarget() = change { it.withoutTarget(facts.value) }
+
+    fun arrivedAt(place: GuidePlace?, isSaved: Boolean) = change { it.arrivedAt(place, isSaved, facts.value) }
+
+    /** After the user has gone somewhere else and wants to go on. */
+    fun goOn() = change { it.again() }
+
+    fun end() = go(null)
+
+    private fun change(way: (GuideProgress) -> GuideProgress?) {
+        _progress.value?.let { go(way(it)) }
+    }
+
+    private fun go(progress: GuideProgress?) {
+        _progress.value = progress
+        savedState[PROGRESS] = progress?.asText()
+    }
+
+    private fun remember(write: suspend () -> Unit) {
+        viewModelScope.launch { resultOf { write() }.onFailure { Log.w(TAG, "Remembering it failed", it) } }
+    }
+
+    private companion object {
+        const val TAG = "GuideViewModel"
+        const val PROGRESS = "guide_progress"
+    }
+}

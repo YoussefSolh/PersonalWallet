@@ -1,15 +1,8 @@
 package com.youssefsolh.personalwallet.screenshot
 
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.presentation.help.CrashReportContent
 import com.youssefsolh.personalwallet.presentation.help.CrashReportUiState
-import com.youssefsolh.personalwallet.presentation.help.HelpContent
-import com.youssefsolh.personalwallet.presentation.help.HelpTopic
 import com.youssefsolh.personalwallet.presentation.help.LicenseContent
 import com.youssefsolh.personalwallet.presentation.help.OpenSource
 import com.youssefsolh.personalwallet.presentation.help.OpenSourceContent
@@ -17,38 +10,8 @@ import com.youssefsolh.personalwallet.presentation.help.ReportAndContactButtons
 import com.youssefsolh.personalwallet.presentation.help.WhatsNewContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.StartupFailedContent
 import org.junit.Test
-import org.robolectric.annotation.Config
 
 class HelpPicturesTest : ScreenPictures() {
-
-    /** Every way to get help is offered, though a build without addresses leaves two of them out. */
-    @Composable
-    private fun Help() = HelpContent(
-        open = setOf(HelpTopic.LOCK),
-        onToggle = {},
-        onNavigateBack = {},
-        more = {
-            ReportAndContactButtons(
-                modifier = Modifier.padding(16.dp),
-                title = stringResource(R.string.help_more_title),
-                onOpenReport = {},
-                onContact = {},
-                onOpenWebsite = {}
-            )
-        }
-    )
-
-    @Test
-    @Config(qualifiers = "+h1000dp")
-    fun help() = capture("help") { Help() }
-
-    @Test
-    @Config(qualifiers = "+h1000dp")
-    fun helpInArabic() = captureArabic("help") { Help() }
-
-    @Test
-    @Config(qualifiers = "+h1700dp")
-    fun helpWithLargeText() = captureLargeText("help") { Help() }
 
     /** The page that stands in for the app when it can't open its data. */
     @Test

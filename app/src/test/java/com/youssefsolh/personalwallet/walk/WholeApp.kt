@@ -91,6 +91,7 @@ class WholeApp(private val rule: ComposeTestRule, private val timeoutMs: Long = 
     fun setUp(tag: String = "en-US") {
         open(tag)
         tap(R.string.first_start_begin)
+        tap(R.string.guide_offer_later)
         waitFor(hasText(text(R.string.nav_home)) and isSelected())
     }
 
