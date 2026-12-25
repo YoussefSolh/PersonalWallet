@@ -26,6 +26,8 @@ import javax.xml.parsers.DocumentBuilderFactory
  *  - "oneOf": a library no longer contains any of the things it could contain. Find out what it
  *    contains now and describe that under "inside". The "sign" is something that is only in the
  *    library when the described software is: the path of a class, or words in its native code.
+ *
+ * What lies in this project itself and was made by others, such as the icons, stands under "copied".
  */
 
 /** What the build file of a library says. */
@@ -242,6 +244,16 @@ abstract class ListOpenSource : DefaultTask() {
                     throw GradleException("$library no longer contains ${choices.joinToString(" or ") { it.name }}. Describe $what in app/licenses/licenses.json. See app/licenses.gradle.kts.")
                 }
             }
+        }
+
+        (config.getValue("copied") as List<*>).forEach { item ->
+            fun value(key: String) = (item as Map<*, *>).getValue(key) as String
+            entries += mapOf(
+                "name" to value("name"),
+                "source" to value("source"),
+                "licenses" to listOf(value("license")),
+                "parts" to listOf(part("NOTICE", value("notice")), part(value("license"), licenses.first { it.name == value("license") }.text!!))
+            )
         }
 
         val list = mapOf(

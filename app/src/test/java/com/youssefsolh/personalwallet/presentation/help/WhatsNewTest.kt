@@ -84,11 +84,12 @@ class WhatsNewTest {
 
     @Test
     fun `Home points to the newest entry that has something to say in the language`() = runTest {
-        // The last one is not for Russian, but the one before is still news to someone who skipped it
-        assertThat(isShown(known = WhatsNew.V0_3_0, language = "ru")).isTrue()
-        assertThat(isShown(known = WhatsNew.V0_4_0, language = "ru")).isFalse()
-        assertThat(isShown(known = WhatsNew.V0_4_0, language = "en")).isTrue()
-        assertThat(isShown(known = WhatsNew.V0_5_0, language = "en")).isFalse()
+        // The one about sentences is not for Russian, the newest is for everyone
+        for (language in listOf("en", "ru")) {
+            assertThat(isShown(known = WhatsNew.V0_4_0, language = language)).isTrue()
+            assertThat(isShown(known = WhatsNew.V0_5_0, language = language)).isTrue()
+            assertThat(isShown(known = WhatsNew.V0_6_0, language = language)).isFalse()
+        }
     }
 
     @Test

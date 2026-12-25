@@ -42,6 +42,9 @@
     <string name="contact_no_mail_message">Você pode escrever para este endereço de outro dispositivo:</string>
 
     <string name="about_version">Versão %1$s</string>
+    <string-array name="whats_new_0_6_0">
+        <item>Novos ícones, desenhados em um só estilo, para as categorias, as metas de economia e todo o aplicativo. Há cerca de 100 para escolher, com busca. Se você prefere emojis, pode trazê-los de volta nas configurações.</item>
+    </string-array>
     <string-array name="whats_new_0_5_0">
         <item>Registre uma despesa em uma frase, como “café 3,50 ontem dinheiro”. O app preenche o formulário e você salva.</item>
         <item>Você também pode dizê-la, com o microfone do teclado.</item>

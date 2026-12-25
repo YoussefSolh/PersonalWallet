@@ -4,9 +4,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
@@ -30,6 +27,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -154,7 +152,7 @@ fun EditRecurringContent(state: EditRecurringUiState, actions: EditRecurringActi
         actions = {
             if (state.isEditMode && !state.isLoading && state.loadError == null) {
                 IconButton(onClick = actions.onDelete) {
-                    Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.action_delete))
+                    Icon(painterResource(R.drawable.symbol_delete), contentDescription = stringResource(R.string.action_delete))
                 }
             }
         }
@@ -220,7 +218,7 @@ fun EditRecurringContent(state: EditRecurringUiState, actions: EditRecurringActi
                 placeholder = "",
                 onClick = { choosingDate = true },
                 error = state.dateError,
-                trailingIcon = Icons.Default.CalendarToday
+                trailingIcon = R.drawable.symbol_calendar_today
             )
             PickerField(
                 label = stringResource(R.string.recurring_end_label),
@@ -228,7 +226,7 @@ fun EditRecurringContent(state: EditRecurringUiState, actions: EditRecurringActi
                 placeholder = stringResource(R.string.recurring_end_none),
                 onClick = { choosingEnd = true },
                 error = state.endError,
-                trailingIcon = Icons.Default.CalendarToday
+                trailingIcon = R.drawable.symbol_calendar_today
             )
             if (state.endDate != null) {
                 TextButton(onClick = { actions.onEndPicked(null) }) {

@@ -285,6 +285,21 @@ fine, but it should be made on purpose.
 - **The category** comes from the names of the categories first, then from earlier entries with the same or a
   similar description, if these agree.
 
+## Icons and colors
+
+- **Icons are Google's Material Symbols**, rounded, in one weight and one size, as drawable resources.
+  `scripts/import_symbols.py` fetches them. A filled one stands only for what is chosen: the tab that is open.
+- **Categories and goals have drawn icons**, because emoji look different on every phone and next to each other
+  like a rainbow. Every icon stands in the same shape, on a quiet ground.
+- **What is saved is still an emoji.** `CategoryIcon` says which icon is drawn for it. So old backups, exported
+  tables and older versions of the app work as before, and nobody loses anything by going back to emoji.
+- **An emoji without a drawn icon stays an emoji.** It was chosen for what it shows, and the nearest icon would
+  be a guess.
+- **Nine tones instead of any color.** A category keeps the color it is saved with and is shown in the nearest
+  tone. All tones are equally strong, and an icon has a contrast of at least 4.5 to its ground in both themes.
+  They don't follow the wallpaper, so a category always looks the same. Goals have no color and do follow it.
+- **The name of a goal's wallet begins with its emoji** wherever only the name is shown, as in a choice of wallets.
+
 ## Forms and deleting
 
 - **There is one form for income, expenses and transfers**, wherever it is opened from, so that

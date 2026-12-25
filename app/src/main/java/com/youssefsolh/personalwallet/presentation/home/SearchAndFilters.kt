@@ -13,13 +13,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.FilterList
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
@@ -43,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -121,7 +115,7 @@ fun SearchAndFilterButtons(state: TransactionSearchState, controls: SearchContro
         }
     ) {
         Icon(
-            imageVector = if (controls.isSearchOpen) Icons.Default.SearchOff else Icons.Default.Search,
+            painter = painterResource(if (controls.isSearchOpen) R.drawable.symbol_search_off else R.drawable.symbol_search),
             contentDescription = stringResource(if (controls.isSearchOpen) R.string.cd_close_search else R.string.action_search)
         )
     }
@@ -129,7 +123,7 @@ fun SearchAndFilterButtons(state: TransactionSearchState, controls: SearchContro
     IconButton(onClick = { controls.onFilterOpen(true) }) {
         BadgedBox(badge = { if (filterCount > 0) Badge { Text(formatCount(filterCount)) } }) {
             Icon(
-                imageVector = Icons.Default.FilterList,
+                painter = painterResource(R.drawable.symbol_filter_list),
                 contentDescription = if (filterCount > 0) {
                     pluralStringResource(R.plurals.wallet_filters_active, filterCount, filterCount)
                 } else {
@@ -159,13 +153,13 @@ private fun SearchField(text: String, onTextChanged: (String) -> Unit, requestFo
             .padding(start = 16.dp, end = 16.dp, bottom = 4.dp)
             .focusRequester(focusRequester),
         label = { Text(stringResource(R.string.wallet_search_hint)) },
-        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+        leadingIcon = { Icon(painterResource(R.drawable.symbol_search), contentDescription = null) },
         trailingIcon = if (text.isEmpty()) {
             null
         } else {
             {
                 IconButton(onClick = { onTextChanged("") }) {
-                    Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.cd_clear_search))
+                    Icon(painterResource(R.drawable.symbol_close), contentDescription = stringResource(R.string.cd_clear_search))
                 }
             }
         },
@@ -215,7 +209,7 @@ private fun FilterChip(label: String, onRemove: () -> Unit) {
         onClick = onRemove,
         label = { Text(label) },
         modifier = Modifier.semantics { contentDescription = description },
-        trailingIcon = { Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(InputChipDefaults.IconSize)) }
+        trailingIcon = { Icon(painterResource(R.drawable.symbol_close), contentDescription = null, modifier = Modifier.size(InputChipDefaults.IconSize)) }
     )
 }
 
@@ -322,7 +316,7 @@ fun FilterSheetContent(
                         if (isCustom) dialog = FilterDialog.DAYS else onFiltersChanged(filters.copy(period = period, days = null))
                     },
                     label = periodLabel(if (filters.period == period) filters else ListFilters(period = period)),
-                    icon = Icons.Default.DateRange.takeIf { isCustom }
+                    icon = R.drawable.symbol_date_range.takeIf { isCustom }
                 )
             }
         }

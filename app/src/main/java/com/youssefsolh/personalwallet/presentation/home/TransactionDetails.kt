@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.home
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,11 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Handshake
-import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -34,8 +30,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -56,7 +52,6 @@ import com.youssefsolh.personalwallet.domain.model.userDescription
 import com.youssefsolh.personalwallet.domain.usecase.DeletedTransaction
 import com.youssefsolh.personalwallet.presentation.tags.TagsFact
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
-import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.FORM_WIDTH
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
@@ -70,6 +65,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 import com.youssefsolh.personalwallet.presentation.ui.common.opening
 import com.youssefsolh.personalwallet.presentation.ui.common.transactionTitle
+import com.youssefsolh.personalwallet.presentation.ui.icons.CategoryAvatar
 
 /** What can be done with a transaction once its details are open. */
 class TransactionActions(
@@ -281,27 +277,27 @@ fun TransactionDetailsContent(
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (belongsToDebt) {
-                FilledTonalButton(onClick = onOpenDebts) { ButtonContent(Icons.Default.Handshake, stringResource(R.string.debts_title)) }
+                FilledTonalButton(onClick = onOpenDebts) { ButtonContent(R.drawable.symbol_handshake, stringResource(R.string.debts_title)) }
             } else {
                 FilledTonalButton(onClick = onEdit) {
                     // A fee is changed where it was entered
-                    ButtonContent(Icons.Default.Edit, stringResource(if (transaction.isTransferFee) R.string.fee_edit else R.string.action_edit))
+                    ButtonContent(R.drawable.symbol_edit, stringResource(if (transaction.isTransferFee) R.string.fee_edit else R.string.action_edit))
                 }
                 if (transaction.canBeRepeated) {
-                    QuietButton(onClick = onRepeat) { ButtonContent(Icons.Default.Repeat, stringResource(R.string.action_repeat)) }
+                    QuietButton(onClick = onRepeat) { ButtonContent(R.drawable.symbol_repeat, stringResource(R.string.action_repeat)) }
                 }
                 QuietButton(
                     onClick = onDelete,
                     isDestructive = true
-                ) { ButtonContent(Icons.Default.Delete, stringResource(R.string.action_delete)) }
+                ) { ButtonContent(R.drawable.symbol_delete, stringResource(R.string.action_delete)) }
             }
         }
     }
 }
 
 @Composable
-private fun ButtonContent(icon: ImageVector, label: String) {
-    Icon(icon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+private fun ButtonContent(@DrawableRes icon: Int, label: String) {
+    Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
     Text(label)
 }

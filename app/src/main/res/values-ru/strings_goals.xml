@@ -85,8 +85,6 @@
     <string name="goal_submit">Добавить цель</string>
     <string name="goal_name_label">Название</string>
     <string name="goal_name_hint">Например: Отпуск</string>
-    <string name="goal_symbol_choose">Выберите значок</string>
-    <string name="goal_symbol_own">Или введите эмодзи</string>
     <string name="goal_target_label">Сколько накопить</string>
     <string name="goal_currency_locked">Нельзя изменить: у этой цели есть переводы.</string>
     <string name="goal_currency_no_rate">У этой валюты нет курса, поэтому цель не войдёт в общий баланс. Курс можно задать в настройках, в разделе «Валюты».</string>
