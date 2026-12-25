@@ -5,6 +5,13 @@ What each version means for the people who use the app. The form follows
 
 ## [Unreleased]
 
+### Added
+
+- A report as a PDF, for a month, a year or any dates: income, expenses and what is left, compared with
+  the period before, a chart, spending by category, and each wallet with its balance before and after.
+  If you want, it lists every transaction. "Report as PDF" is in the menu of the reports. You can save
+  it, print it, or send it to a partner or the tax office.
+
 ## [0.3.0] - 2026-12-24
 
 ### Added

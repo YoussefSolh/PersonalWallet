@@ -93,7 +93,7 @@ class ExportScreenTest {
         val viewModel = ExportViewModel(
             exporter, app.folder, app.wallets, app.attachments, GetPeriodsUseCase(FakePeriodSettings()), afterClosing, SavedStateHandle()
         )
-        rule.setContent { if (!isClosed) ExportScreen(onNavigateBack = { isClosed = true }, viewModel = viewModel) }
+        rule.setContent { if (!isClosed) ExportScreen(onNavigateBack = { isClosed = true }, onOpenPdf = {}, viewModel = viewModel) }
         // The wallets have been read
         waitFor(button(R.string.export_wallets_some))
     }
