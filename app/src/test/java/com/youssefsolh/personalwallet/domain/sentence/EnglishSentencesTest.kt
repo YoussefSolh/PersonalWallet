@@ -38,7 +38,7 @@ class EnglishSentencesTest {
     @Test
     fun `one amount is taken, and none when it is not clear`() = check.amounts(
         "coffee 5" to "5.00", "bus 42 3" to "3.00", "7 for 2 coffees" to "7.00", "coffee $4" to "4.00", "coffee 4$" to "4.00", "coffee 5usd" to "5.00",
-        "2 pizzas and 3 cokes $25" to "25.00", "size 42 shoes 60" to "60.00", "iphone 15 case 20" to "20.00", "iphone 15" to null,
+        "2 pizzas and 3 cokes $25" to "25.00", "size 42 shoes 60" to "60.00", "iphone 15 case 20" to null, "iphone 15" to null,
         "1,200 rent" to "1200.00", "rent 1,250.75" to "1250.75", "coffee 3,50" to "3.50", "2 coffees" to null, "2 kg of rice 8" to "8.00",
         "2kg apples" to null, "coffee 3.50 and cake 4.20" to null, "20 plus tip" to null, "10 or 12 for lunch" to null, "lunch 20 + 5" to null,
         "50 cents gum" to "0.50", "3 dollars 50 coffee" to null, "coffee 3 dollars 50" to "3.50", "coffee 3 dollars and 50 cents" to "3.50",
@@ -46,7 +46,7 @@ class EnglishSentencesTest {
         "dinner at 8pm 30" to "30.00", "bus 20" to "20.00", "season 3 of the show 12" to "12.00", "total 42.10 pizza 20 drinks 22.10" to "42.10",
         "coffee 0" to null, "tax 0105" to null, "coffee" to null, "3 nights hotel 240" to "240.00", "hotel 240 for 3 nights" to "240.00",
         "lunch 12.345" to "12345.00", "coffee 3.5" to "3.50", "phone +201001234567" to null, "2k laptop" to "2000.00", "laptop 1.2k" to "1200.00",
-        "shoes was 80 now 60" to "60.00", "24/7 store 9" to "9.00", "sandwich 6.75 at seven eleven" to "6.75", "bus 42" to "42.00",
+        "shoes was 80 now 60" to null, "24/7 store 9" to "9.00", "sandwich 6.75 at seven eleven" to "6.75", "bus 42" to "42.00",
         "shoes 60 instead of 80" to "60.00", "flight BA 245 350" to "350.00", "flight 245 350" to "350.00", "ticket 245 350" to null, "gum .99" to "0.99", "coffee 3 .50" to "3.50",
         "dinner 20 and tip" to null, "dinner 20 and 3 tip" to null, "tip 3" to "3.00", "train at 8.30 12" to null, "2 coffees at 3.50" to null, "order 50" to "50.00", "between 10 and 12 for lunch" to null, "lunch 10 to 12" to null, "beer 3.50 x 2" to "3.50", "beer 3.50x2" to "3.50", "beer 2 x 3.50" to "3.50", "beer 3 x 2" to null,
         "beer x2 7" to "7.00", "laptop 1 200" to "1200.00", "laptop 1 200.50 yesterday" to "1200.50", "dinner at 8 120" to "120.00", "coffee 5 day before yesterday" to "5.00",

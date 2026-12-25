@@ -97,8 +97,7 @@ internal val frenchWords = SentenceWords(
         "personnes, personne, amis, enfants, adultes, places, place, billets de, billets, tickets, ticket, nuits, nuit, heure, heures, h, minutes, minute, min, " +
         "jours, jour, semaines, semaine, mois, ans, an, années, année, fois, go, mo, kwh, tranches, " +
         "cafés, bières, croissants, baguettes, pizzas, œufs, oeufs, pommes, livres de, pains",
-    numberedThings = "numéro, no, nº, n°, chapitre, saison, épisode, windows, iphone, galaxy, pixel, ipad, ps, playstation, xbox, taille, pointure, " +
-        "niveau, version, volume, tome, page",
+    numberedThings = "numéro, no, nº, n°, chapitre, saison, épisode, taille, pointure, niveau, version, volume, tome, page",
     sometimesNumbered = "commande, facture, porte, étage, quai, classe, autoroute, sortie, semaine, partie, terminal, bus, ligne, tram, tramway, train, métro, chambre, siège, vol, table, appartement, appart, bâtiment, maison, zone, top, route",
     pluralEnding = "s",
     beforeTime = "à partir de, jusqu'à, vers",
@@ -114,12 +113,12 @@ internal val frenchWords = SentenceWords(
         "espèces, espèce, liquide, cash, en liquide", "carte, carte bancaire, carte bleue, carte de crédit, cb, carte de débit, card", "banque, compte bancaire, compte courant, bank"
     ),
 
-    beforeAmount = "pour, pour seulement, à, de, coûte, coûtent, m'a coûté, a coûté, ont coûté, coûté, j'ai payé, payé, j'ai dépensé, dépensé, était, c'était, ça fait, " +
+    beforeAmount = "étaient, pour, pour seulement, à, de, coûte, coûtent, m'a coûté, a coûté, ont coûté, coûté, j'ai payé, payé, j'ai dépensé, dépensé, était, c'était, ça fait, " +
         "ça m'a coûté, environ, seulement, juste, prix, montant, valeur, soit, un total de, total, au total, en tout, total de, pour un total de, -, –, —, :, =, +, ~",
     afterAmount = "au total, en tout, total, seulement, environ, chacun, chacune, pièce, /-",
     more = "plus pourboire, plus le pourboire, plus un pourboire, et pourboire, et le pourboire, plus tva, plus livraison, plus la livraison, plus frais, plus, hors taxes, et quelques",
     tips = "pourboire, pourboires",
-    beforeUnpaid = "au lieu de, au lieu des, à la place de, et non, et pas, pas, avant, prix normal, prix initial, normalement",
+    beforeUnpaid = "au lieu de, au lieu des, à la place de",
     sharedBy = "pour",
     forOne = "chacun, chacune, pièce, la pièce, l'unité, par personne, par tête, le kilo, au kilo, par kilo, l'heure, de l'heure, le litre, le mètre, l'un, unité",
     beforePrice = "à",
@@ -128,13 +127,13 @@ internal val frenchWords = SentenceWords(
     change = "monnaie, rendu, m'a rendu, on m'a rendu, de monnaie",
     percent = "pour cent",
     settling = "remise, réduction, rabais, bon, moins, coupon, bon d'achat",
-    oldPrice = "était à, étaient à, soldé de, coûtait, coûtaient, passé de, passées de",
     between = "entre",
     or = "ou, peut-être, ou peut-être, à, a, jusqu'à",
     nameJoins = "et, ou",
     spending = "payé, dépensé, acheté, j'ai payé, j'ai acheté, j'ai dépensé, payer, acheter, dépense, achat, commandé, réglé, coûté, coûte, on a payé",
     income = "gagné, j'ai gagné, touché, j'ai touché, encaissé, revenu, revenus, remboursement, remboursé, on m'a payé, m'a payé, m'a donné, " +
         "on m'a donné, vendu, j'ai vendu, vente de, allocation, allocations, allocs, m'a envoyé, m'a offert, cashback, dividendes",
+    besideWages = "mensuel, mensuelle, annuel, annuelle, hebdomadaire, entreprise, société, travail, bureau, premier, première, nouveau, mois, année, noël, projet, avance, acompte, net, brut, banque, fin, ce, arrivé, treizième",
     wages = "salaire, travail indépendant, prime, pension, retraite, bourse",
     received = "reçu, j'ai reçu, on a reçu",
     transfer = "transféré, transfert, transférer, virement, viré, retiré, retrait, déposé, versé sur, mis de côté",

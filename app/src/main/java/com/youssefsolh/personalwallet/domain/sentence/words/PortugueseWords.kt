@@ -100,8 +100,7 @@ internal val portugueseWords = SentenceWords(
         "saco, sacos, dúzia, dúzias, pessoas, pessoa, amigos, crianças, adultos, ingressos, ingresso, bilhetes, bilhete, passagens, noites, noite, hora, horas, h, hs, hrs, " +
         "minutos, minuto, min, dias, dia, semanas, semana, meses, mês, anos, ano, vezes, vez, parcelas, gb, mb, kwh, fatias, " +
         "cafés, cervejas, pastéis, ovos, maçãs, pizzas, livros, pães, camisetas",
-    numberedThings = "número, nº, n°, capítulo, temporada, episódio, windows, iphone, galaxy, pixel, ipad, ps, playstation, xbox, tamanho, nível, versão, " +
-        "volume, página",
+    numberedThings = "número, nº, n°, capítulo, temporada, episódio, tamanho, nível, versão, volume, página",
     sometimesNumbered = "pedido, fatura, portão, andar, plataforma, classe, série, rodovia, semana, parte, saída, terminal, ônibus, autocarro, linha, rota, elétrico, bonde, trem, comboio, metrô, metro, quarto, assento, voo, mesa, apartamento, apto, sala, prédio, casa, zona, top",
     pluralEnding = "s",
     beforeTime = "às, até às, até as, pelas, as",
@@ -115,12 +114,12 @@ internal val portugueseWords = SentenceWords(
         "dinheiro, dinheiro vivo, em espécie, espécie, numerário, cash", "cartão, cartão de crédito, cartão de débito, crédito, débito, card", "banco, conta bancária, conta corrente, bank", "pix"
     ),
 
-    beforeAmount = "por, por só, a, de, em, me custou, custou, custaram, custa, custam, paguei, gastei, pagamos, gastamos, foi, foram, deu, era, eram, são, saiu, saiu por, ficou, ficou em, " +
+    beforeAmount = "estava, estavam, estava por, por, por só, a, de, em, me custou, custou, custaram, custa, custam, paguei, gastei, pagamos, gastamos, foi, foram, deu, era, eram, são, saiu, saiu por, ficou, ficou em, " +
         "ficou por, uns, umas, cerca de, quase, só, apenas, preço, valor, quantia, e paguei, e gastei, que custou, um total de, total, no total, ao todo, total de, -, –, —, :, =, +, ~",
     afterAmount = "no total, ao todo, total, só, apenas, cada, mais ou menos, aproximadamente, /-",
     more = "mais gorjeta, mais a gorjeta, e gorjeta, e a gorjeta, mais entrega, mais a entrega, mais frete, mais o frete, mais taxa, mais iva, mais, e pouco, e picos, e tal",
     tips = "gorjeta, gorjetas, caixinha",
-    beforeUnpaid = "em vez de, ao invés de, em lugar de, no lugar de, e não, não, antes, preço original, preço normal, era antes",
+    beforeUnpaid = "em vez de, ao invés de, em lugar de, no lugar de",
     sharedBy = "para, pra, entre",
     forOne = "cada, cada um, cada uma, por pessoa, por cabeça, por unidade, a unidade, o quilo, por quilo, a peça, por hora, a hora, o litro, o metro",
     beforePrice = "a",
@@ -129,13 +128,13 @@ internal val portugueseWords = SentenceWords(
     change = "troco, de troco, me devolveu, me devolveram",
     percent = "por cento",
     settling = "desconto, cupom, cupão, menos, abatimento, vale",
-    oldPrice = "custava, custavam, estava a, estavam a, estava por, era, eram, baixou de, caiu de",
     between = "entre",
     or = "ou, talvez, ou talvez, a, até",
     nameJoins = "e, ou",
     spending = "paguei, gastei, comprei, pagamos, gastamos, compramos, pagar, comprar, gasto, compra, pedi, custou, custaram, encomendei",
     income = "outras receitas, ganhei, ganho, reembolso, restituição, devolução, renda, rendimento, rendimentos, receita, me pagaram, me pagou, " +
         "pagaram-me, pagou-me, me deram, me deu, deram-me, deu-me, vendi, venda de, me transferiu, caiu o salário, cashback, dividendos",
+    besideWages = "mensal, semanal, anual, empresa, trabalho, escritório, primeiro, primeira, novo, mês, ano, natal, natalino, projeto, adiantamento, líquido, bruto, banco, caiu, fim, este, 13º, extra",
     wages = "trabalho autônomo, freela, salário, ordenado, bônus, bónus, décimo terceiro, aposentadoria, pensão, mesada, vencimento",
     received = "recebi, recebido, recebemos",
     transfer = "transferi, transferência, transferir, movi, saquei, saque, levantei, levantamento, depositei, depósito na, depósito em, passei para, guardei",

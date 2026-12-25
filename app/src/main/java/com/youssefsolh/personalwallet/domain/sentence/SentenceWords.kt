@@ -85,6 +85,8 @@ class SentenceWords(
     val currencies: Map<String, String>,
     /** Everyday words, such as "livre", that are a currency only together with a word of [countries]. */
     val currenciesWithCountry: Map<String, String> = emptyMap(),
+    /** Codes of currencies that mean something else here. They count only when the user has added them. */
+    val otherCodes: String = "",
     /** Words for a country by the code of its currency, before or behind the currency: "Canadian" dollars. */
     val countries: Map<String, String> = emptyMap(),
     /** Hundredths, or thousandths where the currency has them. */
@@ -146,8 +148,6 @@ class SentenceWords(
     val percent: String = "",
     /** Discounts and coupons: beside them a second number may be any of these. */
     val settling: String,
-    /** Before the price that something had once: "was 80". */
-    val oldPrice: String,
     /** Before two amounts that are the ends of a range. */
     val between: String,
     /** Between two amounts of which only one is right, or none: "10 or 12", "10 to 12". */
@@ -160,6 +160,8 @@ class SentenceWords(
     val income: String,
     /** Pay for work. It is income only when the sentence is about nothing else: "maid salary 200" was paid by the user. */
     val wages: String,
+    /** Usual words around it that say nothing about who was paid: "monthly", "Christmas". */
+    val besideWages: String,
     /** Says that something came in, which is money only beside an amount or [wages]: not in "received parcel 5". */
     val received: String,
     /** What stands before the one who paid, and can follow [wages]: "salary from Acme". */
@@ -188,10 +190,11 @@ class SentenceWords(
     val article: String = ""
 ) {
     companion object {
-        /** Products whose number is part of the name, everywhere. */
+        /** Products whose number can be a part of the name, everywhere. */
         internal const val MODELS =
             "iphone, ipad, galaxy, pixel, airpods, macbook, playstation, ps, xbox, gta, fifa, windows, rtx, gtx, ryzen, levis, levi's, boeing, airbus, " +
-                "redmi, redmi note, poco, xiaomi, huawei, oppo, realme, kindle, air max, office"
+                "redmi, redmi note, poco, xiaomi, huawei, oppo, realme, kindle, air max, " +
+                "ايفون, آيفون, ويندوز, جالاكسي, आईफोन, आइफोन, আইফোন, айфон, 苹果, 华为, 小米"
 
         /**
          * The languages in which the app offers to read a sentence, by their two-letter codes. There are words for Russian as

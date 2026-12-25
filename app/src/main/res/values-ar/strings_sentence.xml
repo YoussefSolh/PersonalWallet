@@ -11,6 +11,7 @@
     <string name="sentence_amount_missing">لم يكن المبلغ واضحًا. يُرجى إدخاله.</string>
     <string name="sentence_amount_kept">لم يكن في الجملة مبلغ واضح. بقي المبلغ السابق كما هو. يُرجى التحقق منه.</string>
     <string name="sentence_in_future">تذكر الجملة يومًا لم يأتِ بعد. لم يتغيّر التاريخ. يُرجى التحقق منه.</string>
+    <string name="sentence_type_unsure">قد يكون هذا دخلًا. النموذج مخصّص لمصروف. يُرجى التحقق من ذلك في الأعلى.</string>
     <string name="sentence_other_currency">المبلغ بعملة %1$s، لكن عملة المحفظة مختلفة. يُرجى إدخال المبلغ.</string>
     <string name="sentence_is_transfer">يبدو أن هذا تحويل بين المحافظ. الجملة تعبّئ الدخل والمصروفات فقط. للتحويل، اختر «%1$s» في الأعلى.</string>
     <string name="sentence_is_debt">يبدو أن هذا دين. الجملة تعبّئ الدخل والمصروفات فقط. تُضاف الديون في «%1$s».</string>

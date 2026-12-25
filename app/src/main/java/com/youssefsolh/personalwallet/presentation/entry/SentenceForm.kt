@@ -60,14 +60,16 @@ data class FilledIn(
     private val after: AddTransactionUiState,
     /** Why the amount needs a look: the sentence gave none that the form could take. */
     private val aboutAmount: List<UiText> = emptyList(),
-    private val aboutDay: UiText? = null
+    private val aboutDay: UiText? = null,
+    private val aboutType: UiText? = null
 ) {
     /** As long as the form has what it had right after, nothing is lost by going back. */
     fun canBeUndone(state: AddTransactionUiState): Boolean = state.contents() == after.contents()
 
     /** What the user has to look at, as long as they have not changed it. */
     fun notesFor(state: AddTransactionUiState): List<UiText> =
-        aboutAmount.filter { state.amount == after.amount } + listOfNotNull(aboutDay.takeIf { state.ownDay == after.ownDay })
+        aboutAmount.filter { state.amount == after.amount } +
+            listOfNotNull(aboutDay.takeIf { state.ownDay == after.ownDay }, aboutType.takeIf { state.type == after.type })
 }
 
 /**
@@ -195,7 +197,8 @@ internal fun AddTransactionUiState.filledWith(read: ReadSentence, categoryId: St
             before = copy(filledIn = null, sentenceNote = null),
             after = filled,
             aboutAmount = aboutAmount,
-            aboutDay = uiText(R.string.sentence_in_future).takeIf { read.isInFuture }
+            aboutDay = uiText(R.string.sentence_in_future).takeIf { read.isInFuture },
+            aboutType = uiText(R.string.sentence_type_unsure).takeIf { read.isTypeUnsure && filled.type == TransactionType.EXPENSE }
         )
     )
 }

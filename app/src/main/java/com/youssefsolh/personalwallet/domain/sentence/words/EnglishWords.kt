@@ -133,8 +133,7 @@ internal val englishWords = SentenceWords(
         "minute, minutes, min, mins, day, days, week, weeks, month, months, year, years, times, items, slices, pairs, pair, " +
         "year old, percent, off, st, nd, rd, th, inch, stops, players, rides, seater, bedroom, ply, up, " +
         "eggs, beers, coffees, teas, burgers, pizzas, donuts, apples, books, shirts, pounds of, loaves",
-    numberedThings = "number, no, nr, chapter, season, episode, windows, iphone, galaxy, pixel, ipad, playstation, ps, xbox, size, type, level, version, " +
-        "volume, vol, page",
+    numberedThings = "number, no, nr, chapter, season, episode, size, type, level, version, volume, vol, page",
     sometimesNumbered = "order, invoice, ticket number, channel, terminal, class, exit, day, week, part, highway, motorway, gate, platform, floor, grade, bus, line, route, tram, train, metro, room, seat, flight, table, apartment, apt, flat, unit, building, house, area, bay, lot, top",
     pluralEnding = "s",
     beforeTime = "at around, until, till, by",
@@ -154,7 +153,7 @@ internal val englishWords = SentenceWords(
     more = "plus, and tip, and a tip, and tax, and change",
     times = "times",
     tips = "tip, tips, gratuity",
-    beforeUnpaid = "instead of, instead of the, instead of the usual, rather than, not, down from, reduced from, normally, usually, originally, regular price, old price, used to be",
+    beforeUnpaid = "instead of, instead of the, instead of the usual, rather than",
     sharedBy = "for",
     forOne = "a night, a person, a head, a ticket, an hour, a day, each, apiece, a piece, a pop, per, pp, a kilo, the kilo, a pound weight, every one",
     beforePrice = "at, @",
@@ -164,13 +163,13 @@ internal val englishWords = SentenceWords(
     change = "change, got back, back, in change",
     percent = "percent, per cent, pct",
     settling = "discount, less, minus, rebate, coupon, voucher, off, saved, deduction, cashback",
-    oldPrice = "was, were, reduced from, down from, marked down from, before, used to cost, original price",
     between = "between",
     or = "or, maybe, to, till, or maybe, or so",
     nameJoins = "and, or",
     spending = "paid, spent, bought, pay, spend, buy, purchased, cost, costs, ordered",
     income = "earned, earn, got paid, paid me, pays me, refund, refunded, got back, income, sold, tips received, cashback, reimbursement, " +
         "reimbursed, freelance income, dividend, dividends, gave me, sent me, was paid, been paid",
+    besideWages = "monthly, weekly, annual, yearly, year, end, year end, first, second, last, new, christmas, holiday, company, employer, work, office, job, project, advance, payment, net, gross, bank, deposit, month, extra, raise, arrived, came, transfer, full, half, part time",
     wages = "freelance, salary, wage, wages, paycheck, paycheque, payday, bonus, pension, stipend",
     received = "received, receive, won",
     from = "from",

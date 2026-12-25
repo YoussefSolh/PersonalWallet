@@ -527,6 +527,8 @@ class AddTransactionViewModel @Inject constructor(
 
     /** The form as it was before, with the sentence to change it. */
     private fun undoFillingIn() {
+        // What is being saved is this form, not the one from before
+        if (_uiState.value.run { isSaving || isSaved }) return
         val before = _uiState.value.run { filledIn?.takeIf { it.canBeUndone(this) }?.before } ?: return
         selectedType.value = before.type
         _uiState.update {

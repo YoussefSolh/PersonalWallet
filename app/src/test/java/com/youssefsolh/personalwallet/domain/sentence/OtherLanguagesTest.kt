@@ -55,7 +55,7 @@ class OtherLanguagesTest {
             "2 cafés 7" to "7.00", "bus 42 1,50" to "1.50", "loyer 1 200" to "1200.00", "loyer 1 200,50 hier" to "1200.50", "dîner vingt-cinq euros" to "25.00",
             "courses quatre-vingt-dix-sept euros" to "97.00", "courses soixante et onze" to "71.00", "courses soixante-quinze euros" to "75.00", "loyer huit cent cinquante" to "850.00",
             "voiture deux mille cinq cents" to "2500.00", "courses quatre vingt" to "80.00", "café trois euros cinquante" to "3.50", "café 3€50" to "3.50", "café 3 euros et 50 centimes" to "3.50",
-            "chaussures 60 au lieu de 80" to "60.00", "chewing-gum ,99" to "0.99", "3€50 un café" to "3.50", "vol AF 245 350" to "350.00", "café un cinquante" to "1.50", "dîner entre 30 et 40" to null, "dîner 30 ou 40" to null, "dîner 30 plus pourboire" to null, "un café" to null, "un café 2" to "2.00", "dîner à 20h 45" to "45.00",
+            "chaussures 60 au lieu de 80" to "60.00", "chewing-gum ,99" to "0.99", "3€50 un café" to "3.50", "vol AF 245 350" to null, "bus 42 3" to "3.00", "café un cinquante" to "1.50", "dîner entre 30 et 40" to null, "dîner 30 ou 40" to null, "dîner 30 plus pourboire" to null, "un café" to null, "un café 2" to "2.00", "dîner à 20h 45" to "45.00",
             "3 nuits d'hôtel 240" to "240.00", "pointure 42 chaussures 60" to "60.00", "gomme 80 centimes" to "0.80", "deux euros et demi" to "2.50", "taxi 15 lundi" to "15.00",
             "pain 12 aujourd'hui" to "12.00", "pain 3,50 cinq fois" to "3.50"
         )

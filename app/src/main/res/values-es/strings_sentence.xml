@@ -11,6 +11,7 @@
     <string name="sentence_amount_missing">El importe no estaba claro. Escríbelo, por favor.</string>
     <string name="sentence_amount_kept">La frase no tenía un importe claro. Sigue el que había antes. Revísalo, por favor.</string>
     <string name="sentence_in_future">La frase nombra un día que aún no ha llegado. La fecha no ha cambiado. Revísala, por favor.</string>
+    <string name="sentence_type_unsure">Esto puede ser un ingreso. El formulario es para un gasto. Compruébalo arriba, por favor.</string>
     <string name="sentence_other_currency">El importe está en %1$s, pero la billetera tiene otra moneda. Escribe el importe, por favor.</string>
     <string name="sentence_is_transfer">Parece una transferencia entre billeteras. Una frase solo puede rellenar ingresos y gastos. Para una transferencia, elige “%1$s” arriba.</string>
     <string name="sentence_is_debt">Parece una deuda. Una frase solo puede rellenar ingresos y gastos. Las deudas se agregan en “%1$s”.</string>

@@ -241,11 +241,12 @@ fine, but it should be made on purpose.
 
 ## An entry as a sentence
 
-- **An empty field is better than a wrong amount.** Exactly one number becomes the amount: the one with a
-  currency, then the one with decimals. Of two bare numbers neither is taken ("coffee 3 cake 4"), unless the
-  words say what the other one is: "bus 42 3", "2 shirts 40", "dinner 45 for 4", "coffee 4, gave 10",
-  "was 80 now 60". The price of one ("4 each") is not what was paid, so the amount stays empty. Nothing is
-  added up or multiplied. "10 or 12", "20 plus tip" and "20 to 30" leave the amount empty, and the form asks for it.
+- **An empty field is better than a wrong amount.** The number with a currency is the amount, else the one with decimals.
+  Of two or more bare numbers none is taken, with three exceptions: people or things that share a much larger amount
+  over 12 ("45 for 4"), a quantity ("2 kg", "2 shirts"), and a name right before the price ("bus 42 3").
+  Nothing is added up. Change, coupons, banknotes, old prices, tips, ranges and the price of one piece leave the amount
+  empty, and the form asks for it. Rules for paying with a note and for old and new prices existed for a day; they made
+  "gave 20 for 4" a 4.
 - **The rules are the same for all languages, and the words are data** (`domain/sentence/words`), one file for
   each. A language is offered only when it reaches the goal on sentences that the author of the rules has not
   seen: at least 95 percent of the amounts right and no more than 1 percent wrong. `SentenceWords.offered` is
@@ -256,6 +257,9 @@ fine, but it should be made on purpose.
   - The second at c34aeac, 60 in each, most of them with several numbers, because two bare numbers now leave the
     amount empty: 539 right, 50 empty, 11 wrong. Russian and Indonesian missed it with 2 wrong each.
   - The third at 46fb7d4, 60 more for these two: Indonesian passed without a wrong one, Russian missed it with 2 wrong.
+  - Since then two bare numbers stay empty more often, by decision. Of the 60 amounts for each language of the second exam 51
+    to 56 are right (56 to 59 before), and of the third 55 for Indonesian (56 before). None is wrong. The limits for right
+    amounts in the tests went down with that, those for wrong ones and for ordinary sentences did not.
 - **Russian is not offered yet.** Its words and exams stay, and a new exam decides. What still goes wrong: two purchases
   joined by "and", the price of one piece when "each" follows the number of pieces, the abbreviation for watt, which
   is also the one for Tuesday, and a space between thousands in some places.
@@ -265,7 +269,8 @@ fine, but it should be made on purpose.
   Because the app can be wrong about that, a second tap fills in the form all the same.
 - **A currency that is not in the app is recognised too**, by its code or its sign. Its number must not pass for
   one in another currency. Codes that are words as well, such as TRY and ALL, count only in capitals.
-- **Pay is income only when the sentence is about nothing else.** "Salary 3000" came in, "maid salary 200" went out.
+- **Pay is income only when the sentence is about nothing else** but usual words such as "monthly" or "Christmas".
+  "Maid salary 200" stays an expense, and the form asks for a look at the type.
 - **A day to come is named, not taken.** What was paid was paid already, so the form says that the date needs a look.
 - **"5 euros" chooses a wallet in euros** when the sentence names none. Without one the amount stays empty: the
   same number in another currency is another amount.

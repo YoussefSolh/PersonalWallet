@@ -16,6 +16,7 @@
     <string name="sentence_amount_missing">The amount wasn\'t clear. Please enter it.</string>
     <string name="sentence_amount_kept">The sentence gave no clear amount. The one from before is still there. Please check it.</string>
     <string name="sentence_in_future">The sentence names a day to come. The date was not changed. Please check it.</string>
+    <string name="sentence_type_unsure">This may be income. The form is for an expense. Please check it at the top.</string>
     <!-- %1$s is the code of a currency, such as EUR -->
     <string name="sentence_other_currency">The amount is in %1$s, but the wallet has another currency. Please enter the amount.</string>
     <!-- %1$s is the name of what to choose there -->

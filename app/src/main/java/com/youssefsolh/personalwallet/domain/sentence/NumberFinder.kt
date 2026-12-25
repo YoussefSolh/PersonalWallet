@@ -34,7 +34,7 @@ internal class NumberFinder(
             if (number != null) found += number
             place = number?.end ?: (place + 1)
         }
-        return (if (words.pairsAreDecimals) joinPairs(found) else found).filterNot { it.value == SHOP }
+        return (if (words.pairsAreDecimals) joinPairs(found) else found).filterNot { it.isWord && it.value == SHOP }
     }
 
     /** "Three fifty" and "twelve ninety nine". Of more numbers in a row the last two belong together. */

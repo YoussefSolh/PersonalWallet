@@ -21,7 +21,8 @@ internal class CurrencyFinder(private val tokens: List<Token>, vocabulary: Vocab
     private val names: Phrases<Name>
 
     init {
-        val codes = (added.map { it.code } + CurrencySymbols.codes).distinct()
+        val others = vocabulary.words.otherCodes.split(',').map { it.trim() }
+        val codes = (added.map { it.code } + (CurrencySymbols.codes - others.toSet())).distinct()
             .map { code -> code to Name(code, spelling = code.takeIf { it in ALSO_WORDS }) }
         val signs = added.filter { currency -> currency.symbol.isNotBlank() && vocabulary.currencies.none { it.first.equals(currency.symbol, ignoreCase = true) } }
             .map { currency ->

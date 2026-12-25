@@ -37,6 +37,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -1145,5 +1146,38 @@ class AddTransactionViewModelTest {
         open()
         fillIn("taxi 12")
         assertThat(viewModel.uiState.value.categoryId).isEqualTo("leisure")
+    }
+
+    @Test
+    fun `while the form is being saved, undo does nothing`() = runTest(testDispatcher) {
+        val gate = CompletableDeferred<Unit>()
+        coEvery { addTransactionUseCase(capture(saved)) } coAnswers {
+            gate.await()
+            Result.success(Unit)
+        }
+        open()
+        fillIn("taxi 12")
+        viewModel.save()
+        testDispatcher.scheduler.runCurrent()
+        assertThat(viewModel.uiState.value.isSaving).isTrue()
+        viewModel.sentence.onUndo()
+        assertThat(viewModel.uiState.value.isSaving).isTrue()
+        assertThat(viewModel.uiState.value.amount).isEqualTo("12.00")
+        gate.complete(Unit)
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertThat(viewModel.uiState.value.isSaved).isTrue()
+        viewModel.sentence.onUndo()
+        assertThat(viewModel.uiState.value.isSaved).isTrue()
+        coVerify(exactly = 1) { addTransactionUseCase(any()) }
+    }
+
+    @Test
+    fun `pay that may be income asks for a look at the type`() = runTest(testDispatcher) {
+        open()
+        fillIn("salary acme 3000")
+        assertThat(viewModel.uiState.value.type).isEqualTo(TransactionType.EXPENSE)
+        assertThat(notes).containsExactly(uiText(R.string.sentence_type_unsure))
+        viewModel.onTypeSelected(TransactionType.INCOME)
+        assertThat(notes).isEmpty()
     }
 }

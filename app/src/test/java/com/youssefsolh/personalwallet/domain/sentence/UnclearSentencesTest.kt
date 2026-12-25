@@ -22,8 +22,8 @@ class UnclearSentencesTest {
     @Test
     fun `of two bare numbers neither is taken`() = check("en") {
         amounts(
-            "shoes 80 discount 20" to null, "shoes 80 coupon 20" to null, "shoes 50 euros coupon 20 euros" to null, "taxi 17 change 3" to null, "taxi 17, gave 20 got 3 back" to "17.00",
-            "beer 5 at pier 39" to null, "80 for levis 501" to "80.00", "coffee 3 cake 4" to null, "milk 2 bread 3 eggs 4" to null, "gas 40 on 5" to null, "20 lunch 5 coffee" to null,
+            "shoes 80 discount 20" to null, "shoes 80 coupon 20" to null, "shoes 50 euros coupon 20 euros" to null, "taxi 17 change 3" to null, "taxi 17, gave 20 got 3 back" to null,
+            "beer 5 at pier 39" to null, "80 for levis 501" to null, "coffee 3 cake 4" to null, "milk 2 bread 3 eggs 4" to null, "gas 40 on 5" to null, "20 lunch 5 coffee" to null,
             "dinner 60 at studio 54" to null, "coffee 3.50 and cake 4" to null, "shirts 3 at 10" to null, "3 for 10" to null, "taxi 17 change 3.50" to null, "train 40 coffee 5" to null, "car 5 k" to null
         )
     }
@@ -32,7 +32,7 @@ class UnclearSentencesTest {
     fun `where the words say what the other number is, the amount is clear`() = check("en") {
         amounts(
             "dinner 45 for 4" to "45.00", "dinner 45 for two" to "45.00", "lunch 25 for 2 yesterday" to "25.00", "2 shirts 40" to "40.00", "bus 42 3" to "3.00", "size 42 shoes 60" to "60.00",
-            "apartment 12 repair 300" to "300.00", "parking 6 level 3" to "6.00", "2 coffees 7" to "7.00", "dinner at 8 120" to "120.00", "12 roses 35" to "35.00", "coffee 3 dollars for 2" to "3.00", "coffee 3.50 at 8" to "3.50"
+            "parking 6 level 3" to "6.00", "2 coffees 7" to "7.00", "dinner at 8 120" to "120.00", "12 roses 35" to "35.00", "coffee 3 dollars for 2" to "3.00", "coffee 3.50 at 8" to "3.50"
         )
     }
 
@@ -105,26 +105,75 @@ class UnclearSentencesTest {
             "hi" to "पेन 4 प्रति पीस", "bn" to "কলম 4 প্রতিটা", "zh" to "笔每支4元"
         )
         for ((language, sentence) in each) check(language) { amounts(sentence to null) }
-        check("en") { amounts("rice 4 per kilo" to null, "2 nights at 95" to null, "2 coffees at 3.50" to null, "3 pens 4 at the shop" to "4.00", "rice 4/kg" to null, "3 pens 4 each total 12" to "12.00", "3 pens 4 each 12" to "12.00") }
+        check("en") { amounts("rice 4 per kilo" to null, "2 nights at 95" to null, "2 coffees at 3.50" to null, "3 pens 4 at the shop" to "4.00", "rice 4/kg" to null, "3 pens 4 each total 12" to "12.00", "3 pens 4 each 12" to null) }
     }
 
     @Test
-    fun `the note that was handed over is not the price`() {
-        val paid = mapOf(
-            "en" to listOf("coffee 4 paid with 10", "groceries 4 gave 100", "coffee 4 paid with a 50 note", "coffee 4 gave 10 change 6"), "ar" to listOf("قهوة 4 دفعت له 10", "قهوة 4 اديته 10"),
-            "es" to listOf("café 4 pagué con 10", "café 4 pagué con un billete de 10"), "fr" to listOf("café 4 payé avec 10", "café 4 payé avec un billet de 10"), "pt" to listOf("café 4 paguei com 10", "café 4 com uma nota de 10"),
-            "ru" to listOf("кофе 4 дал 10"), "id" to listOf("kopi 4 kasih 10", "kopi 4 bayar pakai uang 10"), "hi" to listOf("चाय 4 10 का नोट दिया"), "bn" to listOf("চা 4 10 টাকার নোট দিলাম"), "zh" to listOf("咖啡4元给了10元")
+    fun `whatever was handed over leaves the amount open`() {
+        val sentences = mapOf(
+            "en" to listOf("coffee 4 paid with 10", "gave 20 for 4", "paid with 50 for 3", "gave 50 for 2 shirts and 3", "gave omar 20 coffee 3", "coffee 4 gave 10 change 6", "taxi 17, gave 20 got 3 back"),
+            "ar" to listOf("قهوة 4 دفعت له 10", "دفعت له 20 ل 3", "اعطيته 20 ل 4", "الباقي 5 دفعت 20"), "es" to listOf("café 4 pagué con 10", "le di 20 para 4"), "fr" to listOf("café 4 payé avec 10", "donné 20 pour 4"),
+            "pt" to listOf("café 4 paguei com 10", "dei 20 para 4"), "ru" to listOf("кофе 4 дал 10"), "id" to listOf("kopi 4 kasih 10"), "hi" to listOf("चाय 4 10 का नोट दिया"), "bn" to listOf("চা 4 10 টাকার নোট দিলাম"), "zh" to listOf("咖啡4给了10")
         )
-        for ((language, list) in paid) check(language) { for (sentence in list) amounts(sentence to "4.00") }
-        check("en") { amounts("gave 10 change 6" to null, "groceries 80 paid 100 got 20 back" to "80.00", "coffee 10 gave 4" to null, "gave 20 to charity" to "20.00", "coffee 4 gave 10 change 5" to null) }
+        for ((language, list) in sentences) check(language) { for (sentence in list) amounts(sentence to null) }
+        check("en") { amounts("gave 20 to charity" to "20.00", "gave 20 to 2 kids" to "20.00") }
     }
 
     @Test
-    fun `what the wording makes certain`() = check("en") {
+    fun `an old and a new price leave the amount open`() {
+        val sentences = mapOf(
+            "en" to listOf("shoes was 80 now 60", "before 80 now 60", "shoes were 80 socks 5", "taxi was 20 tip 2", "lunch was 12 coffee 5", "lunch was 12 coffee was 5"), "ar" to listOf("الغدا كان 20 والقهوة 5"),
+            "es" to listOf("antes 80 ahora 60"), "fr" to listOf("avant 80 maintenant 60"), "zh" to listOf("晚饭本来80现在60")
+        )
+        for ((language, list) in sentences) check(language) { for (sentence in list) amounts(sentence to null) }
+    }
+
+    @Test
+    fun `was before one amount says nothing`() {
+        val sentences = mapOf(
+            "en" to listOf("dinner was 45 for 4", "dinner was 45 for two", "the bill was 45 for 3", "dinner was 45 with 3 friends"), "ar" to listOf("العشا كان 45 ل 4", "العشا كان ب 45 لأربعة"),
+            "es" to listOf("la cena era 45 para 4", "la cena fue 45 para 4", "cena eran 45 para 4"), "fr" to listOf("le dîner était 45 pour 4"), "pt" to listOf("o jantar era 45 para 4", "o jantar foi 45 para 4", "jantar estava 45 para 4")
+        )
+        for ((language, list) in sentences) check(language) { for (sentence in list) amounts(sentence to "45.00") }
+    }
+
+    @Test
+    fun `for so many is only clear beside a much larger amount`() = check("en") {
         amounts(
-            "45 for 5 plates" to "45.00", "shoes was 80 now 60" to "60.00", "shoes 60 was 80" to "60.00", "shoes reduced from 80 to 60" to "60.00", "water 6x1.5l 4" to "4.00", "levis 501 80" to "80.00",
-            "rolls 3 rolls 6" to "6.00", "shoes was 60 now 80 or 90" to null
+            "eggs 12 for 3" to null, "donuts 6 for 5" to null, "socks 5 for 4" to null, "oranges 10 for 2" to null, "lunch 12 for 14" to null, "books 30 for 20" to null, "45 for 5 plates" to "45.00",
+            "coffee 3 for 2 people" to "3.00"
         )
+    }
+
+    @Test
+    fun `the number of a bus or a room is a name only right before the price`() {
+        val sentences = mapOf(
+            "en" to listOf("lunch 12 bus 3", "bus 3 lunch 12", "room 80 dinner 90", "house 500 food 40", "train 2 coffee 5", "exit 3 taxi 20", "class 15 lunch 20", "iphone 900 case 20", "TV 300 lamp 400", "apartment 12 repair 300", "laptop 2020 mouse 2030"),
+            "es" to listOf("bus 3 comida 12"), "fr" to listOf("bus 3 repas 12"), "pt" to listOf("ônibus 3 almoço 12"), "zh" to listOf("公交3午饭12")
+        )
+        for ((language, list) in sentences) check(language) { for (sentence in list) amounts(sentence to null) }
+        check("en") { amounts("bus 42 3" to "3.00", "bus 42 yesterday 3" to "3.00", "iphone 15 900" to "900.00", "insurance 2026 450" to "450.00", "BA 245 350" to "350.00", "size 42 shoes 60" to "60.00") }
+    }
+
+    @Test
+    fun `quantities are not prices`() = check("en") {
+        amounts("water 6x1.5l 4" to "4.00", "paper 3 rolls 6" to "6.00", "levis 501 80" to "80.00", "2 cola 4 chips 3" to null, "3 oranges 2" to null, "12 a head 48" to null)
+    }
+
+    @Test
+    fun `the price of seven eleven is one in digits`() = check("en") {
+        amounts("lunch 7.11 dollars" to "7.11", "lunch $7.11" to "7.11", "coffee 7.11" to "7.11", "seven eleven snacks 6" to "6.00")
+    }
+
+    @Test
+    fun `the electricity company of Indonesia is no currency`() {
+        val indonesia = context(NamedCurrency("IDR", "Rp", 0)).copy(decimalSeparator = ',', groupingSeparator = '.')
+        check("id", indonesia) {
+            for (sentence in listOf("bayar pln 350000", "PLN 350rb", "token pln 350 ribu", "listrik PLN 350.000")) {
+                assertWithMessage(sentence).that(read(sentence).run { amount?.toInt() to currency }).isEqualTo(350_000 to null)
+            }
+        }
+        assertThat(SentenceReader().read("makan 20 PLN", "id", context(NamedCurrency("PLN", "zł"))).currency).isEqualTo("PLN")
     }
 
     @Test
@@ -240,6 +289,31 @@ class UnclearSentencesTest {
                 assertWithMessage("%s: %s", language, text).that(read.getOrThrow().amount?.signum() ?: 1).isEqualTo(1)
             }
         }
+    }
+
+    @Test
+    fun `usual words beside a salary do not make it an expense`() {
+        val sentences = mapOf(
+            "en" to listOf("monthly salary 3000", "christmas bonus 500", "salary december bank 3000", "freelance project 500", "year end bonus 900", "first salary 1500", "salary advance 300", "bonus from work 200", "salary 3000 paid today"),
+            "ar" to listOf("راتب الشهر 1000", "راتبي الشهري 1000", "راتبي من الشركة 1000", "راتب الشركة 1000", "راتب جديد 1000", "راتب شهر كانون الأول 1000"),
+            "es" to listOf("nómina empresa 1800", "nómina de diciembre 1800", "sueldo mensual 1800"), "fr" to listOf("salaire mensuel 2000", "salaire de décembre 2000", "prime de noël 300"),
+            "pt" to listOf("salário mensal 2000", "salário de dezembro 2000"), "id" to listOf("gaji bulan desember 5000", "gaji bulanan 5000", "gaji kantor 5000"), "hi" to listOf("मासिक वेतन 5000"),
+            "bn" to listOf("মাসিক বেতন ৫০০০"), "zh" to listOf("公司工资3000", "这个月工资3000"), "ru" to listOf("зарплата за месяц 5000")
+        )
+        for ((language, list) in sentences) for (sentence in list) {
+            val read = SentenceReader().read(sentence, language, context())
+            assertThat(sentence to read.type).isEqualTo(sentence to INCOME)
+            assertThat(sentence to read.isTypeUnsure).isEqualTo(sentence to false)
+        }
+    }
+
+    @Test
+    fun `when it is not clear who was paid, the reader says so`() {
+        for (sentence in listOf("salary acme 3000", "husband salary 2000", "maid salary 200")) {
+            assertThat(sentence to SentenceReader().read(sentence, "en", context()).run { type to isTypeUnsure }).isEqualTo(sentence to (null to true))
+        }
+        assertThat(SentenceReader().read("paid maid salary 200", "en", context()).run { type to isTypeUnsure }).isEqualTo(EXPENSE to false)
+        assertThat(SentenceReader().read("lunch 20", "en", context()).isTypeUnsure).isFalse()
     }
 
     @Test

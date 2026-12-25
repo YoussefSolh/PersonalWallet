@@ -47,10 +47,17 @@ class WhatsNewMemory @Inject constructor(
     private val settings: DataStore<Preferences>,
     private val installation: Installation
 ) {
-    /** On a new phone everything is new, so there is nothing to point out. */
+    /**
+     * Whether an entry that is shown in the language of the phone came after the one the user knew last. On a new phone
+     * everything is new, so there is nothing to point out.
+     */
     val hasNews: Flow<Boolean> = settings.data
         .onStart { if (installation.isFirst()) settings.edit { if (it[KNOWN] == null) it[KNOWN] = WhatsNew.newest.version } }
-        .map { it[KNOWN] != WhatsNew.newest.version }
+        .map { stored ->
+            val known = WhatsNew.entries.find { it.version == stored[KNOWN] }
+            val newestHere = WhatsNew.shownIn(Locale.getDefault().language).first()
+            known == null || newestHere < known
+        }
         .distinctUntilChanged()
 
     suspend fun markSeen() {
@@ -64,9 +71,7 @@ class WhatsNewMemory @Inject constructor(
 
 class WhatsNewNotice @Inject constructor(private val memory: WhatsNewMemory) : HomeNoticeSource {
 
-    override fun observe(): Flow<HomeNotice?> = memory.hasNews.map { hasNews ->
-        NOTICE.takeIf { hasNews && WhatsNew.newest in WhatsNew.shownIn(Locale.getDefault().language) }
-    }
+    override fun observe(): Flow<HomeNotice?> = memory.hasNews.map { hasNews -> if (hasNews) NOTICE else null }
 
     override suspend fun onDismissed() = memory.markSeen()
 

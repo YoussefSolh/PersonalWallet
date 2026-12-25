@@ -109,8 +109,7 @@ internal val spanishWords = SentenceWords(
         "docena, docenas, personas, persona, amigos, niños, adultos, entradas, entrada, boletos, boleto, billetes de, noches, noche, hora, horas, h, hs, hrs, " +
         "minutos, minuto, min, días, día, semanas, semana, meses, mes, años, año, veces, vez, gb, mb, kwh, libras de, barras, rebanadas, " +
         "cafés, cervezas, tacos, huevos, manzanas, pizzas, camisetas, libros, panes, cañas",
-    numberedThings = "número, núm, no, nº, n°, capítulo, temporada, episodio, windows, iphone, galaxy, pixel, ipad, ps, playstation, xbox, talla, tamaño, " +
-        "nivel, versión, volumen, página",
+    numberedThings = "número, núm, no, nº, n°, capítulo, temporada, episodio, talla, tamaño, nivel, versión, volumen, página",
     sometimesNumbered = "pedido, factura, puerta, piso, planta, andén, clase, grado, autopista, semana, parte, salida, bus, autobús, camión, línea, ruta, tranvía, tren, metro, colectivo, micro, habitación, cuarto, asiento, vuelo, mesa, apartamento, departamento, " +
         "depto, local, edificio, casa, zona, top, taxi",
     pluralEnding = "s",
@@ -123,13 +122,13 @@ internal val spanishWords = SentenceWords(
     afterWallet = "",
     walletKinds = listOf("efectivo, cash, metálico, plata en mano", "tarjeta, tarjeta de crédito, tarjeta de débito, crédito, débito, card", "banco, cuenta bancaria, bank"),
 
-    beforeAmount = "por, por solo, a, de, en, me costó, me costaron, costó, costaron, cuesta, cuestan, pagué, gasté, gastamos, pagamos, fueron, fue, eran, son, era, " +
+    beforeAmount = "costaba, estaba, por, por solo, a, de, en, me costó, me costaron, costó, costaron, cuesta, cuestan, pagué, gasté, gastamos, pagamos, fueron, fue, eran, son, era, " +
         "me salió, salió, salió en, salió a, unos, unas, como, solo, sólo, casi, precio, importe, monto, valor, y pagué, y gasté, que costó, " +
         "un total de, total, en total, total de, -, –, —, :, =, +, ~",
     afterAmount = "en total, total, solo, nada más, cada uno, cada una, aprox, aproximadamente, más o menos, /-",
     more = "más propina, más la propina, y propina, y la propina, más iva, más envío, más el envío, más, y pico",
     tips = "propina, propinas",
-    beforeUnpaid = "en vez de, en lugar de, en vez de los, y no, no, rebajado de, antes, antes costaba, precio original, precio normal",
+    beforeUnpaid = "en vez de, en lugar de, en vez de los",
     sharedBy = "para, entre",
     forOne = "cada uno, cada una, cada, por persona, por cabeza, por unidad, la unidad, el kilo, por kilo, la pieza, por pieza, la hora, por hora, el litro, el metro, c/u",
     beforePrice = "a",
@@ -138,7 +137,6 @@ internal val spanishWords = SentenceWords(
     change = "cambio, vuelto, de vuelta, de cambio, me devolvió, me devolvieron, devolvieron, vuelta",
     percent = "por ciento",
     settling = "descuento, rebaja, cupón, menos, de menos, vale",
-    oldPrice = "costaba, costaban, estaba a, estaban a, rebajado de, rebajados de, rebajadas de, antes a, valía",
     between = "entre",
     or = "o, u, ó, quizás, o quizás, a, hasta",
     nameJoins = "y, e, o",
@@ -146,6 +144,7 @@ internal val spanishWords = SentenceWords(
     income = "ingresos por alquiler, ingreso por alquiler, cobré, cobrado, he cobrado, ingreso, ingresos, gané, ganado, reembolso, devolución, " +
         "me devolvieron, reintegro, me pagaron, me pagó, me dieron, me dio, vendí, venta de, propinas recibidas, me ingresaron, " +
         "me regalaron, me regaló, me han pagado, me depositaron, me transfirió, cashback, dividendos",
+    besideWages = "mensual, semanal, anual, empresa, trabajo, oficina, primer, primera, primero, nuevo, nueva, mes, año, navidad, navideña, extra, proyecto, anticipo, neto, bruto, banco, llegó, este, fin, verano",
     wages = "trabajo independiente, salario, sueldo, nómina, quincena, bono, aguinaldo, paga extra, pensión",
     received = "recibí, recibido, he recibido",
     transfer = "transferí, transferencia, transferir, traspaso, traspasé, moví, retiré, retiro de, retiro, saqué, deposité, pasé a, ingresé en, envié a ahorros, he transferido",

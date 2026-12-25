@@ -89,7 +89,8 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
             description = description(category),
             tags = tags,
             otherKind = otherKind ?: if (goesBetweenWallets) OtherKind.TRANSFER else null,
-            isInFuture = day == null && future.isNotEmpty()
+            isInFuture = day == null && future.isNotEmpty(),
+            isTypeUnsure = type == null && rangeOf(vocabulary.wages) != null
         )
     }
 
@@ -237,6 +238,8 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
         return when {
             income != null && (spending == null || income.first < spending) -> TransactionType.INCOME
             received != null && (spending == null || received.first < spending) && isAboutMoney(received, amount) -> TransactionType.INCOME
+            // "Salary paid 3000", but not "paid salary 200"
+            wages != null && spending != null && wages.first < spending && isAboutNothingElse(amount) -> TransactionType.INCOME
             spending != null -> TransactionType.EXPENSE
             wages != null && (received != null || rangeOf(vocabulary.incomeBeforeAmount) != null || isAboutNothingElse(amount)) -> TransactionType.INCOME
             hasGot -> TransactionType.INCOME
@@ -261,12 +264,12 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
         return listOfNotNull(next, previous).any { isMoney(it) } || next != null && vocabulary.from.at(tokens, next) != null
     }
 
-    /** "My salary for December 3000", but not "maid salary 200". Who it came from may be said. */
+    /** "My monthly salary for December 3000", but not "maid salary 200". Who it came from may be said. */
     private fun isAboutNothingElse(amount: FoundAmount?): Boolean {
         var place = 0
         while (place < tokens.size) {
             val isWage = vocabulary.wages.at(tokens, place)
-            val length = isWage?.length ?: vocabulary.months.at(tokens, place)?.length ?: smallWordAt(place).takeIf { vocabulary.from.at(tokens, place) == null }
+            val length = isWage?.length ?: vocabulary.months.at(tokens, place)?.length ?: vocabulary.besideWages.at(tokens, place)?.length ?: smallWordAt(place).takeIf { vocabulary.from.at(tokens, place) == null }
             when {
                 length != null -> place += length
                 vocabulary.from.at(tokens, place) != null && isFree(place) -> return true
