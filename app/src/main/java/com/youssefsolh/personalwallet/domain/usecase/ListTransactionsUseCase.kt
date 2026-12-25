@@ -20,6 +20,7 @@ import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import java.math.BigDecimal
 import java.util.TimeZone
 import javax.inject.Inject
@@ -55,6 +56,19 @@ class ListTransactionsUseCase @Inject constructor(
     ) { transactions, categories, wallets, currencies, withPhotos ->
         ListBuilder(filter.walletId, filter.categoryIds, categories, wallets, currencies, withPhotos)
             .build(transactions, zone, hasMore = limit != null && transactions.size >= limit)
+    }
+
+    /** One of them, as a list of all wallets shows it. Null when it is not there any more. */
+    suspend fun single(id: String): Flow<ListedTransaction?> = combine(
+        // The newest one says that something about the transactions has changed, whichever it was
+        transactionRepository.search(TransactionFilter(), limit = 1).map { transactionRepository.getTransactionById(id) },
+        categoryRepository.getAllCategoriesIncludingDeleted(),
+        walletRepository.getAllWallets(),
+        currencyRepository.getAllCurrencies(),
+        attachmentRepository.observeRecordsWithPhotos()
+    ) { transaction, categories, wallets, currencies, withPhotos ->
+        val builder = ListBuilder(ownWalletId = null, onlyCategories = emptySet(), categories, wallets, currencies, withPhotos)
+        transaction?.let { builder.build(listOf(it), TimeZone.getDefault(), hasMore = false).rows.single() }
     }
 }
 

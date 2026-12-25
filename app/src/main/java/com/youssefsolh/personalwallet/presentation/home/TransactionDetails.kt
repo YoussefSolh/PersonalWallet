@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.home
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -17,12 +18,16 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Handshake
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -35,6 +40,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.ListedTransaction
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
@@ -47,13 +55,20 @@ import com.youssefsolh.personalwallet.domain.model.isTransferFee
 import com.youssefsolh.personalwallet.domain.model.userDescription
 import com.youssefsolh.personalwallet.domain.usecase.DeletedTransaction
 import com.youssefsolh.personalwallet.presentation.tags.TagsFact
+import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
+import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
+import com.youssefsolh.personalwallet.presentation.ui.common.FORM_WIDTH
+import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.QuietButton
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
+import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.categoryDisplayName
 import com.youssefsolh.personalwallet.presentation.ui.common.confirmTick
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
+import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
+import com.youssefsolh.personalwallet.presentation.ui.common.opening
 import com.youssefsolh.personalwallet.presentation.ui.common.transactionTitle
 
 /** What can be done with a transaction once its details are open. */
@@ -77,6 +92,17 @@ class OpenTransaction internal constructor(private val id: String?, private val 
     fun open(row: ListedTransaction) = onChange(row.id)
 
     internal fun close() = onChange(null)
+
+    /** Hands over to a page beside the list what is open over it. */
+    @Composable
+    internal fun MoveBeside(onOpenDetails: (transactionId: String) -> Unit) {
+        val open = id ?: return
+        val openBeside = opening(open) { onOpenDetails(open) }
+        LaunchedEffect(open) {
+            close()
+            openBeside()
+        }
+    }
 
     /** Null also when it left the list while it was open. */
     internal fun findIn(rows: Sequence<ListedTransaction>): ListedTransaction? =
@@ -136,6 +162,73 @@ fun TransactionDetailsHost(
             fee = actions.fee,
             photos = actions.photos
         )
+    }
+}
+
+/** The same details as a page of their own, for a wide window. [list] is the page they were opened from. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TransactionDetailsPage(
+    id: String,
+    list: ViewModelStoreOwner,
+    onNavigateBack: () -> Unit,
+    onEdit: (walletId: String, transactionId: String) -> Unit,
+    onRepeat: (transactionId: String) -> Unit,
+    onOpenDebts: () -> Unit,
+    viewModel: TransactionDetailsViewModel = hiltViewModel(),
+    actionsViewModel: TransactionActionsViewModel = hiltViewModel(list)
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(id) { viewModel.start(id) }
+    // Deleted here, in its form or anywhere else
+    LaunchedEffect(state.isGone) { if (state.isGone) onNavigateBack() }
+    TransactionDetailsPageContent(
+        state = state,
+        actions = transactionActions(actionsViewModel, onEdit, onRepeat, onOpenDebts),
+        onNavigateBack = onNavigateBack,
+        onRetry = viewModel::retry
+    )
+}
+
+/** The page, drawn from state alone so it can be previewed and screenshot-tested. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TransactionDetailsPageContent(
+    state: TransactionDetailsState,
+    actions: TransactionActions,
+    onNavigateBack: () -> Unit,
+    onRetry: () -> Unit = {}
+) {
+    val view = LocalView.current
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.panes_details)) },
+                navigationIcon = { BackButton(onNavigateBack) }
+            )
+        }
+    ) { padding ->
+        Box(modifier = Modifier.padding(padding).inTheMiddle(FORM_WIDTH)) {
+            val row = state.row
+            when {
+                state.error != null -> ErrorState(message = state.error.asString(), onRetry = onRetry)
+
+                row == null -> LoadingState()
+
+                else -> TransactionDetailsContent(
+                    row = row,
+                    onEdit = { actions.onEdit(row.item.currentWalletId, row.id) },
+                    onRepeat = { actions.onRepeat(row.id) },
+                    onDelete = {
+                        view.confirmTick()
+                        actions.onDelete(row.item.transaction)
+                    },
+                    onOpenDebts = actions.onOpenDebts,
+                    fee = actions.fee,
+                    photos = actions.photos
+                )
+            }
+        }
     }
 }
 

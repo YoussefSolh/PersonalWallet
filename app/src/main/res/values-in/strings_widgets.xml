@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widgets with what is left until pay day and with the budgets -->
+<resources>
+    <string name="widget_left_description">Yang masih bisa Anda belanjakan sampai gajian. Jumlahnya disembunyikan saat kunci aplikasi aktif.</string>
+    <string name="widget_budgets_description">Sisa di hingga tiga anggaran. Jumlahnya disembunyikan saat kunci aplikasi aktif.</string>
+    <string name="widget_left_choose">Ketuk untuk memilih hari gajian</string>
+    <string name="widget_left_without">Sisa tanpa %1$s</string>
+    <string name="widget_missing_without">Kurang tanpa %1$s</string>
+    <string name="widget_budgets_without">Anggaran tanpa %1$s</string>
+</resources>

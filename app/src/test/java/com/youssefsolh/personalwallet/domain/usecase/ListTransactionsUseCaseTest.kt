@@ -236,6 +236,15 @@ class ListTransactionsUseCaseTest {
     }
 
     @Test
+    fun `a single one is the same as its line in the list of all wallets`() = runTest {
+        put("receipt", TransactionType.TRANSFER, "10", from = "cash", to = "trip", arrived = "5")
+        spend("other", "3", at(16, 9))
+        val line = list(TransactionFilter(), zone = utc).first().rows.single { it.id == "receipt" }
+        assertThat(list.single("receipt").first()).isEqualTo(line)
+        assertThat(list.single("nothing").first()).isNull()
+    }
+
+    @Test
     fun `a split transaction is one line, and counts with the parts the list is about`() = runTest {
         spend("market", "55.00", at(15, 12))
         spend("bus", "2.00", at(15, 11))

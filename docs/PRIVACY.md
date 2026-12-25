@@ -157,13 +157,14 @@ settled debts unless you leave them out. Nothing about your wallets, your catego
 with other people is in it. A text is handed over directly. For a picture the app makes a file in its
 own storage, which is kept for a day. After that it is deleted the next time the app is opened.
 
-## Home-screen widget
+## Home-screen widgets
 
-If you place the widget, your total balance is visible on the home screen to anyone who holds
-the unlocked phone. While app lock is on, or while you hide the amounts in the app, the widget
-shows no amount. On Android 16 and later the widget can't be placed on the lock screen. Some
-tablets with an older version allow that; there anyone can see the balance without unlocking
-the tablet, unless app lock is on.
+There are three widgets. One shows your total balance, one what is left until pay day, and one up
+to three of your budgets with their names and what is left of them. What you place is visible on the
+home screen to anyone who holds the unlocked phone. While app lock is on, or while you hide the
+amounts in the app, the widgets show no amount and no name of a budget. On Android 16 and later they
+can't be placed on the lock screen. Some tablets with an older version allow that; there anyone can
+see them without unlocking the tablet, unless app lock is on.
 
 ## Notifications
 

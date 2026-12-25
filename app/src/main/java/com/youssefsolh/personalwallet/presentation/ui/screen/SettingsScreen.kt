@@ -65,6 +65,8 @@ import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffe
 import com.youssefsolh.personalwallet.presentation.ui.common.confirmTick
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
 import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
+import com.youssefsolh.personalwallet.presentation.ui.common.markedWhileOpen
+import com.youssefsolh.personalwallet.presentation.ui.common.opening
 import com.youssefsolh.personalwallet.presentation.ui.common.ownDirection
 import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
 import com.youssefsolh.personalwallet.presentation.viewmodel.DataDeletion
@@ -419,7 +421,7 @@ internal fun SettingsRow(
     onClick: (() -> Unit)? = null
 ) {
     val interaction = if (onClick != null) {
-        Modifier.clickable(role = Role.Button, onClick = onClick)
+        Modifier.markedWhileOpen(title).clickable(role = Role.Button, onClick = opening(title, onClick))
     } else {
         Modifier.semantics(mergeDescendants = true) { }
     }

@@ -61,6 +61,8 @@ fun TransactionsScreen(
     onOpenDeleted: (() -> Unit)? = null,
     onNavigateBack: (() -> Unit)? = null,
     onEditBudget: (() -> Unit)? = null,
+    /** Where the details have room beside the list. Otherwise they open over it. */
+    onOpenDetails: ((transactionId: String) -> Unit)? = null,
     initial: ListFilters = ListFilters(),
     viewModel: TransactionsViewModel = hiltViewModel(),
     actionsViewModel: TransactionActionsViewModel = hiltViewModel()
@@ -76,7 +78,8 @@ fun TransactionsScreen(
         onNavigateBack = onNavigateBack,
         onExport = onExport,
         onOpenDeleted = onOpenDeleted,
-        onEditBudget = onEditBudget
+        onEditBudget = onEditBudget,
+        onOpenDetails = onOpenDetails
     )
 }
 
@@ -114,11 +117,14 @@ fun TransactionsContent(
     onExport: (() -> Unit)? = null,
     onOpenDeleted: (() -> Unit)? = null,
     /** For the list of what a budget has been spent on. */
-    onEditBudget: (() -> Unit)? = null
+    onEditBudget: (() -> Unit)? = null,
+    onOpenDetails: ((transactionId: String) -> Unit)? = null
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val controls = rememberSearchControls(state)
     val openTransaction = rememberOpenTransaction()
+    // The window was a narrow one when they were opened
+    if (onOpenDetails != null) openTransaction.MoveBeside(onOpenDetails)
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
@@ -153,7 +159,7 @@ fun TransactionsContent(
                             ListButton(stringResource(R.string.budget_edit), icon = Icons.Default.Edit, onClick = onEditBudget)
                         }
                     }
-                    foundTransactions(state, searchActions, onOpen = openTransaction::open) {
+                    foundTransactions(state, searchActions, onOpen = { row -> onOpenDetails?.invoke(row.id) ?: openTransaction.open(row) }) {
                         EmptyState(
                             icon = Icons.AutoMirrored.Filled.ReceiptLong,
                             title = stringResource(R.string.wallet_empty_title),
