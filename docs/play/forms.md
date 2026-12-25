@@ -54,7 +54,7 @@ Keep the replies. If Google later decides otherwise, they are your best argument
 >    one's own spending. Is that right?
 > 2. In the Financial features declaration, is "My app doesn't provide any financial features" the right answer
 >    for this app? If not, which feature should I select?
-> 3. Would the answers change if I later offered extra functions, for example reports as a PDF, for a one-time
+> 3. Would the answers change if I later offered extra functions, for example extra colour themes, for a one-time
 >    payment?
 >
 > Thank you very much for your help.
