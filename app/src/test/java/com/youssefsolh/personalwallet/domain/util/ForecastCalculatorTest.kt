@@ -250,9 +250,12 @@ class ForecastCalculatorTest {
         home.rule("phone", "100", on = "2025-12-10T10:00", until = "2026-11-10") {
             copy(description = "", nextIndex = 12, instalmentTotal = BigDecimal("1200.05"))
         }
-        // Two instalments, and then all of the rest on some other day
-        home.spend("100", on = "2026-01-10T10:00", category = "phone")
-        home.spend("1000.05", on = "2026-02-17", category = "phone")
+        // The second instalment, and then all of the rest on some other day
+        for ((amount, day) in listOf("100" to "2026-01-10T10:00", "1000.05" to "2026-02-17")) {
+            home.spend(amount, on = day, category = "rent")
+            val spent = home.store.transactions.values.last()
+            home.store.transactions[spent.id] = spent.copy(description = "")
+        }
         assertThat(forecast().estimate!!.perMonth).isEqualTo(before)
     }
 
