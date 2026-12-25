@@ -45,6 +45,8 @@ class SentenceWords(
     /** "3 days ago": what stands before the number, the words for days and weeks, and what stands behind them. */
     val beforeAgo: String = "",
     val afterAgo: String = "",
+    /** Behind the number of a year: "2026年". */
+    val yearWords: String = "",
     val dayWords: String,
     val weekWords: String,
 
@@ -65,6 +67,8 @@ class SentenceWords(
     val pairsAreDecimals: Boolean = false,
     /** The word with which a second number becomes the decimals: "tres con cincuenta". */
     val decimalJoins: String = "",
+    /** The last digit counts tenths of the word before it: 一百五 is 150. */
+    val lastDigitIsTenth: Boolean = false,
     /** Single digits come before the tens: "five and twenty". */
     val unitsFirst: Boolean = false,
     /** 60 and 80 go on to 79 and 99, as in French. */
@@ -107,6 +111,11 @@ class SentenceWords(
     val afterAmount: String = "",
     /** After an amount: more comes on top, and nobody has said how much. */
     val more: String = "",
+    /** What is given on top of a price. With another amount, or after "and", nobody has said what it comes to. */
+    val tips: String,
+    /** Before or behind an amount that was not paid: "12 instead of 15". */
+    val beforeUnpaid: String = "",
+    val afterUnpaid: String = "",
     /** Before two amounts that are the ends of a range. */
     val between: String,
     /** Between two amounts of which only one is right, or none: "10 or 12", "10 to 12". */
@@ -135,6 +144,8 @@ class SentenceWords(
     /** What the language writes together with a word, in front of it or behind it. */
     val prefixes: String = "",
     val suffixes: String = "",
+    /** Words that must not be taken apart, in a language without spaces. */
+    val wholeWords: String = "",
     /** The ones of [prefixes] that a name can have or not. */
     val article: String = ""
 ) {

@@ -106,6 +106,7 @@ internal class NumberFinder(
             end = place
         }
         if (sum.isEmpty) return null
+        if (words.lastDigitIsTenth) sum.finish()
         if (hasDigits && end == first + 1) {
             return FoundNumber(first, end, sum.total, hasDecimals = hasDecimalsIn(token.text, sum.total), isWord = false)
         }
@@ -175,6 +176,17 @@ internal class NumberFinder(
             isDigits = true
         }
 
+        /** The step of the last word, and the digit behind it, if that was all. */
+        private var lastStep: BigDecimal? = null
+        private var digitBehind: BigDecimal? = null
+
+        /** 一百五 is 150 and 两万三 is 23,000, while 一百零五 is 105. */
+        fun finish() {
+            val digit = digitBehind ?: return
+            val step = lastStep ?: return
+            group = group - digit + digit * step.movePointLeft(1)
+        }
+
         fun addFraction(value: BigDecimal): Boolean {
             val scale = smallestScale
             if (total.stripTrailingZeros().scale() > 0 || group >= HUNDRED) return false
@@ -197,7 +209,11 @@ internal class NumberFinder(
                 word.value.compareTo(HUNDRED) == 0 -> if (group.signum() == 0) plus(value) else fraction == null && multiply(value, upTo = 99)
                 else -> fits(value, afterJoin) && plus(value)
             }
-            if (accepted) isEmpty = false
+            if (accepted) {
+                isEmpty = false
+                digitBehind = word.value.takeIf { lastStep != null && it.isDigit() }
+                if (digitBehind == null) lastStep = word.value.takeIf { it >= HUNDRED }
+            }
             return accepted
         }
 
@@ -233,7 +249,7 @@ internal class NumberFinder(
             val last = group.remainder(HUNDRED).toInt()
             val next = value.toInt()
             return when {
-                next == 0 -> isEmpty
+                next == 0 -> isEmpty || words.lastDigitIsTenth
                 last == 0 -> true
                 (last in 20..90 && last % 10 == 0 || last == 10 && hasPlainTen) && next < 10 -> true
                 words.sixtyGoesOn && (last == 60 || last == 80) && next in 10..19 -> true

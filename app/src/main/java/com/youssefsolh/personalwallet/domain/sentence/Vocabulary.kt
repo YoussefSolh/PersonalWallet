@@ -10,7 +10,7 @@ internal class NumberWord(val value: BigDecimal, val kind: Kind) {
 
 /** [SentenceWords] made ready for looking things up. It takes a moment, so it is kept for each language. */
 internal class Vocabulary private constructor(val words: SentenceWords) {
-    val tokenizer = Tokenizer(prefixes = keys(words.prefixes), suffixes = keys(words.suffixes))
+    val tokenizer = Tokenizer(prefixes = keys(words.prefixes), suffixes = keys(words.suffixes), wholeWords = words.wholeWords.pieces())
 
     val daysAgo = Phrases(words.daysAgo.flatMap { (days, list) -> list.pieces().map { it to days } })
     val weekdays = Phrases.numbered(words.weekdays)
@@ -24,6 +24,7 @@ internal class Vocabulary private constructor(val words: SentenceWords) {
     val betweenDayAndMonth = Phrases.of(words.betweenDayAndMonth)
     val beforeAgo = Phrases.of(words.beforeAgo)
     val afterAgo = Phrases.of(words.afterAgo)
+    val yearWords = Phrases.of(words.yearWords)
     val agoUnits = Phrases(words.dayWords.pieces().map { it to 1 } + words.weekWords.pieces().map { it to 7 })
 
     val numbers = Phrases(values(words.numbers).map { (word, value) ->
@@ -57,6 +58,9 @@ internal class Vocabulary private constructor(val words: SentenceWords) {
     val beforeAmount = Phrases.of(words.beforeAmount)
     val afterAmount = Phrases.of(words.afterAmount)
     val more = Phrases.of(words.more)
+    val tips = Phrases.of(words.tips)
+    val beforeUnpaid = Phrases.of(words.beforeUnpaid)
+    val afterUnpaid = Phrases.of(words.afterUnpaid)
     val between = Phrases.of(words.between)
     val or = Phrases.of(words.or)
     val nameJoins = Phrases.of(words.nameJoins)

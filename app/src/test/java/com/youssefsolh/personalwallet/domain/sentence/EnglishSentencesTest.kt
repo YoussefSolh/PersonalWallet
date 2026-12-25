@@ -47,7 +47,8 @@ class EnglishSentencesTest {
         "coffee 0" to null, "tax 0105" to null, "coffee" to null, "3 nights hotel 240" to "240.00", "hotel 240 for 3 nights" to "240.00",
         "lunch 12.345" to "12345.00", "coffee 3.5" to "3.50", "phone +201001234567" to null, "2k laptop" to "2000.00", "laptop 1.2k" to "1200.00",
         "shoes was 80 now 60" to "60.00", "24/7 store 9" to "9.00", "sandwich 6.75 at seven eleven" to "6.75", "bus 42" to "42.00",
-        "between 10 and 12 for lunch" to null, "lunch 10 to 12" to null, "beer 3.50 x 2" to "3.50", "beer 3.50x2" to "3.50", "beer 2 x 3.50" to "3.50", "beer 3 x 2" to null,
+        "shoes 60 instead of 80" to "60.00", "flight BA 245 350" to "350.00", "flight 245 350" to "350.00", "ticket 245 350" to null, "gum .99" to "0.99", "coffee 3 .50" to "3.50",
+        "dinner 20 and tip" to null, "dinner 20 and 3 tip" to null, "tip 3" to "3.00", "train at 8.30 12" to null, "2 coffees at 3.50" to "3.50", "order 50" to "50.00", "between 10 and 12 for lunch" to null, "lunch 10 to 12" to null, "beer 3.50 x 2" to "3.50", "beer 3.50x2" to "3.50", "beer 2 x 3.50" to "3.50", "beer 3 x 2" to null,
         "beer x2 7" to "7.00", "laptop 1 200" to "1200.00", "laptop 1 200.50 yesterday" to "1200.50", "dinner at 8 120" to "120.00", "coffee 5 day before yesterday" to "5.00",
         "coffee 5 EGP" to "5.00", "E£50 taxi" to "50.00", "coffee ٣٫٥٠" to "3.50", "for 2 people 30" to "30.00", "5 bucks for parking" to "5.00",
         "two beers 11" to "11.00", "20 lunch" to "20.00", "20 lunch yesterday" to "20.00", "50 groceries cash" to "50.00", "gas 40 dollars 10 gallons" to "40.00"
