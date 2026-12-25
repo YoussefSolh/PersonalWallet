@@ -63,6 +63,10 @@ enum class HelpTopic(@StringRes val question: Int, @StringRes val answer: Int, @
         R.string.help_export_question, R.string.help_export_answer,
         R.string.settings_title, R.string.settings_export, R.string.wallet_menu_export
     ),
+    PDF(
+        R.string.help_pdf_question, R.string.help_pdf_answer,
+        R.string.reports_title, R.string.pdf_title, R.string.pdf_transactions_title
+    ),
     DELETE(R.string.help_delete_question, R.string.help_delete_answer, R.string.settings_title, R.string.settings_delete_data),
     WHERE(R.string.help_where_question, R.string.help_where_answer)
 }

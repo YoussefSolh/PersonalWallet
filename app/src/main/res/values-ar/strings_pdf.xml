@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pdf_title">تقرير بصيغة PDF</string>
+    <string name="pdf_instead">للقراءة أو الطباعة: تقرير بصيغة PDF</string>
+    <string name="pdf_intro">تقرير مرتّب للقراءة أو الطباعة أو الإرسال: لك أو لشريك حياتك أو لمصلحة الضرائب.</string>
+    <string name="pdf_transactions_title">مع كل المعاملات</string>
+    <string name="pdf_transactions_message">كل معاملة بتاريخها وفئتها ومحفظتها ومبلغها. من دونها يحتوي التقرير على المجاميع فقط.</string>
+    <string name="pdf_heading_label">العنوان (اختياري)</string>
+    <string name="pdf_heading_hint">مثلًا: مصاريف البيت 2026</string>
+    <string name="pdf_wallets_chosen_note">عندها يخص التقرير ما اخترته فقط.</string>
+    <string name="pdf_readable">كل من يصله هذا الملف يمكنه قراءته. وهو بلا كلمة مرور.</string>
+    <string name="pdf_failed">تعذّر إنشاء التقرير.</string>
+    <plurals name="pdf_pages">
+        <item quantity="zero">%1$d صفحة</item>
+        <item quantity="one">صفحة واحدة</item>
+        <item quantity="two">صفحتان</item>
+        <item quantity="few">%1$d صفحات</item>
+        <item quantity="many">%1$d صفحة</item>
+        <item quantity="other">%1$d صفحة</item>
+    </plurals>
+    <string name="pdf_report">تقرير</string>
+    <string name="pdf_only_wallets">هذه المحافظ فقط: %1$s</string>
+    <string name="pdf_made">أُنشئ في %1$s بتطبيق %2$s من بيانات يسجّلها المستخدم بنفسه. وهو ليس كشف حساب مصرفي.</string>
+    <string name="pdf_before">سابقًا: %1$s</string>
+    <string name="pdf_nothing">لا يوجد دخل ولا مصاريف في هذه الفترة.</string>
+    <string name="pdf_total">المجموع</string>
+    <string name="pdf_share">النسبة</string>
+    <string name="pdf_wallets">المحافظ وأهداف الادخار</string>
+    <string name="pdf_wallets_note">التحويلات بين المحافظ محسوبة ضمن الوارد والصادر.</string>
+    <string name="pdf_wallet_start">في البداية</string>
+    <string name="pdf_wallet_in">الوارد</string>
+    <string name="pdf_wallet_out">الصادر</string>
+    <string name="pdf_wallet_end">في النهاية</string>
+    <string name="pdf_transactions_note">التحويلات والديون وتعديلات الرصيد مذكورة أيضًا، مع أنها ليست دخلًا ولا مصروفًا.</string>
+    <string name="pdf_page">صفحة %1$s من %2$s</string>
+    <string name="help_pdf_question">كيف أعطي شخصًا تقريرًا مطبوعًا؟</string>
+    <string name="help_pdf_answer">افتح «%1$s» وانتقل إلى الشهر أو السنة التي تريدها، ثم اختر «%2$s» من القائمة في الأعلى. يتضمن التقرير دخلك ومصاريفك والفئات وأرصدة محافظك. وباختيار «%3$s» يذكر كل معاملة على حدة، وهذا ما تطلبه مصلحة الضرائب عادةً. يمكنك حفظ الملف أو طباعته أو إرساله. وكل من لديه الملف يمكنه قراءته.</string>
+</resources>

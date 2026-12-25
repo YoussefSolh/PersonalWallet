@@ -33,6 +33,7 @@ import com.youssefsolh.personalwallet.domain.importing.SaveImportUseCase
 import com.youssefsolh.personalwallet.domain.importing.UndoImportUseCase
 import com.youssefsolh.personalwallet.domain.left.ObserveLeftUseCase
 import com.youssefsolh.personalwallet.domain.repository.ExchangeRateSource
+import com.youssefsolh.personalwallet.domain.pdf.WritePdfReportUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AddCurrencyUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
@@ -50,6 +51,7 @@ import com.youssefsolh.personalwallet.domain.usecase.DeleteWalletUseCase
 import com.youssefsolh.personalwallet.domain.usecase.EditWalletUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetBudgetStatusUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetReportComparisonUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetReportUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ListTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.PersonDebtUseCase
@@ -178,9 +180,14 @@ class AppWithoutScreens(private val folder: File, val name: String = "app") : Cl
     val saveImport = SaveImportUseCase(wallets, categories, currencies, addCurrency, imports, lastImport, runner)
     val undoImport = UndoImportUseCase(wallets, imports, lastImport, runner)
     val exportWords = TranslatedExportWords(context)
+    val exportRepository = ExportRepositoryImpl(database.exportDao(), database.attachmentDao(), owner)
     val exportEverything = ExportEverythingUseCase(
-        ExportRepositoryImpl(database.exportDao(), database.attachmentDao(), owner), categories, currencies, budgets, recurring, debts, photos,
+        exportRepository, categories, currencies, budgets, recurring, debts, photos,
         runner
+    )
+
+    val writePdfReport = WritePdfReportUseCase(
+        report, GetReportComparisonUseCase(reportAmounts, periods), periods, exportRepository, transactions, categories, currencies, runner
     )
 
     /** The rows a query finds, as they are stored, past everything the app makes of them. */

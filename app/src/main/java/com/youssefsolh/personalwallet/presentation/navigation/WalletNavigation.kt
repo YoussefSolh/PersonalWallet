@@ -82,6 +82,7 @@ import com.youssefsolh.personalwallet.presentation.importing.importScreens
 import com.youssefsolh.personalwallet.presentation.left.LeftRoute
 import com.youssefsolh.personalwallet.presentation.left.leftScreens
 import com.youssefsolh.personalwallet.presentation.lockedcopy.backupLockScreens
+import com.youssefsolh.personalwallet.presentation.pdf.pdfScreens
 import com.youssefsolh.personalwallet.presentation.people.people
 import com.youssefsolh.personalwallet.presentation.planning.BillRoute
 import com.youssefsolh.personalwallet.presentation.planning.BillsLaterRoute
@@ -375,7 +376,10 @@ private fun WalletNavHost(
         homeScreens(navController)
 
         composable<ReportsRoute> { entry ->
-            ReportsScreen(onOpenTransactions = { route -> navController.from(entry) { navigate(route) } })
+            ReportsScreen(
+                onOpenTransactions = { route -> navController.from(entry) { navigate(route) } },
+                onOpenPdf = { route -> navController.from(entry) { navigate(route) } }
+            )
         }
 
         composable<PlanningRoute> { entry ->
@@ -401,6 +405,7 @@ private fun WalletNavHost(
 
         importScreens(navController)
         exportScreens(navController)
+        pdfScreens(navController)
 
         backupScreens(navController)
 

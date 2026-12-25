@@ -102,6 +102,7 @@ class LongUseTest {
 
     private suspend fun exportEverything(export: ExportCheck, random: Random) {
         export.check(random)
+        export.checkPdf(random)
         AppWithoutScreens(folder.newFolder(), "export${++lives}").use { export.importInto(it) }
     }
 

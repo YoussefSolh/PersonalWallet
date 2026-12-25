@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.ui.chart
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -242,14 +243,18 @@ internal fun groupIndexAt(x: Float, width: Float, gutter: Float, count: Int, rtl
 private fun axisLabel(value: BigDecimal, magnitude: ChartScale.Magnitude): String = unlessHidden {
     if (value.signum() == 0) return formatNumber(BigDecimal.ZERO)
     val number = formatNumber(ChartScale.inMagnitude(value, magnitude))
-    when (magnitude) {
-        ChartScale.Magnitude.ONES -> number
-        ChartScale.Magnitude.THOUSANDS -> stringResource(R.string.chart_axis_thousands, number)
-        ChartScale.Magnitude.TEN_THOUSANDS -> stringResource(R.string.chart_axis_ten_thousands, number)
-        ChartScale.Magnitude.MILLIONS, ChartScale.Magnitude.LAKHS -> stringResource(R.string.chart_axis_millions, number)
-        ChartScale.Magnitude.HUNDRED_MILLIONS -> stringResource(R.string.chart_axis_hundred_millions, number)
-        ChartScale.Magnitude.BILLIONS, ChartScale.Magnitude.CRORES -> stringResource(R.string.chart_axis_billions, number)
-    }
+    magnitude.labelRes()?.let { stringResource(it, number) } ?: number
+}
+
+/** The text that says what a number on the axis is counted in, or null when it says so itself. */
+@StringRes
+internal fun ChartScale.Magnitude.labelRes(): Int? = when (this) {
+    ChartScale.Magnitude.ONES -> null
+    ChartScale.Magnitude.THOUSANDS -> R.string.chart_axis_thousands
+    ChartScale.Magnitude.TEN_THOUSANDS -> R.string.chart_axis_ten_thousands
+    ChartScale.Magnitude.MILLIONS, ChartScale.Magnitude.LAKHS -> R.string.chart_axis_millions
+    ChartScale.Magnitude.HUNDRED_MILLIONS -> R.string.chart_axis_hundred_millions
+    ChartScale.Magnitude.BILLIONS, ChartScale.Magnitude.CRORES -> R.string.chart_axis_billions
 }
 
 /** The dot that ties a name in a legend to the bars of its colour. [hollow] for the outlined ones. */

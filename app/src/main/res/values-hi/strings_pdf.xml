@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pdf_title">PDF रिपोर्ट</string>
+    <string name="pdf_instead">पढ़ने या प्रिंट करने के लिए: PDF रिपोर्ट</string>
+    <string name="pdf_intro">पढ़ने, प्रिंट करने या भेजने के लिए एक साफ़-सुथरी रिपोर्ट: आपके अपने लिए, जीवनसाथी के लिए या टैक्स ऑफ़िस के लिए।</string>
+    <string name="pdf_transactions_title">सभी लेन-देन के साथ</string>
+    <string name="pdf_transactions_message">हर एक अपनी तारीख, कैटेगरी, वॉलेट और रकम के साथ। इनके बिना रिपोर्ट में सिर्फ़ कुल रकमें होती हैं।</string>
+    <string name="pdf_heading_label">शीर्षक (वैकल्पिक)</string>
+    <string name="pdf_heading_hint">जैसे: घर का हिसाब 2026</string>
+    <string name="pdf_wallets_chosen_note">तब रिपोर्ट सिर्फ़ आपके चुने हुए वॉलेट के बारे में होगी।</string>
+    <string name="pdf_readable">जिसे भी यह फ़ाइल मिलेगी, वह इसे पढ़ सकेगा। इसमें पासवर्ड नहीं है।</string>
+    <string name="pdf_failed">रिपोर्ट नहीं बन सकी।</string>
+    <plurals name="pdf_pages">
+        <item quantity="one">%1$d पेज</item>
+        <item quantity="other">%1$d पेज</item>
+    </plurals>
+    <string name="pdf_report">रिपोर्ट</string>
+    <string name="pdf_only_wallets">सिर्फ़ ये वॉलेट: %1$s</string>
+    <string name="pdf_made">%1$s को %2$s ऐप से बनी, उस हिसाब से जो उपयोगकर्ता ख़ुद लिखता है। यह बैंक स्टेटमेंट नहीं है।</string>
+    <string name="pdf_before">पहले: %1$s</string>
+    <string name="pdf_nothing">इस अवधि में कोई आय या खर्च नहीं है।</string>
+    <string name="pdf_total">कुल</string>
+    <string name="pdf_share">हिस्सा</string>
+    <string name="pdf_wallets">वॉलेट और बचत के लक्ष्य</string>
+    <string name="pdf_wallets_note">वॉलेट के बीच के ट्रांसफ़र भी आए और गए पैसे में गिने गए हैं।</string>
+    <string name="pdf_wallet_start">शुरुआत में</string>
+    <string name="pdf_wallet_in">पैसा आया</string>
+    <string name="pdf_wallet_out">पैसा गया</string>
+    <string name="pdf_wallet_end">अंत में</string>
+    <string name="pdf_transactions_note">ट्रांसफ़र, उधार और बैलेंस में सुधार भी सूची में हैं, हालाँकि वे न आय हैं, न खर्च।</string>
+    <string name="pdf_page">पेज %1$s / %2$s</string>
+    <string name="help_pdf_question">किसी को काग़ज़ पर रिपोर्ट कैसे दूँ?</string>
+    <string name="help_pdf_answer">“%1$s” खोलें, अपने चाहे महीने या साल पर जाएँ और ऊपर के मेनू में “%2$s” चुनें। रिपोर्ट में आपकी आय और खर्च, कैटेगरी और वॉलेट के बैलेंस होते हैं। “%3$s” चुनने पर हर लेन-देन अलग से आता है, टैक्स ऑफ़िस आम तौर पर यही माँगता है। आप फ़ाइल को सेव, प्रिंट या भेज सकते हैं। जिसके पास यह फ़ाइल है, वह इसे पढ़ सकता है।</string>
+</resources>

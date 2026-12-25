@@ -24,15 +24,16 @@ class GetReportUseCase @Inject constructor(
     private val reportAmounts: ReportAmounts,
     private val categoryRepository: CategoryRepository
 ) {
-    /** [startDate] and [endDate] are the first and last millisecond of the period. */
+    /** [startDate] and [endDate] are the first and last millisecond of the period, [walletIds] is null for all wallets. */
     suspend operator fun invoke(
         startDate: Long,
         endDate: Long,
         zone: TimeZone = TimeZone.getDefault(),
-        firstDayOfWeek: Int = Calendar.getInstance().firstDayOfWeek
+        firstDayOfWeek: Int = Calendar.getInstance().firstDayOfWeek,
+        walletIds: Set<String>? = null
     ): Result<Report> {
         return try {
-            val period = reportAmounts.load(startDate, endDate)
+            val period = reportAmounts.load(startDate, endDate, walletIds = walletIds)
             val categories = categoryRepository.getAllCategoriesIncludingDeleted().first()
             val income = period.rows.filter { it.transaction.type == TransactionType.INCOME }
             val expenses = period.rows.filter { it.transaction.type == TransactionType.EXPENSE }

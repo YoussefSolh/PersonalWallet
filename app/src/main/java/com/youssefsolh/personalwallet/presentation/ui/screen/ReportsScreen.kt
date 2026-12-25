@@ -83,6 +83,8 @@ import com.youssefsolh.personalwallet.presentation.home.DateRangeDialog
 import com.youssefsolh.personalwallet.presentation.home.FittingText
 import com.youssefsolh.personalwallet.presentation.home.TransactionListRoute
 import com.youssefsolh.personalwallet.presentation.home.isTextLarge
+import com.youssefsolh.personalwallet.presentation.pdf.PdfRoute
+import com.youssefsolh.personalwallet.presentation.pdf.ReportsMenu
 import com.youssefsolh.personalwallet.presentation.ui.chart.ChartGroup
 import com.youssefsolh.personalwallet.presentation.ui.chart.ChartScale
 import com.youssefsolh.personalwallet.presentation.ui.chart.IncomeExpenseChart
@@ -118,11 +120,17 @@ class ReportsActions(
     /** Shows or hides the subcategories of a main category. */
     val onCategoryToggled: (categoryId: String) -> Unit = {},
     /** Opens the list of the transactions behind a number. */
-    val onOpenTransactions: (TransactionListRoute) -> Unit = {}
+    val onOpenTransactions: (TransactionListRoute) -> Unit = {},
+    /** To the report on paper, with the period on screen. */
+    val onOpenPdf: (PdfRoute) -> Unit = {}
 )
 
 @Composable
-fun ReportsScreen(onOpenTransactions: (TransactionListRoute) -> Unit, viewModel: ReportsViewModel = hiltViewModel()) {
+fun ReportsScreen(
+    onOpenTransactions: (TransactionListRoute) -> Unit,
+    onOpenPdf: (PdfRoute) -> Unit,
+    viewModel: ReportsViewModel = hiltViewModel()
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     // A report is read once, not watched: read it again on every visit, because
@@ -130,6 +138,7 @@ fun ReportsScreen(onOpenTransactions: (TransactionListRoute) -> Unit, viewModel:
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
 
     val currentOnOpenTransactions by rememberUpdatedState(onOpenTransactions)
+    val currentOnOpenPdf by rememberUpdatedState(onOpenPdf)
     val actions = remember(viewModel) {
         ReportsActions(
             onPeriodSelected = viewModel::onPeriodSelected,
@@ -138,7 +147,8 @@ fun ReportsScreen(onOpenTransactions: (TransactionListRoute) -> Unit, viewModel:
             onNextPeriod = viewModel::onNextPeriod,
             onRetry = viewModel::refresh,
             onCategoryToggled = viewModel::onCategoryToggled,
-            onOpenTransactions = { currentOnOpenTransactions(it) }
+            onOpenTransactions = { currentOnOpenTransactions(it) },
+            onOpenPdf = { currentOnOpenPdf(it) }
         )
     }
     ReportsContent(state = state, actions = actions)
@@ -152,7 +162,10 @@ fun ReportsContent(state: ReportsUiState, actions: ReportsActions) {
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text(stringResource(R.string.reports_title)) })
+            TopAppBar(
+                title = { Text(stringResource(R.string.reports_title)) },
+                actions = { if (state.hasPeriod) ReportsMenu(onOpenPdf = { actions.onOpenPdf(PdfRoute(state.period, state.startDate, state.endDate)) }) }
+            )
         }
     ) { padding ->
         Column(
@@ -206,7 +219,7 @@ private fun ReportPeriod.labelRes(): Int = when (this) {
 
 /** One row of choices and, under it, the dates they stand for. Everything below shows that period. */
 @Composable
-private fun PeriodControls(state: ReportsUiState, actions: ReportsActions, onPickRange: () -> Unit) {
+internal fun PeriodControls(state: ReportsUiState, actions: ReportsActions, onPickRange: () -> Unit) {
     Column(modifier = Modifier.asWideAsTwoParts()) {
         FlowRow(
             modifier = Modifier
@@ -422,7 +435,7 @@ private fun NameAndAmount(name: String, amount: String, modifier: Modifier = Mod
 }
 
 @StringRes
-private fun ReportGranularity.captionRes(): Int = when (this) {
+internal fun ReportGranularity.captionRes(): Int = when (this) {
     ReportGranularity.DAY -> R.string.reports_trend_by_day
     ReportGranularity.WEEK -> R.string.reports_trend_by_week
     ReportGranularity.MONTH -> R.string.reports_trend_by_month

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pdf_title">Laporan sebagai PDF</string>
+    <string name="pdf_instead">Untuk dibaca atau dicetak: laporan sebagai PDF</string>
+    <string name="pdf_intro">Laporan rapi untuk dibaca, dicetak, atau dikirim: untuk Anda sendiri, pasangan, atau kantor pajak.</string>
+    <string name="pdf_transactions_title">Dengan semua transaksi</string>
+    <string name="pdf_transactions_message">Masing-masing dengan tanggal, kategori, dompet, dan jumlahnya. Tanpa itu, laporan hanya berisi totalnya.</string>
+    <string name="pdf_heading_label">Judul (opsional)</string>
+    <string name="pdf_heading_hint">Misalnya: Rumah Tangga 2026</string>
+    <string name="pdf_wallets_chosen_note">Laporan ini lalu hanya tentang yang Anda pilih.</string>
+    <string name="pdf_readable">Siapa pun yang menerima file ini bisa membacanya. File ini tanpa kata sandi.</string>
+    <string name="pdf_failed">Tidak dapat membuat laporan.</string>
+    <plurals name="pdf_pages">
+        <item quantity="other">%1$d halaman</item>
+    </plurals>
+    <string name="pdf_report">Laporan</string>
+    <string name="pdf_only_wallets">Hanya dompet ini: %1$s</string>
+    <string name="pdf_made">Dibuat pada %1$s dengan aplikasi %2$s, dari catatan pengguna sendiri. Ini bukan rekening koran.</string>
+    <string name="pdf_before">Sebelumnya: %1$s</string>
+    <string name="pdf_nothing">Tidak ada pemasukan atau pengeluaran dalam periode ini.</string>
+    <string name="pdf_total">Total</string>
+    <string name="pdf_share">Bagian</string>
+    <string name="pdf_wallets">Dompet dan target tabungan</string>
+    <string name="pdf_wallets_note">Transfer antardompet termasuk dalam uang masuk dan uang keluar.</string>
+    <string name="pdf_wallet_start">Di awal</string>
+    <string name="pdf_wallet_in">Uang masuk</string>
+    <string name="pdf_wallet_out">Uang keluar</string>
+    <string name="pdf_wallet_end">Di akhir</string>
+    <string name="pdf_transactions_note">Transfer, utang, dan penyesuaian saldo juga dicantumkan, meskipun bukan pemasukan maupun pengeluaran.</string>
+    <string name="pdf_page">Halaman %1$s dari %2$s</string>
+    <string name="help_pdf_question">Bagaimana cara memberi seseorang laporan di atas kertas?</string>
+    <string name="help_pdf_answer">Buka %1$s, pilih bulan atau tahun yang Anda inginkan, lalu pilih “%2$s” di menu di bagian atas. Laporan berisi pemasukan dan pengeluaran Anda, kategori, dan saldo dompet Anda. Dengan “%3$s”, setiap transaksi dicantumkan, dan itulah yang biasanya diminta kantor pajak. Anda bisa menyimpan, mencetak, atau mengirim file ini. Siapa pun yang memilikinya bisa membacanya.</string>
+</resources>

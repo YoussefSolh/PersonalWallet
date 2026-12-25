@@ -32,19 +32,25 @@ import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.pdf.WritePdfReportUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CheckBalancesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.DeleteCategoryUseCase
 import com.youssefsolh.personalwallet.domain.usecase.DeleteTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.DeleteWalletUseCase
 import com.youssefsolh.personalwallet.domain.usecase.EditWalletUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetReportComparisonUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetReportUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GoalDetails
 import com.youssefsolh.personalwallet.domain.usecase.PersonDebtUseCase
+import com.youssefsolh.personalwallet.domain.usecase.ReportAmounts
 import com.youssefsolh.personalwallet.domain.usecase.SavingsGoalUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SetDefaultCurrencyUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SettleDebtUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UndoDeleteTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
+import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import io.mockk.coEvery
 import io.mockk.mockk
@@ -82,6 +88,13 @@ class ExportExample(context: Application, private val time: FixedTime) {
     private val repository = ExportRepositoryImpl(database.exportDao(), database.attachmentDao(), owner)
     private val exportEverything = ExportEverythingUseCase(
         repository, categories, currencies, budgets, recurring, debts, attachments, runner
+    )
+
+    private val reportAmounts = ReportAmounts(transactions, wallets, currencies)
+    private val periods = GetPeriodsUseCase(FakePeriodSettings())
+    val report = GetReportUseCase(reportAmounts, categories)
+    val writePdfReport = WritePdfReportUseCase(
+        report, GetReportComparisonUseCase(reportAmounts, periods), periods, repository, transactions, categories, currencies, runner
     )
 
     fun exporter(words: ExportWords) = TablesExporter(folder, exportEverything) { words }

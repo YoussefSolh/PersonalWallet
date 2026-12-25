@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pdf_title">PDF 报表</string>
+    <string name="pdf_instead">用于阅读或打印：PDF 报表</string>
+    <string name="pdf_intro">一份清晰的报表，可以阅读、打印或发送：给自己、伴侣或税务部门。</string>
+    <string name="pdf_transactions_title">包含所有交易</string>
+    <string name="pdf_transactions_message">每笔交易都有日期、分类、钱包和金额。不包含时，报表只有总计。</string>
+    <string name="pdf_heading_label">标题（可选）</string>
+    <string name="pdf_heading_hint">例如：2026 年家庭账目</string>
+    <string name="pdf_wallets_chosen_note">这样报表就只涉及你选择的内容。</string>
+    <string name="pdf_readable">拿到此文件的任何人都能看到内容。文件没有密码。</string>
+    <string name="pdf_failed">无法生成报表。</string>
+    <plurals name="pdf_pages">
+        <item quantity="other">%1$d 页</item>
+    </plurals>
+    <string name="pdf_report">报表</string>
+    <string name="pdf_only_wallets">仅限这些钱包：%1$s</string>
+    <string name="pdf_made">%1$s 由应用“%2$s”生成，内容来自用户自己的记录，不是银行对账单。</string>
+    <string name="pdf_before">之前：%1$s</string>
+    <string name="pdf_nothing">此期间没有收入或支出。</string>
+    <string name="pdf_total">总计</string>
+    <string name="pdf_share">占比</string>
+    <string name="pdf_wallets">钱包和储蓄目标</string>
+    <string name="pdf_wallets_note">钱包之间的转账计入流入和流出。</string>
+    <string name="pdf_wallet_start">期初</string>
+    <string name="pdf_wallet_in">流入</string>
+    <string name="pdf_wallet_out">流出</string>
+    <string name="pdf_wallet_end">期末</string>
+    <string name="pdf_transactions_note">转账、债务和余额调整也列在其中，但它们既不是收入也不是支出。</string>
+    <string name="pdf_page">第 %1$s 页，共 %2$s 页</string>
+    <string name="help_pdf_question">怎样给别人一份纸质报表？</string>
+    <string name="help_pdf_answer">打开“%1$s”，切换到你想要的月份或年份，然后在顶部菜单中选择“%2$s”。报表包含你的收入和支出、各个分类以及钱包余额。选择“%3$s”后会列出每一笔交易，税务部门通常需要这些。你可以保存、打印或发送文件。拿到文件的人都能看到内容。</string>
+</resources>

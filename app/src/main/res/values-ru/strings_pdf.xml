@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pdf_title">Отчёт в PDF</string>
+    <string name="pdf_instead">Чтобы прочитать или напечатать: отчёт в PDF</string>
+    <string name="pdf_intro">Аккуратный отчёт, который можно прочитать, напечатать или отправить: для себя, для партнёра или для налоговой.</string>
+    <string name="pdf_transactions_title">Со всеми операциями</string>
+    <string name="pdf_transactions_message">Каждая с датой, категорией, кошельком и суммой. Без них в отчёте будут только итоги.</string>
+    <string name="pdf_heading_label">Заголовок (необязательно)</string>
+    <string name="pdf_heading_hint">Например: Семейный бюджет 2026</string>
+    <string name="pdf_wallets_chosen_note">Тогда в отчёте будет только то, что вы выбрали.</string>
+    <string name="pdf_readable">Этот файл сможет прочитать каждый, кто его получит. На нём нет пароля.</string>
+    <string name="pdf_failed">Не удалось создать отчёт.</string>
+    <plurals name="pdf_pages">
+        <item quantity="one">%1$d страница</item>
+        <item quantity="few">%1$d страницы</item>
+        <item quantity="many">%1$d страниц</item>
+        <item quantity="other">%1$d страницы</item>
+    </plurals>
+    <string name="pdf_report">Отчёт</string>
+    <string name="pdf_only_wallets">Только эти кошельки: %1$s</string>
+    <string name="pdf_made">Дата создания: %1$s, приложение: %2$s. По записям, которые пользователь ведёт сам. Это не банковская выписка.</string>
+    <string name="pdf_before">Раньше: %1$s</string>
+    <string name="pdf_nothing">За этот период нет ни доходов, ни расходов.</string>
+    <string name="pdf_total">Итого</string>
+    <string name="pdf_share">Доля</string>
+    <string name="pdf_wallets">Кошельки и цели накоплений</string>
+    <string name="pdf_wallets_note">Переводы между кошельками входят в поступления и списания.</string>
+    <string name="pdf_wallet_start">В начале</string>
+    <string name="pdf_wallet_in">Поступило</string>
+    <string name="pdf_wallet_out">Списано</string>
+    <string name="pdf_wallet_end">В конце</string>
+    <string name="pdf_transactions_note">Переводы, долги и корректировки баланса тоже есть в списке, хотя это не доход и не расход.</string>
+    <string name="pdf_page">Страница %1$s из %2$s</string>
+    <string name="help_pdf_question">Как передать кому-то отчёт на бумаге?</string>
+    <string name="help_pdf_answer">Откройте «%1$s», перейдите к нужному месяцу или году и выберите «%2$s» в меню вверху. В отчёте есть ваши доходы и расходы, категории и балансы кошельков. Если включить «%3$s», в нём будет каждая операция: обычно это и нужно налоговой. Файл можно сохранить, напечатать или отправить. Прочитать его сможет каждый, у кого он есть.</string>
+</resources>
