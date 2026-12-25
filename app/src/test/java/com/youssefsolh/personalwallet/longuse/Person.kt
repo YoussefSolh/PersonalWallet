@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.first
 enum class Deed(val weight: Int, val run: suspend Person.() -> Unit) {
     SPEND(20, { write(TransactionType.EXPENSE) }),
     EARN(8, { write(TransactionType.INCOME) }),
+    REPEAT(4, { repeatEntry() }),
     MOVE(12, { move() }),
     CHANGE_ENTRY(14, { changeEntry() }),
     DELETE_ENTRY(8, { deleteEntry() }),

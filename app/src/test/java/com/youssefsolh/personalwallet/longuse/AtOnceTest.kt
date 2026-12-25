@@ -14,6 +14,7 @@ import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.usecase.GoalDetails
+import com.youssefsolh.personalwallet.domain.usecase.PaidOff
 import com.youssefsolh.personalwallet.domain.usecase.SavedEntry
 import com.youssefsolh.personalwallet.testutil.AppWithoutScreens
 import kotlinx.coroutines.Dispatchers
@@ -151,6 +152,31 @@ class AtOnceTest {
         assertThat(answered).isAtMost(1)
         assertThat(app.recurring.getById("bill")!!.nextIndex).isEqualTo(first + 1)
         requireBalances(cash = if (answered == 1) "975" else "980")
+    }
+
+    @Test
+    fun `the rest of a purchase in instalments is paid once, and taken back once`() = runBlocking<Unit> {
+        val bought = now - 40 * DAY
+        val saved = app.instalments.buy(entry("phone", "100.00").copy(timestamp = bought), 6, decimals = 2, now = bought).getOrThrow()
+        requireBalances(cash = "983.34")
+        // Whichever comes first: the daily work adds what is due, and all that is left then is paid
+        val paid = atOnce({ app.instalments.payOff(saved.rule.id, now) }, { app.addDue(now) }).mapNotNull { it.getOrThrow() as? PaidOff }.single()
+        requireBalances(cash = "900")
+        atOnce({ app.instalments.undoPayOff(paid, now) })
+        assertThat(app.recurring.getById(saved.rule.id)!!.nextIndex).isEqualTo(paid.before.nextIndex)
+        requireBalances(cash = (BigDecimal("1000") - BigDecimal("16.66") * BigDecimal(paid.before.nextIndex)).toPlainString())
+
+        val again = app.instalments.buy(entry("chair", "60.00"), 2, decimals = 2, now = now).getOrThrow()
+        assertThat(atOnce({ app.instalments.undoBuy(again) }).count { it.isSuccess }).isEqualTo(1)
+        assertThat(app.recurring.getAll().first().map { it.id }).containsExactly(saved.rule.id)
+    }
+
+    @Test
+    fun `the difference to the bank is booked once`() = runBlocking {
+        val seen = app.compare.observe(cash, now).first()!!.amount
+        val booked = atOnce({ app.compare.adjust(cash, BigDecimal("-12.50"), seen, now) }).map { it.getOrThrow() }
+        assertThat(booked.filterNotNull()).hasSize(1)
+        requireBalances(cash = "987.5")
     }
 
     @Test

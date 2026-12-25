@@ -161,6 +161,24 @@ class CardViewModelsTest {
     }
 
     @Test
+    fun `a rate that was tapped stays when the amount is typed anew, and goes with another choice`() = runTest(dispatcher) {
+        store.currencies["EUR"] = store.currencies.getValue("EUR").copy(secondRate = BigDecimal("0.25"))
+        spend("80", daysAgo = 3)
+        pay.start("card")
+        advanceUntilIdle()
+        pay.onWalletSelected(store.wallets.getValue("euros"))
+        assertThat(state.transfer.amount).isEqualTo("40.00")
+        pay.onReceivedChanged("160.00")
+        pay.onAmountChanged("20")
+        assertThat(state.transfer.received).isEqualTo("80.00")
+        pay.onPaymentChosen(CardPayment.BILL)
+        assertThat(state.transfer.amount).isEqualTo("40.00")
+        assertThat(state.transfer.received).isEqualTo("80.00")
+        pay.onAmountChanged("20")
+        assertThat(state.transfer.received).isEqualTo("40.00")
+    }
+
+    @Test
     fun `the wallet of the last payment is chosen again`() = runTest(dispatcher) {
         spend("80", daysAgo = 40)
         add(

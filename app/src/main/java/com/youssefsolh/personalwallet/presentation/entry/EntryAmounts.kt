@@ -12,6 +12,7 @@ import com.youssefsolh.personalwallet.domain.util.changesByWallet
 import com.youssefsolh.personalwallet.domain.util.isCard
 import com.youssefsolh.personalwallet.domain.util.isGoal
 import com.youssefsolh.personalwallet.presentation.fee.readFee
+import com.youssefsolh.personalwallet.presentation.rates.RateChoice
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.readAmount
 import java.math.BigDecimal
@@ -85,11 +86,20 @@ val AddTransactionUiState.arrivesAtBothRates: Pair<BigDecimal, BigDecimal>?
 
 /** The text in the field for what arrived: what the user has typed, otherwise what is expected. */
 val AddTransactionUiState.received: String
-    get() = receivedInput ?: expectedToArrive?.let { MoneyFormatter.plain(it, destinationWallet.decimals) }.orEmpty()
+    get() = receivedInput
+        ?: (arrivesAtBothRates?.let { receivedRate?.of(it) } ?: expectedToArrive)?.let { MoneyFormatter.plain(it, destinationWallet.decimals) }.orEmpty()
+
+/** With what the user has typed as arrived, or has tapped: then it goes on following that rate. */
+internal fun AddTransactionUiState.withReceived(text: String): AddTransactionUiState {
+    val rate = RateChoice.behind(text, arrivesAtBothRates, destinationWallet.decimals)
+    return copy(receivedInput = text.takeIf { rate == null }, receivedRate = rate, receivedError = null)
+}
 
 /** What the user says has arrived, when that is something else than the form would say by itself. */
 internal val AddTransactionUiState.receivedByHand: String?
-    get() = receivedInput?.takeUnless { it.isEmpty() || it == copy(receivedInput = null).received }
+    get() = (receivedRate?.name ?: receivedInput)?.takeUnless {
+        received.isEmpty() || received == copy(receivedInput = null, receivedRate = null).received
+    }
 
 /** Null within one currency: there just the amount arrives. */
 internal fun AddTransactionUiState.readReceived(): MoneyParser.Result? {

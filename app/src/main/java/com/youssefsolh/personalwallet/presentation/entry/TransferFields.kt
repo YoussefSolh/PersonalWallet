@@ -62,7 +62,7 @@ internal fun TransferFields(
                 unit = destination.unit,
                 expected = state.expectedToArrive,
                 hasRate = state.hasRate,
-                isTyped = state.receivedInput != null,
+                isTyped = state.receivedInput != null || state.receivedRate != null,
                 modifier = modifier,
                 keepsRecordedRate = state.keepsRecordedRate,
                 error = state.receivedError,

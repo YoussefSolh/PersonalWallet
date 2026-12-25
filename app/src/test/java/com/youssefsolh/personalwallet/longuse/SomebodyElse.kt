@@ -18,7 +18,7 @@ import java.math.BigDecimal
 
 /**
  * A backup from another phone, where the euro is the default currency and all rates are counted from
- * it. One currency has no rate there, and one has other decimals than it usually has.
+ * it. One has two rates, and its second one is in use. One currency has no rate there, and one has other decimals than it usually has.
  */
 fun backupOfSomebodyElse(day: Long): BackupData {
     fun wallet(id: String, coin: String, opening: String, balance: String, kind: WalletKind = WalletKind.NORMAL) = Wallet(
@@ -50,7 +50,10 @@ fun backupOfSomebodyElse(day: Long): BackupData {
         currencies = listOf(
             Currency("EUR", "Euro", "€", BigDecimal.ONE, isDefault = true, createdAt = day, updatedAt = day),
             Currency("USD", "US Dollar", "$", BigDecimal("1.0869"), createdAt = day, updatedAt = day),
-            Currency("LBP", "Lebanese Pound", "ل.ل", BigDecimal("97281.5"), createdAt = day, updatedAt = day, decimals = 0),
+            Currency(
+                "LBP", "Lebanese Pound", "ل.ل", BigDecimal("16300"), createdAt = day, updatedAt = day, decimals = 0,
+                secondRate = BigDecimal("97281.5"), usesSecondRate = true
+            ),
             Currency("GBP", "British Pound", "£", BigDecimal("0.85"), isManualRate = true, createdAt = day, updatedAt = day),
             Currency("KWD", "Kuwaiti Dinar", "KD", BigDecimal("0.3337"), createdAt = day, updatedAt = day, decimals = 2),
             Currency("XAF", "CFA Franc", "F", BigDecimal.ZERO, createdAt = day, updatedAt = day, decimals = 0)

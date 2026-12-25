@@ -129,6 +129,8 @@ fine, but it should be made on purpose.
 - **Instalments are a recurring expense** that runs a number of times and knows the whole price. The parts are
   rounded down, and the last one takes the rest, so that they add up to the cent. Each part is an
   expense of its month, as on the bill, but the whole rest is taken off what is available on the card.
+- **The number of instalments is the same in every time zone.** Around the end of a month a date can be up to three days off
+  elsewhere, so the last one is looked for near its moment and not on its day. The price adds up after any journey.
 - **The price and the dates of a purchase in instalments can't be edited**, only its name, category and wallet.
   It has one category, because every instalment is one recurring expense; the form says so where splitting would be.
   Paying the rest at once adds one expense of today. Someone who made a mistake deletes it and enters it again.
@@ -180,6 +182,8 @@ fine, but it should be made on purpose.
 - **Changing the default currency keeps what everything is worth.** When the new default uses its second rate, the other
   currencies get a second one as well, because their first ones have to stay comparable with online rates
   (`countedFrom`). Those second rates are not updated online. Going back takes them away again.
+- **A tap on a rate in a transfer is about the rate.** When the amount changes afterwards, what arrives follows at that
+  rate. What somebody has typed as arrived stays as it is.
 - **Restoring a backup never changes what counts.** A second rate that is missing here is added, but not switched on.
 
 ## Home and lists

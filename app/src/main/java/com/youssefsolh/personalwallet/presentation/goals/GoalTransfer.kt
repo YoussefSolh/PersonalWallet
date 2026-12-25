@@ -5,6 +5,7 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
+import com.youssefsolh.personalwallet.presentation.rates.RateChoice
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import java.math.BigDecimal
 
@@ -19,6 +20,8 @@ data class GoalTransfer(
     val amount: String = "",
     /** What the user typed as the amount received; null while it follows the saved rate. */
     val receivedInput: String? = null,
+    /** The one of two exchange rates that the user has tapped for it, instead of typing. */
+    val receivedRate: RateChoice? = null,
     val toError: UiText? = null,
     val amountError: UiText? = null,
     val receivedError: UiText? = null,
@@ -74,7 +77,26 @@ data class GoalTransfer(
 
     /** The text of the "amount received" field. */
     val received: String
-        get() = receivedInput ?: convertedAmount?.let { MoneyFormatter.plain(it, receivedDecimals) }.orEmpty()
+        get() = receivedInput
+            ?: (convertedAtBoth?.let { receivedRate?.of(it) } ?: convertedAmount)?.let { MoneyFormatter.plain(it, receivedDecimals) }.orEmpty()
+
+    /** Whether the user has said what arrives. */
+    val isReceivedByHand: Boolean get() = receivedInput != null || receivedRate != null
+
+    /** What the user has said about it, for keeping the form: an amount or the name of a rate. */
+    val receivedByHand: String? get() = receivedRate?.name ?: receivedInput
+
+    fun withReceivedByHand(kept: String?): GoalTransfer =
+        copy(receivedInput = kept.takeIf { RateChoice.named(kept) == null }, receivedRate = RateChoice.named(kept))
+
+    /** With what the user has typed, or has tapped: then it goes on following that rate. */
+    fun withReceived(text: String): GoalTransfer {
+        val rate = RateChoice.behind(text, convertedAtBoth, receivedDecimals)
+        return copy(receivedInput = text.takeIf { rate == null }, receivedRate = rate, receivedError = null)
+    }
+
+    /** It follows the saved rate again. */
+    fun withoutReceived(): GoalTransfer = copy(receivedInput = null, receivedRate = null, receivedError = null)
 
     /** The transfer takes more than the source wallet holds. Allowed, but worth pointing out. */
     val overdraws: Boolean

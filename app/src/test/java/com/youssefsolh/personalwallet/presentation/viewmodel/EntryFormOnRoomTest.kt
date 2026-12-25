@@ -558,7 +558,8 @@ class EntryFormOnRoomTest {
 
     private suspend fun addTrip() = room.addWallet("trip", "50.00", currency = "EUR")
 
-    private fun transferForm(from: String = "bank") = form { start(walletId = from, type = TransactionType.TRANSFER) }
+    private fun transferForm(saved: SavedStateHandle = SavedStateHandle(), from: String = "bank") =
+        form(saved) { start(walletId = from, type = TransactionType.TRANSFER) }
 
     @Test
     fun `what arrives follows the saved rate, and is saved as it stands on the form`() = runBlocking {
@@ -600,6 +601,34 @@ class EntryFormOnRoomTest {
             assertThat(uiState.value.received).isEqualTo("777.70")
         }
         Unit
+    }
+
+    @Test
+    fun `whoever has tapped a rate keeps it when the amount is typed anew, also after Android has closed the app`() = runBlocking {
+        addTrip()
+        room.currencies.updateCurrency(room.currencies.getCurrencyByCode("EUR")!!.copy(secondRate = BigDecimal("0.7777")))
+        val saved = SavedStateHandle()
+        transferForm(saved).apply {
+            onDestinationSelected(wallets.getValue("trip"))
+            onAmountChanged("10")
+            onReceivedChanged("7.78")
+            onAmountChanged("")
+            assertThat(uiState.value.received).isEmpty()
+            onAmountChanged("100")
+            assertThat(uiState.value.received).isEqualTo("77.77")
+        }
+        transferForm(saved.afterProcessDeath()).apply {
+            assertThat(uiState.value.received).isEqualTo("77.77")
+            onAmountChanged("200")
+            assertThat(uiState.value.received).isEqualTo("155.54")
+            // An amount of their own stays what it is
+            onReceivedChanged("150")
+            onAmountChanged("201")
+            assertThat(uiState.value.received).isEqualTo("150")
+            onReceivedChanged("156.32")
+            saveIt()
+        }
+        assertThat(all().single().destinationAmount).isEqualTo(BigDecimal("156.32"))
     }
 
     @Test

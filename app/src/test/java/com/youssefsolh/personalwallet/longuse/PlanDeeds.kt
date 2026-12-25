@@ -45,7 +45,8 @@ fun Books.amountOf(rule: Books.Row, index: Long): BigDecimal {
 
 /** How many dates a rule has from number [index] to its end, whether it is paused or not. */
 private fun datesFrom(index: Long, rule: Books.Row): Int {
-    val last = dayOf(rule.time("endDate"))
+    // The number of instalments was agreed on, and is the same in every time zone. There is a month between any two
+    val last = dayOf(rule.time("endDate")).plusDays(if (rule["instalmentTotal"] == null) 0 else 14)
     return generateSequence(index) { it + 1 }.takeWhile { dayOf(rule, it) <= last }.count()
 }
 
@@ -154,7 +155,13 @@ private suspend fun Person.changePurchase(row: Books.Row) {
         mayTakeBack(books) { runCatching { app.recurring.insert(stored) } }
         return
     }
-    val changed = stored.copy(isPaused = oneIn(2), description = anyText(), startDate = stored.nextDate, endDate = null)
+    // Another card or wallet of the same currency, or another category
+    val wallet = books.wallet(stored.fromWalletId)
+    val other = books.everyday().filter { it["currency"] == wallet?.get("currency") }.pick()?.text("id")?.takeIf { oneIn(3) }
+    val changed = stored.copy(
+        isPaused = oneIn(2), description = anyText(), startDate = stored.nextDate, endDate = null, asksFirst = oneIn(4),
+        fromWalletId = other ?: stored.fromWalletId, categoryId = books.categoriesFor(TransactionType.EXPENSE).pick()!!
+    )
     note(if (changed.isPaused) "pause" else "go on")
     expect { app.saveRule.update(changed, keepSchedule = true, now = clock.now, times = stored.times, isDateKept = true) } ?: return
     val after = books()
@@ -180,6 +187,9 @@ private fun Person.datesDue(rule: Books.Row): Int = datesUntil(rule, dayOf(clock
 /** How many dates of a rule are open up to the end of this day. */
 fun datesUntil(rule: Books.Row, day: LocalDate): Int {
     if (rule.isSet("isPaused")) return 0
+    if (rule["instalmentTotal"] != null) {
+        return (rule.time("nextIndex") until datesFrom(0, rule)).count { dayOf(rule, it) <= day }
+    }
     val lastDay = rule["endDate"]?.let { minOf(day, dayOf(it.toLong())) } ?: day
     return generateSequence(rule.time("nextIndex")) { it + 1 }.takeWhile { dayOf(rule, it) <= lastDay }.count()
 }
@@ -401,8 +411,8 @@ suspend fun Person.newCurrency() {
     val currency = Currency(
         code, code, "$", rate, decimals = random.nextInt(0, 5), isManualRate = oneIn(2) && rate.signum() > 0,
         createdAt = clock.now, updatedAt = clock.now
-    )
-    note("$code at $rate with ${currency.decimals} decimals")
+    ).let { if (rate.signum() > 0 && oneIn(3)) it.copy(secondRate = anyRate(), usesSecondRate = oneIn(2)) else it }
+    note("$code at $rate and ${currency.secondRate}, used ${currency.usesSecondRate}, with ${currency.decimals} decimals")
     expect { app.addCurrency(currency) }
 }
 
@@ -449,11 +459,11 @@ suspend fun Person.anotherDefault() {
     val after = books()
     assertThat(after.default!!["code"]).isEqualTo(code)
     // The rates that count, and the first ones among themselves
-    for (rate in listOf<Books.(String) -> BigDecimal?>(Books::rate, Books::firstRate)) {
+    for (ask in listOf<(Books, String) -> BigDecimal?>(Books::rate, Books::firstRate)) {
         for (one in books.coins.keys) {
             for (other in books.coins.keys) {
-                val was = books.rate(one)?.divide(books.rate(other) ?: continue, PRECISE) ?: continue
-                val difference = (after.rate(one)!!.divide(after.rate(other)!!, PRECISE) - was).abs()
+                val was = ask(books, one)?.divide(ask(books, other) ?: continue, PRECISE) ?: continue
+                val difference = (ask(after, one)!!.divide(ask(after, other)!!, PRECISE) - was).abs()
                 assertWithMessage("From $one to $other").that(difference).isAtMost(was.movePointLeft(14))
             }
         }
