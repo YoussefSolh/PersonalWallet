@@ -83,7 +83,7 @@ class GoalMoneyViewModel @Inject constructor(
             mapOf(
                 "wallet" to it.wallet?.id,
                 "amount" to it.transfer.amount.takeUnless { _ -> it.isSuggested },
-                "received" to it.transfer.receivedInput,
+                "received" to it.transfer.receivedByHand,
                 "frequency" to it.frequency.name,
                 "date" to it.firstDate.toString()
             )
@@ -125,7 +125,7 @@ class GoalMoneyViewModel @Inject constructor(
     }
 
     private fun GoalMoneyUiState.restored(kept: Map<String, String?>) = copy(
-        transfer = transfer.with(kept["wallet"], mode).copy(amount = kept["amount"].orEmpty(), receivedInput = kept["received"]),
+        transfer = transfer.with(kept["wallet"], mode).copy(amount = kept["amount"].orEmpty()).withReceivedByHand(kept["received"]),
         isSuggested = kept["amount"] == null,
         frequency = kept["frequency"]?.let { RecurrenceFrequency.valueOf(it) } ?: frequency,
         firstDate = kept["date"]?.toLongOrNull() ?: firstDate
@@ -172,13 +172,13 @@ class GoalMoneyViewModel @Inject constructor(
         val decimals = transfer.sentDecimals
         // Never more decimals than the field takes, and never a little short
         val text = amount?.setScale(decimals, RoundingMode.CEILING)?.let { MoneyFormatter.plain(it, decimals) }
-        return copy(transfer = transfer.copy(amount = text.orEmpty(), receivedInput = null))
+        return copy(transfer = transfer.withoutReceived().copy(amount = text.orEmpty()))
     }
 
     fun onWalletSelected(wallet: Wallet) = _uiState.update {
         it.copy(
             transfer = it.transfer.with(wallet.id, it.mode)
-                .copy(receivedInput = null, toError = null, receivedError = null)
+                .withoutReceived().copy(toError = null)
         ).withSuggestion()
     }
 
@@ -188,7 +188,7 @@ class GoalMoneyViewModel @Inject constructor(
 
     /** What actually arrived, when it differs from the saved rate. It belongs to the amount, which stays as it is from now on. */
     fun onReceivedChanged(text: String) = _uiState.update {
-        it.copy(isSuggested = false, transfer = it.transfer.copy(receivedInput = MoneyParser.shorten(text), receivedError = null))
+        it.copy(isSuggested = false, transfer = it.transfer.withReceived(MoneyParser.shorten(text)))
     }
 
     fun onFrequencySelected(frequency: RecurrenceFrequency) =
@@ -237,7 +237,7 @@ class GoalMoneyViewModel @Inject constructor(
                 },
                 // Without an amount there is nothing to convert yet
                 receivedError = (received as? MoneyParser.Result.Error)
-                    ?.takeUnless { transfer.receivedInput == null && amount is MoneyParser.Result.Error }
+                    ?.takeUnless { !transfer.isReceivedByHand && amount is MoneyParser.Result.Error }
                     ?.toUiText(transfer.receivedDecimals)
             )
         )

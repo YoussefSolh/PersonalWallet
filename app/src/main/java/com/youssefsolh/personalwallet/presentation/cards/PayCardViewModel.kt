@@ -84,7 +84,7 @@ class PayCardViewModel @Inject constructor(
                 "wallet" to it.transfer.fromWalletId,
                 "payment" to it.payment.name,
                 "amount" to it.transfer.amount.takeIf { _ -> it.payment == CardPayment.OTHER },
-                "received" to it.transfer.receivedInput.takeIf { _ -> it.payment == CardPayment.OTHER },
+                "received" to it.transfer.receivedByHand.takeIf { _ -> it.payment == CardPayment.OTHER },
                 "date" to it.date?.toString()
             )
         }
@@ -151,7 +151,7 @@ class PayCardViewModel @Inject constructor(
     }
 
     private fun PayCardUiState.restored(kept: Map<String, String?>): PayCardUiState = copy(
-        transfer = transfer.copy(fromWalletId = kept["wallet"], amount = kept["amount"].orEmpty(), receivedInput = kept["received"]),
+        transfer = transfer.copy(fromWalletId = kept["wallet"], amount = kept["amount"].orEmpty()).withReceivedByHand(kept["received"]),
         payment = kept["payment"]?.let { CardPayment.valueOf(it) } ?: payment,
         date = kept["date"]?.toLongOrNull()
     )
@@ -168,6 +168,7 @@ class PayCardViewModel @Inject constructor(
             transfer = transfer.copy(
                 amount = sent?.takeIf { it.signum() > 0 }?.let { plain(it, transfer.sentDecimals) }.orEmpty(),
                 receivedInput = if (isSame) null else plain(wanted, card.unit.decimals),
+                receivedRate = null,
                 amountError = null,
                 receivedError = null
             )
@@ -181,20 +182,20 @@ class PayCardViewModel @Inject constructor(
     fun onPaymentChosen(payment: CardPayment) = _uiState.update { it.copy(payment = payment).withSuggestion() }
 
     fun onWalletSelected(wallet: Wallet) = _uiState.update {
-        it.copy(transfer = it.transfer.copy(fromWalletId = wallet.id, receivedInput = null, receivedError = null), walletError = null).withSuggestion()
+        it.copy(transfer = it.transfer.withoutReceived().copy(fromWalletId = wallet.id), walletError = null).withSuggestion()
     }
 
     fun onAmountChanged(amount: String) = _uiState.update {
         // What was filled in as arriving belonged to the other amount
-        val received = it.transfer.receivedInput.takeIf { _ -> it.payment == CardPayment.OTHER }
+        val transfer = if (it.payment == CardPayment.OTHER) it.transfer else it.transfer.withoutReceived()
         it.copy(
             payment = CardPayment.OTHER,
-            transfer = it.transfer.copy(amount = MoneyParser.shorten(amount), receivedInput = received, amountError = null, receivedError = null)
+            transfer = transfer.copy(amount = MoneyParser.shorten(amount), amountError = null, receivedError = null)
         )
     }
 
     fun onReceivedChanged(text: String) = _uiState.update {
-        it.copy(payment = CardPayment.OTHER, transfer = it.transfer.copy(receivedInput = MoneyParser.shorten(text), receivedError = null))
+        it.copy(payment = CardPayment.OTHER, transfer = it.transfer.withReceived(MoneyParser.shorten(text)))
     }
 
     fun onDatePicked(pickerMillis: Long) = _uiState.update {
@@ -222,7 +223,7 @@ class PayCardViewModel @Inject constructor(
                 amountError = (amount as? MoneyParser.Result.Error)?.toUiText(transfer.sentDecimals),
                 // Without an amount there is nothing to convert yet
                 receivedError = (received as? MoneyParser.Result.Error)
-                    ?.takeUnless { transfer.receivedInput == null && amount is MoneyParser.Result.Error }
+                    ?.takeUnless { !transfer.isReceivedByHand && amount is MoneyParser.Result.Error }
                     ?.toUiText(transfer.receivedDecimals)
             )
         )

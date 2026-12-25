@@ -62,6 +62,8 @@ import com.youssefsolh.personalwallet.presentation.entry.savedEntryText
 import com.youssefsolh.personalwallet.presentation.entry.takesMoreThanSaved
 import com.youssefsolh.personalwallet.presentation.entry.toText
 import com.youssefsolh.personalwallet.presentation.entry.withPartIn
+import com.youssefsolh.personalwallet.presentation.entry.withReceived
+import com.youssefsolh.personalwallet.presentation.rates.RateChoice
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
@@ -362,12 +364,12 @@ class AddTransactionViewModel @Inject constructor(
     private fun AddTransactionUiState.withWallet(): AddTransactionUiState {
         if (isEditMode || isLoading || !areWalletsLoaded) return this
         val form = if (sourceWallet in sourceWallets) this else withLastWallet()
-        return if (form.destinationWallet in form.otherWallets) form else form.copy(destinationWalletId = null, receivedInput = null)
+        return if (form.destinationWallet in form.otherWallets) form else form.copy(destinationWalletId = null, receivedInput = null, receivedRate = null)
     }
 
     private fun AddTransactionUiState.withLastWallet(): AddTransactionUiState {
         val wallet = sourceWallets.find { it.id == habits?.lastWalletId } ?: sourceWallets.firstOrNull()
-        return copy(sourceWalletId = wallet?.id, receivedInput = null, byHand = byHand.copy(wallet = false))
+        return copy(sourceWalletId = wallet?.id, receivedInput = null, receivedRate = null, byHand = byHand.copy(wallet = false))
     }
 
     private fun AddTransactionUiState.restored(kept: Map<String, String?>): AddTransactionUiState {
@@ -383,7 +385,8 @@ class AddTransactionViewModel @Inject constructor(
             newCategoryFor = kept[NEW_CATEGORY_FOR]?.toIntOrNull(),
             sourceWalletId = kept["wallet"],
             destinationWalletId = kept["destination"],
-            receivedInput = kept["received"],
+            receivedInput = kept["received"].takeIf { text -> RateChoice.named(text) == null },
+            receivedRate = RateChoice.named(kept["received"]),
             fee = kept["fee"].orEmpty(),
             instalments = kept["instalments"],
             isDebt = kept["debt"].toBoolean(),
@@ -429,7 +432,7 @@ class AddTransactionViewModel @Inject constructor(
 
     /** What really arrived in another currency. From then on it no longer follows the rate. */
     fun onReceivedChanged(text: String) =
-        _uiState.update { it.copy(receivedInput = MoneyParser.shorten(text), receivedError = null) }
+        _uiState.update { it.withReceived(MoneyParser.shorten(text)) }
 
     /** What a transfer cost. */
     fun onFeeChanged(text: String) = _uiState.update { it.copy(fee = MoneyParser.shorten(text), feeError = null) }
@@ -498,6 +501,7 @@ class AddTransactionViewModel @Inject constructor(
             destinationError = null,
             // It was an amount in another currency, or for another one
             receivedInput = it.receivedInput.takeIf { _ -> wallet.id == it.sourceWalletId },
+            receivedRate = it.receivedRate.takeIf { _ -> wallet.id == it.sourceWalletId },
             receivedError = null
         )
     }
@@ -507,6 +511,7 @@ class AddTransactionViewModel @Inject constructor(
             destinationWalletId = wallet.id,
             destinationError = null,
             receivedInput = it.receivedInput.takeIf { _ -> wallet.id == it.destinationWallet?.id },
+            receivedRate = it.receivedRate.takeIf { _ -> wallet.id == it.destinationWallet?.id },
             receivedError = null
         )
     }
@@ -758,6 +763,8 @@ data class AddTransactionUiState(
     val destinationWalletId: String? = null,
     /** What the user says has arrived in another currency, as plain text. Null while it follows the rate. */
     val receivedInput: String? = null,
+    /** The one of two exchange rates that the user has tapped for it, instead of typing. */
+    val receivedRate: RateChoice? = null,
     /** What it cost, as plain text. Mostly empty. */
     val fee: String = "",
     /** In how many months a purchase is paid, as typed. Null when it is paid at once. */

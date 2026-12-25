@@ -69,6 +69,26 @@ fun SecondRateLines(currency: Currency, defaultCode: String) {
     )
 }
 
+/**
+ * The one of the two rates that the user has tapped for a transfer. What arrives follows the amount that is sent from
+ * then on, because the tap was about the rate and not about that one amount.
+ */
+enum class RateChoice {
+    FIRST,
+    SECOND;
+
+    fun of(amounts: Pair<BigDecimal, BigDecimal>): BigDecimal = if (this == FIRST) amounts.first else amounts.second
+
+    companion object {
+        /** Null when [text] is neither of what arrives at the two rates: then the user has typed an amount of their own. */
+        fun behind(text: String, amounts: Pair<BigDecimal, BigDecimal>?, decimals: Int): RateChoice? =
+            amounts?.let { entries.firstOrNull { choice -> MoneyFormatter.plain(choice.of(it), decimals) == text } }
+
+        /** From what FormMemory has kept in place of an amount. */
+        fun named(text: String?): RateChoice? = entries.firstOrNull { it.name == text }
+    }
+}
+
 /** What a transfer brings at the first rates and at the second ones. A tap puts it into the field for what arrived. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

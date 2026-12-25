@@ -74,7 +74,7 @@ class GoalViewModel @Inject constructor(
                     "deletion" to it.isDeletion.toString(),
                     "wallet" to it.transfer.toWalletId,
                     "amount" to it.transfer.amount,
-                    "received" to it.transfer.receivedInput
+                    "received" to it.transfer.receivedByHand
                 )
             } ?: keptClosing
         }
@@ -157,20 +157,19 @@ class GoalViewModel @Inject constructor(
                 fromWalletId = goal.id,
                 toWalletId = if (kept != null) kept["wallet"] else suggestedId,
                 amount = kept?.get("amount").orEmpty(),
-                receivedInput = kept?.get("received"),
                 isLoading = false
-            )
+            ).withReceivedByHand(kept?.get("received"))
             _uiState.update { it.copy(closing = GoalClosing(isDeletion, transfer, suggestedId).about(goal, wallets)) }
         }
     }
 
     fun onClosingWalletSelected(wallet: Wallet) = updateClosing {
-        it.copy(transfer = it.transfer.copy(toWalletId = wallet.id, receivedInput = null, toError = null, receivedError = null))
+        it.copy(transfer = it.transfer.withoutReceived().copy(toWalletId = wallet.id, toError = null))
     }
 
     /** What arrived in the wallet, when it differs from the saved rate. */
     fun onClosingReceivedChanged(text: String) = updateClosing {
-        it.copy(transfer = it.transfer.copy(receivedInput = MoneyParser.shorten(text), receivedError = null))
+        it.copy(transfer = it.transfer.withReceived(MoneyParser.shorten(text)))
     }
 
     fun stopClosing() = _uiState.update { if (it.isBusy) it else it.copy(closing = null) }
@@ -262,7 +261,7 @@ data class GoalClosing(
     val suggestedWalletId: String? = null
 ) {
     /** Whether the user has filled in something that would be lost with the question. */
-    val hasChanges: Boolean get() = transfer.toWalletId != suggestedWalletId || transfer.receivedInput != null
+    val hasChanges: Boolean get() = transfer.toWalletId != suggestedWalletId || transfer.isReceivedByHand
 
     private val balance: BigDecimal get() = transfer.fromWallet?.balance ?: BigDecimal.ZERO
 
