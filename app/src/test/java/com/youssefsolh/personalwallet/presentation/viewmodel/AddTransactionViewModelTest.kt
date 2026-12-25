@@ -28,6 +28,7 @@ import com.youssefsolh.personalwallet.domain.usecase.UpdateTransactionUseCase
 import com.youssefsolh.personalwallet.domain.util.EntryHabits
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.entry.SentenceWording
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.testutil.LocaleRule
@@ -36,6 +37,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -1028,5 +1030,154 @@ class AddTransactionViewModelTest {
         viewModel.split.onUseOneCategory()
         viewModel.onCategoryCreated("food")
         assertThat(state.categoryId).isEqualTo("food")
+    }
+
+    // A sentence, together with what else happens on the form
+
+    /** Writes [text], does something with the form below it, and fills in. It is read on another thread. */
+    private fun fillIn(text: String, meanwhile: () -> Unit = {}) {
+        viewModel.sentence.onOpen()
+        viewModel.sentence.onChanged(text)
+        meanwhile()
+        viewModel.sentence.onFillIn(SentenceWording("en"))
+        val end = System.currentTimeMillis() + 10_000
+        while (viewModel.uiState.value.run { filledIn == null && sentenceNote == null } && System.currentTimeMillis() < end) {
+            testDispatcher.scheduler.runCurrent()
+            Thread.sleep(5)
+        }
+        testDispatcher.scheduler.advanceUntilIdle()
+    }
+
+    private fun open(type: TransactionType? = null) {
+        viewModel.start(type = type)
+        testDispatcher.scheduler.advanceUntilIdle()
+    }
+
+    private fun save() {
+        viewModel.save()
+        testDispatcher.scheduler.advanceUntilIdle()
+    }
+
+    private val notes get() = viewModel.uiState.value.run { filledIn!!.notesFor(this) }
+
+    @Test
+    fun `what a tapped suggestion had filled in goes when the sentence gives no amount`() = runTest(testDispatcher) {
+        for ((sentence, note) in listOf("taxi 10 or 12" to uiText(R.string.sentence_amount_missing), "taxi 12 chf" to uiText(R.string.sentence_other_currency, "CHF"))) {
+            usually(past("Groceries", amount = "84.10"))
+            viewModel = form()
+            open()
+            viewModel.onSuggestionChosen(viewModel.uiState.value.suggestions.first())
+            assertThat(viewModel.uiState.value.amount).isEqualTo("84.10")
+            fillIn(sentence)
+            assertThat(viewModel.uiState.value.amount).isEmpty()
+            assertThat(viewModel.uiState.value.categoryId).isNull()
+            assertThat(notes).containsExactly(note)
+            save()
+            assertThat(saved.isCaptured).isFalse()
+        }
+    }
+
+    @Test
+    fun `an amount the user has typed stays, and the form says so`() = runTest(testDispatcher) {
+        open()
+        fillIn("dinner 20 or 30") { viewModel.onAmountChanged("45") }
+        assertThat(viewModel.uiState.value.amount).isEqualTo("45")
+        assertThat(notes).containsExactly(uiText(R.string.sentence_amount_kept))
+        viewModel.onAmountChanged("20")
+        assertThat(notes).isEmpty()
+    }
+
+    @Test
+    fun `a form for income never gets a category of expenses`() = runTest(testDispatcher) {
+        open(TransactionType.INCOME)
+        fillIn("food 20")
+        assertThat(viewModel.uiState.value.type).isEqualTo(TransactionType.INCOME)
+        assertThat(viewModel.uiState.value.categoryId).isNull()
+        save()
+        assertThat(saved.captured.type).isEqualTo(TransactionType.INCOME)
+        assertThat(saved.captured.categoryId).isEqualTo("income_other")
+    }
+
+    @Test
+    fun `income in several categories does not keep those of an expense`() = runTest(testDispatcher) {
+        open()
+        fillIn("salary 500") {
+            viewModel.onCategorySelected(food)
+            viewModel.split.onSplit()
+            viewModel.split.onCategorySelected(1, leisure)
+            viewModel.split.onAmountChanged(0, "100")
+        }
+        val state = viewModel.uiState.value
+        assertThat(state.type).isEqualTo(TransactionType.INCOME)
+        assertThat(state.parts.map { it.categoryId }).containsExactly(null, null)
+        save()
+        assertThat(saved.isCaptured).isFalse()
+    }
+
+    @Test
+    fun `an expense never comes from a savings goal`() = runTest(testDispatcher) {
+        coEvery { getAllWalletsUseCase() } returns flowOf(listOf(everyday, savings, holiday))
+        viewModel = form()
+        open()
+        fillIn("taxi 12") {
+            viewModel.onTypeSelected(TransactionType.TRANSFER)
+            viewModel.onWalletSelected(holiday)
+        }
+        assertThat(viewModel.uiState.value.type).isEqualTo(TransactionType.EXPENSE)
+        assertThat(viewModel.uiState.value.sourceWalletId).isEqualTo("w1")
+        save()
+        assertThat(saved.captured.fromWalletId).isEqualTo("w1")
+    }
+
+    @Test
+    fun `a day to come is named until the date is set`() = runTest(testDispatcher) {
+        open()
+        fillIn("tea 5 tomorrow")
+        assertThat(viewModel.uiState.value.byHand.date).isFalse()
+        assertThat(notes).containsExactly(uiText(R.string.sentence_in_future))
+        viewModel.onDatePicked(PickerDates.toPickerMillis(opened))
+        assertThat(notes).isEmpty()
+    }
+
+    @Test
+    fun `an earlier entry gives the category, but only one of the same type`() = runTest(testDispatcher) {
+        usually(past("Taxi", category = "leisure"))
+        viewModel = form()
+        open()
+        fillIn("taxi 12")
+        assertThat(viewModel.uiState.value.categoryId).isEqualTo("leisure")
+    }
+
+    @Test
+    fun `while the form is being saved, undo does nothing`() = runTest(testDispatcher) {
+        val gate = CompletableDeferred<Unit>()
+        coEvery { addTransactionUseCase(capture(saved)) } coAnswers {
+            gate.await()
+            Result.success(Unit)
+        }
+        open()
+        fillIn("taxi 12")
+        viewModel.save()
+        testDispatcher.scheduler.runCurrent()
+        assertThat(viewModel.uiState.value.isSaving).isTrue()
+        viewModel.sentence.onUndo()
+        assertThat(viewModel.uiState.value.isSaving).isTrue()
+        assertThat(viewModel.uiState.value.amount).isEqualTo("12.00")
+        gate.complete(Unit)
+        testDispatcher.scheduler.advanceUntilIdle()
+        assertThat(viewModel.uiState.value.isSaved).isTrue()
+        viewModel.sentence.onUndo()
+        assertThat(viewModel.uiState.value.isSaved).isTrue()
+        coVerify(exactly = 1) { addTransactionUseCase(any()) }
+    }
+
+    @Test
+    fun `pay that may be income asks for a look at the type`() = runTest(testDispatcher) {
+        open()
+        fillIn("salary acme 3000")
+        assertThat(viewModel.uiState.value.type).isEqualTo(TransactionType.EXPENSE)
+        assertThat(notes).containsExactly(uiText(R.string.sentence_type_unsure))
+        viewModel.onTypeSelected(TransactionType.INCOME)
+        assertThat(notes).isEmpty()
     }
 }

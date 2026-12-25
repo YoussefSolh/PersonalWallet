@@ -1,0 +1,127 @@
+// Sentences and what must be read from them. See SentenceExamTest for how this is written.
+@language en
+@zone America/New_York
+@now 2026-07-07T18:40
+@separators . ,
+@currency USD $
+@currency EUR €
+@wallet cash USD Cash
+@wallet bank USD Bank account
+@wallet card USD Visa Gold
+@wallet usd USD Dollars
+@wallet eur EUR Euros
+@category +salary Salary
+@category +freelance Freelance
+@category +investment Investment
+@category +gift Gift
+@category +bonus Bonus
+@category +rental Rental income
+@category +refund Refund
+@category +other Other income
+@category rent Rent/mortgage
+@category food Food & dining
+@category groceries Groceries
+@category transport Transportation
+@category utilities Utilities
+@category entertainment Entertainment
+@category shopping Shopping
+@category health Health & medical
+@category education Education
+@category travel Travel
+@category bills Bills
+@category fitness Fitness & sports
+@category pets Pets
+@category home Home & garden
+@category subscriptions Subscriptions
+@category insurance Insurance
+@category personal_care Personal care
+@category clothing Clothing
+@category fuel Gas & fuel
+@category internet Internet & phone
+@category coffee Coffee & snacks
+@category gifts Gifts given
+@category charity Charity & donations
+@category car_maintenance Car maintenance
+@category restaurants Restaurants & bars
+@category loans Loans & debt
+@category savings Savings
+@category children Children & childcare
+@category business Business expenses
+@category parking Parking & tolls
+@category laundry Laundry & cleaning
+@category books Books & media
+@category furniture Furniture & appliances
+@category taxes Taxes
+@category other Other expense
+@category dog Dog
+@category school School
+
+== numbers
+dinner 45 for 4 | 45 | category=* | ~
+sushi for 3 people 62 | 62 | category=* | ~
+burgers 38 with 2 friends | 38 | category=* | ~
+brunch 96 shared by 3 | 96/- | category=* | ~
+sneakers 90 with 20% discount | 90/- | category=* | ~
+coat was 160 now 95 | 95 | category=* | ~
+30% off sunglasses 42 | 42 | category=* | ~
+backpack 55 minus 10 coupon | - | category=* | ~
+gave the cashier 50 got back 13 | - | category=* | ~
+fruit 7 paid with a 20 bill | 7 | category=* | ~
+sandwich 9 gave him 10 | 9 | category=* | ~
+galaxy s24 screen protector 14 | 14 | category=* | ~
+fridge repair 130 at house 27 | 130 | category=* | ~
+flat 9 cleaning 60 | 60 | category=* | ~
+trousers 30 socks 8 | - | category=* | ~
+cheese 6 and ham 5 | - | category=* | ~
+5 notebooks 11 | 11 | category=* | ~
+11 for 5 notebooks | 11 | category=* | ~
+4 mugs at 6 each | - | category=* | ~
+rice 10 kg 18 | 18 | category=* | ~
+18 rice 10 kg | 18 | category=* | ~
+water 6 bottles 1.5 l 4.20 | 4.20 | category=* | ~
+paint 2 cans 5 liters 48 cash | 48 | wallet=cash category=* | ~
+parking 3 hours 12 | 12 | category=* | ~
+hotel 2 nights 210 visa gold | 210 | wallet=card category=* | ~
+
+== currencies
+ferry 35 pounds | 35 | currency=GBP/- category=* | ferry
+sandwich £6.40 | 6.40 | currency=GBP/- category=* | sandwich
+ramen 1200 yen | 1200 | currency=JPY/- category=* | ramen
+maple syrup 14 canadian dollars | 14 | currency=CAD/- category=* | maple syrup
+chocolate 9 chf | 9 | currency=CHF/- category=* | chocolate
+tram ticket pln 20 | 20 | currency=PLN/- category=* | tram ticket
+gelato 4 euros | 4 | currency=EUR wallet=eur/- category=* | gelato
+gelato 4 from euros | 4 | currency=EUR/- wallet=eur category=* | gelato (from)
+kebab 70 lira | 70 | currency=TRY/- category=* | kebab (lira)
+museum €12 cash | 12 | currency=EUR wallet=cash category=* | museum
+
+== days
+theater tickets 80 next friday | 80 | category=* | theater tickets (next friday)
+oil change 65 tomorrow | 65 | category=* | oil change (tomorrow)
+wedding dress fitting 40 day after tomorrow | 40 | category=* | wedding dress fitting (day after tomorrow)
+vet 75 in 3 days | 75 | category=* | vet (in 3 days)
+vet 75 last friday | 75 | day=2026-07-03 category=* | vet
+picnic 23 saturday | 23 | day=2026-07-04 category=* | picnic
+picnic food 23 on june 28 | 23 | day=2026-06-28 category=* | picnic food
+locksmith 110 on the 3rd | 110 | day=2026-07-03 category=* | locksmith
+camping 150 august 5 2026 | 150 | day=2026-08-05 category=* | camping
+yesterday 16 car wash | 16 | day=2026-07-06 category=* | car wash
+
+== wages
+gardener's wages 120 | 120 | category=* | ~
+paid the nanny her salary 600 | 600 | category=* | ~
+gift for my nephew 35 | 35 | category=* | ~
+christmas bonus for the doorman 50 | 50 | category=* | ~
+paid 80 salary to the cleaning lady yesterday | 80 | day=2026-07-06 category=* | ~
+
+== ordinary
+batteries 8.75 | 8.75 | category=* | batteries
+light bulbs 13 bank account | 13 | wallet=bank category=* | light bulbs
+$22 for a phone case | 22 | currency=USD wallet=usd/- category=* | (for) (a) phone case
+umbrella 17.60 cash yesterday | 17.60 | wallet=cash day=2026-07-06 category=* | umbrella
+dry cleaning 28 visa gold | 28 | wallet=card category=* | dry cleaning
+new desk 1,150 | 1150 | category=* | new desk
+nail polish 6.30 today | 6.30 | day=2026-07-07 category=* | nail polish
+thirty dollars for bus pass | 30 | currency=USD wallet=usd/- category=* | (for) bus pass
+candles 9.99 #party | 9.99 | #party category=* | candles
+shampoo and soap 12.45 | 12.45 | category=* | shampoo and soap

@@ -1,8 +1,8 @@
-# Personal Wallet privacy policy
+# Privacy policy
 
 _Draft for the owner to review before publishing. Last updated: 25 December 2026._
 
-Personal Wallet is a personal finance app for Android. It keeps track of your wallets,
+This is a personal finance app for Android. It keeps track of your wallets,
 transactions, transfers and debts. It has no accounts and no server: you don't sign in, and
 your data stays on your device unless you make or turn on backups, or make an export. This policy
 explains what the app does with your data.
@@ -144,6 +144,17 @@ never encrypted, and a backup file only if you set a password for backups. So ke
 safe: whoever has such a file, and the password if there is one, can read your records and look at
 the photos in it.
 
+## An entry as a sentence
+
+In most of its languages the app lets you write an income or an expense as a sentence, such as "coffee 3.50 yesterday cash". The app reads
+it on your device, fills in the form with it and does not keep it: only what you save in the form is
+stored. While you are still writing, Android may hold the unfinished form, as it does with every form, so
+that it is there again after a break. The sentence is written into no log and sent nowhere.
+
+If you speak instead, you use the microphone of your keyboard. The keyboard app hears your voice and turns
+it into text, under its own privacy policy, and may use the internet for that; its settings say so. This
+app gets the text only. It never hears your voice and has no permission for the microphone.
+
 ## Sharing a photo
 
 When you share a photo, it goes to the app you choose in the share sheet, and to nobody else.
@@ -201,7 +212,7 @@ Google Drive or in a file.
   permission stay, because Google may delete the backups of an app that has no permission.
 - You can take the permission back yourself at <https://myaccount.google.com/permissions>, and
   delete the backups in the settings of Google Drive
-  (Settings > Manage apps > Personal Wallet > Delete hidden app data).
+  (Settings > Manage apps > the name of the app > Delete hidden app data).
 - Uninstalling the app removes everything the app keeps on the device. Backups in a folder or in
   Google Drive and files you saved are not deleted.
 

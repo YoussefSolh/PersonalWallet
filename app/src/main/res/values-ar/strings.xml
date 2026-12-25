@@ -41,7 +41,7 @@
     <string name="error_currency_in_use">ما زالت هذه العملة مستخدمة في محفظة أو هدف ادخار أو ميزانية أو دين، لذلك لا يمكن حذفها.</string>
     <string name="error_currency_not_deletable">هذه عملتك الافتراضية. اجعل عملة أخرى افتراضية أولًا.</string>
     <string name="error_currency_no_rate">لا يوجد سعر صرف لهذه العملة بعد. أدخل سعرًا أولًا، ثم اجعلها افتراضية.</string>
-    <string name="error_not_a_backup_file">هذا الملف ليس نسخة احتياطية من المحفظة الشخصية.</string>
+    <string name="error_not_a_backup_file">هذا الملف ليس نسخة احتياطية من هذا التطبيق.</string>
     <string name="error_nothing_to_undo">لم تعد البيانات السابقة للاستعادة محفوظة.</string>
     <string name="error_undo_not_possible">لم يعد التراجع ممكنًا لأن الدين تغيّر.</string>
     <string name="error_backup_newer_version">أُنشئت هذه النسخة الاحتياطية بإصدار أحدث من التطبيق. حدّث التطبيق لاستعادتها.</string>
@@ -52,14 +52,14 @@
     <string name="type_transfer">تحويل</string>
 
     <!-- Startup and app lock -->
-    <string name="startup_failed_title">تعذّر على المحفظة الشخصية فتح بياناتها</string>
+    <string name="startup_failed_title">تعذّر على تطبيق %1$s فتح بياناته</string>
     <string name="recovery_title">تعذّر فتح بياناتك</string>
     <string name="recovery_message">لا يستطيع التطبيق قراءة البيانات المحفوظة على هذا الجهاز، لذلك بدأ فارغًا. البيانات القديمة محفوظة ولم تُحذف. إذا كانت لديك نسخة احتياطية، فيمكنك استعادتها من الشاشة التالية.</string>
-    <string name="lock_title">المحفظة الشخصية مقفلة</string>
+    <string name="lock_title">تطبيق %1$s مقفل</string>
     <string name="lock_unlock">فتح القفل</string>
     <string name="lock_unavailable">يستخدم قفل التطبيق قفل شاشة هذا الجهاز، ولم يعد هناك قفل معدّ. أعدّ رمز PIN أو نقشًا أو كلمة مرور أو بصمة لفتح التطبيق.</string>
     <string name="lock_open_settings">فتح إعدادات الأمان</string>
-    <string name="lock_prompt_title">فتح قفل المحفظة الشخصية</string>
+    <string name="lock_prompt_title">فتح قفل تطبيق %1$s</string>
 
     <!-- Home -->
     <string name="dashboard_total_balance">إجمالي الرصيد</string>

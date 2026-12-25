@@ -59,7 +59,7 @@ hours, plus up to three working days if a person at Google has to look at step 9
 
 7. **One client for each fingerprint.** Under [Clients](https://console.developers.google.com/auth/clients)
    press *Create client* and choose *Android*. Enter a name that says which key it is, the application id
-   (`applicationId` in `app/build.gradle.kts`) and the SHA-1. Leave the box about AI agents empty. Do this
+   (`app.applicationId` in `gradle.properties`) and the SHA-1. Leave the box about AI agents empty. Do this
    five times. There is nothing to download and nothing to put into the code. It can take
    [from five minutes to a few hours](https://support.google.com/cloud/answer/15549257) until it works.
    The app needs no client of the type *Web application*.

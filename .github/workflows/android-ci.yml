@@ -37,6 +37,10 @@ jobs:
           python3 website/build.py --self-test
           python3 website/build.py
 
+      # Gives a copy of the texts another name, and looks for places that still have the old one
+      - name: Try the script that renames the app
+        run: python3 scripts/rename_app.py --self-test
+
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -253,8 +257,9 @@ jobs:
           cd ../old
           ./gradlew assembleDebug --stacktrace
 
+      # With the application id of the old one, whichever the app has by now: with another it would be another app
       - name: Build the new version
-        run: ./gradlew assembleRelease --stacktrace
+        run: ./gradlew assembleRelease -Papp.applicationId=com.youssefsolh.personalwallet --stacktrace
 
       - name: Update the old version to the new one
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0

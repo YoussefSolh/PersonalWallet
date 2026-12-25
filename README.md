@@ -116,7 +116,7 @@ app/src/main/java/com/youssefsolh/personalwallet/
 app/src/testShared/  the data of ten years, for tests and for measuring
 app/schemas/     the layout of each database version
 baselineprofile/ measures the app from outside and makes its baseline profile
-scripts/         checks that CI runs, and a tool that opens locked backups
+scripts/         checks that CI runs, a tool that opens locked backups, and one that renames the app
 docs/            roadmap, decisions, privacy policy, how to release, what Google asks for
 design/          the icon, and the script that draws it
 store/           texts and pictures for the store
@@ -159,7 +159,7 @@ and stay available under it. Newer versions are under the
 whoever passes it on, changed or not, has to pass on the source code under the same license. There
 is no warranty.
 
-The name "Personal Wallet" and the app's icon are not covered by the license. A changed version
+The name and the icon of the app are not covered by the license. A changed version
 needs a name and an icon of its own.
 
 The app uses Google's client library for Play services, which is not free software. So that the app

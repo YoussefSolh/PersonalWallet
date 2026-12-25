@@ -41,7 +41,7 @@
     <string name="error_currency_in_use">Una billetera, una meta de ahorro, un presupuesto o una deuda todavía usa esta moneda, así que no se puede eliminar.</string>
     <string name="error_currency_not_deletable">Esta es tu moneda predeterminada. Primero haz predeterminada otra moneda.</string>
     <string name="error_currency_no_rate">Esta moneda aún no tiene tipo de cambio. Ingresa uno primero y luego hazla predeterminada.</string>
-    <string name="error_not_a_backup_file">Este archivo no es una copia de seguridad de Billetera Personal.</string>
+    <string name="error_not_a_backup_file">Este archivo no es una copia de seguridad de esta app.</string>
     <string name="error_nothing_to_undo">Los datos anteriores a la restauración ya no se conservan.</string>
     <string name="error_undo_not_possible">Esto ya no se puede deshacer porque la deuda ha cambiado.</string>
     <string name="error_backup_newer_version">Esta copia de seguridad se creó con una versión más reciente de la app. Actualiza la app para restaurarla.</string>
@@ -52,14 +52,14 @@
     <string name="type_transfer">Transferencia</string>
 
     <!-- Startup and app lock -->
-    <string name="startup_failed_title">Billetera Personal no pudo abrir sus datos</string>
+    <string name="startup_failed_title">%1$s no pudo abrir sus datos</string>
     <string name="recovery_title">No se pudieron abrir tus datos</string>
     <string name="recovery_message">La app no puede leer los datos guardados en este dispositivo, así que empezó vacía. Los datos anteriores se conservan, no se eliminaron. Si tienes una copia de seguridad, puedes restaurarla en la pantalla siguiente.</string>
-    <string name="lock_title">Billetera Personal está bloqueada</string>
+    <string name="lock_title">La app %1$s está bloqueada</string>
     <string name="lock_unlock">Desbloquear</string>
     <string name="lock_unavailable">El bloqueo de la app usa el bloqueo de pantalla de este dispositivo, y ya no hay ninguno configurado. Configura un PIN, un patrón, una contraseña o una huella digital para abrir la app.</string>
     <string name="lock_open_settings">Abrir ajustes de seguridad</string>
-    <string name="lock_prompt_title">Desbloquear Billetera Personal</string>
+    <string name="lock_prompt_title">Desbloquear %1$s</string>
 
     <!-- Home -->
     <string name="dashboard_total_balance">Saldo total</string>

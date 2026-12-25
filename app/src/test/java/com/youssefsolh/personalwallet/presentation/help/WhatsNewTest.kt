@@ -2,14 +2,19 @@ package com.youssefsolh.personalwallet.presentation.help
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.stringPreferencesKey
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import com.youssefsolh.personalwallet.BuildConfig
+import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.presentation.home.HomeNotice
+import com.youssefsolh.personalwallet.presentation.ui.screen.sectionsIn
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import java.util.Locale
 import org.junit.Test
 
 class WhatsNewTest {
@@ -52,6 +57,38 @@ class WhatsNewTest {
         assertThat(shown()).isNotNull()
         notice.onDismissed()
         assertThat(shown()).isNull()
+    }
+
+    @Test
+    fun `where sentences are not read, neither the news nor help nor the privacy page speak of them`() {
+        assertThat(WhatsNew.shownIn("en")).isEqualTo(WhatsNew.entries)
+        for (language in listOf("ru", "de")) {
+            assertThat(WhatsNew.shownIn(language)).isEqualTo(WhatsNew.entries - WhatsNew.V0_5_0)
+            assertThat(HelpTopic.shownIn(language)).isEqualTo(HelpTopic.entries - HelpTopic.SENTENCE)
+            assertThat(sectionsIn("en") - sectionsIn(language).toSet()).containsExactly(R.string.privacy_sentence_title to R.string.privacy_sentence_text)
+        }
+        assertThat(HelpTopic.shownIn("en")).isEqualTo(HelpTopic.entries)
+    }
+
+    /** What Home shows someone who knew the news up to [known], on a phone in [language]. */
+    private suspend fun isShown(known: WhatsNew, language: String): Boolean {
+        val before = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.forLanguageTag(language))
+            settings.edit { it[stringPreferencesKey("whats_new_known")] = known.version }
+            return shown() != null
+        } finally {
+            Locale.setDefault(before)
+        }
+    }
+
+    @Test
+    fun `Home points to the newest entry that has something to say in the language`() = runTest {
+        // The last one is not for Russian, but the one before is still news to someone who skipped it
+        assertThat(isShown(known = WhatsNew.V0_3_0, language = "ru")).isTrue()
+        assertThat(isShown(known = WhatsNew.V0_4_0, language = "ru")).isFalse()
+        assertThat(isShown(known = WhatsNew.V0_4_0, language = "en")).isTrue()
+        assertThat(isShown(known = WhatsNew.V0_5_0, language = "en")).isFalse()
     }
 
     @Test

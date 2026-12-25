@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sentence_open">En una frase</string>
+    <string name="sentence_label">En una frase</string>
+    <string name="sentence_example">café 3,50 ayer efectivo</string>
+    <string name="sentence_hint">También puedes hablar: toca el micrófono de tu teclado.</string>
+    <string name="sentence_fill_in">Rellenar</string>
+    <string name="sentence_fill_in_anyway">Rellenar de todos modos</string>
+    <string name="sentence_understood">Rellenado con tu frase</string>
+    <string name="sentence_part">%1$s: %2$s</string>
+    <string name="sentence_amount_missing">El importe no estaba claro. Escríbelo, por favor.</string>
+    <string name="sentence_amount_kept">La frase no tenía un importe claro. Sigue el que había antes. Revísalo, por favor.</string>
+    <string name="sentence_in_future">La frase nombra un día que aún no ha llegado. La fecha no ha cambiado. Revísala, por favor.</string>
+    <string name="sentence_type_unsure">Esto puede ser un ingreso. El formulario es para un gasto. Compruébalo arriba, por favor.</string>
+    <string name="sentence_other_currency">El importe está en %1$s, pero la billetera tiene otra moneda. Escribe el importe, por favor.</string>
+    <string name="sentence_is_transfer">Parece una transferencia entre billeteras. Una frase solo puede rellenar ingresos y gastos. Para una transferencia, elige “%1$s” arriba.</string>
+    <string name="sentence_is_debt">Parece una deuda. Una frase solo puede rellenar ingresos y gastos. Las deudas se agregan en “%1$s”.</string>
+
+    <string name="help_sentence_question">¿Puedo escribir o decir un gasto en una frase?</string>
+    <string name="help_sentence_answer">Sí. Toca Agregar y luego “%1$s”. Escribe, por ejemplo, “%2$s” y toca “%3$s”. La app rellena el importe, el día, la billetera, la categoría y la descripción. Revisa el formulario y guárdalo tú: antes no se guarda nada. Si prefieres hablar, toca el micrófono de tu teclado. Las transferencias y las deudas se anotan en sus propios formularios.</string>
+
+    <string name="privacy_sentence_title">Anotar con una frase</string>
+    <string name="privacy_sentence_text">La app lee la frase en este dispositivo. No la conserva ni la envía a ningún sitio. Si hablas, es la app del teclado de tu teléfono la que escucha y convierte tu voz en texto, según su propia política de privacidad. Esta app nunca oye tu voz y no pide usar el micrófono.</string>
+</resources>

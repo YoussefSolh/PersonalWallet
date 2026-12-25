@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.youssefsolh.personalwallet.BuildConfig
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.backup.AutoBackupInterval
 import com.youssefsolh.personalwallet.data.backup.BackupArchive
@@ -177,7 +178,7 @@ private fun backupFileName(now: Long, type: String, what: String = ""): String {
         BackupArchive.MIME_TYPE -> ".zip"
         else -> ".json"
     }
-    return "personal-wallet-" + what + SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date(now)) + end
+    return BuildConfig.PLAIN_NAME + "-" + what + SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date(now)) + end
 }
 
 /** The backup screen, drawn from state alone so it can be previewed and screenshot-tested. */

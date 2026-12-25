@@ -5,6 +5,24 @@ What each version means for the people who use the app. The form follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-25
+
+### Added
+
+- An income or an expense in one sentence. Tap "In one sentence" on the form of a new transaction and
+  write, for example, "coffee 3.50 yesterday cash". The app fills in the amount, the day, the wallet, the
+  category, the description and tags such as #holiday, says what it has understood, and saves nothing
+  by itself. What is not clear stays empty. "Undo" brings back the form and the sentence.
+- You can also say the sentence: the microphone on your keyboard types into the same field. The app itself
+  never hears your voice and needs no permission.
+- It works in nine of the ten languages of the app; Russian is still missing. It understands digits and
+  number words, on the phone and without the internet. The sentence is not kept.
+
+### Fixed
+
+- In "Recently deleted", a second tap on "Put back" at the wrong moment did the same again and could show a
+  message that did not fit.
+
 ## [0.4.0] - 2026-12-25
 
 ### Added
@@ -256,6 +274,7 @@ The first complete version. It was not published in a store.
 - Ten languages, light and dark theme, and labels for screen readers.
 
 [Unreleased]: https://github.com/YoussefSolh/PersonalWallet/commits/main
+[0.5.0]: https://github.com/YoussefSolh/PersonalWallet/commits/main
 [0.4.0]: https://github.com/YoussefSolh/PersonalWallet/commits/main
 [0.3.0]: https://github.com/YoussefSolh/PersonalWallet/commits/main
 [0.1.2]: https://github.com/YoussefSolh/PersonalWallet/commits/main

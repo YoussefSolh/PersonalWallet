@@ -1,0 +1,262 @@
+// Sentences and what must be read from them. See SentenceExamTest for how this is written.
+@language zh
+@zone Asia/Shanghai
+@now 2026-03-18T07:20
+@separators . ,
+@currency CNY ¥
+@currency USD $
+@currency EUR €
+@wallet cash CNY 现金
+@wallet bank CNY 银行账户
+@wallet blue CNY 蓝卡
+@wallet travel EUR 旅行现金
+@wallet joint CNY 家庭账户
+@category +salary 工资
+@category +freelance 自由职业
+@category +investment 投资
+@category +gift 礼金
+@category +bonus 奖金
+@category +rental 租金收入
+@category +refund 退款
+@category +other 其他收入
+@category rent 房租/房贷
+@category food 餐饮
+@category groceries 食品杂货
+@category transport 交通
+@category utilities 水电燃气
+@category entertainment 娱乐
+@category shopping 购物
+@category health 医疗健康
+@category education 教育
+@category travel 旅行
+@category bills 账单
+@category fitness 健身运动
+@category pets 宠物
+@category home 家居园艺
+@category subscriptions 订阅服务
+@category insurance 保险
+@category personal_care 个人护理
+@category clothing 服饰
+@category fuel 汽车加油
+@category internet 网络与话费
+@category coffee 咖啡零食
+@category gifts 送礼
+@category charity 慈善捐赠
+@category car_maintenance 汽车保养
+@category restaurants 餐厅与酒吧
+@category loans 贷款与债务
+@category savings 储蓄
+@category children 育儿
+@category business 商务支出
+@category parking 停车与过路费
+@category laundry 洗衣清洁
+@category books 图书影音
+@category furniture 家具家电
+@category taxes 税费
+@category other 其他支出
+@category gym 游泳课
+@category catfood 猫粮
+@category mila 米拉
+
+咖啡 18 昨天 现金 | 18 | day=2026-03-17 wallet=cash category=coffee/- | 咖啡
+咖啡18 | 18 | category=coffee/- | 咖啡
+咖啡 18.5 | 18.50 | category=coffee/- | 咖啡
+昨天咖啡18块现金 | 18 | currency=CNY day=2026-03-17 wallet=cash category=coffee/- | 咖啡
+午饭35元 | 35 | currency=CNY | 午饭
+午饭 ¥35 | 35 | currency=CNY | 午饭
+买菜86.4 | 86.40 |  | 买菜
+买菜86块4 | 86.40 | currency=CNY | 买菜
+食品杂货 154 昨天 | 154 | day=2026-03-17 category=groceries | 食品杂货
+打车25 | 25 |  | 打车
+打车去机场120块 | 120 | currency=CNY | 打车去机场
+滴滴 23.9 昨晚 | 23.90 | day=2026-03-17/- | 滴滴 (昨晚)
+昨晚滴滴23块9 | 23.90 | currency=CNY day=2026-03-17/- | (昨晚)滴滴
+加油300 | 300 | category=fuel/- | 加油
+加油 300元 前天 | 300 | currency=CNY day=2026-03-16 category=fuel/- | 加油
+前天加油三百块蓝卡 | 300 | currency=CNY day=2026-03-16 wallet=blue category=fuel/- | 加油
+汽车加油 350 | 350 | category=fuel | 汽车加油
+两杯咖啡36块 | 36 | currency=CNY category=coffee/- | 两杯咖啡
+两杯奶茶三十二 | 32 |  | 两杯奶茶
+42路公交2元 | 2 | currency=CNY | 42路公交
+公交42路 2块 | 2 | currency=CNY | 公交42路
+地铁6号线 4元 | 4 | currency=CNY | 地铁6号线
+地铁4块 | 4 | currency=CNY | 地铁
+面包牛奶 21.5 现金 | 21.50 | wallet=cash | 面包牛奶
+房租 3,500 银行账户 | 3500 | wallet=bank category=rent/- | 房租
+房租3500元1号 | 3500 | currency=CNY day=2026-03-01 category=rent/- | 房租
+3月1号交房租3,500.00 | 3500 | day=2026-03-01 category=rent/- | (交)房租
+电费174.13周一 | 174.13 | day=2026-03-16 | 电费
+晚饭138周五蓝卡 | 138 | day=2026-03-13 wallet=blue | 晚饭
+星期五晚饭138元 | 138 | currency=CNY day=2026-03-13 | 晚饭
+周日披萨89 | 89 | day=2026-03-15 | 披萨
+星期天披萨89块 | 89 | currency=CNY day=2026-03-15 | 披萨
+礼拜天披萨89 | 89 | day=2026-03-15/- | (礼拜天)披萨
+今天理发45 | 45 | day=2026-03-18 | 理发
+理发 45元 今天 | 45 | currency=CNY day=2026-03-18 | 理发
+早饭八块钱 | 8 | currency=CNY | 早饭
+早饭八块五 | 8.50 | currency=CNY | 早饭
+包子3.5元 | 3.50 | currency=CNY | 包子
+电影票八十块昨天 | 80 | currency=CNY day=2026-03-17 | 电影票
+水果五十 | 50 |  | 水果
+水果一百二 | 120/- |  | 水果(一百二)
+鞋子一百二十块 | 120 | currency=CNY | 鞋子
+鞋子两百五十元 | 250 | currency=CNY | 鞋子
+修水管一百块 | 100 | currency=CNY | 修水管
+修屋顶两千元 | 2000 | currency=CNY | 修屋顶
+修车1万2 | 12000/- |  | ~
+装修3万元 | 30000/- | currency=CNY | 装修(万)
+装修1.5万 | 15000/- |  | 装修(万)
+游泳课200 | 200 | category=gym | 游泳课
+猫粮149 | 149 | category=catfood | 猫粮
+昨天猫粮149.9蓝卡 | 149.90 | day=2026-03-17 wallet=blue category=catfood | 猫粮
+工资8500 | 8500 | income category=+salary | 工资
+工资 8,500 银行账户 | 8500 | income wallet=bank category=+salary | 工资
+发工资了8500.36 | 8500.36 | income category=+salary | (发)工资(了)
+收到奶奶500 | 500 | income | (收到)奶奶
+收到退款120鞋子 | 120 | income category=+refund | (收到)(退款)鞋子
+退款 120 鞋子 | 120 | income category=+refund | (退款)鞋子
++500 生日 | 500 | income | 生日
++ 2000 自由职业 | 2000 | income category=+freelance | 自由职业
+昨天奖金5000 | 5000 | income day=2026-03-17 category=+bonus | 奖金
+昨天咖啡 | - | day=2026-03-17 category=coffee/- | 咖啡
+周五和小汤吃饭 | - | day=2026-03-13 | 和小汤吃饭
+昨天现金 | - | day=2026-03-17 wallet=cash |
+12.5 | 12.50 |  |
+¥9.9 | 9.90 | currency=CNY |
+35块 | 35 | currency=CNY |
+35现金 | 35 | wallet=cash |
+晚饭大概80到90 | - |  | ~
+iphone 15手机壳 39.9 | 39.90 |  | iphone 15手机壳
+苹果15手机壳39块 | 39 | currency=CNY | 苹果15手机壳
+ps5游戏 299 | 299 |  | ps5游戏
+3瓶啤酒 24 | 24 |  | 3瓶啤酒
+6个鸡蛋 9.8 | 9.80 |  | 6个鸡蛋
+一打鸡蛋15.8 | 15.80 |  | 一打鸡蛋
+2张票80元 | 80 | currency=CNY | 2张票
+80元2张票 | 80 | currency=CNY | 2张票
+周六4个轮胎1600银行账户 | 1600 | day=2026-03-14 wallet=bank | 4个轮胎
+4个轮胎1,600元星期六 | 1600 | currency=CNY day=2026-03-14 | 4个轮胎
+12朵玫瑰 128 蓝卡 | 128 | wallet=blue | 12朵玫瑰
+2斤苹果15.6 | 15.60 |  | 2斤苹果
+滴滴24.75 #工作 | 24.75 | #工作 | 滴滴
+昨天午饭48蓝卡 #客户 | 48 | day=2026-03-17 wallet=blue #客户 | 午饭
+书12美元 | 12 | currency=USD | 书
+书 $12.99 | 12.99 | currency=USD | 书
+书49.8 | 49.80 |  | 书
+寿司3000日元 | 3000 | currency=JPY/- | 寿司
+茶餐厅 65 港币 | 65 | currency=HKD/- | 茶餐厅
+珍珠奶茶 60 台币 | 60 | currency=TWD/- | 珍珠奶茶
+明信片€2 | 2 | currency=EUR | 明信片
+本子 rmb 15 | 15 | currency=CNY/- | 本子
+本子15人民币 | 15 | currency=CNY | 本子
+昨天买葯37.35 | 37.35 | day=2026-03-17 | (买)葯
+药店37周二 | 37 | day=2026-03-17 | 药店
+上周四药店37 | 37 | day=2026-03-12 | 药店
+两天前药店37 | 37 | day=2026-03-16/- | (两天前)药店
+周三面包店15.6 | 15.60 | day=2026-03-11/2026-03-18/- | (周三)面包店
+今早豆浆油条7.5 | 7.50 | day=2026-03-18/- | (今早)豆浆油条
+今天早上豆浆油条7.5 | 7.50 | day=2026-03-18 | (早上)豆浆油条
+糖0.5 | 0.50 |  | 糖
+电脑 6349元 3月3号 | 6349 | currency=CNY day=2026-03-03 | 电脑
+牙医250 5号 | 250 | day=2026-03-05 | 牙医
+5号看牙250 | 250 | day=2026-03-05 | 看牙
+3月5日看牙250元 | 250 | currency=CNY day=2026-03-05 | 看牙
+三月五号看牙250 | 250 | day=2026-03-05/- | (三月五号)看牙
+看牙250 3/5 | 250 | day=2026-03-05 | 看牙
+看牙250 2026-03-05 | 250 | day=2026-03-05 | 看牙
+2026年3月5日看牙250 | 250 | day=2026-03-05 | 看牙
+2月14日花75 | 75 | day=2026-02-14 | 花
+12月20日礼物380 | 380 | day=2025-12-20 | 礼物
+25号礼物380 | 380 | day=2026-02-25 | 礼物
+3月2日保险196银行账户 | 196 | day=2026-03-02 wallet=bank category=insurance | 保险
+2026年4月10日演唱会480 | 480 | day=2026-04-10 | 演唱会
+前天纸巾18.9 | 18.90 | day=2026-03-16 | 纸巾
+米拉舞蹈课140 | 140 | category=mila | (米拉)舞蹈课
+米拉的鞋184 | 184 | category=mila | (米拉的)鞋
+服饰170牛仔裤 | 170 | category=clothing | (服饰)牛仔裤
+税费412银行账户 | 412 | wallet=bank category=taxes | 税费
+交通21.8地铁卡 | 21.80 | category=transport | (交通)地铁卡
+网易云15 订阅服务 | 15 | category=subscriptions | 网易云 (订阅服务)
+视频会员25 | 25 |  | 视频会员
+娱乐60保龄球 | 60 | category=entertainment | (娱乐)保龄球
+教育 450 课本 | 450 | category=education | (教育)课本
+我花189块买了一件外套 | 189 | currency=CNY | (我花)(买了)一件外套
+昨天买邮票和信封花了12块4 | 12.40 | currency=CNY day=2026-03-17 | (买)邮票和信封(花了)
+在泰国餐厅吃饭一共156.7 | 156.70 |  | (在)泰国餐厅吃饭(一共)
+记一下冰淇淋19块 | 19 | currency=CNY | (记一下)冰淇淋
+帮我记135元保姆 | 135 | currency=CNY | (帮我记)保姆
+一杯咖啡两个面包58 | 58 | category=coffee/- | 一杯咖啡两个面包
+一杯咖啡20元 | 20 | currency=CNY category=coffee/- | 一杯咖啡
+两杯咖啡四十块 | 40 | currency=CNY category=coffee/- | 两杯咖啡
+晚上8点晚饭88元 | 88 | currency=CNY | (晚上8点)晚饭
+鞋子五折140 | 140 |  | 鞋子五折
+衬衫打8折 64元 | 64 | currency=CNY | 衬衫打8折
+晚饭64加小费6 | - |  | ~
+214房间矿泉水19 | 19 |  | 214房间矿泉水
+航班ca1501 889.00 | 889 |  | 航班ca1501
+42码靴子229 | 229 |  | 42码靴子
+订单88213 74.9 | 74.90 |  | 订单88213
+停车6元现金 #市中心 | 6 | currency=CNY wallet=cash #市中心 | 停车
+咖啡,18,现金 | 18 | wallet=cash category=coffee/- | 咖啡
+咖啡，18，现金 | 18 | wallet=cash category=coffee/- | 咖啡
+咖啡 - 18 | 18 | category=coffee/- | 咖啡
+咖啡18。 | 18 | category=coffee/- | 咖啡
+蓝衬衫137蓝卡 | 137 | wallet=blue | 蓝衬衫
+水费81.2 从家庭账户 | 81.20 | wallet=joint | 水费 (从)
+旅行现金20明信片 | 20 | wallet=travel | 明信片
+周六晚上电影爆米花83.4蓝卡 | 83.40 | day=2026-03-14 wallet=blue | (晚上)电影爆米花
+1号租金收入900银行账户 | 900 | income day=2026-03-01 wallet=bank category=+rental | 租金收入
+面包12牛奶6 | 6/- |  | ~
+充电器原价79现价49 | -/49 |  | ~
+午饭￥35 | 35 | currency=CNY | 午饭
+和小莎吃午饭78蓝卡 | 78 | wallet=blue | 和小莎吃午饭
+超市 286.42 银行账户 | 286.42 | wallet=bank | 超市
+2杯咖啡36 | 36 | category=coffee/- | 2杯咖啡
+房租3500 | 3500 | category=rent/- | 房租
+交电费160 | 160 |  | (交)电费
+星期一交的电费174 | 174 | day=2026-03-16 | (交的)电费
+上周五晚饭138 | 138 | day=2026-03-13 | 晚饭
+停车费二十块 | 20 | currency=CNY | 停车费
+包子三块五 | 3.50 | currency=CNY | 包子
+包子3块5 | 3.50 | currency=CNY | 包子
+豆浆两块 | 2 | currency=CNY | 豆浆
+修车一千二百块 | 1200 | currency=CNY | 修车
+游泳课 200 银行账户 | 200 | wallet=bank category=gym | 游泳课
+卖旧自行车300 | 300 | income/- | (卖)旧自行车
+咖啡 | - | category=coffee/- | 咖啡
+打车20或者25 | - |  | ~
+啤酒15还是16块忘了 | - | currency=CNY/- | ~
+usb线2m 29.9 | 29.90 |  | usb线2m
+三瓶啤酒24 | 24 |  | 三瓶啤酒
+半斤牛肉42 | 42 |  | 半斤牛肉
+5公斤大米 45 | 45 |  | 5公斤大米
+尿不湿4号 129元 | 129 | currency=CNY | 尿不湿4号
+酒店620 #旅行 #成都 | 620 | #旅行 #成都 | 酒店
+博物馆15欧元旅行现金 | 15 | currency=EUR wallet=travel | 博物馆
+纪念品 230 旅行现金 | 230 | wallet=travel | 纪念品
+下午茶4英镑 | 4 | currency=GBP/- | 下午茶
+本子 15 cny | 15 | currency=CNY | 本子
+糖5毛 | 0.50/- | currency=CNY/- | 糖(5毛)
+糖五毛钱 | 0.50/- | currency=CNY/- | 糖(五毛钱)
+电脑6,349.99 | 6349.99 |  | 电脑
+3月3日电脑6349.99蓝卡 | 6349.99 | day=2026-03-03 wallet=blue | 电脑
+宠物160看医生 | 160 | category=pets | (宠物)看医生
+个人护理49现金 | 49 | wallet=cash category=personal_care | 个人护理
+昨天午饭花了43块 | 43 | currency=CNY day=2026-03-17 | 午饭(花了)
+8:30咖啡18 | 18 | category=coffee/- | (8:30)咖啡
+衬衫20%折扣64 | 64 |  | 衬衫20%折扣
+三明治14.5x2 | 14.50/- |  | ~
+3月10日话费50银行账户 | 50 | day=2026-03-10 wallet=bank | 话费
+咖啡：18 | 18 | category=coffee/- | 咖啡
+咖啡１８元 | 18 | currency=CNY category=coffee/- | 咖啡
+银行手续费6.5 | 6.50 | wallet=bank/- | 银行手续费
+煤气117家庭账户 | 117 | wallet=joint | 煤气
+从现金转200到银行账户 | 200/- | ~ other=TRANSFER | ~
+借给小汤50 | 50/- | ~ other=DEBT | ~
+慈善捐赠25周二 | 25 | day=2026-03-17 category=charity | 慈善捐赠
+12号小丽婚礼红包600银行账户 | 600 | day=2026-03-12 wallet=bank | 小丽婚礼红包
+利息4.12 | 4.12 | income/- | 利息
+苹果13.2和梨14.1 | 14.10/- |  | ~
+明天看牙180 | 180 |  | (明天)看牙
+// Not from the exam that was judged blind: two prices, of which only the second has decimals
+午饭12咖啡3.2 | - | ~ | ~

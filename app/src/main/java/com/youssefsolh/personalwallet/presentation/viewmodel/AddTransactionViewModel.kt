@@ -21,6 +21,7 @@ import com.youssefsolh.personalwallet.domain.model.isTransferFee
 import com.youssefsolh.personalwallet.domain.model.userDescription
 import com.youssefsolh.personalwallet.domain.model.withNote
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
+import com.youssefsolh.personalwallet.domain.sentence.SentenceReader
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.FindDescriptionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
@@ -45,7 +46,16 @@ import com.youssefsolh.personalwallet.presentation.cards.checkInstalments
 import com.youssefsolh.personalwallet.presentation.cards.instalmentMonths
 import com.youssefsolh.personalwallet.presentation.entry.PartInput
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.entry.FilledIn
+import com.youssefsolh.personalwallet.presentation.entry.SentenceActions
+import com.youssefsolh.personalwallet.presentation.entry.SentenceWording
 import com.youssefsolh.personalwallet.presentation.entry.SplitActions
+import com.youssefsolh.personalwallet.presentation.entry.categoryFrom
+import com.youssefsolh.personalwallet.presentation.entry.filledWith
+import com.youssefsolh.personalwallet.presentation.entry.readSentence
+import com.youssefsolh.personalwallet.presentation.entry.typeFor
+import com.youssefsolh.personalwallet.presentation.entry.whatElse
+import com.youssefsolh.personalwallet.presentation.entry.withSentence
 import com.youssefsolh.personalwallet.presentation.entry.Undo
 import com.youssefsolh.personalwallet.presentation.entry.checkParts
 import com.youssefsolh.personalwallet.presentation.entry.decimals
@@ -72,7 +82,9 @@ import java.math.BigDecimal
 import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -88,6 +100,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Adds an income, an expense or a transfer, also as a copy of an earlier one, or edits one.
@@ -138,6 +151,7 @@ class AddTransactionViewModel @Inject constructor(
                 "instalments" to it.instalments,
                 "debt" to it.isDebt.toString(),
                 "tags" to it.tags.joinToString("\n"),
+                "sentence" to it.sentence?.ifEmpty { null },
                 "timestamp" to it.timestamp.toString(),
                 "found_in" to it.foundInWalletId,
                 BY_HAND to it.byHand.toText(),
@@ -151,6 +165,17 @@ class AddTransactionViewModel @Inject constructor(
 
     /** For a transaction in several categories. */
     val split = SplitActions(_uiState::update)
+
+    /** For a transaction written or spoken as a sentence. */
+    val sentence = SentenceActions(
+        onOpen = { _uiState.update { it.withSentence("").copy(filledIn = null) } },
+        onClose = { _uiState.update { it.withSentence(null) } },
+        onChanged = { text -> _uiState.update { it.withSentence(text) } },
+        onFillIn = ::fillInFromSentence,
+        onUndo = ::undoFillingIn
+    )
+    private val sentenceReader = SentenceReader()
+    private var readingSentence: Job? = null
 
     private val selectedType = MutableStateFlow(TransactionType.EXPENSE)
 
@@ -367,11 +392,6 @@ class AddTransactionViewModel @Inject constructor(
         return if (form.destinationWallet in form.otherWallets) form else form.copy(destinationWalletId = null, receivedInput = null, receivedRate = null)
     }
 
-    private fun AddTransactionUiState.withLastWallet(): AddTransactionUiState {
-        val wallet = sourceWallets.find { it.id == habits?.lastWalletId } ?: sourceWallets.firstOrNull()
-        return copy(sourceWalletId = wallet?.id, receivedInput = null, receivedRate = null, byHand = byHand.copy(wallet = false))
-    }
-
     private fun AddTransactionUiState.restored(kept: Map<String, String?>): AddTransactionUiState {
         val type = kept["type"]?.let { TransactionType.valueOf(it) } ?: return this
         selectedType.value = type
@@ -391,6 +411,7 @@ class AddTransactionViewModel @Inject constructor(
             instalments = kept["instalments"],
             isDebt = kept["debt"].toBoolean(),
             tags = kept["tags"].orEmpty().splitIntoTags(),
+            sentence = kept["sentence"],
             timestamp = kept["timestamp"]?.toLongOrNull() ?: timestamp,
             foundInWalletId = kept["found_in"],
             byHand = ByHand.fromText(kept[BY_HAND].orEmpty()),
@@ -401,23 +422,7 @@ class AddTransactionViewModel @Inject constructor(
     fun onTypeSelected(type: TransactionType) {
         if (type == _uiState.value.type) return
         selectedType.value = type
-        _uiState.update {
-            // Categories belong to a type, so the choice does not carry over
-            val changed = it.copy(
-                type = type,
-                categoryId = null,
-                parts = it.parts.map { part -> part.copy(categoryId = null, categoryError = null, amountError = null) },
-                splitError = null,
-                byHand = it.byHand.copy(category = false),
-                chosenSuggestion = null,
-                descriptionError = null,
-                destinationError = null,
-                receivedError = null,
-                feeError = null
-            )
-            // Nor does a savings wallet, which only a transfer can take from
-            if (changed.sourceWallet == null || changed.sourceWallet in changed.sourceWallets) changed else changed.withLastWallet()
-        }
+        _uiState.update { it.withType(type) }
     }
 
     fun onAmountChanged(amount: String) = _uiState.update {
@@ -489,6 +494,51 @@ class AddTransactionViewModel @Inject constructor(
         amountError = null,
         descriptionError = null
     )
+
+    /** Reads the sentence and fills in the form. Nothing is saved, and the sentence is not kept. */
+    private fun fillInFromSentence(wording: SentenceWording) {
+        val state = _uiState.value
+        if (state.sentence.isNullOrBlank() || readingSentence?.isActive == true) return
+        readingSentence = viewModelScope.launch {
+            val categories = categoriesFor(TransactionType.EXPENSE).first() + categoriesFor(TransactionType.INCOME).first()
+            // What a suggestion had filled in was about something else
+            val clean = state.withoutSuggestion()
+            val read = withContext(Dispatchers.Default) { clean.readSentence(sentenceReader, wording, categories, System.currentTimeMillis()) }
+            val type = clean.typeFor(read)
+            val categoryId = (read.categoryId ?: earlierCategory(type, read.description))?.takeIf { id -> categories.any { it.id == id && it.type == type } }
+            // Something was typed in the meantime, or the form is for something else now
+            if (_uiState.value.run { sentence != state.sentence || this.type != state.type }) return@launch
+            // After having been told once, the user may go on all the same
+            val whatElse = state.whatElse(read).takeIf { state.sentenceNote == null }
+            if (whatElse != null) {
+                _uiState.update { it.copy(sentenceNote = whatElse) }
+                return@launch
+            }
+            selectedType.value = type
+            typedDescription.value = ""
+            _uiState.update { it.filledWith(read, categoryId) }
+        }
+    }
+
+    private suspend fun earlierCategory(type: TransactionType, description: String): String? =
+        resultOf { categoryFrom(findDescriptionsUseCase(type, description, System.currentTimeMillis()), description) }
+            .onFailure { Log.w(TAG, "Looking for earlier descriptions failed", it) }
+            .getOrNull()
+
+    /** The form as it was before, with the sentence to change it. */
+    private fun undoFillingIn() {
+        // What is being saved is this form, not the one from before
+        if (_uiState.value.run { isSaving || isSaved }) return
+        val before = _uiState.value.run { filledIn?.takeIf { it.canBeUndone(this) }?.before } ?: return
+        selectedType.value = before.type
+        _uiState.update {
+            // What the database has said since is newer
+            before.copy(
+                allWallets = it.allWallets, currencies = it.currencies, habits = it.habits, hasPhotos = it.hasPhotos, message = it.message,
+                categories = if (it.type == before.type) it.categories else before.categories
+            )
+        }
+    }
 
     fun onTagsChanged(tags: List<String>) = _uiState.update { it.copy(tags = tags) }
 
@@ -711,6 +761,42 @@ class AddTransactionViewModel @Inject constructor(
     }
 }
 
+/** The form for another [type], without what only belongs to the one it had. */
+internal fun AddTransactionUiState.withType(type: TransactionType): AddTransactionUiState {
+    if (type == this.type) return this
+    // Categories belong to a type, so the choice does not carry over
+    val changed = copy(
+        type = type,
+        categoryId = null,
+        parts = parts.map { part -> part.copy(categoryId = null, categoryError = null, amountError = null) },
+        splitError = null,
+        byHand = byHand.copy(category = false),
+        chosenSuggestion = null,
+        descriptionError = null,
+        destinationError = null,
+        receivedError = null,
+        feeError = null
+    )
+    // Nor does a savings wallet, which only a transfer can take from
+    return if (changed.sourceWallet == null || changed.sourceWallet in changed.sourceWallets) changed else changed.withLastWallet()
+}
+
+internal fun AddTransactionUiState.withLastWallet(): AddTransactionUiState {
+    val wallet = sourceWallets.find { it.id == habits?.lastWalletId } ?: sourceWallets.firstOrNull()
+    return copy(sourceWalletId = wallet?.id, receivedInput = null, receivedRate = null, byHand = byHand.copy(wallet = false))
+}
+
+/** With only what the user has set by hand. What a suggestion or an earlier entry has filled in is gone. */
+internal fun AddTransactionUiState.withoutSuggestion(): AddTransactionUiState {
+    val own = copy(
+        amount = if (byHand.amount) amount else "",
+        description = if (byHand.description) description else "",
+        categoryId = categoryId.takeIf { byHand.category },
+        chosenSuggestion = null
+    )
+    return if (byHand.wallet) own else own.withLastWallet()
+}
+
 /**
  * What the user has set on the form themselves. A suggestion leaves it alone, and may replace
  * what an earlier suggestion has filled in.
@@ -770,6 +856,12 @@ data class AddTransactionUiState(
     /** In how many months a purchase is paid, as typed. Null when it is paid at once. */
     val instalments: String? = null,
     val tags: List<String> = emptyList(),
+    /** What the user is writing or saying to have the form filled in. Null while the field for it is closed. */
+    val sentence: String? = null,
+    /** Why the sentence cannot fill in this form. */
+    val sentenceNote: UiText? = null,
+    /** What a sentence has filled in. */
+    val filledIn: FilledIn? = null,
     val timestamp: Long = System.currentTimeMillis(),
     /** The categories that can be chosen for [type]. */
     val categories: List<Category> = emptyList(),

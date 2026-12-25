@@ -29,6 +29,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
@@ -36,6 +37,7 @@ import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.sentence.SentenceWords
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.PageTitle
 import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
@@ -46,6 +48,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
  */
 enum class HelpTopic(@StringRes val question: Int, @StringRes val answer: Int, @StringRes vararg val names: Int) {
     MISTAKE(R.string.help_mistake_question, R.string.help_mistake_answer, R.string.action_undo),
+    SENTENCE(R.string.help_sentence_question, R.string.help_sentence_answer, R.string.sentence_open, R.string.sentence_example, R.string.sentence_fill_in),
     SPLIT(R.string.help_split_question, R.string.help_split_answer, R.string.split_action),
     BALANCE(R.string.help_balance_question, R.string.help_balance_answer, R.string.wallet_menu_edit),
     BUDGET(R.string.help_budget_question, R.string.help_budget_answer, R.string.planning_title),
@@ -76,7 +79,12 @@ enum class HelpTopic(@StringRes val question: Int, @StringRes val answer: Int, @
         R.string.reports_title, R.string.pdf_title, R.string.pdf_transactions_title
     ),
     DELETE(R.string.help_delete_question, R.string.help_delete_answer, R.string.settings_title, R.string.settings_delete_data),
-    WHERE(R.string.help_where_question, R.string.help_where_answer)
+    WHERE(R.string.help_where_question, R.string.help_where_answer);
+
+    companion object {
+        /** Without questions about what the app does not offer in this language. */
+        fun shownIn(language: String): List<HelpTopic> = entries.filter { it != SENTENCE || SentenceWords.isOffered(language) }
+    }
 }
 
 @Composable
@@ -114,7 +122,7 @@ fun HelpContent(
                 .verticalScroll(rememberScrollState())
                 .inTheMiddle()
         ) {
-            HelpTopic.entries.forEach { topic ->
+            HelpTopic.shownIn(LocalConfiguration.current.locales[0].language).forEach { topic ->
                 Question(topic = topic, isOpen = topic in open, onToggle = { onToggle(topic) })
                 HorizontalDivider()
             }

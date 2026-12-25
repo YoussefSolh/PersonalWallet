@@ -1,0 +1,302 @@
+// Sentences and what must be read from them. See SentenceExamTest for how this is written.
+@language fr
+@zone Europe/Paris
+@now 2026-03-18T14:20
+@separators , U+202F
+@currency EUR €
+@currency USD $
+@wallet cash EUR Espèces
+@wallet bank EUR Compte bancaire
+@wallet blue EUR Carte bleue marine
+@wallet travel EUR Espèces voyage
+@wallet joint EUR Coloc
+@category +salary Salaire
+@category +freelance Travail indépendant
+@category +investment Placements
+@category +gift Cadeau
+@category +bonus Prime
+@category +rental Revenus locatifs
+@category +refund Remboursement
+@category +other Autres revenus
+@category rent Loyer/Prêt immobilier
+@category food Alimentation et repas
+@category groceries Courses
+@category transport Transports
+@category utilities Eau et énergie
+@category entertainment Loisirs
+@category shopping Shopping
+@category health Santé
+@category education Éducation
+@category travel Voyages
+@category bills Factures
+@category fitness Sport et fitness
+@category pets Animaux
+@category home Maison et jardin
+@category subscriptions Abonnements
+@category insurance Assurances
+@category personal_care Soins personnels
+@category clothing Vêtements
+@category fuel Carburant
+@category internet Internet et téléphone
+@category coffee Cafés et en-cas
+@category gifts Cadeaux offerts
+@category charity Dons et associations
+@category car_maintenance Entretien automobile
+@category restaurants Restaurants et bars
+@category loans Prêts et dettes
+@category savings Épargne
+@category children Enfants et garde
+@category business Frais professionnels
+@category parking Parking et péages
+@category laundry Lessive et ménage
+@category books Livres et médias
+@category furniture Meubles et électroménager
+@category taxes Impôts
+@category other Autres dépenses
+@category gym Salle de sport
+@category catfood Croquettes chat
+@category mila Mila
+
+café 1,80 hier espèces | 1.80 | day=2026-03-17 wallet=cash category=coffee/- | café
+cafe 1,80 | 1.80 | category=coffee/- | cafe
+cafe 1.80 | 1.80 | category=coffee/- | cafe
+déjeuner 12 | 12 |  | déjeuner
+courses 86,42 compte bancaire | 86.42 | wallet=bank category=groceries | courses
+courses 54,10 hier | 54.10 | day=2026-03-17 category=groceries | courses
+courses leclerc 43,27 | 43.27 | category=groceries | (courses) leclerc
+essence 45 | 45 |  | essence
+essence 45€ | 45 | currency=EUR | essence
+essence 45 euros avant-hier | 45 | currency=EUR day=2026-03-16 | essence
+taxi pour l'aéroport 58 € | 58 | currency=EUR | taxi pour l'aéroport
+taxi €28 | 28 | currency=EUR | taxi
+2 cafés 3,60 | 3.60 | category=coffee/- | 2 cafés
+bus 42 2,15 | 2.15 |  | bus 42
+baguette et lait 3,15 espèces | 3.15 | wallet=cash | baguette et lait
+baguette 1,20 especes | 1.20 | wallet=cash | baguette
+loyer 1 200 compte bancaire | 1200 | wallet=bank category=rent/- | loyer
+loyer 1 200,00 le 1er | 1200 | day=2026-03-01 category=rent/- | loyer
+loyer 1200 le 1er mars | 1200 | day=2026-03-01 category=rent/- | loyer
+j'ai payé 60 d'électricité | 60 |  | (j'ai payé) (d') (d'électricité) (électricité)
+facture edf 74,13 lundi | 74.13 | day=2026-03-16 category=bills/- | facture edf
+resto 38 vendredi carte bleue marine | 38 | day=2026-03-13 wallet=blue | resto
+resto 38 € vendredi | 38 | currency=EUR day=2026-03-13 | resto
+pizza dimanche 21,50 | 21.50 | day=2026-03-15 | pizza
+coiffeur 25 aujourd'hui | 25 | day=2026-03-18 | coiffeur
+menu du jour quatorze euros | 14 | currency=EUR | menu du jour
+salle de sport 30 | 30 | category=gym | salle de sport
+abonnement salle de sport 30 compte bancaire | 30 | wallet=bank category=gym | abonnement (salle de sport)
+croquettes chat 14,99 carte bleue marine hier | 14.99 | day=2026-03-17 wallet=blue category=catfood | croquettes chat
+salaire 1850 | 1850 | income category=+salary | salaire
+salaire 1 850,36 compte bancaire | 1850.36 | income wallet=bank category=+salary | salaire
+reçu 50 de mamie | 50 | income | (reçu) (de) mamie
++50 anniversaire | 50 | income | anniversaire
++ 200 travail indépendant | 200 | income category=+freelance | travail indépendant
+prime 500 hier | 500 | income day=2026-03-17 category=+bonus | prime
+vendu le vélo 80 | 80 | income/- | (vendu) le vélo
+j'ai touché 340 pour les cours particuliers | 340 | income/- | (j'ai touché) (pour) (les) cours particuliers
+café | - | category=coffee/- | café
+café hier | - | day=2026-03-17 category=coffee/- | café
+déjeuner avec tom vendredi | - | day=2026-03-13 | déjeuner avec tom
+12,50 | 12.50 |  |
+9,99 € | 9.99 | currency=EUR |
+12,50 espèces | 12.50 | wallet=cash |
+dîner entre 20 et 30 | - |  | ~
+bières 5 ou 6 euros je sais plus | - | currency=EUR/- | ~
+coque iphone 15 19,99 | 19.99 |  | coque iphone 15
+coque iphone 15 20 | 20 |  | coque iphone 15
+jeu ps5 59,99 | 59.99 |  | jeu ps5
+3 pintes 21 | 21 |  | 3 pintes
+6 œufs 2,19 | 2.19 |  | 6 œufs
+une douzaine d'huîtres 13,50 | 13.50 |  | une douzaine d'huîtres
+2 billets 26€ | 26 | currency=EUR | 2 billets
+26 euros pour 2 billets | 26 | currency=EUR | (pour) 2 billets
+4 pneus 380 samedi compte bancaire | 380 | day=2026-03-14 wallet=bank | 4 pneus
+2 kilos de pommes 3,60 | 3.60 |  | 2 kilos de pommes
+500 g de boeuf haché 6,95 | 6.95 |  | 500 g de boeuf haché
+couches taille 4 17,50 | 17.50 |  | couches taille 4
+uber 14,75 hier soir | 14.75 | day=2026-03-17 | uber (soir)
+uber 14,75 #boulot | 14.75 | #boulot | uber
+hôtel 320 #voyage #lisbonne | 320 | #voyage #lisbonne | hôtel
+hotel 320 euros #voyage compte bancaire | 320 | currency=EUR wallet=bank #voyage | hotel
+déjeuner 18 #client hier carte bleue marine | 18 | day=2026-03-17 wallet=blue #client | déjeuner
+souvenirs 23 dollars espèces voyage | 23 | currency=USD wallet=travel | souvenirs
+livre 12 dollars | 12 | currency=USD category=books/- | livre
+thé £4 | 4 | currency=GBP/- | thé
+fondue 32 francs suisses | 32 | currency=CHF/- | fondue
+fondue 32 chf | 32 | currency=CHF/- | fondue
+attiéké 2500 francs cfa | 2500 | currency=XOF/XAF/- | attiéké
+attiéké 2500 fcfa | 2500 | currency=XOF/XAF/- | attiéké
+cahier 5 eur | 5 | currency=EUR | cahier
+cahier eur 5 | 5 | currency=EUR | cahier
+pharmcie 17,35 hier | 17.35 | day=2026-03-17 | pharmcie
+pharmacie 17,35 mardi | 17.35 | day=2026-03-17 | pharmacie
+pharmacie 17,35 jeudi dernier | 17.35 | day=2026-03-12 | pharmacie (dernier)
+pharmacie il y a 2 jours 17,35 | 17.35 | day=2026-03-16/- | pharmacie (il y a 2 jours)
+boulangerie mercredi 5,60 | 5.60 | day=2026-03-11/2026-03-18/- | boulangerie (mercredi)
+restaurent 47 ven | 47 | day=2026-03-13/- | restaurent (ven)
+croissant 1,75 ce matin | 1.75 | day=2026-03-18/- | croissant (ce matin)
+chewing gum ,99 | 0.99 |  | chewing gum
+chewing gum 99 centimes | 0.99/- | currency=EUR/- | chewing gum (99 centimes)
+ordinateur 1349,99 carte bleue marine 3 mars | 1349.99 | day=2026-03-03 wallet=blue | ordinateur
+ordinateur 1.349,99 | 1349.99 |  | ordinateur
+dentiste 150 le 5 | 150 | day=2026-03-05 | dentiste
+dentiste 150 le 5 mars | 150 | day=2026-03-05 | dentiste
+dentiste 150 5/3 | 150 | day=2026-03-05 | dentiste
+fleurs 25 14 février | 25 | day=2026-02-14 | fleurs
+fleurs 25 le 14 fevrier | 25 | day=2026-02-14 | fleurs
+cadeaux 180 le 20 décembre | 180 | day=2025-12-20 category=gifts/- | cadeaux
+cadeaux 180 le 25 | 180 | day=2026-02-25 category=gifts/- | cadeaux
+assurances 96 le 2 mars compte bancaire | 96 | day=2026-03-02 wallet=bank category=insurance | assurances
+concert 75 10 avril 2026 | 75 | day=2026-04-10 | concert
+essuie-tout 8,49 avant-hier | 8.49 | day=2026-03-16 | essuie-tout
+piscine mila 40 | 40 | category=mila | piscine (mila)
+chaussures de mila 34,90 | 34.90 | category=mila | chaussures (de mila)
+vetements 70 | 70 | category=clothing | vetements
+animaux 60 véto | 60 | category=pets | (animaux) véto
+transports 21,80 pass | 21.80 | category=transport | (transports) pass
+spotify 10,99 abonnements | 10.99 | category=subscriptions | spotify (abonnements)
+santé 26,50 médecin | 26.50 | category=health | (santé) médecin
+sante 26,50 generaliste | 26.50 | category=health | (sante) generaliste
+j'ai acheté une veste à 89 euros | 89 | currency=EUR | (j'ai acheté) une veste (à)
+j'ai dépensé 23 pour le midi hier | 23 | day=2026-03-17 | (j'ai dépensé) (pour) (le) midi
+hier j'ai payé 12,40 pour des timbres et des enveloppes | 12.40 | day=2026-03-17 | (j'ai payé) (pour) (des) timbres et des enveloppes
+on a mangé au thaï et ça a fait 56,70 | 56.70 |  | (on a mangé) (au) thaï (et ça a fait)
+note 35 pour la baby-sitter | 35 |  | (note) (pour) (la) baby-sitter
+vingt-cinq euros de fromage | 25 | currency=EUR | (de) fromage
+vingt cinq euros fromage | 25 | currency=EUR | fromage
+quarante-deux euros au marché | 42 | currency=EUR | (au) marché
+cent euros plombier | 100 | currency=EUR | plombier
+deux mille euros toiture | 2000 | currency=EUR | toiture
+soixante-dix euros coiffeur | 70 | currency=EUR | coiffeur
+trois euros cinquante de pain | 3.50 | currency=EUR | (de) pain
+3€50 pain | 3.50 | currency=EUR | pain
+un café et deux croissants 5,80 | 5.80 | category=coffee/- | un café et deux croissants
+un café 2 euros | 2 | currency=EUR category=coffee/- | un café
+deux cafés quatre euros | 4 | currency=EUR category=coffee/- | deux cafés
+café 1,50 à 8h30 | 1.50 | category=coffee/- | café (à 8h30)
+petit déj à 9h 6,50 | 6.50 |  | petit déj (à 9h)
+chaussures -50% 40 | 40 |  | chaussures (-)50%
+chemise 20 pour cent 24,00 | 24 |  | chemise 20 pour cent
+dîner 64 plus 6 de pourboire | - |  | ~
+chambre 214 minibar 9 | 9 |  | chambre 214 minibar
+vol af 1180 189,00 | 189 |  | vol af 1180
+bottes pointure 42 129 | 129 |  | bottes pointure 42
+commande 88213 24,99 | 24.99 |  | commande 88213
+parking 6 espèces #centre | 6 | wallet=cash category=parking/- #centre | parking
+CAFÉ 1,80 ESPÈCES | 1.80 | wallet=cash category=coffee/- | café
+Café, 1,80, espèces | 1.80 | wallet=cash category=coffee/- | café
+café : 1,80 | 1.80 | category=coffee/- | café
+cafe1,80 | 1.80/- | category=coffee/- | ~
+frais banque 5 | 5 | wallet=bank/- | frais banque
+gaz 47,63 coloc | 47.63 | wallet=joint | gaz
+payé avec coloc 63,18 lessive | 63.18 | wallet=joint category=laundry/- | (payé avec) lessive
+espèces voyage 20 cartes postales | 20 | wallet=travel | cartes postales
+prêté 50 à tom | 50/- | ~ other=DEBT | ~
+ciné et popcorn samedi soir 33,40 carte bleue marine | 33.40 | day=2026-03-14 wallet=blue | ciné et popcorn (soir)
+cadeau de mariage léna et paul 150 compte bancaire le 12 | 150 | day=2026-03-12 wallet=bank income/- category=+gift/- | (cadeau) (de) mariage léna et paul
+remboursement impôts 640 compte bancaire | 640 | income wallet=bank category=+refund/taxes | (remboursement) (impôts)
+intérêts 4,12 | 4.12 | income/- | intérêts
+demain dentiste 80 | 80 |  | (demain) dentiste
+dentifrice 3.49 | 3.49 |  | dentifrice
+pain 2,5 lait 1,8 | 1.8/- |  | ~
+pommes 3,20 et poires 4,10 | 4.10/- |  | ~
+chargeur 19,99 au lieu de 29,99 | -/19.99 |  | ~
+voyages 540 vols pour rome | 540 | category=travel | (voyages) vols pour rome
+loto 20 lundi | 20 | day=2026-03-16 | loto
+distributeur 1,25 € espèces aujourd'hui | 1.25 | currency=EUR wallet=cash day=2026-03-18 | distributeur
+toiletteur 55 carte bleue marine #max | 55 | wallet=blue #max | toiletteur
+cours de yoga vingt-deux euros lundi | 22 | currency=EUR day=2026-03-16 | cours de yoga
+hier 7 euros glace | 7 | currency=EUR day=2026-03-17 | glace
+déjeuner avec sara 24,80 carte bleue marine | 24.80 | wallet=blue | déjeuner avec sara
+essence 45 euros avant hier | 45 | currency=EUR day=2026-03-16 | essence
+ligne 6 ticket 2 euros | 2 | currency=EUR | ligne 6 ticket
+loyer 750 | 750 | category=rent/- | loyer
+coiffeur 25 euros | 25 | currency=EUR | coiffeur
+vingt euros de parking | 20 | currency=EUR category=parking/- | (de) parking
+café un euro cinquante | 1.50 | currency=EUR category=coffee/- | café
+places de ciné quinze euros hier | 15 | currency=EUR day=2026-03-17 | places de ciné
+croquettes chat 14,99 | 14.99 | category=catfood | croquettes chat
+paie 1850 euros | 1850 | income/- currency=EUR category=+salary/- | paie
+recu 120 remboursement chaussures | 120 | income category=+refund | (recu) (remboursement) chaussures
+remboursement 23,50 mutuelle | 23.50 | income category=+refund | (remboursement) mutuelle
+hier espèces | - | day=2026-03-17 wallet=cash |
+taxi 10 ou 15 | - |  | ~
+câble usb 2m 11,49 | 11.49 |  | câble usb 2m
+12 roses 35 carte bleue marine | 35 | wallet=blue | 12 roses
+musée 15 espèces voyage | 15 | wallet=travel | musée
+livre 12,90 | 12.90 | category=books/- | livre
+livre $12.99 | 12.99 | currency=USD category=books/- | livre
+thé 4 livres sterling | 4 | currency=GBP/- | thé
+tajine 85 dirhams | 85 | currency=MAD/AED/- | tajine
+chewing gum 0,99 | 0.99 |  | chewing gum
+ordinateur 1 349,99 | 1349.99 |  | ordinateur
+réparation voiture 2 mille | 2000/- |  | réparation voiture (mille)
+dentiste 150 le 05/03/2026 | 150 | day=2026-03-05 | dentiste
+avant-hier 32 de fruits | 32 | day=2026-03-16 | (de) fruits
+vêtements 70 jean | 70 | category=clothing | (vêtements) jean
+impôts 412 compte bancaire | 412 | wallet=bank category=taxes | impôts
+soins personnels 19 espèces | 19 | wallet=cash category=personal_care | soins personnels
+netflix 13,49 | 13.49 |  | netflix
+ajoute 9 euros de glaces | 9 | currency=EUR | (ajoute) (de) glaces
+cent vingt euros de chaussures | 120 | currency=EUR | (de) chaussures
+quatre-vingts euros garagiste | 80 | currency=EUR | garagiste
+3 euros 50 pain | 3.50 | currency=EUR | pain
+pain 3€20 hier | 3.20 | currency=EUR day=2026-03-17 | pain
+demi 4 balles | 4 | currency=EUR/- | demi (balles)
+2 x 4,50 sandwich | 4.50/- |  | ~
+facture 2026-114 75€ | 75 | currency=EUR category=bills/- | facture 2026-114
+téléphone 38 compte bancaire 10 mars | 38 | day=2026-03-10 wallet=bank category=internet/- | téléphone
+café - 1,80 | 1.80 | category=coffee/- | café
+café 1,80. | 1.80 | category=coffee/- | café
+carte d'anniversaire 4,50 | 4.50 |  | carte d'anniversaire
+fromage bleu 7 carte bleue marine | 7 | wallet=blue | fromage bleu
+eau 41,20 de la coloc | 41.20 | wallet=joint | eau (de la)
+virement 200 de espèces à compte bancaire | 200/- | ~ other=TRANSFER | ~
+don 25 croix rouge mardi | 25 | day=2026-03-17 category=charity/- | don croix rouge
+revenus locatifs 900 le 1er compte bancaire | 900 | income day=2026-03-01 wallet=bank category=+rental | revenus locatifs
+écran 1299 | 1299 |  | écran
+distributeur 1,25 aujourdhui | 1.25 | day=2026-03-18/- | distributeur (aujourdhui)
+canapé 459 euros compte bancaire 28 février | 459 | currency=EUR day=2026-02-28 wallet=bank | canapé
+// Not from the exam that was judged blind: two prices, of which only the second has decimals
+déjeuner 12 café 3,20 | - | ~ | ~
+// Written for a review of the rules at commit 19edb9d by someone who had not read them. Only the amounts are judged
+coiffeur 28 | 28 | ~ | ~
+déjeuner avec paul 16,50 | 16.50 | ~ | ~
+payé 75 pour l'électricité | 75 | ~ | ~
+essence 52 hier | 52 | ~ | ~
+12 € parking | 12 | ~ | ~
+casque audio 89,90 par carte | 89.90 | ~ | ~
+boulangerie 6,40 ce matin | 6.40 | ~ | ~
+abonnement salle de sport 35 | 35 | ~ | ~
+dentiste 90 mardi dernier | 90 | ~ | ~
+fleurs pour maman 25 | 25 | ~ | ~
+vingt-trois euros de taxi | 23 | ~ | ~
+acheté une veste à 110 | 110 | ~ | ~
+vétérinaire 64 | 64 | ~ | ~
+facture d'eau 48,20 | 48.20 | ~ | ~
+loyer 780 | 780 | ~ | ~
+don 40 | 40 | ~ | ~
+j'ai reçu mon salaire 2100 | 2100 | ~ | ~
+pharmacie 13,75 | 13.75 | ~ | ~
+cinéma 11 | 11 | ~ | ~
+cantine des enfants 62 | 62 | ~ | ~
+pizza 36 pour 3 | 36 | ~ | ~
+resto 120 pour 5 personnes | 120 | ~ | ~
+2 places de ciné 22 | 22 | ~ | ~
+pain 2 lait 1 | - | ~ | ~
+courses 54 et vin 9 | - | ~ | ~
+bus 42 2 | 2 | ~ | ~
+3 kg de pommes 7 | 7 | ~ | ~
+taxi 18 plus 2 de pourboire | - | ~ | ~
+chaussures étaient à 90 maintenant 60 | - | ~ | ~
+6 bières 21 | 21 | ~ | ~
+café 3 donné 10 | - | ~ | ~
+burger 11 frites 4 coca 3 | - | ~ | ~
+2 t-shirts à 15 chacun | - | ~ | ~
+hôtel 3 nuits 240 | 240 | ~ | ~
+apéro 45 à partager entre 5 | - | ~ | ~
+livre 18,90 et stylo 3 | - | ~ | ~
+40 litres d'essence 72 | 72 | ~ | ~
+déjeuner 14 parking 6 | - | ~ | ~
+croissants 6 café 4 | - | ~ | ~
+billet de 50 courses 32 | - | ~ | ~

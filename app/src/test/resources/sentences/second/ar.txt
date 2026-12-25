@@ -1,0 +1,128 @@
+// Sentences and what must be read from them. See SentenceExamTest for how this is written.
+@language ar
+@zone Africa/Cairo
+@now 2026-07-07T18:40
+@separators ٫ ٬
+@currency EGP ج.م
+@currency USD $
+@currency EUR €
+@wallet cash EGP نقد
+@wallet bank EGP حساب بنكي
+@wallet card EGP فيزا ذهبية
+@wallet usd USD دولار
+@wallet eur EUR يورو
+@category +salary راتب
+@category +freelance عمل حر
+@category +investment استثمار
+@category +gift هدية
+@category +bonus مكافأة
+@category +rental دخل الإيجار
+@category +refund استرداد
+@category +other دخل آخر
+@category rent الإيجار أو القرض العقاري
+@category food الطعام
+@category groceries البقالة
+@category transport المواصلات
+@category utilities الماء والكهرباء
+@category entertainment الترفيه
+@category shopping التسوق
+@category health الصحة والعلاج
+@category education التعليم
+@category travel السفر
+@category bills الفواتير
+@category fitness الرياضة واللياقة
+@category pets الحيوانات الأليفة
+@category home المنزل والحديقة
+@category subscriptions الاشتراكات
+@category insurance التأمين
+@category personal_care العناية الشخصية
+@category clothing الملابس
+@category fuel الوقود
+@category internet الإنترنت والهاتف
+@category coffee القهوة والوجبات الخفيفة
+@category gifts هدايا للآخرين
+@category charity الصدقات والتبرعات
+@category car_maintenance صيانة السيارة
+@category restaurants المطاعم والمقاهي
+@category loans القروض والديون
+@category savings المدخرات
+@category children الأطفال ورعايتهم
+@category business مصاريف العمل
+@category parking المواقف ورسوم الطرق
+@category laundry الغسيل والتنظيف
+@category books الكتب والوسائط
+@category furniture الأثاث والأجهزة
+@category taxes الضرائب
+@category other مصروف آخر
+@category dog الكلب
+@category school المدرسة
+
+== numbers
+عشا 450 لـ 4 | 450 | category=* | ~
+سمك ل ٣ اشخاص ٦٢٠ | 620 | category=* | ~
+برجر ٣٨٠ مع 2 صحابي | 380 | category=* | ~
+فطار 360 مقسوم على 3 | 360/- | category=* | ~
+كوتشي 900 خصم 20% | 900/- | category=* | ~
+جاكت كان 1600 وبقى 950 | 950 | category=* | ~
+خصم ٣٠٪ نضارة ٤٢٠ | 420 | category=* | ~
+شنطة 550 ناقص 100 كوبون | - | category=* | ~
+اديت الكاشير 200 ورجعلي 35 | - | category=* | ~
+موز 40 دفعت بورقة 200 | 40 | category=* | ~
+سندوتش ٤٥ اديته ٥٠ | 45 | category=* | ~
+اسكرينة سامسونج 24 ب 150 | 150 | category=* | ~
+تصليح تلاجة 800 شقة 27 | 800 | category=* | ~
+عمارة 9 نظافة 300 | 300 | category=* | ~
+بنطلون 400 وشراب 60 | - | category=* | ~
+لبن 45 جبنة 80 | - | category=* | ~
+5 كراسات 110 | 110 | category=* | ~
+110 جنيه 5 كراسات | 110 | currency=EGP category=* | ~
+4 كوبايات الواحدة ب 60 | - | category=* | ~
+رز 10 كيلو 350 | 350 | category=* | ~
+350 رز 10 كيلو | 350 | category=* | ~
+مية 6 ازايز 1.5 لتر 48 | 48 | category=* | ~
+دهان ٢ جردل ٥ لتر ٧٨٠ نقد | 780 | wallet=cash category=* | ~
+ركنة 3 ساعات 30 | 30 | category=* | ~
+اوتيل ليلتين 2100 فيزا ذهبية | 2100 | wallet=card category=* | ~
+
+== currencies
+عبارة 35 جنيه استرليني | 35 | currency=GBP/- category=* | عبارة
+قميص ٢٠٠ ليرة تركية | 200 | currency=TRY/- category=* | قميص
+عطر 150 درهم اماراتي | 150 | currency=AED/- category=* | عطر
+عمرة 900 ريال سعودي | 900 | currency=SAR/- category=* | عمرة
+مطعم 12 دينار كويتي | 12 | currency=KWD/- category=* | مطعم
+شوكولاتة 9 chf | 9 | currency=CHF/- category=* | شوكولاتة
+ايس كريم 4 يورو | 4 | currency=EUR wallet=eur/- category=* | ايس كريم
+سندوتش £6.40 | 6.40 | currency=GBP/EGP/- category=* | سندوتش
+متحف ١٢ يورو نقد | 12 | currency=EUR wallet=cash category=* | متحف
+اشتراك تطبيق 5 دولار | 5 | currency=USD wallet=usd/- category=* | اشتراك تطبيق
+
+== days
+تذاكر مسرح 800 الجمعة الجاية | 800 | category=* | تذاكر مسرح (الجمعة الجاية)
+تغيير زيت 650 بكرة | 650 | category=* | تغيير زيت (بكرة)
+خياطة 400 بعد بكره | 400 | category=* | خياطة (بعد بكره)
+بيطري 750 بعد 3 ايام | 750 | category=* | بيطري (بعد 3 ايام)
+بيطري ٧٥٠ الجمعة اللي فاتت | 750 | day=2026-07-03 category=* | بيطري (اللي فاتت)
+رحلة 230 يوم السبت | 230 | day=2026-07-04 category=* | رحلة
+شواية 230 يوم 28 يونيو | 230 | day=2026-06-28 category=* | شواية
+نجار 1100 يوم 3 | 1100 | day=2026-07-03 category=* | نجار
+مصيف 1500 يوم 5 اغسطس 2026 | 1500 | day=2026-08-05 category=* | مصيف
+امبارح 160 غسيل العربية | 160 | day=2026-07-06 category=* | غسيل العربية
+
+== wages
+راتب الجنايني 1200 | 1200 | category=* | ~
+دفعت مرتب المربية 3000 | 3000 | category=* | ~
+هدية لابن اختي 350 | 350 | category=* | ~
+مكافأة للبواب 500 | 500 | category=* | ~
+دفعت راتب الشغالة ٨٠٠ امبارح | 800 | day=2026-07-06 category=* | ~
+
+== ordinary
+بطاريات 87.50 | 87.50 | category=* | بطاريات
+لمبات ١٣٠ حساب بنكي | 130 | wallet=bank category=* | لمبات
+220 جنيه جراب موبايل | 220 | currency=EGP category=* | جراب موبايل
+شمسية 176 نقد امبارح | 176 | wallet=cash day=2026-07-06 category=* | شمسية
+مكواة ٢٨٠ فيزا ذهبية | 280 | wallet=card category=* | مكواة
+مكتب جديد 11,500 | 11500 | category=* | مكتب جديد
+مناكير 63 النهارده | 63 | day=2026-07-07 category=* | مناكير
+تلاتين جنيه عيش فينو | 30 | currency=EGP category=* | عيش فينو
+شمع 99.90 #حفلة | 99.90 | #حفلة category=* | شمع
+شامبو وصابون ١٢٤٫٥٠ | 124.50 | category=* | شامبو وصابون

@@ -1,11 +1,16 @@
 """What the scripts that try the app on a connected emulator have in common."""
+import pathlib
 import re
 import subprocess
 import time
 import xml.etree.ElementTree as ElementTree
 
-PACKAGE = "com.youssefsolh.personalwallet"
-APP_NAME = "Personal Wallet"
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+# What Android knows the app by, and where its code lies, which is part of the names of its screens
+PACKAGE = re.search(r"^app\.applicationId=(\S+)", (ROOT / "gradle.properties").read_text(encoding="utf-8"), re.M)[1]
+CODE = "com.youssefsolh.personalwallet"
+APP_NAME = next(text.text.replace("\\", "") for text in ElementTree.parse(ROOT / "app/src/main/res/values/strings.xml").iter("string")
+                if text.get("name") == "app_name")
 TIMEOUT = 60
 TRANSFER_TRIES = 3
 # What a field for a password shows for each letter
@@ -195,7 +200,7 @@ def install(apk):
 
 
 def start():
-    adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
+    adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/{CODE}.MainActivity")
 
 
 def android_version():
@@ -233,15 +238,39 @@ def close_app():
     adb("shell", "am", "force-stop", PACKAGE)
 
 
+def load():
+    """How much of the time the phone has computed for since it started, and how much there was, and the free memory in MB."""
+    numbers = [int(number) for number in adb("shell", "head", "-n", "1", "/proc/stat").split()[1:9]]
+    memory = dict(re.findall(r"^(\w+):\s+(\d+)", adb("shell", "cat", "/proc/meminfo"), re.M))
+    idle = numbers[3] + numbers[4]
+    # Android 7 does not have the first of the two yet
+    return sum(numbers) - idle, sum(numbers), int(memory.get("MemAvailable") or memory.get("MemFree", 0)) // 1024
+
+
+def let_it_settle(limit=180):
+    """A phone that has just started sets up dozens of apps at once. Android 16 with 4 GB once ran out of memory over it
+    and closed the app before the first test. So wait until it is calm, but not for ever: some never are."""
+    end, calm = time.monotonic() + limit, 0
+    busy, total, free = load()
+    while calm < 3 and time.monotonic() < end:
+        time.sleep(3)
+        before = busy, total
+        busy, total, free = load()
+        share = (busy - before[0]) / max(1, total - before[1])
+        calm = calm + 1 if share < 0.3 else 0
+    print(f"The emulator is {'calm' if calm == 3 else 'still busy'}, {free} MB of memory are free", flush=True)
+
+
 def prepare():
     """Takes away what an earlier run has left."""
     # Google's check of installed apps can wait for an answer nobody gives here
     adb("shell", "settings", "put", "global", "package_verifier_enable", "0")
     for name in (PACKAGE, f"{PACKAGE}.test"):
         adb("uninstall", name, check=False)
+    let_it_settle()
 
 
 def print_log():
     """What the phone wrote about the app, for when a test has failed."""
     lines = adb("logcat", "-d", check=False).split("\n")
-    print("\n".join([line for line in lines if "AndroidRuntime" in line or PACKAGE in line][-120:]))
+    print("\n".join([line for line in lines if "AndroidRuntime" in line or PACKAGE in line or CODE in line][-120:]))

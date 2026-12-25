@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.sentence.SentenceWords
 import com.youssefsolh.personalwallet.presentation.home.HomeNotice
 import com.youssefsolh.personalwallet.presentation.home.HomeNoticeSource
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
+import java.util.Locale
 import javax.inject.Inject
 
 /**
@@ -21,12 +23,16 @@ import javax.inject.Inject
  * to it, Home points here once. A version that only mends something needs no entry.
  */
 enum class WhatsNew(val version: String, @ArrayRes val points: Int) {
+    V0_5_0("0.5.0", R.array.whats_new_0_5_0),
     V0_4_0("0.4.0", R.array.whats_new_0_4_0),
     V0_3_0("0.3.0", R.array.whats_new_0_3_0),
     V0_1_0("0.1.0", R.array.whats_new_0_1_0);
 
     companion object {
         val newest: WhatsNew get() = entries.first()
+
+        /** The entries for a phone in [language]. What the app does not offer in it is no news there. */
+        fun shownIn(language: String): List<WhatsNew> = entries.filter { it != V0_5_0 || SentenceWords.isOffered(language) }
     }
 }
 
@@ -41,10 +47,17 @@ class WhatsNewMemory @Inject constructor(
     private val settings: DataStore<Preferences>,
     private val installation: Installation
 ) {
-    /** On a new phone everything is new, so there is nothing to point out. */
+    /**
+     * Whether an entry that is shown in the language of the phone came after the one the user knew last. On a new phone
+     * everything is new, so there is nothing to point out.
+     */
     val hasNews: Flow<Boolean> = settings.data
         .onStart { if (installation.isFirst()) settings.edit { if (it[KNOWN] == null) it[KNOWN] = WhatsNew.newest.version } }
-        .map { it[KNOWN] != WhatsNew.newest.version }
+        .map { stored ->
+            val known = WhatsNew.entries.find { it.version == stored[KNOWN] }
+            val newestHere = WhatsNew.shownIn(Locale.getDefault().language).first()
+            known == null || newestHere < known
+        }
         .distinctUntilChanged()
 
     suspend fun markSeen() {

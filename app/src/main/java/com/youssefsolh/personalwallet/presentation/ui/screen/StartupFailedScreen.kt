@@ -57,7 +57,7 @@ fun StartupFailedContent(
     ) {
         StateIcon(Icons.Default.ErrorOutline, isError = true)
         Text(
-            text = stringResource(R.string.startup_failed_title),
+            text = stringResource(R.string.startup_failed_title, stringResource(R.string.app_name)),
             style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { heading() }

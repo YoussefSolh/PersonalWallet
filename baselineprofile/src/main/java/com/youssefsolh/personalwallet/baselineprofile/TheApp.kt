@@ -13,7 +13,10 @@ import java.util.regex.Pattern
  * How the tests here use the app: like a person, by what is on the screen. The phone has to be set to English.
  */
 
-const val APP = "com.youssefsolh.personalwallet"
+const val APP = BuildConfig.APP
+
+/** Where its code lies. That stays, whatever the application id is. */
+private const val CODE = "com.youssefsolh.personalwallet"
 private const val TIMEOUT_MS = 10_000L
 
 /** The first time it takes a while: the app gets the data of ten years, and keeps it from then on. */
@@ -23,7 +26,7 @@ fun fillTheApp() {
     device.executeShellCommand("wm dismiss-keyguard")
     // Notifications would come over the app
     device.executeShellCommand("pm grant $APP android.permission.POST_NOTIFICATIONS")
-    device.executeShellCommand("am start -W -n $APP/.measured.MeasureActivity")
+    device.executeShellCommand("am start -W -n $APP/$CODE.measured.MeasureActivity")
     check(device.wait(Until.hasObject(By.text("done")), 5 * 60_000L)) { "The app could not be filled" }
     device.executeShellCommand("am force-stop $APP")
 }

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sentence_open">في جملة واحدة</string>
+    <string name="sentence_label">في جملة واحدة</string>
+    <string name="sentence_example">قهوة ٣٥ أمس كاش</string>
+    <string name="sentence_hint">يمكنك التحدث أيضًا: اضغط على الميكروفون في لوحة المفاتيح.</string>
+    <string name="sentence_fill_in">تعبئة</string>
+    <string name="sentence_fill_in_anyway">التعبئة على أي حال</string>
+    <string name="sentence_understood">تمت التعبئة من جملتك</string>
+    <string name="sentence_part">%1$s: %2$s</string>
+    <string name="sentence_amount_missing">لم يكن المبلغ واضحًا. يُرجى إدخاله.</string>
+    <string name="sentence_amount_kept">لم يكن في الجملة مبلغ واضح. بقي المبلغ السابق كما هو. يُرجى التحقق منه.</string>
+    <string name="sentence_in_future">تذكر الجملة يومًا لم يأتِ بعد. لم يتغيّر التاريخ. يُرجى التحقق منه.</string>
+    <string name="sentence_type_unsure">قد يكون هذا دخلًا. النموذج مخصّص لمصروف. يُرجى التحقق من ذلك في الأعلى.</string>
+    <string name="sentence_other_currency">المبلغ بعملة %1$s، لكن عملة المحفظة مختلفة. يُرجى إدخال المبلغ.</string>
+    <string name="sentence_is_transfer">يبدو أن هذا تحويل بين المحافظ. الجملة تعبّئ الدخل والمصروفات فقط. للتحويل، اختر «%1$s» في الأعلى.</string>
+    <string name="sentence_is_debt">يبدو أن هذا دين. الجملة تعبّئ الدخل والمصروفات فقط. تُضاف الديون في «%1$s».</string>
+
+    <string name="help_sentence_question">هل يمكنني كتابة مصروف أو قوله في جملة واحدة؟</string>
+    <string name="help_sentence_answer">نعم. اضغط على «إضافة» ثم «%1$s». اكتب مثلًا «%2$s» واضغط على «%3$s». يعبّئ التطبيق المبلغ واليوم والمحفظة والفئة والوصف. راجع النموذج واحفظه بنفسك: لا يُحفظ شيء قبل ذلك. وإذا أردت التحدث، اضغط على الميكروفون في لوحة المفاتيح. أما التحويلات والديون فلها نماذجها الخاصة.</string>
+
+    <string name="privacy_sentence_title">الإدخال بجملة</string>
+    <string name="privacy_sentence_text">يقرأ التطبيق الجملة على هذا الجهاز، ولا يحتفظ بها ولا يرسلها إلى أي مكان. إذا تحدثت، فإن تطبيق لوحة المفاتيح في هاتفك هو الذي يستمع ويحوّل صوتك إلى نص، وفق سياسة الخصوصية الخاصة به. هذا التطبيق لا يسمع صوتك أبدًا ولا يطلب استخدام الميكروفون.</string>
+</resources>

@@ -8,6 +8,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.google.common.collect.Range
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
+import com.youssefsolh.personalwallet.BuildConfig
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.pdf.Paper
@@ -128,7 +129,7 @@ class PdfPicturesTest : ScreenPictures() {
 
     private val choice = PdfUiState(period = ReportPeriod.YEAR, range = PdfSamples.year, wallets = wallets)
     private val narrowed = choice.copy(chosenWalletIds = setOf("Cash", "Everyday account"), withTransactions = true, title = "Household 2026", canGoForward = true)
-    private val ready = PdfUiState(step = ExportStep.READY, file = ReadyPdf("personal-wallet-report-2026-01-01-to-2026-12-31.pdf", 184_320, 14))
+    private val ready = PdfUiState(step = ExportStep.READY, file = ReadyPdf("${BuildConfig.PLAIN_NAME}-report-2026-01-01-to-2026-12-31.pdf", 184_320, 14))
 
     @Test
     fun choice() = capture("pdf_choice") { PdfContent(choice, PdfActions()) }

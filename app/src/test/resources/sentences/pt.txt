@@ -1,0 +1,262 @@
+// Sentences and what must be read from them. See SentenceExamTest for how this is written.
+@language pt
+@zone America/Sao_Paulo
+@now 2026-03-18T22:30
+@separators , .
+@currency BRL R$
+@currency USD $
+@currency EUR €
+@wallet cash BRL Dinheiro
+@wallet bank BRL Conta bancária
+@wallet blue BRL Cartão azul
+@wallet travel EUR Dinheiro viagem
+@wallet joint BRL República
+@category +salary Salário
+@category +freelance Trabalho autônomo
+@category +investment Investimentos
+@category +gift Presente
+@category +bonus Bônus
+@category +rental Renda de aluguel
+@category +refund Reembolso
+@category +other Outras receitas
+@category rent Aluguel/Financiamento
+@category food Alimentação
+@category groceries Supermercado
+@category transport Transporte
+@category utilities Água, luz e gás
+@category entertainment Lazer
+@category shopping Compras
+@category health Saúde
+@category education Educação
+@category travel Viagens
+@category bills Contas
+@category fitness Academia e esportes
+@category pets Animais de estimação
+@category home Casa e jardim
+@category subscriptions Assinaturas
+@category insurance Seguros
+@category personal_care Cuidados pessoais
+@category clothing Roupas
+@category fuel Combustível
+@category internet Internet e telefone
+@category coffee Café e lanches
+@category gifts Presentes dados
+@category charity Caridade e doações
+@category car_maintenance Manutenção do carro
+@category restaurants Restaurantes e bares
+@category loans Empréstimos e dívidas
+@category savings Poupança
+@category children Filhos e creche
+@category business Despesas profissionais
+@category parking Estacionamento e pedágio
+@category laundry Lavanderia e limpeza
+@category books Livros e mídia
+@category furniture Móveis e eletrodomésticos
+@category taxes Impostos
+@category other Outras despesas
+@category gym Natação
+@category catfood Ração do gato
+@category mila Mila
+
+cafe 5.50 | 5.50 | category=coffee/- | cafe
+almoço 32 | 32 |  | almoço
+almoço com a sara 64,80 cartão azul | 64.80 | wallet=blue | almoço com a sara
+supermercado 286,42 conta bancaria ontem | 286.42 | day=2026-03-17 wallet=bank category=groceries | supermercado
+mercado 154,10 anteontem | 154.10 | day=2026-03-16 | mercado
+gasolina R$ 150 | 150 | currency=BRL | gasolina
+gasolina R$150 cartão azul | 150 | currency=BRL wallet=blue | gasolina
+gasolina 150 reais antes de ontem | 150 | currency=BRL day=2026-03-16 | gasolina
+combustível 180 | 180 | category=fuel | combustível
+táxi pro aeroporto R$ 78,00 | 78 | currency=BRL | táxi pro aeroporto
+uber 23,90 | 23.90 |  | uber
+2 cafés 11 | 11 | category=coffee/- | 2 cafés
+ônibus 42 4,40 | 4.40 |  | ônibus 42
+onibus linha 6 5 reais | 5 | currency=BRL | onibus linha 6
+pão e leite 13,15 dinheiro | 13.15 | wallet=cash | pão e leite
+aluguel 1500 | 1500 | category=rent/- | aluguel
+aluguel 1.500 conta bancária | 1500 | wallet=bank category=rent/- | aluguel
+aluguel 1 500 no dia 1 | 1500 | day=2026-03-01 category=rent/- | aluguel
+paguei 160 de luz | 160 |  | (paguei) (de) luz
+conta de luz 174,13 segunda | 174.13 | day=2026-03-16 category=bills/- | conta de luz
+conta de luz 174,13 segunda-feira | 174.13 | day=2026-03-16 category=bills/- | conta de luz
+jantar 88 sexta cartão azul | 88 | day=2026-03-13 wallet=blue | jantar
+jantar 88 na sexta-feira | 88 | day=2026-03-13 | jantar
+pizza domingo 61,50 | 61.50 | day=2026-03-15 | pizza
+cabeleireiro 65 hoje | 65 | day=2026-03-18 | cabeleireiro
+barbeiro 45 reais | 45 | currency=BRL | barbeiro
+café cinco e cinquenta | 5.50 | category=coffee/- | café
+almoço vinte e oito reais | 28 | currency=BRL | almoço
+cinema quarenta reais ontem | 40 | currency=BRL day=2026-03-17 | cinema
+natação 130 | 130 | category=gym | natação
+mensalidade natação 130 conta bancária | 130 | wallet=bank category=gym | mensalidade (natação)
+ração do gato 54,99 | 54.99 | category=catfood | ração do gato
+racao do gato 54,99 cartão azul ontem | 54.99 | day=2026-03-17 wallet=blue category=catfood | racao do gato
+salário 4200 | 4200 | income category=+salary | salário
+salario 4.200,36 conta bancaria | 4200.36 | income wallet=bank category=+salary | salario
+recebi 120 reembolso sapato | 120 | income category=+refund | (recebi) (reembolso) sapato
+recebi 300 reais do cliente ontem | 300 | income currency=BRL day=2026-03-17 | (recebi) (do) cliente
++50 aniversário | 50 | income | aniversário
++ 200 trabalho autônomo | 200 | income category=+freelance | trabalho autônomo
+bônus 500 ontem | 500 | income day=2026-03-17 category=+bonus | bônus
+vendi a bicicleta por 380 | 380 | income/- | (vendi) a bicicleta (por)
+café | - | category=coffee/- | café
+almoço com o tomás sexta | - | day=2026-03-13 | almoço com o tomás
+ontem dinheiro | - | day=2026-03-17 wallet=cash |
+12,50 | 12.50 |  |
+12,50 dinheiro | 12.50 | wallet=cash |
+táxi 20 ou 25 | - |  | ~
+jantar entre 80 e 90 | - |  | ~
+cerveja 15 ou 16 reais não lembro | - | currency=BRL/- | ~
+capinha iphone 15 39,99 | 39.99 |  | capinha iphone 15
+capinha iphone 15 40 | 40 |  | capinha iphone 15
+cabo usb 2m 31,49 | 31.49 |  | cabo usb 2m
+uma dúzia de ovos 13,75 | 13.75 |  | uma dúzia de ovos
+2 ingressos R$ 56 | 56 | currency=BRL | 2 ingressos
+56 reais por 2 ingressos | 56 | currency=BRL | (por) 2 ingressos
+4 pneus 1380 sábado conta bancária | 1380 | day=2026-03-14 wallet=bank | 4 pneus
+4 pneus 1.380 no sabado | 1380 | day=2026-03-14 | 4 pneus
+12 rosas 85 cartão azul | 85 | wallet=blue | 12 rosas
+2 quilos de laranja 9,60 | 9.60 |  | 2 quilos de laranja
+meio quilo de queijo 29,95 | 29.95 |  | meio quilo de queijo
+fralda tamanho 4 67,50 | 67.50 |  | fralda tamanho 4
+uber 24,75 ontem à noite | 24.75 | day=2026-03-17 | uber (à noite)
+uber 24,75 #trabalho | 24.75 | #trabalho | uber
+hotel 620 #viagem #recife | 620 | #viagem #recife | hotel
+almoço 48 #cliente ontem cartão azul | 48 | day=2026-03-17 wallet=blue #cliente | almoço
+lembrancinhas 23 dinheiro viagem | 23 | wallet=travel | lembrancinhas
+livro 12 dólares | 12 | currency=USD category=books/- | livro
+livro 49,90 | 49.90 | category=books/- | livro
+chá £4 | 4 | currency=GBP/- | chá
+pastel de nata €1,30 | 1.30 | currency=EUR | pastel de nata
+pastel de nata 1,30€ | 1.30 | currency=EUR | pastel de nata
+empanada 900 pesos argentinos | 900 | currency=ARS/- | empanada
+caderno 15 brl | 15 | currency=BRL | caderno
+caderno brl 15 | 15 | currency=BRL | caderno
+farmcia 37,35 ontem | 37.35 | day=2026-03-17 | farmcia
+farmácia 37,35 na terça | 37.35 | day=2026-03-17 | farmácia
+farmácia 37,35 quinta passada | 37.35 | day=2026-03-12 | farmácia (passada)
+padaria quarta 15,60 | 15.60 | day=2026-03-11/2026-03-18/- | padaria (quarta)
+restaurnte 97 sex | 97 | day=2026-03-13/- | restaurnte (sex)
+pão de queijo 6,75 hoje de manhã | 6.75 | day=2026-03-18 | pão de queijo (de manhã)
+bala ,50 | 0.50 |  | bala
+bala 0,50 | 0.50 |  | bala
+bala 50 centavos | 0.50/- | currency=BRL/- | bala (50 centavos)
+notebook 3.349,99 | 3349.99 |  | notebook
+notebook 3349,99 cartão azul 3 de março | 3349.99 | day=2026-03-03 wallet=blue | notebook
+notebook 3,349.99 | 3349.99 |  | notebook
+conserto do carro 2 mil | 2000/- |  | conserto do carro (mil)
+dentista 250 dia 5 | 250 | day=2026-03-05 | dentista
+dentista 250 5 de março | 250 | day=2026-03-05 | dentista
+dentista 250 5 de marco | 250 | day=2026-03-05 | dentista
+dentista 250 05/03 | 250 | day=2026-03-05 | dentista
+dentista 250 05/03/2026 | 250 | day=2026-03-05 | dentista
+presentes 380 20 de dezembro | 380 | day=2025-12-20 category=gifts/- | presentes
+seguros 196 dia 2 de março conta bancária | 196 | day=2026-03-02 wallet=bank category=insurance | seguros
+papel toalha 8,49 anteontem | 8.49 | day=2026-03-16 | papel toalha
+anteontem 32 de fruta | 32 | day=2026-03-16 | (de) fruta
+aula de balé mila 140 | 140 | category=mila | aula de balé (mila)
+sapato da mila 84,90 | 84.90 | category=mila | sapato (da mila)
+roupas 170 calça jeans | 170 | category=clothing | (roupas) calça jeans
+animais de estimação 160 veterinário | 160 | category=pets | (animais de estimação) veterinário
+impostos 412 conta bancária | 412 | wallet=bank category=taxes | impostos
+transporte 21,80 bilhete | 21.80 | category=transport | (transporte) bilhete
+saúde 280 consulta | 280 | category=health | (saúde) consulta
+saude 280 consulta da pele | 280 | category=health | (saude) consulta da pele
+lazer 60 boliche | 60 | category=entertainment | (lazer) boliche
+comprei uma jaqueta por 189 reais | 189 | currency=BRL | (comprei) uma jaqueta (por)
+gastei 43 no almoço ontem | 43 | day=2026-03-17 | (gastei) (no) almoço
+jantamos no tailandês e deu 156,70 | 156.70 |  | (jantamos) (no) tailandês (e deu)
+anota 19 reais de sorvete | 19 | currency=BRL | (anota) (de) sorvete
+adiciona 135 da babá | 135 |  | (adiciona) (da) babá
+quarenta e dois reais na feira | 42 | currency=BRL | (na) feira
+cento e vinte reais tênis | 120 | currency=BRL | tênis
+cem reais encanador | 100 | currency=BRL | encanador
+dois mil reais telhado | 2000 | currency=BRL | telhado
+mil e duzentos de aluguel | 1200 | category=rent/- | (de) aluguel
+três reais e cinquenta centavos pão | 3.50 | currency=BRL | pão
+um café e dois pães 15,80 | 15.80 | category=coffee/- | um café e dois pães
+dois cafés doze reais | 12 | currency=BRL category=coffee/- | dois cafés
+cerveja 12 conto | 12 | currency=BRL/- | cerveja (conto)
+café da manhã às 9h 16,50 | 16.50 | category=coffee/- | café da manhã (às 9h)
+camisa 20 por cento off 64,00 | 64 |  | camisa 20 por cento off
+jantar 64 mais 6 de gorjeta | - |  | ~
+2 x 14,50 sanduíche | 14.50/- |  | ~
+voo la 3117 489,00 | 489 |  | voo la 3117
+pedido 88213 74,99 | 74.99 |  | pedido 88213
+CAFÉ 6,80 DINHEIRO | 6.80 | wallet=cash category=coffee/- | café
+Café, 6,80, dinheiro | 6.80 | wallet=cash category=coffee/- | café
+cafe6,80 | 6.80/- | category=coffee/- | ~
+queijo azul 37 cartão azul | 37 | wallet=blue | queijo azul
+gás 117,63 república | 117.63 | wallet=joint | gás
+água 81,20 da república | 81.20 | wallet=joint | água (da)
+pago com república 63,18 faxina | 63.18 | wallet=joint | (pago com) faxina
+dinheiro viagem 20 postais | 20 | wallet=travel | postais
+emprestei 50 pro tomás | 50/- | ~ other=DEBT | ~
+doação 25 cruz vermelha terça | 25 | day=2026-03-17 category=charity/- | doação cruz vermelha
+cinema e pipoca sábado à noite 83,40 cartão azul | 83.40 | day=2026-03-14 wallet=blue | cinema e pipoca (à noite)
+presente de casamento lena e paulo 250 conta bancária dia 12 | 250 | day=2026-03-12 wallet=bank income/- category=+gift/- | (presente) (de) casamento lena e paulo
+restituição do imposto 640 conta bancária | 640 | income/- wallet=bank category=+refund/- | restituição do imposto
+pasta de dente 9.49 | 9.49 |  | pasta de dente
+monitor 1.299 | 1299 |  | monitor
+loteria 20 segunda | 20 | day=2026-03-16 | loteria
+máquina de salgadinho R$ 7,25 dinheiro hoje | 7.25 | currency=BRL wallet=cash day=2026-03-18 | máquina de salgadinho
+banho do cachorro 75 cartão azul #thor | 75 | wallet=blue #thor | banho do cachorro
+aula de ioga trinta e dois reais segunda | 32 | currency=BRL day=2026-03-16 | aula de ioga
+sofá 2.459 reais conta bancária 28 de fevereiro | 2459 | currency=BRL day=2026-02-28 wallet=bank | sofá
+açaí 22 pix | 22 |  | açaí (pix)
+devolvi 30 pra lena | 30/- | ~ other=DEBT | ~
+suco 2 l 9,95 | 9.95 |  | suco 2 l
+pilha aa 4 unidades 25,99 | 25.99 |  | pilha aa 4 unidades
+feira 45 domingo dinheiro | 45 | day=2026-03-15 wallet=cash | feira
+café 5,50 ontem dinheiro | 5.50 | day=2026-03-17 wallet=cash category=coffee/- | café
+cafe 5,50 | 5.50 | category=coffee/- | cafe
+almoco 32 reais | 32 | currency=BRL | almoco
+supermercado 286,42 conta bancária | 286.42 | wallet=bank category=groceries | supermercado
+gasolina 150 | 150 |  | gasolina
+aluguel 1.500,00 dia 1 | 1500 | day=2026-03-01 category=rent/- | aluguel
+vinte reais de estacionamento | 20 | currency=BRL category=parking/- | (de) estacionamento
+ganhei 50 da vovó | 50 | income | (ganhei) (da) vovó
+café ontem | - | day=2026-03-17 category=coffee/- | café
+R$ 9,99 | 9.99 | currency=BRL |
+jogo ps5 259,99 | 259.99 |  | jogo ps5
+3 chopes 27 | 27 |  | 3 chopes
+12 ovos 13,89 | 13.89 |  | 12 ovos
+museu 15 euros dinheiro viagem | 15 | currency=EUR wallet=travel | museu
+livro US$ 12,99 | 12.99 | currency=USD category=books/- | livro
+farmácia 37,35 terça-feira | 37.35 | day=2026-03-17 | farmácia
+farmácia faz 2 dias 37,35 | 37.35 | day=2026-03-16/- | farmácia (faz 2 dias)
+flores 75 14 de fevereiro | 75 | day=2026-02-14 | flores
+presentes 380 dia 25 | 380 | day=2026-02-25 category=gifts/- | presentes
+show 275 10 de abril de 2026 | 275 | day=2026-04-10 | show
+cuidados pessoais 49 dinheiro | 49 | wallet=cash category=personal_care | cuidados pessoais
+spotify 21,90 assinaturas | 21.90 | category=subscriptions | spotify (assinaturas)
+netflix 44,90 | 44.90 |  | netflix
+ontem paguei 12,40 por selos e envelopes | 12.40 | day=2026-03-17 | (paguei) (por) selos e envelopes
+vinte e cinco reais de queijo | 25 | currency=BRL | (de) queijo
+um café 6 reais | 6 | currency=BRL category=coffee/- | um café
+café 5,50 às 8:30 | 5.50 | category=coffee/- | café (às 8:30)
+sapato 50% de desconto 140 | 140 |  | sapato 50% de desconto
+quarto 214 frigobar 19 | 19 |  | quarto 214 frigobar
+bota número 42 229 | 229 |  | bota número 42
+boleto 2026-114 R$ 75 | 75 | currency=BRL | boleto 2026-114
+estacionamento 16 dinheiro #centro | 16 | wallet=cash category=parking/- #centro | estacionamento
+celular 58 conta bancária 10 março | 58 | day=2026-03-10 wallet=bank | celular
+café: 6,80 | 6.80 | category=coffee/- | café
+café - 6,80 | 6.80 | category=coffee/- | café
+café 6,80. | 6.80 | category=coffee/- | café
+tarifa do banco 15 | 15 | wallet=bank/- | tarifa do banco
+cartão de aniversário 9,50 | 9.50 |  | cartão de aniversário
+transferir 200 de dinheiro para conta bancária | 200/- | ~ other=TRANSFER | ~
+renda de aluguel 900 dia 1 conta bancária | 900 | income day=2026-03-01 wallet=bank category=+rental | renda de aluguel
+rendimento 4,12 | 4.12 | income/- | rendimento
+amanhã dentista 180 | 180 |  | (amanhã) dentista
+pão 12,5 leite 6,8 | 6.8/- |  | ~
+maçã 13,20 e pera 14,10 | 14.10/- |  | ~
+carregador 49,99 em vez de 79,99 | -/49.99 |  | ~
+viagens 940 voos pra bahia | 940 | category=travel | (viagens) voos pra bahia
+ontem 17 reais sorvete | 17 | currency=BRL day=2026-03-17 | sorvete
+marmita 18 vr | 18 |  | marmita (vr)
+ônibus pra santos 63 reais 9 de março #trabalho | 63 | currency=BRL day=2026-03-09 #trabalho | ônibus pra santos
+condomínio 612,48 conta bancária dia 10 | 612.48 | day=2026-03-10 wallet=bank | condomínio
+// Not from the exam that was judged blind: two prices, of which only the second has decimals
+almoço 12 café 3,20 | - | ~ | ~

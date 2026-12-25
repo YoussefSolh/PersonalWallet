@@ -41,7 +41,7 @@
     <string name="error_currency_in_use">Esta moeda ainda é usada por uma carteira, uma meta de poupança, um orçamento ou uma dívida e não pode ser apagada.</string>
     <string name="error_currency_not_deletable">Esta é sua moeda padrão. Primeiro torne outra moeda padrão.</string>
     <string name="error_currency_no_rate">Esta moeda ainda não tem taxa de câmbio. Primeiro digite uma taxa e depois torne a moeda padrão.</string>
-    <string name="error_not_a_backup_file">Este arquivo não é um backup do Carteira Pessoal.</string>
+    <string name="error_not_a_backup_file">Este arquivo não é um backup deste app.</string>
     <string name="error_nothing_to_undo">Os dados de antes da restauração não estão mais guardados.</string>
     <string name="error_undo_not_possible">Não é mais possível desfazer porque a dívida mudou.</string>
     <string name="error_backup_newer_version">Este backup foi feito por uma versão mais nova do app. Atualize o app para restaurá-lo.</string>
@@ -52,14 +52,14 @@
     <string name="type_transfer">Transferência</string>
 
     <!-- Startup and app lock -->
-    <string name="startup_failed_title">O Carteira Pessoal não conseguiu abrir os dados</string>
+    <string name="startup_failed_title">O app %1$s não conseguiu abrir os dados</string>
     <string name="recovery_title">Não foi possível abrir seus dados</string>
     <string name="recovery_message">O app não consegue ler os dados salvos neste dispositivo, por isso começou vazio. Os dados antigos foram mantidos, não apagados. Se você tem um backup, pode restaurá-lo na próxima tela.</string>
-    <string name="lock_title">O Carteira Pessoal está bloqueado</string>
+    <string name="lock_title">O app %1$s está bloqueado</string>
     <string name="lock_unlock">Desbloquear</string>
     <string name="lock_unavailable">O bloqueio do app usa o bloqueio de tela deste dispositivo, que não está mais configurado. Configure um PIN, padrão, senha ou impressão digital para abrir o app.</string>
     <string name="lock_open_settings">Abrir configurações de segurança</string>
-    <string name="lock_prompt_title">Desbloquear o Carteira Pessoal</string>
+    <string name="lock_prompt_title">Desbloquear o app %1$s</string>
 
     <!-- Home -->
     <string name="dashboard_total_balance">Saldo total</string>

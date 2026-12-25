@@ -42,6 +42,10 @@
     <string name="contact_no_mail_message">Anda dapat menulis ke alamat ini dari perangkat lain:</string>
 
     <string name="about_version">Versi %1$s</string>
+    <string-array name="whats_new_0_5_0">
+        <item>Catat pengeluaran dalam satu kalimat, seperti “kopi 25 ribu kemarin tunai”. Aplikasi mengisi formulir, Anda yang menyimpannya.</item>
+        <item>Anda juga bisa mengucapkannya, dengan mikrofon di keyboard.</item>
+    </string-array>
     <string-array name="whats_new_0_4_0">
         <item>Satu struk, beberapa kategori: bagi transaksi, dan laporan serta anggaran menghitung tiap bagiannya.</item>
         <item>Kartu kredit dengan limit, tagihan bulanan, dan pengingat sebelum jatuh tempo. Pembelian bisa dibayar dengan cicilan.</item>

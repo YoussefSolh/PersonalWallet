@@ -1,0 +1,300 @@
+// Sentences and what must be read from them. See SentenceExamTest for how this is written.
+@language en
+@zone America/New_York
+@now 2026-03-18T22:30
+@separators . ,
+@currency USD $
+@currency EUR €
+@wallet cash USD Cash
+@wallet bank USD Bank account
+@wallet blue USD Blue card
+@wallet travel EUR Travel cash
+@wallet joint USD Joint
+@category +salary Salary
+@category +freelance Freelance
+@category +investment Investment
+@category +gift Gift
+@category +bonus Bonus
+@category +rental Rental income
+@category +refund Refund
+@category +other Other income
+@category rent Rent/mortgage
+@category food Food & dining
+@category groceries Groceries
+@category transport Transportation
+@category utilities Utilities
+@category entertainment Entertainment
+@category shopping Shopping
+@category health Health & medical
+@category education Education
+@category travel Travel
+@category bills Bills
+@category fitness Fitness & sports
+@category pets Pets
+@category home Home & garden
+@category subscriptions Subscriptions
+@category insurance Insurance
+@category personal_care Personal care
+@category clothing Clothing
+@category fuel Gas & fuel
+@category internet Internet & phone
+@category coffee Coffee & snacks
+@category gifts Gifts given
+@category charity Charity & donations
+@category car_maintenance Car maintenance
+@category restaurants Restaurants & bars
+@category loans Loans & debt
+@category savings Savings
+@category children Children & childcare
+@category business Business expenses
+@category parking Parking & tolls
+@category laundry Laundry & cleaning
+@category books Books & media
+@category furniture Furniture & appliances
+@category taxes Taxes
+@category other Other expense
+@category gym Gym
+@category catfood Cat food
+@category mila Mila
+
+coffee 3.50 yesterday cash | 3.50 | day=2026-03-17 wallet=cash category=coffee/- | coffee
+coffee 3.50 | 3.50 | category=coffee/- | coffee
+Lunch with Sara 24.80 blue card | 24.80 | wallet=blue | lunch with sara
+groceries 86.42 bank account | 86.42 | wallet=bank category=groceries | groceries
+gas 45 | 45 | category=fuel/- | gas
+$18 taxi to the airport | 18 | currency=USD | taxi to the airport
+taxi 18$ yesterday | 18 | currency=USD day=2026-03-17 | taxi
+2 coffees 7 | 7 | category=coffee/- | 2 coffees
+milk and bread 6.15 cash | 6.15 | wallet=cash | milk and bread
+rent 1,200.00 on the 1st | 1200 | day=2026-03-01 category=rent/- | rent
+paid 60 for electricity | 60 |  | (paid for) electricity
+electricity bill 74.13 monday | 74.13 | day=2026-03-16 category=bills/- | electricity bill
+dinner 38 friday blue card | 38 | day=2026-03-13 wallet=blue | dinner
+pizza sunday 21.50 | 21.50 | day=2026-03-15 | pizza
+haircut 25 dollars | 25 | currency=USD | haircut
+twenty dollars for parking | 20 | currency=USD category=parking/- | (for) parking
+movie tickets fifteen dollars yesterday | 15 | currency=USD day=2026-03-17 | movie tickets
+gym 30 | 30 | category=gym | gym
+gym membership 30 bank account | 30 | wallet=bank category=gym | (gym) membership
+cat food 14.99 | 14.99 | category=catfood | cat food
+salary 3200 | 3200 | income category=+salary | salary
+got 50 from grandma | 50 | income | (got) (from) grandma
+received 120 refund for shoes | 120 | income category=+refund | (received) (refund) (for) shoes
++ 200 freelance | 200 | income category=+freelance | freelance
+bonus 500 yesterday | 500 | income day=2026-03-17 category=+bonus | bonus
+sold my old bike for 80 | 80 | income/- | (sold) my old bike (for)
+sold bike 80 cash | 80 | income/- wallet=cash | (sold) bike
+coffee | - | category=coffee/- | coffee
+coffee yesterday | - | day=2026-03-17 category=coffee/- | coffee
+lunch with tom friday | - | day=2026-03-13 | lunch with tom
+yesterday cash | - | day=2026-03-17 wallet=cash |
+12.50 | 12.50 |  |
+$9.99 | 9.99 | currency=USD |
+12.50 cash | 12.50 | wallet=cash |
+cash 40 | 40 | wallet=cash |
+taxi 10 or 15 | - |  | ~
+beer 5 or 6 dollars not sure | - | currency=USD/- | ~
+iphone 15 case 20 | 20 |  | iphone 15 case
+ps5 game 59.99 | 59.99 |  | ps5 game
+usb-c cable 2m 11.49 | 11.49 |  | usb-c cable 2m
+7up and chips 4.25 | 4.25 |  | 7up and chips
+wd40 6.79 | 6.79 |  | wd40
+6 eggs 3.29 | 3.29 |  | 6 eggs
+3 beers 18 | 18 |  | 3 beers
+$26 for 2 tickets | 26 | currency=USD | (for) 2 tickets
+26 dollars for 2 tickets | 26 | currency=USD | (for) 2 tickets
+12 roses 35 blue card | 35 | wallet=blue | 12 roses
+2 pounds of beef $14 | 14 | currency=USD | 2 pounds of beef
+5 lbs potatoes 4.99 | 4.99 |  | 5 lbs potatoes
+diapers size 4 27.50 | 27.50 |  | diapers size 4
+route 66 diner 31.20 | 31.20 |  | route 66 diner
+uber home 14.75 #work | 14.75 | #work | uber home
+train 42 euros | 42 | currency=EUR | train
+museum €15 travel cash | 15 | currency=EUR wallet=travel | museum
+souvenirs 23 eur | 23 | currency=EUR | souvenirs
+tea 4 pounds | 4 | currency=GBP/- | tea
+sushi ¥3000 | 3000 | currency=JPY/CNY/- | sushi
+notebook 5 usd | 5 | currency=USD | notebook
+cofee 3.5 | 3.50 |  | cofee
+grocries 54.10 yesterday | 54.10 | day=2026-03-17 | grocries
+restaraunt 47 fri | 47 | day=2026-03-13/- | restaraunt (fri)
+gum 0.99 | 0.99 |  | gum
+gum 99 cents | 0.99/- | currency=USD/- | gum (99 cents)
+new laptop 1,349.99 | 1349.99 |  | new laptop
+new laptop 1349.99 blue card march 3 | 1349.99 | day=2026-03-03 wallet=blue | new laptop
+laptop 1.3k | 1300/- |  | laptop (1.3k)
+car repair 2k | 2000/- |  | car repair (2k)
+sofa 1 200 | 1200 |  | sofa
+dentist 150 5 march | 150 | day=2026-03-05 | dentist
+flowers 25 on feb 14 | 25 | day=2026-02-14 | flowers
+gifts 180 december 20 | 180 | day=2025-12-20 category=gifts/- | gifts
+insurance 96 on 2026-03-02 | 96 | day=2026-03-02 category=insurance | insurance
+insurance 96 3/2/2026 | 96 | day=2026-03-02/2026-02-03/- category=insurance | insurance (3/2/2026)
+concert 75 april 10 2026 | 75 | day=2026-04-10 | concert
+paper towels 8.49 day before yesterday | 8.49 | day=2026-03-16 | paper towels
+the day before yesterday 32 for books | 32 | day=2026-03-16 category=books/- | (for) books
+2 days ago pharmacy 17.35 | 17.35 | day=2026-03-16/- | (2 days ago) pharmacy
+pharmacy 17.35 on tuesday | 17.35 | day=2026-03-17 | pharmacy
+bakery thu 5.60 | 5.60 | day=2026-03-12/- | bakery (thu)
+swim class for mila 40 | 40 | category=mila | swim class (for mila)
+mila shoes 34.90 | 34.90 | category=mila | (mila) shoes
+books 28 | 28 | category=books/- | books
+taxes 412 bank account | 412 | wallet=bank category=taxes | taxes
+spotify 10.99 subscriptions | 10.99 | category=subscriptions | spotify (subscriptions)
+netflix 15.49 | 15.49 |  | netflix
+I bought a jacket for 89 dollars | 89 | currency=USD | (i bought) a jacket (for)
+spent 45 at the farmers market saturday cash | 45 | day=2026-03-14 wallet=cash | (spent) (at the) farmers market
+we had dinner at the thai place and it was 56.70 | 56.70 |  | (we had) dinner (at) the thai place (and it was)
+add 9 dollars for ice cream | 9 | currency=USD | (add) (for) ice cream
+please add 35 for the babysitter | 35 |  | (please) (add) (for) (the) babysitter
+twenty five for lunch | 25 |  | (for) lunch
+forty two dollars groceries | 42 | currency=USD category=groceries | groceries
+a hundred and twenty for shoes | 120 |  | (for) shoes
+one hundred dollars for the plumber | 100 | currency=USD | (for) the plumber
+five hundred rent for garage | 500 | category=rent/- | rent for garage
+two thousand for the roof | 2000 |  | (for) the roof
+ten bucks tip | 10 | currency=USD/- | (bucks) tip
+12 bucks burrito | 12 | currency=USD/- | (bucks) burrito
+one coffee 3 dollars | 3 | currency=USD category=coffee/- | one coffee
+two coffees seven dollars | 7 | currency=USD category=coffee/- | two coffees
+7-eleven 6.40 | 6.40 |  | 7-eleven
+coffee 3.50 at 8:30 | 3.50 | category=coffee/- | coffee (at 8:30)
+breakfast at 9am 13 | 13 |  | breakfast (at 9am)
+breakfast 13 at 9 am | 13 |  | breakfast (at 9 am)
+shoes 50% off 40 | 40 |  | shoes 50% off
+shirt 20 percent off 24.00 | 24 |  | shirt 20 percent off
+dinner 64 plus 10 tip | - |  | ~
+lunch 12 tip 3 | -/3 |  | ~
+2 x 4.50 sandwich | 4.50/- |  | ~
+sandwich 4.50 x 2 | 4.50/- |  | ~
+flight ba 117 389.00 | 389 |  | flight ba 117
+apt 4b deposit 600 | 600 |  | apt 4b deposit
+11 pro charger 25 yesterday | 25 | day=2026-03-17 | 11 pro charger
+windows 11 key 30 | 30 |  | windows 11 key
+order 88213 24.99 | 24.99 |  | order 88213
+invoice 2026-114 $75 | 75 | currency=USD | invoice 2026-114
+parking 6 cash #downtown | 6 | wallet=cash category=parking/- #downtown | parking
+phone bill 38 march 10th bank account | 38 | day=2026-03-10 wallet=bank category=bills/internet/- | phone bill
+Coffee, 4.25, cash | 4.25 | wallet=cash category=coffee/- | coffee
+coffee: 4.25 | 4.25 | category=coffee/- | coffee
+coffee -4.25 | 4.25 | category=coffee/- | coffee
+card for mom 4.50 | 4.50 |  | card for mom
+blueberries 3.99 blue card | 3.99 | wallet=blue | blueberries
+travel cash 20 postcards | 20 | wallet=travel | postcards
+joint water bill 41.20 | 41.20 | wallet=joint category=bills/- | water bill
+water bill 41.20 from joint | 41.20 | wallet=joint category=bills/- | water bill (from)
+paid with joint 63.18 supermarket | 63.18 | wallet=joint | (paid with) supermarket
+transfer 200 from cash to bank account | 200/- | ~ other=TRANSFER | ~
+lent tom 50 | 50/- | ~ other=DEBT | ~
+donation 25 red cross tuesday | 25 | day=2026-03-17 | donation red cross
+cinema and popcorn on saturday evening 33.40 blue card | 33.40 | day=2026-03-14 wallet=blue | cinema and popcorn (evening)
+wedding present for lena and paul 150 bank account on the 12th | 150 | day=2026-03-12 wallet=bank | wedding present for lena and paul
+got my tax refund 640 bank account | 640 | income wallet=bank category=+refund | (got) my tax (refund)
+dividend 32.18 | 32.18 | income/- | dividend
+rental income 900 on the 1st bank account | 900 | income day=2026-03-01 wallet=bank category=+rental | rental income
+paid the salary of the cleaner 300 | 300 | income/- category=+salary/- | (paid) the salary of the cleaner
+gift for dad 45 | 45 | income/- category=+gift/- | gift for dad
+got a new phone 499 | 499 | income/- | (got) a new phone
+tomorrow dentist 80 | 80 |  | (tomorrow) dentist
+toothpaste 3,49 | 3.49/- |  | toothpaste (3,49)
+monitor 1.299,00 | 1299/- |  | monitor (1.299,00)
+bread 2.5 milk 1.8 | 1.8/- |  | ~
+apples 3.20 and pears 4.10 | 4.10/- |  | ~
+charger 19.99 instead of 29.99 | -/19.99 |  | ~
+travel 540 flights to denver | 540 | category=travel | (travel) flights to denver
+dog groomer 55 blue card #max | 55 | wallet=blue #max | dog groomer
+yoga class twenty two dollars monday | 22 | currency=USD day=2026-03-16 | yoga class
+sent 50 to joint | 50/- | ~ other=TRANSFER | ~
+paid lena back 30 | 30/- | ~ other=DEBT | ~
+borrowed 100 from dad | 100/- | ~ other=DEBT | ~
+taxi $18 | 18 | currency=USD | taxi
+bus 42 3.50 | 3.50 |  | bus 42
+bus 42 $3 | 3 | currency=USD | bus 42
+rent 1200 | 1200 | category=rent/- | rent
+rent 1,200 bank account | 1200 | wallet=bank category=rent/- | rent
+haircut 25 today | 25 | day=2026-03-18 | haircut
+coffee three fifty | 3.50 | category=coffee/- | coffee
+lunch twelve dollars | 12 | currency=USD | lunch
+cat food 14.99 blue card yesterday | 14.99 | day=2026-03-17 wallet=blue category=catfood | cat food
+salary 3,200 bank account | 3200 | income wallet=bank category=+salary | salary
++50 birthday money | 50 | income | birthday money
+dinner between 20 and 30 | - |  | ~
+iphone 15 case 19.99 | 19.99 |  | iphone 15 case
+2 tickets $26 | 26 | currency=USD | 2 tickets
+4 tires 480 saturday bank account | 480 | day=2026-03-14 wallet=bank | 4 tires
+uber 14.75 last night | 14.75 | day=2026-03-17/- | uber (last night)
+hotel 320 #trip #lisbon | 320 | #trip #lisbon | hotel
+lunch 18 #client yesterday blue card | 18 | day=2026-03-17 wallet=blue #client | lunch
+train 42 € | 42 | currency=EUR | train
+souvenirs 23 travel cash | 23 | wallet=travel | souvenirs
+sushi 3000 yen | 3000 | currency=JPY/- | sushi
+notebook usd 5 | 5 | currency=USD | notebook
+lunch 11.25 yesteday | 11.25 | day=2026-03-17/- | lunch (yesteday)
+dentist 150 on the 5th | 150 | day=2026-03-05 | dentist
+dentist 150 on march 5 | 150 | day=2026-03-05 | dentist
+gifts 180 on the 25th | 180 | day=2026-02-25 category=gifts/- | gifts
+pharmacy 17.35 last thursday | 17.35 | day=2026-03-12/2026-03-05 | pharmacy (last)
+car maintenance 220 | 220 | category=car_maintenance | car maintenance
+personal care 19 cash | 19 | wallet=cash category=personal_care | personal care
+clothing 70 jeans | 70 | category=clothing | (clothing) jeans
+I spent 23 on lunch yesterday | 23 | day=2026-03-17 | (i spent on) lunch
+yesterday I paid 12.40 for stamps and envelopes | 12.40 | day=2026-03-17 | (i paid for) stamps and envelopes
+one coffee and two muffins 9.80 | 9.80 | category=coffee/- | one coffee and two muffins
+six pack of beer 11.99 | 11.99 |  | six pack of beer
+seven eleven 6.40 | 6.40 |  | seven eleven
+five guys 17.25 | 17.25 |  | five guys
+room 214 minibar 9 | 9 |  | room 214 minibar
+size 10 boots 129 | 129 |  | size 10 boots
+phone bill 38 bank account mar 10 | 38 | day=2026-03-10 wallet=bank category=bills/internet/- | phone bill
+COFFEE 4.25 CASH | 4.25 | wallet=cash category=coffee/- | coffee
+coffee 4.25. | 4.25 | category=coffee/- | coffee
+cashews 7.20 | 7.20 |  | cashews
+bank fee 5 | 5 | wallet=bank/- | (bank) fee
+sunday roast 45 | 45 | day=2026-03-15/- | (sunday) roast
+black friday tv 399 | 399 | day=2026-03-13/- | ~
+cash withdrawal fee 3 bank account | 3 | wallet=bank/cash | (cash) withdrawal fee
+interest 4.12 joint | 4.12 | income/- wallet=joint | interest
+utilities 133.07 | 133.07 | category=utilities | utilities
+gas and snacks 52.30 on wed | 52.30 | day=2026-03-11/2026-03-18/- category=fuel/coffee/- | gas and snacks (on wed)
+vending machine $1.25 cash today | 1.25 | currency=USD wallet=cash day=2026-03-18 | vending machine
+// Not from the exam that was judged blind: two prices, of which only the second has decimals
+lunch 12 coffee 3.20 | - | ~ | ~
+// Written for a review of the rules at commit 19edb9d by someone who had not read them. Only the amounts are judged
+haircut 25 | 25 | ~ | ~
+lunch with sara 18.40 | 18.40 | ~ | ~
+paid 60 for the electricity bill | 60 | ~ | ~
+$12 parking downtown | 12 | ~ | ~
+gas 38 yesterday | 38 | ~ | ~
+new headphones 79.99 on card | 79.99 | ~ | ~
+spent 14 at the bakery this morning | 14 | ~ | ~
+dentist 120 last tuesday | 120 | ~ | ~
+flowers for mum 22 | 22 | ~ | ~
+twenty five for a taxi | 25 | ~ | ~
+bought a jacket for 85 | 85 | ~ | ~
+vet bill 210 | 210 | ~ | ~
+three fifty for a coffee | 3.50 | ~ | ~
+donation 50 | 50 | ~ | ~
+water bill 43.75 paid online | 43.75 | ~ | ~
+school trip money 30 | 30 | ~ | ~
+toothpaste and shampoo 11.20 | 11.20 | ~ | ~
+rent 950 | 950 | ~ | ~
+got my paycheck 2400 | 2400 | ~ | ~
+pizza 24 for 3 | 24 | ~ | ~
+dinner 90 for 6 people | 90 | ~ | ~
+2 cinema tickets 26 | 26 | ~ | ~
+bread 3 milk 2 | - | ~ | ~
+groceries 64 and wine 12 | - | ~ | ~
+bus 14 2.50 | 2.50 | ~ | ~
+3 kg potatoes 5 | 5 | ~ | ~
+uber 13 plus 2 tip | - | ~ | ~
+shoes were 90 now 65 | - | ~ | ~
+6 beers 18 | 18 | ~ | ~
+coffee 4 gave the guy 20 | - | ~ | ~
+burger 9 fries 4 coke 2 | - | ~ | ~
+2 shirts 15 each | - | ~ | ~
+hotel 2 nights 180 | 180 | ~ | ~
+drinks 35 split between 5 | - | ~ | ~
+book 14.99 and pen 3 | - | ~ | ~
+10 litres petrol 17 | 17 | ~ | ~
+lunch 16 parking 5 | - | ~ | ~
+apartment 4 cleaning 60 | - | ~ | ~

@@ -11,9 +11,11 @@ import com.youssefsolh.personalwallet.testutil.RoomWallet
 import com.youssefsolh.personalwallet.testutil.RoomWallet.Companion.expense
 import com.youssefsolh.personalwallet.testutil.finish
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -86,6 +88,22 @@ class DeletedViewModelTest {
     }
 
     @Test
+    fun `a second tap before the list has followed does nothing`() {
+        val slowList: RecentlyDeletedUseCase = mockk()
+        coEvery { slowList.observe(any()) } returns emptyFlow()
+        coEvery { slowList.putBack(any()) } returns Result.success(0)
+        val page = DeletedViewModel(slowList, Dispatchers.IO)
+        page.onToggled("shop")
+
+        page.putBack()
+        assertThat(page.uiState.value.message).isEqualTo(UiText.Counted(R.plurals.deleted_put_back, 1))
+        page.putBack()
+
+        coVerify(exactly = 1) { slowList.putBack(any()) }
+        page.finish()
+    }
+
+    @Test
     fun `all are chosen with one tap, or none`() {
         show()
         viewModel.onToggled("bus")
@@ -124,7 +142,9 @@ class DeletedViewModelTest {
         assertThat(state.loadError).isEqualTo(uiText(R.string.deleted_load_failed))
 
         coEvery { broken.putBack(any()) } returns Result.failure(IllegalStateException("disk full"))
+        failing.onToggled("shop")
         failing.putBack()
+        assertThat(failing.uiState.value.chosen).containsExactly("shop")
         assertThat(failing.uiState.value.message).isEqualTo(uiText(R.string.deleted_change_failed))
         assertThat(failing.uiState.value.isWorking).isFalse()
         failing.finish()

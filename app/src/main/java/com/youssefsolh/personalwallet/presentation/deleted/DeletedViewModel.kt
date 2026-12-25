@@ -93,24 +93,16 @@ class DeletedViewModel @Inject constructor(
     }
 
     fun putBack() {
-        val ids = _uiState.value.chosen
-        act {
-            recentlyDeleted.putBack(ids).fold(
-                onSuccess = { stayed ->
-                    if (stayed > 0) UiText.Counted(R.plurals.deleted_stay, stayed) else UiText.Counted(R.plurals.deleted_put_back, ids.size)
-                },
-                onFailure = { e -> failure(e) }
-            )
+        act({ it.chosen }) { ids ->
+            recentlyDeleted.putBack(ids).map { stayed ->
+                if (stayed > 0) UiText.Counted(R.plurals.deleted_stay, stayed) else UiText.Counted(R.plurals.deleted_put_back, ids.size)
+            }
         }
     }
 
     fun deleteForGood(what: DeletedForGood) {
-        val ids = _uiState.value.run { if (what == DeletedForGood.LOST) lostIds.toSet() else chosen }
-        act {
-            recentlyDeleted.deleteForGood(ids).fold(
-                onSuccess = { uiText(R.string.deleted_for_good_done) },
-                onFailure = { e -> failure(e) }
-            )
+        act({ if (what == DeletedForGood.LOST) it.lostIds.toSet() else it.chosen }) { ids ->
+            recentlyDeleted.deleteForGood(ids).map { uiText(R.string.deleted_for_good_done) }
         }
     }
 
@@ -119,13 +111,21 @@ class DeletedViewModel @Inject constructor(
         return e.toUiText(R.string.deleted_change_failed)
     }
 
-    /** One at a time. The list follows by itself, and [change] returns what to say about it. */
-    private fun act(change: suspend () -> UiText) {
-        if (_uiState.value.isWorking) return
+    /**
+     * One at a time, with the entries that [which] names. The list follows by itself, but a moment later. Until then those
+     * that are done must not be chosen any more, or a second tap would do the same again. [change] returns what to say.
+     */
+    private fun act(which: (DeletedUiState) -> Set<String>, change: suspend (Set<String>) -> Result<UiText>) {
+        val state = _uiState.value
+        val ids = which(state)
+        if (state.isWorking || ids.isEmpty()) return
         _uiState.update { it.copy(isWorking = true) }
         viewModelScope.launch {
-            val message = change()
-            _uiState.update { it.copy(isWorking = false, message = message) }
+            val result = change(ids)
+            val message = result.getOrElse { e -> failure(e) }
+            _uiState.update {
+                it.copy(isWorking = false, message = message, chosen = if (result.isSuccess) it.chosen - ids else it.chosen)
+            }
         }
     }
 

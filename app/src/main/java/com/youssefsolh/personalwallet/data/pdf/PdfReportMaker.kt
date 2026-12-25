@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.data.pdf
 
 import android.graphics.Canvas
 import android.graphics.pdf.PdfDocument
+import com.youssefsolh.personalwallet.BuildConfig
 import com.youssefsolh.personalwallet.data.exporting.ExportFolder
 import com.youssefsolh.personalwallet.domain.exporting.ExportWords
 import com.youssefsolh.personalwallet.domain.pdf.Paper
@@ -72,7 +73,7 @@ class PdfReportMaker @Inject constructor(
         fun fileName(choice: PdfChoice): String {
             val days = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT)
             val (first, last) = listOf(choice.period.start, choice.period.end).map { days.format(Date(it)) }
-            return "personal-wallet-report-$first" + (if (first == last) "" else "-to-$last") + ".pdf"
+            return "${BuildConfig.PLAIN_NAME}-report-$first" + (if (first == last) "" else "-to-$last") + ".pdf"
         }
     }
 }

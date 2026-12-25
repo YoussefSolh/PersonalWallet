@@ -6,7 +6,9 @@ new one over it and looks for the wallet and its balance. That covers the key of
 every migration since then, and that the data still belongs to whoever opens the app. The second
 start is with the key that the app makes of the old one after the first.
 
-Both apps must be signed with the same key, as all debug builds of one computer are.
+Both apps must be signed with the same key, as all debug builds of one computer are, and have the
+application id of the first version: Android takes one with another id for another app. So build the new
+one with -Papp.applicationId=com.youssefsolh.personalwallet, whatever gradle.properties says.
 
 Usage: python3 scripts/update_test.py OLD.apk NEW.apk
 """
@@ -14,8 +16,10 @@ import subprocess
 import sys
 import time
 
+import emulator
 from emulator import adb, close_app, install, look_for, prepare, print_log, start, tap, tap_field, type_text
 
+emulator.PACKAGE = "com.youssefsolh.personalwallet"
 WALLET = "Pocket"
 BALANCE = "12.50"
 # Seconds until the app has done what it leaves for after the start

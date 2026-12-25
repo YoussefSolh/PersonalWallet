@@ -239,6 +239,52 @@ fine, but it should be made on purpose.
 - **The fee of a transfer and recurring transactions have none.** A purchase in instalments is one purchase, though:
   each instalment gets the tags of the one before, so a tag adds up to the whole price in the end.
 
+## An entry as a sentence
+
+- **An empty field is better than a wrong amount.** The number with a currency is the amount, else the one with decimals.
+  But as soon as another number could be a price too, before or behind it, none is taken: "lunch 12 coffee 3.20" and
+  "coffee 3 cake 4" stay empty. A number is no price when it says how many share a much larger amount over 12 ("45 for 4"),
+  when it counts something ("2 kg", "2 shirts"), and when it is a name or a time right before the price ("bus 42 3").
+  That goes for small numbers in words as well: in "bread two milk three" both are prices, in "two coffees 7" one is not.
+  Nothing is added up. Change, coupons, banknotes, old prices, tips, ranges and the price of one piece leave the amount
+  empty, and the form asks for it. Rules for paying with a note and for old and new prices existed for a day; they made
+  "gave 20 for 4" a 4.
+- **The rules are the same for all languages, and the words are data** (`domain/sentence/words`), one file for
+  each. A language is offered only when it reaches the goal on sentences that the author of the rules has not
+  seen: at least 95 percent of the amounts right and no more than 1 percent wrong. `SentenceWords.offered` is
+  that list; in any other language the button is not there.
+- **Three exams have judged the rules**, each with new sentences that their author had not seen. They are tests since
+  then (`SentenceExamTest`), so they only show that nothing gets worse. A later version takes new ones.
+  - The first at commit 89eb9aa, 200 sentences in each of ten languages: 1,983 amounts right, 11 empty, 6 wrong. All passed.
+  - The second at c34aeac, 60 in each, most of them with several numbers, because two bare numbers now leave the
+    amount empty: 539 right, 50 empty, 11 wrong. Russian and Indonesian missed it with 2 wrong each.
+  - The third at 46fb7d4, 60 more for these two: Indonesian passed without a wrong one, Russian missed it with 2 wrong.
+  - Since then two bare numbers stay empty more often, by decision. Of the 60 amounts for each language of the second exam 51
+    to 56 are right (56 to 59 before), and of the third 55 for Indonesian (56 before). None is wrong. The limits for right
+    amounts in the tests went down with that, those for wrong ones and for ordinary sentences did not.
+  - About 40 fresh sentences in each of five languages came from a review of commit 19edb9d. They are in the tests too.
+- **Russian is not offered yet.** Its words and exams stay, and a new exam decides. What still goes wrong: two purchases
+  joined by "and", the price of one piece when "each" follows the number of pieces, the abbreviation for watt, which
+  is also the one for Tuesday, and a space between thousands in some places.
+- **The sentence fills in the form and saves nothing.** The app says what it has understood, and one tap brings
+  back the form and the sentence, until something else is changed.
+- **A transfer or a debt is named, not guessed.** Both need two sides, and a form of their own asks for them.
+  Because the app can be wrong about that, a second tap fills in the form all the same.
+- **A currency that is not in the app is recognised too**, by its code or its sign. Its number must not pass for
+  one in another currency. Codes that are words as well, such as TRY and ALL, count only in capitals.
+- **Pay is income only when the sentence is about nothing else** but usual words such as "monthly" or "Christmas".
+  "Maid salary 200" stays an expense, and the form asks for a look at the type.
+- **A day to come is named, not taken.** What was paid was paid already, so the form says that the date needs a look.
+- **"5 euros" chooses a wallet in euros** when the sentence names none. Without one the amount stays empty: the
+  same number in another currency is another amount.
+- **The app does not listen.** The speech key of the keyboard types into the field like any other. A recogniser
+  of our own would need the microphone, and on many phones it would send the voice away.
+- **A general word for a card is not one of the user's cards.** "Card" chooses the wallet called "Card", but not
+  "Visa Gold", because the next purchase may be with another one.
+- **A weekday is the last one before today**, and a date without a year is the last time it came round.
+- **The category** comes from the names of the categories first, then from earlier entries with the same or a
+  similar description, if these agree.
+
 ## Forms and deleting
 
 - **There is one form for income, expenses and transfers**, wherever it is opened from, so that
@@ -500,6 +546,36 @@ fine, but it should be made on purpose.
 - **Reports** compare a period that is still running with the same part of the one before.
 - **Languages** were translated by machine. Each one needs a native reader before it is offered
   in the store. Portuguese is Brazilian, Chinese is simplified.
+
+## Name and application id
+
+- **One command changes the name**, `scripts/rename_app.py`. The name stands in `app_name`, in
+  `gradle.properties`, in `website/site.json` and as the heading of the README, and nowhere else. CI gives a
+  copy another name each time and fails where the old one is still written out.
+- **Sentences take the name from `app_name`**, and speak of "the app" with it where a language would have to
+  bend the name or give it a gender. A sentence that does without the name is better still.
+- **The name is the same in every language** once it is chosen, so people find in the store what a friend has
+  told them. Until then each language has its own.
+- **Exported files begin with the name** in small letters (`app.plainName`). Nothing in the app reads these
+  names: a backup is known by what is in it, so files from before a new name open as ever.
+- **Backups in a folder and in Google Drive are called `wallet-backup` and `wallet_backup`** and never change.
+  The app looks for its backups by these names, and clears away nothing that is called otherwise.
+- **The application id is not the package of the code.** Android and Google Play know the app by the first, and
+  only `app.applicationId` changes. The namespace stays `com.youssefsolh.personalwallet`: nobody sees it, and it is
+  in the names of the classes that WorkManager, the widgets on people's home screens, the folder of the database
+  schemas and the baseline profile remember. For the same reason the names of themes and of the Gradle project stay.
+- **What the app has stored keeps its name**: the database, the preference files and their keys, the keys in the
+  Android Keystore, the action for a new day and the marks inside backups. They are private to the app or part of
+  its files. With another name, an update would find nothing any more.
+- **The addresses of the content providers follow the application id** by themselves. Two apps on one phone can't
+  have the same.
+- **With another id it is another app.** Android installs it beside the old one, empty, and lets neither see
+  the data of the other. The way over is a backup, as a file or in a folder; `BackupOfAnotherAppIdTest` restores one
+  that version 0.4.0 has written. Settings are not part of it. Both apps can keep backups in the same folder, because
+  each clears away only its own. In Google Drive the hidden folder belongs to the project in Google Cloud and not to
+  the id, so the new app sees the old backups only if it belongs to the same project.
+- **The update from the first version is still tested under the first id**, because Android only installs an
+  update over an app with the same one.
 
 ## Speed
 

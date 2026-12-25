@@ -1,12 +1,17 @@
 package com.youssefsolh.personalwallet.screenshot
 
+import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.DefaultCategories
 import com.youssefsolh.personalwallet.domain.model.PastEntry
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.sentence.ReadSentence
 import com.youssefsolh.personalwallet.domain.util.EntryHabits
+import com.youssefsolh.personalwallet.domain.util.LocalDays
+import com.youssefsolh.personalwallet.presentation.entry.filledWith
+import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddCategoryUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.ByHand
@@ -65,6 +70,23 @@ object EntrySampleData {
         description = "Lun",
         byHand = ByHand(amount = true, description = true, category = true)
     ).let { state -> state.copy(matches = past("Lunch at work", "9.80", "expense_food", "w1", 1).mapNotNull(state::suggestionFrom)) }
+
+    val sentence = withSuggestions.copy(sentence = "Lunch with Kim 12.50 yesterday #holiday")
+
+    /** What that sentence fills in. */
+    val understood = sentence.filledWith(
+        ReadSentence(
+            amount = BigDecimal("12.50"), day = LocalDays.number(System.currentTimeMillis()) - 1, description = "Lunch with Kim", tags = listOf("holiday")
+        ),
+        categoryId = "expense_food"
+    )
+
+    /** The amount could be either, and the day has not come yet. */
+    val understoodInPart = withSuggestions.copy(sentence = "Lunch 10 or 12 tomorrow").filledWith(ReadSentence(description = "Lunch 10 or 12 tomorrow", isInFuture = true), categoryId = null)
+
+    val sentenceAboutTransfer = sentence.copy(
+        sentence = "Sent 50 to savings", sentenceNote = uiText(R.string.sentence_is_transfer, uiText(R.string.type_transfer))
+    )
 
     val transfer = empty.copy(
         type = TransactionType.TRANSFER,

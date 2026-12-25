@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sentence_open">एक वाक्य में</string>
+    <string name="sentence_label">एक वाक्य में</string>
+    <string name="sentence_example">कॉफ़ी 50 कल नकद</string>
+    <string name="sentence_hint">आप बोल भी सकते हैं: कीबोर्ड के माइक्रोफ़ोन पर टैप करें।</string>
+    <string name="sentence_fill_in">भरें</string>
+    <string name="sentence_fill_in_anyway">फिर भी भरें</string>
+    <string name="sentence_understood">आपके वाक्य से भरा गया</string>
+    <string name="sentence_part">%1$s: %2$s</string>
+    <string name="sentence_amount_missing">रकम साफ़ नहीं थी। कृपया उसे लिखें।</string>
+    <string name="sentence_amount_kept">वाक्य में कोई साफ़ रकम नहीं थी। पहले वाली रकम अब भी वहीं है। कृपया उसे जाँच लें।</string>
+    <string name="sentence_in_future">वाक्य में आने वाले दिन की बात है। तारीख नहीं बदली गई। कृपया उसे जाँच लें।</string>
+    <string name="sentence_type_unsure">यह आय हो सकती है। फ़ॉर्म खर्च के लिए है। कृपया ऊपर जाँच लें।</string>
+    <string name="sentence_other_currency">रकम %1$s में है, लेकिन वॉलेट की मुद्रा अलग है। कृपया रकम लिखें।</string>
+    <string name="sentence_is_transfer">यह वॉलेट के बीच ट्रांसफ़र लगता है। वाक्य से केवल आय और खर्च भरे जा सकते हैं। ट्रांसफ़र के लिए ऊपर “%1$s” चुनें।</string>
+    <string name="sentence_is_debt">यह उधार लगता है। वाक्य से केवल आय और खर्च भरे जा सकते हैं। उधार “%1$s” में जोड़े जाते हैं।</string>
+
+    <string name="help_sentence_question">क्या मैं कोई खर्च एक वाक्य में लिख या बोल सकता हूँ?</string>
+    <string name="help_sentence_answer">हाँ। “जोड़ें” पर टैप करें, फिर “%1$s” पर। जैसे “%2$s” लिखें और “%3$s” पर टैप करें। ऐप रकम, दिन, वॉलेट, श्रेणी और विवरण भर देता है। फ़ॉर्म देखकर उसे खुद सेव करें: उससे पहले कुछ भी सेव नहीं होता। बोलने के लिए कीबोर्ड के माइक्रोफ़ोन पर टैप करें। ट्रांसफ़र और उधार उनके अपने फ़ॉर्म में लिखे जाते हैं।</string>
+
+    <string name="privacy_sentence_title">वाक्य से एंट्री</string>
+    <string name="privacy_sentence_text">ऐप वाक्य को इसी डिवाइस पर पढ़ता है। वह उसे न रखता है, न कहीं भेजता है। बोलने पर आपके फ़ोन का कीबोर्ड ऐप सुनता है और आवाज़ को शब्दों में बदलता है, अपनी निजता नीति के अनुसार। यह ऐप आपकी आवाज़ कभी नहीं सुनता और माइक्रोफ़ोन की अनुमति नहीं माँगता।</string>
+</resources>

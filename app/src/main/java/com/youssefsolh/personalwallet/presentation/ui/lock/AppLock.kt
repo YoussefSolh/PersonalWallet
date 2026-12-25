@@ -152,7 +152,7 @@ object AppLock {
 
 @Composable
 fun LockScreen(activity: FragmentActivity, modifier: Modifier = Modifier) {
-    val promptTitle = stringResource(R.string.lock_prompt_title)
+    val promptTitle = stringResource(R.string.lock_prompt_title, stringResource(R.string.app_name))
     var available by remember { mutableStateOf(AppLock.isAvailable(activity)) }
     var error by remember { mutableStateOf<String?>(null) }
     val unlock = {
@@ -205,7 +205,7 @@ fun LockContent(
     ) {
         StateIcon(Icons.Default.Lock)
         Text(
-            text = stringResource(R.string.lock_title),
+            text = stringResource(R.string.lock_title, stringResource(R.string.app_name)),
             style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { heading() }
