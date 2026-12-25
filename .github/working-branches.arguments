@@ -1,0 +1,15 @@
+testDebugUnitTest
+assembleDebugAndroidTest
+--tests
+*pdf*
+--tests
+*PdfPicturesTest
+--tests
+*ExportViewModelTest
+--tests
+*LongUseTest
+--tests
+*GetReportUseCaseTest
+--tests
+*ExportFolderTest
+--continue
