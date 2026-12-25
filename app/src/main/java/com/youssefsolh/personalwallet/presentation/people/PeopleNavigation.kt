@@ -11,8 +11,10 @@ import com.youssefsolh.personalwallet.presentation.navigation.AddPersonDebtRoute
 import com.youssefsolh.personalwallet.presentation.navigation.DebtsRoute
 import com.youssefsolh.personalwallet.presentation.navigation.EditPersonDebtRoute
 import com.youssefsolh.personalwallet.presentation.navigation.NEW_CURRENCY
+import com.youssefsolh.personalwallet.presentation.navigation.Panes
 import com.youssefsolh.personalwallet.presentation.navigation.PersonDebtRoute
 import com.youssefsolh.personalwallet.presentation.navigation.from
+import com.youssefsolh.personalwallet.presentation.navigation.listPage
 import com.youssefsolh.personalwallet.presentation.ui.screen.DebtListScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.EditPersonDebtScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.PersonDebtScreen
@@ -34,8 +36,8 @@ data class PersonPaymentRoute(val name: String = "", val settlesUp: Boolean = fa
 data class StatementRoute(val name: String = "")
 
 /** The debts: the list, the page of a person, a single debt, and what can be done with them. */
-fun NavGraphBuilder.people(navController: NavHostController) {
-    composable<DebtsRoute> { entry ->
+internal fun NavGraphBuilder.people(navController: NavHostController, panes: Panes) {
+    listPage<DebtsRoute>(panes, navController) { entry ->
         DebtListScreen(
             onNavigateBack = { navController.from(entry) { popBackStack() } },
             onAddDebt = { navController.from(entry) { navigate(AddPersonDebtRoute()) } },

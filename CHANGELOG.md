@@ -9,6 +9,9 @@ What each version means for the people who use the app. The form follows
 
 - Two more widgets for the home screen: what is left until pay day, and up to three budgets with what is
   left of them. They hide their amounts like the one with the balance, and change at midnight too.
+- On tablets and large unfolded phones, transactions, debts, plans and settings stay on the screen
+  while what you open from them is shown beside them. What you are typing stays when you turn, fold or
+  unfold the device.
 
 ## [0.3.0] - 2026-12-24
 

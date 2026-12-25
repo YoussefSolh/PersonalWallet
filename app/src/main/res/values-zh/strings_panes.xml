@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wide windows, where a list has its details beside it -->
+<resources>
+    <string name="panes_details">详情</string>
+    <string name="panes_nothing_open">从列表中选择一项，即可在这里查看。</string>
+</resources>
