@@ -75,6 +75,9 @@ class EntryPicturesTest : ScreenPictures() {
     fun sentenceUnderstoodWithLargeText() = captureLargeText("entry_sentence_understood") { Form(EntrySampleData.understood) }
 
     @Test
+    fun sentenceUnderstoodInPart() = capture("entry_sentence_in_part") { Form(EntrySampleData.understoodInPart) }
+
+    @Test
     fun sentenceAboutATransfer() = capture("entry_sentence_transfer") { Form(EntrySampleData.sentenceAboutTransfer) }
 
     @Test

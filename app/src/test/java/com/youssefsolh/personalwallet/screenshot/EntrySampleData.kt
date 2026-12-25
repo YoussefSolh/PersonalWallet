@@ -81,6 +81,9 @@ object EntrySampleData {
         categoryId = "expense_food"
     )
 
+    /** The amount could be either, and the day has not come yet. */
+    val understoodInPart = withSuggestions.copy(sentence = "Lunch 10 or 12 tomorrow").filledWith(ReadSentence(description = "Lunch 10 or 12 tomorrow", isInFuture = true), categoryId = null)
+
     val sentenceAboutTransfer = sentence.copy(
         sentence = "Sent 50 to savings", sentenceNote = uiText(R.string.sentence_is_transfer, uiText(R.string.type_transfer))
     )

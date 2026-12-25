@@ -55,6 +55,13 @@ class WhatsNewTest {
     }
 
     @Test
+    fun `where sentences are not read, they are no news`() {
+        assertThat(WhatsNew.shownIn("en")).isEqualTo(WhatsNew.entries)
+        assertThat(WhatsNew.shownIn("de")).doesNotContain(WhatsNew.V0_5_0)
+        assertThat(WhatsNew.shownIn("de")).contains(WhatsNew.V0_4_0)
+    }
+
+    @Test
     fun `the newest version comes first, and this version is not newer than the list`() {
         val versions = WhatsNew.entries.map { it.version.split('.').map(String::toInt) }
         val comparator = compareBy<List<Int>>({ it[0] }, { it[1] }, { it[2] })

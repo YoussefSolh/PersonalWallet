@@ -33,7 +33,7 @@ class SentenceFormTest {
 
     @Test
     fun `what the sentence does not say stays as it was`() {
-        val before = form.copy(categoryId = "food", tags = listOf("trip"), timestamp = 5L, byHand = ByHand(category = true))
+        val before = form.copy(categoryId = "food", tags = listOf("trip"), timestamp = 5L, byHand = ByHand(category = true, wallet = true))
         val filled = before.filledWith(ReadSentence(amount = BigDecimal("3.50"), tags = listOf("Trip", "fun")), categoryId = null)
         assertThat(filled.amount).isEqualTo("3.50")
         assertThat(filled.categoryId).isEqualTo("food")
@@ -56,7 +56,7 @@ class SentenceFormTest {
     fun `an amount in a currency the wallet has not is left open`() {
         val unknown = form.filledWith(ReadSentence(amount = BigDecimal("5.00"), currency = "GBP"), categoryId = null)
         assertThat(unknown.amount).isEmpty()
-        assertThat(unknown.filledIn!!.note).isEqualTo(uiText(R.string.sentence_other_currency, "GBP"))
+        assertThat(unknown.filledIn!!.notesFor(unknown)).containsExactly(uiText(R.string.sentence_other_currency, "GBP"))
         val named = form.filledWith(ReadSentence(amount = BigDecimal("5.00"), currency = "EUR", walletId = "cash"), categoryId = null)
         assertThat(named.sourceWalletId).isEqualTo("cash")
         assertThat(named.amount).isEmpty()
@@ -71,7 +71,7 @@ class SentenceFormTest {
         assertThat(income.typeFor(ReadSentence(type = TransactionType.EXPENSE))).isEqualTo(TransactionType.EXPENSE)
         assertThat(form.typeFor(ReadSentence())).isEqualTo(TransactionType.EXPENSE)
         // Categories belong to a type
-        val changed = income.copy(categoryId = "salary").filledWith(ReadSentence(type = TransactionType.EXPENSE), categoryId = null)
+        val changed = income.copy(categoryId = "salary", byHand = ByHand(category = true)).filledWith(ReadSentence(type = TransactionType.EXPENSE), categoryId = null)
         assertThat(changed.categoryId).isNull()
     }
 
