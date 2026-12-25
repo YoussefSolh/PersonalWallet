@@ -24,6 +24,7 @@
     <string name="alerts_not_allowed">আপনার ফোন অ্যাপটিকে নোটিফিকেশন দিতে দিচ্ছে না, তাই রিমাইন্ডার শুধু অ্যাপেই দেখবেন।</string>
     <string name="alerts_due_unknown">বিল দেওয়ার শেষ দিন লেখা হয়নি</string>
     <string name="alerts_check_bank">অঙ্কটা কি ব্যাংকের সঙ্গে মেলে?</string>
+    <string name="alerts_rest">আপনি একটা অংশ দিয়েছেন। এটুকু বাকি আছে।</string>
     <string name="alerts_weekend">সেদিন ব্যাংক বন্ধ থাকতে পারে।</string>
     <!-- %1$s is what a budget is for, such as Groceries -->
     <string name="alerts_budget_close">প্রায় শেষ: %1$s</string>
@@ -71,4 +72,10 @@
     <string name="plan_test">পরীক্ষামূলক নোটিফিকেশন পাঠান</string>
     <string name="plan_test_failed">আপনার ফোন এই নোটিফিকেশন আসতে দিচ্ছে না। ফোনে অ্যাপটির সেটিংস দেখুন।</string>
     <string name="reminders_late_note">ফোন রিমাইন্ডার একটু দেরিতে দেখাতে পারে, আর কয়েক দিন অ্যাপ না খুললে অনেক দেরিতে। ফোনের হোম স্ক্রিনে অ্যাপের উইজেট রাখলে সুবিধা হয়।</string>
+
+    <!-- An account with less in it than the user wants to keep there -->
+    <string name="notify_group_low_balance">ব্যালেন্স কম</string>
+    <string name="notify_locked_low_balance">একটি অ্যাকাউন্টের ব্যালেন্স কম</string>
+    <string name="reminders_low_balance">ব্যালেন্স কম</string>
+    <string name="reminders_low_balance_message">কোনো অ্যাকাউন্টে আপনি যত রাখতে চান তার চেয়ে কম হলে একবার নিঃশব্দে জানায়</string>
 </resources>

@@ -28,6 +28,7 @@
     <string name="alerts_not_allowed">هاتفك لا يسمح للتطبيق بإرسال إشعارات، لذلك لا ترى التذكيرات إلا داخل التطبيق.</string>
     <string name="alerts_due_unknown">لم يُدخَل يوم الاستحقاق</string>
     <string name="alerts_check_bank">هل يطابق المبلغ ما لدى البنك؟</string>
+    <string name="alerts_rest">دفعت جزءًا من الفاتورة، وهذا هو المتبقي.</string>
     <string name="alerts_weekend">قد تكون البنوك مغلقة في ذلك اليوم.</string>
     <!-- %1$s is what a budget is for, such as Groceries -->
     <string name="alerts_budget_close">أوشكت الميزانية على النفاد: %1$s</string>
@@ -79,4 +80,10 @@
     <string name="plan_test">إرسال إشعار تجريبي</string>
     <string name="plan_test_failed">هاتفك لا يمرّر هذا الإشعار. راجع إعداداته لهذا التطبيق.</string>
     <string name="reminders_late_note">قد يعرض هاتفك التذكير متأخرًا قليلًا، ومتأخرًا كثيرًا إذا لم تفتح التطبيق منذ أيام. وضع أداة التطبيق على الشاشة الرئيسية للهاتف يساعد في ذلك.</string>
+
+    <!-- An account with less in it than the user wants to keep there -->
+    <string name="notify_group_low_balance">رصيد منخفض</string>
+    <string name="notify_locked_low_balance">رصيد أحد الحسابات منخفض</string>
+    <string name="reminders_low_balance">رصيد منخفض</string>
+    <string name="reminders_low_balance_message">يخبرك مرة واحدة بلا صوت عندما يقل رصيد حساب عمّا تريد إبقاءه فيه</string>
 </resources>

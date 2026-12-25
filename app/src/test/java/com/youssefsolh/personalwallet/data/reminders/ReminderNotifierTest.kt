@@ -1,5 +1,12 @@
 package com.youssefsolh.personalwallet.data.reminders
 
+import io.mockk.verifyOrder
+import io.mockk.verify
+import io.mockk.unmockkStatic
+import io.mockk.spyk
+import io.mockk.mockkStatic
+import io.mockk.clearMocks
+import androidx.core.app.NotificationManagerCompat
 import com.youssefsolh.personalwallet.domain.model.AlertKind
 import com.youssefsolh.personalwallet.presentation.cards.PayCardRoute
 import android.Manifest
@@ -220,8 +227,77 @@ class ReminderNotifierTest {
         // The rest of the group stays until the last one is gone
         notifier.removeCard("a")
         assertThat(shown().map { it.title() }).containsExactly("2 card bills to pay", "B: $88.80 to pay", "Electricity")
-        notifier.keepCards(emptySet())
+        notifier.keepOnly(emptySet(), emptySet())
         assertThat(shown().map { it.title() }).containsExactly("Electricity")
+    }
+
+    @Test
+    fun `a reminder that is still there from yesterday is taken away first, so that the new one is heard`() = runBlocking<Unit> {
+        // Each makes its sound only once. Changing the old one would be silent
+        val phone = spyk(NotificationManagerCompat.from(app))
+        mockkStatic(NotificationManagerCompat::class)
+        try {
+            every { NotificationManagerCompat.from(any()) } returns phone
+            notifier.show(listOf(cardBill("a", "A")))
+            assertThat(shown().single().flags and Notification.FLAG_ONLY_ALERT_ONCE).isNotEqualTo(0)
+            clearMocks(phone, answers = false)
+            notifier.show(listOf(cardBill("a", "A", daysLeft = -1)))
+            verifyOrder {
+                phone.cancel("card:a", 1)
+                phone.notify("card:a", 1, any())
+            }
+            clearMocks(phone, answers = false)
+            // The same with a whole group, and nothing that is new is taken away again
+            notifier.show(listOf(cardBill("a", "A"), cardBill("b", "B")))
+            verifyOrder {
+                phone.cancel("cards", 1)
+                phone.cancel("card:a", 1)
+                phone.notify("card:a", 1, any())
+                phone.cancel("card:b", 1)
+                phone.notify("card:b", 1, any())
+                phone.notify("cards", 1, any())
+            }
+            verify(exactly = 1) { phone.cancel("cards", 1) }
+        } finally {
+            unmockkStatic(NotificationManagerCompat::class)
+        }
+    }
+
+    @Test
+    fun `what is left of a bill is called that`() = runBlocking<Unit> {
+        notifier.show(listOf(cardBill("visa", "Visa", daysLeft = 1).copy(isRest = true)))
+        assertThat(shown().single().lines())
+            .containsExactly("Due tomorrow", "You have paid a part. This is what is left.", "Banks may be closed that day.").inOrder()
+    }
+
+    private fun account(id: String, name: String) =
+        Wallet(id = id, name = name, balance = BigDecimal("41.5"), currencySymbol = "$", lowBalance = BigDecimal("200"))
+
+    @Test
+    fun `a low balance is told of quietly, and leads to the account`() = runBlocking<Unit> {
+        assertThat(notifier.showLowBalances(listOf(account("bank", "Bank"), account("other", "Other")))).isTrue()
+        val notification = shown().single { it.title() == "Bank" }
+        assertThat(notification.lines()).containsExactly("Balance: $41.50", "Less than the $200.00 you want to keep here").inOrder()
+        assertThat(notification.contentIntent.opens()).isEqualTo("WALLET bank")
+        assertThat(manager.getNotificationChannel(notification.channelId).importance).isEqualTo(NotificationManager.IMPORTANCE_LOW)
+        for (secret in listOf("Bank", "41.5", "200")) assertThat(everythingIn(notification.publicVersion)).doesNotContain(secret)
+        // One of them has enough again
+        notifier.keepOnly(emptySet(), setOf("bank"))
+        assertThat(shown().map { it.title() }).containsExactly("Bank")
+    }
+
+    @Test
+    fun `with app lock on a low balance names nothing, and one that is silenced is not told of`() = runBlocking<Unit> {
+        appLock.value = true
+        notifier.showLowBalances(listOf(account("bank", "My bank"), account("other", "Other")))
+        assertThat(shown().single().title()).isEqualTo("An account has a low balance")
+        assertThat(shown().single().contentIntent.opens()).isEqualTo("ALERTS")
+        for (secret in listOf("My bank", "Other", "41.5", "200")) assertThat(everythingIn(shown().single())).doesNotContain(secret)
+
+        manager.cancelAll()
+        manager.createNotificationChannel(NotificationChannel("low_balance", "Low", NotificationManager.IMPORTANCE_NONE))
+        assertThat(notifier.showLowBalances(listOf(account("bank", "My bank")))).isFalse()
+        assertThat(shown()).isEmpty()
     }
 
     @Test
@@ -429,7 +505,7 @@ class ReminderNotifierTest {
         // What the phone's settings do when a kind is switched off there
         manager.createNotificationChannel(NotificationChannel("debts", "Debts", NotificationManager.IMPORTANCE_NONE))
         assertThat(notifier.blockedKinds()).containsExactly(ReminderKind.DEBTS)
-        assertThat(manager.notificationChannels.map { it.id }).containsExactly("bills", "debts", "cards", "cards_quiet", "cards_urgent", "added", "evening")
+        assertThat(manager.notificationChannels.map { it.id }).containsExactly("bills", "debts", "cards", "cards_quiet", "cards_urgent", "low_balance", "added", "evening")
     }
 
     @Test

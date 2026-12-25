@@ -38,8 +38,9 @@ fun cardHints(bill: Reminder.CardBill): List<Int> {
     val date = bill.date ?: return emptyList()
     val daysLeft = bill.daysLeft ?: return emptyList()
     return listOfNotNull(
+        R.string.alerts_rest.takeIf { bill.isRest },
         // The amount is only as right as what was written down, and there is still time to compare
-        R.string.alerts_check_bank.takeIf { daysLeft > 0 },
+        R.string.alerts_check_bank.takeIf { daysLeft > 0 && !bill.isRest },
         R.string.alerts_weekend.takeIf { daysLeft >= 0 && isWeekend(LocalDays.number(date)) }
     )
 }

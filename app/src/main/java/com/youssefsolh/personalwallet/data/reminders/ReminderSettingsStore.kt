@@ -32,6 +32,7 @@ class ReminderSettingsStore @Inject constructor(private val store: DataStore<Pre
             stored[CARD_PLAN] = changed.card.toText()
             stored[DAYS_BEFORE] = changed.daysBefore
             stored[ADDED] = changed.added
+            stored[LOW_BALANCE] = changed.lowBalance
             stored[EVENING] = changed.evening
             stored[MORNING_TIME] = changed.morningTime
             stored[EVENING_TIME] = changed.eveningTime
@@ -46,6 +47,7 @@ class ReminderSettingsStore @Inject constructor(private val store: DataStore<Pre
             card = CardReminderPlan.from(stored[CARD_PLAN]) ?: earlierPlan(stored) ?: default.card,
             daysBefore = stored[DAYS_BEFORE]?.takeIf { it in ReminderSettings.DAYS_BEFORE } ?: default.daysBefore,
             added = stored[ADDED] ?: default.added,
+            lowBalance = stored[LOW_BALANCE] ?: default.lowBalance,
             evening = stored[EVENING] ?: default.evening,
             morningTime = stored[MORNING_TIME]?.takeIf { it in ReminderSettings.MINUTES_OF_DAY } ?: default.morningTime,
             eveningTime = stored[EVENING_TIME]?.takeIf { it in ReminderSettings.MINUTES_OF_DAY } ?: default.eveningTime
@@ -79,6 +81,7 @@ class ReminderSettingsStore @Inject constructor(private val store: DataStore<Pre
         val CARD_PLAN = stringPreferencesKey("reminders_card_plan")
         val DAYS_BEFORE = intPreferencesKey("reminders_days_before")
         val ADDED = booleanPreferencesKey("reminders_added")
+        val LOW_BALANCE = booleanPreferencesKey("reminders_low_balance")
         val EVENING = booleanPreferencesKey("reminders_evening")
         val MORNING_TIME = intPreferencesKey("reminders_morning_time")
         val EVENING_TIME = intPreferencesKey("reminders_evening_time")

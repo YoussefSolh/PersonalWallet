@@ -22,6 +22,9 @@ enum class ReminderKind(val channel: String, @StringRes private val nameRes: Int
     CARDS_QUIET("cards_quiet", R.string.notify_group_cards_quiet, NotificationManagerCompat.IMPORTANCE_LOW),
     CARDS_URGENT("cards_urgent", R.string.notify_group_cards_urgent, NotificationManagerCompat.IMPORTANCE_HIGH),
 
+    /** Without a sound: it is no surprise, and nothing has to be paid. */
+    LOW_BALANCE("low_balance", R.string.notify_group_low_balance, NotificationManagerCompat.IMPORTANCE_LOW),
+
     /** Without a sound: it is only for information. */
     ADDED("added", R.string.notify_group_added, NotificationManagerCompat.IMPORTANCE_LOW),
     EVENING("evening", R.string.notify_group_evening, NotificationManagerCompat.IMPORTANCE_DEFAULT);

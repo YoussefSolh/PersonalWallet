@@ -60,11 +60,12 @@ class CardRemindersUseCase @Inject constructor(
     private suspend fun Known.mentioned(counts: (Mention) -> Boolean): List<MentionedBill> = standings.mapNotNull { (card, standing) ->
         val plan = CardReminderPlan.from(card.cardReminders) ?: general
         val made = standing.bills.filter { it.isMade(standing.today) }
-        made.filterNot { isAnswered(Reminder.CardBill.keyOf(card.id, it.closingDay)) }
-            .mapNotNull { bill ->
-                val putOffTo = marks.putOff[Reminder.CardBill.keyOf(card.id, bill.closingDay)]
-                CardReminderDays.of(bill, plan, standing.today, putOffTo).filter(counts).maxOfOrNull { it.day }?.let { bill to it }
-            }
+        val answered = made.filter { isAnswered(Reminder.CardBill.keyOf(card.id, it.closingDay)) }.toSet()
+        made.mapNotNull { bill ->
+            val putOffTo = marks.putOff[Reminder.CardBill.keyOf(card.id, bill.closingDay)]
+            CardReminderDays.of(bill, plan, standing.today, putOffTo, isRest = bill in answered)
+                .filter(counts).maxOfOrNull { it.day }?.let { bill to it }
+        }
             // On the same day the newer one, which speaks of what is open from before as well
             .maxWithOrNull(compareBy({ (_, day) -> day }, { (bill, _) -> bill.closingDay }))
             ?.let { (bill, day) ->
@@ -76,14 +77,15 @@ class CardRemindersUseCase @Inject constructor(
                         closingDay = bill.closingDay,
                         date = bill.dueDay?.let { LocalDays.start(it) },
                         daysLeft = bill.dueDay?.let { (it - standing.today).toInt() },
-                        kind = plan.kind
+                        kind = plan.kind,
+                        isRest = bill in answered
                     ),
                     day = day
                 )
             }
     }
 
-    /** Only as long as the transfer is there: when it is deleted or undone, the bill is open again. */
+    /** Only as long as the transfer is there: when it is deleted or undone, the bill is as open as before. */
     private suspend fun Known.isAnswered(billKey: String): Boolean =
         marks.answered[billKey]?.let { transactionRepository.getTransactionById(it) != null } == true
 }

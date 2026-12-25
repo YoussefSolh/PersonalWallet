@@ -23,6 +23,7 @@
     <string name="alerts_not_allowed">Ponsel Anda tidak mengizinkan aplikasi mengirim notifikasi, jadi pengingat hanya terlihat di dalam aplikasi.</string>
     <string name="alerts_due_unknown">Tanggal jatuh tempo belum diisi</string>
     <string name="alerts_check_bank">Apakah jumlahnya cocok dengan bank Anda?</string>
+    <string name="alerts_rest">Anda sudah membayar sebagian. Ini sisanya.</string>
     <string name="alerts_weekend">Bank mungkin tutup pada hari itu.</string>
     <!-- %1$s is what a budget is for, such as Groceries -->
     <string name="alerts_budget_close">Hampir habis: %1$s</string>
@@ -69,4 +70,10 @@
     <string name="plan_test">Kirim uji coba</string>
     <string name="plan_test_failed">Ponsel Anda tidak meloloskan notifikasi ini. Periksa pengaturan ponsel untuk aplikasi ini.</string>
     <string name="reminders_late_note">Ponsel Anda mungkin menampilkan pengingat sedikit terlambat, dan jauh lebih lambat jika aplikasi tidak dibuka berhari-hari. Widget aplikasi di layar utama membantu mencegahnya.</string>
+
+    <!-- An account with less in it than the user wants to keep there -->
+    <string name="notify_group_low_balance">Saldo rendah</string>
+    <string name="notify_locked_low_balance">Saldo sebuah rekening rendah</string>
+    <string name="reminders_low_balance">Saldo rendah</string>
+    <string name="reminders_low_balance_message">Memberi tahu sekali, tanpa suara, saat isi rekening kurang dari yang ingin Anda simpan</string>
 </resources>

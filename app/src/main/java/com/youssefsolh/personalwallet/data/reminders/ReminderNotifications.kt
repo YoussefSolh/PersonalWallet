@@ -9,6 +9,7 @@ import androidx.core.content.ContextCompat
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.Reminder
+import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.presentation.amounts.withSpokenAmounts
 import com.youssefsolh.personalwallet.presentation.alerts.cardDueText
 import com.youssefsolh.personalwallet.presentation.alerts.cardHints
@@ -110,6 +111,19 @@ class ReminderNotifications(private val context: Context) {
     fun test(kind: ReminderKind): NotificationCompat.Builder =
         builder(kind, text(R.string.notify_test), text(R.string.notify_test_text), hidden = null)
             .setContentIntent(open(OutsideScreen.ALERTS))
+
+    /** [balance] and [limit] are written as amounts. */
+    fun lowBalance(account: Wallet, balance: String, limit: String): NotificationCompat.Builder {
+        val lines = listOf(
+            localized.getString(R.string.wallet_balance_value, balance), localized.getString(R.string.low_balance_note, limit)
+        )
+        return builder(ReminderKind.LOW_BALANCE, account.name, lines.first(), hidden = R.string.notify_locked_low_balance)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(speakable(lines.joinToString("\n"))))
+            .setContentIntent(open(OutsideScreen.WALLET, account.id))
+    }
+
+    fun lockedLowBalance(): NotificationCompat.Builder =
+        locked(ReminderKind.LOW_BALANCE, R.string.notify_locked_low_balance).setContentIntent(open(OutsideScreen.ALERTS))
 
     /** [entries] are the names and amounts of what was added by itself. */
     fun added(entries: List<Pair<UiText, String>>): NotificationCompat.Builder {

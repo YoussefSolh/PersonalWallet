@@ -25,6 +25,7 @@
     <string name="alerts_not_allowed">Votre téléphone n\'autorise pas les notifications de l\'application : vous ne voyez les rappels que dans l\'application.</string>
     <string name="alerts_due_unknown">Le jour d\'échéance n\'est pas saisi</string>
     <string name="alerts_check_bank">Le montant correspond-il à celui de votre banque ?</string>
+    <string name="alerts_rest">Vous en avez payé une partie. Voici ce qu\'il reste.</string>
     <string name="alerts_weekend">Les banques peuvent être fermées ce jour-là.</string>
     <!-- %1$s is what a budget is for, such as Groceries -->
     <string name="alerts_budget_close">Presque épuisé : %1$s</string>
@@ -73,4 +74,10 @@
     <string name="plan_test">Envoyer un test</string>
     <string name="plan_test_failed">Votre téléphone bloque cette notification. Vérifiez ses paramètres pour l\'application.</string>
     <string name="reminders_late_note">Votre téléphone peut afficher un rappel un peu en retard, et bien plus tard si vous n\'avez pas ouvert l\'application depuis des jours. Un widget de l\'application sur votre écran d\'accueil aide à l\'éviter.</string>
+
+    <!-- An account with less in it than the user wants to keep there -->
+    <string name="notify_group_low_balance">Solde bas</string>
+    <string name="notify_locked_low_balance">Le solde d\'un compte est bas</string>
+    <string name="reminders_low_balance">Solde bas</string>
+    <string name="reminders_low_balance_message">Vous prévient une fois, sans son, quand un compte contient moins que ce que vous voulez y garder</string>
 </resources>

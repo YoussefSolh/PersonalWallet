@@ -23,7 +23,8 @@ class AlertMarksStore @Inject constructor(private val store: DataStore<Preferenc
             seen = stored[SEEN].orEmpty(),
             cleared = stored[CLEARED].orEmpty(),
             putOff = stored[PUT_OFF].orEmpty().pairs().mapNotNull { (key, day) -> day.toLongOrNull()?.let { key to it } }.toMap(),
-            answered = stored[ANSWERED].orEmpty().pairs().toMap()
+            answered = stored[ANSWERED].orEmpty().pairs().toMap(),
+            toldLow = stored[TOLD_LOW].orEmpty()
         )
     }.distinctUntilChanged()
 
@@ -36,8 +37,14 @@ class AlertMarksStore @Inject constructor(private val store: DataStore<Preferenc
     override suspend fun putOff(billKeys: Collection<String>, day: Long) =
         change(PUT_OFF) { stored -> stored.without(billKeys) + billKeys.map { "$it$BETWEEN$day" } }
 
-    override suspend fun setAnswered(billKey: String, transactionId: String) =
-        change(ANSWERED) { stored -> stored.without(listOf(billKey)) + "$billKey$BETWEEN$transactionId" }
+    override suspend fun setAnswered(billKey: String, transactionId: String) {
+        store.edit { stored ->
+            stored[ANSWERED] = stored[ANSWERED].orEmpty().without(listOf(billKey)) + "$billKey$BETWEEN$transactionId"
+            stored[PUT_OFF] = stored[PUT_OFF].orEmpty().without(listOf(billKey))
+        }
+    }
+
+    override suspend fun setToldLow(accountIds: Set<String>) = change(TOLD_LOW) { accountIds }
 
     override suspend fun forgetOthers(current: Set<String>, today: Long) {
         store.edit { stored ->
@@ -73,6 +80,7 @@ class AlertMarksStore @Inject constructor(private val store: DataStore<Preferenc
         val CLEARED = stringSetPreferencesKey("alerts_cleared")
         val PUT_OFF = stringSetPreferencesKey("alerts_put_off")
         val ANSWERED = stringSetPreferencesKey("alerts_answered")
+        val TOLD_LOW = stringSetPreferencesKey("alerts_told_low")
         val ASKED = booleanPreferencesKey("alerts_permission_asked")
 
         /** In no id and in no number. */

@@ -24,6 +24,7 @@
     <string name="alerts_not_allowed">आपका फ़ोन ऐप को सूचनाएँ भेजने नहीं दे रहा है, इसलिए रिमाइंडर आपको सिर्फ़ ऐप में दिखते हैं।</string>
     <string name="alerts_due_unknown">चुकाने का दिन नहीं लिखा गया है</string>
     <string name="alerts_check_bank">क्या यह रकम आपके बैंक से मेल खाती है?</string>
+    <string name="alerts_rest">आपने एक हिस्सा चुका दिया है। इतना बाकी है।</string>
     <string name="alerts_weekend">उस दिन बैंक बंद हो सकते हैं।</string>
     <!-- %1$s is what a budget is for, such as Groceries -->
     <string name="alerts_budget_close">लगभग खत्म: %1$s</string>
@@ -71,4 +72,10 @@
     <string name="plan_test">टेस्ट भेजें</string>
     <string name="plan_test_failed">आपका फ़ोन यह सूचना आने नहीं दे रहा है। फ़ोन में ऐप की सेटिंग देखें।</string>
     <string name="reminders_late_note">आपका फ़ोन रिमाइंडर थोड़ी देर से दिखा सकता है, और कई दिन ऐप न खोलने पर बहुत देर से। फ़ोन की होम स्क्रीन पर ऐप का विजेट रखने से मदद मिलती है।</string>
+
+    <!-- An account with less in it than the user wants to keep there -->
+    <string name="notify_group_low_balance">कम बैलेंस</string>
+    <string name="notify_locked_low_balance">एक खाते में बैलेंस कम है</string>
+    <string name="reminders_low_balance">कम बैलेंस</string>
+    <string name="reminders_low_balance_message">किसी खाते में आपकी तय रकम से कम होने पर एक बार, बिना आवाज़ बताता है</string>
 </resources>

@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import kotlinx.coroutines.flow.first
+import com.youssefsolh.personalwallet.domain.model.AlertKind
 import com.youssefsolh.personalwallet.domain.model.CardReminderPlan
 import com.youssefsolh.personalwallet.domain.model.NewBill
 import com.youssefsolh.personalwallet.testutil.FakeAlertStore
@@ -33,12 +35,13 @@ class GetRemindersUseCaseTest {
     private val store = InMemoryWalletStore()
     private val settings = FakeReminderStore()
     private val alerts = FakeAlertStore()
+    private val cardReminders = CardRemindersUseCase(
+        ObserveCardUseCase(store.walletRepository, store.transactionRepository, store.recurringRepository, mockk()),
+        store.transactionRepository, settings, alerts
+    )
     private val getReminders = GetRemindersUseCase(
         store.recurringRepository, store.personDebtRepository,
-        CardRemindersUseCase(
-            ObserveCardUseCase(store.walletRepository, store.transactionRepository, store.recurringRepository, mockk()),
-            store.transactionRepository, settings, alerts
-        )
+        cardReminders
     )
     private val wasAnythingEntered = WasAnythingEnteredUseCase(store.transactionRepository, store.recurringRepository)
 
@@ -250,18 +253,60 @@ class GetRemindersUseCaseTest {
         assertThat(reminders("2026-03-20T09:00", "2026-03-19")).containsExactly("card 80 0")
     }
 
+    private fun answer(transactionId: String) = runTest {
+        alerts.setAnswered(Reminder.CardBill.keyOf("card", LocalDays.number(time.at("2026-03-05"))), transactionId)
+    }
+
     @Test
-    fun `a bill that was answered is told of no more, as long as its payment is there`() = runTest {
-        card(5, 20, "2026-03-01" to "80", "2026-03-18" to "+30")
-        assertThat(reminders("2026-03-20T09:00", "2026-03-19")).containsExactly("card 50 0")
-        alerts.setAnswered(Reminder.CardBill.keyOf("card", LocalDays.number(time.at("2026-03-05"))), "card1")
+    fun `after less than the bill was paid, the rest is told of once, on the due day`() = runTest {
+        card(5, 20, "2026-03-01" to "80", "2026-03-10" to "+30")
+        // Another day than the due day, and every day, are what the user has chosen
+        val plan = ReminderSettings(card = CardReminderPlan(daysBefore = setOf(7, 3), untilPaid = true))
+        assertThat(reminders("2026-03-13T09:00", "2026-03-12", plan)).containsExactly("card 50 7")
+        answer("card1")
+        assertThat(reminders("2026-03-13T09:00", "2026-03-12", plan)).isEmpty()
+        assertThat(reminders("2026-03-17T09:00", "2026-03-16", plan)).isEmpty()
+        assertThat(reminders("2026-03-20T09:00", "2026-03-19", plan)).containsExactly("card 50 0")
+        assertThat(reminders("2026-03-21T09:00", "2026-03-20", plan)).isEmpty()
+        assertThat(reminders("2026-03-25T09:00", "2026-03-24", plan)).isEmpty()
+        // The phone was off on that day
+        assertThat(reminders("2026-03-22T09:00", "2026-03-19", plan)).containsExactly("card 50 -2")
+
+        for (silent in listOf(CardReminderPlan(kind = AlertKind.IN_APP), CardReminderPlan(isOn = false))) {
+            assertThat(reminders("2026-03-20T09:00", "2026-03-19", ReminderSettings(card = silent))).isEmpty()
+        }
+    }
+
+    @Test
+    fun `the rest stays in the list of the app until it is paid`() = runTest {
+        card(5, 20, "2026-03-01" to "80", "2026-03-10" to "+30")
+        answer("card1")
+        suspend fun inApp(at: String) = cardReminders.observe { time.at(at) }.first().map { "${it.bill.amount.toPlainString()} ${it.bill.isRest}" }
+        for (day in listOf("2026-03-11", "2026-03-20", "2026-03-29")) assertThat(inApp(day)).containsExactly("50 true")
+        // The next payment makes it complete
+        store.transactions["rest"] = store.transactions.getValue("card1").copy(id = "rest", amount = BigDecimal("50"), timestamp = time.at("2026-03-19"))
+        assertThat(inApp("2026-03-20")).isEmpty()
         assertThat(reminders("2026-03-20T09:00", "2026-03-19")).isEmpty()
-        // The next bill is another one, and asks for what was left
-        store.transactions["later"] = store.transactions.getValue("card0").copy(id = "later", timestamp = time.at("2026-03-28"))
-        assertThat(reminders("2026-04-20T09:00", "2026-04-19")).containsExactly("card 130 0")
-        // Deleted again: nothing was paid
+    }
+
+    @Test
+    fun `when the payment is deleted, everything is as before`() = runTest {
+        card(5, 20, "2026-03-01" to "80", "2026-03-10" to "+30")
+        answer("card1")
         store.transactions["card1"] = store.transactions.getValue("card1").copy(isDeleted = true)
-        assertThat(reminders("2026-03-20T09:00", "2026-03-19")).containsExactly("card 80 0")
+        assertThat(reminders("2026-03-17T09:00", "2026-03-16")).containsExactly("card 80 3")
+        assertThat(cardReminders.observe { time.at("2026-03-17") }.first().single().bill.isRest).isFalse()
+    }
+
+    @Test
+    fun `the rest can be put off as well, but an answer ends what was put off before`() = runTest {
+        card(5, 20, "2026-03-01" to "80", "2026-03-10" to "+30")
+        val key = Reminder.CardBill.keyOf("card", LocalDays.number(time.at("2026-03-05")))
+        alerts.putOff(listOf(key), LocalDays.number(time.at("2026-03-14")))
+        answer("card1")
+        assertThat(reminders("2026-03-14T09:00", "2026-03-13")).isEmpty()
+        alerts.putOff(listOf(key), LocalDays.number(time.at("2026-03-15")))
+        assertThat(reminders("2026-03-15T09:00", "2026-03-14")).containsExactly("card 50 5")
     }
 
     @Test

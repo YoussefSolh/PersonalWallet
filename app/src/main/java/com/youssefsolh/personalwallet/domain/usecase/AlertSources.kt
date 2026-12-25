@@ -85,7 +85,11 @@ class BudgetAlerts @Inject constructor(
 /** Accounts with less in them than the user wants to have there. */
 class LowBalanceAlerts @Inject constructor(private val observeLowBalances: ObserveLowBalancesUseCase) : AlertSource {
     override fun observe(now: () -> Long): Flow<List<Alert>> = flow { emitAll(observeLowBalances()) }.map { accounts ->
-        accounts.map { Alert("low/${it.id}", LocalDays.number(now()), Alert.Subject.LowBalance(it)) }
+        accounts.map { Alert(keyOf(it.id), LocalDays.number(now()), Alert.Subject.LowBalance(it)) }
+    }
+
+    companion object {
+        fun keyOf(accountId: String) = "low/$accountId"
     }
 }
 

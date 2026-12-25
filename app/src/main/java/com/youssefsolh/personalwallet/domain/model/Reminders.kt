@@ -14,6 +14,8 @@ data class ReminderSettings(
     val daysBefore: Int = 0,
     /** Tells quietly what was added by itself while the app was closed. */
     val added: Boolean = true,
+    /** Tells quietly, once, when there is less in an account than the user wants to have there. */
+    val lowBalance: Boolean = true,
     /** Asks in the evening of a day without any entry. */
     val evening: Boolean = false,
     /** Minutes since midnight, as the clock on the wall shows them. All reminders but the one of the evening come at this time. */
@@ -52,7 +54,9 @@ sealed interface Reminder {
         val closingDay: Long,
         override val date: Long?,
         override val daysLeft: Int?,
-        val kind: AlertKind = AlertKind.NORMAL
+        val kind: AlertKind = AlertKind.NORMAL,
+        /** A part was paid as an answer to a reminder, and the [amount] is what is left. */
+        val isRest: Boolean = false
     ) : Reminder {
         /** Tells this bill from every other one. */
         val key: String get() = keyOf(card.id, closingDay)

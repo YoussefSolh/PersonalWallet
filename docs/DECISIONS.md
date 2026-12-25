@@ -179,9 +179,9 @@ fine, but it should be made on purpose.
   first day of the bill when there are only ten.
 - **Every day until it is paid begins on the due day**, not with the first reminder. Otherwise the days chosen before it
   would mean nothing.
-- **A paid bill is told of no more.** "Already paid" opens the transfer, filled in. Once that is saved, the bill is dealt with,
-  also when less was paid than it asks for, and as long as the transfer is there: if it is deleted or undone, the
-  reminders are back. What is left stands on the card's page and in the next bill.
+- **A paid bill is told of no more.** "Already paid" opens the transfer, filled in. If less was paid than
+  the bill asks for, the rest stays in the list, and the phone tells of it once more, on the due day: it can cost a fee. That
+  holds as long as the transfer is there. If it is deleted or undone, all the reminders are back.
 - **Nothing is booked from the notification of a card.** The app can't know when and from where it was paid.
 - **"Remind me tomorrow"** brings the bill back with the other reminders of that day. It adds one and takes none away.
 - **Only in the app, quiet, normal, urgent** are groups of their own, because Android lets the app decide only once how
@@ -200,8 +200,9 @@ fine, but it should be made on purpose.
 - **The list behind the bell is worked out from the data.** Only what was seen, cleared, put off or answered is kept, as ids
   and days. So nothing in it can be out of date, and what is dealt with is gone by itself. Something that was cleared
   comes back for a new reason: the next day of the plan, or a budget that is now over its limit.
-- **A low balance, interest to enter and a debit card that expires are only in the app**: in the list, and the first two on
-  Home. They can wait until the app is
+- **A low balance is told of quietly and once**, and again only after there was enough in the account. The app looks once a
+  day, with the other reminders, so a balance that is low for some hours goes unmentioned.
+- **Interest to enter and a debit card that expires are only in the app.** They can wait until the app is
   opened, and notifications that can wait make people silence those that can't.
 - **An empty list does not say that nothing is due** when a card has no due day. It names the card.
 - **Home still has one notice at a time.** The bill of a card is one from seven days before it is due.

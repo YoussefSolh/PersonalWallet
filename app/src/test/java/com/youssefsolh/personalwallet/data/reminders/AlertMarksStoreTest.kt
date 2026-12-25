@@ -44,6 +44,18 @@ class AlertMarksStoreTest {
     }
 
     @Test
+    fun `an answer ends what was put off, and what was told of a low balance is kept`() = runTest {
+        store.putOff(listOf("card/visa/20500", "card/gold/20500"), 20_510)
+        store.setAnswered("card/visa/20500", "t1")
+        assertThat(marks().putOff.keys).containsExactly("card/gold/20500")
+        store.setToldLow(setOf("bank"))
+        store.forgetOthers(emptySet(), today = 20_510)
+        assertThat(marks().toldLow).containsExactly("bank")
+        store.setToldLow(emptySet())
+        assertThat(marks().toldLow).isEmpty()
+    }
+
+    @Test
     fun `it asks for the permission once`() = runTest {
         assertThat(store.wasAsked()).isFalse()
         store.setAsked()

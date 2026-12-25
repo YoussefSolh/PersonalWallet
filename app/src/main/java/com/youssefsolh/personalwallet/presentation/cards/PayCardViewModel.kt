@@ -5,6 +5,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.data.reminders.ReminderNotifier
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.Reminder
@@ -76,6 +77,7 @@ class PayCardViewModel @Inject constructor(
     private val addTransactionUseCase: AddTransactionUseCase,
     private val savedEntries: SavedEntries,
     private val alerts: AlertStore,
+    private val notifier: ReminderNotifier,
     savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
@@ -262,6 +264,8 @@ class PayCardViewModel @Inject constructor(
                     billKey?.let { key ->
                         resultOf { alerts.setAnswered(key, payment.id) }.onFailure { Log.w(TAG, "Remembering the answer failed", it) }
                     }
+                    // It asks for an amount that is not open any more. What is left comes back on its day
+                    notifier.removeCard(card.id)
                     val stored = transactionRepository.getTransactionById(payment.id) ?: payment
                     savedEntries.announce(savedEntryText(stored, category = null, wallet, card), SavedEntry(stored))
                     _uiState.update { it.copy(isSaved = true, transfer = it.transfer.copy(isSaving = false)) }

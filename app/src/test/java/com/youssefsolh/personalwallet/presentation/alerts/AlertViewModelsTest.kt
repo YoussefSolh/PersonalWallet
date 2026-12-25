@@ -119,7 +119,7 @@ class AlertViewModelsTest {
         advanceUntilIdle()
         assertThat(list.uiState.value.newCount).isEqualTo(0)
         assertThat(list.uiState.value.newHere).containsExactly("$bill/$today")
-        verify { notifier.keepCards(setOf("visa")) }
+        verify { notifier.keepOnly(setOf("visa"), emptySet()) }
     }
 
     @Test
@@ -129,7 +129,7 @@ class AlertViewModelsTest {
         list.clear(list.uiState.value.alerts)
         advanceUntilIdle()
         assertThat(list.uiState.value.alerts).isEmpty()
-        verify { notifier.keepCards(emptySet()) }
+        verify { notifier.keepOnly(emptySet(), emptySet()) }
         assertThat(savedEntries.notice.value!!.undo!!.act()).isTrue()
         advanceUntilIdle()
         assertThat(list.uiState.value.alerts).hasSize(1)

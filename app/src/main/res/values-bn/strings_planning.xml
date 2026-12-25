@@ -148,7 +148,7 @@
 
     <!-- On the page about privacy -->
     <string name="privacy_reminders_title">নোটিফিকেশন</string>
-    <string name="privacy_reminders_text">আপনার ফোন অনুমতি দিলে রিমাইন্ডার নোটিফিকেশনে বিল ও ধারের নাম ও পরিমাণ দেখায়। অ্যাপ লক চালু থাকলে শুধু জানায় যে কিছুর সময় হয়েছে। এগুলো এই ডিভাইসেই তৈরি হয়; কিছুই কোথাও পাঠানো হয় না।</string>
+    <string name="privacy_reminders_text">আপনার ফোন অনুমতি দিলে রিমাইন্ডার নোটিফিকেশনে বিল, ক্রেডিট কার্ড ও ধারের নাম ও পরিমাণ দেখায়, আর ব্যালেন্স কম হলে অ্যাকাউন্টের নাম ও ব্যালেন্সও। অ্যাপ লক চালু থাকলে শুধু জানায় যে কিছু একটা দেখা দরকার। এগুলো এই ডিভাইসেই তৈরি হয়; কিছুই কোথাও পাঠানো হয় না।</string>
 
     <!-- What waits because the app has not been used for months, or the clock is wrong -->
     <plurals name="backlog_title">

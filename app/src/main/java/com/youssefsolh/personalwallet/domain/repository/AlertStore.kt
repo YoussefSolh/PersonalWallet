@@ -11,7 +11,9 @@ data class AlertMarks(
     /** For bills of cards that were put off: the day on which they come back. */
     val putOff: Map<String, Long> = emptyMap(),
     /** For bills of cards that the user has dealt with: the transfer that was written down for it. */
-    val answered: Map<String, String> = emptyMap()
+    val answered: Map<String, String> = emptyMap(),
+    /** Ids of accounts whose low balance was told of, as long as it is low. */
+    val toldLow: Set<String> = emptySet()
 )
 
 interface AlertStore {
@@ -26,7 +28,10 @@ interface AlertStore {
 
     suspend fun putOff(billKeys: Collection<String>, day: Long)
 
+    /** The bill does not come back by itself on the day it was put off to. */
     suspend fun setAnswered(billKey: String, transactionId: String)
+
+    suspend fun setToldLow(accountIds: Set<String>)
 
     /** Forgets the marks of everything that is not there any more. [current] are the keys of all that is, on the day [today]. */
     suspend fun forgetOthers(current: Set<String>, today: Long)

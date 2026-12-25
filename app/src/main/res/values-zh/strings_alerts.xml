@@ -23,6 +23,7 @@
     <string name="alerts_not_allowed">你的手机不允许此应用发送通知，因此只能在应用内看到提醒。</string>
     <string name="alerts_due_unknown">尚未填写还款日</string>
     <string name="alerts_check_bank">金额与银行的一致吗？</string>
+    <string name="alerts_rest">你已还了一部分，这是剩余金额。</string>
     <string name="alerts_weekend">当天银行可能不营业。</string>
     <!-- %1$s is what a budget is for, such as Groceries -->
     <string name="alerts_budget_close">即将用完：%1$s</string>
@@ -69,4 +70,10 @@
     <string name="plan_test">发送测试通知</string>
     <string name="plan_test_failed">你的手机拦截了这条通知。请检查手机中此应用的设置。</string>
     <string name="reminders_late_note">手机可能会稍晚显示提醒；如果多天没有打开此应用，可能会晚很多。在手机主屏幕上放一个此应用的小部件会有帮助。</string>
+
+    <!-- An account with less in it than the user wants to keep there -->
+    <string name="notify_group_low_balance">余额偏低</string>
+    <string name="notify_locked_low_balance">有账户余额偏低</string>
+    <string name="reminders_low_balance">余额偏低</string>
+    <string name="reminders_low_balance_message">当账户余额低于你想保留的金额时，静音提醒一次</string>
 </resources>

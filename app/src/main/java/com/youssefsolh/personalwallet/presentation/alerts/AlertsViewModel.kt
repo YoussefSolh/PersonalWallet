@@ -69,7 +69,11 @@ class AlertsViewModel @Inject constructor(
                 _uiState.update { loaded.copy(isAllowed = it.isAllowed, newHere = it.newHere) }
                 if (isComplete) {
                     // What was paid or cleared in the app is not to be found among the notifications of the phone either
-                    notifier.keepCards(loaded.alerts.mapNotNullTo(mutableSetOf()) { (it.subject as? Alert.Subject.CardBill)?.bill?.card?.id })
+                    val subjects = loaded.alerts.map { it.subject }
+                    notifier.keepOnly(
+                        cardIds = subjects.filterIsInstance<Alert.Subject.CardBill>().map { it.bill.card.id }.toSet(),
+                        lowAccountIds = subjects.filterIsInstance<Alert.Subject.LowBalance>().map { it.account.id }.toSet()
+                    )
                 }
             }
         }

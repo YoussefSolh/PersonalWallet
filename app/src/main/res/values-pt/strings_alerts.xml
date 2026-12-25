@@ -25,6 +25,7 @@
     <string name="alerts_not_allowed">Seu celular não permite que o app envie notificações, então você só vê os lembretes no app.</string>
     <string name="alerts_due_unknown">O dia do vencimento não foi informado</string>
     <string name="alerts_check_bank">O valor confere com o do seu banco?</string>
+    <string name="alerts_rest">Você pagou uma parte. Isto é o que falta.</string>
     <string name="alerts_weekend">Os bancos podem estar fechados nesse dia.</string>
     <!-- %1$s is what a budget is for, such as Groceries -->
     <string name="alerts_budget_close">Quase no limite: %1$s</string>
@@ -73,4 +74,10 @@
     <string name="plan_test">Enviar um teste</string>
     <string name="plan_test_failed">Seu celular não deixa passar esta notificação. Veja as configurações dele para o app.</string>
     <string name="reminders_late_note">Seu celular pode mostrar um lembrete um pouco atrasado, e bem mais tarde se você passar dias sem abrir o app. Um widget do app na tela inicial ajuda a evitar isso.</string>
+
+    <!-- An account with less in it than the user wants to keep there -->
+    <string name="notify_group_low_balance">Saldo baixo</string>
+    <string name="notify_locked_low_balance">Uma conta está com saldo baixo</string>
+    <string name="reminders_low_balance">Saldo baixo</string>
+    <string name="reminders_low_balance_message">Avisa uma vez, sem som, quando uma conta tem menos do que você quer manter nela</string>
 </resources>

@@ -26,6 +26,7 @@
     <string name="alerts_not_allowed">Телефон не разрешает приложению присылать уведомления, поэтому напоминания видны только в приложении.</string>
     <string name="alerts_due_unknown">День платежа не указан</string>
     <string name="alerts_check_bank">Сумма совпадает с данными банка?</string>
+    <string name="alerts_rest">Вы оплатили часть. Это остаток.</string>
     <string name="alerts_weekend">В этот день банки могут не работать.</string>
     <!-- %1$s is what a budget is for, such as Groceries -->
     <string name="alerts_budget_close">Почти израсходовано: %1$s</string>
@@ -75,4 +76,10 @@
     <string name="plan_test">Отправить проверочное</string>
     <string name="plan_test_failed">Телефон не пропускает это уведомление. Проверьте его настройки для приложения.</string>
     <string name="reminders_late_note">Телефон может показать напоминание немного позже, а если вы не открывали приложение несколько дней — намного позже. Помогает виджет приложения на главном экране.</string>
+
+    <!-- An account with less in it than the user wants to keep there -->
+    <string name="notify_group_low_balance">Низкий остаток</string>
+    <string name="notify_locked_low_balance">На одном из счетов низкий остаток</string>
+    <string name="reminders_low_balance">Низкий остаток</string>
+    <string name="reminders_low_balance_message">Один раз, без звука, сообщает, когда на счёте меньше, чем вы хотите там держать</string>
 </resources>

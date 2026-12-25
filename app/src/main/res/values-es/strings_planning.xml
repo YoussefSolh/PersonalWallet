@@ -153,7 +153,7 @@
 
     <!-- On the page about privacy -->
     <string name="privacy_reminders_title">Notificaciones</string>
-    <string name="privacy_reminders_text">Los recordatorios muestran en notificaciones los nombres e importes de facturas y deudas, si tu teléfono lo permite. Con el bloqueo de la app activado, solo dicen que algo vence. Se crean en este dispositivo; no se envía nada.</string>
+    <string name="privacy_reminders_text">Los recordatorios muestran en notificaciones los nombres e importes de facturas, tarjetas de crédito y deudas, y el nombre y el saldo de una cuenta con saldo bajo, si tu teléfono lo permite. Con el bloqueo de la app activado, solo dicen que hay algo que revisar. Se crean en este dispositivo; no se envía nada.</string>
 
     <!-- What waits because the app has not been used for months, or the clock is wrong -->
     <plurals name="backlog_title">

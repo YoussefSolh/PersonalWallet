@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -28,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -98,7 +98,7 @@ fun PlanningContent(
                 title = { Text(stringResource(R.string.planning_title)) },
                 actions = {
                     IconButton(onClick = { onOpen(RemindersRoute) }) {
-                        Icon(Icons.Default.Notifications, contentDescription = stringResource(R.string.reminders_title))
+                        Icon(painterResource(R.drawable.symbol_tune), contentDescription = stringResource(R.string.reminders_title))
                     }
                     topBarActions()
                 }

@@ -24,6 +24,7 @@
     <string name="alerts_not_allowed">Your phone doesn\'t let the app notify you, so you see reminders only in the app.</string>
     <string name="alerts_due_unknown">The due day is not entered</string>
     <string name="alerts_check_bank">Does the amount match your bank?</string>
+    <string name="alerts_rest">You have paid a part. This is what is left.</string>
     <string name="alerts_weekend">Banks may be closed that day.</string>
     <!-- %1$s is what a budget is for, such as Groceries -->
     <string name="alerts_budget_close">Nearly used up: %1$s</string>
@@ -71,4 +72,10 @@
     <string name="plan_test">Send a test</string>
     <string name="plan_test_failed">Your phone doesn\'t let this notification through. Look at its settings for the app.</string>
     <string name="reminders_late_note">Your phone may deliver a reminder a little late, and much later when you have not opened the app for days. A widget of the app on your home screen helps against that.</string>
+
+    <!-- An account with less in it than the user wants to keep there -->
+    <string name="notify_group_low_balance">Low balance</string>
+    <string name="notify_locked_low_balance">An account has a low balance</string>
+    <string name="reminders_low_balance">Low balance</string>
+    <string name="reminders_low_balance_message">Tells you quietly, once, when an account has less than you want to keep there</string>
 </resources>

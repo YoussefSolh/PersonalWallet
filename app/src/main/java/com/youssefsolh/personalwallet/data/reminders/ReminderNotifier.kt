@@ -129,6 +129,22 @@ class ReminderNotifier @Inject constructor(
         return true
     }
 
+    /** Tells of [accounts] that have less in them than they should. False when the phone does not let it through. */
+    suspend fun showLowBalances(accounts: List<Wallet>): Boolean {
+        if (!isAllowed() || ReminderKind.LOW_BALANCE in blockedKinds()) return false
+        val notifications = ReminderNotifications(context)
+        if (isLocked()) {
+            renew(ALL_LOW, notifications.lockedLowBalance())
+            return true
+        }
+        val names = loadNames()
+        for (account in accounts) {
+            val limit = account.lowBalance ?: continue
+            renew(LOW + account.id, notifications.lowBalance(account, names.money(account.balance, account.unit), names.money(limit, account.unit)))
+        }
+        return true
+    }
+
     /** [entries] were added by themselves, each from its rule. */
     suspend fun showAdded(entries: List<Transaction>) {
         if (entries.isEmpty() || !isAllowed()) return
@@ -159,8 +175,16 @@ class ReminderNotifier @Inject constructor(
 
     fun removeCard(cardId: String) = removeCards { it == cardId }
 
-    /** Takes away what is shown about cards, but for [cardIds]: their bills are paid by now, or were cleared in the app. */
-    fun keepCards(cardIds: Set<String>) = removeCards { it !in cardIds }
+    /**
+     * Takes away what is shown about cards and about low balances, but for these: the other bills are paid by now, there is
+     * enough in the other accounts again, or both were cleared in the app.
+     */
+    fun keepOnly(cardIds: Set<String>, lowAccountIds: Set<String>) {
+        removeCards { it !in cardIds }
+        manager.activeNotifications.mapNotNull { it.tag }
+            .filter { it.startsWith(LOW) && it.removePrefix(LOW) !in lowAccountIds || it == ALL_LOW && lowAccountIds.isEmpty() }
+            .forEach { manager.cancel(it, ID) }
+    }
 
     private fun removeCards(isOver: (cardId: String) -> Boolean) {
         val shown = manager.activeNotifications.mapNotNull { it.tag }.filter { it.startsWith(CARD) }
@@ -224,6 +248,8 @@ class ReminderNotifier @Inject constructor(
         const val ID = 1
         const val DEBT = "debt:"
         const val CARD = "card:"
+        const val LOW = "low:"
+        const val ALL_LOW = "low_balances"
         const val ALL_BILLS = "bills"
         const val ALL_DEBTS = "debts"
         const val ALL_CARDS = "cards"

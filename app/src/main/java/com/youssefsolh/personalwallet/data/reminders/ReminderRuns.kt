@@ -11,6 +11,7 @@ import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetRemindersUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ObserveAlertsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SetUpUseCase
+import com.youssefsolh.personalwallet.domain.usecase.TellLowBalancesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WasAnythingEnteredUseCase
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.ReminderTimes
@@ -32,6 +33,7 @@ class ReminderRuns @Inject constructor(
     private val getReminders: GetRemindersUseCase,
     private val wasAnythingEntered: WasAnythingEnteredUseCase,
     private val observeAlerts: ObserveAlertsUseCase,
+    private val tellLowBalances: TellLowBalancesUseCase,
     private val notifier: ReminderNotifier,
     private val choreSignal: ChoreSignal,
     private val widgetUpdater: BalanceWidgetUpdater
@@ -59,6 +61,8 @@ class ReminderRuns @Inject constructor(
         if (!ReminderTimes.wasDoneOn(today, lastRun)) {
             notifier.show(getReminders(now, lastRun, settings).getOrThrow())
             store.setLastDailyRun(today)
+            resultOf { tellLowBalances(settings.lowBalance) { notifier.showLowBalances(it) } }
+                .onFailure { Log.w("ReminderRuns", "Looking for low balances failed", it) }
             resultOf { observeAlerts.tidyUp(now) }.onFailure { Log.w("ReminderRuns", "Tidying up the alerts failed", it) }
         }
         // Only now, so that a rule that can not be added does not keep the reminders away

@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.presentation.cards
 
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.data.reminders.ReminderNotifier
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.WalletKind
@@ -17,6 +18,7 @@ import com.youssefsolh.personalwallet.testutil.FakeAlertStore
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import io.mockk.coEvery
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -53,8 +55,9 @@ class CardViewModelsTest {
     private val now = System.currentTimeMillis()
 
     private val alerts = FakeAlertStore()
+    private val notifier: ReminderNotifier = mockk(relaxed = true)
     private val pay = PayCardViewModel(
-        observe, store.walletRepository, store.transactionRepository, store.currencyRepository, add, savedEntries, alerts
+        observe, store.walletRepository, store.transactionRepository, store.currencyRepository, add, savedEntries, alerts, notifier
     )
     private val state get() = pay.uiState.value
 
@@ -127,6 +130,8 @@ class CardViewModelsTest {
         advanceUntilIdle()
         assertThat(alerts.marks.value.answered)
             .containsExactly("card/card/20500", savedEntries.notice.value!!.entry!!.transaction.id)
+        // It names an amount that is not right any more
+        verify { notifier.removeCard("card") }
     }
 
     @Test
@@ -216,7 +221,7 @@ class CardViewModelsTest {
         assertThat(state.transfer.amount).isEmpty()
 
         spend("30.00", daysAgo = 0)
-        val other = PayCardViewModel(observe, store.walletRepository, store.transactionRepository, store.currencyRepository, add, savedEntries, alerts)
+        val other = PayCardViewModel(observe, store.walletRepository, store.transactionRepository, store.currencyRepository, add, savedEntries, alerts, notifier)
         other.start("card")
         advanceUntilIdle()
         assertThat(other.uiState.value.payments).containsExactly(CardPayment.EVERYTHING)

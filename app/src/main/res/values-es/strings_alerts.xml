@@ -25,6 +25,7 @@
     <string name="alerts_not_allowed">Tu teléfono no permite que la app te envíe notificaciones, así que solo ves los recordatorios en la app.</string>
     <string name="alerts_due_unknown">Falta el día límite de pago</string>
     <string name="alerts_check_bank">¿Coincide el importe con el de tu banco?</string>
+    <string name="alerts_rest">Has pagado una parte. Esto es lo que falta.</string>
     <string name="alerts_weekend">Ese día los bancos pueden estar cerrados.</string>
     <!-- %1$s is what a budget is for, such as Groceries -->
     <string name="alerts_budget_close">Casi agotado: %1$s</string>
@@ -73,4 +74,10 @@
     <string name="plan_test">Enviar una prueba</string>
     <string name="plan_test_failed">Tu teléfono no deja pasar esta notificación. Revisa sus ajustes para la app.</string>
     <string name="reminders_late_note">Tu teléfono puede mostrar un recordatorio un poco tarde, y mucho más tarde si llevas días sin abrir la app. Un widget de la app en la pantalla de inicio ayuda a evitarlo.</string>
+
+    <!-- An account with less in it than the user wants to keep there -->
+    <string name="notify_group_low_balance">Saldo bajo</string>
+    <string name="notify_locked_low_balance">Una cuenta tiene el saldo bajo</string>
+    <string name="reminders_low_balance">Saldo bajo</string>
+    <string name="reminders_low_balance_message">Te avisa una vez, sin sonido, cuando en una cuenta hay menos de lo que quieres mantener</string>
 </resources>

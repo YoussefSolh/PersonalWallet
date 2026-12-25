@@ -148,7 +148,7 @@
 
     <!-- On the page about privacy -->
     <string name="privacy_reminders_title">सूचनाएँ</string>
-    <string name="privacy_reminders_text">अगर आपका फ़ोन अनुमति देता है, तो रिमाइंडर सूचनाओं में बिल और उधार के नाम और रकम दिखाते हैं। ऐप लॉक चालू होने पर वे सिर्फ़ इतना बताते हैं कि कुछ देय है। ये इसी डिवाइस पर बनते हैं; कुछ भी कहीं नहीं भेजा जाता।</string>
+    <string name="privacy_reminders_text">अगर आपका फ़ोन अनुमति देता है, तो रिमाइंडर सूचनाओं में बिल, क्रेडिट कार्ड और उधार के नाम और रकम दिखाते हैं, और कम बैलेंस वाले खाते का नाम और बैलेंस भी। ऐप लॉक चालू होने पर वे सिर्फ़ इतना बताते हैं कि किसी चीज़ पर ध्यान चाहिए। ये इसी डिवाइस पर बनते हैं; कुछ भी कहीं नहीं भेजा जाता।</string>
 
     <!-- What waits because the app has not been used for months, or the clock is wrong -->
     <plurals name="backlog_title">

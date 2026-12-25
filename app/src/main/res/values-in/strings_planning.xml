@@ -143,7 +143,7 @@
 
     <!-- On the page about privacy -->
     <string name="privacy_reminders_title">Notifikasi</string>
-    <string name="privacy_reminders_text">Jika ponsel Anda mengizinkan, pengingat menampilkan nama dan jumlah tagihan serta utang dalam notifikasi. Saat kunci aplikasi aktif, pengingat hanya memberi tahu bahwa ada yang jatuh tempo. Pengingat dibuat di perangkat ini; tidak ada yang dikirim.</string>
+    <string name="privacy_reminders_text">Jika ponsel Anda mengizinkan, pengingat menampilkan nama dan jumlah tagihan, kartu kredit, serta utang dalam notifikasi, juga nama dan saldo rekening yang saldonya rendah. Saat kunci aplikasi aktif, pengingat hanya memberi tahu bahwa ada yang perlu dilihat. Pengingat dibuat di perangkat ini; tidak ada yang dikirim.</string>
 
     <!-- What waits because the app has not been used for months, or the clock is wrong -->
     <plurals name="backlog_title">

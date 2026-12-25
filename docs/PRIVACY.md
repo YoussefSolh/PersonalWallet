@@ -181,9 +181,10 @@ see them without unlocking the tablet, unless app lock is on.
 
 ## Notifications
 
-Reminders name bills, credit cards and debts with their amounts, for anyone who holds the unlocked phone. On
+Reminders name bills, credit cards and debts with their amounts, and an account whose balance is low with that balance, for
+anyone who holds the unlocked phone. On
 the lock screen they follow your phone's settings: where those hide sensitive content, only
-that something is due is shown. While you hide the amounts in the app, reminders leave them out
+that something is due or low is shown. While you hide the amounts in the app, reminders leave them out
 as well. While app lock is on, no notification holds a name or an amount. Reminders are made on
 your device, without a server. Android 13 and later ask for your permission when you turn one on, enter
 the first due day of a credit card or open the list of notifications in the app. Each kind can be turned

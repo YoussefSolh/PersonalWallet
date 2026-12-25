@@ -171,6 +171,8 @@ fun ReminderSettingsContent(state: ReminderSettingsUiState, actions: ReminderSet
             // Also while all of these are off: a card can have a plan of its own
             ChoiceRow(R.string.reminders_time, timeText(settings.morningTime)) { dialog = ReminderDialog.MORNING_TIME }
             HorizontalDivider()
+            KindSwitch(ReminderKind.LOW_BALANCE, R.string.reminders_low_balance, R.string.reminders_low_balance_message, state, actions)
+            HorizontalDivider()
             KindSwitch(ReminderKind.ADDED, R.string.reminders_added, R.string.reminders_added_message, state, actions)
             HorizontalDivider()
             KindSwitch(ReminderKind.EVENING, R.string.reminders_evening, R.string.reminders_evening_message, state, actions)
