@@ -167,6 +167,8 @@ class ExportCheck(private val app: AppWithoutScreens, private val clock: PhoneCl
             val counted = books.reported(type, period.start, period.end)
                 .filter { isShown(it[if (type == "INCOME") "toWalletId" else "fromWalletId"]) }
             assertWithMessage("$type of $chosen").that(total).isEquivalentAccordingToCompareTo(books.sum(counted).first)
+            val list = if (type == "INCOME") report.incomeCategories else report.categories
+            assertWithMessage("$type by category of $chosen").that(list.map { it.totalAmount }.sum()).isEquivalentAccordingToCompareTo(total)
         }
     }
 

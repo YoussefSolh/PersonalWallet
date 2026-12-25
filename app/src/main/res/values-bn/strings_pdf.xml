@@ -35,4 +35,9 @@
     <string name="pdf_page">পৃষ্ঠা %1$s / %2$s</string>
     <string name="help_pdf_question">কাউকে কাগজে রিপোর্ট দেব কীভাবে?</string>
     <string name="help_pdf_answer">“%1$s” খুলুন, আপনার দরকারি মাস বা বছরে যান এবং উপরের মেনুতে “%2$s” বেছে নিন। রিপোর্টে আপনার আয় ও খরচ, ক্যাটাগরি এবং ওয়ালেটের ব্যালেন্স থাকে। “%3$s” চালু করলে প্রতিটি লেনদেন আলাদা করে থাকে, কর অফিস সাধারণত সেটাই চায়। ফাইলটি সেভ, প্রিন্ট বা পাঠাতে পারেন। যার কাছে ফাইলটি আছে তিনিই পড়তে পারবেন।</string>
+    <string name="reports_income_categories_title">ক্যাটাগরি অনুযায়ী আয়</string>
+    <plurals name="reports_income_category_detail">
+        <item quantity="one">আয়ের %1$s · %2$dটি লেনদেন</item>
+        <item quantity="other">আয়ের %1$s · %2$dটি লেনদেন</item>
+    </plurals>
 </resources>

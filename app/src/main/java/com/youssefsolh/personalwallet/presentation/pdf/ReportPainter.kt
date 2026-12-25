@@ -62,7 +62,8 @@ class ReportPainter(context: Context, override val paper: Paper) : ReportPages {
         sheet.text(words.text(R.string.pdf_made, words.day(summary.madeAt), words.text(R.string.app_name)), Look.NOTE, above = 6)
         totals(report, summary.previous)
         steps(report)
-        categories(report)
+        categories(report.incomeCategories, R.string.reports_income_categories_title, report.totalIncome, report)
+        categories(report.categories, R.string.reports_categories_title, report.totalExpense, report)
         wallets(summary.wallets)
         if (summary.choice.withTransactions) startTransactions(summary)
     }
@@ -141,9 +142,9 @@ class ReportPainter(context: Context, override val paper: Paper) : ReportPages {
     private fun totalRow(amounts: List<String>) =
         sheet.row(listOf(Cell(words.text(R.string.pdf_total), Look.STRONG)) + amounts.map { Cell(it, Look.STRONG) })
 
-    private fun categories(report: Report) {
-        if (report.categories.isEmpty()) return
-        sheet.heading(words.text(R.string.reports_categories_title))
+    private fun categories(categories: List<CategorySpending>, @StringRes title: Int, sum: BigDecimal, report: Report) {
+        if (categories.isEmpty()) return
+        sheet.heading(words.text(title))
         sheet.table(
             listOf(
                 Column(words.text(R.string.export_column_category), share = 2.6f),
@@ -152,7 +153,7 @@ class ReportPainter(context: Context, override val paper: Paper) : ReportPages {
                 Column(words.text(R.string.export_column_amount), share = 1.4f, isAmount = true)
             )
         )
-        for (main in report.categories) {
+        for (main in categories) {
             val hasParts = main.parts.isNotEmpty()
             spending(words.category(main), main, report, if (hasParts) Look.STRONG else Look.TEXT)
             for (part in main.parts) {
@@ -160,7 +161,7 @@ class ReportPainter(context: Context, override val paper: Paper) : ReportPages {
                 spending(name, part, report, Look.QUIET, indent = 12)
             }
         }
-        val total = words.amount(report.totalExpense, report.unit)
+        val total = words.amount(sum, report.unit)
         totalRow(listOf("", "", total))
         sheet.endTable()
     }
