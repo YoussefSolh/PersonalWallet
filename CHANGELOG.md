@@ -26,6 +26,11 @@ What each version means for the people who use the app. The form follows
   events of Money Lover, Bluecoins, Money Manager, Wallet by BudgetBakers, Spendee, 1Money and My
   Expenses, or a column with tags in any other file.
 
+### Fixed
+
+- A second, very quick tap on "Adjust balance" while comparing with the bank no longer books the
+  difference twice.
+
 ## [0.3.0] - 2026-12-24
 
 ### Added

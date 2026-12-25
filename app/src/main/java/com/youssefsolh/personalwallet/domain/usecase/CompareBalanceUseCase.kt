@@ -121,11 +121,17 @@ class CompareBalanceUseCase @Inject constructor(
         }
     }
 
-    /** Books the [difference] as a balance adjustment, which is ticked: the bank has it already. */
-    suspend fun adjust(walletId: String, difference: BigDecimal): Result<Transaction> = resultOf {
-        val adjustment = balanceAdjustment(walletId, difference).copy(isChecked = true)
-        addTransactionUseCase(adjustment).getOrThrow()
-        adjustment
+    /**
+     * Books the [difference] as a balance adjustment, which is ticked: the bank has it already. It is the difference to
+     * the ticked balance [seen] on the screen. When that is another one by now, a second tap was quicker than the
+     * screen, and nothing is booked: then this returns null.
+     */
+    suspend fun adjust(walletId: String, difference: BigDecimal, seen: BigDecimal, now: Long): Result<Transaction?> = resultOf {
+        transactionRunner.runInTransaction {
+            val current = observe(walletId, now).first()?.amount
+            if (current == null || current.compareTo(seen) != 0) return@runInTransaction null
+            balanceAdjustment(walletId, difference).copy(isChecked = true).also { addTransactionUseCase(it).getOrThrow() }
+        }
     }
 
     private companion object {
