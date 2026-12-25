@@ -347,9 +347,16 @@ class EntryFormTest {
     fun `a receipt for two categories, with the page of all categories in between`() {
         open()
         amount.performTextInput("55")
+        button(R.string.split_action).assertDoesNotExist()
         button(R.string.category_expense_groceries).performClick()
         button(R.string.split_action).performScrollTo().performClick()
         rule.waitForIdle()
+        // Before a category is chosen, a screen reader hears which part it is
+        for (label in listOf(R.string.split_amount_of, R.string.split_note_of)) {
+            for (part in listOf(text(R.string.category_expense_groceries), context.getString(R.string.split_part, "2"))) {
+                rule.onNode(hasContentDescription(context.getString(label, part)) and hasSetTextAction()).assertExists()
+            }
+        }
         // The amount of the whole, and of each part
         val amounts = rule.onAllNodes(hasText(text(R.string.transaction_amount_label)) and hasSetTextAction())
         amounts[1].performScrollTo().performTextInput("40")

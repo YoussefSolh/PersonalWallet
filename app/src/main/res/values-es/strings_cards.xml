@@ -54,4 +54,5 @@
     <string name="help_card_answer">Agrega una billetera, o edita una que ya tengas, y elige “%1$s”. Lo que compras con la tarjeta es un gasto de ese día. Pagar la tarjeta es una transferencia desde otra billetera, así que nada cuenta dos veces. Con el día de corte y el día límite de pago, la app calcula cada estado de cuenta. Si quieres volver a una billetera normal, cámbiala de nuevo. No se pierde nada.</string>
     <string name="help_instalments_question">¿Qué pasa cuando pago algo a plazos?</string>
     <string name="help_instalments_answer">Activa “%1$s” cuando anotes un gasto con una tarjeta de crédito e indica en cuántos meses. Cada mes la app agrega una parte como gasto, y la última incluye lo que sobra del redondeo. Lo que falta ya reduce lo disponible en la tarjeta. En la página de la tarjeta puedes pagar el resto de una vez.</string>
+    <string name="card_instalments_not_split">Solo una compra de una sola categoría se puede pagar a plazos.</string>
 </resources>

@@ -16,4 +16,8 @@
     <string name="export_readme_parts">Операция с несколькими категориями занимает по строке на каждую. У этих строк одинаковый столбец «%1$s», а вместе они дают всю сумму.</string>
     <string name="help_split_question">В одном чеке покупки из разных категорий. Как его записать?</string>
     <string name="help_split_answer">Введите всю сумму и нажмите «%1$s» под категориями. Затем укажите, сколько приходится на каждую; последней достаётся остаток. В кошельке и в списке это одна операция, а бюджеты и отчёты считают каждую часть в её категории.</string>
+    <string name="split_part">часть %1$s</string>
+    <string name="split_amount_of">Сумма: %1$s</string>
+    <string name="split_note_of">Заметка: %1$s</string>
+    <string name="split_not_in_instalments">У покупки в рассрочку может быть только одна категория.</string>
 </resources>

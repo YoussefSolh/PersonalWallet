@@ -20,6 +20,7 @@ import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailContent
 import com.youssefsolh.personalwallet.presentation.viewmodel.EditRecurringUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.WalletDetailUiState
+import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionUiState
 import org.junit.Test
 import org.robolectric.annotation.Config
 
@@ -51,8 +52,8 @@ class CardPicturesTest : ScreenPictures() {
     )
 
     @Composable
-    private fun Entry() = AddTransactionContent(
-        state = CardSamples.instalments, actions = AddTransactionActions(), onNavigateBack = {}, onNavigateToAddCategory = {}
+    private fun Entry(state: AddTransactionUiState = CardSamples.instalments) = AddTransactionContent(
+        state = state, actions = AddTransactionActions(), onNavigateBack = {}, onNavigateToAddCategory = {}
     )
 
     @Test
@@ -103,6 +104,9 @@ class CardPicturesTest : ScreenPictures() {
 
     @Test
     fun instalments() = capture("card_instalments") { Entry() }
+
+    @Test
+    fun split() = capture("card_split") { Entry(CardSamples.split) }
 
     @Test
     fun instalmentsInArabic() = captureArabic("card_instalments") { Entry() }

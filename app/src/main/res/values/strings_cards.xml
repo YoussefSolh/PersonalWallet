@@ -77,4 +77,6 @@
     <string name="help_card_answer">Add a wallet, or edit one you have, and choose “%1$s”. What you buy with the card is an expense on that day. Paying the bill is a transfer from another wallet, so nothing counts twice. With the statement day and the due day, the app works out each bill. If you ever want a plain wallet again, change it back. Nothing gets lost.</string>
     <string name="help_instalments_question">What happens when I pay something in instalments?</string>
     <string name="help_instalments_answer">Turn on “%1$s” when you enter an expense with a credit card, and say in how many months. Each month the app adds one part as an expense, and the last one takes what rounding has left over. What is still to come already lowers what is available on the card. On the page of the card you can pay the rest at once.</string>
+    <!-- In place of card_instalments_title, while the purchase is split into several categories -->
+    <string name="card_instalments_not_split">Only a purchase in one category can be paid in instalments.</string>
 </resources>

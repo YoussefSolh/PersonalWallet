@@ -16,4 +16,8 @@
     <string name="export_readme_parts">Una transacción en varias categorías tiene una línea para cada una. Todas llevan el mismo “%1$s” y juntas suman el importe completo.</string>
     <string name="help_split_question">Un recibo tiene cosas de varias categorías. ¿Cómo lo anoto?</string>
     <string name="help_split_answer">Escribe el importe completo y toca “%1$s” debajo de las categorías. Después indica cuánto va a cada una; la última recibe lo que queda. Tu billetera y la lista muestran una sola transacción, y los presupuestos e informes cuentan cada parte en su categoría.</string>
+    <string name="split_part">parte %1$s</string>
+    <string name="split_amount_of">Importe: %1$s</string>
+    <string name="split_note_of">Nota: %1$s</string>
+    <string name="split_not_in_instalments">Una compra a plazos solo puede tener una categoría.</string>
 </resources>

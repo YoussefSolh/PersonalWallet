@@ -34,6 +34,10 @@ import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionUiSta
 val AddTransactionUiState.offersInstalments: Boolean
     get() = !isEditMode && !isSplit && type == TransactionType.EXPENSE && sourceWallet?.isCard == true
 
+/** The same, but it is in several categories. */
+private val AddTransactionUiState.isSplitWithCard: Boolean
+    get() = !isEditMode && isSplit && type == TransactionType.EXPENSE && sourceWallet?.isCard == true
+
 /** The number of months, when the user wants instalments and has typed a number that is possible. */
 val AddTransactionUiState.instalmentMonths: Int?
     get() = instalments?.toIntOrNull()?.takeIf { offersInstalments && it in Instalments.MONTHS }
@@ -55,6 +59,14 @@ internal fun AddTransactionUiState.checkInstalments(): UiText? = when {
 /** Below an expense with a credit card: pays it in parts, one a month. [onChanged] gets null when it is switched off. */
 @Composable
 fun InstalmentOption(state: AddTransactionUiState, onChanged: (months: String?) -> Unit, onSave: () -> Unit, modifier: Modifier = Modifier) {
+    if (state.isSplitWithCard) {
+        Text(
+            text = stringResource(R.string.card_instalments_not_split),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = modifier
+        )
+    }
     if (!state.offersInstalments) return
     Column(modifier = modifier) {
         SwitchRow(

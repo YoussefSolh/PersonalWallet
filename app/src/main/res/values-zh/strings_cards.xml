@@ -54,4 +54,5 @@
     <string name="help_card_answer">添加一个钱包，或编辑已有的钱包，然后选择“%1$s”。用卡购买的东西算作当天的支出；还账单是从另一个钱包转账，因此不会重复计算。填写账单日和还款日后，应用会算出每期账单。想改回普通钱包时，随时可以改回来，不会丢失任何数据。</string>
     <string name="help_instalments_question">分期付款时会怎样？</string>
     <string name="help_instalments_answer">用信用卡记录支出时，打开“%1$s”并填写月数。应用每月添加一期支出，最后一期包含四舍五入后的余数。尚未到期的部分会立即占用卡的可用额度。你可以在信用卡页面一次付清余款。</string>
+    <string name="card_instalments_not_split">只有单一分类的购买才能分期付款。</string>
 </resources>

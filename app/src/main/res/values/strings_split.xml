@@ -30,4 +30,10 @@
     <string name="help_split_question">One receipt has things from several categories. How do I enter it?</string>
     <!-- %1$s is the button with the text of split_action -->
     <string name="help_split_answer">Enter the full amount and tap “%1$s” below the categories. Then say how much goes into each one; the last one gets what is left over. Your wallet and the list show one transaction, while budgets and reports count each part in its own category.</string>
+    <!-- Read out by a screen reader. The first one stands for the category as long as none is chosen, with a number like 2; the others get it or the category -->
+    <string name="split_part">part %1$s</string>
+    <string name="split_amount_of">Amount for %1$s</string>
+    <string name="split_note_of">Note on %1$s</string>
+    <!-- In place of split_action, while the purchase is to be paid in instalments -->
+    <string name="split_not_in_instalments">A purchase in instalments can only have one category.</string>
 </resources>

@@ -54,4 +54,5 @@
     <string name="help_card_answer">Tambahkan dompet, atau edit dompet yang ada, lalu pilih “%1$s”. Yang Anda beli dengan kartu adalah pengeluaran pada hari itu. Membayar tagihan adalah transfer dari dompet lain, jadi tidak ada yang dihitung dua kali. Dengan tanggal cetak dan tanggal jatuh tempo, aplikasi menghitung setiap tagihan. Jika ingin kembali ke dompet biasa, ubah lagi saja. Tidak ada yang hilang.</string>
     <string name="help_instalments_question">Apa yang terjadi jika saya membayar dengan cicilan?</string>
     <string name="help_instalments_answer">Aktifkan “%1$s” saat mencatat pengeluaran dengan kartu kredit, lalu isi jumlah bulannya. Setiap bulan aplikasi menambahkan satu bagian sebagai pengeluaran, dan yang terakhir memuat sisa pembulatan. Yang belum dibayar sudah mengurangi limit yang tersedia. Di halaman kartu, Anda bisa membayar sisanya sekaligus.</string>
+    <string name="card_instalments_not_split">Hanya pembelian dalam satu kategori yang bisa dibayar dengan cicilan.</string>
 </resources>

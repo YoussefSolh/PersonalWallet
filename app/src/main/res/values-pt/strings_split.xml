@@ -16,4 +16,8 @@
     <string name="export_readme_parts">Uma transação em várias categorias tem uma linha para cada uma. Todas têm o mesmo “%1$s” e juntas somam o valor inteiro.</string>
     <string name="help_split_question">Um recibo tem coisas de várias categorias. Como registro?</string>
     <string name="help_split_answer">Digite o valor inteiro e toque em “%1$s” abaixo das categorias. Depois diga quanto vai para cada uma; a última fica com o que sobra. A carteira e a lista mostram uma só transação, e os orçamentos e relatórios contam cada parte na sua categoria.</string>
+    <string name="split_part">parte %1$s</string>
+    <string name="split_amount_of">Valor: %1$s</string>
+    <string name="split_note_of">Nota: %1$s</string>
+    <string name="split_not_in_instalments">Uma compra em parcelas só pode ter uma categoria.</string>
 </resources>

@@ -1,20 +1,46 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
+import android.app.Application
 import androidx.lifecycle.SavedStateHandle
+import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.data.exporting.ExportFolder
+import com.youssefsolh.personalwallet.data.exporting.ExportRepositoryImpl
+import com.youssefsolh.personalwallet.data.exporting.Spreadsheet
+import com.youssefsolh.personalwallet.data.exporting.TablesExporter
+import com.youssefsolh.personalwallet.data.repository.BudgetRepositoryImpl
+import com.youssefsolh.personalwallet.data.repository.PersonDebtRepositoryImpl
+import com.youssefsolh.personalwallet.data.repository.TagRepositoryImpl
+import com.youssefsolh.personalwallet.domain.exporting.ExportChoice
+import com.youssefsolh.personalwallet.domain.exporting.ExportEverythingUseCase
+import com.youssefsolh.personalwallet.domain.exporting.PlainWords
+import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.model.Report
+import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.model.isTransferFee
+import com.youssefsolh.personalwallet.domain.pdf.PdfChoice
+import com.youssefsolh.personalwallet.domain.pdf.PdfReportTarget
+import com.youssefsolh.personalwallet.domain.pdf.PdfSummary
+import com.youssefsolh.personalwallet.domain.pdf.PdfTransaction
+import com.youssefsolh.personalwallet.domain.pdf.WritePdfReportUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoryByIdUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetReportComparisonUseCase
+import com.youssefsolh.personalwallet.domain.usecase.GetReportUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetTransactionByIdUseCase
+import com.youssefsolh.personalwallet.domain.usecase.ReportAmounts
 import com.youssefsolh.personalwallet.domain.usecase.SettleDebtUseCase
 import com.youssefsolh.personalwallet.domain.util.EntryHabits
+import com.youssefsolh.personalwallet.domain.util.LocalDays
+import com.youssefsolh.personalwallet.domain.util.ReportBuckets
 import com.youssefsolh.personalwallet.presentation.cards.offersInstalments
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.entry.arrivesAtBothRates
@@ -23,19 +49,25 @@ import com.youssefsolh.personalwallet.presentation.entry.canBeDebt
 import com.youssefsolh.personalwallet.presentation.entry.canBeSplit
 import com.youssefsolh.personalwallet.presentation.entry.hasRate
 import com.youssefsolh.personalwallet.presentation.entry.isBetweenCurrencies
+import com.youssefsolh.personalwallet.presentation.entry.isKeptWholeByInstalments
 import com.youssefsolh.personalwallet.presentation.entry.isSplit
+import com.youssefsolh.personalwallet.presentation.entry.offersSplit
 import com.youssefsolh.personalwallet.presentation.entry.overdraws
 import com.youssefsolh.personalwallet.presentation.entry.received
+import com.youssefsolh.personalwallet.presentation.exporting.TranslatedExportWords
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.RoomWallet
 import com.youssefsolh.personalwallet.testutil.RoomWallet.Companion.expense
 import com.youssefsolh.personalwallet.testutil.RoomWallet.Companion.transfer
 import com.youssefsolh.personalwallet.testutil.afterProcessDeath
 import com.youssefsolh.personalwallet.testutil.finish
+import com.youssefsolh.personalwallet.testutil.photosOf
 import io.mockk.coEvery
 import io.mockk.mockk
 import java.math.BigDecimal
+import java.util.Locale
 import java.util.concurrent.Executors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -61,7 +93,7 @@ import org.robolectric.RobolectricTestRunner
 class EntryFormOnRoomTest {
 
     @get:Rule
-    val time = FixedTime()
+    val time = FixedTime(locale = Locale.US)
 
     private val room = RoomWallet()
     private val savedEntries = SavedEntries()
@@ -127,6 +159,9 @@ class EntryFormOnRoomTest {
             kind = WalletKind.SAVINGS
         )
     )
+
+    private fun AddTransactionViewModel.category(id: String): Category =
+        waitFor { state -> state.categories.any { it.id == id } }.categories.first { it.id == id }
 
     private suspend fun undoLast() = room.undoSaved(savedEntries.notice.value!!.entry!!).getOrThrow()
 
@@ -250,8 +285,12 @@ class EntryFormOnRoomTest {
         addCard()
         form { start(walletId = "card", type = TransactionType.EXPENSE) }.apply {
             assertThat(uiState.value.canBeSplit).isTrue()
+            assertThat(uiState.value.offersSplit).isFalse()
+            onCategorySelected(category("expense_groceries"))
+            assertThat(uiState.value.offersSplit).isTrue()
             onInstalmentsChanged("3")
             assertThat(uiState.value.canBeSplit).isFalse()
+            assertThat(uiState.value.isKeptWholeByInstalments).isTrue()
             split.onSplit()
             assertThat(uiState.value.isSplit).isFalse()
             onInstalmentsChanged(null)
@@ -260,6 +299,97 @@ class EntryFormOnRoomTest {
             assertThat(uiState.value.offersInstalments).isFalse()
         }
         Unit
+    }
+
+    private class Paper : PdfReportTarget {
+        lateinit var summary: PdfSummary
+        val rows = mutableListOf<PdfTransaction>()
+
+        override fun begin(summary: PdfSummary) {
+            this.summary = summary
+        }
+
+        override fun add(transactions: List<PdfTransaction>) {
+            rows += transactions
+        }
+    }
+
+    @Test
+    fun `a purchase with a card, split and with a tag, from the form to the reports, the paper, the tables and back`() = runBlocking<Unit> {
+        val context: Application = ApplicationProvider.getApplicationContext()
+        val folder = ExportFolder(context)
+        addCard()
+        form { start(walletId = "card", type = TransactionType.EXPENSE) }.apply {
+            onAmountChanged("55")
+            onDescriptionChanged("Market hall")
+            onCategorySelected(category("expense_groceries"))
+            split.onSplit()
+            split.onAmountChanged(0, "40")
+            split.onCategorySelected(1, category("expense_gifts"))
+            split.onNoteChanged(1, "For Sam")
+            onTagsChanged(listOf("Holiday 2027"))
+            saveIt()
+        }
+        val stored = all().single()
+        room.assertBalances("card" to "-55.00")
+        assertThat(room.cards("card").first()!!.standing.owed).isEquivalentAccordingToCompareTo(BigDecimal("55"))
+
+        val tags = TagRepositoryImpl(room.database.tagDao(), room.owner)
+        val byTag = TransactionFilter(tagSpellings = setOf("Holiday 2027"))
+        assertThat(tags.observeTags().first().map { it.name to it.uses }).containsExactly("Holiday 2027" to 1)
+        assertThat(room.transactions.search(byTag).first().map { it.id }).containsExactly(stored.id)
+
+        val exported = ExportRepositoryImpl(room.database.exportDao(), room.database.attachmentDao(), room.owner)
+        val amounts = ReportAmounts(room.transactions, room.wallets, room.currencies)
+        val report = GetReportUseCase(amounts, room.categories)
+        val periods = GetPeriodsUseCase(FakePeriodSettings())
+        val writePdf = WritePdfReportUseCase(
+            report, GetReportComparisonUseCase(amounts, periods), periods, exported, room.transactions, room.categories, room.currencies, room.runner
+        )
+        val day = ReportBuckets.Range(LocalDays.start(LocalDays.number(stored.timestamp)), LocalDays.start(LocalDays.number(stored.timestamp) + 1) - 1)
+        suspend fun paper() = Paper().also { writePdf(PdfChoice(day, withTransactions = true), PlainWords, it) }
+        val exporter = TablesExporter(
+            folder,
+            ExportEverythingUseCase(
+                exported, room.categories, room.currencies, BudgetRepositoryImpl(room.database.budgetDao(), room.owner, room.runner), room.recurring,
+                PersonDebtRepositoryImpl(room.database.personDebtDao(), room.owner, room.runner), photosOf(), room.runner
+            )
+        ) { TranslatedExportWords(context) }
+        suspend fun table(): List<Map<String, String>> {
+            val file = exporter.export(ExportChoice()) {}.getOrThrow().file
+            val text = Spreadsheet.unpack(file.readBytes()).getValue("Transactions.csv").toString(Charsets.UTF_8)
+            return Spreadsheet("Transactions", text, separator = ',', decimalSign = '.').rows
+        }
+
+        fun Report.byCategory() = categories.associate { it.categoryId to it.totalAmount.toPlainString() }
+        val spent = mapOf("expense_groceries" to "40.00", "expense_gifts" to "15.00")
+        assertThat(report(day.start, day.end).getOrThrow().byCategory()).isEqualTo(spent)
+
+        with(paper()) {
+            assertThat(summary.report.byCategory()).isEqualTo(spent)
+            val card = summary.wallets.single { it.isCard }
+            assertThat(card.closing).isEquivalentAccordingToCompareTo(BigDecimal("-55"))
+            val row = rows.single()
+            assertThat(row.description).isEqualTo("Market hall")
+            assertThat(row.categories.map { it.amount!!.toPlainString() to it.description }).containsExactly("40.00" to "", "15.00" to "For Sam").inOrder()
+            assertThat(row.changes.single().amount).isEquivalentAccordingToCompareTo(BigDecimal("-55"))
+        }
+
+        val lines = table()
+        assertThat(lines.map { BigDecimal(it.getValue("Amount")).toPlainString() }).containsExactly("-40.00", "-15.00").inOrder()
+        assertThat(lines.map { it["Wallet"] }.toSet()).containsExactly("Visa")
+        assertThat(lines.map { it["Tags"] }.toSet()).containsExactly("Holiday 2027")
+
+        undoLast()
+        assertThat(all()).isEmpty()
+        room.assertBalances("card" to "0.00")
+        assertThat(room.cards("card").first()!!.standing.owed.signum()).isEqualTo(0)
+        assertThat(tags.observeTags().first()).isEmpty()
+        assertThat(room.transactions.search(byTag).first()).isEmpty()
+        assertThat(report(day.start, day.end).getOrThrow().categories).isEmpty()
+        assertThat(paper().rows).isEmpty()
+        assertThat(table()).isEmpty()
+        folder.deleteAll()
     }
 
     @Test

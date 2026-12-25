@@ -54,4 +54,5 @@
     <string name="help_card_answer">Ajoutez un portefeuille, ou modifiez-en un, et choisissez « %1$s ». Ce que vous achetez avec la carte est une dépense de ce jour-là. Payer le relevé est un transfert depuis un autre portefeuille : rien ne compte deux fois. Avec le jour du relevé et le jour d\'échéance, l\'application calcule chaque relevé. Vous pouvez revenir à un portefeuille ordinaire à tout moment, sans rien perdre.</string>
     <string name="help_instalments_question">Que se passe-t-il quand je paie en plusieurs fois ?</string>
     <string name="help_instalments_answer">Activez « %1$s » en saisissant une dépense avec une carte de crédit, et indiquez le nombre de mois. Chaque mois, l\'application ajoute une partie comme dépense, et la dernière comprend ce qui reste de l\'arrondi. Ce qui est encore à venir réduit déjà le montant disponible sur la carte. Sur la page de la carte, vous pouvez payer le reste en une fois.</string>
+    <string name="card_instalments_not_split">Seul un achat dans une seule catégorie peut être payé en plusieurs fois.</string>
 </resources>

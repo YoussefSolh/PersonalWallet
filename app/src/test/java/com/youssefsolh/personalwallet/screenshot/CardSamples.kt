@@ -13,6 +13,7 @@ import com.youssefsolh.personalwallet.domain.util.CardChange
 import com.youssefsolh.personalwallet.domain.util.RuleSchedule
 import com.youssefsolh.personalwallet.presentation.cards.CardForm
 import com.youssefsolh.personalwallet.presentation.cards.PayCardUiState
+import com.youssefsolh.personalwallet.presentation.entry.PartInput
 import com.youssefsolh.personalwallet.presentation.goals.GoalTransfer
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddWalletUiState
 import java.math.BigDecimal
@@ -77,6 +78,9 @@ object CardSamples {
     val instalments = SampleData.addTransaction.copy(
         amount = "1000", description = "Laptop", allWallets = SampleData.wallets + open.card, sourceWalletId = "card", instalments = "12"
     )
+
+    /** What is split can't be paid in instalments. */
+    val split = instalments.copy(instalments = null, parts = listOf(PartInput("expense_groceries", "900"), PartInput(amount = null)))
 
     val purchase = laptop
 }

@@ -54,4 +54,5 @@
     <string name="help_card_answer">Adicione uma carteira, ou edite uma que já tem, e escolha “%1$s”. O que você compra com o cartão é uma despesa daquele dia. Pagar a fatura é uma transferência de outra carteira, então nada conta duas vezes. Com o dia do fechamento e o do vencimento, o app calcula cada fatura. Se quiser uma carteira comum de novo, é só mudar de volta. Nada se perde.</string>
     <string name="help_instalments_question">O que acontece quando pago algo em parcelas?</string>
     <string name="help_instalments_answer">Ative “%1$s” ao registrar uma despesa com cartão de crédito e diga em quantos meses. A cada mês o app adiciona uma parte como despesa, e a última leva o que sobrou do arredondamento. O que ainda falta já diminui o disponível no cartão. Na página do cartão você pode pagar o restante de uma vez.</string>
+    <string name="card_instalments_not_split">Só uma compra em uma única categoria pode ser paga em parcelas.</string>
 </resources>

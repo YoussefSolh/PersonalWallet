@@ -16,4 +16,8 @@
     <string name="export_readme_parts">包含多个分类的交易，每个分类占一行。这些行的“%1$s”相同，加起来就是全部金额。</string>
     <string name="help_split_question">一张小票里有多个分类的东西，怎么记？</string>
     <string name="help_split_answer">输入全部金额，然后点按分类下方的“%1$s”，再填写每个分类各占多少，剩下的归最后一个。钱包和列表里仍是一笔交易，而预算和报表会把每一部分算进各自的分类。</string>
+    <string name="split_part">第 %1$s 部分</string>
+    <string name="split_amount_of">金额：%1$s</string>
+    <string name="split_note_of">备注：%1$s</string>
+    <string name="split_not_in_instalments">分期付款的购买只能有一个分类。</string>
 </resources>

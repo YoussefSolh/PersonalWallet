@@ -130,6 +130,7 @@ fine, but it should be made on purpose.
   rounded down, and the last one takes the rest, so that they add up to the cent. Each part is an
   expense of its month, as on the bill, but the whole rest is taken off what is available on the card.
 - **The price and the dates of a purchase in instalments can't be edited**, only its name, category and wallet.
+  It has one category, because every instalment is one recurring expense; the form says so where splitting would be.
   Paying the rest at once adds one expense of today. Someone who made a mistake deletes it and enters it again.
 
 ## Left until pay day

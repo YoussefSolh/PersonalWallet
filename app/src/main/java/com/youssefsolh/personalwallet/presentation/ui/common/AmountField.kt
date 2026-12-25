@@ -69,6 +69,8 @@ fun AmountField(
     hint: String? = null,
     enabled: Boolean = true,
     allowNegative: Boolean = false,
+    /** What a screen reader says instead of [label], where several fields have the same one. */
+    spokenLabel: String = label,
     imeAction: ImeAction = ImeAction.Next,
     /** With it the keyboard's action key is Done, and calls this. */
     onDone: (() -> Unit)? = null
@@ -86,6 +88,7 @@ fun AmountField(
         hint = hint,
         enabled = enabled,
         allowNegative = allowNegative,
+        spokenLabel = spokenLabel,
         imeAction = imeAction,
         onDone = onDone
     )
@@ -106,6 +109,8 @@ fun NumberField(
     hint: String? = null,
     enabled: Boolean = true,
     allowNegative: Boolean = false,
+    /** What a screen reader says instead of [label], where several fields have the same one. */
+    spokenLabel: String = label,
     imeAction: ImeAction = ImeAction.Next,
     onDone: (() -> Unit)? = null
 ) {
@@ -123,7 +128,7 @@ fun NumberField(
         OutlinedTextField(
             value = state.field,
             onValueChange = { state.change(it, input)?.let(onValueChange) },
-            label = { Text(label) },
+            label = { FieldLabel(label, spokenLabel) },
             modifier = modifier
                 .fillMaxWidth()
                 .showsProblem(error)

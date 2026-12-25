@@ -75,6 +75,13 @@ val AddTransactionUiState.isSplit: Boolean get() = parts.isNotEmpty() && type !=
 val AddTransactionUiState.canBeSplit: Boolean
     get() = type != TransactionType.TRANSFER && categoryId !in SystemCategories.ids && (instalments == null || !offersInstalments)
 
+/** The first category is a part already, so there is nothing to split before it is chosen. */
+val AddTransactionUiState.offersSplit: Boolean get() = canBeSplit && categoryId != null
+
+/** Only the instalments stand in the way of it. */
+val AddTransactionUiState.isKeptWholeByInstalments: Boolean
+    get() = !canBeSplit && categoryId != null && copy(instalments = null).canBeSplit
+
 val AddTransactionUiState.canHaveMoreParts: Boolean get() = parts.size < MAX_PARTS
 
 // Changing them

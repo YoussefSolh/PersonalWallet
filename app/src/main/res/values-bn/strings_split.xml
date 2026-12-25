@@ -16,4 +16,8 @@
     <string name="export_readme_parts">একাধিক ক্যাটাগরির লেনদেনে প্রতিটি ক্যাটাগরির জন্য একটি করে লাইন থাকে। সেগুলোর “%1$s” একই, আর একসঙ্গে যোগ করলে পুরো পরিমাণ হয়।</string>
     <string name="help_split_question">এক রসিদে একাধিক ক্যাটাগরির জিনিস আছে। কীভাবে লিখব?</string>
     <string name="help_split_answer">পুরো পরিমাণ লিখে ক্যাটাগরিগুলোর নিচে “%1$s” চাপুন। তারপর কোনটিতে কত যাবে লিখুন; বাকিটা শেষেরটিতে যায়। ওয়ালেট ও তালিকায় একটিই লেনদেন থাকে, আর বাজেট ও রিপোর্ট প্রতিটি অংশ তার নিজের ক্যাটাগরিতে গোনে।</string>
+    <string name="split_part">অংশ %1$s</string>
+    <string name="split_amount_of">পরিমাণ: %1$s</string>
+    <string name="split_note_of">নোট: %1$s</string>
+    <string name="split_not_in_instalments">কিস্তির কেনাকাটায় একটিই ক্যাটাগরি থাকতে পারে।</string>
 </resources>

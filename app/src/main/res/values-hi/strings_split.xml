@@ -16,4 +16,8 @@
     <string name="export_readme_parts">कई कैटेगरी वाले लेन-देन की हर कैटेगरी के लिए एक पंक्ति होती है। उन सबका “%1$s” एक ही होता है और मिलाकर वे पूरी रकम बनती हैं।</string>
     <string name="help_split_question">एक रसीद में कई कैटेगरी की चीज़ें हैं। इसे कैसे दर्ज करूँ?</string>
     <string name="help_split_answer">पूरी रकम लिखें और कैटेगरी के नीचे “%1$s” पर टैप करें। फिर बताएँ कि किसमें कितना जाए; जो बचता है वह आख़िरी वाली में जाता है। वॉलेट और सूची में एक ही लेन-देन दिखता है, जबकि बजट और रिपोर्ट हर हिस्से को उसकी अपनी कैटेगरी में गिनते हैं।</string>
+    <string name="split_part">हिस्सा %1$s</string>
+    <string name="split_amount_of">रकम: %1$s</string>
+    <string name="split_note_of">नोट: %1$s</string>
+    <string name="split_not_in_instalments">किस्तों वाली खरीदारी में एक ही कैटेगरी हो सकती है।</string>
 </resources>

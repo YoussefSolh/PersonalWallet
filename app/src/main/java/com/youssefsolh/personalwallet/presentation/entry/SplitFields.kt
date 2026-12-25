@@ -38,6 +38,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.FormTextField
 import com.youssefsolh.personalwallet.presentation.ui.common.PickerField
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.categoryDisplayName
+import com.youssefsolh.personalwallet.presentation.ui.common.formatCount
 import com.youssefsolh.personalwallet.presentation.ui.common.showsProblem
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionActions
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionUiState
@@ -65,7 +66,16 @@ internal fun CategoryFields(
         onMore = { onChoose(null) },
         modifier = modifier
     )
-    if (state.canBeSplit) ButtonWithIcon(Icons.Default.CallSplit, stringResource(R.string.split_action), actions.split.onSplit, modifier)
+    if (state.offersSplit) {
+        ButtonWithIcon(Icons.Default.CallSplit, stringResource(R.string.split_action), actions.split.onSplit, modifier)
+    } else if (state.isKeptWholeByInstalments) {
+        Text(
+            text = stringResource(R.string.split_not_in_instalments),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = modifier.padding(vertical = 8.dp)
+        )
+    }
 }
 
 @Composable
@@ -130,20 +140,25 @@ private fun Part(
 ) = Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
     val category = state.findCategory(part.categoryId)
     val name = part.categoryId?.let { categoryDisplayName(it, category?.name) }
+    // All parts have the same fields. Whoever does not see where one stands hears which part it belongs to
+    val position = stringResource(R.string.split_part, formatCount(place + 1))
+    val spokenPart = name ?: position
+    val categoryLabel = stringResource(R.string.transaction_category_label)
     Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         PickerField(
-            label = stringResource(R.string.transaction_category_label),
+            label = categoryLabel,
             value = name,
             placeholder = stringResource(R.string.split_choose),
             onClick = { onChoose(place) },
             modifier = Modifier.weight(1f),
             error = part.categoryError,
+            spokenLabel = if (name == null) "$categoryLabel, $position" else categoryLabel,
             leading = category?.let { { CategoryAvatar(icon = it.icon, colorHex = it.color, size = 32.dp) } }
         )
         IconButton(onClick = { actions.onRemove(place) }, modifier = Modifier.padding(top = 12.dp)) {
             Icon(
                 Icons.Default.Close,
-                contentDescription = stringResource(R.string.split_remove, name ?: stringResource(R.string.transaction_category_label))
+                contentDescription = stringResource(R.string.split_remove, spokenPart)
             )
         }
     }
@@ -154,7 +169,8 @@ private fun Part(
             label = stringResource(R.string.transaction_amount_label),
             unit = state.sourceWallet?.unit,
             modifier = fieldModifier,
-            error = part.amountError
+            error = part.amountError,
+            spokenLabel = stringResource(R.string.split_amount_of, spokenPart)
         )
     }
     val note = @Composable { fieldModifier: Modifier ->
@@ -163,6 +179,7 @@ private fun Part(
             onValueChange = { actions.onNoteChanged(place, it) },
             label = stringResource(R.string.split_note_label),
             modifier = fieldModifier,
+            spokenLabel = stringResource(R.string.split_note_of, spokenPart),
             onDone = onDone
         )
     }
