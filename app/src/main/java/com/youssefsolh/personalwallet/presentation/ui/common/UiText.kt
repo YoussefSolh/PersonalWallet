@@ -6,6 +6,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import java.math.BigDecimal
 
@@ -22,6 +23,9 @@ sealed interface UiText {
     /** Only for the user's own data (a wallet name, a description). Never exception text. */
     data class Plain(val text: String) : UiText
 
+    /** One after the other: "Groceries, Household". */
+    data class Listed(val items: List<UiText>) : UiText
+
     /** Written when it is shown, because the user may have hidden all amounts by then. */
     data class Money(val amount: BigDecimal, val unit: MoneyUnit) : UiText
 
@@ -33,6 +37,7 @@ sealed interface UiText {
         }
         is Counted -> context.resources.getQuantityString(id, count, count)
         is Plain -> text
+        is Listed -> items.joinToString(context.getString(R.string.list_separator)) { it.asString(context) }
         is Money -> formatMoney(amount, unit)
     }
 }

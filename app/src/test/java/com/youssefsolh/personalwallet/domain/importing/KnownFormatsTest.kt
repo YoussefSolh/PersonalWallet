@@ -205,4 +205,52 @@ class KnownFormatsTest {
             "2026-03-11 09:00 BALANCE_DOWN 60.00 USD Everyday | Sam"
         ).inOrder()
     }
+
+    private fun tagsIn(text: String): List<List<String>> = read(CsvTable.read(text)).entries.map { it.tags }
+
+    @Test
+    fun `labels, tags and events of other apps`() {
+        assertThat(read("money_lover.csv").entries.map { it.tags }).containsExactly(
+            emptyList<String>(), emptyList<String>(), emptyList<String>(), emptyList<String>(), listOf("Trip")
+        ).inOrder()
+        assertThat(read("spendee.csv").entries.first().tags).containsExactly("friends", "weekend").inOrder()
+        // Bluecoins has a space between two labels
+        assertThat(
+            tagsIn("Type,Date,Set Time,Name,Amount,Currency,Category Group,Category,Account,Notes,Labels,Status\n" +
+                "Expense,2026-08-03 20:51:39.478,20:51,Noodles,-5.00,USD,Food,Out,Pocket,,trip Rome,\n")
+        ).containsExactly(listOf("trip", "Rome"))
+        assertThat(
+            tagsIn("Date,Account,Category,Subcategory,Note,USD,Income/Expense,Tag,Description,Amount,Currency,Account\n" +
+                "12/06/2026 07:10:00,Wallet,Food,,Pho,4,Expense,Trip,,4,USD,4\n")
+        ).containsExactly(listOf("Trip"))
+        assertThat(
+            tagsIn("account;category;currency;amount;ref_currency_amount;type;note;date;transfer;payee;labels\n" +
+                "Checking;Groceries;CZK;-250;-250;Expenses;Milk;2026-01-15 14:30:45;false;;Trip|Rome\n")
+        ).containsExactly(listOf("Trip", "Rome"))
+        assertThat(
+            tagsIn("DATE,TYPE,FROM ACCOUNT,TO ACCOUNT / TO CATEGORY,AMOUNT,CURRENCY,AMOUNT 2,CURRENCY 2,TAGS,NOTES\n" +
+                "12/29/26,Expense,Card,Leisure,3.72,PLN,3.72,PLN,\"Trip, Rome\",Pool\n")
+        ).containsExactly(listOf("Trip", "Rome"))
+        // My Expenses quotes a tag with a comma in it
+        assertThat(
+            tagsIn("Account;Split transaction;Date;Counterparty;Income;Expense;Category;Notes;Payment method;Status;Tags\n" +
+                "Giro;;15/12/2026;Bookshop;0;20.00;Hobbies;;;;Trip, 'Rome, Italy'\n")
+        ).containsExactly(listOf("Trip", "Rome Italy"))
+    }
+
+    @Test
+    fun `both halves of a transfer bring their tags`() {
+        assertThat(
+            tagsIn("Date,Wallet,Type,Category name,Amount,Currency,Note,Labels,Author\n" +
+                "2026-01-17T10:00:00+01:00,Everyday,Outgoing Transfer,Transfer,-50,EUR,,trip,Me\n" +
+                "2026-01-17T10:00:00+01:00,Savings,Incoming Transfer,Transfer,50,EUR,,\"Trip,aside\",Me\n")
+        ).containsExactly(listOf("trip", "aside"))
+    }
+
+    @Test
+    fun `a file nobody knows can have tags, and a German day is none`() {
+        assertThat(tagsIn("Date,Description,Amount,Tags\n2026-01-15,Tea,-3,\"#trip, fun\"\n2026-01-16,Tea,-3,\n"))
+            .containsExactly(listOf("trip", "fun"), emptyList<String>()).inOrder()
+        assertThat(tagsIn("Tag,Text,Betrag\n15.01.2026,Tee,-3\n16.01.2026,Tee,-4\n").flatten()).isEmpty()
+    }
 }

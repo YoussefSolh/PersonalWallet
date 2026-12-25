@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
+import com.youssefsolh.personalwallet.domain.model.isSplit
 import com.youssefsolh.personalwallet.domain.model.isTransferFee
 import com.youssefsolh.personalwallet.domain.model.userDescription
 
@@ -92,6 +93,15 @@ fun categoryDisplayName(categoryId: String?, storedName: String?): String {
 @Composable
 fun Category.displayName(): String = categoryDisplayName(id, name)
 
+/** The category of a transaction, or all that it belongs to: "Groceries, Household". */
+@Composable
+fun categoryNames(row: TransactionWithCategory): String {
+    val transaction = row.transaction
+    if (!transaction.isSplit) return categoryDisplayName(transaction.categoryId, row.category?.name)
+    return transaction.parts.mapIndexed { index, part -> categoryDisplayName(part.categoryId, row.partCategories.getOrNull(index)?.name) }
+        .distinct().joinToString(stringResource(R.string.list_separator))
+}
+
 /**
  * The main line for a transaction in a list: what the user wrote, or what kind of
  * transaction it is when they wrote nothing.
@@ -102,7 +112,7 @@ fun transactionTitle(row: TransactionWithCategory): String {
     val description = transaction.userDescription
     return when {
         description.isEmpty() && transaction.isTransferFee -> stringResource(R.string.fee_title)
-        description.isEmpty() -> categoryDisplayName(transaction.categoryId, row.category?.name)
+        description.isEmpty() -> categoryNames(row)
         transaction.categoryId == SystemCategories.SETTLEMENT ->
             stringResource(R.string.transaction_settlement_of, description)
         else -> description

@@ -26,6 +26,12 @@ enum class ExportColumn {
     AMOUNT_IN_DEFAULT,
     DEFAULT_CURRENCY,
 
+    /** What was written about a part of a transaction in several categories. */
+    PART_NOTE,
+
+    /** Separated by commas, which no tag has in it. */
+    TAGS,
+
     /** The names of the pictures that belong to it. */
     PHOTOS,
     ID,
@@ -72,6 +78,8 @@ enum class ExportColumn {
     DECIMALS,
     RATE,
     RATE_DATE,
+    SECOND_RATE,
+    USES_SECOND_RATE,
     IS_DEFAULT
 }
 

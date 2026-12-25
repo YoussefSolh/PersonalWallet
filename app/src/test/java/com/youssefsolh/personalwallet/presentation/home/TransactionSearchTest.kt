@@ -63,7 +63,7 @@ class TransactionSearchTest {
     private fun search() = TransactionSearch(
         ListTransactionsUseCase(transactions, categories, store.walletRepository, store.currencyRepository, photosOf()),
         SumTransactionsUseCase(transactions, store.walletRepository, store.currencyRepository),
-        categories, store.walletRepository, periods, names, dispatcher
+        categories, store.walletRepository, store.tagRepository, periods, names, dispatcher
     ).apply { now = { this@TransactionSearchTest.now } }
 
     private val search = search()

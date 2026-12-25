@@ -46,6 +46,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
  */
 enum class HelpTopic(@StringRes val question: Int, @StringRes val answer: Int, @StringRes vararg val names: Int) {
     MISTAKE(R.string.help_mistake_question, R.string.help_mistake_answer, R.string.action_undo),
+    SPLIT(R.string.help_split_question, R.string.help_split_answer, R.string.split_action),
     BALANCE(R.string.help_balance_question, R.string.help_balance_answer, R.string.wallet_menu_edit),
     BUDGET(R.string.help_budget_question, R.string.help_budget_answer, R.string.planning_title),
     BILL(R.string.help_bill_question, R.string.help_bill_answer, R.string.planning_title, R.string.recurring_asks_title),
@@ -58,7 +59,12 @@ enum class HelpTopic(@StringRes val question: Int, @StringRes val answer: Int, @
     ),
     LOCK(R.string.help_lock_question, R.string.help_lock_answer, R.string.settings_lock),
     CURRENCY(R.string.help_currency_question, R.string.help_currency_answer, R.string.settings_title, R.string.settings_currencies),
+    SECOND_RATE(
+        R.string.help_second_rate_question, R.string.help_second_rate_answer,
+        R.string.settings_title, R.string.settings_currencies, R.string.second_rate_use
+    ),
     TRANSFER(R.string.help_transfer_question, R.string.help_transfer_answer),
+    TAGS(R.string.help_tags_question, R.string.help_tags_answer, R.string.settings_title, R.string.tags_title, R.string.tag_add),
     EXPORT(
         R.string.help_export_question, R.string.help_export_answer,
         R.string.settings_title, R.string.settings_export, R.string.wallet_menu_export

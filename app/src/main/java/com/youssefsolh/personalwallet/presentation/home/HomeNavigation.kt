@@ -38,7 +38,8 @@ data class TransactionListRoute(
     /** Without debts and corrections: a number comes from a report or a budget, and both count the same. */
     val onlyInReports: Boolean = true,
     /** The budget these were spent from. The list is its page, with a way to its form. */
-    val budgetId: String? = null
+    val budgetId: String? = null,
+    val tag: String? = null
 ) {
     internal fun toFilters() = ListFilters(
         type = type?.let { TransactionType.valueOf(it) },
@@ -46,6 +47,7 @@ data class TransactionListRoute(
         days = if (start != null && end != null) ReportBuckets.Range(start, end) else null,
         categoryId = categoryId,
         withoutSubcategories = withoutSubcategories,
+        tag = tag,
         onlyInReports = onlyInReports
     )
 }

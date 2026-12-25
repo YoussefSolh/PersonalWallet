@@ -77,6 +77,7 @@ import com.youssefsolh.personalwallet.presentation.viewmodel.SettingsViewModel
 class SettingsActions(
     val onNavigateBack: () -> Unit = {},
     val onOpenCategories: () -> Unit = {},
+    val onOpenTags: () -> Unit = {},
     val onOpenCurrencies: () -> Unit = {},
     val onOpenReminders: () -> Unit = {},
     val onOpenBackup: () -> Unit = {},
@@ -102,6 +103,7 @@ private enum class SettingsDialog { LANGUAGE, THEME, DELETE_DATA }
 fun SettingsScreen(
     onNavigateBack: () -> Unit,
     onNavigateToCategories: () -> Unit,
+    onNavigateToTags: () -> Unit,
     onNavigateToCurrencies: () -> Unit,
     onNavigateToLeft: () -> Unit,
     onNavigateToReminders: () -> Unit,
@@ -142,6 +144,7 @@ fun SettingsScreen(
         actions = SettingsActions(
             onNavigateBack = onNavigateBack,
             onOpenCategories = onNavigateToCategories,
+            onOpenTags = onNavigateToTags,
             onOpenCurrencies = onNavigateToCurrencies,
             onOpenReminders = onNavigateToReminders,
             onOpenBackup = onNavigateToBackup,
@@ -222,6 +225,11 @@ fun SettingsContent(
                 title = stringResource(R.string.settings_categories),
                 subtitle = stringResource(R.string.settings_categories_hint),
                 onClick = actions.onOpenCategories
+            )
+            SettingsRow(
+                title = stringResource(R.string.tags_title),
+                subtitle = stringResource(R.string.tags_hint),
+                onClick = actions.onOpenTags
             )
             SettingsRow(
                 title = stringResource(R.string.settings_currencies),

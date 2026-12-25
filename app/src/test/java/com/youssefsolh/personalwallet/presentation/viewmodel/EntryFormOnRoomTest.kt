@@ -16,6 +16,7 @@ import com.youssefsolh.personalwallet.domain.usecase.GetTransactionByIdUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SettleDebtUseCase
 import com.youssefsolh.personalwallet.domain.util.EntryHabits
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.entry.arrivesAtBothRates
 import com.youssefsolh.personalwallet.presentation.entry.available
 import com.youssefsolh.personalwallet.presentation.entry.canBeDebt
 import com.youssefsolh.personalwallet.presentation.entry.hasRate
@@ -124,6 +125,46 @@ class EntryFormOnRoomTest {
     )
 
     private suspend fun undoLast() = room.undoSaved(savedEntries.notice.value!!.entry!!).getOrThrow()
+
+    // Tags
+
+    @Test
+    fun `tags are saved, kept while Android closes the app, and come along when it is repeated`() = runBlocking<Unit> {
+        val saved = SavedStateHandle()
+        form(saved) { start(walletId = "cash") }.apply {
+            onAmountChanged("5")
+            onTagsChanged(listOf("Holiday 2027", "Rome"))
+        }
+        form(saved.afterProcessDeath()) { start(walletId = "cash") }.apply {
+            assertThat(uiState.value.tags).containsExactly("Holiday 2027", "Rome").inOrder()
+            saveIt()
+        }
+        val first = all().single()
+        assertThat(first.tags).containsExactly("Holiday 2027", "Rome").inOrder()
+
+        form { start(repeatId = first.id) }.apply {
+            assertThat(uiState.value.tags).containsExactly("Holiday 2027", "Rome").inOrder()
+            onTagsChanged(listOf("Rome"))
+            saveIt()
+        }
+        assertThat(all().map { it.tags }).containsExactly(listOf("Holiday 2027", "Rome"), listOf("Rome"))
+        undoLast()
+        assertThat(all().single().tags).hasSize(2)
+    }
+
+    @Test
+    fun `the tags of an edited transaction can be taken away, and that can be undone`() = runBlocking<Unit> {
+        room.add(RoomWallet.transfer("t", "10.00").copy(tags = listOf("Trip"))).getOrThrow()
+        form { start(transactionId = "t") }.apply {
+            assertThat(hasChanges.first()).isFalse()
+            onTagsChanged(emptyList())
+            assertThat(hasChanges.first()).isTrue()
+            saveIt()
+        }
+        assertThat(room.stored("t").tags).isEmpty()
+        undoLast()
+        assertThat(room.stored("t").tags).containsExactly("Trip")
+    }
 
     // What the bank has
 
@@ -306,6 +347,28 @@ class EntryFormOnRoomTest {
         undoLast()
         assertThat(all()).isEmpty()
         room.assertBalances("bank" to "1000.00", "trip" to "50.00")
+    }
+
+    @Test
+    fun `both rates are offered, and a transfer at the one that is not in use keeps it when it is corrected`() = runBlocking {
+        addTrip()
+        room.currencies.updateCurrency(room.currencies.getCurrencyByCode("EUR")!!.copy(secondRate = BigDecimal("0.7777")))
+        transferForm().apply {
+            onDestinationSelected(wallets.getValue("trip"))
+            assertThat(uiState.value.arrivesAtBothRates).isNull()
+            onAmountChanged("0.50")
+            assertThat(uiState.value.received).isEqualTo("0.45")
+            assertThat(uiState.value.arrivesAtBothRates).isEqualTo(BigDecimal("0.45") to BigDecimal("0.39"))
+            onReceivedChanged("0.39")
+            saveIt()
+        }
+        // 0.39 alone would make it 780.00
+        val id = all().single().id
+        form { start(transactionId = id) }.apply {
+            onAmountChanged("1000")
+            assertThat(uiState.value.received).isEqualTo("777.70")
+        }
+        Unit
     }
 
     @Test

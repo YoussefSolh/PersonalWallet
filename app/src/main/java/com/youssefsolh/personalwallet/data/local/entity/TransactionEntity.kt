@@ -7,6 +7,7 @@ import androidx.room.PrimaryKey
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionPart
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.util.tidyTags
 import kotlinx.serialization.json.Json
 import java.math.BigDecimal
 
@@ -68,12 +69,13 @@ private val json = Json { ignoreUnknownKeys = true }
 /** Null for none, as in nearly every row. */
 fun partsToText(parts: List<TransactionPart>): String? = parts.ifEmpty { null }?.let { json.encodeToString(it) }
 
-private fun partsFromText(text: String?): List<TransactionPart> = text?.let { json.decodeFromString(it) } ?: emptyList()
+internal fun partsFromText(text: String?): List<TransactionPart> = text?.let { json.decodeFromString(it) } ?: emptyList()
 
 const val TAG_BOUNDARY = "\n"
 
+/** Everything that is stored comes through here, so this is where the limits of tags hold. Null for none. */
 fun tagsToText(tags: List<String>): String? =
-    tags.map { it.replace(TAG_BOUNDARY, " ").trim() }.filter { it.isNotEmpty() }.distinct().ifEmpty { null }
+    tags.tidyTags().ifEmpty { null }
         ?.joinToString(TAG_BOUNDARY, prefix = TAG_BOUNDARY, postfix = TAG_BOUNDARY)
 
 fun tagsFromText(text: String?): List<String> = text?.split(TAG_BOUNDARY)?.filter { it.isNotEmpty() } ?: emptyList()

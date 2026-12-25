@@ -30,6 +30,7 @@ import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.TransactionPart
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
@@ -113,12 +114,14 @@ class ExportExample(context: Application, private val time: FixedTime) {
         to: String? = null,
         description: String = "",
         arrived: String? = null,
-        isDebt: Boolean = false
+        isDebt: Boolean = false,
+        tags: List<String> = emptyList(),
+        parts: List<TransactionPart> = emptyList()
     ) = add(
         Transaction(
-            id = id, amount = BigDecimal(amount), description = description, categoryId = category, fromWalletId = from, toWalletId = to,
+            parts = parts, id = id, amount = BigDecimal(amount), description = description, categoryId = category, fromWalletId = from, toWalletId = to,
             type = if (from == null) TransactionType.INCOME else if (to == null) TransactionType.EXPENSE else TransactionType.TRANSFER,
-            timestamp = time.at(day), destinationAmount = arrived?.let { BigDecimal(it) }, isDebt = isDebt
+            timestamp = time.at(day), destinationAmount = arrived?.let { BigDecimal(it) }, isDebt = isDebt, tags = tags
         )
     ).getOrThrow()
 
@@ -153,12 +156,12 @@ class ExportExample(context: Application, private val time: FixedTime) {
         enter("t03", "2025-03-09T12:30", "1800", "income_salary", to = "bank", description = "March\nand a bonus")
         enter("t04", "2025-04-01T08:00", "700.25", "rent", from = "bank", description = "-5 off, +1 free; @home")
         enter("t05", "2025-05-12T10:15", "100", SystemCategories.TRANSFER, from = "cash", to = "bank", description = "Into the bank")
-        enter("t06", "2025-06-30T17:45", "250.00", SystemCategories.TRANSFER, from = "bank", to = "osaka", arrived = "41230", description = "旅行 🍜")
+        enter("t06", "2025-06-30T17:45", "250.00", SystemCategories.TRANSFER, from = "bank", to = "osaka", arrived = "41230", description = "旅行 🍜", tags = listOf("Holiday 2027"))
         enter("t07", "2025-07-02T09:00", "1980", "chili", from = "osaka", description = "とんかつ")
-        enter("t08", "2025-07-03T09:00", "1.125", "sub-other", from = "dinar", description = "قهوة، شاي")
+        enter("t08", "2025-07-03T09:00", "1.125", "sub-other", from = "dinar", description = "قهوة، شاي", tags = listOf("=now", "+two", "قهوة", "\"quoted\" isn't"))
         enter("t09", "2025-08-20T20:20", "35", "market-out", from = "points")
         enter("t10", "2025-08-21T20:20", "60", "market", to = "points", description = "Old books")
-        enter("t11", "2025-09-01T12:00", "9.99", "cigars", from = "cash2", description = "A category that was deleted later")
+        enter("t11", "2025-09-01T12:00", "9.99", "cigars", from = "cash2", description = "A category that was deleted later", tags = listOf("Holiday 2027", "=1+1"))
         enter("t12", "2025-10-10T10:10", "40", SystemCategories.TRANSFER, from = "gone", to = "cash", description = "Before it was closed")
         enter("t13", "2025-10-11T10:10", "15", "expense_food", from = "gone", description = "Goes with its wallet")
         enter("t14", "2025-11-11T11:11", "80", "income_gift", to = "cash", description = "Deleted again")
@@ -200,6 +203,17 @@ class ExportExample(context: Application, private val time: FixedTime) {
         goals.delete(guitar, "cash").getOrThrow()
 
         enter("t18", "2099-12-31T23:59", "5", "expense_other", from = "bank", description = "Still to come")
+
+        fun part(category: String, amount: String, note: String = "") = TransactionPart(category, BigDecimal(amount), note)
+        enter(
+            "t19", "2026-05-05T18:00", "55.03", "expense_groceries", from = "cash", description = "Market",
+            parts = listOf(part("expense_groceries", "40.01"), part("rolls", "10.02", "=Rolls; \"fresh\", two"), part("rolls", "5", "-1 free")),
+            tags = listOf("Holiday 2027", "Party")
+        )
+        enter(
+            "t20", "2026-05-06T09:00", "100.10", "income_salary", to = "bank",
+            parts = listOf(part("income_salary", "0.10"), part("market", "100", "Chair\nand table"))
+        )
 
         budgets.setBudget(Budget("b1", "expense_groceries", BigDecimal("250"), "EUR"))
         budgets.setBudget(Budget("b2", Budget.ALL_SPENDING, BigDecimal("300"), "EUR", period = BudgetPeriod.WEEK, carriesOver = true))

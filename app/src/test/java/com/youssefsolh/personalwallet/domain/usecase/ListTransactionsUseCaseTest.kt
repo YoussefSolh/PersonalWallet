@@ -6,6 +6,7 @@ import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionList
+import com.youssefsolh.personalwallet.domain.model.TransactionPart
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
@@ -241,5 +242,25 @@ class ListTransactionsUseCaseTest {
         val line = list(TransactionFilter(), zone = utc).first().rows.single { it.id == "receipt" }
         assertThat(list.single("receipt").first()).isEqualTo(line)
         assertThat(list.single("nothing").first()).isNull()
+    }
+
+    @Test
+    fun `a split transaction is one line, and counts with the parts the list is about`() = runTest {
+        spend("market", "55.00", at(15, 12))
+        spend("bus", "2.00", at(15, 11))
+        store.transactions["market"] = store.transactions.getValue("market").copy(
+            parts = listOf(TransactionPart("food", BigDecimal("40.00")), TransactionPart("home", BigDecimal("15.00")))
+        )
+
+        val all = read()
+        assertThat(all.rows.map { it.id }).containsExactly("market", "bus").inOrder()
+        assertThat(all.rows.first().item.partCategories).containsExactly(food, null).inOrder()
+        assertThat(all.rows.map { it.countedAmount }).containsExactly(null, null)
+        assertThat(all.days.single().total).isEqualTo(BigDecimal("-57.00"))
+
+        val ofHome = read(TransactionFilter(categoryIds = setOf("home")))
+        assertThat(ofHome.rows.single().countedAmount).isEqualTo(BigDecimal("15.00"))
+        assertThat(ofHome.days.single().total).isEqualTo(BigDecimal("-15.00"))
+        assertThat(read(TransactionFilter(categoryIds = setOf("food"), walletId = "cash")).days.single().total).isEqualTo(BigDecimal("-42.00"))
     }
 }

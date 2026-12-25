@@ -10,6 +10,7 @@ import com.youssefsolh.personalwallet.data.importing.ImportRepositoryImpl
 import com.youssefsolh.personalwallet.data.importing.LastImportStoreImpl
 import com.youssefsolh.personalwallet.data.local.DailyWorkSettings
 import com.youssefsolh.personalwallet.data.local.DataOwner
+import com.youssefsolh.personalwallet.data.local.ForecastSettingsStore
 import com.youssefsolh.personalwallet.data.local.FormerAccounts
 import com.youssefsolh.personalwallet.data.local.RoomDataMaintenance
 import com.youssefsolh.personalwallet.data.local.RoomTransactionRunner
@@ -24,6 +25,7 @@ import com.youssefsolh.personalwallet.data.repository.CategoryRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.CurrencyRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.PersonDebtRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.RecurringTransactionRepositoryImpl
+import com.youssefsolh.personalwallet.data.repository.TagRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.TransactionRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.UserDataRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.WalletRepositoryImpl
@@ -38,6 +40,7 @@ import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AnswerBacklogUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AnswerBillUseCase
+import com.youssefsolh.personalwallet.domain.usecase.ChangeTagUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CheckBalancesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CompareBalanceUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CreateCategoryUseCase
@@ -52,6 +55,7 @@ import com.youssefsolh.personalwallet.domain.usecase.GetBudgetStatusUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetReportUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ListTransactionsUseCase
+import com.youssefsolh.personalwallet.domain.usecase.ObserveForecastUseCase
 import com.youssefsolh.personalwallet.domain.usecase.PersonDebtUseCase
 import com.youssefsolh.personalwallet.domain.usecase.RecentlyDeletedUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ReportAmounts
@@ -118,6 +122,7 @@ class AppWithoutScreens(private val folder: File, val name: String = "app") : Cl
     val photoFiles = PhotoStore(File(folder, "$name-photos")) { FileOutputStream(it) }
     val photos = AttachmentRepositoryImpl(context, database.attachmentDao(), photoFiles, PictureInbox(context), owner, runner)
     val imports = ImportRepositoryImpl(database.importDao(), owner)
+    val tags = TagRepositoryImpl(database.tagDao(), owner)
     val lastImport = LastImportStoreImpl(settings, owner, FakeKeyVault())
     val backups = BackupRepositoryImpl(
         database.walletDao(), database.transactionDao(), database.categoryDao(), database.currencyDao(), database.budgetDao(),
@@ -140,6 +145,7 @@ class AppWithoutScreens(private val folder: File, val name: String = "app") : Cl
     val goals = SavingsGoalUseCase(wallets, transactions, recurring, addTransaction, deleteWallet, balances, runner)
     val personDebts = PersonDebtUseCase(debts, transactions, wallets, addTransaction, deleteTransaction, undoDelete, runner)
 
+    val changeTag = ChangeTagUseCase(tags, runner)
     val addCurrency = AddCurrencyUseCase(currencies, runner)
     val setDefaultCurrency = SetDefaultCurrencyUseCase(currencies, runner)
     val updateRates = UpdateExchangeRatesUseCase(
@@ -170,6 +176,8 @@ class AppWithoutScreens(private val folder: File, val name: String = "app") : Cl
     val observeLeft = ObserveLeftUseCase(
         wallets, currencies, categories, recurring, debts, budgets, transactions, budgetStatus, periods, periodSettings, payDaySettings
     )
+    val observeForecast =
+        ObserveForecastUseCase(wallets, currencies, recurring, debts, transactions, periods, ForecastSettingsStore(settings))
     val checkBalances = CheckBalancesUseCase(wallets, transactions, runner)
     val compare = CompareBalanceUseCase(wallets, transactions, listTransactions, sumTransactions, addTransaction, runner)
     val recentlyDeleted = RecentlyDeletedUseCase(transactions, wallets, photos, listTransactions, undoDelete, runner)

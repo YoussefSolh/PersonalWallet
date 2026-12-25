@@ -48,10 +48,13 @@ import com.youssefsolh.personalwallet.domain.model.ListedTransaction
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
 import com.youssefsolh.personalwallet.domain.model.canBeRepeated
+import com.youssefsolh.personalwallet.domain.model.isSplit
 import com.youssefsolh.personalwallet.domain.model.isTransferFee
 import com.youssefsolh.personalwallet.domain.model.userDescription
 import com.youssefsolh.personalwallet.domain.usecase.DeletedTransaction
+import com.youssefsolh.personalwallet.presentation.tags.TagsFact
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
@@ -63,6 +66,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.categoryDisplayName
 import com.youssefsolh.personalwallet.presentation.ui.common.confirmTick
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
+import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 import com.youssefsolh.personalwallet.presentation.ui.common.opening
 import com.youssefsolh.personalwallet.presentation.ui.common.transactionTitle
@@ -310,7 +314,9 @@ private fun Facts(row: ListedTransaction, fee: @Composable (Transaction) -> Unit
             Fact(stringResource(R.string.type_transfer), transferRoute(row))
         } else {
             // Otherwise it is in the title already
-            if (transaction.userDescription.isNotEmpty() || transaction.isTransferFee) {
+            if (transaction.isSplit) {
+                Parts(row.item)
+            } else if (transaction.userDescription.isNotEmpty() || transaction.isTransferFee) {
                 Fact(
                     stringResource(R.string.transaction_category_label),
                     categoryDisplayName(transaction.categoryId, row.item.category?.name)
@@ -323,6 +329,7 @@ private fun Facts(row: ListedTransaction, fee: @Composable (Transaction) -> Unit
         }
         fee(transaction)
         Fact(stringResource(R.string.transaction_date_label), formatDateTime(transaction.timestamp))
+        TagsFact(transaction)
         if (transaction.isDebt) {
             Fact(
                 stringResource(R.string.transaction_debt_open),
@@ -330,6 +337,38 @@ private fun Facts(row: ListedTransaction, fee: @Composable (Transaction) -> Unit
             )
         }
         if (transaction.isChecked) Fact(stringResource(R.string.compare_fact), stringResource(R.string.compare_found))
+    }
+}
+
+/** What a transaction in several categories is made of, one line for each part. */
+@Composable
+private fun Parts(item: TransactionWithCategory) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Text(
+        text = stringResource(R.string.split_title),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.semantics { heading() }
+    )
+    item.transaction.parts.forEachIndexed { index, part ->
+        val category = item.partCategories.getOrNull(index)
+        Row(
+            modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            CategoryAvatar(icon = category?.icon ?: "💰", colorHex = category?.color, size = 32.dp)
+            Column(Modifier.weight(1f)) {
+                Text(categoryDisplayName(part.categoryId, category?.name), style = MaterialTheme.typography.bodyLarge)
+                if (part.description.isNotEmpty()) {
+                    Text(
+                        text = part.description,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            Text(formatMoney(part.amount, item.unit), style = MaterialTheme.typography.bodyLarge)
+        }
     }
 }
 

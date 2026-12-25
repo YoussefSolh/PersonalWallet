@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="forecast_title">अगले बारह महीने</string>
+    <string name="forecast_line">आपका बैलेंस आगे कैसा रह सकता है</string>
+    <string name="forecast_end">%1$s को बैलेंस</string>
+    <string name="forecast_about">लगभग %1$s</string>
+    <string name="forecast_today_balance">आज: %1$s</string>
+    <string name="forecast_lowest">महीने के अंत में सबसे कम: लगभग %1$s, %2$s को</string>
+    <string name="forecast_chart_title">हर महीने के अंत में बैलेंस</string>
+    <string name="forecast_chart_description">अगले बारह महीनों में आपके बैलेंस का लाइन चार्ट। रकम की सूची टेबल में देखी जा सकती है।</string>
+    <string name="forecast_chart_hint">रकम देखने के लिए चार्ट पर टैप करें।</string>
+    <string name="forecast_readout">%1$s: लगभग %2$s</string>
+    <string name="forecast_today">आज</string>
+    <string name="forecast_flows">आएगा: %1$s · जाएगा: %2$s</string>
+    <string name="forecast_estimate_title">रोज़मर्रा का खर्च गिनें</string>
+    <string name="forecast_estimate_message">एक अनुमान: महीने में लगभग %1$s। यह %2$s से %3$s तक का औसत है, नियमित लेन-देन के बिना।</string>
+    <string name="forecast_estimate_missing">रोज़मर्रा का खर्च अभी इसमें नहीं है। अनुमान लगाने के लिए ऐप को पूरे एक महीने का खर्च चाहिए।</string>
+    <string name="forecast_no_income">कोई आय नहीं गिनी गई है, क्योंकि ऐप में कोई नियमित आय नहीं है।</string>
+    <string name="forecast_explained_title">इसमें क्या शामिल है</string>
+    <string name="forecast_explained">आपके कुल में शामिल वॉलेट, क्रेडिट कार्ड पर बकाया रकम के साथ। नियमित लेन-देन और बिल, देय तारीख वाले उधार और बाद की तारीख के लेन-देन। जो पैसा किसी को आपको पहले ही लौटा देना था, वह नहीं गिना जाता।</string>
+    <string name="forecast_uncertain">यह आपकी दर्ज की हुई जानकारी से निकाला गया है। असल में क्या होगा, कोई नहीं जानता।</string>
+    <string name="forecast_no_wallets">आपके कुल में कोई वॉलेट शामिल नहीं है, इसलिए शुरू करने के लिए कुछ नहीं है।</string>
+    <string name="forecast_load_failed">अगले बारह महीनों का हिसाब नहीं हो सका।</string>
+</resources>

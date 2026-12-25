@@ -17,7 +17,8 @@ data class SavedEntryRow(
     val destinationAmount: String?,
     val fromWalletId: String?,
     val toWalletId: String?,
-    val description: String
+    val description: String,
+    val parts: String?
 )
 
 data class ImportCounts(
@@ -31,13 +32,13 @@ data class ImportCounts(
 @Dao
 interface ImportDao {
     @Query("""
-        SELECT id, timestamp, type, amount, destination_amount, fromWalletId, toWalletId, description FROM transactions
+        SELECT id, timestamp, type, amount, destination_amount, fromWalletId, toWalletId, description, parts FROM transactions
         WHERE userId = :userId AND isDeleted = 0 AND timestamp BETWEEN :start AND :end
     """)
     suspend fun getEntriesBetween(userId: String, start: Long, end: Long): List<SavedEntryRow>
 
     @Query("""
-        SELECT id, timestamp, type, amount, destination_amount, fromWalletId, toWalletId, description
+        SELECT id, timestamp, type, amount, destination_amount, fromWalletId, toWalletId, description, parts
         FROM transactions INDEXED BY index_transactions_importId
         WHERE userId = :userId AND isDeleted = 0 AND importId = :importId
     """)
@@ -53,6 +54,9 @@ interface ImportDao {
         FROM transactions INDEXED BY index_transactions_importId WHERE userId = :userId AND importId = :importId
     """)
     suspend fun countEntriesOf(userId: String, importId: String): ImportCounts
+
+    @Query("SELECT DISTINCT tags FROM transactions INDEXED BY index_transactions_tags WHERE userId = :userId AND isDeleted = 0 AND tags > ''")
+    suspend fun getTags(userId: String): List<String>
 
     @Query("DELETE FROM transactions INDEXED BY index_transactions_importId WHERE userId = :userId AND importId = :importId")
     suspend fun deleteEntriesOf(userId: String, importId: String)

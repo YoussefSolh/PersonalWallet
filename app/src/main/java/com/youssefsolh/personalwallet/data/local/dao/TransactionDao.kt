@@ -23,6 +23,13 @@ interface TransactionDao {
     @RawQuery(observedEntities = [TransactionEntity::class])
     fun search(query: SupportSQLiteQuery): Flow<List<TransactionEntity>>
 
+    /** The split transactions that have a note at one of their parts, deleted ones too. Hardly any have parts at all. */
+    @Query("""
+        SELECT id, parts FROM transactions INDEXED BY index_transactions_parts
+        WHERE parts > '' AND +userId = :userId AND instr(parts, '"description"') > 0
+    """)
+    fun getNotes(userId: String): Flow<List<NotesRow>>
+
     @RawQuery(observedEntities = [TransactionEntity::class])
     fun amounts(query: SupportSQLiteQuery): Flow<List<TransactionAmountRow>>
 
@@ -83,20 +90,20 @@ interface TransactionDao {
 
     /** Only what a report needs: with all their columns, the transactions of some years take several times as long. */
     @Query("""
-        SELECT type, amount, categoryId, fromWalletId, toWalletId, timestamp, original_currency FROM transactions
+        SELECT type, amount, categoryId, fromWalletId, toWalletId, timestamp, original_currency, parts FROM transactions
         WHERE userId = :userId AND isDeleted = 0
         AND type IN ('INCOME', 'EXPENSE')
         AND timestamp BETWEEN :startDate AND :endDate
     """)
     suspend fun getIncomeAndExpensesBetween(userId: String, startDate: Long, endDate: Long): List<ReportEntryRow>
 
-    /** The same for some categories. */
+    /** The same for some categories, and everything that is split: only its parts tell which categories it is in. */
     @Query("""
-        SELECT type, amount, categoryId, fromWalletId, toWalletId, timestamp, original_currency FROM transactions
+        SELECT type, amount, categoryId, fromWalletId, toWalletId, timestamp, original_currency, parts FROM transactions
         WHERE userId = :userId AND isDeleted = 0
         AND type IN ('INCOME', 'EXPENSE')
         AND timestamp BETWEEN :startDate AND :endDate
-        AND categoryId IN (:categoryIds)
+        AND (categoryId IN (:categoryIds) OR parts IS NOT NULL)
     """)
     suspend fun getIncomeAndExpensesOf(categoryIds: Collection<String>, userId: String, startDate: Long, endDate: Long): List<ReportEntryRow>
 
@@ -136,6 +143,8 @@ interface TransactionDao {
     suspend fun deleteIncomeAndExpensesForWallet(walletId: String, userId: String, timestamp: Long = System.currentTimeMillis())
 }
 
+data class NotesRow(val id: String, val parts: String)
+
 /** What is read of a transaction for a report. */
 data class ReportEntryRow(
     val type: String,
@@ -145,5 +154,6 @@ data class ReportEntryRow(
     val toWalletId: String?,
     val timestamp: Long,
     @ColumnInfo(name = "original_currency")
-    val originalCurrency: String
+    val originalCurrency: String,
+    val parts: String?
 )

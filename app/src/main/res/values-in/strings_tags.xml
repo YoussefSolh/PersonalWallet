@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tags_title">Tag</string>
+    <string name="tags_hint">Ganti nama atau hapus</string>
+    <string name="tags_load_failed">Tidak dapat memuat tag.</string>
+    <string name="tags_empty_title">Belum ada tag</string>
+    <string name="tags_empty_message">Tag menyatukan hal-hal yang berkaitan, misalnya sebuah liburan, meskipun kategori dan dompetnya berbeda. Tag ditambahkan di formulir transaksi.</string>
+    <string name="tag_add">Tambah tag</string>
+    <string name="tag_add_named">Tambah “%1$s”</string>
+    <string name="tags_choose_title">Tag</string>
+    <string name="tag_type_label">Cari atau tag baru</string>
+    <string name="tags_full">Satu transaksi bisa punya paling banyak %1$d tag.</string>
+    <string name="cd_tag_remove">Lepas tag %1$s</string>
+    <string name="cd_tag_open">Tampilkan semua transaksi dengan tag ini</string>
+    <string name="cd_tag_rename">Ganti nama tag %1$s</string>
+    <string name="cd_tag_delete">Hapus tag %1$s</string>
+    <string name="tag_rename_title">Ganti nama tag</string>
+    <string name="tag_name_label">Nama tag</string>
+    <string name="tag_will_join">Sudah ada tag “%1$s”. Keduanya akan menjadi satu.</string>
+    <string name="tag_renamed">Nama tag diganti</string>
+    <string name="tags_joined">Kedua tag sekarang menjadi satu</string>
+    <string name="tag_deleted">Tag dihapus. Transaksinya tetap ada.</string>
+    <string name="tag_change_failed">Tidak dapat mengubah tag.</string>
+    <string name="tag_filter">Tag</string>
+    <string name="filter_all_tags">Semua tag</string>
+    <string name="export_column_tags">Tag</string>
+    <string name="help_tags_question">Bagaimana cara melihat biaya sebuah liburan?</string>
+    <string name="help_tags_answer">Beri tag yang sama pada semua yang termasuk di dalamnya, dengan “%3$s” di formulir transaksi, di kategori dan dompet mana pun. Ketuk tag itu di sebuah transaksi, atau di “%2$s” dalam %1$s, untuk melihat semuanya beserta jumlahnya.</string>
+</resources>

@@ -61,10 +61,11 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
-import com.youssefsolh.personalwallet.presentation.entry.CategoryButtons
+import com.youssefsolh.personalwallet.presentation.entry.CategoryFields
 import com.youssefsolh.personalwallet.presentation.entry.CategoryPage
 import com.youssefsolh.personalwallet.presentation.entry.DebtSwitch
 import com.youssefsolh.personalwallet.presentation.entry.EntryKeyboard
+import com.youssefsolh.personalwallet.presentation.entry.SplitActions
 import com.youssefsolh.personalwallet.presentation.entry.SuggestionChips
 import com.youssefsolh.personalwallet.presentation.entry.TransferFields
 import com.youssefsolh.personalwallet.presentation.entry.TypeTitle
@@ -72,6 +73,7 @@ import com.youssefsolh.personalwallet.presentation.entry.WalletAndDay
 import com.youssefsolh.personalwallet.presentation.entry.canBeDebt
 import com.youssefsolh.personalwallet.presentation.entry.rememberEntryKeyboard
 import com.youssefsolh.personalwallet.presentation.photos.RecordPhotos
+import com.youssefsolh.personalwallet.presentation.tags.EntryTags
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.DayPickerDialog
@@ -112,7 +114,8 @@ class AddTransactionActions(
     val onMatchChosen: (EntrySuggestion) -> Unit = {},
     val onRepeat: () -> Unit = {},
     val onSave: () -> Unit = {},
-    val onMessageShown: () -> Unit = {}
+    val onMessageShown: () -> Unit = {},
+    val split: SplitActions = SplitActions()
 )
 
 /**
@@ -169,7 +172,8 @@ fun AddTransactionScreen(
             onMatchChosen = viewModel::onMatchChosen,
             onRepeat = viewModel::repeat,
             onSave = viewModel::save,
-            onMessageShown = viewModel::clearMessage
+            onMessageShown = viewModel::clearMessage,
+            split = viewModel.split
         )
     }
 
@@ -189,6 +193,7 @@ fun AddTransactionScreen(
         onNavigateBack = askBeforeLeaving(hasChanges, onNavigateBack),
         onNavigateToAddCategory = { name -> onNavigateToAddCategory(shown.type, name) },
         onNavigateToAddWallet = onNavigateToAddWallet,
+        tags = { onOpen -> EntryTags(shown.tags, viewModel::onTagsChanged, onOpen, Modifier.padding(horizontal = 16.dp)) },
         photos = { if (shown.recordId.isNotEmpty()) photos(shown.recordId) }
     )
 }
@@ -201,11 +206,15 @@ fun AddTransactionContent(
     onNavigateBack: () -> Unit,
     onNavigateToAddCategory: (name: String) -> Unit,
     onNavigateToAddWallet: () -> Unit = {},
+    tags: @Composable (onOpen: () -> Unit) -> Unit = {},
     photos: @Composable () -> Unit = {}
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
     var choosingCategory by rememberSaveable { mutableStateOf(false) }
+    // For which part of a transaction in several categories
+    var choosingFor by rememberSaveable { mutableStateOf<Int?>(null) }
+    val part = choosingFor?.let { state.parts.getOrNull(it) }
     // Both are kept here, so that the form is as it was after the page with the categories
     val scroll = rememberScrollState()
     val keyboard = rememberEntryKeyboard(opens = !state.isEditMode)
@@ -213,14 +222,15 @@ fun AddTransactionContent(
     if (choosingCategory) {
         CategoryPage(
             categories = state.categories,
-            selectedId = state.categoryId,
+            selectedId = if (part == null) state.categoryId else part.categoryId,
             use = state.habits?.categoryUse.orEmpty(),
             onSelected = { category ->
                 choosingCategory = false
-                actions.onCategorySelected(category)
+                choosingFor?.let { actions.split.onCategorySelected(it, category) } ?: actions.onCategorySelected(category)
             },
             onAddCategory = { name ->
                 choosingCategory = false
+                actions.split.onNewCategory(choosingFor)
                 onNavigateToAddCategory(name)
             },
             onClose = { choosingCategory = false }
@@ -233,8 +243,12 @@ fun AddTransactionContent(
             keyboard = keyboard,
             snackbarHostState = snackbarHostState,
             onNavigateBack = onNavigateBack,
-            onMoreCategories = { choosingCategory = true },
+            onChooseCategory = { place ->
+                choosingFor = place
+                choosingCategory = true
+            },
             onAddWallet = onNavigateToAddWallet,
+            tags = tags,
             photos = photos
         )
     }
@@ -249,8 +263,9 @@ private fun EntryForm(
     keyboard: EntryKeyboard,
     snackbarHostState: SnackbarHostState,
     onNavigateBack: () -> Unit,
-    onMoreCategories: () -> Unit,
+    onChooseCategory: (part: Int?) -> Unit,
     onAddWallet: () -> Unit,
+    tags: @Composable (onOpen: () -> Unit) -> Unit,
     photos: @Composable () -> Unit
 ) {
     val showsForm = state.loadError == null && !state.isLoading && !state.needsWallet
@@ -331,7 +346,8 @@ private fun EntryForm(
                         .padding(bottom = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(GAP)
                 ) {
-                    EntryFields(state, actions, keyboard, scroll::viewportSize, onMoreCategories, onAddWallet, onSave)
+                    EntryFields(state, actions, keyboard, scroll::viewportSize, onChooseCategory, onAddWallet, onSave)
+                    tags(keyboard::stepAside)
                     Box(Modifier.padding(top = 8.dp)) { photos() }
                     if (state.isEditMode && state.canBeRepeated) RepeatButton(actions.onRepeat)
                     keyboard.Effect()
@@ -356,7 +372,7 @@ private fun ColumnScope.EntryFields(
     actions: AddTransactionActions,
     keyboard: EntryKeyboard,
     visibleHeight: () -> Int,
-    onMoreCategories: () -> Unit,
+    onChooseCategory: (part: Int?) -> Unit,
     onAddWallet: () -> Unit,
     onSave: () -> Unit
 ) {
@@ -403,13 +419,7 @@ private fun ColumnScope.EntryFields(
     if (isTransfer) {
         TransferFields(state, actions, onAddWallet, onSave, sides)
     } else if (state.categories.isNotEmpty() && state.habits != null) {
-        CategoryButtons(
-            categories = remember(state.categories, state.habits, state.categoryId, state.storedCategory) { state.quickCategories },
-            selectedId = state.categoryId,
-            onSelected = actions.onCategorySelected,
-            onMore = onMoreCategories,
-            modifier = sides
-        )
+        CategoryFields(state, actions, onChooseCategory, onSave, sides)
     }
 
     DescriptionField(state, actions, visibleHeight, onSave)

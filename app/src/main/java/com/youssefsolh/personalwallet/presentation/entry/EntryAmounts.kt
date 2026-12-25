@@ -34,7 +34,7 @@ internal fun AddTransactionUiState.readFee(): MoneyParser.Result =
     }
 
 /** The amount of a [transaction] that is stored. Null when the wallet on the form has another currency: there the same number is another amount. */
-private fun AddTransactionUiState.amountHere(transaction: Transaction): BigDecimal? {
+internal fun AddTransactionUiState.amountHere(transaction: Transaction): BigDecimal? {
     val storedIn = if (transaction.type == TransactionType.INCOME) transaction.toWalletId else transaction.fromWalletId
     return transaction.amount.takeIf { allWallets.find { it.id == storedIn }?.currency == sourceWallet?.currency }
 }
@@ -73,6 +73,14 @@ private fun AddTransactionUiState.convert(amount: BigDecimal): BigDecimal? {
     }
     return if (from == null || to == null) null else from.convert(amount, to)
 }
+
+/** What arrives at the first rates and at the second ones, when that differs. */
+val AddTransactionUiState.arrivesAtBothRates: Pair<BigDecimal, BigDecimal>?
+    get() {
+        val amount = (readAmount() as? MoneyParser.Result.Ok)?.value?.takeIf { isBetweenCurrencies } ?: return null
+        val to = currencies.find { it.code == destinationWallet?.currency } ?: return null
+        return currencies.find { it.code == sourceWallet?.currency }?.convertAtBoth(amount, to)
+    }
 
 /** The text in the field for what arrived: what the user has typed, otherwise what is expected. */
 val AddTransactionUiState.received: String

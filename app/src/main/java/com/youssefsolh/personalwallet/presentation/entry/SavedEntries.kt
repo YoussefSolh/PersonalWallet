@@ -7,6 +7,7 @@ import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.isSplit
 import com.youssefsolh.personalwallet.domain.usecase.SavedEntry
 import com.youssefsolh.personalwallet.domain.util.cutTo
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
@@ -56,14 +57,20 @@ class SavedEntries @Inject constructor() {
 }
 
 /** Such as "Saved: Coffee · $3.50 · Cash": what, how much and in which wallet, to notice a slip at once. */
-fun savedEntryText(transaction: Transaction, category: Category?, source: Wallet?, destination: Wallet?): UiText {
+fun savedEntryText(
+    transaction: Transaction,
+    category: Category?,
+    source: Wallet?,
+    destination: Wallet?,
+    /** Of a transaction in several categories: those of its parts, in the same order. */
+    partCategories: List<Category?> = emptyList()
+): UiText {
     val what = when {
         transaction.description.isNotEmpty() -> UiText.Plain(transaction.description.shortened())
         transaction.type == TransactionType.TRANSFER && destination != null ->
             uiText(R.string.transaction_transfer_to, destination.name)
-        else -> builtInCategoryNameRes(transaction.categoryId)?.let { uiText(it) }
-            ?: category?.let { UiText.Plain(it.name) }
-            ?: uiText(R.string.category_unknown)
+        transaction.isSplit -> UiText.Listed(transaction.parts.zip(partCategories) { part, of -> nameOf(part.categoryId, of) }.distinct())
+        else -> nameOf(transaction.categoryId, category)
     }
     return uiText(
         R.string.entry_saved,
@@ -72,6 +79,10 @@ fun savedEntryText(transaction: Transaction, category: Category?, source: Wallet
         source?.let { UiText.Plain(it.name) } ?: uiText(R.string.wallet_deleted_name)
     )
 }
+
+private fun nameOf(categoryId: String, category: Category?): UiText = builtInCategoryNameRes(categoryId)?.let { uiText(it) }
+    ?: category?.let { UiText.Plain(it.name) }
+    ?: uiText(R.string.category_unknown)
 
 /** A message has room for two lines. */
 private fun String.shortened(): String =

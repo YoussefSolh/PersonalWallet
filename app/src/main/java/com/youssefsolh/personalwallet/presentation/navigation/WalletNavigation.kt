@@ -74,6 +74,7 @@ import com.youssefsolh.personalwallet.presentation.entry.entryScreens
 import com.youssefsolh.personalwallet.presentation.entry.openForm
 import com.youssefsolh.personalwallet.presentation.exporting.ExportRoute
 import com.youssefsolh.personalwallet.presentation.exporting.exportScreens
+import com.youssefsolh.personalwallet.presentation.forecast.forecastScreens
 import com.youssefsolh.personalwallet.presentation.goals.goals
 import com.youssefsolh.personalwallet.presentation.help.helpScreens
 import com.youssefsolh.personalwallet.presentation.home.PlanningTab
@@ -93,6 +94,10 @@ import com.youssefsolh.personalwallet.presentation.planning.planningScreens
 import com.youssefsolh.personalwallet.presentation.start.FirstStartRoute
 import com.youssefsolh.personalwallet.presentation.start.isBeforeHome
 import com.youssefsolh.personalwallet.presentation.start.startScreens
+import com.youssefsolh.personalwallet.presentation.tags.LocalOpenTag
+import com.youssefsolh.personalwallet.presentation.tags.TagsRoute
+import com.youssefsolh.personalwallet.presentation.tags.tagScreens
+import com.youssefsolh.personalwallet.presentation.tags.transactionsWith
 import com.youssefsolh.personalwallet.presentation.ui.common.FixedPlaceLabel
 import com.youssefsolh.personalwallet.presentation.ui.common.LocalFrameMessages
 import com.youssefsolh.personalwallet.presentation.ui.common.OnEscape
@@ -222,7 +227,14 @@ fun WalletApp(
 
     val savedEntry: SavedEntryViewModel = hiltViewModel()
     val messages = remember { SnackbarHostState() }
-    CompositionLocalProvider(LocalFrameMessages provides messages, LocalPaneState provides remember(isWide) { PaneState(isWide) }) {
+    val openTag: (String) -> Unit = { tag ->
+        navController.currentBackStackEntry?.let { entry -> navController.from(entry) { navigate(transactionsWith(tag)) } }
+    }
+    CompositionLocalProvider(
+        LocalFrameMessages provides messages,
+        LocalOpenTag provides openTag,
+        LocalPaneState provides remember(isWide) { PaneState(isWide) }
+    ) {
         WalletAppScaffold(
             currentTab = currentTab,
             onTabSelected = { navController.openTab(it) },
@@ -413,6 +425,7 @@ private fun NavHostController.walletGraph(panes: Panes, startDestination: Any, o
         listPage<SettingsRoute>(panes, navController) { entry ->
             SettingsScreen(
                 onNavigateBack = { navController.from(entry) { popBackStack() } },
+                onNavigateToTags = { navController.from(entry) { navigate(TagsRoute) } },
                 onNavigateToCategories = { navController.from(entry) { navigate(CategoriesRoute) } },
                 onNavigateToCurrencies = { navController.from(entry) { navigate(CurrenciesRoute) } },
                 onNavigateToLeft = { navController.from(entry) { navigate(LeftRoute) } },
@@ -437,6 +450,8 @@ private fun NavHostController.walletGraph(panes: Panes, startDestination: Any, o
         planningScreens(navController)
 
         leftScreens(navController)
+
+        forecastScreens(navController)
 
         people(navController, panes)
 
@@ -490,6 +505,7 @@ private fun NavHostController.walletGraph(panes: Panes, startDestination: Any, o
         compareScreens(navController)
 
         deletedScreens(navController)
+        tagScreens(navController)
 
         entryScreens(navController)
 

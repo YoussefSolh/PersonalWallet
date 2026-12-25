@@ -43,6 +43,8 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.BudgetStatus
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
+import com.youssefsolh.personalwallet.presentation.forecast.ForecastLine
+import com.youssefsolh.personalwallet.presentation.forecast.ForecastRoute
 import com.youssefsolh.personalwallet.presentation.home.transactionsOf
 import com.youssefsolh.personalwallet.presentation.navigation.AddPersonDebtRoute
 import com.youssefsolh.personalwallet.presentation.navigation.AddRecurringRoute
@@ -137,6 +139,8 @@ fun PlanningContent(
                 ) { DebtLine(it, onClick = { onOpen(PersonDebtRoute(it.item.debt.id)) }) }
 
                 goals()
+
+                ForecastLine(onOpen = { onOpen(ForecastRoute) })
             }
         )
     }

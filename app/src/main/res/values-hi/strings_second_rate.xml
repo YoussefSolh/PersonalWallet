@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="second_rate">दूसरा रेट</string>
+    <string name="second_rate_label">%2$d %1$s का दूसरा रेट</string>
+    <string name="second_rate_hint">आप इसे खाली छोड़ सकते हैं। यह ऐसी करेंसी के लिए है जिसका एक आधिकारिक रेट है और एक वह जो आपको असल में मिलता है। ऑनलाइन अपडेट इसे कभी नहीं बदलता।</string>
+    <string name="second_rate_use">दूसरे रेट से बदलें</string>
+    <string name="second_rate_on">कुल रकम, रिपोर्ट और ट्रांसफ़र में दूसरा रेट इस्तेमाल होता है।</string>
+    <string name="second_rate_off">कुल रकम, रिपोर्ट और ट्रांसफ़र में पहला रेट इस्तेमाल होता है।</string>
+    <string name="second_rate_line">दूसरा रेट: %1$s</string>
+    <string name="second_rate_choice_first">पहले रेट पर: %1$s</string>
+    <string name="second_rate_choice_second">दूसरे रेट पर: %1$s</string>
+    <string name="export_column_uses_second_rate">दूसरे रेट से बदली गई</string>
+    <string name="help_second_rate_question">मेरी करेंसी का एक आधिकारिक रेट है, पर मुझे दूसरा मिलता है। क्या करूँ?</string>
+    <string name="help_second_rate_answer">%1$s में “%2$s” के तहत करेंसी खोलें और दूसरा रेट डालें। “%3$s” स्विच तय करता है कि कुल रकम और रिपोर्ट में दोनों में से कौन सा रेट गिना जाए। दो करेंसी के बीच ट्रांसफ़र में आप एक टैप से कोई भी चुन सकते हैं। दूसरा रेट सिर्फ़ आप ही बदलते हैं।</string>
+</resources>

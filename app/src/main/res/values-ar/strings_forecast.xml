@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="forecast_title">الأشهر الاثنا عشر القادمة</string>
+    <string name="forecast_line">كيف قد يتطوّر رصيدك</string>
+    <string name="forecast_end">الرصيد في %1$s</string>
+    <string name="forecast_about">حوالي %1$s</string>
+    <string name="forecast_today_balance">اليوم: %1$s</string>
+    <string name="forecast_lowest">أدنى رصيد في نهاية شهر: حوالي %1$s، في %2$s</string>
+    <string name="forecast_chart_title">الرصيد في نهاية كل شهر</string>
+    <string name="forecast_chart_description">رسم خطي لرصيدك خلال الأشهر الاثني عشر القادمة. عرض الجدول يسرد المبالغ.</string>
+    <string name="forecast_chart_hint">اضغط على الرسم لعرض المبلغ.</string>
+    <string name="forecast_readout">%1$s: حوالي %2$s</string>
+    <string name="forecast_today">اليوم</string>
+    <string name="forecast_flows">الداخل: %1$s · الخارج: %2$s</string>
+    <string name="forecast_estimate_title">حساب المصاريف اليومية</string>
+    <string name="forecast_estimate_message">تقدير: حوالي %1$s في الشهر. هذا هو المتوسط من %2$s إلى %3$s، دون المعاملات المتكررة.</string>
+    <string name="forecast_estimate_missing">المصاريف اليومية غير محسوبة بعد. يحتاج التطبيق إلى مصاريف شهر كامل لتقديرها.</string>
+    <string name="forecast_no_income">لا يُحسب أي دخل لأنه لا يوجد دخل متكرر في التطبيق.</string>
+    <string name="forecast_explained_title">ما الذي يشمله</string>
+    <string name="forecast_explained">المحافظ الداخلة في إجماليك، مع ما هو مستحق على بطاقات الائتمان. والمعاملات المتكررة والفواتير، والديون التي لها تاريخ استحقاق، والمعاملات ذات التاريخ اللاحق. أما المال الذي كان يجب أن يُردّ إليك من قبل فلا يُحسب.</string>
+    <string name="forecast_uncertain">هذا محسوب مما أدخلته. ولا أحد يعرف ما سيحدث فعلًا.</string>
+    <string name="forecast_no_wallets">لا توجد محفظة تدخل في إجماليك، فلا يوجد ما يُبدأ منه.</string>
+    <string name="forecast_load_failed">تعذّر حساب الأشهر الاثني عشر القادمة.</string>
+</resources>

@@ -61,7 +61,7 @@ class GetReportUseCase @Inject constructor(
                     granularity = granularity,
                     hasConvertedAmounts = period.hasConvertedAmounts,
                     withoutRate = period.withoutRate,
-                    transactionCount = period.rows.size
+                    transactionCount = period.count(period.rows)
                 )
             )
         } catch (e: CancellationException) {
@@ -87,7 +87,7 @@ class GetReportUseCase @Inject constructor(
                 categoryId = categoryId,
                 category = byId[categoryId],
                 totalAmount = amount,
-                transactionCount = rows.size,
+                transactionCount = period.count(rows),
                 share = if (totalExpense.signum() > 0) {
                     amount.divide(totalExpense, 4, RoundingMode.HALF_UP).toDouble()
                 } else {
@@ -99,8 +99,8 @@ class GetReportUseCase @Inject constructor(
 
         // The id settles ties, so equal amounts keep one order from load to load
         val largestFirst = compareByDescending<CategorySpending> { it.totalAmount }.thenBy { it.categoryId }
-        return expenses.groupBy { tree.mainIdOf(it.transaction.categoryId) }.map { (mainId, rows) ->
-            val rowsOfParts = rows.groupBy { it.transaction.categoryId }
+        return expenses.groupBy { tree.mainIdOf(it.categoryId) }.map { (mainId, rows) ->
+            val rowsOfParts = rows.groupBy { it.categoryId }
             val parts = if (rowsOfParts.keys == setOf(mainId)) {
                 emptyList()
             } else {

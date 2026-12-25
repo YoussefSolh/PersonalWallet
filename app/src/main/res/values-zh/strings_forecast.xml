@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="forecast_title">未来十二个月</string>
+    <string name="forecast_line">你的余额可能如何变化</string>
+    <string name="forecast_end">%1$s 的余额</string>
+    <string name="forecast_about">约 %1$s</string>
+    <string name="forecast_today_balance">今天：%1$s</string>
+    <string name="forecast_lowest">月末最低：约 %1$s，%2$s</string>
+    <string name="forecast_chart_title">每月月末余额</string>
+    <string name="forecast_chart_description">折线图，显示未来十二个月你的余额。表格视图会列出具体金额。</string>
+    <string name="forecast_chart_hint">点按图表可查看金额。</string>
+    <string name="forecast_readout">%1$s：约 %2$s</string>
+    <string name="forecast_today">今天</string>
+    <string name="forecast_flows">流入：%1$s · 流出：%2$s</string>
+    <string name="forecast_estimate_title">计入日常支出</string>
+    <string name="forecast_estimate_message">估算：每月约 %1$s。这是 %2$s 至 %3$s 的平均值，不含定期交易。</string>
+    <string name="forecast_estimate_missing">日常支出尚未计入。应用需要一整月的支出记录才能估算。</string>
+    <string name="forecast_no_income">未计入任何收入，因为应用中没有定期收入。</string>
+    <string name="forecast_explained_title">包含哪些内容</string>
+    <string name="forecast_explained">计入总额的钱包，包括信用卡欠款；定期交易和账单、有到期日的债务，以及日期在将来的交易。别人早该还给你的钱不计入。</string>
+    <string name="forecast_uncertain">这是根据你录入的内容计算的。没有人知道实际会怎样。</string>
+    <string name="forecast_no_wallets">没有钱包计入总额，因此无从算起。</string>
+    <string name="forecast_load_failed">无法计算未来十二个月。</string>
+</resources>

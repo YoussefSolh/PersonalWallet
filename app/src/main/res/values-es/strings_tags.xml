@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tags_title">Etiquetas</string>
+    <string name="tags_hint">Cámbiales el nombre o elimínalas</string>
+    <string name="tags_load_failed">No se pudieron cargar las etiquetas.</string>
+    <string name="tags_empty_title">Aún no hay etiquetas</string>
+    <string name="tags_empty_message">Una etiqueta reúne lo que va junto, como unas vacaciones, aunque esté en varias categorías y billeteras. Las etiquetas se agregan en el formulario de una transacción.</string>
+    <string name="tag_add">Agregar etiqueta</string>
+    <string name="tag_add_named">Agregar “%1$s”</string>
+    <string name="tags_choose_title">Etiquetas</string>
+    <string name="tag_type_label">Buscar o nueva etiqueta</string>
+    <string name="tags_full">Una transacción puede tener hasta %1$d etiquetas.</string>
+    <string name="cd_tag_remove">Quitar la etiqueta %1$s</string>
+    <string name="cd_tag_open">Ver todas las transacciones que la tienen</string>
+    <string name="cd_tag_rename">Cambiar el nombre de la etiqueta %1$s</string>
+    <string name="cd_tag_delete">Eliminar la etiqueta %1$s</string>
+    <string name="tag_rename_title">Cambiar nombre de la etiqueta</string>
+    <string name="tag_name_label">Nombre de la etiqueta</string>
+    <string name="tag_will_join">Ya hay una etiqueta “%1$s”. Las dos serán una sola.</string>
+    <string name="tag_renamed">Se cambió el nombre de la etiqueta</string>
+    <string name="tags_joined">Las dos etiquetas ahora son una</string>
+    <string name="tag_deleted">Etiqueta eliminada. Las transacciones siguen ahí.</string>
+    <string name="tag_change_failed">No se pudo cambiar la etiqueta.</string>
+    <string name="tag_filter">Etiqueta</string>
+    <string name="filter_all_tags">Todas las etiquetas</string>
+    <string name="export_column_tags">Etiquetas</string>
+    <string name="help_tags_question">¿Cómo veo cuánto costaron unas vacaciones?</string>
+    <string name="help_tags_answer">Pon la misma etiqueta a todo lo que forma parte de ellas, con “%3$s” en el formulario de una transacción, en cualquier categoría y billetera. Toca la etiqueta en una transacción, o en “%2$s” dentro de %1$s, para ver todo y cuánto suma.</string>
+</resources>

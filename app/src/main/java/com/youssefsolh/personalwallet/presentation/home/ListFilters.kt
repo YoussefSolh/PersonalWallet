@@ -44,6 +44,7 @@ data class ListFilters(
     /** With the categories below it, unless [withoutSubcategories]. */
     val categoryId: String? = null,
     val withoutSubcategories: Boolean = false,
+    val tag: String? = null,
     /** Set when the list explains a number in a report: it then shows just what the report counts. */
     val onlyInReports: Boolean = false,
     /** Only what the user has not found at the bank yet. */
@@ -51,7 +52,7 @@ data class ListFilters(
 ) {
     /** How many of them the user sees and can take away. */
     val count: Int
-        get() = listOf(type != null, period != TransactionPeriod.ALL, walletId != null, categoryId != null, onlyUnchecked).count { it }
+        get() = listOf(type != null, period != TransactionPeriod.ALL, walletId != null, categoryId != null, tag != null, onlyUnchecked).count { it }
 
     fun toFilter(
         text: String,
@@ -61,7 +62,9 @@ data class ListFilters(
         /** And for the fee of a transfer. */
         feeName: String,
         periods: Periods,
-        now: Long
+        now: Long,
+        /** Every way the [tag] is written. */
+        tagSpellings: Set<String> = emptySet()
     ): TransactionFilter {
         val range = if (period == TransactionPeriod.CUSTOM) days else period.range(periods, now)
         val wanted = text.forSearch()
@@ -80,6 +83,8 @@ data class ListFilters(
                 withoutSubcategories -> setOf(categoryId)
                 else -> CategoryTree(categories).withChildren(categoryId)
             },
+            // Also itself, or a tag that is gone would find everything
+            tagSpellings = if (tag == null) emptySet() else tagSpellings + tag,
             start = range?.start,
             end = range?.end,
             onlyInReports = onlyInReports,
@@ -96,6 +101,7 @@ data class ListFilters(
         "wallet" to walletId,
         "category" to categoryId,
         "categoryOnly" to withoutSubcategories.toString(),
+        "tag" to tag,
         "inReports" to onlyInReports.toString(),
         "unchecked" to onlyUnchecked.toString()
     )
@@ -111,6 +117,7 @@ data class ListFilters(
                 walletId = form["wallet"],
                 categoryId = form["category"],
                 withoutSubcategories = form["categoryOnly"].toBoolean(),
+                tag = form["tag"],
                 onlyInReports = form["inReports"].toBoolean(),
                 onlyUnchecked = form["unchecked"].toBoolean()
             )
