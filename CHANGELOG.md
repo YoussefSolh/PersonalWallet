@@ -13,8 +13,8 @@ What each version means for the people who use the app. The form follows
   by itself. What is not clear stays empty. "Undo" brings back the form and the sentence.
 - You can also say the sentence: the microphone on your keyboard types into the same field. The app itself
   never hears your voice and needs no permission.
-- It works in all ten languages of the app, with digits and with number words, on the phone and without the
-  internet. The sentence is not kept.
+- It works in nine of the ten languages of the app; Russian is still missing. It understands digits and
+  number words, on the phone and without the internet. The sentence is not kept.
 
 ## [0.4.0] - 2026-12-25
 

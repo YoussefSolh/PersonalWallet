@@ -6,10 +6,13 @@ import androidx.datastore.preferences.core.emptyPreferences
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import com.youssefsolh.personalwallet.BuildConfig
+import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.presentation.home.HomeNotice
+import com.youssefsolh.personalwallet.presentation.ui.screen.sectionsIn
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import java.util.Locale
 import org.junit.Test
 
 class WhatsNewTest {
@@ -55,10 +58,27 @@ class WhatsNewTest {
     }
 
     @Test
-    fun `where sentences are not read, they are no news`() {
+    fun `where sentences are not read, neither the news nor help nor the privacy page speak of them`() {
         assertThat(WhatsNew.shownIn("en")).isEqualTo(WhatsNew.entries)
-        assertThat(WhatsNew.shownIn("de")).doesNotContain(WhatsNew.V0_5_0)
-        assertThat(WhatsNew.shownIn("de")).contains(WhatsNew.V0_4_0)
+        for (language in listOf("ru", "de")) {
+            assertThat(WhatsNew.shownIn(language)).isEqualTo(WhatsNew.entries - WhatsNew.V0_5_0)
+            assertThat(HelpTopic.shownIn(language)).isEqualTo(HelpTopic.entries - HelpTopic.SENTENCE)
+            assertThat(sectionsIn("en") - sectionsIn(language).toSet()).containsExactly(R.string.privacy_sentence_title to R.string.privacy_sentence_text)
+        }
+        assertThat(HelpTopic.shownIn("en")).isEqualTo(HelpTopic.entries)
+    }
+
+    @Test
+    fun `Home does not point to news that the language leaves out`() = runTest {
+        val before = Locale.getDefault()
+        try {
+            Locale.setDefault(Locale.forLanguageTag("ru"))
+            assertThat(shown()).isNull()
+            Locale.setDefault(Locale.ENGLISH)
+            assertThat(shown()).isNotNull()
+        } finally {
+            Locale.setDefault(before)
+        }
     }
 
     @Test

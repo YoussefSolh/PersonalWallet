@@ -79,7 +79,12 @@ enum class HelpTopic(@StringRes val question: Int, @StringRes val answer: Int, @
         R.string.reports_title, R.string.pdf_title, R.string.pdf_transactions_title
     ),
     DELETE(R.string.help_delete_question, R.string.help_delete_answer, R.string.settings_title, R.string.settings_delete_data),
-    WHERE(R.string.help_where_question, R.string.help_where_answer)
+    WHERE(R.string.help_where_question, R.string.help_where_answer);
+
+    companion object {
+        /** Without questions about what the app does not offer in this language. */
+        fun shownIn(language: String): List<HelpTopic> = entries.filter { it != SENTENCE || SentenceWords.isOffered(language) }
+    }
 }
 
 @Composable
@@ -117,8 +122,7 @@ fun HelpContent(
                 .verticalScroll(rememberScrollState())
                 .inTheMiddle()
         ) {
-            val language = LocalConfiguration.current.locales[0].language
-            HelpTopic.entries.filter { it != HelpTopic.SENTENCE || SentenceWords.isOffered(language) }.forEach { topic ->
+            HelpTopic.shownIn(LocalConfiguration.current.locales[0].language).forEach { topic ->
                 Question(topic = topic, isOpen = topic in open, onToggle = { onToggle(topic) })
                 HorizontalDivider()
             }

@@ -27,7 +27,7 @@ two rates, tags hold together what belongs to a journey, and there are a look at
 months, more widgets and a layout for tablets. The database gets new columns, and nothing in it changes.
 
 **0.5: in one sentence.** "Coffee 3.50 yesterday cash", typed or spoken through the keyboard, fills in the form
-of a transaction. It is understood on the phone, in all ten languages.
+of a transaction. It is understood on the phone, in nine of the ten languages. Russian follows when it reaches the goal.
 
 **0.9: closed test.** At least twelve people use the app for fourteen days. Large text, a
 screen reader and every language are checked by people, not only by tests.

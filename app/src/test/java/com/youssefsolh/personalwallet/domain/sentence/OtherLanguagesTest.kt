@@ -223,10 +223,12 @@ class OtherLanguagesTest {
     }
 
     @Test
-    fun `every language that is offered has words`() {
-        for (language in SentenceWords.offered) assertWithMessage(language).that(SentenceWords.of(language)).isNotNull()
+    fun `every language has words, and those that reached the goal are offered`() {
+        for (language in LANGUAGES_WITH_WORDS) assertWithMessage(language).that(SentenceWords.of(language)).isNotNull()
         assertThat(SentenceWords.isOffered("in")).isTrue()
         assertThat(SentenceWords.isOffered("de")).isFalse()
+        // Its rules are there and are tested, but it missed the third exam
+        assertThat(LANGUAGES_WITH_WORDS - SentenceWords.offered).containsExactly("ru")
         assertThat(SentenceReader().read("Kaffee 3,50", "de", SentenceContext(now = 0)).amount).isNull()
     }
 }

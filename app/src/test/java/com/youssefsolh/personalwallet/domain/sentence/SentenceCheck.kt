@@ -5,6 +5,9 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import java.util.TimeZone
 
+/** Those the app offers, and those that only wait for a better exam. */
+internal val LANGUAGES_WITH_WORDS = SentenceWords.offered + "ru"
+
 /**
  * Reads sentences for a test and compares what was understood. It is Wednesday, 16 December 2026,
  * 15:00 in Cairo. Days are given as days ago.

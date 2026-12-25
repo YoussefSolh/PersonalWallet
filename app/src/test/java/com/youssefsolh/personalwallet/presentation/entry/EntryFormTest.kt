@@ -238,6 +238,13 @@ class EntryFormTest {
     }
 
     @Test
+    @Config(qualifiers = "ru")
+    fun `there is no sentence in a language that has not reached the goal`() {
+        open()
+        button(R.string.sentence_open).assertDoesNotExist()
+    }
+
+    @Test
     @Config(qualifiers = "de")
     fun `there is no sentence in a language without words for it`() {
         open()

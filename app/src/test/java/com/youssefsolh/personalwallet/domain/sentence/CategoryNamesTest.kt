@@ -7,10 +7,10 @@ import com.youssefsolh.personalwallet.domain.util.LocalDays
 import java.io.File
 import org.junit.Test
 
-/** The names of the built-in categories, as the app writes them, in every language that reads sentences. */
+/** The names of the built-in categories, as the app writes them, in every language that has words. */
 class CategoryNamesTest {
 
-    private val folders = SentenceWords.offered.associateWith { language ->
+    private val folders = LANGUAGES_WITH_WORDS.associateWith { language ->
         when (language) {
             "en" -> "values"
             "id" -> "values-in"

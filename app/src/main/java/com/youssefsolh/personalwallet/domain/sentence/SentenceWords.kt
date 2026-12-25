@@ -193,8 +193,11 @@ class SentenceWords(
             "iphone, ipad, galaxy, pixel, airpods, macbook, playstation, ps, xbox, gta, fifa, windows, rtx, gtx, ryzen, levis, levi's, boeing, airbus, " +
                 "redmi, redmi note, poco, xiaomi, huawei, oppo, realme, kindle, air max, office"
 
-        /** The languages in which the app offers to read a sentence, by their two-letter codes. */
-        val offered: Set<String> = setOf("en", "ar", "es", "fr", "pt", "ru", "id", "hi", "bn", "zh")
+        /**
+         * The languages in which the app offers to read a sentence, by their two-letter codes. There are words for Russian as
+         * well, but it has not reached the goal yet, see docs/DECISIONS.md.
+         */
+        val offered: Set<String> = setOf("en", "ar", "es", "fr", "pt", "id", "hi", "bn", "zh")
 
         /** Whether the app offers it in this language. Older versions of Java call Indonesian "in". */
         fun isOffered(language: String): Boolean = (if (language == "in") "id" else language) in offered

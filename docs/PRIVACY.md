@@ -146,7 +146,7 @@ the photos in it.
 
 ## An entry as a sentence
 
-You can write an income or an expense as a sentence, such as "coffee 3.50 yesterday cash". The app reads
+In most of its languages the app lets you write an income or an expense as a sentence, such as "coffee 3.50 yesterday cash". The app reads
 it on your device, fills in the form with it and does not keep it: only what you save in the form is
 stored. While you are still writing, Android may hold the unfinished form, as it does with every form, so
 that it is there again after a break. The sentence is written into no log and sent nowhere.

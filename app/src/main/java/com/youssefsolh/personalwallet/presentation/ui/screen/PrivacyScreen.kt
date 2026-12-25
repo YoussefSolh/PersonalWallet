@@ -13,9 +13,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.sentence.SentenceWords
 import com.youssefsolh.personalwallet.presentation.help.Website
 import com.youssefsolh.personalwallet.presentation.help.rememberPage
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
@@ -44,7 +46,7 @@ fun PrivacyScreen(onNavigateBack: () -> Unit) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            SECTIONS.forEach { (title, text) ->
+            sectionsIn(LocalConfiguration.current.locales[0].language).forEach { (title, text) ->
                 SectionHeading(text = stringResource(title), modifier = Modifier.padding(top = 8.dp))
                 Text(text = stringResource(text), style = MaterialTheme.typography.bodyMedium)
             }
@@ -70,3 +72,7 @@ private val SECTIONS = listOf(
     R.string.privacy_kept_title to R.string.privacy_kept_text,
     R.string.privacy_delete_title to R.string.privacy_delete_text
 )
+
+/** The part about sentences is only there where the app reads them. */
+internal fun sectionsIn(language: String): List<Pair<Int, Int>> =
+    SECTIONS.filter { (title, _) -> title != R.string.privacy_sentence_title || SentenceWords.isOffered(language) }

@@ -226,7 +226,7 @@ class UnclearSentencesTest {
     fun `no text makes the reader stumble`() {
         val random = Random(7)
         val signs = listOf("5", "12", "3.50", "1,200", "0", "00", "999999999", "2026", ".5", ",9", "1 000", "$", "€", "#", "-", "/", ":", "x", "%", "+", "(", "٣", "५", "'", "½", "😀", "\uD83D", "\u200F", "\u0301")
-        for (language in SentenceWords.offered) {
+        for (language in LANGUAGES_WITH_WORDS) {
             val words = SentenceWords.of(language)!!
             val lists = with(words) {
                 listOf(numbers, numberJoins, fractionsAfter, fractionsBefore, dayWords, afterAgo, beforeAgo, dayNumbers, smallCoins, pointWords, countedThings, sharedBy, settling, tomorrow, more, or, times, wages, received) +

@@ -415,7 +415,7 @@ private fun ColumnScope.EntryFields(
 
     val suggestions = remember(state) { state.suggestions }
     val offersSentence = wording != null && state.offersSentence
-    AnimatedVisibility(visible = state.sentence == null && (suggestions.isNotEmpty() || offersSentence)) {
+    AnimatedVisibility(visible = (state.sentence == null || wording == null) && (suggestions.isNotEmpty() || offersSentence)) {
         SuggestionChips(
             suggestions = suggestions,
             showsAmount = state::takesAmountOf,

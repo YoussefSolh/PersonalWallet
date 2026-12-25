@@ -249,10 +249,16 @@ fine, but it should be made on purpose.
 - **The rules are the same for all languages, and the words are data** (`domain/sentence/words`), one file for
   each. A language is offered only when it reaches the goal on sentences that the author of the rules has not
   seen: at least 95 percent of the amounts right and no more than 1 percent wrong. `SentenceWords.offered` is
-  that list; in any other language the button is not there. The rules at commit 89eb9aa were judged that way: of
-  2,000 sentences in ten languages 1,983 amounts were right, 11 empty and 6 wrong. The sentences are part of the
-  tests since then (`SentenceExamTest`), so they only show that nothing gets worse. To judge a later version
-  takes new sentences that nobody who works on the rules has seen.
+  that list; in any other language the button is not there.
+- **Three exams have judged the rules**, each with new sentences that their author had not seen. They are tests since
+  then (`SentenceExamTest`), so they only show that nothing gets worse. A later version takes new ones.
+  - The first at commit 89eb9aa, 200 sentences in each of ten languages: 1,983 amounts right, 11 empty, 6 wrong. All passed.
+  - The second at c34aeac, 60 in each, most of them with several numbers, because two bare numbers now leave the
+    amount empty: 539 right, 50 empty, 11 wrong. Russian and Indonesian missed it with 2 wrong each.
+  - The third at 46fb7d4, 60 more for these two: Indonesian passed without a wrong one, Russian missed it with 2 wrong.
+- **Russian is not offered yet.** Its words and exams stay, and a new exam decides. What still goes wrong: two purchases
+  joined by "and", the price of one piece when "each" follows the number of pieces, the abbreviation for watt, which
+  is also the one for Tuesday, and a space between thousands in some places.
 - **The sentence fills in the form and saves nothing.** The app says what it has understood, and one tap brings
   back the form and the sentence, until something else is changed.
 - **A transfer or a debt is named, not guessed.** Both need two sides, and a form of their own asks for them.
