@@ -171,6 +171,8 @@ class CardBillsTest {
         assertThat(card.bills("2026-04-06", change("2026-03-20", "-1"))).containsExactly(
             "2026-04-05 to 2026-04-20: 201.00 open of 201.00", "2026-05-05 to 2026-05-20: 0 open of 0"
         ).inOrder()
+        // The clock was wrong when it was added
+        assertThat(card(start = "-7", since = "2027-01-01T09:00").bills("2026-03-10")).containsExactly("2026-04-05 to 2026-04-20: 7 open of 7")
         assertThat(card(start = "15").on("2026-03-10").credit).isEqualTo(BigDecimal("15"))
     }
 

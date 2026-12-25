@@ -1,0 +1,10 @@
+testDebugUnitTest
+--tests
+*LongUseTest
+--tests
+*CardBillsTest
+--tests
+*CardPicturesTest
+-PlongUse=250x120
+-PlongUse.first=1000
+--continue
