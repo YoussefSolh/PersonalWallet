@@ -45,17 +45,19 @@ baselineProfile {
     dexLayoutOptimization = true
 }
 
-// Where users reach the maker of the app. Empty in gradle.properties until it is known
-fun contactValue(name: String): String = "\"" + providers.gradleProperty("app.$name").getOrElse("").trim() + "\""
+// What the app is called and where users reach its maker, from gradle.properties. The addresses are empty until they are known
+fun appValue(name: String): String = providers.gradleProperty("app.$name").getOrElse("").trim()
+fun quoted(name: String): String = "\"" + appValue(name) + "\""
 
 android {
+    // Where the code lies, which nobody sees. It stays when the app gets another application id
     namespace = "com.youssefsolh.personalwallet"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {
-        applicationId = "com.youssefsolh.personalwallet"
+        applicationId = appValue("applicationId")
         minSdk = 24
         // The rules of Android 17 come with tests of their own
         //noinspection OldTargetApi
@@ -68,9 +70,10 @@ android {
             useSupportLibrary = true
         }
 
-        buildConfigField("String", "SUPPORT_EMAIL", contactValue("supportEmail"))
-        buildConfigField("String", "WEBSITE", contactValue("website"))
-        buildConfigField("String", "SOURCE_URL", contactValue("sourceUrl"))
+        buildConfigField("String", "PLAIN_NAME", quoted("plainName"))
+        buildConfigField("String", "SUPPORT_EMAIL", quoted("supportEmail"))
+        buildConfigField("String", "WEBSITE", quoted("website"))
+        buildConfigField("String", "SOURCE_URL", quoted("sourceUrl"))
 
         ndk {
             // The processors of phones and of emulators

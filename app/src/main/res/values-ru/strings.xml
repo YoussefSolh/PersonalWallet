@@ -41,7 +41,7 @@
     <string name="error_currency_in_use">Эту валюту ещё использует кошелёк, цель накоплений, бюджет или долг, поэтому её нельзя удалить.</string>
     <string name="error_currency_not_deletable">Это ваша основная валюта. Сначала сделайте основной другую.</string>
     <string name="error_currency_no_rate">У этой валюты пока нет курса. Сначала введите его, а затем сделайте валюту основной.</string>
-    <string name="error_not_a_backup_file">Этот файл не является копией приложения «Личный кошелёк».</string>
+    <string name="error_not_a_backup_file">Этот файл не является копией этого приложения.</string>
     <string name="error_nothing_to_undo">Данные, которые были до восстановления, уже не хранятся.</string>
     <string name="error_undo_not_possible">Отменить уже нельзя: долг изменился.</string>
     <string name="error_backup_newer_version">Эта копия создана более новой версией приложения. Обновите приложение, чтобы её восстановить.</string>
@@ -52,14 +52,14 @@
     <string name="type_transfer">Перевод</string>
 
     <!-- Startup and app lock -->
-    <string name="startup_failed_title">Не удалось открыть данные приложения</string>
+    <string name="startup_failed_title">Не удалось открыть данные приложения «%1$s»</string>
     <string name="recovery_title">Не удалось открыть ваши данные</string>
     <string name="recovery_message">Приложение не может прочитать данные, сохранённые на этом устройстве, поэтому открылось пустым. Старые данные сохранены, а не удалены. Если у вас есть копия, её можно восстановить на следующем экране.</string>
-    <string name="lock_title">Приложение заблокировано</string>
+    <string name="lock_title">Приложение «%1$s» заблокировано</string>
     <string name="lock_unlock">Разблокировать</string>
     <string name="lock_unavailable">Приложение использует блокировку экрана устройства, а она больше не настроена. Чтобы открыть приложение, задайте PIN-код, графический ключ, пароль или отпечаток пальца.</string>
     <string name="lock_open_settings">Открыть настройки безопасности</string>
-    <string name="lock_prompt_title">Разблокировать «Личный кошелёк»</string>
+    <string name="lock_prompt_title">Разблокировать «%1$s»</string>
 
     <!-- Home -->
     <string name="dashboard_total_balance">Общий баланс</string>

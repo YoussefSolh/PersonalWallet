@@ -41,7 +41,7 @@
     <string name="error_currency_in_use">Cette devise est encore utilisée par un portefeuille, un objectif d\'épargne, un budget ou une dette et ne peut pas être supprimée.</string>
     <string name="error_currency_not_deletable">C\'est votre devise par défaut. Définissez-en d\'abord une autre par défaut.</string>
     <string name="error_currency_no_rate">Cette devise n\'a pas encore de taux de change. Saisissez-en un d\'abord, puis définissez-la par défaut.</string>
-    <string name="error_not_a_backup_file">Ce fichier n\'est pas une sauvegarde de Portefeuille personnel.</string>
+    <string name="error_not_a_backup_file">Ce fichier n\'est pas une sauvegarde de cette application.</string>
     <string name="error_nothing_to_undo">Les données d\'avant la restauration ne sont plus conservées.</string>
     <string name="error_undo_not_possible">Cette action ne peut plus être annulée, car la dette a changé.</string>
     <string name="error_backup_newer_version">Cette sauvegarde a été créée avec une version plus récente de l\'application. Mettez l\'application à jour pour la restaurer.</string>
@@ -52,14 +52,14 @@
     <string name="type_transfer">Transfert</string>
 
     <!-- Startup and app lock -->
-    <string name="startup_failed_title">Portefeuille personnel n\'a pas pu ouvrir ses données</string>
+    <string name="startup_failed_title">%1$s n\'a pas pu ouvrir ses données</string>
     <string name="recovery_title">Vos données n\'ont pas pu être ouvertes</string>
     <string name="recovery_message">L\'application ne peut pas lire les données enregistrées sur cet appareil, elle a donc démarré vide. Les anciennes données sont conservées, pas supprimées. Si vous avez une sauvegarde, vous pouvez la restaurer sur l\'écran suivant.</string>
-    <string name="lock_title">Portefeuille personnel est verrouillé</string>
+    <string name="lock_title">L\'application %1$s est verrouillée</string>
     <string name="lock_unlock">Déverrouiller</string>
     <string name="lock_unavailable">Le verrouillage de l\'application utilise le verrouillage de l\'écran de cet appareil, qui n\'est plus configuré. Configurez un code PIN, un schéma, un mot de passe ou une empreinte digitale pour ouvrir l\'application.</string>
     <string name="lock_open_settings">Ouvrir les paramètres de sécurité</string>
-    <string name="lock_prompt_title">Déverrouiller Portefeuille personnel</string>
+    <string name="lock_prompt_title">Déverrouiller %1$s</string>
 
     <!-- Home -->
     <string name="dashboard_total_balance">Solde total</string>

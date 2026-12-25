@@ -155,7 +155,7 @@ class MainActivityTest {
     private val home get() = tab(R.string.nav_home)
     /** The title of the screen. The gear that leads to it has a description, but no text. */
     private val settings get() = hasText(name(R.string.settings_title))
-    private val lockScreen get() = hasText(name(R.string.lock_title))
+    private val lockScreen get() = hasText(app.getString(R.string.lock_title, name(R.string.app_name)))
     private val walletName get() = hasText(name(R.string.wallet_name_label)) and hasSetTextAction()
     private val firstScreen get() = hasText(name(R.string.first_start_begin)) and hasClickAction()
     private val firstWallet get() = hasContentDescription(name(R.string.first_wallet_name), substring = true)

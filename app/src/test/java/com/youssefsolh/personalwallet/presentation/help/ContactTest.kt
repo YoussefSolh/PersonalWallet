@@ -10,6 +10,7 @@ import android.os.Build
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.BuildConfig
+import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.presentation.ui.common.AppLanguage
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,7 +28,7 @@ class ContactTest {
     @Test
     fun `a question starts with the versions of the app and of Android, and with nothing else`() {
         val message = Contact.question(context)
-        assertThat(message.subject).isEqualTo("Question about Personal Wallet")
+        assertThat(message.subject).isEqualTo("Question about ${context.getString(R.string.app_name)}")
         assertThat(message.text).isEqualTo(
             "\n\n\nApp version: ${BuildConfig.VERSION_NAME}\nAndroid version: ${Build.VERSION.RELEASE}"
         )
@@ -76,7 +77,7 @@ class ContactTest {
         @Suppress("DEPRECATION")
         val send = chooser.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
         assertThat(send.action).isEqualTo(Intent.ACTION_SEND)
-        assertThat(send.getStringExtra(Intent.EXTRA_SUBJECT)).isEqualTo("Personal Wallet closed unexpectedly")
+        assertThat(send.getStringExtra(Intent.EXTRA_SUBJECT)).isEqualTo("${context.getString(R.string.app_name)} closed unexpectedly")
         assertThat(send.getStringExtra(Intent.EXTRA_TEXT)).isEqualTo("What: crash")
     }
 

@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.data.pdf
 
 import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.BuildConfig
 import com.youssefsolh.personalwallet.domain.pdf.PdfChoice
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
 import com.youssefsolh.personalwallet.testutil.FixedTime
@@ -46,7 +47,7 @@ class WatchedStreamTest {
     @Test
     fun `the name of the file says which days it is about`() {
         fun name(from: String, to: String) = PdfReportMaker.fileName(PdfChoice(ReportBuckets.Range(time.at(from), time.at(to) - 1)))
-        assertThat(name("2026-03-01", "2026-04-01")).isEqualTo("personal-wallet-report-2026-03-01-to-2026-03-31.pdf")
-        assertThat(name("2026-03-01", "2026-03-02")).isEqualTo("personal-wallet-report-2026-03-01.pdf")
+        assertThat(name("2026-03-01", "2026-04-01")).isEqualTo("${BuildConfig.PLAIN_NAME}-report-2026-03-01-to-2026-03-31.pdf")
+        assertThat(name("2026-03-01", "2026-03-02")).isEqualTo("${BuildConfig.PLAIN_NAME}-report-2026-03-01.pdf")
     }
 }

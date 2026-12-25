@@ -13,7 +13,13 @@ android {
         // Older Android versions can't tell what an app has used
         minSdk = 28
         targetSdk = 36
+        // The app that is measured
+        val app = providers.gradleProperty("app.applicationId").get().trim()
+        buildConfigField("String", "APP", "\"$app\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+    buildFeatures {
+        buildConfig = true
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11

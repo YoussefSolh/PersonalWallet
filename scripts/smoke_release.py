@@ -45,10 +45,10 @@ def main(apk):
 
         if android_version() >= 33:
             set_language("ar-EG")
-            look_for("المحفظة الشخصية")
+            look_for("الإعدادات")
             comes_to_rest()
             set_language("")
-            look_for("Personal Wallet")
+            look_for("Settings")
             print("The language changes and changes back.")
 
         tap("Settings")

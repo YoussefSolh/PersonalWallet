@@ -192,10 +192,28 @@ file `keystore.properties` in the project folder, which git ignores, or set `REL
 `assembleRelease` uses the debug key, which is only good for tests. `VERSION_CODE` sets the version
 code.
 
-## Once: the addresses in the app
+## Once: the name, the application id and the addresses
 
-`gradle.properties` has three empty lines for the ways in which people reach you: `app.supportEmail`,
-`app.website` and `app.sourceUrl`. Fill them in before the first release, which stops without them.
+One command puts them everywhere they belong. Try it with `--dry-run` first: it shows every change and
+writes nothing.
+
+```bash
+python3 scripts/rename_app.py --name "Tally" --domain tally.example --mail help@tally.example \
+  --developer "Sam Sample" --repository https://github.com/sample/tally --dry-run
+```
+
+It refuses what Google Play or Android would refuse, measures the titles in the store, and ends with a
+list of what is left to do by hand. The application id is the domain backwards, here `example.tally`,
+unless you give another one with `--application-id`. **After the first release it can never change
+again**, so have the name, the domain and the id settled before. What the command leaves alone, and why,
+is in [DECISIONS.md](DECISIONS.md#name-and-application-id).
+
+A new id makes it another app for Android. Your own data comes along with a backup: save one to a file
+in the old app, and choose "I have a backup" on the first screen of the new one. Remove the old app only
+when you have compared the balances. The settings have to be made again.
+
+The command fills in what the app needs to know about you: `gradle.properties` has three lines for the ways in which people reach you: `app.supportEmail`,
+`app.website` and `app.sourceUrl`. They have to be there before the first release, which stops without them.
 While they are empty the app has no "Contact" and no links to the privacy policy and to the source
 code.
 

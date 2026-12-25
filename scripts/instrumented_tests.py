@@ -12,13 +12,13 @@ import re
 import subprocess
 import sys
 
-from emulator import PACKAGE, adb, install, prepare, print_log
+from emulator import CODE, PACKAGE, adb, install, prepare, print_log
 
 APKS = (
     "app/build/outputs/apk/debug/app-debug.apk",
     "app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
 )
-RUNNER = f"{PACKAGE}.test/{PACKAGE}.HiltTestRunner"
+RUNNER = f"{PACKAGE}.test/{CODE}.HiltTestRunner"
 REPORTS = "app/build/reports/androidTests"
 # In seconds. The slowest emulator needs about a quarter of it
 LIMIT = 600
@@ -39,7 +39,7 @@ def what_hangs(output):
     adb("wait-for-device", check=False)
     pid = adb("shell", "pidof", PACKAGE, check=False).strip()
     threads = adb("shell", "debuggerd", "-j", pid, check=False) if pid else "The app is not running any more."
-    ours = [thread for thread in threads.split("\n\n") if PACKAGE in thread or thread.startswith('"main"')]
+    ours = [thread for thread in threads.split("\n\n") if CODE in thread or thread.startswith('"main"')]
     print("\n\n".join(ours) or threads[:4000])
 
 

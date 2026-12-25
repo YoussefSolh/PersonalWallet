@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.data.remote.rates
 
+import com.youssefsolh.personalwallet.BuildConfig
 import com.youssefsolh.personalwallet.data.util.readTextUpTo
 import com.youssefsolh.personalwallet.domain.repository.ExchangeRateSource
 import com.youssefsolh.personalwallet.domain.util.ExchangeRateFormat
@@ -61,7 +62,7 @@ class OpenExchangeRateSource(
         // The privacy policy names one service, so nothing it answers may send the app on to another
         connection.instanceFollowRedirects = false
         // Instead of the phone's model and Android version, which are sent by default
-        connection.setRequestProperty("User-Agent", "PersonalWallet")
+        connection.setRequestProperty("User-Agent", BuildConfig.PLAIN_NAME)
         connection.connectTimeout = PIECE_TIMEOUT_MILLIS
         connection.readTimeout = PIECE_TIMEOUT_MILLIS
         if (connection.responseCode != HttpURLConnection.HTTP_OK) {

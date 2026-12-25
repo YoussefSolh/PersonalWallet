@@ -41,7 +41,7 @@
     <string name="error_currency_in_use">Mata uang ini masih digunakan oleh dompet, target tabungan, anggaran, atau utang, jadi tidak dapat dihapus.</string>
     <string name="error_currency_not_deletable">Ini mata uang utama Anda. Jadikan dulu mata uang lain sebagai yang utama.</string>
     <string name="error_currency_no_rate">Mata uang ini belum memiliki kurs. Masukkan dulu kursnya, lalu jadikan utama.</string>
-    <string name="error_not_a_backup_file">File ini bukan cadangan Dompet Pribadi.</string>
+    <string name="error_not_a_backup_file">File ini bukan cadangan aplikasi ini.</string>
     <string name="error_nothing_to_undo">Data dari sebelum pemulihan sudah tidak disimpan.</string>
     <string name="error_undo_not_possible">Tindakan ini tidak dapat diurungkan lagi karena utangnya sudah berubah.</string>
     <string name="error_backup_newer_version">Cadangan ini dibuat dengan versi aplikasi yang lebih baru. Perbarui aplikasi untuk memulihkannya.</string>
@@ -52,14 +52,14 @@
     <string name="type_transfer">Transfer</string>
 
     <!-- Startup and app lock -->
-    <string name="startup_failed_title">Dompet Pribadi tidak dapat membuka datanya</string>
+    <string name="startup_failed_title">%1$s tidak dapat membuka datanya</string>
     <string name="recovery_title">Data Anda tidak dapat dibuka</string>
     <string name="recovery_message">Aplikasi tidak dapat membaca data yang tersimpan di perangkat ini, jadi aplikasi dimulai dalam keadaan kosong. Data lama tetap disimpan, tidak dihapus. Jika Anda memiliki cadangan, Anda dapat memulihkannya di layar berikutnya.</string>
-    <string name="lock_title">Dompet Pribadi terkunci</string>
+    <string name="lock_title">%1$s terkunci</string>
     <string name="lock_unlock">Buka kunci</string>
     <string name="lock_unavailable">Kunci aplikasi menggunakan kunci layar perangkat ini, tetapi kunci layar sudah tidak diatur. Atur PIN, pola, sandi, atau sidik jari untuk membuka aplikasi.</string>
     <string name="lock_open_settings">Buka pengaturan keamanan</string>
-    <string name="lock_prompt_title">Buka kunci Dompet Pribadi</string>
+    <string name="lock_prompt_title">Buka kunci %1$s</string>
 
     <!-- Home -->
     <string name="dashboard_total_balance">Total saldo</string>

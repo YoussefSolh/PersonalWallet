@@ -159,7 +159,7 @@ and stay available under it. Newer versions are under the
 whoever passes it on, changed or not, has to pass on the source code under the same license. There
 is no warranty.
 
-The name "Personal Wallet" and the app's icon are not covered by the license. A changed version
+The name and the icon of the app are not covered by the license. A changed version
 needs a name and an icon of its own.
 
 The app uses Google's client library for Play services, which is not free software. So that the app

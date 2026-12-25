@@ -41,7 +41,7 @@
     <string name="error_currency_in_use">This currency is still used by a wallet, a savings goal, a budget or a debt, so it can\'t be deleted.</string>
     <string name="error_currency_not_deletable">This is your default currency. Make another one the default first.</string>
     <string name="error_currency_no_rate">This currency has no exchange rate yet. Enter one first, then make it the default.</string>
-    <string name="error_not_a_backup_file">This file isn\'t a Personal Wallet backup.</string>
+    <string name="error_not_a_backup_file">This file isn\'t a backup of this app.</string>
     <string name="error_nothing_to_undo">The data from before the restore is no longer kept.</string>
     <string name="error_undo_not_possible">This can\'t be undone any more because the debt has changed.</string>
     <string name="error_backup_newer_version">This backup was made by a newer version of the app. Update the app to restore it.</string>
@@ -52,14 +52,14 @@
     <string name="type_transfer">Transfer</string>
 
     <!-- Startup and app lock -->
-    <string name="startup_failed_title">Personal Wallet couldn\'t open its data</string>
+    <string name="startup_failed_title">%1$s couldn\'t open its data</string>
     <string name="recovery_title">Your data couldn\'t be opened</string>
     <string name="recovery_message">The app can\'t read the data that is saved on this device, so it has started empty. The old data is kept, not deleted. If you have a backup, you can restore it on the next screen.</string>
-    <string name="lock_title">Personal Wallet is locked</string>
+    <string name="lock_title">%1$s is locked</string>
     <string name="lock_unlock">Unlock</string>
     <string name="lock_unavailable">App lock uses this device\'s screen lock, and none is set up any more. Set up a PIN, pattern, password or fingerprint to open the app.</string>
     <string name="lock_open_settings">Open security settings</string>
-    <string name="lock_prompt_title">Unlock Personal Wallet</string>
+    <string name="lock_prompt_title">Unlock %1$s</string>
 
     <!-- Home -->
     <string name="dashboard_total_balance">Total balance</string>

@@ -1,8 +1,8 @@
-# Personal Wallet privacy policy
+# Privacy policy
 
 _Draft for the owner to review before publishing. Last updated: 25 December 2026._
 
-Personal Wallet is a personal finance app for Android. It keeps track of your wallets,
+This is a personal finance app for Android. It keeps track of your wallets,
 transactions, transfers and debts. It has no accounts and no server: you don't sign in, and
 your data stays on your device unless you make or turn on backups, or make an export. This policy
 explains what the app does with your data.
@@ -201,7 +201,7 @@ Google Drive or in a file.
   permission stay, because Google may delete the backups of an app that has no permission.
 - You can take the permission back yourself at <https://myaccount.google.com/permissions>, and
   delete the backups in the settings of Google Drive
-  (Settings > Manage apps > Personal Wallet > Delete hidden app data).
+  (Settings > Manage apps > the name of the app > Delete hidden app data).
 - Uninstalling the app removes everything the app keeps on the device. Backups in a folder or in
   Google Drive and files you saved are not deleted.
 

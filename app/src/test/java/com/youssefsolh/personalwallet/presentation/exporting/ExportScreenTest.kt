@@ -24,6 +24,7 @@ import androidx.core.content.IntentCompat
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.BuildConfig
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.exporting.ExportExample
 import com.youssefsolh.personalwallet.data.exporting.SavingPlace
@@ -127,7 +128,7 @@ class ExportScreenTest {
         val request = shadowOf(rule.activity).nextStartedActivityForResult.intent
         assertThat(request.action).isEqualTo(Intent.ACTION_CREATE_DOCUMENT)
         assertThat(request.type).isEqualTo("application/zip")
-        assertThat(request.getStringExtra(Intent.EXTRA_TITLE)).matches("personal-wallet-export-\\d{4}-\\d{2}-\\d{2}\\.zip")
+        assertThat(request.getStringExtra(Intent.EXTRA_TITLE)).matches("${BuildConfig.PLAIN_NAME}-export-\\d{4}-\\d{2}-\\d{2}\\.zip")
         leaveAndComeBack()
         assertThat(AppLock.unlocked.value).isTrue()
         val place = SavingPlace.prepare(context)
