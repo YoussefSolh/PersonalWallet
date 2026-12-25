@@ -7,7 +7,6 @@ import java.time.ZoneId
 import java.util.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 /**
@@ -19,11 +18,9 @@ import org.junit.Test
  * their author having seen one. Since then they only make sure that nothing gets worse: whether a later version
  * understands more takes sentences that nobody who works on the rules has read.
  *
- * `sentences/second` has 60 more for each language, most of them with several numbers, for the rules that came later.
- * They are read only when the environment variable SENTENCES_SECOND is set, until those rules are final.
- * `sentences/third` has 60 for Russian and Indonesian, which missed the goal of the second, with thousands as people
- * there write them. They are read when SENTENCES_THIRD is set. Lines with
- * `==` say of what kind the sentences below them are.
+ * `sentences/second` has 60 more for each language, most of them with several numbers, which judged the rules at commit
+ * c34aeac. `sentences/third` has 60 for Russian and Indonesian, which missed the goal of the second, with thousands as
+ * people there write them; they judged commit 46fb7d4. Lines with `==` say of what kind the sentences below them are.
  *
  * A line is `sentence | amount | other fields | description`:
  * - `-` means that the field must stay empty, and `3.50/-` that both 3.50 and nothing are right;
@@ -52,18 +49,16 @@ class SentenceExamTest {
 
     @Test
     fun `the second 60 sentences`() {
-        assumeTrue(System.getenv("SENTENCES_SECOND") != null)
-        examOfSixty("second", LANGUAGES)
+        examOfSixty("second", SECOND_LEAST_RIGHT)
     }
 
     @Test
     fun `the third 60 sentences`() {
-        assumeTrue(System.getenv("SENTENCES_THIRD") != null)
-        examOfSixty("third", THIRD_LANGUAGES)
+        examOfSixty("third", THIRD_LEAST_RIGHT)
     }
 
-    private fun examOfSixty(name: String, languages: List<String>) {
-        val missed = languages.mapNotNull { language ->
+    private fun examOfSixty(name: String, leastRight: Map<String, Int>) {
+        val missed = leastRight.mapNotNull { (language, least) ->
             val exam = read("$name/$language")
             val score = Score().also { grade(exam, it) }
             println(score.report("$name, $language"))
@@ -71,7 +66,8 @@ class SentenceExamTest {
                 Score().also { grade(Exam(exam.language, exam.context, questions), it) }
             }
             kinds.forEach { (kind, part) -> println("$name, $language, $kind: ${part.summary()}") }
-            val good = score.amounts[WRONG] <= SECOND_MOST_WRONG && kinds.getValue(ORDINARY).amounts[RIGHT] >= SECOND_ORDINARY_RIGHT
+            val good = score.amounts[RIGHT] >= least && score.amounts[WRONG] <= MOST_WRONG_OF_SIXTY &&
+                kinds.getValue(ORDINARY).amounts[RIGHT] >= LEAST_ORDINARY_RIGHT
             "$language: ${score.summary()}".takeIf { !good && SentenceWords.isOffered(language) }
         }
         assertTrue(missed.joinToString("; "), missed.isEmpty())
@@ -80,7 +76,7 @@ class SentenceExamTest {
     @Test
     fun `the later sentences are 60 in each language, 10 of them ordinary, and none is there twice`() {
         LANGUAGES.forEach { language ->
-            val names = listOf("second/$language") + if (language in THIRD_LANGUAGES) listOf("third/$language") else emptyList()
+            val names = listOf("second/$language") + if (language in THIRD_LEAST_RIGHT) listOf("third/$language") else emptyList()
             val later = names.map { read(it).questions }
             later.forEach { questions ->
                 assertEquals(language, 60, questions.size)
@@ -95,7 +91,7 @@ class SentenceExamTest {
         val score = Score().also { grade(read(language), it) }
         println(score.report(language))
         val (right, _, wrong) = score.amounts
-        assertTrue("$language: ${score.summary()}", right >= LEAST_RIGHT && wrong <= MOST_WRONG || !SentenceWords.isOffered(language))
+        assertTrue("$language: ${score.summary()}", right >= LEAST_RIGHT.getValue(language) && wrong <= MOST_WRONG || !SentenceWords.isOffered(language))
         MOST_MISSED.forEach { (field, most) ->
             // Indonesian says "makan siang" for lunch, and "makan" is a part of the name of a category
             val allowed = if (language == "id" && field == "category") 18 else most
@@ -239,14 +235,23 @@ class SentenceExamTest {
         const val AMOUNT = "amount"
         const val DESCRIPTION = "description"
 
-        /** The goal for the amounts of 200 sentences: 95 percent right, and not more than 1 percent wrong. */
-        const val LEAST_RIGHT = 190
+        /** The goal for the amounts of 200 sentences: not more than 1 percent wrong. */
         const val MOST_WRONG = 2
 
         /** The goal for the amounts of the second and the third 60, and of the 10 ordinary ones among them. */
-        const val SECOND_MOST_WRONG = 1
-        const val SECOND_ORDINARY_RIGHT = 9
-        val THIRD_LANGUAGES = listOf("ru", "id")
+        const val MOST_WRONG_OF_SIXTY = 1
+        const val LEAST_ORDINARY_RIGHT = 9
+
+        /** One amount less than was right at commit 46fb7d4, so that no later rule loses more without being noticed. */
+        val LEAST_RIGHT = mapOf(
+            "en" to 197, "ar" to 198, "es" to 197, "fr" to 197, "pt" to 198,
+            "ru" to 199, "id" to 199, "hi" to 198, "bn" to 197, "zh" to 199
+        )
+        val SECOND_LEAST_RIGHT = mapOf(
+            "en" to 58, "ar" to 55, "es" to 57, "fr" to 57, "pt" to 58,
+            "ru" to 57, "id" to 58, "hi" to 57, "bn" to 57, "zh" to 57
+        )
+        val THIRD_LEAST_RIGHT = mapOf("ru" to 50, "id" to 55)
         const val ORDINARY = "ordinary"
         const val ANY_EXPENSE = "*"
 
