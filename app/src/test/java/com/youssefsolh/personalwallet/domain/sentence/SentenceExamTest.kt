@@ -20,7 +20,9 @@ import org.junit.Test
  * understands more takes sentences that nobody who works on the rules has read.
  *
  * `sentences/second` has 60 more for each language, most of them with several numbers, for the rules that came later.
- * They are read only when the environment variable SENTENCES_SECOND is set, until those rules are final. Lines with
+ * They are read only when the environment variable SENTENCES_SECOND is set, until those rules are final.
+ * `sentences/third` has 60 for Russian and Indonesian, which missed the goal of the second, with thousands as people
+ * there write them. They are read when SENTENCES_THIRD is set. Lines with
  * `==` say of what kind the sentences below them are.
  *
  * A line is `sentence | amount | other fields | description`:
@@ -51,14 +53,24 @@ class SentenceExamTest {
     @Test
     fun `the second 60 sentences`() {
         assumeTrue(System.getenv("SENTENCES_SECOND") != null)
-        val missed = LANGUAGES.mapNotNull { language ->
-            val exam = read("second/$language")
+        examOfSixty("second", LANGUAGES)
+    }
+
+    @Test
+    fun `the third 60 sentences`() {
+        assumeTrue(System.getenv("SENTENCES_THIRD") != null)
+        examOfSixty("third", THIRD_LANGUAGES)
+    }
+
+    private fun examOfSixty(name: String, languages: List<String>) {
+        val missed = languages.mapNotNull { language ->
+            val exam = read("$name/$language")
             val score = Score().also { grade(exam, it) }
-            println(score.report(language))
+            println(score.report("$name, $language"))
             val kinds = exam.questions.groupBy { it.kind }.mapValues { (_, questions) ->
                 Score().also { grade(Exam(exam.language, exam.context, questions), it) }
             }
-            kinds.forEach { (kind, part) -> println("$language, $kind: ${part.summary()}") }
+            kinds.forEach { (kind, part) -> println("$name, $language, $kind: ${part.summary()}") }
             val good = score.amounts[WRONG] <= SECOND_MOST_WRONG && kinds.getValue(ORDINARY).amounts[RIGHT] >= SECOND_ORDINARY_RIGHT
             "$language: ${score.summary()}".takeIf { !good && SentenceWords.isOffered(language) }
         }
@@ -66,11 +78,16 @@ class SentenceExamTest {
     }
 
     @Test
-    fun `the second sentences are 60 in each language, 10 of them ordinary, and none is among the first`() {
+    fun `the later sentences are 60 in each language, 10 of them ordinary, and none is there twice`() {
         LANGUAGES.forEach { language ->
-            val second = read("second/$language").questions
-            assertEquals(language, 60, (second.map { it.text } - read(language).questions.map { it.text }.toSet()).distinct().size)
-            assertEquals(language, 10, second.count { it.kind == ORDINARY })
+            val names = listOf("second/$language") + if (language in THIRD_LANGUAGES) listOf("third/$language") else emptyList()
+            val later = names.map { read(it).questions }
+            later.forEach { questions ->
+                assertEquals(language, 60, questions.size)
+                assertEquals(language, 10, questions.count { it.kind == ORDINARY })
+            }
+            val texts = (listOf(read(language).questions) + later).flatten().map { it.text }
+            assertEquals(language, texts.size, texts.distinct().size)
         }
     }
 
@@ -226,9 +243,10 @@ class SentenceExamTest {
         const val LEAST_RIGHT = 190
         const val MOST_WRONG = 2
 
-        /** The goal for the amounts of the second 60, and of the 10 ordinary ones among them. */
+        /** The goal for the amounts of the second and the third 60, and of the 10 ordinary ones among them. */
         const val SECOND_MOST_WRONG = 1
         const val SECOND_ORDINARY_RIGHT = 9
+        val THIRD_LANGUAGES = listOf("ru", "id")
         const val ORDINARY = "ordinary"
         const val ANY_EXPENSE = "*"
 
