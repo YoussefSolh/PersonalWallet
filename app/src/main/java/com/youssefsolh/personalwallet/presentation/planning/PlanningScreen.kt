@@ -10,9 +10,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -28,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -53,13 +51,13 @@ import com.youssefsolh.personalwallet.presentation.navigation.DebtsRoute
 import com.youssefsolh.personalwallet.presentation.navigation.EditRecurringRoute
 import com.youssefsolh.personalwallet.presentation.navigation.PersonDebtRoute
 import com.youssefsolh.personalwallet.presentation.navigation.RecurringRoute
-import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.PageInTwoParts
 import com.youssefsolh.personalwallet.presentation.ui.common.amountColor
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.markedWhileOpen
 import com.youssefsolh.personalwallet.presentation.ui.common.opening
+import com.youssefsolh.personalwallet.presentation.ui.icons.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetAvatar
 import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetBar
 import com.youssefsolh.personalwallet.presentation.ui.screen.budgetRemainder
@@ -98,7 +96,7 @@ fun PlanningContent(
                 title = { Text(stringResource(R.string.planning_title)) },
                 actions = {
                     IconButton(onClick = { onOpen(RemindersRoute) }) {
-                        Icon(Icons.Default.Notifications, contentDescription = stringResource(R.string.reminders_title))
+                        Icon(painterResource(R.drawable.symbol_notifications), contentDescription = stringResource(R.string.reminders_title))
                     }
                     topBarActions()
                 }
@@ -191,7 +189,7 @@ private fun <T> Part(
 
 @Composable
 private fun StartLine(text: String, onClick: () -> Unit) = Line(onClick) {
-    Icon(Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+    Icon(painterResource(R.drawable.symbol_add), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
     Text(
         text = text,
         style = MaterialTheme.typography.bodyLarge,

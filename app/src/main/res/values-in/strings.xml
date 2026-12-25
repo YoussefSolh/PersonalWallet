@@ -415,23 +415,12 @@
     <string name="color_red">Merah</string>
     <string name="color_pink">Merah muda</string>
     <string name="color_purple">Ungu</string>
-    <string name="color_deep_purple">Ungu tua</string>
-    <string name="color_indigo">Nila</string>
     <string name="color_blue">Biru</string>
-    <string name="color_light_blue">Biru muda</string>
-    <string name="color_cyan">Sian</string>
     <string name="color_teal">Hijau kebiruan</string>
     <string name="color_green">Hijau</string>
-    <string name="color_light_green">Hijau muda</string>
-    <string name="color_lime">Hijau limau</string>
     <string name="color_yellow">Kuning</string>
-    <string name="color_amber">Kuning tua</string>
     <string name="color_orange">Oranye</string>
-    <string name="color_deep_orange">Oranye tua</string>
-    <string name="color_brown">Cokelat</string>
     <string name="color_gray">Abu-abu</string>
-    <string name="color_blue_gray">Abu-abu kebiruan</string>
-    <string name="color_black">Hitam</string>
     <string name="color_custom">Kustom</string>
 
     <!-- Currencies -->

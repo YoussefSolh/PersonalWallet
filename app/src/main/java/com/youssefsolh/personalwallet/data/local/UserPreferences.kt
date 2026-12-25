@@ -13,12 +13,12 @@ import com.youssefsolh.personalwallet.data.backup.AutoBackupInterval
 import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.model.SkippedRate
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 /**
  * Theme mode options for the app
@@ -146,7 +146,7 @@ class UserPreferences @Inject constructor(
 
     /** Removes all settings, except for how the app looks and whether it is locked. */
     suspend fun forgetEverything() {
-        val staying = setOf<Preferences.Key<*>>(THEME_MODE_KEY, LookSettings.WALLPAPER_COLORS, APP_LOCK_KEY)
+        val staying = setOf<Preferences.Key<*>>(THEME_MODE_KEY, LookSettings.WALLPAPER_COLORS, LookSettings.DRAWN_ICONS, APP_LOCK_KEY)
         store.edit { settings -> (settings.asMap().keys - staying).forEach { settings.remove(it) } }
     }
 

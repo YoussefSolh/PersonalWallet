@@ -5,9 +5,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material3.Button
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -103,7 +100,7 @@ fun PayCardContent(state: PayCardUiState, actions: PayCardActions, onNavigateBac
         insteadOfForm = if (!transfer.isLoading && state.wallets.isEmpty()) {
             { modifier ->
                 EmptyState(
-                    icon = Icons.Default.AccountBalanceWallet,
+                    icon = R.drawable.symbol_account_balance_wallet,
                     title = stringResource(R.string.goal_need_wallet_title),
                     message = stringResource(R.string.card_need_wallet_message),
                     modifier = modifier,
@@ -156,7 +153,7 @@ fun PayCardContent(state: PayCardUiState, actions: PayCardActions, onNavigateBac
             value = state.date?.let { formatDate(it) } ?: stringResource(R.string.day_today),
             placeholder = "",
             onClick = { choosingDay = true },
-            trailingIcon = Icons.Default.CalendarToday
+            trailingIcon = R.drawable.symbol_calendar_today
         )
     }
     if (choosingDay) {

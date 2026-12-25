@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.home
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,14 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.filled.ReceiptLong
-import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.CreditCard
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -33,7 +26,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -42,7 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -80,11 +72,9 @@ import com.youssefsolh.personalwallet.presentation.planning.BillRoute
 import com.youssefsolh.personalwallet.presentation.planning.budgetName
 import com.youssefsolh.personalwallet.presentation.planning.ruleName
 import com.youssefsolh.personalwallet.presentation.ui.common.AddButton
-import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
-import com.youssefsolh.personalwallet.presentation.ui.icons.PictureShape
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.WithoutRateNote
 import com.youssefsolh.personalwallet.presentation.ui.common.amountColor
@@ -93,6 +83,9 @@ import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.formatSignedMoney
+import com.youssefsolh.personalwallet.presentation.ui.icons.CategoryAvatar
+import com.youssefsolh.personalwallet.presentation.ui.icons.IconInShape
+import com.youssefsolh.personalwallet.presentation.ui.icons.quietColors
 import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetBar
 import com.youssefsolh.personalwallet.presentation.ui.screen.budgetRemainder
 
@@ -150,7 +143,7 @@ fun HomeContent(
                 title = { Text(stringResource(R.string.app_name)) },
                 actions = {
                     IconButton(onClick = { actions.onOpen(SettingsRoute) }) {
-                        Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.nav_settings))
+                        Icon(painterResource(R.drawable.symbol_settings), contentDescription = stringResource(R.string.nav_settings))
                     }
                 }
             )
@@ -230,7 +223,7 @@ private fun LazyListScope.wallets(state: HomeUiState, onOpen: (route: Any) -> Un
         WalletRow(wallet, state, onOpen = { onOpen(WalletDetailRoute(wallet.id)) })
     }
     item(key = "add-wallet") {
-        ListButton(stringResource(R.string.dashboard_add_wallet), icon = Icons.Default.Add, onClick = { onOpen(AddWalletRoute) })
+        ListButton(stringResource(R.string.dashboard_add_wallet), icon = R.drawable.symbol_add, onClick = { onOpen(AddWalletRoute) })
     }
 }
 
@@ -239,10 +232,10 @@ private fun Heading(text: String) = SectionHeading(text, Modifier.padding(start 
 
 /** A quiet button in a list, as wide as its text. */
 @Composable
-internal fun ListButton(text: String, onClick: () -> Unit, icon: ImageVector? = null) {
+internal fun ListButton(text: String, onClick: () -> Unit, @DrawableRes icon: Int? = null) {
     TextButton(onClick = onClick, modifier = Modifier.padding(horizontal = 4.dp).heightIn(min = 48.dp)) {
         if (icon != null) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+            Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
             Spacer(Modifier.width(ButtonDefaults.IconSpacing))
         }
         Text(text)
@@ -323,7 +316,7 @@ private fun TotalCardLink(text: String, onClick: () -> Unit) = TextButton(
     contentPadding = PaddingValues(vertical = 8.dp)
 ) {
     Text(text, modifier = Modifier.weight(1f, fill = false))
-    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+    Icon(painterResource(R.drawable.symbol_keyboard_arrow_right), contentDescription = null)
 }
 
 /** Something the user should know now, with a way to deal with it and a way to put it aside. */
@@ -354,7 +347,7 @@ private fun NoticeCard(notice: HomeNotice, onAction: () -> Unit, onDismiss: () -
                     Text(text = notice.text.asString(), style = MaterialTheme.typography.bodyMedium)
                 }
                 IconButton(onClick = onDismiss) {
-                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.cd_notice_close))
+                    Icon(painterResource(R.drawable.symbol_close), contentDescription = stringResource(R.string.cd_notice_close))
                 }
             }
             Button(
@@ -481,18 +474,11 @@ private fun WalletRow(wallet: Wallet, state: HomeUiState, onOpen: () -> Unit) {
         onClick = onOpen,
         subtitle = notes.joinToString(" · "),
         leading = {
-            Surface(
-                modifier = Modifier.size(36.dp),
-                shape = PictureShape,
-                color = MaterialTheme.colorScheme.secondaryContainer
-            ) {
-                Icon(
-                    imageVector = if (wallet.isCard) Icons.Default.CreditCard else Icons.Default.AccountBalanceWallet,
-                    contentDescription = null,
-                    modifier = Modifier.padding(8.dp),
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer
-                )
-            }
+            IconInShape(
+                image = if (wallet.isCard) R.drawable.symbol_credit_card else R.drawable.symbol_account_balance_wallet,
+                colors = quietColors,
+                size = 36.dp
+            )
         }
     )
 }
@@ -502,7 +488,7 @@ private fun WalletRow(wallet: Wallet, state: HomeUiState, onOpen: () -> Unit) {
 private fun FirstStep(wallets: List<Wallet>, onOpen: (route: Any) -> Unit) {
     if (wallets.isNotEmpty()) {
         EmptyState(
-            icon = Icons.AutoMirrored.Filled.ReceiptLong,
+            icon = R.drawable.symbol_receipt_long,
             title = stringResource(R.string.home_first_title),
             message = stringResource(R.string.home_first_message),
             action = {
@@ -522,7 +508,7 @@ private fun FirstStep(wallets: List<Wallet>, onOpen: (route: Any) -> Unit) {
         )
     } else {
         EmptyState(
-            icon = Icons.Default.AccountBalanceWallet,
+            icon = R.drawable.symbol_account_balance_wallet,
             title = stringResource(R.string.dashboard_empty_title),
             message = stringResource(R.string.dashboard_empty_message),
             action = { Button(onClick = { onOpen(AddWalletRoute) }) { Text(stringResource(R.string.dashboard_add_wallet)) } }

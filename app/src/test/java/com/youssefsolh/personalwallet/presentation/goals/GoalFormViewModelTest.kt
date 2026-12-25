@@ -155,20 +155,6 @@ class GoalFormViewModelTest {
     }
 
     @Test
-    fun `typing takes over an emoji and nothing else`() = runTest(testDispatcher) {
-        viewModel.start(null)
-        advanceUntilIdle()
-        assertThat(state.symbol).isEqualTo(GoalLabel.DEFAULT_SYMBOL)
-        // The field held the target already, so the new one comes behind it
-        viewModel.onSymbolTyped("🎯👨‍👩‍👧‍👦")
-        assertThat(state.symbol).isEqualTo("👨‍👩‍👧‍👦")
-        viewModel.onSymbolTyped("👨‍👩‍👧‍👦a")
-        assertThat(state.symbol).isEqualTo("👨‍👩‍👧‍👦")
-        viewModel.onSymbolTyped("")
-        assertThat(state.symbol).isEqualTo("👨‍👩‍👧‍👦")
-    }
-
-    @Test
     fun `a long name is cut, but never through an emoji`() = runTest(testDispatcher) {
         viewModel.start(null)
         advanceUntilIdle()

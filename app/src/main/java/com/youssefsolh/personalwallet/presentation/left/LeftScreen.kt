@@ -12,9 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -24,7 +21,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -36,6 +32,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -64,7 +61,6 @@ import com.youssefsolh.personalwallet.presentation.navigation.WalletDetailRoute
 import com.youssefsolh.personalwallet.presentation.planning.BillRoute
 import com.youssefsolh.personalwallet.presentation.planning.budgetName
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
-import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
@@ -73,6 +69,9 @@ import com.youssefsolh.personalwallet.presentation.ui.common.WithoutRateNote
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
+import com.youssefsolh.personalwallet.presentation.ui.icons.CategoryAvatar
+import com.youssefsolh.personalwallet.presentation.ui.icons.IconInShape
+import com.youssefsolh.personalwallet.presentation.ui.icons.quietColors
 import java.math.BigDecimal
 
 /** What the page can ask for. */
@@ -195,7 +194,7 @@ private fun PayDayRow(overview: LeftOverview, onChosen: (PayDay) -> Unit) {
             )
         }
         Icon(
-            imageVector = Icons.Default.Edit,
+            painter = painterResource(R.drawable.symbol_edit),
             contentDescription = stringResource(R.string.left_pay_day_choose),
             tint = MaterialTheme.colorScheme.primary
         )
@@ -393,15 +392,4 @@ private fun Line(title: String, notes: List<String>, amount: String, onClick: ()
 )
 
 @Composable
-private fun WalletIcon() = Surface(
-    modifier = Modifier.size(36.dp),
-    shape = MaterialTheme.shapes.medium,
-    color = MaterialTheme.colorScheme.secondaryContainer
-) {
-    Icon(
-        imageVector = Icons.Default.AccountBalanceWallet,
-        contentDescription = null,
-        modifier = Modifier.padding(8.dp),
-        tint = MaterialTheme.colorScheme.onSecondaryContainer
-    )
-}
+private fun WalletIcon() = IconInShape(R.drawable.symbol_account_balance_wallet, quietColors, size = 36.dp)
