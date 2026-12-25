@@ -1,9 +1,9 @@
 {
-  "name": "[App name]",
-  "developer": "[Developer name]",
-  "domain": "[domain].example",
-  "mail": "help@[domain].example",
-  "repository": "https://github.com/[owner]/[repository]",
-  "date": "[YYYY-MM-DD]",
+  "name": "Pennyjot",
+  "developer": "WebHostLB",
+  "domain": "webhostlb.net/pennyjot",
+  "mail": "support@webhostlb.net",
+  "repository": "https://github.com/YoussefSolh/PersonalWallet",
+  "date": "2026-12-25",
   "play": ""
 }

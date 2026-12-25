@@ -59,7 +59,11 @@ release, then what can't be taken back, what to do when a release is bad, and wh
 
    GitHub deletes the file after 90 days. Google Play keeps the bundle, with the mapping inside.
 
-8. **Closed test.** In the Play Console, create a release in the closed test and upload the bundle.
+   Once [publishing.md](play/publishing.md) is set up, the run also uploads the bundle to the internal
+   test, with the texts from `store/metadata` as "What's new". The testers there get it within minutes.
+
+8. **Closed test.** In the Play Console, create a release in the closed test and take the bundle from the
+   library, or upload it.
    Update the app on your own phone from the store, over the version that holds your data, and check
    what no test here can:
 
@@ -88,11 +92,14 @@ release, then what can't be taken back, what to do when a release is bad, and wh
     After the first release, also change the sentences in `README.md` and `SECURITY.md` that say the
     app is not in a store yet.
 
-**A rehearsal**: Actions > Release build > Run workflow, on `main`. It tests and builds, but signs
-nothing and releases nothing.
+**A rehearsal**: Actions > Release build > Run workflow, on `main`, with "none". It tests and builds, but
+signs nothing and releases nothing.
+
+**For testers without a tag**: the same with "internal" or "closed", once
+[publishing.md](play/publishing.md) is set up.
 
 **The same version once more**: Google Play takes every version code only once, and "Re-run" keeps
-the old one. Use "Run workflow" and choose the tag instead of the branch. That gives a new code.
+the old one. Use "Run workflow" and choose the tag instead of the branch, with "internal". That gives a new code.
 
 ## What can't be taken back
 
@@ -144,7 +151,7 @@ They are in the settings of the repository, unless the table says otherwise.
 | What | Where | What to choose |
 |---|---|---|
 | Two-factor sign-in | The settings of your account > Password and authentication | On, with a passkey or an app. Do the same for the Google account of the Play Console. Keep the recovery codes in a place that isn't your phone. |
-| Environment `release` | Environments > New environment | Required reviewers: you. Leave "Prevent self-review" off, because nobody else could approve. Turn "Allow administrators to bypass" off. Deployment branches and tags: "Selected branches and tags", with a rule for tags named `v*`. Then add the four secrets [below](#once-the-upload-key). |
+| Environment `release` | Environments > New environment | Required reviewers: you. Leave "Prevent self-review" off, because nobody else could approve. Turn "Allow administrators to bypass" off. Deployment branches and tags: "Selected branches and tags", with two rules: the branch `main`, and tags named `v*`. Then add the four secrets [below](#once-the-upload-key). |
 | Protected `main` | Rules > Rulesets > New branch ruleset | Active, for the default branch: restrict deletions, block force pushes, require a pull request (0 approvals, because you are alone) and require the status checks `build`, `update` and every `instrumented`. |
 | Protected `v*` tags | Rules > Rulesets > New tag ruleset | Active, for `v*`: restrict creations, updates and deletions. Bypass list: Repository admin, which is you. |
 | Alerts for unsafe libraries | Advanced Security | Turn on the dependency graph, "Automatic dependency submission", Dependabot alerts and Dependabot security updates. Without the second one GitHub can't see which libraries a Gradle project uses. |
@@ -223,5 +230,6 @@ policy and to the source code.
   [play/closed-test.md](play/closed-test.md) has the plan and the messages to them.
 - **The forms of the Play Console**, with the answer to each: [play/forms.md](play/forms.md). Its
   section 6 is a check list for later versions.
+- **Uploading by itself** to the internal test: [play/publishing.md](play/publishing.md).
 - **Google Drive** only works in a build whose key Google knows:
   [play/google-cloud.md](play/google-cloud.md) has the steps, and what to look at when it fails.

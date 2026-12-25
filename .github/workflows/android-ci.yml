@@ -41,6 +41,9 @@ jobs:
       - name: Try the script that renames the app
         run: python3 scripts/rename_app.py --self-test
 
+      - name: Try the upload to Google Play against a pretended one
+        run: python3 scripts/publish_play.py --self-test
+
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
