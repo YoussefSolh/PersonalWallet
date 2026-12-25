@@ -17,6 +17,7 @@ import com.youssefsolh.personalwallet.domain.usecase.TickedBalance
 import com.youssefsolh.personalwallet.domain.util.Background
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
+import com.youssefsolh.personalwallet.domain.util.isCard
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
@@ -25,6 +26,8 @@ import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.presentation.viewmodel.keepForm
 import com.youssefsolh.personalwallet.presentation.viewmodel.keptForm
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.math.BigDecimal
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -43,8 +46,6 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.math.BigDecimal
-import javax.inject.Inject
 
 /**
  * Compares one wallet with the bank. Every tick is saved at once, so the comparison can be left and
@@ -263,7 +264,10 @@ data class CompareUiState(
     val comparison: Comparison?
         get() {
             val unit = wallet?.unit ?: return null
-            return MoneyParser.parsePlainOrNull(bank, unit.decimals, allowZero = true, allowNegative = true)?.let { ticked?.compareWith(it) }
+            return MoneyParser.parsePlainOrNull(bank, unit.decimals, allowZero = true, allowNegative = true)
+                // The bank says what is owed on a card, and that is a balance below zero
+                ?.let { if (wallet?.isCard == true) it.negate() else it }
+                ?.let { ticked?.compareWith(it) }
         }
 
     /** Without a single tick it would only say how much was booked so far, which helps nobody. */

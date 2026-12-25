@@ -7,6 +7,8 @@ import com.youssefsolh.personalwallet.domain.model.WalletKind
  * Which wallets count where. Everyday wallets and savings goals are the same kind of record, but
  * people use them for different things:
  *
+ * - A credit card is an everyday wallet: people buy things with it. Only where it matters that its money
+ *   is not there but owed, or that it has bills, it is asked for: isCard.
  * - Money reaches and leaves a goal only by transfers, so that saving is never income or spending.
  *   Whatever is about income, spending or debts with people offers everyday() wallets: the list and
  *   the form of wallets, the forms for transactions, debts and recurring entries, imports.
@@ -17,7 +19,9 @@ import com.youssefsolh.personalwallet.domain.model.WalletKind
  *   rule that an empty app makes no automatic backup, "Delete all my data".
  */
 
-val Wallet.isGoal: Boolean get() = kind != WalletKind.NORMAL
+val Wallet.isGoal: Boolean get() = kind == WalletKind.SAVINGS || kind == WalletKind.FINISHED_GOAL
+
+val Wallet.isCard: Boolean get() = kind == WalletKind.CARD
 
 /**
  * Closed by the user. A goal that got money again afterwards, because the transfer that emptied it

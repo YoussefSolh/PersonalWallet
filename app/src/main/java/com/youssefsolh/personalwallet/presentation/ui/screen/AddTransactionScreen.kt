@@ -61,6 +61,7 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.presentation.cards.InstalmentOption
 import com.youssefsolh.personalwallet.presentation.entry.CategoryButtons
 import com.youssefsolh.personalwallet.presentation.entry.CategoryPage
 import com.youssefsolh.personalwallet.presentation.entry.DebtSwitch
@@ -107,6 +108,7 @@ class AddTransactionActions(
     val onReceivedChanged: (String) -> Unit = {},
     val onFeeChanged: (String) -> Unit = {},
     val onDebtToggled: (Boolean) -> Unit = {},
+    val onInstalmentsChanged: (months: String?) -> Unit = {},
     val onDatePicked: (pickerMillis: Long) -> Unit = {},
     val onSuggestionChosen: (EntrySuggestion) -> Unit = {},
     val onMatchChosen: (EntrySuggestion) -> Unit = {},
@@ -164,6 +166,7 @@ fun AddTransactionScreen(
             onReceivedChanged = viewModel::onReceivedChanged,
             onFeeChanged = viewModel::onFeeChanged,
             onDebtToggled = viewModel::onDebtToggled,
+            onInstalmentsChanged = viewModel::onInstalmentsChanged,
             onDatePicked = viewModel::onDatePicked,
             onSuggestionChosen = viewModel::onSuggestionChosen,
             onMatchChosen = viewModel::onMatchChosen,
@@ -413,6 +416,7 @@ private fun ColumnScope.EntryFields(
     }
 
     DescriptionField(state, actions, visibleHeight, onSave)
+    InstalmentOption(state, actions.onInstalmentsChanged, onSave, sides.padding(top = 8.dp))
     if (state.canBeDebt) DebtSwitch(state.isDebt, actions.onDebtToggled, sides.padding(top = 8.dp))
 
     if (choosingDay) {

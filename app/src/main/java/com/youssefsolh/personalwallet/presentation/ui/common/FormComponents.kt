@@ -68,6 +68,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.util.isCard
 import com.youssefsolh.personalwallet.domain.util.isGoal
 import com.youssefsolh.personalwallet.presentation.amounts.SpokenAmounts
 
@@ -293,7 +294,7 @@ fun WalletDropdown(
             isError = error != null,
             supportingText = supportingLine(
                 error,
-                selected?.let { if (it.isGoal) walletLine(it) else stringResource(R.string.wallet_balance_value, walletLine(it)) }
+                selected?.let { if (it.isGoal || it.isCard) walletLine(it) else stringResource(R.string.wallet_balance_value, walletLine(it)) }
             ),
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             modifier = Modifier
@@ -333,11 +334,15 @@ fun WalletDropdown(
     }
 }
 
-/** What is in a wallet, and for a savings goal that it is one. */
+/** What is in a wallet, and for a savings goal or a credit card that it is one. */
 @Composable
 private fun walletLine(wallet: Wallet): String {
     val balance = formatMoney(wallet.balance, wallet.unit)
-    return if (wallet.isGoal) stringResource(R.string.goal_wallet_line, balance) else balance
+    return when {
+        wallet.isGoal -> stringResource(R.string.goal_wallet_line, balance)
+        wallet.isCard -> stringResource(R.string.card_wallet_line, balance)
+        else -> balance
+    }
 }
 
 /** A switch with a title and an explanation. The whole row is the control. */

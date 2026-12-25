@@ -109,7 +109,7 @@ class BillViewModel @Inject constructor(
         return BillUiState(
             row = row,
             index = rule.nextIndex,
-            amount = MoneyFormatter.plain(rule.amount, row.decimals),
+            amount = MoneyFormatter.plain(rule.nextAmount, row.decimals),
             // One that is paid early leaves the wallet today
             date = minOf(rule.nextDate, moment),
             isLoading = false
@@ -128,7 +128,7 @@ class BillViewModel @Inject constructor(
     fun add() {
         val state = _uiState.value
         val row = state.row ?: return
-        val amount = readAmount(state.amount, row.decimals, stored = row.rule.amount)
+        val amount = readAmount(state.amount, row.decimals, stored = row.rule.nextAmount)
         if (amount !is MoneyParser.Result.Ok) {
             _uiState.update { it.copy(amountError = (amount as? MoneyParser.Result.Error)?.toUiText(row.decimals)) }
             return

@@ -1,0 +1,12 @@
+testDebugUnitTest
+--tests
+*domain*
+--tests
+*LongUseTest
+--tests
+*AtOnceTest
+--tests
+*reminders*
+--tests
+*viewmodel*
+--continue

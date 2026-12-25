@@ -11,6 +11,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.presentation.cards.CardChoice
+import com.youssefsolh.personalwallet.presentation.cards.CardFields
+import com.youssefsolh.personalwallet.presentation.cards.CardForm
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.CurrencySection
 import com.youssefsolh.personalwallet.presentation.ui.common.FormButton
@@ -65,6 +68,8 @@ fun AddWalletScreen(
             onRateChanged = viewModel::onRateChanged,
             onFetchRate = viewModel::fetchRate,
             onInTotalChanged = viewModel::onInTotalChanged,
+            onCardChosen = viewModel::onCardChosen,
+            onCardChanged = viewModel::onCardChanged,
             onSave = viewModel::save,
             onMessageShown = viewModel::clearMessage
         )
@@ -82,7 +87,9 @@ fun AddWalletContent(
     onFetchRate: () -> Unit,
     onInTotalChanged: (Boolean) -> Unit,
     onSave: () -> Unit,
-    onMessageShown: () -> Unit
+    onMessageShown: () -> Unit,
+    onCardChosen: (isCard: Boolean) -> Unit = {},
+    onCardChanged: (CardForm) -> Unit = {}
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.message, snackbarHostState, onMessageShown)
@@ -106,19 +113,25 @@ fun AddWalletContent(
             placeholder = stringResource(R.string.wallet_name_hint),
             error = state.nameError
         )
+        CardChoice(state.card.isCard, onCardChosen)
         AmountField(
             value = state.balance,
             onValueChange = onBalanceChanged,
             label = stringResource(
-                if (state.isEditMode) R.string.wallet_current_balance_label else R.string.wallet_starting_balance_label
+                when {
+                    state.card.isCard -> R.string.card_owed_now_label
+                    state.isEditMode -> R.string.wallet_current_balance_label
+                    else -> R.string.wallet_starting_balance_label
+                }
             ),
             unit = state.selectedCurrency?.unit,
             error = state.balanceError,
             allowNegative = true,
-                    // Locked is what has transactions. Without them this is simply what the wallet starts with
-                    hint = if (state.currencyLocked) stringResource(R.string.wallet_balance_adjust_hint) else null,
-            imeAction = ImeAction.Done
+            // Locked is what has transactions. Without them this is simply what the wallet starts with
+            hint = if (state.currencyLocked) stringResource(R.string.wallet_balance_adjust_hint) else null,
+            imeAction = if (state.card.isCard) ImeAction.Next else ImeAction.Done
         )
+        if (state.card.isCard) CardFields(state.card, state.selectedCurrency?.unit, onCardChanged)
         CurrencySection(
             selected = state.selectedCurrency,
             onChoose = onChooseCurrency,

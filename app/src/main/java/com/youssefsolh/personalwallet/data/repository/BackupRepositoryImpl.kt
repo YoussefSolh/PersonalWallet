@@ -33,6 +33,7 @@ import com.youssefsolh.personalwallet.domain.util.withCurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.withDestinationAmounts
 import com.youssefsolh.personalwallet.domain.util.withFreshIds
 import com.youssefsolh.personalwallet.domain.util.withOpeningBalances
+import com.youssefsolh.personalwallet.domain.util.withSoundCards
 import com.youssefsolh.personalwallet.domain.util.withTransactionCurrencies
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
@@ -138,6 +139,7 @@ class BackupRepositoryImpl @Inject constructor(
                 .withTransactionCurrencies()
                 .withDestinationAmounts(currencyDao.getAllCurrencies().first().map { it.toDomain() })
                 .withOpeningBalances()
+                .withSoundCards()
 
             // Only the data that is shown; that of another account on this phone is untouched
             if (keptReplacedData) {

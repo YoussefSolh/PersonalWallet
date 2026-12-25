@@ -17,6 +17,7 @@ import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.presentation.home.dayLabel
 import com.youssefsolh.personalwallet.presentation.home.formatDay
 import com.youssefsolh.personalwallet.presentation.planning.budgetName
+import com.youssefsolh.personalwallet.presentation.planning.dueText
 import com.youssefsolh.personalwallet.presentation.planning.entryName
 import com.youssefsolh.personalwallet.presentation.planning.ruleName
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
@@ -62,6 +63,7 @@ internal val PlannedMoney.name: UiText
         is PlannedMoney.Source.Rule -> ruleName(source.rule, source.category, source.toWallet)
         is PlannedMoney.Source.Entry -> entryName(source.transaction, source.category, source.toWallet)
         is PlannedMoney.Source.Debt -> UiText.Plain(source.debt.person)
+        is PlannedMoney.Source.Card -> UiText.Plain(source.card.name)
     }
 
 /** When something is planned, and how much it is when that is in another currency. */
@@ -75,6 +77,8 @@ internal fun plannedNotes(planned: PlannedMoney, today: Long, currency: String?)
             source is PlannedMoney.Source.Debt -> stringResource(
                 if (source.debt.direction == DebtDirection.BORROWED) R.string.debt_you_owe else R.string.debt_owes_you
             ) + " · " + day
+            source is PlannedMoney.Source.Card -> stringResource(R.string.card_title) + " · " +
+                if (source.bill == null) stringResource(R.string.card_no_due_day) else dueText(LocalDays.start(first), (first - today).toInt()).asString()
             planned.days.size > 1 ->
                 pluralStringResource(R.plurals.left_times, planned.days.size, planned.days.size, dayText(first, today))
             source is PlannedMoney.Source.Rule && first <= today -> stringResource(R.string.home_upcoming_waiting, day)

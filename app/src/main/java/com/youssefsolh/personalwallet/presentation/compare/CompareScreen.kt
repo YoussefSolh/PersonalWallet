@@ -64,6 +64,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.usecase.Comparison
 import com.youssefsolh.personalwallet.domain.usecase.TickedBalance
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
+import com.youssefsolh.personalwallet.domain.util.isCard
 import com.youssefsolh.personalwallet.presentation.amounts.HideAmountsButton
 import com.youssefsolh.personalwallet.presentation.amounts.HideAmountsViewModel
 import com.youssefsolh.personalwallet.presentation.home.DayHeader
@@ -214,7 +215,7 @@ private fun Bank(ticked: TickedBalance, bank: String, actions: CompareActions) {
         AmountField(
             value = bank,
             onValueChange = actions.onBankChanged,
-            label = stringResource(R.string.compare_bank_label),
+            label = stringResource(if (ticked.wallet.isCard) R.string.card_bank_label else R.string.compare_bank_label),
             unit = ticked.wallet.unit,
             allowNegative = true,
             imeAction = ImeAction.Done

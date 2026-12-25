@@ -66,6 +66,14 @@ class ReminderNotifications(private val context: Context) {
             .setContentIntent(open(OutsideScreen.DEBT, debt.id))
     }
 
+    fun card(reminder: Reminder.CardBill, amount: String): NotificationCompat.Builder =
+        builder(
+            ReminderKind.CARDS,
+            localized.getString(R.string.notify_card_bill, reminder.card.name, amount),
+            due(reminder),
+            hidden = R.string.notify_locked_card
+        ).setContentIntent(open(OutsideScreen.WALLET, reminder.card.id))
+
     /** [entries] are the names and amounts of what was added by itself. */
     fun added(entries: List<Pair<UiText, String>>): NotificationCompat.Builder {
         val lines = entries.map { (name, amount) -> "${name.asString(localized)} · $amount" }
@@ -102,6 +110,12 @@ class ReminderNotifications(private val context: Context) {
 
     fun lockedDebts(): NotificationCompat.Builder =
         locked(ReminderKind.DEBTS, R.string.notify_locked_debt).setContentIntent(open(OutsideScreen.DEBTS))
+
+    fun lockedCards(reminders: List<Reminder.CardBill>): NotificationCompat.Builder {
+        val cardId = reminders.singleOrNull()?.card?.id
+        return locked(ReminderKind.CARDS, R.string.notify_locked_card)
+            .setContentIntent(if (cardId != null) open(OutsideScreen.WALLET, cardId) else open(OutsideScreen.HOME))
+    }
 
     fun lockedAdded(): NotificationCompat.Builder =
         locked(ReminderKind.ADDED, R.string.notify_locked_added).setContentIntent(open(OutsideScreen.TRANSACTIONS))

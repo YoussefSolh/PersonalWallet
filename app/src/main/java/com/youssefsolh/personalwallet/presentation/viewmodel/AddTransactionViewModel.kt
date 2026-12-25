@@ -10,6 +10,7 @@ import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.DefaultCategories
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.PastEntry
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
@@ -26,6 +27,7 @@ import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoryByIdUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetEntryHabitsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetTransactionByIdUseCase
+import com.youssefsolh.personalwallet.domain.usecase.InstalmentsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SavedEntry
 import com.youssefsolh.personalwallet.domain.usecase.UpdateTransactionUseCase
 import com.youssefsolh.personalwallet.domain.util.EntryHabits
@@ -37,19 +39,25 @@ import com.youssefsolh.personalwallet.domain.util.cutTo
 import com.youssefsolh.personalwallet.domain.util.everyday
 import com.youssefsolh.personalwallet.domain.util.forTransfers
 import com.youssefsolh.personalwallet.domain.util.resultOf
+import com.youssefsolh.personalwallet.presentation.cards.checkInstalments
+import com.youssefsolh.personalwallet.presentation.cards.instalmentMonths
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.entry.Undo
 import com.youssefsolh.personalwallet.presentation.entry.decimals
+import com.youssefsolh.personalwallet.presentation.entry.isBetweenEverydayWallets
 import com.youssefsolh.personalwallet.presentation.entry.readAmount
 import com.youssefsolh.personalwallet.presentation.entry.readFee
 import com.youssefsolh.personalwallet.presentation.entry.readReceived
 import com.youssefsolh.personalwallet.presentation.entry.receivedByHand
 import com.youssefsolh.personalwallet.presentation.entry.savedEntryText
-import com.youssefsolh.personalwallet.presentation.entry.isBetweenEverydayWallets
 import com.youssefsolh.personalwallet.presentation.entry.takesMoreThanSaved
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.math.BigDecimal
+import java.util.UUID
+import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -67,9 +75,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.math.BigDecimal
-import java.util.UUID
-import javax.inject.Inject
 
 /**
  * Adds an income, an expense or a transfer, also as a copy of an earlier one, or edits one.
@@ -94,6 +99,7 @@ class AddTransactionViewModel @Inject constructor(
     private val findDescriptionsUseCase: FindDescriptionsUseCase,
     private val currencyRepository: CurrencyRepository,
     private val savedEntries: SavedEntries,
+    private val instalmentsUseCase: InstalmentsUseCase,
     savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
@@ -114,6 +120,7 @@ class AddTransactionViewModel @Inject constructor(
                 "destination" to (it.destinationWalletId ?: it.destinationWallet?.id).takeIf { _ -> it.type == TransactionType.TRANSFER },
                 "received" to it.receivedByHand,
                 "fee" to it.fee,
+                "instalments" to it.instalments,
                 "debt" to it.isDebt.toString(),
                 "timestamp" to it.timestamp.toString(),
                 "found_in" to it.foundInWalletId,
@@ -354,6 +361,7 @@ class AddTransactionViewModel @Inject constructor(
             destinationWalletId = kept["destination"],
             receivedInput = kept["received"],
             fee = kept["fee"].orEmpty(),
+            instalments = kept["instalments"],
             isDebt = kept["debt"].toBoolean(),
             timestamp = kept["timestamp"]?.toLongOrNull() ?: timestamp,
             foundInWalletId = kept["found_in"],
@@ -397,6 +405,9 @@ class AddTransactionViewModel @Inject constructor(
 
     /** What a transfer cost. */
     fun onFeeChanged(text: String) = _uiState.update { it.copy(fee = MoneyParser.shorten(text), feeError = null) }
+
+    /** The number of months as typed, or null for a purchase that is paid at once. */
+    fun onInstalmentsChanged(months: String?) = _uiState.update { it.copy(instalments = months, instalmentsError = null) }
 
     fun onDebtToggled(isDebt: Boolean) = _uiState.update { it.copy(isDebt = isDebt, descriptionError = null) }
 
@@ -536,7 +547,8 @@ class AddTransactionViewModel @Inject constructor(
             receivedError = (received as? MoneyParser.Result.Error)
                 ?.takeUnless { state.receivedInput == null && amount is MoneyParser.Result.Error }
                 ?.toUiText(state.destinationWallet.decimals),
-            feeError = (fee as? MoneyParser.Result.Error)?.toUiText(decimals)
+            feeError = (fee as? MoneyParser.Result.Error)?.toUiText(decimals),
+            instalmentsError = state.checkInstalments()
         )
         if (checked.hasErrors || amount !is MoneyParser.Result.Ok || fee !is MoneyParser.Result.Ok || state.sourceWalletId == null) {
             _uiState.value = checked
@@ -571,6 +583,11 @@ class AddTransactionViewModel @Inject constructor(
         )
 
         _uiState.value = checked.copy(isSaving = true, timestamp = timestamp)
+        val months = state.instalmentMonths
+        if (months != null) {
+            buyInInstalments(entered, months, decimals)
+            return
+        }
         viewModelScope.launch {
             // For undoing it: what is stored now, not what was there when the form was opened
             val previous = existing?.let { storedNow(it) }
@@ -593,6 +610,21 @@ class AddTransactionViewModel @Inject constructor(
                 onFailure = { e ->
                     _uiState.update { it.copy(isSaving = false, message = e.toUiText(R.string.transaction_save_failed)) }
                 }
+            )
+        }
+    }
+
+    private fun buyInInstalments(purchase: Transaction, months: Int, decimals: Int) {
+        // The message that offers to undo it outlives this form
+        val useCase = instalmentsUseCase
+        viewModelScope.launch {
+            useCase.buy(purchase, months, decimals, System.currentTimeMillis()).fold(
+                onSuccess = { saved ->
+                    val price = UiText.Money(purchase.amount, _uiState.value.sourceWallet?.unit ?: MoneyUnit.ofCode(purchase.originalCurrency))
+                    savedEntries.announce(uiText(R.string.card_instalments_saved, price), Undo(R.string.entry_undo_failed) { useCase.undoBuy(saved).isSuccess })
+                    _uiState.update { it.copy(isSaving = false, isSaved = true) }
+                },
+                onFailure = { e -> _uiState.update { it.copy(isSaving = false, message = e.toUiText(R.string.transaction_save_failed)) } }
             )
         }
     }
@@ -678,6 +710,8 @@ data class AddTransactionUiState(
     val receivedInput: String? = null,
     /** What it cost, as plain text. Mostly empty. */
     val fee: String = "",
+    /** In how many months a purchase is paid, as typed. Null when it is paid at once. */
+    val instalments: String? = null,
     val timestamp: Long = System.currentTimeMillis(),
     /** The categories that can be chosen for [type]. */
     val categories: List<Category> = emptyList(),
@@ -708,6 +742,7 @@ data class AddTransactionUiState(
     val destinationError: UiText? = null,
     val receivedError: UiText? = null,
     val feeError: UiText? = null,
+    val instalmentsError: UiText? = null,
     /** Loading the transaction to edit or to repeat. */
     val isLoading: Boolean = false,
     val isSaving: Boolean = false,
@@ -780,5 +815,5 @@ data class AddTransactionUiState(
     val descriptionRequired: Boolean get() = isDebt && type == TransactionType.TRANSFER && isBetweenEverydayWallets
 
     val hasErrors: Boolean
-        get() = listOfNotNull(amountError, descriptionError, destinationError, receivedError, feeError).isNotEmpty()
+        get() = listOfNotNull(amountError, descriptionError, destinationError, receivedError, feeError, instalmentsError).isNotEmpty()
 }

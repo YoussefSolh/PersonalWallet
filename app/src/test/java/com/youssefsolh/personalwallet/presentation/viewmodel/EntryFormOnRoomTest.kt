@@ -93,6 +93,7 @@ class EntryFormOnRoomTest {
         mockk { coEvery { this@mockk(any(), any(), any()) } returns emptyList() },
         room.currencies,
         savedEntries,
+        room.instalments,
         saved
     ).apply {
         opened += this

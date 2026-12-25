@@ -162,7 +162,8 @@ class EditRecurringViewModel @Inject constructor(
             endDate = rule.endDate.takeUnless { rule.runsNumberOfTimes },
             times = rule.times?.takeIf { rule.runsNumberOfTimes }?.toString().orEmpty(),
             storedSchedule = RuleSchedule(rule.startDate, rule.frequency, rule.nextIndex),
-            isBehind = (rule.isPaused || rule.hasEnded) && rule.nextDate < System.currentTimeMillis()
+            isBehind = (rule.isPaused || rule.hasEnded) && rule.nextDate < System.currentTimeMillis(),
+            instalments = rule.takeIf { it.instalmentTotal != null }
         )
     }
 
@@ -300,7 +301,8 @@ class EditRecurringViewModel @Inject constructor(
             createdAt = existing?.createdAt ?: now,
             updatedAt = now,
             endDate = state.endDate,
-            asksFirst = state.asksFirst
+            asksFirst = state.asksFirst,
+            instalmentTotal = state.instalments?.instalmentTotal
         )
         val times = state.times.toIntOrNull()
         write(R.string.recurring_save_failed) {
@@ -422,6 +424,11 @@ data class EditRecurringUiState(
     val storedSchedule: RuleSchedule? = null,
     /** The next of them is over already, because the rule was paused or had ended. */
     val isBehind: Boolean = false,
+    /**
+     * The purchase in instalments that is edited. What it costs and when it is paid was agreed on when it was bought, so
+     * the form leaves that alone.
+     */
+    val instalments: RecurringTransaction? = null,
     val categories: List<Category> = emptyList(),
     val wallets: List<Wallet> = emptyList(),
     val amountError: UiText? = null,
@@ -446,7 +453,12 @@ data class EditRecurringUiState(
 
     /** What the money can come out of, or go into for income. */
     val walletChoices: List<Wallet>
-        get() = if (type == TransactionType.TRANSFER) wallets.forTransfers() else wallets.everyday()
+        get() = when {
+            type == TransactionType.TRANSFER -> wallets.forTransfers()
+            // In another currency the same number would be another price
+            instalments != null -> wallets.everyday().filter { it.currency == (wallet?.currency ?: it.currency) }
+            else -> wallets.everyday()
+        }
     val otherWallets: List<Wallet> get() = walletChoices.filterNot { it.id == walletId }
 
     /** The amount typed, when it is a valid one. */
