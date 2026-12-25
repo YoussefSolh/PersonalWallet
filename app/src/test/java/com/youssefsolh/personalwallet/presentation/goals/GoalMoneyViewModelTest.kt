@@ -118,6 +118,22 @@ class GoalMoneyViewModelTest {
     }
 
     @Test
+    fun `a rate that was tapped stays when the amount is typed anew`() = runTest(testDispatcher) {
+        data.goal("Trip")
+        store.currencies["EUR"] = store.currencies.getValue("EUR").copy(secondRate = BigDecimal("0.25"))
+        viewModel.start("Trip", GoalMoneyMode.PUT_ASIDE)
+        advanceUntilIdle()
+        viewModel.onWalletSelected(wallet("euros"))
+        viewModel.onAmountChanged("10")
+        viewModel.onReceivedChanged("40.00")
+        viewModel.onAmountChanged("100")
+        assertThat(state.transfer.received).isEqualTo("400.00")
+        viewModel.onWalletSelected(wallet("cash"))
+        viewModel.onWalletSelected(wallet("euros"))
+        assertThat(state.transfer.received).isEqualTo("200.00")
+    }
+
+    @Test
     fun `without a date the amount of the last time is offered`() = runTest(testDispatcher) {
         data.goal("Trip")
         data.pastTransfer("t", from = "cash", to = "Trip", amount = "25")

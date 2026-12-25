@@ -1,0 +1,15 @@
+testDebugUnitTest
+-PlongUse=40x60
+--tests
+*LongUseTest
+--tests
+*InstalmentsUseCaseTest
+--tests
+*ForecastCalculatorTest
+--tests
+*EntryFormOnRoomTest
+--tests
+*GoalMoneyViewModelTest
+--tests
+*CardViewModelsTest
+--continue

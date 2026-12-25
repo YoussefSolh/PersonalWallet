@@ -134,6 +134,36 @@ class InstalmentsUseCaseTest {
     }
 
     @Test
+    fun `it costs the same wherever somebody is when an instalment comes`() = runTest {
+        time.moveTo("Asia/Beirut")
+        // In New York that is still the day before, and so is its last instalment, on 28 February
+        val home = time.at("2025-12-31T01:00")
+        instalments.buy(purchase("100.00", "2025-12-31T01:00"), 3, decimals = 2, now = home).getOrThrow()
+        time.moveTo("America/New_York")
+        assertThat(rule.times).isEqualTo(3)
+        assertThat(rule.amountToCome!!.toPlainString()).isEqualTo("66.67")
+        addDue(time.at("2026-02-01T10:00")).getOrThrow()
+        assertThat(booked).containsExactly("33.33", "33.33")
+        time.moveTo("Asia/Beirut")
+        addDue(time.at("2026-03-05T10:00")).getOrThrow()
+        assertThat(booked).containsExactly("33.33", "33.33", "33.34")
+        assertThat(store.balanceOf("card")).isEqualTo(BigDecimal("-100.00"))
+    }
+
+    @Test
+    fun `after a pause on a journey nothing of the price is missing`() = runTest {
+        time.moveTo("Asia/Beirut")
+        instalments.buy(purchase("100.00", "2025-12-31T01:00"), 3, decimals = 2, now = time.at("2025-12-31T01:00")).getOrThrow()
+        for (zone in listOf("America/New_York", "Pacific/Kiritimati")) {
+            time.moveTo(zone)
+            assertThat(rule.runsNumberOfTimes).isTrue()
+            assertThat(rule.times).isEqualTo(3)
+            assertThat(rule.copy(nextIndex = 2).openDates(until = time.at("2026-04-15"))).hasSize(1)
+            assertThat(rule.copy(nextIndex = 3).hasEnded).isTrue()
+        }
+    }
+
+    @Test
     fun `an ordinary recurring expense can't be paid off`() = runTest {
         buy("100.00", 3, on = "2026-01-10T10:00")
         store.recurring[rule.id] = rule.copy(instalmentTotal = null)
