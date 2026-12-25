@@ -14,6 +14,8 @@ internal val englishWords = SentenceWords(
     unclearWeekdays = listOf("", "", "wed", "", "", "sat", "sun"),
     beforeDay = "on, last, this last, this past, past, this, on last, from last, from",
     afterDay = "morning, afternoon, evening, night",
+    tomorrow = "tomorrow, tmrw, tomorrow morning, day after tomorrow",
+    beforeNext = "next, coming, this coming",
     months = listOf(
         "january, jan", "february, feb", "march, mar", "april, apr", "may", "june, jun", "july, jul", "august, aug",
         "september, sep, sept", "october, oct", "november, nov", "december, dec"
@@ -117,7 +119,7 @@ internal val englishWords = SentenceWords(
         "eggs, beers, coffees, teas, burgers, pizzas, donuts, apples, books, shirts, pounds of, loaves",
     numberedThings = "number, no, nr, chapter, season, episode, windows, iphone, galaxy, pixel, ipad, playstation, ps, xbox, size, type, level, version, " +
         "volume, vol, page",
-    sometimesNumbered = "order, invoice, ticket number, channel, terminal, class, exit, day, week, part, highway, motorway, gate, platform, floor, grade, bus, line, route, tram, train, metro, room, seat, flight, table, apartment, apt, flat, unit, building, house, area, bay, lot, top, taxi",
+    sometimesNumbered = "order, invoice, ticket number, channel, terminal, class, exit, day, week, part, highway, motorway, gate, platform, floor, grade, bus, line, route, tram, train, metro, room, seat, flight, table, apartment, apt, flat, unit, building, house, area, bay, lot, top",
     pluralEnding = "s",
     beforeTime = "at around, until, till, by",
     unclearBeforeTime = "at",
@@ -137,13 +139,17 @@ internal val englishWords = SentenceWords(
     times = "times",
     tips = "tip, tips, gratuity",
     beforeUnpaid = "instead of, instead of the, instead of the usual, rather than, not, down from, reduced from, normally, usually, originally, regular price, old price, used to be",
+    sharedBy = "for",
+    settling = "change, discount, gave, paid with, got back, back, less, minus, rebate, coupon, voucher, tendered, handed over, off, saved",
     between = "between",
     or = "or, maybe, to, till, or maybe, or so",
     nameJoins = "and, or",
     spending = "paid, spent, bought, pay, spend, buy, purchased, cost, costs, ordered",
-    income = "freelance, salary, wage, wages, paycheck, paycheque, payday, received, receive, earned, earn, got paid, paid me, pays me, refund, refunded, " +
-        "got back, bonus, income, sold, tips received, cashback, reimbursement, reimbursed, freelance income, dividend, dividends, gave me, " +
-        "sent me, was paid, been paid, won, pension",
+    income = "earned, earn, got paid, paid me, pays me, refund, refunded, got back, income, sold, tips received, cashback, reimbursement, " +
+        "reimbursed, freelance income, dividend, dividends, gave me, sent me, was paid, been paid",
+    wages = "freelance, salary, wage, wages, paycheck, paycheque, payday, bonus, pension, stipend",
+    received = "received, receive, won",
+    from = "from",
     incomeBeforeAmount = "got, i got, made, i made",
     transfer = "transfer, transferred, transfer to, moved, withdrew, withdraw, withdrawal, withdrawn, took out, cash out, deposited, " +
         "sent to savings, topped up my, put into savings, put in savings",

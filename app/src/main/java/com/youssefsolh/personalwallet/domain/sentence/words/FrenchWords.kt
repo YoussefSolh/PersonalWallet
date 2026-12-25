@@ -11,6 +11,9 @@ internal val frenchWords = SentenceWords(
     weekdays = listOf("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"),
     beforeDay = "le, ce, de, du, depuis, dès, pour",
     afterDay = "dernier, passé, matin, soir, midi, après-midi",
+    tomorrow = "demain, après-demain, après demain, demain matin, demain soir",
+    beforeNext = "prochain",
+    afterNext = "prochain, prochaine, qui vient",
     months = listOf(
         "janvier, janv", "février, févr, fév", "mars", "avril, avr", "mai", "juin", "juillet, juil", "août",
         "septembre, sept", "octobre, oct", "novembre, nov", "décembre, déc"
@@ -76,7 +79,7 @@ internal val frenchWords = SentenceWords(
         "cafés, bières, croissants, baguettes, pizzas, œufs, oeufs, pommes, livres de, pains",
     numberedThings = "numéro, no, nº, n°, chapitre, saison, épisode, windows, iphone, galaxy, pixel, ipad, ps, playstation, xbox, taille, pointure, " +
         "niveau, version, volume, tome, page",
-    sometimesNumbered = "commande, facture, porte, étage, quai, classe, autoroute, sortie, semaine, partie, terminal, bus, ligne, tram, tramway, train, métro, chambre, siège, vol, table, appartement, appart, bâtiment, maison, zone, top, taxi, route",
+    sometimesNumbered = "commande, facture, porte, étage, quai, classe, autoroute, sortie, semaine, partie, terminal, bus, ligne, tram, tramway, train, métro, chambre, siège, vol, table, appartement, appart, bâtiment, maison, zone, top, route",
     pluralEnding = "s",
     beforeTime = "à partir de, jusqu'à, vers",
     unclearBeforeTime = "à",
@@ -97,12 +100,16 @@ internal val frenchWords = SentenceWords(
     more = "plus pourboire, plus le pourboire, plus un pourboire, et pourboire, et le pourboire, plus tva, plus livraison, plus la livraison, plus frais, plus, hors taxes, et quelques",
     tips = "pourboire, pourboires",
     beforeUnpaid = "au lieu de, au lieu des, à la place de, et non, et pas, pas, avant, prix normal, prix initial, normalement",
+    sharedBy = "pour",
+    settling = "remise, réduction, monnaie, rendu, donné, rabais, bon, moins, payé avec",
     between = "entre",
     or = "ou, peut-être, ou peut-être, à, a, jusqu'à",
     nameJoins = "et, ou",
     spending = "payé, dépensé, acheté, j'ai payé, j'ai acheté, j'ai dépensé, payer, acheter, dépense, achat, commandé, réglé, coûté, coûte, on a payé",
-    income = "salaire, travail indépendant, reçu, j'ai reçu, gagné, j'ai gagné, touché, j'ai touché, encaissé, revenu, revenus, remboursement, remboursé, prime, on m'a payé, " +
-        "m'a payé, m'a donné, on m'a donné, vendu, j'ai vendu, vente de, pension, retraite, allocation, allocations, allocs, m'a envoyé, m'a offert, cashback, dividendes, bourse",
+    income = "gagné, j'ai gagné, touché, j'ai touché, encaissé, revenu, revenus, remboursement, remboursé, on m'a payé, m'a payé, m'a donné, " +
+        "on m'a donné, vendu, j'ai vendu, vente de, allocation, allocations, allocs, m'a envoyé, m'a offert, cashback, dividendes",
+    wages = "salaire, travail indépendant, prime, pension, retraite, bourse",
+    received = "reçu, j'ai reçu, on a reçu",
     transfer = "transféré, transfert, transférer, virement, viré, retiré, retrait, déposé, versé sur, mis de côté",
     sending = "envoyé, mis, versé, transféré, j'ai envoyé, j'ai mis, viré",
     toWallet = "à, à mon, à ma, sur, sur mon, sur ma, sur le, sur la, vers, vers mon, vers le, dans, dans mon, au, au compte",

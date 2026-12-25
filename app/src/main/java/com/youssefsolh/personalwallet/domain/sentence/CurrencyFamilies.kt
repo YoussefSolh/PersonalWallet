@@ -47,7 +47,10 @@ internal object CurrencyFamilies {
     val signs: List<Pair<String, String>> = listOf(
         "$" to "dollar", "€" to "euro", "£" to "pound", "₹" to "rupee", "₽" to "ruble", "৳" to "taka", "¥" to "yuan or yen", "￥" to "yuan or yen",
         "₩" to "won", "₺" to "lira", "₴" to "hryvnia", "₸" to "tenge", "R$" to "real", "Rp" to "rupiah", "Rs" to "rupee", "S/" to "sol", "E£" to "EGP",
-        "US$" to "USD", "＄" to "dollar", "﷼" to "riyal"
+        "US$" to "USD", "＄" to "dollar", "﷼" to "riyal", "฿" to "THB", "₫" to "VND", "₦" to "NGN", "₱" to "PHP", "₪" to "ILS", "₾" to "GEL", "₼" to "AZN",
+        "֏" to "AMD", "៛" to "KHR", "₭" to "LAK", "₮" to "MNT", "₲" to "PYG", "₡" to "CRC", "₵" to "GHS", "؋" to "AFN", "zł" to "PLN", "Kč" to "CZK",
+        // Names that are the same in all languages with Latin letters
+        "zloty" to "PLN", "zlotys" to "PLN", "zlotych" to "PLN", "baht" to "THB", "naira" to "NGN", "forint" to "HUF", "forints" to "HUF"
     )
 
     /** The codes that [name] can stand for: those of a family, or the code itself. */

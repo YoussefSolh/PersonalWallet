@@ -14,6 +14,8 @@ internal val indonesianWords = SentenceWords(
     unclearWeekdays = listOf("", "", "", "", "", "", "minggu"),
     beforeDay = "hari, pada hari, pada, di hari, malam, dari hari",
     afterDay = "lalu, yang lalu, kemarin, kemaren, pagi, siang, sore, malam, ini",
+    tomorrow = "besok, besok pagi, lusa, besok lusa, bsk",
+    afterNext = "depan, yang akan datang, mendatang, besok",
     months = listOf(
         "januari, jan", "februari, feb, pebruari", "maret, mar", "april, apr", "mei", "juni, jun", "juli, jul", "agustus, agu, agt, ags",
         "september, sep, sept", "oktober, okt", "november, nov, nopember", "desember, des"
@@ -56,7 +58,7 @@ internal val indonesianWords = SentenceWords(
         "tahun, thn, kali, gb, mb, kwh, tusuk, slice, cup, box, pack, mangkok, piring, helai, unit, set",
     numberedThings = "nomor, no, no., bab, musim, episode, eps, windows, iphone, galaxy, pixel, ipad, ps, playstation, xbox, ukuran, size, level, versi, " +
         "volume, halaman, seri, umur",
-    sometimesNumbered = "pesanan, faktur, invoice, pintu, lantai, peron, kelas, gerbang, terminal, bagian, bus, bis, jalur, rute, busway, transjakarta, kereta, krl, mrt, angkot, kamar, kursi, penerbangan, meja, apartemen, gedung, rumah, zona, top, blok, taksi, km",
+    sometimesNumbered = "pesanan, faktur, invoice, pintu, lantai, peron, kelas, gerbang, terminal, bagian, bus, bis, jalur, rute, busway, transjakarta, kereta, krl, mrt, angkot, kamar, kursi, penerbangan, meja, apartemen, gedung, rumah, zona, top, blok, km",
     beforeTime = "jam, pukul, pkl, sampai jam, sampai",
     afterTime = "wib, wita, wit, pagi, siang, sore",
     totals = "total, totalnya, total semua, semuanya, jumlah, jumlahnya, semua, =",
@@ -72,12 +74,17 @@ internal val indonesianWords = SentenceWords(
     more = "plus tip, tambah tip, dan tip, plus ongkir, tambah ongkir, plus, tambah, belum termasuk, lebih, dan ongkir",
     tips = "tip, tips, uang tip",
     beforeUnpaid = "bukan, bukannya, daripada, alih-alih, ganti dari, sebagai ganti, instead of, harga asli, harga normal, biasanya, seharusnya, harusnya, harga awal, turun dari, diskon dari, dari harga",
+    sharedBy = "untuk, buat, berdua",
+    settling = "diskon, potongan, kembalian, kembali, kembaliannya, kasih, kupon, voucher, bayar pakai uang, uangnya",
     between = "antara",
     or = "atau, mungkin, sampai, sampe, hingga, s/d, sd, ke",
     nameJoins = "dan, atau",
     spending = "bayar, beli, belanja, habis, membeli, membayar, dibayar, keluar, pengeluaran, menghabiskan, jajan, pesan",
-    income = "kerja lepas, gaji, gajian, upah, terima, menerima, diterima, dapat, dapet, dpt, pemasukan, pendapatan, penghasilan, bonus, thr, pengembalian dana, refund, dikembalikan, jual, menjual, " +
-        "terjual, hasil jual, penjualan, dikasih, cashback, honor, komisi dari, untung, pensiun, dividen, uang masuk",
+    income = "pemasukan, pendapatan, penghasilan, pengembalian dana, refund, dikembalikan, jual, menjual, terjual, hasil jual, penjualan, " +
+        "dikasih, cashback, komisi dari, untung, dividen, uang masuk",
+    wages = "kerja lepas, gaji, gajian, upah, bonus, thr, honor, pensiun",
+    received = "terima, menerima, diterima, dapat, dapet, dpt",
+    from = "dari",
     transfer = "transfer, tf, pindah, pindahkan, memindahkan, tarik tunai, tarik, setor, setor tunai, nabung, menabung, top up, topup, isi saldo",
     sending = "kirim, ngirim, mengirim, masukin, masukkan, memasukkan, taruh",
     toWallet = "ke, ke dalam, ke rekening, ke dompet, di",

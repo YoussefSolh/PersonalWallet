@@ -11,6 +11,10 @@ internal val spanishWords = SentenceWords(
     weekdays = listOf("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"),
     beforeDay = "el, del, el pasado, este, este pasado, el día, desde el, en",
     afterDay = "pasado, por la mañana, por la tarde, por la noche, en la noche, en la mañana, en la tarde",
+    tomorrow = "mañana, pasado mañana",
+    beforeNotTomorrow = "la, esta, cada, de",
+    beforeNext = "próximo, próxima, el próximo, este próximo",
+    afterNext = "próximo, próxima, que viene",
     months = listOf(
         "enero, ene", "febrero, feb", "marzo", "abril, abr", "mayo", "junio, jun", "julio, jul", "agosto, ago",
         "septiembre, setiembre, sept, sep", "octubre, oct", "noviembre, nov", "diciembre, dic"
@@ -103,13 +107,17 @@ internal val spanishWords = SentenceWords(
     more = "más propina, más la propina, y propina, y la propina, más iva, más envío, más el envío, más, y pico",
     tips = "propina, propinas",
     beforeUnpaid = "en vez de, en lugar de, en vez de los, y no, no, rebajado de, antes, antes costaba, precio original, precio normal",
+    sharedBy = "para, entre",
+    settling = "descuento, rebaja, cambio, vuelto, vuelta, di, entregué, pagué con, cupón, menos, me devolvieron",
     between = "entre",
     or = "o, u, ó, quizás, o quizás, a, hasta",
     nameJoins = "y, e, o",
     spending = "pagué, gasté, compré, pagamos, gastamos, compramos, pagar, comprar, gasto, pago, pedí, me costó, costó, costaron, he pagado, he gastado, he comprado",
-    income = "trabajo independiente, ingresos por alquiler, ingreso por alquiler, salario, sueldo, nómina, quincena, cobré, cobrado, he cobrado, recibí, recibido, he recibido, ingreso, ingresos, gané, ganado, reembolso, devolución, " +
-        "me devolvieron, reintegro, bono, aguinaldo, paga extra, me pagaron, me pagó, me dieron, me dio, vendí, venta de, propinas recibidas, pensión, me ingresaron, " +
+    income = "ingresos por alquiler, ingreso por alquiler, cobré, cobrado, he cobrado, ingreso, ingresos, gané, ganado, reembolso, devolución, " +
+        "me devolvieron, reintegro, me pagaron, me pagó, me dieron, me dio, vendí, venta de, propinas recibidas, me ingresaron, " +
         "me regalaron, me regaló, me han pagado, me depositaron, me transfirió, cashback, dividendos",
+    wages = "trabajo independiente, salario, sueldo, nómina, quincena, bono, aguinaldo, paga extra, pensión",
+    received = "recibí, recibido, he recibido",
     transfer = "transferí, transferencia, transferir, traspaso, traspasé, moví, retiré, retiro de, retiro, saqué, deposité, pasé a, ingresé en, envié a ahorros, he transferido",
     sending = "envié, mandé, puse, metí, pasé, transferí, he enviado",
     toWallet = "a, a mi, a la, al, en, en mi, en la, en el, a la cuenta",

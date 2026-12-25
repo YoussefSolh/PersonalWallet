@@ -87,6 +87,8 @@ internal class Tokenizer(
             end = when {
                 text[end].isDigit() -> end + 1
                 next == null || !next.isDigit() -> return end
+                // In Chinese it is the comma of the sentence, except before thousands
+                text[end] == WIDE_COMMA && !threeDigitsAt(text, end + 1) -> return end
                 text[end] in SEPARATORS -> end + 1
                 text[end] in HARD_SPACES && threeDigitsAt(text, end + 1) -> end + 1
                 else -> return end
@@ -117,6 +119,7 @@ internal class Tokenizer(
         /** The least that has to be left of a word without its prefix. */
         private const val SHORTEST = 2
         private const val SEPARATORS = ".,'\u2019\u066B\u066C\u060C\uFF0C\uFF0E"
+        private const val WIDE_COMMA = '\uFF0C'
         private const val HARD_SPACES = "\u00A0\u202F\u2009"
         private const val APOSTROPHES = "'\u2019\u02BC\u02BB"
 
@@ -167,17 +170,21 @@ internal class Phrases<T>(entries: List<Pair<String, T>>, tokenizer: Tokenizer =
 
     private val longest = byFirst.values.maxOfOrNull { it.first().keys.size } ?: 0
 
-    /** The longest one that begins at [place]. */
-    fun at(tokens: List<Token>, place: Int): Found<T>? {
+    /** The longest one that begins at [place], and that [accepts] says yes to: it gets the value and the number of tokens. */
+    fun at(tokens: List<Token>, place: Int, accepts: (T, Int) -> Boolean = { _, _ -> true }): Found<T>? {
         val first = tokens.getOrNull(place) ?: return null
         return first.forms.firstNotNullOfOrNull { form ->
-            byFirst[form]?.firstOrNull { it.fits(tokens, place) }
+            byFirst[form]?.firstOrNull { it.fits(tokens, place) && accepts(it.value, it.keys.size) }
         }?.let { Found(it.value, it.keys.size) }
     }
 
     /** The longest one that ends right before [place]. */
-    fun before(tokens: List<Token>, place: Int): Found<T>? =
-        (minOf(longest, place) downTo 1).firstNotNullOfOrNull { length -> at(tokens, place - length)?.takeIf { it.length == length } }
+    fun before(tokens: List<Token>, place: Int): Found<T>? = (minOf(longest, place) downTo 1).firstNotNullOfOrNull { length ->
+        at(tokens, place - length) { _, found -> found == length }
+    }
+
+    /** The number of tokens of the longest one. */
+    val mostTokens: Int get() = longest
 
     private fun Entry<T>.fits(tokens: List<Token>, place: Int): Boolean =
         place + keys.size <= tokens.size && !tokens[place + keys.size - 1].belongsToNext && tokens.getOrNull(place - 1)?.belongsToNext != true && keys.indices.drop(1).all { keys[it] in tokens[place + it].forms }

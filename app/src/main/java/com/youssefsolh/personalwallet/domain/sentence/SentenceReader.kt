@@ -44,20 +44,17 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
 
     private val names = NameFinder(vocabulary, context)
 
-    /** The names of the language, and the codes and signs that the user has in the app. */
-    private val currencies = Phrases(
-        context.currencies.map { it.code to it.code } +
-            context.currencies.filter { currency -> currency.symbol.isNotBlank() && vocabulary.currencies.none { it.first.equals(currency.symbol, ignoreCase = true) } }
-                .map { it.symbol to it.code } +
-            vocabulary.currencies
-    )
+    private val currencies = CurrencyFinder(tokens, vocabulary, context.currencies)
 
     fun read(): ReadSentence {
         val tags = takeTags()
         val days = findDays()
-        val wallets = names.wallets(tokens, isFree) { place ->
-            tokens[place].isWord && days.none { place in it.first until it.end } && vocabulary.numbers.at(tokens, place) == null
-        }
+        val isInFuture = DayFinder(vocabulary, context).isInFuture(tokens, isFree)
+        val wallets = names.wallets(
+            tokens, isFree,
+            isWord = { place -> tokens[place].isWord && days.none { place in it.first until it.end } && vocabulary.numbers.at(tokens, place) == null },
+            isCurrency = { place, length -> currencies.at(place)?.length == length && (isNumeric(place - 1) || isNumeric(place + length)) }
+        )
         val wallet = walletOf(wallets)
         val isSent = tokens.indices.any { vocabulary.sending.at(tokens, it) != null } && wallets.any { vocabulary.toWallet.before(tokens, it.first) != null }
         val goesBetweenWallets = isSent || wallets.filter(::isPaidWith).map { it.id }.distinct().size > 1
@@ -79,13 +76,14 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
         return ReadSentence(
             amount = amount?.value,
             currency = amount?.currency?.takeIf { it != AmountFinder.SMALL_COINS }?.let(::codeOf),
-            type = type ?: category?.type?.takeIf { it == TransactionType.INCOME },
+            type = type,
             day = day,
             walletId = wallet?.id,
             categoryId = category?.id,
             description = description(category),
             tags = tags,
-            otherKind = otherKind ?: if (goesBetweenWallets) OtherKind.TRANSFER else null
+            otherKind = otherKind ?: if (goesBetweenWallets) OtherKind.TRANSFER else null,
+            isInFuture = day == null && isInFuture
         )
     }
 
@@ -163,7 +161,7 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
         take(wallet.first - before, wallet.end + after)
     }
 
-    private fun findDays(): List<FoundDay> = DayFinder(vocabulary, context).find(tokens, isFree) { currencies.at(tokens, it) != null }
+    private fun findDays(): List<FoundDay> = DayFinder(vocabulary, context).find(tokens, isFree) { currencies.at(it) != null }
 
     /** One day at most. Two that differ leave it open, and so does one that can be read in two ways. */
     private fun takeDay(): Long? {
@@ -175,7 +173,7 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
 
     /** The currency next to a number. It says how many decimals to expect. */
     private fun spokenCurrency(): String? = tokens.indices.firstNotNullOfOrNull { place ->
-        currencies.at(tokens, place)?.takeIf { isFree(place) && (isNumeric(place - 1) || isNumeric(place + it.length)) }?.value
+        currencies.at(place)?.takeIf { isFree(place) && (isNumeric(place - 1) || isNumeric(place + it.length)) }?.value
     }?.let(::codeOf)
 
     private fun isNumeric(place: Int): Boolean = tokens.getOrNull(place)?.isNumber == true || vocabulary.numbers.at(tokens, place) != null
@@ -202,17 +200,56 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
         return ((if (isTooExact) read(CurrencyDecimals.DEFAULT) else result) as? MoneyParser.Result.Ok)?.value
     }
 
+    /** When it is not sure that money came in, it was spent. */
     private fun typeOf(amount: FoundAmount?): TransactionType? {
         if (amount != null && isAdded(amount)) return TransactionType.INCOME
-        val income = tokens.indices.firstNotNullOfOrNull { place -> vocabulary.income.at(tokens, place)?.let { place until place + it.length } }
+        val income = rangeOf(vocabulary.income)
+        val received = rangeOf(vocabulary.received)
+        val wages = rangeOf(vocabulary.wages)
         // "Got paid" is not "paid"
         val spending = tokens.indices.firstOrNull { vocabulary.spending.at(tokens, it) != null && (income == null || it !in income) }
+        val hasGot = amount != null && vocabulary.incomeBeforeAmount.before(tokens, amount.first) != null
         return when {
             income != null && (spending == null || income.first < spending) -> TransactionType.INCOME
+            received != null && (spending == null || received.first < spending) && isAboutMoney(received, amount) -> TransactionType.INCOME
             spending != null -> TransactionType.EXPENSE
-            amount != null && vocabulary.incomeBeforeAmount.before(tokens, amount.first) != null -> TransactionType.INCOME
+            wages != null && (received != null || rangeOf(vocabulary.incomeBeforeAmount) != null || isAboutNothingElse(amount)) -> TransactionType.INCOME
+            hasGot -> TransactionType.INCOME
             else -> null
         }
+    }
+
+    private fun rangeOf(words: Phrases<Unit>): IntRange? =
+        tokens.indices.firstNotNullOfOrNull { place -> words.at(tokens, place)?.let { place until place + it.length } }
+
+    private fun smallWordAt(place: Int): Int? =
+        with(vocabulary) { listOf(beginnings, endings, beforeAmount, afterAmount) }.mapNotNull { it.at(tokens, place)?.length }.maxOrNull()
+
+    /** "Received 50" and "500 मिले", but not "received parcel 5". */
+    private fun isAboutMoney(received: IntRange, amount: FoundAmount?): Boolean {
+        fun isMoney(place: Int) = amount != null && place in amount.first until amount.end || tokens[place].isNumber ||
+            tokens.indices.any { start -> vocabulary.wages.at(tokens, start)?.let { place in start until start + it.length } == true }
+
+        fun isSmall(place: Int) = !tokens[place].isWord || !isFree(place) || smallWordAt(place) != null
+        val next = (received.last + 1 until tokens.size).firstOrNull { isMoney(it) || !isSmall(it) || vocabulary.from.at(tokens, it) != null }
+        val previous = (received.first - 1 downTo 0).firstOrNull { isMoney(it) || !isSmall(it) }
+        return listOfNotNull(next, previous).any { isMoney(it) } || next != null && vocabulary.from.at(tokens, next) != null
+    }
+
+    /** "My salary for December 3000", but not "maid salary 200". Who it came from may be said. */
+    private fun isAboutNothingElse(amount: FoundAmount?): Boolean {
+        var place = 0
+        while (place < tokens.size) {
+            val isWage = vocabulary.wages.at(tokens, place)
+            val length = isWage?.length ?: vocabulary.months.at(tokens, place)?.length ?: smallWordAt(place).takeIf { vocabulary.from.at(tokens, place) == null }
+            when {
+                length != null -> place += length
+                vocabulary.from.at(tokens, place) != null && isFree(place) -> return true
+                tokens[place].isWord && isFree(place) && (amount == null || place !in amount.first until amount.end) -> return false
+                else -> place++
+            }
+        }
+        return true
     }
 
     /** "+50" and "+ 50", at the beginning or after a space. */
@@ -221,21 +258,14 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
         return !sign.isGlued && (amount.first == 1 || tokens[amount.first].isGlued)
     }
 
+    /** Of the type of the transaction, which is what the form is for if the sentence does not say it. */
     private fun categoryOf(found: List<FoundName>, type: TransactionType?): FoundName? {
-        val expenses = found.filter { it.type == TransactionType.EXPENSE }
-        // "Gift 20" and "investment 100" may be categories of income, but nothing says that it came in
-        val income = found.filter { it.type == TransactionType.INCOME && (type == TransactionType.INCOME || it.isWhole && saysIncome(it)) }
-        val possible = when (type) {
-            TransactionType.INCOME -> income
-            TransactionType.EXPENSE -> expenses
-            else -> expenses.ifEmpty { income }
-        }
+        val wanted = if ((type ?: context.type) == TransactionType.INCOME) TransactionType.INCOME else TransactionType.EXPENSE
+        val possible = found.filter { it.type == wanted }
         val best = possible.filter { it.isWhole }.ifEmpty { possible }
         val longest = best.maxOfOrNull { it.end - it.first }
         return best.filter { it.end - it.first == longest }.takeIf { names -> names.map { it.id }.distinct().size == 1 }?.first()
     }
-
-    private fun saysIncome(name: FoundName) = (name.first until name.end).any { vocabulary.income.at(tokens, it) != null }
 
     private fun takeAmount(amount: FoundAmount) {
         var first = amount.first

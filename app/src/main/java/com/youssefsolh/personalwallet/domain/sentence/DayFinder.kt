@@ -30,6 +30,20 @@ internal class DayFinder(private val vocabulary: Vocabulary, context: SentenceCo
         thisMonth = calendar.get(Calendar.MONTH) + 1
     }
 
+    /** Whether a day to come is named: "tomorrow", "next Friday". Such a day is not taken, only noticed. */
+    fun isInFuture(tokens: List<Token>, isFree: (Int) -> Boolean): Boolean {
+        val days = find(tokens, isFree) { false }
+        return tokens.indices.any { place ->
+            val isTomorrow = vocabulary.tomorrow.at(tokens, place) != null && vocabulary.beforeNotTomorrow.before(tokens, place) == null
+            isFree(place) && days.none { place in it.first until it.end } && (isTomorrow || isNextWeekday(tokens, place))
+        }
+    }
+
+    private fun isNextWeekday(tokens: List<Token>, place: Int): Boolean {
+        val found = vocabulary.weekdays.at(tokens, place) ?: vocabulary.unclearWeekdays.at(tokens, place) ?: return false
+        return vocabulary.beforeNext.before(tokens, place) != null || vocabulary.afterNext.at(tokens, place + found.length) != null
+    }
+
     fun find(tokens: List<Token>, isFree: (Int) -> Boolean, isCurrencyAt: (Int) -> Boolean): List<FoundDay> {
         val found = mutableListOf<FoundDay>()
         var place = 0
@@ -215,6 +229,7 @@ internal class DayFinder(private val vocabulary: Vocabulary, context: SentenceCo
         val clear = vocabulary.weekdays.at(tokens, place)
         val found = clear ?: vocabulary.unclearWeekdays.at(tokens, place) ?: return null
         val end = place + found.length
+        if (isNextWeekday(tokens, place)) return null
         if (clear == null) {
             val isAtEdge = end == tokens.size || !isFree(end) || !tokens[end].isWord
             // "Quinta passada" is a Thursday, but "minggu lalu" is last week

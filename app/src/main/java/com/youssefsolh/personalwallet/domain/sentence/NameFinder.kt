@@ -34,8 +34,11 @@ internal class NameFinder(private val vocabulary: Vocabulary, private val contex
         ofKind.singleOrNull()?.let { kind to it.id }
     }.toMap()
 
-    /** [isWord] says whether a word is one that has no other meaning, such as a day or a number. */
-    fun wallets(tokens: List<Token>, isFree: (Int) -> Boolean, isWord: (Int) -> Boolean): List<FoundName> = findAll(tokens, isFree) { place ->
+    /**
+     * [isWord] says whether a word is one that has no other meaning, such as a day or a number, and [isCurrency] whether so
+     * many words from a place on are the currency of a number: "3 dollars" is no payment from the wallet "Dollars".
+     */
+    fun wallets(tokens: List<Token>, isFree: (Int) -> Boolean, isWord: (Int) -> Boolean, isCurrency: (Int, Int) -> Boolean): List<FoundName> = findAll(tokens, isFree) { place ->
         val name = walletNames.at(tokens, place)
         val isPaidWith = vocabulary.beforeWallet.before(tokens, place) != null || tokens[place].let { it.forms.size > 1 && walletNames.at(listOf(it.keyOnly()), 0) == null }
         val kind = vocabulary.walletKinds.at(tokens, place)
@@ -47,6 +50,7 @@ internal class NameFinder(private val vocabulary: Vocabulary, private val contex
         val before = place - (vocabulary.beforeWallet.before(tokens, place)?.length ?: 0)
         val isFee = vocabulary.payable.at(tokens, end) != null || vocabulary.payable.before(tokens, place) != null || vocabulary.payable.before(tokens, before) != null
         if (name == null && isFee) return@findAll null
+        if (vocabulary.beforeWallet.before(tokens, place) == null && isCurrency(place, end - place)) return@findAll null
         // A wallet and a category can have the same name
         if (name != null && (isPaidWith || categoryNames.at(tokens, place)?.length != name.length)) {
             return@findAll FoundName(name.value, place, end)
