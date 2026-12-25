@@ -14,6 +14,7 @@ import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.shares
 import com.youssefsolh.personalwallet.domain.util.CategoryArrangement
 import com.youssefsolh.personalwallet.domain.util.changesByWallet
 import com.youssefsolh.personalwallet.domain.util.isFinishedGoal
@@ -60,7 +61,10 @@ class ExportTables(private val data: ExportData, private val choice: ExportChoic
     /** Null when the photos do not come along. */
     val photoNames: PhotoNames? = if (choice.withPhotos) PhotoNames(data.photos) else null
 
-    val transactions = TransactionTable(data.wallets, decimals, walletNames, categoryNames, words, photoNames = photoNames)
+    /** With the id: it tells which rows are parts of one transaction. */
+    val transactions = TransactionTable(
+        data.wallets, decimals, walletNames, categoryNames, words, TransactionTable.EVERYTHING + ExportColumn.ID, photoNames
+    )
 
     /** The names of the wallets the file is about. */
     val chosenNames: List<String> get() = if (choice.isAboutEverything) emptyList() else wallets.map { walletNames.of(it.id) }
@@ -73,10 +77,10 @@ class ExportTables(private val data: ExportData, private val choice: ExportChoic
         val (inPeriod, later) = transactions.partition { choice.period == null || it.timestamp <= choice.period.end }
         changes.addAll(inPeriod)
         laterChanges.addAll(later)
-        return inPeriod.filter(::isInFile).map { transaction ->
-            usedCategories.addAll(categoryNames.withMain(transaction.categoryId))
+        return inPeriod.filter(::isInFile).flatMap { transaction ->
+            transaction.shares.forEach { usedCategories.addAll(categoryNames.withMain(it.categoryId)) }
             usedCurrencies.addAll(listOf(transaction.fromWalletId, transaction.toWalletId).mapNotNull { currencyOf[it] } + transaction.defaultCurrency)
-            this.transactions.row(transaction, walletIds::contains)
+            this.transactions.rows(transaction, walletIds::contains)
         }
     }
 

@@ -11,6 +11,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionList
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.countedIn
 import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
@@ -38,7 +39,8 @@ class ListTransactionsUseCase @Inject constructor(
      * At most [limit] of them, the newest ones, or all.
      *
      * With a wallet in the [filter], everything is seen from that wallet: a transfer takes money
-     * out of it or brings some in, and the totals are in its currency.
+     * out of it or brings some in, and the totals are in its currency. With categories, only what is
+     * in them counts, see [ListedTransaction.countedAmount].
      */
     suspend operator fun invoke(
         filter: TransactionFilter,
@@ -51,13 +53,14 @@ class ListTransactionsUseCase @Inject constructor(
         currencyRepository.getAllCurrencies(),
         attachmentRepository.observeRecordsWithPhotos()
     ) { transactions, categories, wallets, currencies, withPhotos ->
-        ListBuilder(filter.walletId, categories, wallets, currencies, withPhotos)
+        ListBuilder(filter.walletId, filter.categoryIds, categories, wallets, currencies, withPhotos)
             .build(transactions, zone, hasMore = limit != null && transactions.size >= limit)
     }
 }
 
 private class ListBuilder(
     private val ownWalletId: String?,
+    private val onlyCategories: Set<String>,
     categories: List<Category>,
     wallets: List<Wallet>,
     currencies: List<Currency>,
@@ -98,7 +101,8 @@ private class ListBuilder(
                 category = categories[transaction.categoryId],
                 currentWalletId = seenFrom.orEmpty(),
                 unit = wallets[seenFrom]?.unit ?: unitOf(transaction.originalCurrency),
-                otherWalletName = other?.name.takeIf { isTransfer }
+                otherWalletName = other?.name.takeIf { isTransfer },
+                partCategories = transaction.parts.map { categories[it.categoryId] }
             ),
             fromWalletName = from?.name,
             toWalletName = to?.name,
@@ -106,7 +110,8 @@ private class ListBuilder(
                 isTransfer && seenFrom == transaction.fromWalletId && to?.currency != currencyOf(from, transaction)
             },
             isInOrOut = !isTransfer || ownWalletId != null,
-            hasPhoto = transaction.id in idsWithPhotos
+            hasPhoto = transaction.id in idsWithPhotos,
+            countedAmount = transaction.parts.countedIn(onlyCategories, transaction.amount) { it }?.takeIf { it.compareTo(transaction.amount) != 0 }
         )
     }
 
@@ -127,9 +132,12 @@ private class ListBuilder(
     }
 
     private fun amountInListUnit(item: TransactionWithCategory): BigDecimal? {
-        if (ownWalletId != null) return item.amountInWallet
+        val parts = item.transaction.parts
+        if (ownWalletId != null) return parts.countedIn(onlyCategories, item.amountInWallet) { it }
         val code = currencyOf(wallets[item.currentWalletId], item.transaction)
-        return defaultCurrency?.let { currencies[code]?.convert(item.amountInWallet, it) }
+        return defaultCurrency?.let { default ->
+            parts.countedIn(onlyCategories, item.amountInWallet) { currencies[code]?.convert(it, default) }
+        }
     }
 
     /** A wallet that was deleted is not known any more, but its transactions remember their currency. */

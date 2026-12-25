@@ -16,7 +16,7 @@ private const val MAX_RECURRENCES = 110_000
 private const val MAX_RECORDS = 10_000
 
 /** An id is 36 characters long, the key of a photo 44 and its checksum 64. */
-private const val MAX_ID_LENGTH = 200
+internal const val MAX_ID_LENGTH = 200
 
 /** How many decimals a currency can have. Most have two, a few four, and Bitcoin would have eight. */
 private val DECIMALS = 0..8
@@ -99,8 +99,11 @@ fun BackupData.withTextsCut(): BackupData = copy(
     },
     // Only where needed: there can be tens of thousands
     transactions = transactions.map {
-        if (it.description.length > Limits.DESCRIPTION_LENGTH) {
-            it.copy(description = it.description.cutTo(Limits.DESCRIPTION_LENGTH))
+        if (it.description.length > Limits.DESCRIPTION_LENGTH || it.parts.any { part -> part.description.length > Limits.DESCRIPTION_LENGTH }) {
+            it.copy(
+                description = it.description.cutTo(Limits.DESCRIPTION_LENGTH),
+                parts = it.parts.map { part -> part.copy(description = part.description.cutTo(Limits.DESCRIPTION_LENGTH)) }
+            )
         } else {
             it
         }

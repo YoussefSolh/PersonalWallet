@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Transactions that belong to several categories -->
+<resources>
+    <string name="split_action">कई कैटेगरी में बाँटें</string>
+    <string name="split_title">कैटेगरी</string>
+    <string name="split_stop">एक ही कैटेगरी रखें</string>
+    <string name="split_add">कैटेगरी जोड़ें</string>
+    <string name="split_choose">कैटेगरी चुनें</string>
+    <string name="split_note_label">नोट</string>
+    <string name="split_remove">%1$s हटाएँ</string>
+    <string name="split_open">%1$s बाँटना बाकी है</string>
+    <string name="split_too_much">%1$s ज़्यादा है</string>
+    <string name="split_done">पूरी रकम बँट गई है</string>
+    <string name="split_of">%1$s में से</string>
+    <string name="export_column_part_note">हिस्से का नोट</string>
+    <string name="export_readme_parts">कई कैटेगरी वाले लेन-देन की हर कैटेगरी के लिए एक पंक्ति होती है। उन सबका “%1$s” एक ही होता है और मिलाकर वे पूरी रकम बनती हैं।</string>
+    <string name="help_split_question">एक रसीद में कई कैटेगरी की चीज़ें हैं। इसे कैसे दर्ज करूँ?</string>
+    <string name="help_split_answer">पूरी रकम लिखें और कैटेगरी के नीचे “%1$s” पर टैप करें। फिर बताएँ कि किसमें कितना जाए; जो बचता है वह आख़िरी वाली में जाता है। वॉलेट और सूची में एक ही लेन-देन दिखता है, जबकि बजट और रिपोर्ट हर हिस्से को उसकी अपनी कैटेगरी में गिनते हैं।</string>
+</resources>

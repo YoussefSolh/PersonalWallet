@@ -14,7 +14,9 @@ data class TransactionWithCategory(
     /** How that wallet's amounts are written; every amount below is in its currency. */
     val unit: MoneyUnit = MoneyUnit(symbol = ""),
     /** For a transfer, the name of the wallet on the other side, when it still exists. */
-    val otherWalletName: String? = null
+    val otherWalletName: String? = null,
+    /** The categories of [Transaction.parts], in the same order. Null for one that no longer exists. */
+    val partCategories: List<Category?> = emptyList()
 ) {
     /** True when money comes into the wallet being viewed. */
     val isIncoming: Boolean

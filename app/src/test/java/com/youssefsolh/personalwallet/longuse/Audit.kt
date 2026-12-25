@@ -80,8 +80,10 @@ class Audit(private val app: AppWithoutScreens, private val clock: PhoneClock) {
 
         assertSame("Categories of a report", report.categories.map { it.totalAmount }.sum(), spent)
         for (category in report.categories) {
-            val own = spending.filter { it["categoryId"] in books.withSubcategories(category.categoryId) }
-            assertSame("Spending on ${category.categoryId}", category.totalAmount, books.sum(own).first)
+            val categoryIds = books.withSubcategories(category.categoryId)
+            assertSame("Spending on ${category.categoryId}", category.totalAmount, books.sumIn(categoryIds, spending))
+            val own = spending.filter { books.isIn(it, categoryIds) && books.sum(listOf(it)).second.isEmpty() }
+            assertWithMessage("Entries for ${category.categoryId}").that(category.transactionCount).isEqualTo(own.size)
             val parts = category.parts.map { it.totalAmount }
             if (parts.isNotEmpty()) assertSame("Parts of ${category.categoryId}", parts.sum(), category.totalAmount)
         }
@@ -113,6 +115,16 @@ class Audit(private val app: AppWithoutScreens, private val clock: PhoneClock) {
         val sums = app.sumTransactions(TransactionFilter()).first()
         assertSame("Everything that came in", sums.moneyIn, books.sum(books.entries.filter { it["type"] == "INCOME" }).first)
         assertSame("Everything that went out", sums.moneyOut, books.sum(books.entries.filter { it["type"] == "EXPENSE" }).first)
+
+        val wanted = books.categories.map { it.text("id") }.shuffled(random).take(random.nextInt(1, 30)).toSet()
+        val inCategories = TransactionFilter(type = TransactionType.EXPENSE, categoryIds = wanted)
+        val found = app.listTransactions(inCategories).first()
+        val spent = books.entries.filter { it["type"] == "EXPENSE" && books.isIn(it, wanted) }
+        assertThat(found.rows.map { it.id }).containsExactlyElementsIn(spent.map { it["id"] })
+        assertSame("Spent in some categories", app.sumTransactions(inCategories).first().moneyOut, books.sumIn(wanted, spent))
+        if (books.sum(spent).second.isEmpty()) {
+            assertSame("Days of some categories", found.days.map { it.total!! }.sum(), books.sumIn(wanted, spent).negate())
+        }
 
         val wallet = if (books.wallets.isEmpty()) return else books.wallets[random.nextInt(books.wallets.size)]
         val filter = TransactionFilter(walletId = wallet["id"])
@@ -169,7 +181,7 @@ class Audit(private val app: AppWithoutScreens, private val clock: PhoneClock) {
             fun spent(from: LocalDate, to: LocalDate): BigDecimal {
                 val counted = if (budget["categoryId"] == "all_spending") null else books.withSubcategories(budget.text("categoryId"))
                 val entries = books.reported("EXPENSE", from.start(), to.plusDays(1).start() - 1)
-                return books.sum(entries.filter { counted == null || it["categoryId"] in counted }).first
+                return if (counted == null) books.sum(entries).first else books.sumIn(counted, entries)
             }
             assertSame("Spent of a budget", status.spent, spent(first, last))
             val amount = books.worth(budget.number("amount"), budget.text("currency"), books.defaultCode())!!

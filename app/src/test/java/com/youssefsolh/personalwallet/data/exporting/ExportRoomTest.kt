@@ -14,6 +14,7 @@ import com.youssefsolh.personalwallet.domain.model.Attachment
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.model.shares
 import com.youssefsolh.personalwallet.domain.util.Periods
 import com.youssefsolh.personalwallet.domain.util.changesByWallet
 import com.youssefsolh.personalwallet.presentation.exporting.TranslatedExportWords
@@ -101,7 +102,7 @@ class ExportRoomTest {
             val files = export(ExportChoice(period = range)).unpack()
             val transactions = files.table(ExportTable.TRANSACTIONS)
             val until = history.filter { it.timestamp <= range.end }.changesByWallet()
-            assertThat(transactions.rows).hasSize(history.count { it.timestamp in range.start..range.end })
+            assertThat(transactions.rows.size).isEqualTo(history.filter { it.timestamp in range.start..range.end }.sumOf { it.shares.size })
             assertThat(transactions.rows).isNotEmpty()
 
             for ((name, id) in listOf("Cash" to "cash", "Bank; \"old\", main" to "bank", "Cash (EUR)" to "cash2", "大阪 Trip" to "osaka", "Points" to "points")) {
@@ -117,13 +118,15 @@ class ExportRoomTest {
     }
 
     @Test
-    fun `every transaction has one row, and nothing of what was deleted, replaced or is somebody else's`() = runBlocking<Unit> {
+    fun `every part of a transaction has one row, and nothing of what was deleted, replaced or is somebody else's`() = runBlocking<Unit> {
         val exported = export()
         val files = exported.unpack()
         val transactions = files.table(ExportTable.TRANSACTIONS)
         val history = app.allTransactions()
-        assertThat(transactions.rows).hasSize(history.size)
-        assertThat(exported.summary.rows[ExportTable.TRANSACTIONS]).isEqualTo(history.size)
+        val count = history.sumOf { it.shares.size }
+        assertThat(count).isGreaterThan(history.size)
+        assertThat(transactions.rows).hasSize(count)
+        assertThat(exported.summary.rows[ExportTable.TRANSACTIONS]).isEqualTo(count)
         assertThat(transactions.rows.map { it.getValue("Date") + it.getValue("Time") }).isInOrder()
 
         val text = files.values.joinToString("\n") { it.toString(Charsets.UTF_8) }
@@ -161,12 +164,12 @@ class ExportRoomTest {
         val rows = export().unpack().table(ExportTable.TRANSACTIONS).rows
         fun row(description: String) = rows.single { it["Description"] == description }
         assertThat(row("Milk; \"fresh\", and eggs").values).containsExactly(
-            "2025-02-28", "23:59:00", "Expense", "Cash", "-12.50", "USD", "Groceries", "", "Milk; \"fresh\", and eggs", "", "", "", "-12.50", "USD"
+            "2025-02-28", "23:59:00", "Expense", "Cash", "-12.50", "USD", "Groceries", "", "Milk; \"fresh\", and eggs", "", "", "", "-12.50", "USD", "", "t01"
         ).inOrder()
         assertThat(row("March\nand a bonus")["Amount"]).isEqualTo("1800.00")
         assertThat(row("'=SUM(A1:A9)")["Category"] to row("'=SUM(A1:A9)")["Subcategory"]).isEqualTo("Bakery" to "Bread, rolls")
         assertThat(row("旅行 🍜").values).containsExactly(
-            "2025-06-30", "17:45:00", "Transfer", "Bank; \"old\", main", "-250.00", "EUR", "Transfer", "", "旅行 🍜", "大阪 Trip", "41230", "JPY", "-312.50", "USD"
+            "2025-06-30", "17:45:00", "Transfer", "Bank; \"old\", main", "-250.00", "EUR", "Transfer", "", "旅行 🍜", "大阪 Trip", "41230", "JPY", "-312.50", "USD", "", "t06"
         ).inOrder()
         assertThat(row("Until Friday")["Category"]).isEqualTo("Debt")
         assertThat(rows.count { it["Category"] == "Debt, settled" } to rows.count { it["Category"] == "Debt settlement" }).isEqualTo(1 to 1)
@@ -315,7 +318,7 @@ class ExportRoomTest {
         assertThat(steps.size).isAtLeast(100_000 / ExportEverythingUseCase.PAGE)
 
         val rows = exported.unpack().table(ExportTable.TRANSACTIONS).rows
-        assertThat(rows).hasSize(app.allTransactions().size)
+        assertThat(rows.size).isEqualTo(app.allTransactions().sumOf { it.shares.size })
         val numbers = rows.mapNotNull { it.getValue("Description").removePrefix("Entry number ").toIntOrNull() }
         assertThat(numbers).hasSize(100_000)
         assertThat(numbers.toSet()).hasSize(100_000)

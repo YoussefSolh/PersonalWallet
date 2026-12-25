@@ -34,7 +34,7 @@ internal fun AddTransactionUiState.readFee(): MoneyParser.Result =
     }
 
 /** The amount of a [transaction] that is stored. Null when the wallet on the form has another currency: there the same number is another amount. */
-private fun AddTransactionUiState.amountHere(transaction: Transaction): BigDecimal? {
+internal fun AddTransactionUiState.amountHere(transaction: Transaction): BigDecimal? {
     val storedIn = if (transaction.type == TransactionType.INCOME) transaction.toWalletId else transaction.fromWalletId
     return transaction.amount.takeIf { allWallets.find { it.id == storedIn }?.currency == sourceWallet?.currency }
 }

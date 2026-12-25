@@ -46,7 +46,9 @@ data class ReportEntry(
     val toWalletId: String?,
     val timestamp: Long,
     /** The currency of its wallet when it was written down. */
-    val originalCurrency: String
+    val originalCurrency: String,
+    /** What it is made of when it belongs to several categories, see [Transaction.parts]. */
+    val parts: List<TransactionPart> = emptyList()
 )
 
 /** What came in and went out during a period, for comparing it with another one. */

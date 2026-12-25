@@ -13,6 +13,12 @@ What each version means for the people who use the app. The form follows
 - The next twelve months: from Planning, a line and a table show what your balance may be at the end of
   each month. They count recurring transactions and bills, debts with a due date and, if you like, an
   average of your everyday spending.
+- A transaction can be split into several categories, such as one receipt with groceries and things
+  for the household. You say how much goes where, and the last category gets what is left over.
+  Reports, budgets, the search and "Left until pay day" count each part in its own category, while
+  your wallet and the list have one transaction. Each part can have a note, and the search finds it.
+- Exported tables have one line for each part of a split transaction, with the same code. The import
+  of this app puts them together again.
 
 ## [0.3.0] - 2026-12-24
 

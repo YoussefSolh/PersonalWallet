@@ -7,6 +7,7 @@ import com.youssefsolh.personalwallet.domain.importing.ImportSamples.utc
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.DefaultCategories
+import com.youssefsolh.personalwallet.domain.model.TransactionPart
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
@@ -327,5 +328,56 @@ class ImportPlannerTest {
         assertThat(NameFromFile.of("20260315.csv")).isEqualTo("20260315")
         assertThat(NameFromFile.of("")).isEmpty()
         assertThat(NameFromFile.of(".csv")).isEmpty()
+    }
+
+    private val ownHeader = "Date,Time,Type,Wallet,Amount,Currency,Category,Subcategory,Description,Other wallet,Amount in other wallet," +
+        "Currency of other wallet,Note on the part,Transaction code"
+
+    @Test
+    fun `a split transaction counts for each category, and loses the parts nobody wants`() {
+        val planner = planner(
+            """
+            $ownHeader
+            2026-03-01,10:00:00,Expense,Cash,-40.00,USD,Food,,Market,,,,,a
+            2026-03-01,10:00:00,Expense,Cash,-15.00,USD,Soap,,Market,,,,Green,a
+            2026-03-02,10:00:00,Expense,Cash,-2.00,USD,Soap,,,,,,,b
+            """
+        )
+        val plan = planner.plan(ImportChoices())
+        assertThat(plan.entries.map { it.amount.toPlainString() }).containsExactly("55.00", "2.00").inOrder()
+        assertThat(plan.category("Soap").count).isEqualTo(2)
+        assertThat(plan.category("Food").count).isEqualTo(1)
+
+        val withoutFood = planner.plan(ImportChoices(categories = mapOf(plan.category("Food").use to CategoryChoice.LeaveOut)))
+        val soap = withoutFood.entries.first()
+        assertThat(listOf(soap.amount.toPlainString(), soap.category?.name, soap.description)).containsExactly("15.00", "Soap", "Market – Green").inOrder()
+        assertThat(soap.parts).isEmpty()
+        assertThat(withoutFood.leftOutCount).isEqualTo(0)
+        assertThat(withoutFood.wallet("Cash").change.toPlainString()).isEqualTo("-17.00")
+
+        val withoutSoap = planner.plan(ImportChoices(categories = mapOf(plan.category("Soap").use to CategoryChoice.LeaveOut)))
+        assertThat(withoutSoap.entries.map { it.amount.toPlainString() }).containsExactly("40.00")
+        assertThat(withoutSoap.leftOutCount).isEqualTo(1)
+    }
+
+    /** That table has no codes, so each part stands there as a transaction of its own. */
+    @Test
+    fun `the parts in the short table of a wallet are known when the app has the transaction`() {
+        val market = SavedEntry(
+            id = "a", time = saved("a", "01/03/2026", "55.00").time, type = TransactionType.EXPENSE, amount = BigDecimal("55.00"),
+            destinationAmount = null, fromWalletId = "w", toWalletId = null, description = "Market",
+            parts = listOf(TransactionPart("food", BigDecimal("40.00")), TransactionPart("soap", BigDecimal("15.00"), "Green"))
+        )
+        val plan = planner(
+            """
+            Date,Type,Wallet,Amount,Currency,Category,Subcategory,Description
+            2026-03-01,Expense,Cash,-40.00,USD,Food,,Market
+            2026-03-01,Expense,Cash,-15.00,USD,Soap,,Market – Green
+            2026-03-01,Expense,Cash,-15.00,USD,Soap,,Market – Green
+            """,
+            surroundings(wallet("w", "Cash"), saved = listOf(market))
+        ).plan(ImportChoices())
+        assertThat(plan.duplicates).hasSize(2)
+        assertThat(plan.entries).hasSize(1)
     }
 }

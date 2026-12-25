@@ -5,6 +5,7 @@ import com.youssefsolh.personalwallet.domain.model.Budget
 import com.youssefsolh.personalwallet.domain.model.BudgetPeriod
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
+import com.youssefsolh.personalwallet.domain.model.TransactionPart
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
@@ -220,6 +221,19 @@ class BudgetReservesTest {
             assertAmount(amount, "4921")
         }
         // In April, 10 are left for 24 of 30 days
+        assertAmount(home.left("2026-03-31T10:00").budgets.single().forLater, "8")
+    }
+
+    @Test
+    fun `only a part of a split transaction uses up the budget of its category`() = runTest {
+        payDayWithinTheMonth()
+        home.budget("100")
+        home.spend("95", on = "2026-04-05")
+        val (id, split) = home.store.transactions.entries.last()
+        home.store.transactions[id] = split.copy(
+            parts = listOf(TransactionPart("food", BigDecimal("90")), TransactionPart("rent", BigDecimal("5")))
+        )
+        // As with 90 for food alone: 10 are left for 24 of 30 days
         assertAmount(home.left("2026-03-31T10:00").budgets.single().forLater, "8")
     }
 

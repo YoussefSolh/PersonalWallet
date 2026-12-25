@@ -2,6 +2,10 @@ package com.youssefsolh.personalwallet.longuse
 
 import com.google.common.truth.Truth.assertWithMessage
 import com.youssefsolh.personalwallet.testutil.AppWithoutScreens
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import java.math.BigDecimal
 import java.math.BigInteger
 
@@ -119,6 +123,29 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
         return sum to missing
     }
 
+    /** What an entry is for: its parts, or all of it for its own category. */
+    fun shares(entry: Row): List<Pair<String, BigDecimal>> = entry["parts"]?.let { text ->
+        Json.parseToJsonElement(text).jsonArray.map { it.jsonObject }.map { part ->
+            part.getValue("categoryId").jsonPrimitive.content to BigDecimal(part.getValue("amount").jsonPrimitive.content)
+        }
+    } ?: listOf(entry.text("categoryId") to entry.number("amount"))
+
+    fun isIn(entry: Row, categoryIds: Set<String>): Boolean = shares(entry).any { it.first in categoryIds }
+
+    /** What the entries add up to in some categories: of each one the worth up to and with a part, less the worth without it. */
+    fun sumIn(categoryIds: Set<String>, entries: List<Row>): BigDecimal {
+        val target = checkNotNull(default) { "There is no default currency" }.text("code")
+        return entries.fold(BigDecimal.ZERO) { sum, entry ->
+            var until = BigDecimal.ZERO
+            shares(entry).fold(sum) { sumSoFar, (categoryId, amount) ->
+                val without = worth(until, coinOf(entry), target) ?: return@fold sumSoFar
+                until += amount
+                val with = checkNotNull(worth(until, coinOf(entry), target))
+                if (categoryId in categoryIds) sumSoFar + with - without else sumSoFar
+            }
+        }
+    }
+
     /** A main category with everything below it. */
     fun withSubcategories(id: String): Set<String> =
         categories.filter { it["parentId"] == id }.map { it.text("id") }.toSet() + id
@@ -179,6 +206,15 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
         for (wallet in wallets) requireThere(wallet, wallet["currency"] in coins, "its currency")
         for (entry in entries) {
             requireThere(entry, entry["categoryId"] in categories, "its category")
+            if (entry["parts"] != null) {
+                val shares = shares(entry)
+                requireThere(entry, shares.all { it.first in categories }, "the category of a part")
+                assertWithMessage("Parts of ${entry.meaning}").that(shares.size).isAtLeast(2)
+                assertWithMessage("Category of ${entry.meaning}").that(shares.first().first).isEqualTo(entry["categoryId"])
+                assertWithMessage("Parts of ${entry.meaning}").that(shares.all { it.second.signum() > 0 }).isTrue()
+                assertWithMessage("Parts of ${entry.meaning}").that(shares.map { it.second }.reduce(BigDecimal::add))
+                    .isEquivalentAccordingToCompareTo(entry.number("amount"))
+            }
             if (entry["type"] == "INCOME") requireThere(entry, wallet(entry["toWalletId"]) != null, "its wallet")
             if (entry["type"] == "EXPENSE") requireThere(entry, wallet(entry["fromWalletId"]) != null, "its wallet")
             if (entry.isSet("debtSettled")) {

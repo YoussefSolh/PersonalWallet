@@ -44,7 +44,7 @@ class CsvExporter @Inject constructor(
             val writer = out.bufferedWriter()
             val csv = CsvTableWriter(writer, CsvStyle.of(Locale.getDefault(Locale.Category.FORMAT)))
             csv.addHeadings(table.columns.map(words::of))
-            rows.forEach { row -> csv.addRow(table.row(row.transaction) { walletId -> walletId == row.currentWalletId }) }
+            rows.forEach { row -> table.rows(row.transaction) { walletId -> walletId == row.currentWalletId }.forEach(csv::addRow) }
             writer.flush()
         }
         folder.addressOf(file)
