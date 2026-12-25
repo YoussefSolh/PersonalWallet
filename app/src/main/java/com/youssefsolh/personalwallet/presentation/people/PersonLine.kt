@@ -26,6 +26,8 @@ import com.youssefsolh.personalwallet.presentation.home.isTextLarge
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
+import com.youssefsolh.personalwallet.presentation.ui.common.markedWhileOpen
+import com.youssefsolh.personalwallet.presentation.ui.common.opening
 import com.youssefsolh.personalwallet.presentation.viewmodel.PersonRow
 import java.math.BigDecimal
 import java.text.BreakIterator
@@ -61,7 +63,8 @@ fun PersonLine(row: PersonRow, onClick: () -> Unit) {
         title = person.name,
         amount = amount.orEmpty(),
         description = (listOfNotNull(person.name, direction, amount, due) + details).joinToString(separator),
-        onClick = onClick,
+        onClick = opening(person.name, onClick),
+        modifier = Modifier.markedWhileOpen(person.name),
         details = {
             if (due != null) Detail(due, isWarning = row.isOverdue)
             if (details.isNotEmpty()) Detail(details.joinToString(" · "))

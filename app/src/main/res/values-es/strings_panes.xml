@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wide windows, where a list has its details beside it -->
+<resources>
+    <string name="panes_details">Detalles</string>
+    <string name="panes_nothing_open">Elige algo de la lista y lo verás aquí.</string>
+</resources>

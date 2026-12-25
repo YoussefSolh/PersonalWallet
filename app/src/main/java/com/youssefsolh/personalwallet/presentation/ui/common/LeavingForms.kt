@@ -27,16 +27,25 @@ fun askBeforeLeaving(hasChanges: Boolean, onLeave: () -> Unit): () -> Unit {
     // on with something else, such as the next file or currency, asks about that again
     var hasLeft by remember(hasChanges) { mutableStateOf(false) }
     val hasToAsk = hasChanges && !hasLeft
+    // What was tapped in the list beside the form. Otherwise the form is left by one of its own ways
+    var goingTo by remember { mutableStateOf<(() -> Unit)?>(null) }
 
     BackHandler(enabled = hasToAsk) { isAsking = true }
+    BeforeAnotherOpens(enabled = hasToAsk) { onLeaveForAnother ->
+        goingTo = onLeaveForAnother
+        isAsking = true
+    }
     if (isAsking && hasToAsk) {
         DiscardDialog(
             onDiscard = {
                 isAsking = false
                 hasLeft = true
-                onLeave()
+                (goingTo ?: onLeave)()
             },
-            onKeep = { isAsking = false }
+            onKeep = {
+                isAsking = false
+                goingTo = null
+            }
         )
     }
     return { if (hasToAsk) isAsking = true else onLeave() }
@@ -50,6 +59,7 @@ fun askBeforeLeaving(hasChanges: Boolean, onLeave: () -> Unit): () -> Unit {
 @Composable
 fun stayWhileSaving(isSaving: Boolean, onNavigateBack: () -> Unit): () -> Unit {
     BackHandler(enabled = isSaving) { }
+    BeforeAnotherOpens(enabled = isSaving) { }
     return { if (!isSaving) onNavigateBack() }
 }
 

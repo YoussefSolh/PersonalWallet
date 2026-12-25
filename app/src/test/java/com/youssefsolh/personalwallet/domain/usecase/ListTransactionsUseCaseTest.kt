@@ -233,4 +233,13 @@ class ListTransactionsUseCaseTest {
         assertThat(all.hasMore).isFalse()
         assertThat(all.days.map { it.total }).containsExactly(BigDecimal("-2"), BigDecimal("-2"), BigDecimal("-2"))
     }
+
+    @Test
+    fun `a single one is the same as its line in the list of all wallets`() = runTest {
+        put("receipt", TransactionType.TRANSFER, "10", from = "cash", to = "trip", arrived = "5")
+        spend("other", "3", at(16, 9))
+        val line = list(TransactionFilter(), zone = utc).first().rows.single { it.id == "receipt" }
+        assertThat(list.single("receipt").first()).isEqualTo(line)
+        assertThat(list.single("nothing").first()).isNull()
+    }
 }

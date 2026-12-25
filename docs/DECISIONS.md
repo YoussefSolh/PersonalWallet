@@ -368,6 +368,12 @@ fine, but it should be made on purpose.
   whatever is close to its limit comes first; how many fit depends on its height. Both change at
   midnight, because their numbers depend on the day. The phone is not woken for it: the change waits
   until somebody wakes it, and no permission for exact alarms is needed.
+- **Two panes** begin at a width of 840 dp, where both have about as much room as on a phone. The list
+  stands at the side where reading begins. There is still one back stack: the pages above the list are drawn
+  beside it instead of over it. So nothing has to be moved when the window becomes narrower or wider, and
+  Back closes the pages beside the list first and then the list. A form with something in it is asked before
+  another line of the list takes its place. The debts have the window for themselves, also when they were
+  opened from Planning. Home and Reports have no list, so they stay as they are.
 - **No crash-reporting, analytics or advertising library.**
 - **A deleted category** keeps its name in the history. A category's type is fixed.
 - **Subcategories** go one level deep. A category that has some can't belong to another one.

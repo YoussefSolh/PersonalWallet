@@ -52,6 +52,7 @@ import com.youssefsolh.personalwallet.presentation.backup.placeName
 import com.youssefsolh.personalwallet.presentation.backup.rememberFolderPicker
 import com.youssefsolh.personalwallet.presentation.lockedcopy.UnlockDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
+import com.youssefsolh.personalwallet.presentation.ui.common.BeforeAnotherOpens
 import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.InlineError
 import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
@@ -137,6 +138,7 @@ fun RestoreContent(state: RestoreUiState, hasData: Boolean, actions: RestoreActi
     // It takes a moment, and who leaves would undo it without knowing
     val isRestoring = state.job == RestoreJob.RESTORING
     BackHandler(enabled = isRestoring) {}
+    BeforeAnotherOpens(enabled = isRestoring) {}
 
     Scaffold(
         topBar = {
