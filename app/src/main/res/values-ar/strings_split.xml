@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Transactions that belong to several categories -->
+<resources>
+    <string name="split_action">تقسيم على عدة فئات</string>
+    <string name="split_title">الفئات</string>
+    <string name="split_stop">استخدام فئة واحدة</string>
+    <string name="split_add">إضافة فئة</string>
+    <string name="split_choose">اختر الفئة</string>
+    <string name="split_note_label">ملاحظة</string>
+    <string name="split_remove">إزالة %1$s</string>
+    <string name="split_open">يتبقى توزيع %1$s</string>
+    <string name="split_too_much">أكثر من المبلغ بمقدار %1$s</string>
+    <string name="split_done">تم توزيع المبلغ كله</string>
+    <string name="split_of">من أصل %1$s</string>
+    <string name="export_column_part_note">ملاحظة على الجزء</string>
+    <string name="export_readme_parts">المعاملة الموزعة على عدة فئات لها سطر لكل فئة. لهذه الأسطر نفس «%1$s»، ومجموعها هو المبلغ كله.</string>
+    <string name="help_split_question">إيصال واحد فيه أشياء من عدة فئات. كيف أسجله؟</string>
+    <string name="help_split_answer">أدخل المبلغ كله واضغط على «%1$s» أسفل الفئات. ثم حدد كم يذهب إلى كل فئة، والأخيرة تأخذ ما يتبقى. تظهر في محفظتك وفي القائمة معاملة واحدة، أما الميزانيات والتقارير فتحسب كل جزء في فئته.</string>
+</resources>

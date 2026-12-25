@@ -201,6 +201,73 @@ class AddCurrencyViewModelTest {
     }
 
     @Test
+    fun `a second rate is typed, put to use and taken away, and the first one stays as it is`() = runTest(testDispatcher) {
+        viewModel.start("EUR")
+        advanceUntilIdle()
+        assertThat(state.secondRate.text).isEmpty()
+        viewModel.onSecondRateChanged("0.8")
+        viewModel.onSecondRateUsed(true)
+        viewModel.save()
+        advanceUntilIdle()
+        val changed = stored("EUR")
+        assertThat(changed.secondRate).isEqualTo(BigDecimal("0.8"))
+        assertThat(changed.usesSecondRate).isTrue()
+        // Still an online rate, which updates replace
+        assertThat(changed.exchangeRateToDefault).isEqualTo(eur.exchangeRateToDefault)
+        assertThat(changed.onlineSince).isEqualTo(5L)
+        assertThat(changed.isManualRate).isFalse()
+    }
+
+    @Test
+    fun `without a second rate the switch means nothing`() = runTest(testDispatcher) {
+        store.currencies["EUR"] = eur.copy(secondRate = BigDecimal("0.8"), usesSecondRate = true)
+        viewModel.start("EUR")
+        advanceUntilIdle()
+        assertThat(state.secondRate.text).isEqualTo("0.8")
+        assertThat(state.usesSecondRate).isTrue()
+        viewModel.onSecondRateChanged("")
+        viewModel.save()
+        advanceUntilIdle()
+        assertThat(stored("EUR").secondRate).isNull()
+        assertThat(stored("EUR").usesSecondRate).isFalse()
+    }
+
+    @Test
+    fun `a second rate the app has worked out keeps all its digits`() = runTest(testDispatcher) {
+        val worked = BigDecimal("0.000011173184357541899441")
+        store.currencies["EUR"] = eur.copy(secondRate = worked)
+        viewModel.start("EUR")
+        advanceUntilIdle()
+        viewModel.onSymbolChanged("E")
+        viewModel.save()
+        advanceUntilIdle()
+        assertThat(stored("EUR").secondRate).isEqualTo(worked)
+    }
+
+    @Test
+    fun `a second rate needs a first one, and both have to be rates`() = runTest(testDispatcher) {
+        viewModel.start(null)
+        advanceUntilIdle()
+        choose("KWD")
+        viewModel.onSecondRateChanged("0.3")
+        viewModel.save()
+        advanceUntilIdle()
+        assertThat(state.rate.error).isEqualTo(UiText.Resource(R.string.error_rate_required))
+
+        viewModel.onRateChanged("0.31")
+        viewModel.onSecondRateChanged("0")
+        viewModel.save()
+        advanceUntilIdle()
+        assertThat(state.secondRate.error).isEqualTo(UiText.Resource(R.string.error_rate_not_positive))
+
+        viewModel.onSecondRateChanged("0.3")
+        viewModel.onSecondRateUsed(true)
+        viewModel.save()
+        advanceUntilIdle()
+        assertThat(stored("KWD").rateInUse).isEqualTo(BigDecimal("0.3"))
+    }
+
+    @Test
     fun `tapping save twice adds one currency`() = runTest(testDispatcher) {
         viewModel.start(null, isOwn = true)
         advanceUntilIdle()

@@ -76,7 +76,8 @@ class ExportTablesTest {
         recurring: List<RecurringTransaction> = emptyList(),
         debts: List<PersonDebtWithPayments> = emptyList(),
         walletOfTransaction: Map<String, String> = emptyMap(),
-        photos: List<Attachment> = emptyList()
+        photos: List<Attachment> = emptyList(),
+        currencies: List<Currency> = this.currencies
     ) = ExportData(listOf(cash, bank, holiday, bicycle, gone), categories, currencies, budgets, recurring, debts, walletOfTransaction, photos)
 
     private fun tables(data: ExportData, choice: ExportChoice = ExportChoice(), history: List<Transaction> = this.history) =
@@ -236,6 +237,19 @@ class ExportTablesTest {
         assertThat(table.column(ExportColumn.IS_DEFAULT)).containsExactly("YES", "NO", "NO", "NO").inOrder()
         assertThat(table.column(ExportColumn.RATE_DATE)).containsExactly(null, "day ${time.at("2026-12-20T08:00")}", null, null).inOrder()
         assertThat(table.column(ExportColumn.DECIMALS)).containsExactly("2", "2", "3", "0").inOrder()
+    }
+
+    @Test
+    fun `second rates have columns of their own, once there are any`() {
+        val one = tables(data()).find(ExportTable.CURRENCIES)
+        assertThat(one.columns).doesNotContain(ExportColumn.SECOND_RATE)
+
+        val table = tables(
+            data(currencies = currencies.map { if (it.code == "EUR") it.copy(secondRate = BigDecimal("0.85"), usesSecondRate = true) else it })
+        ).find(ExportTable.CURRENCIES)
+        assertThat(table.column(ExportColumn.RATE)).containsExactly("1", "0.92", "0.307", null).inOrder()
+        assertThat(table.column(ExportColumn.SECOND_RATE)).containsExactly(null, "0.85", null, null).inOrder()
+        assertThat(table.column(ExportColumn.USES_SECOND_RATE)).containsExactly(null, "YES", null, null).inOrder()
     }
 
     @Test

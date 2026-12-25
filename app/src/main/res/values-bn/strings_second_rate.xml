@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="second_rate">দ্বিতীয় হার</string>
+    <string name="second_rate_label">%2$d %1$s-এর দ্বিতীয় হার</string>
+    <string name="second_rate_hint">এটি খালি রাখতে পারেন। যে মুদ্রার একটি সরকারি হার আছে আর আপনি আসলে অন্য হার পান, এটি তার জন্য। অনলাইন আপডেট এটি কখনও বদলায় না।</string>
+    <string name="second_rate_use">দ্বিতীয় হারে হিসাব করুন</string>
+    <string name="second_rate_on">মোট হিসাব, রিপোর্ট ও ট্রান্সফারে দ্বিতীয় হার ব্যবহার করা হয়।</string>
+    <string name="second_rate_off">মোট হিসাব, রিপোর্ট ও ট্রান্সফারে প্রথম হার ব্যবহার করা হয়।</string>
+    <string name="second_rate_line">দ্বিতীয় হার: %1$s</string>
+    <string name="second_rate_choice_first">প্রথম হারে: %1$s</string>
+    <string name="second_rate_choice_second">দ্বিতীয় হারে: %1$s</string>
+    <string name="export_column_uses_second_rate">দ্বিতীয় হারে হিসাব করা</string>
+    <string name="help_second_rate_question">আমার মুদ্রার সরকারি হার আছে, কিন্তু আমি অন্য হার পাই। কী করব?</string>
+    <string name="help_second_rate_answer">%1$s-এ “%2$s” থেকে মুদ্রাটি খুলে একটি দ্বিতীয় হার লিখুন। মোট হিসাব ও রিপোর্টে কোন হার ধরা হবে, তা “%3$s” সুইচ ঠিক করে। দুই মুদ্রার মধ্যে ট্রান্সফারে এক ট্যাপে যেকোনোটি বেছে নিতে পারেন। দ্বিতীয় হার শুধু আপনিই বদলান।</string>
+</resources>

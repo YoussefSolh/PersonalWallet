@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.domain.util
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.hasSoundParts
 import java.math.BigDecimal
 
 /** Room for every number that [isStorable], with its sign and its decimal point. */
@@ -33,5 +34,7 @@ fun BigDecimal.requireStorable(): BigDecimal {
 
 fun Transaction.requireStorable(): Transaction {
     listOfNotNull(amount, destinationAmount, amountInDefaultCurrency, exchangeRate).forEach { it.requireStorable() }
+    // The form sees to that. Without it a report would show another sum than the wallets
+    check(hasSoundParts) { "The parts do not make up the transaction" }
     return this
 }

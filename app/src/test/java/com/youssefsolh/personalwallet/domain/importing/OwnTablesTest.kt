@@ -7,6 +7,7 @@ import com.youssefsolh.personalwallet.domain.importing.ImportSamples.lines
 import com.youssefsolh.personalwallet.domain.importing.ImportSamples.read
 import org.junit.Test
 import java.io.File
+import java.math.BigDecimal
 
 /** The tables this app writes itself. Whole exports are read back in ExportAndImportTest. */
 class OwnTablesTest {
@@ -14,7 +15,7 @@ class OwnTablesTest {
     /** Unit tests run in the folder of the app module. */
     private val languages: Map<String, Map<String, String>> =
         File("src/main/res").listFiles { file -> File(file, "strings_export.xml").exists() }.orEmpty().associate { folder ->
-            folder.name to listOf("strings.xml", "strings_export.xml", "strings_photos.xml").flatMap { name ->
+            folder.name to listOf("strings.xml", "strings_export.xml", "strings_split.xml", "strings_photos.xml").flatMap { name ->
                 Regex("<string name=\"(\\w+)\">(.*?)</string>").findAll(File(folder, name).readText())
                     .map { it.groupValues[1] to it.groupValues[2].replace("\\'", "'") }
             }.toMap()
@@ -25,7 +26,7 @@ class OwnTablesTest {
         "amount" to ImportField.AMOUNT, "currency" to ImportField.CURRENCY, "category" to ImportField.CATEGORY,
         "subcategory" to ImportField.SUBCATEGORY, "description" to ImportField.DESCRIPTION, "other_wallet" to ImportField.OTHER_WALLET,
         "other_amount" to ImportField.OTHER_AMOUNT, "other_currency" to ImportField.OTHER_CURRENCY, "in_default" to null,
-        "default_currency" to null, "id" to ImportField.ENTRY_ID
+        "default_currency" to null, "part_note" to ImportField.PART_NOTE, "id" to ImportField.ENTRY_ID
     )
     private val inShortTable = setOf("date", "type", "wallet", "amount", "currency", "category", "subcategory", "description")
 
@@ -151,5 +152,27 @@ class OwnTablesTest {
         assertThat(lines(content)).containsExactly(
             "2026-03-03 BALANCE_DOWN 50.00 USD Cash | Into the bank", "2026-03-02 BALANCE_UP 20.00 USD Cash", "2026-03-01 EXPENSE 5.00 USD Cash | Food & dining"
         ).inOrder()
+    }
+
+    @Test
+    fun `rows of one transaction become its parts, as long as they stand together`() {
+        val content = read(
+            CsvTable.read(
+                """
+                $header,Note on the part,Transaction code
+                2026-03-01,10:00:00,Expense,Cash,-40.00,USD,Food,,Market,,,,,a
+                2026-03-01,10:00:00,Expense,Cash,-15.00,USD,Home,Garden,Market,,,,'=Soil,a
+                2026-03-01,10:00:00,Expense,Cash,-7.00,USD,Food,,Snack,,,,,b
+                2026-03-01,10:00:00,Income,Cash,3.00,USD,Refund,,,,,,,b
+                2026-03-01,10:00:00,Expense,Cash,-40.00,USD,Food,,Market,,,,,a
+                """.trimIndent()
+            )
+        )
+        assertThat(content.unreadableCount).isEqualTo(0)
+        assertThat(content.entries.map { it.amount.toPlainString() }).containsExactly("55.00", "7.00", "3.00", "40.00").inOrder()
+        assertThat(content.entries.first().parts).containsExactly(
+            FilePart(FileCategory("Food"), BigDecimal("40.00")), FilePart(FileCategory("Garden", "Home"), BigDecimal("15.00"), "=Soil")
+        ).inOrder()
+        assertThat(content.entries.drop(1).flatMap { it.parts }).isEmpty()
     }
 }

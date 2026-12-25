@@ -58,6 +58,14 @@ data class GoalTransfer(
      */
     val convertedAmount: BigDecimal? get() = if (isCrossCurrency) parsedAmount?.let(::convert) else null
 
+    /** The same at the first rates and at the second ones, when that differs. */
+    val convertedAtBoth: Pair<BigDecimal, BigDecimal>?
+        get() {
+            val amount = parsedAmount?.takeIf { isCrossCurrency } ?: return null
+            val to = currencies.find { it.code == toWallet?.currency } ?: return null
+            return currencies.find { it.code == fromWallet?.currency }?.convertAtBoth(amount, to)
+        }
+
     private fun convert(amount: BigDecimal): BigDecimal? {
         val fromCurrency = currencies.find { it.code == fromWallet?.currency } ?: return null
         val toCurrency = currencies.find { it.code == toWallet?.currency } ?: return null

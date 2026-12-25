@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="second_rate">Segundo tipo de cambio</string>
+    <string name="second_rate_label">Segundo tipo de cambio para %2$d %1$s</string>
+    <string name="second_rate_hint">Puedes dejarlo vacío. Es para una moneda con un tipo de cambio oficial y otro que obtienes en realidad. Las actualizaciones en línea nunca lo modifican.</string>
+    <string name="second_rate_use">Convertir con el segundo tipo de cambio</string>
+    <string name="second_rate_on">Los totales, los informes y las transferencias usan el segundo tipo de cambio.</string>
+    <string name="second_rate_off">Los totales, los informes y las transferencias usan el primer tipo de cambio.</string>
+    <string name="second_rate_line">Segundo tipo de cambio: %1$s</string>
+    <string name="second_rate_choice_first">Con el primer tipo de cambio: %1$s</string>
+    <string name="second_rate_choice_second">Con el segundo tipo de cambio: %1$s</string>
+    <string name="export_column_uses_second_rate">Convertida con el segundo tipo de cambio</string>
+    <string name="help_second_rate_question">Mi moneda tiene un tipo de cambio oficial, pero obtengo otro. ¿Qué puedo hacer?</string>
+    <string name="help_second_rate_answer">Abre la moneda en «%2$s», dentro de %1$s, e introduce un segundo tipo de cambio. La opción «%3$s» decide cuál de los dos cuenta para los totales y los informes. En una transferencia entre monedas puedes elegir cualquiera de los dos con un toque. El segundo tipo de cambio solo lo cambias tú.</string>
+</resources>

@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.data.pdf
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.os.Build
@@ -12,6 +13,7 @@ import android.os.Looper
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.util.Log
+import androidx.annotation.RequiresApi
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
@@ -57,6 +59,7 @@ import java.io.File
 import java.math.BigDecimal
 import java.util.Locale
 import javax.inject.Inject
+import kotlin.math.abs
 
 /** Real PDF files, which only Android itself can write: the other tests look at the pages before that. */
 @HiltAndroidTest
@@ -110,11 +113,33 @@ class PdfReportOnAndroidTest {
     private fun <T> open(file: File, look: (PdfRenderer) -> T): T =
         ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use { PdfRenderer(it).use(look) }
 
-    private fun PdfRenderer.assertHasInkOn(index: Int) = openPage(index).use { page ->
-        val picture = Bitmap.createBitmap(page.width, page.height, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.WHITE) }
-        page.render(picture, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-        val pixels = IntArray(page.width * page.height).also { picture.getPixels(it, 0, page.width, 0, 0, page.width, page.height) }
-        assertWithMessage("Ink on page $index").that(pixels.count { it != Color.WHITE }).isGreaterThan(300)
+    private fun PdfRenderer.pictureOf(index: Int): Bitmap = openPage(index).use { page ->
+        Bitmap.createBitmap(page.width, page.height, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.WHITE) }
+            .also { page.render(it, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY) }
+    }
+
+    /** How dark each little square of the page is. */
+    private fun inkOf(picture: Bitmap): IntArray {
+        val columns = picture.width / SQUARE + 1
+        val ink = IntArray(columns * (picture.height / SQUARE + 1))
+        val pixels = IntArray(picture.width * picture.height).also { picture.getPixels(it, 0, picture.width, 0, 0, picture.width, picture.height) }
+        pixels.forEachIndexed { index, pixel ->
+            ink[index / picture.width / SQUARE * columns + index % picture.width / SQUARE] += 255 - Color.green(pixel)
+        }
+        return ink
+    }
+
+    private fun PdfRenderer.assertHasInkOn(index: Int) =
+        assertWithMessage("Ink on page $index").that(inkOf(pictureOf(index)).sum()).isGreaterThan(50_000)
+
+    /** The page in the file is the one that the other tests look at: no text is missing, and none is somewhere else. */
+    private fun PdfRenderer.assertLooksLike(pages: ReportPages, index: Int) {
+        val drawn = Bitmap.createBitmap(pages.paper.width, pages.paper.height, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.WHITE) }
+        pages.draw(Canvas(drawn), index)
+        val expected = inkOf(drawn)
+        val difference = inkOf(pictureOf(index)).zip(expected) { a, b -> abs(a - b) }.sum()
+        Log.i("PdfReport", "Page $index differs by $difference of ${expected.sum()}")
+        assertWithMessage("How much page $index differs").that(difference.toDouble() / expected.sum()).isLessThan(0.35)
     }
 
     /** The names of the objects in a PDF are not packed. Text that can be selected has a font and a way back from its signs to letters. */
@@ -143,10 +168,10 @@ class PdfReportOnAndroidTest {
                 assertHasText(file)
                 open(file) { pdf ->
                     assertThat(pdf.pageCount).isEqualTo(pages.count)
-                    repeat(pdf.pageCount) { pdf.assertHasInkOn(it) }
+                    repeat(pdf.pageCount) { pdf.assertLooksLike(pages, it) }
                     pdf.openPage(0).use { assertThat(it.width to it.height).isEqualTo(595 to 842) }
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM && tag == "en") {
-                        val text = pdf.openPage(0).use { page -> page.textContents.joinToString("\n") { it.text } }
+                        val text = TextInPdf.of(pdf, page = 0)
                         assertThat(text).contains("Weekly shopping")
                         assertThat(text).contains("$100.00")
                     }
@@ -218,5 +243,14 @@ class PdfReportOnAndroidTest {
     private companion object {
         const val WALLET = "pdf_test"
         const val COUNT = 20_000
+
+        /** In points. About as large as a word. */
+        const val SQUARE = 20
     }
+}
+
+/** Apart from the test, because older Androids don't know what is in here and could not even open the class. */
+@RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
+private object TextInPdf {
+    fun of(pdf: PdfRenderer, page: Int): String = pdf.openPage(page).use { open -> open.textContents.joinToString("\n") { it.text } }
 }

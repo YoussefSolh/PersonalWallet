@@ -266,6 +266,39 @@ class BackupRepositoryImplTest {
     }
 
     @Test
+    fun `second rates come along, and what counts here stays what it is`() = runTest {
+        fun local(code: String, rate: String, isDefault: Boolean = false) =
+            CurrencyEntity(code = code, name = code, symbol = code, exchangeRateToDefault = rate, isDefault = isDefault)
+        coEvery { currencyDao.getDefaultCurrencySync() } returns local("USD", "1", isDefault = true)
+        coEvery { currencyDao.getCurrencyByCode("USD") } returns local("USD", "1", isDefault = true)
+        coEvery { currencyDao.getCurrencyByCode("LBP") } returns local("LBP", "15500")
+        coEvery { currencyDao.getCurrencyByCode("EGP") } returns null
+        val inserted = mutableListOf<CurrencyEntity>()
+        val updated = mutableListOf<CurrencyEntity>()
+        coEvery { currencyDao.insertCurrency(capture(inserted)) } returns Unit
+        coEvery { currencyDao.updateCurrency(capture(updated)) } returns Unit
+        fun theirs(code: String, rate: String, second: String) = Currency(
+            code = code, name = code, symbol = code, exchangeRateToDefault = BigDecimal(rate),
+            secondRate = BigDecimal(second), usesSecondRate = true
+        )
+        val backup = BackupData(
+            wallets = emptyList(), transactions = emptyList(), categories = emptyList(),
+            currencies = listOf(
+                Currency(code = "USD", name = "US Dollar", symbol = "$", isDefault = true), theirs("LBP", "15000", "89500"), theirs("EGP", "31", "47")
+            )
+        )
+
+        repository.restoreBackup(backup).getOrThrow()
+
+        val pounds = updated.single { it.code == "LBP" }.toDomain()
+        assertThat(pounds.rateInUse).isEqualTo(BigDecimal("15500"))
+        assertThat(pounds.secondRate).isEquivalentAccordingToCompareTo(BigDecimal("89500"))
+        val egyptian = inserted.single { it.code == "EGP" }.toDomain()
+        assertThat(egyptian.exchangeRateToDefault).isEquivalentAccordingToCompareTo(BigDecimal("31"))
+        assertThat(egyptian.rateInUse).isEquivalentAccordingToCompareTo(BigDecimal("47"))
+    }
+
+    @Test
     fun `restore refuses a backup from a newer format`() = runTest {
         val result = repository.restoreBackup(BackupData(emptyList(), emptyList(), emptyList(), version = "99"))
 

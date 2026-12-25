@@ -1,0 +1,87 @@
+package com.youssefsolh.personalwallet.presentation.rates
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
+import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
+import com.youssefsolh.personalwallet.presentation.ui.common.NumberField
+import com.youssefsolh.personalwallet.presentation.ui.common.SwitchRow
+import com.youssefsolh.personalwallet.presentation.ui.common.bothDirections
+import com.youssefsolh.personalwallet.presentation.ui.common.formatOpenly
+import com.youssefsolh.personalwallet.presentation.ui.common.formatRate
+import com.youssefsolh.personalwallet.presentation.viewmodel.RateInput
+import java.math.BigDecimal
+
+/** The second rate of the currency [code] in its form, and once there is one, the switch that puts it to use. */
+@Composable
+fun SecondRateSection(
+    rate: RateInput,
+    isUsed: Boolean,
+    code: String,
+    defaultCode: String,
+    onRateChanged: (String) -> Unit,
+    onUsedChanged: (Boolean) -> Unit,
+    onDone: (() -> Unit)? = null
+) {
+    val value = rate.value
+    NumberField(
+        value = rate.text,
+        onValueChange = onRateChanged,
+        label = stringResource(R.string.second_rate_label, defaultCode, 1),
+        symbol = code,
+        error = rate.error,
+        hint = if (value != null) bothDirections(value, code, defaultCode) else stringResource(R.string.second_rate_hint),
+        onDone = onDone
+    )
+    if (value != null) {
+        SwitchRow(
+            title = stringResource(R.string.second_rate_use),
+            subtitle = stringResource(if (isUsed) R.string.second_rate_on else R.string.second_rate_off),
+            checked = isUsed,
+            onCheckedChange = onUsedChanged
+        )
+    }
+}
+
+/** In the list of currencies: the second rate of one that has it, and which of the two is in use. */
+@Composable
+fun SecondRateLines(currency: Currency, defaultCode: String) {
+    val rate = currency.secondRate?.takeIf { currency.hasSecondRate } ?: return
+    Text(
+        text = stringResource(R.string.second_rate_line, formatRate(defaultCode, rate, currency.code)),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+    Text(
+        text = stringResource(if (currency.usesSecondRate) R.string.second_rate_on else R.string.second_rate_off),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+}
+
+/** What a transfer brings at the first rates and at the second ones. A tap puts it into the field for what arrived. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun RateChoices(choices: Pair<BigDecimal, BigDecimal>, unit: MoneyUnit, onChosen: (String) -> Unit, modifier: Modifier = Modifier) {
+    FlowRow(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(
+            R.string.second_rate_choice_first to choices.first,
+            R.string.second_rate_choice_second to choices.second
+        ).forEach { (label, amount) ->
+            AssistChip(
+                onClick = { onChosen(MoneyFormatter.plain(amount, unit.decimals)) },
+                label = { Text(stringResource(label, formatOpenly(amount, unit))) }
+            )
+        }
+    }
+}

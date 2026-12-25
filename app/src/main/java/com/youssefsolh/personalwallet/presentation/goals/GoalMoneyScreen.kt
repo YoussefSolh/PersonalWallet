@@ -234,6 +234,7 @@ internal fun GoalReceivedField(transfer: GoalTransfer, onChanged: (String) -> Un
         hasRate = transfer.hasRate,
         isTyped = transfer.receivedInput != null,
         error = transfer.receivedError,
+        choices = transfer.convertedAtBoth,
         onDone = onDone
     )
 }

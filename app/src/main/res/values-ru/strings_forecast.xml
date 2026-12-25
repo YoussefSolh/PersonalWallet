@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="forecast_title">Ближайшие двенадцать месяцев</string>
+    <string name="forecast_line">Как может меняться ваш баланс</string>
+    <string name="forecast_end">Баланс на %1$s</string>
+    <string name="forecast_about">около %1$s</string>
+    <string name="forecast_today_balance">Сегодня: %1$s</string>
+    <string name="forecast_lowest">Меньше всего в конце месяца: около %1$s, %2$s</string>
+    <string name="forecast_chart_title">Баланс в конце каждого месяца</string>
+    <string name="forecast_chart_description">График вашего баланса на ближайшие двенадцать месяцев. Суммы перечислены в таблице.</string>
+    <string name="forecast_chart_hint">Нажмите на график, чтобы увидеть сумму.</string>
+    <string name="forecast_readout">%1$s: около %2$s</string>
+    <string name="forecast_today">Сегодня</string>
+    <string name="forecast_flows">Поступит: %1$s · Уйдёт: %2$s</string>
+    <string name="forecast_estimate_title">Учитывать повседневные расходы</string>
+    <string name="forecast_estimate_message">Оценка: около %1$s в месяц. Это среднее за период с %2$s по %3$s без регулярных операций.</string>
+    <string name="forecast_estimate_missing">Повседневные расходы пока не учтены. Для оценки приложению нужны расходы за один полный месяц.</string>
+    <string name="forecast_no_income">Доходы не учтены, потому что в приложении нет регулярных доходов.</string>
+    <string name="forecast_explained_title">Что учтено</string>
+    <string name="forecast_explained">Кошельки, которые входят в общий баланс, с задолженностью по кредитным картам. Регулярные операции и счета, долги со сроком возврата и операции с более поздней датой. Деньги, которые вам уже должны были вернуть, не учтены.</string>
+    <string name="forecast_uncertain">Это рассчитано по вашим записям. Что будет на самом деле, не знает никто.</string>
+    <string name="forecast_no_wallets">Ни один кошелёк не входит в общий баланс, поэтому считать не от чего.</string>
+    <string name="forecast_load_failed">Не удалось рассчитать ближайшие двенадцать месяцев.</string>
+</resources>

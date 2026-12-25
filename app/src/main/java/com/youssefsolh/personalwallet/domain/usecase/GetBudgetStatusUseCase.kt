@@ -109,7 +109,7 @@ class GetBudgetStatusUseCase @Inject constructor(
         fun spentIn(amounts: ReportAmounts.Period, start: Long, end: Long): BigDecimal = amounts.sum(
             amounts.rows.filter {
                 it.transaction.type == TransactionType.EXPENSE && it.transaction.timestamp in start..end &&
-                    (categoryIds == null || it.transaction.categoryId in categoryIds)
+                    (categoryIds == null || it.categoryId in categoryIds)
             }
         )
     }

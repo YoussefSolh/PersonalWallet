@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The next twelve months: what the wallets may hold at the end of each month. Never said as if it were certain. -->
+<resources>
+    <string name="forecast_title">The next twelve months</string>
+    <!-- On the Planning tab, below the title -->
+    <string name="forecast_line">How your balance could develop</string>
+    <!-- Above an amount. %1$s: a date -->
+    <string name="forecast_end">Balance on %1$s</string>
+    <!-- %1$s: an amount that is only an estimate -->
+    <string name="forecast_about">about %1$s</string>
+    <!-- %1$s: an amount -->
+    <string name="forecast_today_balance">Today: %1$s</string>
+    <!-- %1$s: an amount, %2$s: a date -->
+    <string name="forecast_lowest">Lowest at the end of a month: about %1$s, on %2$s</string>
+    <string name="forecast_chart_title">Balance at the end of each month</string>
+    <!-- What a screen reader says about the chart -->
+    <string name="forecast_chart_description">Line chart of your balance over the next twelve months. The table view lists the amounts.</string>
+    <string name="forecast_chart_hint">Tap the chart to see an amount.</string>
+    <!-- %1$s: a date, %2$s: an amount -->
+    <string name="forecast_readout">%1$s: about %2$s</string>
+    <!-- The first point of the chart. Short -->
+    <string name="forecast_today">Today</string>
+    <!-- What comes in and what goes out during a month. %1$s and %2$s: amounts -->
+    <string name="forecast_flows">In: %1$s · Out: %2$s</string>
+    <!-- A switch -->
+    <string name="forecast_estimate_title">Count everyday spending</string>
+    <!-- %1$s: an amount, %2$s and %3$s: dates -->
+    <string name="forecast_estimate_message">An estimate: about %1$s a month. That is the average from %2$s to %3$s, without recurring transactions.</string>
+    <string name="forecast_estimate_missing">Everyday spending is not in it yet. The app needs one full month of expenses to estimate it.</string>
+    <string name="forecast_no_income">No income is counted, because there is no recurring income in the app.</string>
+    <string name="forecast_explained_title">What is in it</string>
+    <string name="forecast_explained">The wallets in your total, with what is owed on credit cards. Recurring transactions and bills, debts with a due date, and transactions with a later date. Money that someone should already have paid back to you is not counted.</string>
+    <string name="forecast_uncertain">This is calculated from what you have entered. Nobody knows what will really happen.</string>
+    <string name="forecast_no_wallets">No wallet counts towards your total, so there is nothing to start from.</string>
+    <string name="forecast_load_failed">Couldn\'t work out the next twelve months.</string>
+</resources>

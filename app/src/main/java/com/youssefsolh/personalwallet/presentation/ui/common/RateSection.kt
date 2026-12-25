@@ -76,7 +76,7 @@ fun RateSection(
 
 /** "1 USD = 0.92 EUR, 1 EUR = 1.08696 USD". */
 @Composable
-private fun bothDirections(rate: BigDecimal, code: String, defaultCode: String): String = stringResource(
+fun bothDirections(rate: BigDecimal, code: String, defaultCode: String): String = stringResource(
     R.string.currency_rate_preview,
     formatRate(defaultCode, rate, code),
     formatRate(code, BigDecimal.ONE.divide(rate, Currency.RATE_PRECISION), defaultCode)

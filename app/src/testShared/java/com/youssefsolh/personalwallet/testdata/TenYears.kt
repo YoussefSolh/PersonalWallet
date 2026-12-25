@@ -14,6 +14,7 @@ import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.TransactionPart
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
@@ -125,7 +126,17 @@ class TenYears(val now: Long, private val zone: TimeZone = TimeZone.getDefault()
 
     private val everyday = (entries - booked.size - debtEntries.size - transfers.size - corrections.size).let { count ->
         require(count > 0) { "Fewer entries than the recurring transactions and debts alone have" }
-        (0 until count).map { number -> everyday(start + number.toLong() * DAYS / count * DAY + timeOfDay()) }
+        (0 until count).map { number ->
+            val entry = everyday(start + number.toLong() * DAYS / count * DAY + timeOfDay())
+            if (number % 25 == 0 && entry.type == TransactionType.EXPENSE) entry.inTwoCategories() else entry
+        }
+    }
+
+    /** Every now and then a receipt has a present on it. */
+    private fun Transaction.inTwoCategories(): Transaction {
+        val first = amount.multiply(BigDecimal("0.7")).setScale(amount.scale(), RoundingMode.HALF_UP)
+        if (first.signum() == 0 || first.compareTo(amount) == 0) return this
+        return copy(parts = listOf(TransactionPart(categoryId, first), TransactionPart("expense_gifts", amount - first, "Present")))
     }
 
     /** All of them, the oldest first. */

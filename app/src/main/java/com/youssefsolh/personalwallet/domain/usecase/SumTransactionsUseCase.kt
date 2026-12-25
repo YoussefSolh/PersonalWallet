@@ -7,6 +7,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionSums
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.countedIn
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
@@ -27,6 +28,7 @@ class SumTransactionsUseCase @Inject constructor(
     /**
      * In the default currency, or in the currency of the wallet when there is one in the [filter].
      * Each amount is converted by itself, as in the reports, so that both show the same number.
+     * Of a transaction in several categories only the parts in those of the [filter] count.
      */
     suspend operator fun invoke(filter: TransactionFilter): Flow<TransactionSums> = combine(
         transactionRepository.amounts(filter),
@@ -34,22 +36,32 @@ class SumTransactionsUseCase @Inject constructor(
         currencyRepository.getAllCurrencies()
     ) { amounts, wallets, currencies ->
         val ownWallet = filter.walletId?.let { id -> wallets.firstOrNull { it.id == id } }
-        if (ownWallet != null) addUp(amounts, ownWallet) else addUp(amounts, wallets, currencies)
+        if (ownWallet != null) {
+            addUp(amounts, ownWallet, filter.categoryIds)
+        } else {
+            addUp(amounts, wallets, currencies, filter.categoryIds)
+        }
     }
 
     /** What [amounts] that have been read already come to in one [wallet]. */
-    fun addUp(amounts: List<TransactionAmount>, wallet: Wallet): TransactionSums {
+    fun addUp(amounts: List<TransactionAmount>, wallet: Wallet, categoryIds: Set<String> = emptySet()): TransactionSums {
+        fun counted(item: TransactionAmount) = item.parts.countedIn(categoryIds, item.amount) { it } ?: item.amount
         val (incoming, outgoing) = amounts.partition { it.toWalletId == wallet.id }
         return TransactionSums(
             count = amounts.size,
-            moneyIn = incoming.sumFrom(wallet.unit) { it.destinationAmount ?: it.amount },
-            moneyOut = outgoing.sumFrom(wallet.unit) { it.amount },
+            moneyIn = incoming.sumFrom(wallet.unit) { it.destinationAmount ?: counted(it) },
+            moneyOut = outgoing.sumFrom(wallet.unit, ::counted),
             moved = zero(wallet.unit),
             unit = wallet.unit
         )
     }
 
-    private fun addUp(amounts: List<TransactionAmount>, wallets: List<Wallet>, currencies: List<Currency>): TransactionSums {
+    private fun addUp(
+        amounts: List<TransactionAmount>,
+        wallets: List<Wallet>,
+        currencies: List<Currency>,
+        categoryIds: Set<String>
+    ): TransactionSums {
         val currencyOfWallet = wallets.associate { it.id to it.currency }
         val byCode = currencies.associateBy { it.code }
         val default = currencies.firstOrNull { it.isDefault }
@@ -59,7 +71,7 @@ class SumTransactionsUseCase @Inject constructor(
         fun sum(type: TransactionType): BigDecimal = amounts.filter { it.type == type }.sumFrom(unit) {
             val walletId = if (type == TransactionType.INCOME) it.toWalletId else it.fromWalletId
             val code = currencyOfWallet[walletId] ?: it.currency
-            val converted = default?.let { target -> byCode[code]?.convert(it.amount, target) }
+            val converted = default?.let { target -> it.parts.countedIn(categoryIds, it.amount) { amount -> byCode[code]?.convert(amount, target) } }
             if (converted == null) withoutRate += code
             converted ?: BigDecimal.ZERO
         }
