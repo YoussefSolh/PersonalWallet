@@ -288,7 +288,7 @@ fine, but it should be made on purpose.
 ## Icons and colors
 
 - **Icons are Google's Material Symbols**, rounded, in one weight and one size, as drawable resources.
-  `scripts/import_symbols.py` fetches them. A filled one stands only for what is chosen: the tab that is open.
+  `scripts/import_symbols.py` fetches them. A filled one stands only for what is chosen, such as the tab that is open.
 - **Categories and goals have drawn icons**, because emoji look different on every phone and next to each other
   like a rainbow. Every icon stands in the same shape, on a quiet ground.
 - **What is saved is still an emoji.** `CategoryIcon` says which icon is drawn for it. So old backups, exported

@@ -39,12 +39,14 @@ enum class CategoryIcon(
     BANK(IconGroup.MONEY, R.string.icon_bank, R.drawable.symbol_account_balance, "🏦"),
     PIGGY_BANK(IconGroup.MONEY, R.string.icon_piggy_bank, R.drawable.symbol_savings, "🐷", "🐖"),
     INVESTMENT(IconGroup.MONEY, R.string.icon_investment, R.drawable.symbol_trending_up, "📈", "💹"),
+    TRANSFER(IconGroup.MONEY, R.string.type_transfer, R.drawable.symbol_swap_horiz, "🔁"),
     EXCHANGE(IconGroup.MONEY, R.string.icon_exchange, R.drawable.symbol_currency_exchange, "💱"),
     RECEIPT(IconGroup.MONEY, R.string.icon_receipt, R.drawable.symbol_receipt_long, "🧾"),
     REFUND(IconGroup.MONEY, R.string.icon_refund, R.drawable.symbol_undo, "↩️"),
     PRICE_TAG(IconGroup.MONEY, R.string.icon_price_tag, R.drawable.symbol_sell, "🏷️"),
     FORM(IconGroup.MONEY, R.string.icon_form, R.drawable.symbol_assignment, "📋"),
     WORK(IconGroup.MONEY, R.string.icon_work, R.drawable.symbol_work, "💼"),
+    SCALES(IconGroup.MONEY, R.string.icon_scales, R.drawable.symbol_balance, "⚖️"),
     HANDSHAKE(IconGroup.MONEY, R.string.icon_handshake, R.drawable.symbol_handshake, "🤝"),
     DONATION(IconGroup.MONEY, R.string.icon_donation, R.drawable.symbol_volunteer_activism, "🤲"),
     GIFT(IconGroup.MONEY, R.string.icon_gift, R.drawable.symbol_redeem, "🎁"),
@@ -119,7 +121,7 @@ enum class CategoryIcon(
     PARTY(IconGroup.FUN, R.string.icon_party, R.drawable.symbol_celebration, "🎉", "🎊", "🥳", "🎈"),
     MUSIC(IconGroup.FUN, R.string.icon_music, R.drawable.symbol_music_note, "🎵", "🎶"),
     CAMERA(IconGroup.FUN, R.string.icon_camera, R.drawable.symbol_photo_camera, "📷", "📸"),
-    SUBSCRIPTION(IconGroup.FUN, R.string.icon_subscription, R.drawable.symbol_autorenew, "🔄", "🔁"),
+    SUBSCRIPTION(IconGroup.FUN, R.string.icon_subscription, R.drawable.symbol_autorenew, "🔄"),
     TROPHY(IconGroup.FUN, R.string.icon_trophy, R.drawable.symbol_trophy, "🏆"),
     SCHOOL(IconGroup.LEARNING, R.string.icon_school, R.drawable.symbol_school, "🎓"),
     BOOK(IconGroup.LEARNING, R.string.icon_book, R.drawable.symbol_menu_book, "📖"),
@@ -133,6 +135,7 @@ enum class CategoryIcon(
     TREE(IconGroup.TRAVEL, R.string.icon_tree, R.drawable.symbol_forest, "🌲", "🌳"),
     FLOWER(IconGroup.TRAVEL, R.string.icon_flower, R.drawable.symbol_local_florist, "🌸", "🌺", "🌻", "🌹", "🌷", "💐"),
     SUN(IconGroup.TRAVEL, R.string.icon_sun, R.drawable.symbol_sunny, "☀️"),
+    UMBRELLA(IconGroup.TRAVEL, R.string.icon_umbrella, R.drawable.symbol_umbrella, "☂️", "☔"),
     STAR(IconGroup.TRAVEL, R.string.icon_star, R.drawable.symbol_star, "⭐", "🌟");
 
     companion object {

@@ -109,7 +109,7 @@ import com.youssefsolh.personalwallet.presentation.ui.screen.SettingsScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailScreen
 
 /** The tabs. Home is the root: Back from any other tab returns to it. */
-/** The [chosenIcon] is the filled one. Nothing else in the app is filled. */
+/** The [chosenIcon] is the filled one: a filled icon says that something is chosen. */
 enum class TopLevelTab(
     @param:StringRes val labelRes: Int,
     @param:DrawableRes val icon: Int,

@@ -30,6 +30,7 @@
     <string name="icon_price_tag">Ценник</string>
     <string name="icon_form">Бланк</string>
     <string name="icon_work">Портфель</string>
+    <string name="icon_scales">Весы</string>
     <string name="icon_handshake">Рукопожатие</string>
     <string name="icon_donation">Пожертвование</string>
     <string name="icon_gift">Подарок</string>
@@ -117,6 +118,7 @@
     <string name="icon_tree">Деревья</string>
     <string name="icon_flower">Цветок</string>
     <string name="icon_sun">Солнце</string>
+    <string name="icon_umbrella">Зонт</string>
     <string name="icon_star">Звезда</string>
     <string name="icon_diamond">Украшения</string>
 </resources>

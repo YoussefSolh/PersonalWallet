@@ -30,6 +30,7 @@
     <string name="icon_price_tag">Label harga</string>
     <string name="icon_form">Formulir</string>
     <string name="icon_work">Tas kerja</string>
+    <string name="icon_scales">Timbangan</string>
     <string name="icon_handshake">Jabat tangan</string>
     <string name="icon_donation">Donasi</string>
     <string name="icon_gift">Hadiah</string>
@@ -117,6 +118,7 @@
     <string name="icon_tree">Pohon</string>
     <string name="icon_flower">Bunga</string>
     <string name="icon_sun">Matahari</string>
+    <string name="icon_umbrella">Payung</string>
     <string name="icon_star">Bintang</string>
     <string name="icon_diamond">Perhiasan</string>
 </resources>
