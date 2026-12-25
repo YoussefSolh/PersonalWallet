@@ -93,6 +93,8 @@ object SampleData {
         sourceWalletId = "w1"
     )
 
+    private val freelance = category("income_freelance", "Freelance", "💻", "#00897B", TransactionType.INCOME)
+    private val bonus = category("income_bonus", "Bonus", "🎉", "#6D4C41", TransactionType.INCOME)
     private val rent = category("expense_rent", "Rent", "🏠", "#8E24AA", TransactionType.EXPENSE)
     private val utilities = category("expense_utilities", "Utilities", "💡", "#F9A825", TransactionType.EXPENSE)
     private val travel = category("expense_travel", "Travel", "✈️", "#00ACC1", TransactionType.EXPENSE)
@@ -123,6 +125,7 @@ object SampleData {
                 Triple(utilities, "160.00", 2),
                 Triple(transport, "143.15", 12)
             ),
+            income = listOf(Triple(salary, "3200.00", 1), Triple(freelance, "450.00", 1)),
             canGoForward = false
         ).copy(previous = previousMonth)
     }
@@ -157,6 +160,7 @@ object SampleData {
                 Triple(transport, "1986.20", 141),
                 Triple(health, "1652.25", 31)
             ),
+            income = listOf(Triple(salary, "38400.00", 12), Triple(bonus, "9200.00", 1), Triple(freelance, "1300.00", 4)),
             canGoForward = true
         )
     }
@@ -202,6 +206,7 @@ object SampleData {
         granularity: ReportGranularity,
         amounts: List<Pair<String, String>>,
         spending: List<Triple<Category, String, Int>>,
+        income: List<Triple<Category, String, Int>>,
         canGoForward: Boolean
     ): ReportsUiState {
         val steps = ReportBuckets.split(range.start, range.end, granularity, utc, Calendar.SUNDAY)
@@ -210,6 +215,7 @@ object SampleData {
             ReportBucket(start = step.start, end = step.end, income = BigDecimal(income), expense = BigDecimal(expense))
         }
         val totalExpense = buckets.fold(BigDecimal.ZERO) { sum, bucket -> sum + bucket.expense }
+        val totalIncome = buckets.fold(BigDecimal.ZERO) { sum, bucket -> sum + bucket.income }
         return ReportsUiState(
             period = period,
             startDate = range.start,
@@ -222,22 +228,25 @@ object SampleData {
                 endDate = range.end,
                 currencyCode = usd.code,
                 unit = usd.unit,
-                totalIncome = buckets.fold(BigDecimal.ZERO) { sum, bucket -> sum + bucket.income },
+                totalIncome = totalIncome,
                 totalExpense = totalExpense,
-                categories = spending.map { (category, amount, count) ->
-                    CategorySpending(
-                        categoryId = category.id,
-                        category = category,
-                        totalAmount = BigDecimal(amount),
-                        transactionCount = count,
-                        share = BigDecimal(amount).divide(totalExpense, 4, RoundingMode.HALF_UP).toDouble()
-                    )
-                },
+                categories = byCategory(spending, totalExpense),
+                incomeCategories = byCategory(income, totalIncome),
                 buckets = buckets,
                 granularity = granularity,
                 hasConvertedAmounts = true,
-                transactionCount = spending.sumOf { it.third } + amounts.count { BigDecimal(it.first).signum() > 0 }
+                transactionCount = (spending + income).sumOf { it.third }
             )
+        )
+    }
+
+    private fun byCategory(amounts: List<Triple<Category, String, Int>>, total: BigDecimal) = amounts.map { (category, amount, count) ->
+        CategorySpending(
+            categoryId = category.id,
+            category = category,
+            totalAmount = BigDecimal(amount),
+            transactionCount = count,
+            share = BigDecimal(amount).divide(total, 4, RoundingMode.HALF_UP).toDouble()
         )
     }
 

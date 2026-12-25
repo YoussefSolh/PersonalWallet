@@ -99,8 +99,9 @@ class PdfReportOnAndroidTest {
     private fun summary(title: String, count: Int): PdfSummary {
         val food = CategorySpending("own", Category("own", title, "", "#000000", TransactionType.EXPENSE), BigDecimal("40.00"), 3, 1.0)
         val report = Report(
-            year.start, year.end, "USD", dollars, BigDecimal("100.00"), BigDecimal("40.00"), listOf(food),
-            listOf(ReportBucket(year.start, year.end, BigDecimal("100.00"), BigDecimal("40.00"))), ReportGranularity.MONTH, transactionCount = count
+            year.start, year.end, "USD", dollars, BigDecimal("100.00"), BigDecimal("40.00"), categories = listOf(food),
+            incomeCategories = listOf(food.copy(totalAmount = BigDecimal("100.00"))),
+            buckets = listOf(ReportBucket(year.start, year.end, BigDecimal("100.00"), BigDecimal("40.00"))), granularity = ReportGranularity.MONTH, transactionCount = count
         )
         val wallet = PdfWallet(title, dollars, BigDecimal.TEN, BigDecimal("100.00"), BigDecimal("40.00"), BigDecimal("70.00"))
         return PdfSummary(PdfChoice(year, withTransactions = true, title = title), year.end, report, null, listOf(wallet), emptyList(), count)

@@ -39,4 +39,13 @@
     <string name="pdf_page">صفحة %1$s من %2$s</string>
     <string name="help_pdf_question">كيف أعطي شخصًا تقريرًا مطبوعًا؟</string>
     <string name="help_pdf_answer">افتح «%1$s» وانتقل إلى الشهر أو السنة التي تريدها، ثم اختر «%2$s» من القائمة في الأعلى. يتضمن التقرير دخلك ومصاريفك والفئات وأرصدة محافظك. وباختيار «%3$s» يذكر كل معاملة على حدة، وهذا ما تطلبه مصلحة الضرائب عادةً. يمكنك حفظ الملف أو طباعته أو إرساله. وكل من لديه الملف يمكنه قراءته.</string>
+    <string name="reports_income_categories_title">الدخل حسب الفئة</string>
+    <plurals name="reports_income_category_detail">
+        <item quantity="zero">%1$s من الدخل · %2$d معاملة</item>
+        <item quantity="one">%1$s من الدخل · معاملة واحدة</item>
+        <item quantity="two">%1$s من الدخل · معاملتان</item>
+        <item quantity="few">%1$s من الدخل · %2$d معاملات</item>
+        <item quantity="many">%1$s من الدخل · %2$d معاملة</item>
+        <item quantity="other">%1$s من الدخل · %2$d معاملة</item>
+    </plurals>
 </resources>

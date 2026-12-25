@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet
 
 import android.os.ParcelFileDescriptor
+import android.util.DisplayMetrics
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
@@ -37,6 +38,7 @@ class TwoPanesTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
     private var isWide = false
+    private var hasOtherDensity = false
 
     private fun text(@StringRes id: Int): String = context.getString(id)
 
@@ -51,12 +53,26 @@ class TwoPanesTest {
         ParcelFileDescriptor.AutoCloseInputStream(output).use { stream -> stream.readBytes() }
     }
 
-    /** In pixels, or "reset". */
-    private fun setSize(size: String) = rebuildScreen(TIMEOUT_MS) { thread { shell("wm size $size") } }
+    private fun rebuildWith(command: String) = rebuildScreen(TIMEOUT_MS) { thread { shell(command) } }
+
+    /** Before Android 8 a display can't be made larger than twice what it is. On a small one, things have to be smaller, too. */
+    private fun makeWide() {
+        val metrics = context.resources.displayMetrics
+        val widest = 2 * minOf(metrics.widthPixels, metrics.heightPixels)
+        val width = minOf((WIDTH_DP * metrics.density).toInt(), widest)
+        val dpi = width * DisplayMetrics.DENSITY_DEFAULT / WIDTH_DP
+        isWide = true
+        if (dpi < metrics.densityDpi) {
+            hasOtherDensity = true
+            rebuildWith("wm density $dpi")
+        }
+        rebuildWith("wm size ${width}x${HEIGHT_DP * dpi / DisplayMetrics.DENSITY_DEFAULT}")
+    }
 
     @After
     fun setBack() {
         if (isWide) shell("wm size reset")
+        if (hasOtherDensity) shell("wm density reset")
     }
 
     private fun waitFor(matcher: SemanticsMatcher) = rule.waitFor(matcher, TIMEOUT_MS)
@@ -81,9 +97,7 @@ class TwoPanesTest {
         rule.onNode(button(R.string.nav_settings)).performClick()
         waitFor(button(R.string.settings_categories))
 
-        isWide = true
-        val density = context.resources.displayMetrics.density
-        setSize("${(WIDTH_DP * density).toInt()}x${(HEIGHT_DP * density).toInt()}")
+        makeWide()
         waitFor(hasText(text(R.string.panes_nothing_open)))
         open(R.string.settings_categories)
         waitFor(categories())
@@ -93,7 +107,7 @@ class TwoPanesTest {
         waitFor(button(R.string.settings_categories))
 
         // Folded: what was open is there alone, and the way back leads to the list
-        setSize("reset")
+        rebuildWith("wm size reset")
         isWide = false
         rule.waitUntilGone(button(R.string.settings_categories), TIMEOUT_MS)
         waitFor(button(R.string.action_back))

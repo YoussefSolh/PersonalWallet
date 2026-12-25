@@ -36,4 +36,10 @@
     <string name="pdf_page">Página %1$s de %2$s</string>
     <string name="help_pdf_question">¿Cómo le doy a alguien un informe en papel?</string>
     <string name="help_pdf_answer">Abre %1$s, ve al mes o al año que quieras y elige “%2$s” en el menú de arriba. El informe tiene tus ingresos y gastos, las categorías y los saldos de tus billeteras. Con “%3$s” aparece cada una, que es lo que suele pedir la oficina de impuestos. Puedes guardar el archivo, imprimirlo o enviarlo. Quien lo tenga puede leerlo.</string>
+    <string name="reports_income_categories_title">Ingresos por categoría</string>
+    <plurals name="reports_income_category_detail">
+        <item quantity="one">%1$s de los ingresos · %2$d transacción</item>
+        <item quantity="many">%1$s de los ingresos · %2$d transacciones</item>
+        <item quantity="other">%1$s de los ingresos · %2$d transacciones</item>
+    </plurals>
 </resources>

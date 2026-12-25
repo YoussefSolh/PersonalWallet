@@ -34,4 +34,8 @@
     <string name="pdf_page">第 %1$s 页，共 %2$s 页</string>
     <string name="help_pdf_question">怎样给别人一份纸质报表？</string>
     <string name="help_pdf_answer">打开“%1$s”，切换到你想要的月份或年份，然后在顶部菜单中选择“%2$s”。报表包含你的收入和支出、各个分类以及钱包余额。选择“%3$s”后会列出每一笔交易，税务部门通常需要这些。你可以保存、打印或发送文件。拿到文件的人都能看到内容。</string>
+    <string name="reports_income_categories_title">分类收入</string>
+    <plurals name="reports_income_category_detail">
+        <item quantity="other">占收入的 %1$s · %2$d 笔交易</item>
+    </plurals>
 </resources>
