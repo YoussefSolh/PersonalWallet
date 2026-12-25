@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tags_title">ট্যাগ</string>
+    <string name="tags_hint">নাম বদলান বা মুছুন</string>
+    <string name="tags_load_failed">ট্যাগ লোড করা যায়নি।</string>
+    <string name="tags_empty_title">এখনও কোনো ট্যাগ নেই</string>
+    <string name="tags_empty_message">যা একসঙ্গের, যেমন একটি ভ্রমণ, ট্যাগ সেগুলোকে একত্রে রাখে, আলাদা ক্যাটাগরি ও ওয়ালেট হলেও। লেনদেনের ফর্মে ট্যাগ যোগ করা যায়।</string>
+    <string name="tag_add">ট্যাগ যোগ করুন</string>
+    <string name="tag_add_named">“%1$s” যোগ করুন</string>
+    <string name="tags_choose_title">ট্যাগ</string>
+    <string name="tag_type_label">খুঁজুন বা নতুন ট্যাগ লিখুন</string>
+    <string name="tags_full">একটি লেনদেনে সর্বোচ্চ %1$dটি ট্যাগ থাকতে পারে।</string>
+    <string name="cd_tag_remove">%1$s ট্যাগটি সরান</string>
+    <string name="cd_tag_open">এই ট্যাগের সব লেনদেন দেখুন</string>
+    <string name="cd_tag_rename">%1$s ট্যাগের নাম বদলান</string>
+    <string name="cd_tag_delete">%1$s ট্যাগটি মুছুন</string>
+    <string name="tag_rename_title">ট্যাগের নাম বদলান</string>
+    <string name="tag_name_label">ট্যাগের নাম</string>
+    <string name="tag_will_join">“%1$s” নামে একটি ট্যাগ আগেই আছে। দুটি মিলে একটি হবে।</string>
+    <string name="tag_renamed">ট্যাগের নাম বদলানো হয়েছে</string>
+    <string name="tags_joined">দুটি ট্যাগ এখন একটি</string>
+    <string name="tag_deleted">ট্যাগ মোছা হয়েছে। লেনদেনগুলো আছে।</string>
+    <string name="tag_change_failed">ট্যাগটি বদলানো যায়নি।</string>
+    <string name="tag_filter">ট্যাগ</string>
+    <string name="filter_all_tags">সব ট্যাগ</string>
+    <string name="export_column_tags">ট্যাগ</string>
+    <string name="help_tags_question">একটি ভ্রমণে মোট কত খরচ হলো, কীভাবে দেখব?</string>
+    <string name="help_tags_answer">ভ্রমণের সব লেনদেনে একই ট্যাগ দিন, লেনদেনের ফর্মে “%3$s” চেপে। ক্যাটাগরি ও ওয়ালেট যেকোনোটি হতে পারে। কোনো লেনদেনে ট্যাগটিতে চাপ দিন, অথবা %1$s-এ “%2$s” খুলুন, তাহলে সবগুলো ও তাদের যোগফল দেখা যাবে।</string>
+</resources>

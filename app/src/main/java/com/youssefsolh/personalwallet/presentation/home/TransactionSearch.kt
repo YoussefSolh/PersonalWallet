@@ -11,14 +11,17 @@ import com.youssefsolh.personalwallet.domain.model.TransactionDay
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionList
 import com.youssefsolh.personalwallet.domain.model.TransactionSums
+import com.youssefsolh.personalwallet.domain.model.UsedTag
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
+import com.youssefsolh.personalwallet.domain.repository.TagRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ListTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SumTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.util.Background
 import com.youssefsolh.personalwallet.domain.util.LocalDays
+import com.youssefsolh.personalwallet.domain.util.tagNamed
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.viewmodel.keepForm
@@ -41,6 +44,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -57,6 +61,7 @@ class TransactionSearch @Inject constructor(
     private val sumTransactions: SumTransactionsUseCase,
     private val categoryRepository: CategoryRepository,
     private val walletRepository: WalletRepository,
+    private val tagRepository: TagRepository,
     private val getPeriods: GetPeriodsUseCase,
     private val categoryNames: CategoryNames,
     @Background private val background: CoroutineDispatcher
@@ -125,8 +130,9 @@ class TransactionSearch @Inject constructor(
                         listTransactions(filter, query.limit),
                         if (isNarrowed(query)) sumTransactions(filter) else flowOf(null),
                         categoryRepository.getAllCategoriesIncludingDeleted(),
-                        walletRepository.getAllWallets()
-                    ) { list, sums, categories, wallets -> found(list, sums, categories, wallets) }
+                        walletRepository.getAllWallets(),
+                        tagRepository.observeTags()
+                    ) { list, sums, categories, wallets, tags -> found(list, sums, categories, wallets, tags) }
                 }
             )
         }.flowOn(background).catch { e ->
@@ -138,7 +144,8 @@ class TransactionSearch @Inject constructor(
         list: TransactionList,
         sums: TransactionSums?,
         categories: List<Category>,
-        wallets: List<Wallet>
+        wallets: List<Wallet>,
+        tags: List<UsedTag>
     ): (TransactionSearchState) -> TransactionSearchState = {
         it.copy(
             days = list.days,
@@ -147,6 +154,7 @@ class TransactionSearch @Inject constructor(
             sums = sums,
             categories = categories,
             wallets = wallets,
+            tags = tags,
             today = now(),
             isLoading = false,
             error = null
@@ -154,10 +162,17 @@ class TransactionSearch @Inject constructor(
     }
 
     private suspend fun filterFor(query: Query): Flow<TransactionFilter> =
-        combine(categoryRepository.getAllCategoriesIncludingDeleted(), getPeriods.observe()) { categories, periods ->
-            val filter = query.filters.toFilter(query.text.trim(), categories, categoryNames.inUse(), categoryNames.ofFees(), periods, now())
+        combine(
+            categoryRepository.getAllCategoriesIncludingDeleted(), getPeriods.observe(), spellingsOf(query.filters.tag)
+        ) { categories, periods, spellings ->
+            val filter = query.filters.toFilter(
+                query.text.trim(), categories, categoryNames.inUse(), categoryNames.ofFees(), periods, now(), spellings
+            )
             if (ownWalletId == null) filter else filter.copy(walletId = ownWalletId)
         }.distinctUntilChanged()
+
+    private suspend fun spellingsOf(tag: String?): Flow<Set<String>> =
+        if (tag == null) flowOf(emptySet()) else tagRepository.observeTags().map { tags -> tags.tagNamed(tag)?.spellings.orEmpty() }
 
     private fun isNarrowed(query: Query): Boolean = query.filters.count > 0 || query.text.isNotBlank()
 
@@ -222,6 +237,7 @@ data class TransactionSearchState(
     /** All of them, for choosing filters and for the names of those that are set. */
     val categories: List<Category> = emptyList(),
     val wallets: List<Wallet> = emptyList(),
+    val tags: List<UsedTag> = emptyList(),
     /** Any moment of the current day. */
     val today: Long = 0L,
     val isLoading: Boolean = true,
