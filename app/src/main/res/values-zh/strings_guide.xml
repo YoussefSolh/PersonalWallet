@@ -23,7 +23,7 @@
     <string name="guide_tap_here">点按这里。</string>
 
     <!-- The first tour -->
-    <string name="guide_purse">你现在身上有多少现金？点按这里记下来。</string>
+    <string name="guide_purse">你现在有多少现金？点按这里记下来。</string>
     <string name="guide_purse_amount">输入金额。大概的数字就行，随时可以改。</string>
     <string name="guide_purse_save">现在保存。从这里开始，应用会和你一起记账。</string>
     <string name="guide_elsewhere">你在别的地方还有钱吗？例如银行账户、卡里，或者其他货币。点按这里添加。应用把每个放钱的地方都叫作钱包。</string>
@@ -37,7 +37,7 @@
     <string name="guide_expense_category">花在什么上了？点按最合适的一项。</string>
     <string name="guide_expense_save">就这么简单。点按“%1$s”。</string>
     <string name="guide_latest">这是你刚刚记下的。想修改或删除时，点按它就可以。</string>
-    <string name="guide_total">这是你剩下的钱，所有地方加在一起。</string>
+    <string name="guide_total">这是你所有钱的总额。</string>
     <string name="guide_remind">你记下的内容里，有些要在固定的日子付款。需要提前提醒你吗？</string>
     <string name="guide_remind_kinds">在这里选择要提醒你什么，以及什么时候提醒。</string>
     <!-- %1$s is the name of the manual -->
@@ -77,7 +77,7 @@
 
     <string name="manual_start_title">第一步</string>
     <string name="manual_start_summary">怎样开始，对你有什么用</string>
-    <string name="manual_start_1">记下你有多少钱：身上的现金、银行里的、卡里的。应用把每个这样的地方都叫作钱包。</string>
+    <string name="manual_start_1">记下你有多少钱：现金、银行里的、卡里的。应用把每个这样的地方都叫作钱包。</string>
     <string name="manual_start_2">每次花钱时，点按“%1$s”，输入金额，再点按花在什么上。只要几秒钟。</string>
     <string name="manual_start_3">几天之后，“%1$s”会显示你还剩多少、本月花了多少，“%2$s”会显示花在了哪里。</string>
 

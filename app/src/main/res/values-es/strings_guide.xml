@@ -23,7 +23,7 @@
     <string name="guide_tap_here">Toca aquí.</string>
 
     <!-- The first tour -->
-    <string name="guide_purse">¿Cuánto dinero llevas ahora encima? Toca aquí para anotarlo.</string>
+    <string name="guide_purse">¿Cuánto efectivo tienes ahora? Toca aquí para anotarlo.</string>
     <string name="guide_purse_amount">Escribe el importe. Basta con un número aproximado; puedes corregirlo cuando quieras.</string>
     <string name="guide_purse_save">Ahora guárdalo. A partir de aquí, la app lleva la cuenta contigo.</string>
     <string name="guide_elsewhere">¿Tienes dinero en otro lugar, como en una cuenta del banco, en una tarjeta o en otra moneda? Toca aquí para agregarlo. La app llama billetera a cada lugar donde guardas dinero.</string>
@@ -37,7 +37,7 @@
     <string name="guide_expense_category">¿En qué fue? Toca lo que mejor encaje.</string>
     <string name="guide_expense_save">Eso es todo. Toca “%1$s”.</string>
     <string name="guide_latest">Aquí está lo último que anotaste. Tócalo cuando quieras cambiarlo o eliminarlo.</string>
-    <string name="guide_total">Y esto es lo que te queda, en todos los lugares juntos.</string>
+    <string name="guide_total">Esto es lo que tienes en total.</string>
     <string name="guide_remind">Parte de lo que anotaste se paga en una fecha fija. ¿Quieres que la app te avise antes?</string>
     <string name="guide_remind_kinds">Aquí eliges qué quieres que te recuerde la app, y cuándo.</string>
     <!-- %1$s is the name of the manual -->

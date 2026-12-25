@@ -23,7 +23,7 @@
     <string name="guide_tap_here">यहाँ टैप करें।</string>
 
     <!-- The first tour -->
-    <string name="guide_purse">अभी आपकी जेब में कितने पैसे हैं? लिखने के लिए यहाँ टैप करें।</string>
+    <string name="guide_purse">अभी आपके पास कितना नकद है? लिखने के लिए यहाँ टैप करें।</string>
     <string name="guide_purse_amount">रकम लिखें। अंदाज़ा भी चलेगा, इसे कभी भी ठीक किया जा सकता है।</string>
     <string name="guide_purse_save">अब इसे सेव करें। यहाँ से ऐप आपके साथ हिसाब रखता है।</string>
     <string name="guide_elsewhere">क्या आपके पैसे कहीं और भी हैं, जैसे बैंक खाते में, कार्ड पर या किसी दूसरी करेंसी में? जोड़ने के लिए यहाँ टैप करें। जहाँ भी आप पैसे रखते हैं, ऐप उस जगह को वॉलेट कहता है।</string>
@@ -37,7 +37,7 @@
     <string name="guide_expense_category">किस चीज़ पर? जो सबसे सही लगे, उस पर टैप करें।</string>
     <string name="guide_expense_save">बस इतना ही। “%1$s” पर टैप करें।</string>
     <string name="guide_latest">यह रहा जो आपने अभी-अभी लिखा। इसे बदलना या डिलीट करना हो, तो इस पर टैप करें।</string>
-    <string name="guide_total">और इतने पैसे आपके पास बचे हैं, सब जगह मिलाकर।</string>
+    <string name="guide_total">कुल मिलाकर आपके पास इतने पैसे हैं।</string>
     <string name="guide_remind">आपने जो लिखा है, उसमें से कुछ का भुगतान एक तय दिन पर करना है। क्या आपको पहले से बता दिया जाए?</string>
     <string name="guide_remind_kinds">यहाँ चुनें कि आपको क्या याद दिलाया जाए, और कब।</string>
     <!-- %1$s is the name of the manual -->
@@ -77,7 +77,7 @@
 
     <string name="manual_start_title">पहले कदम</string>
     <string name="manual_start_summary">कैसे शुरू करें, और इससे क्या मिलता है</string>
-    <string name="manual_start_1">लिखें कि आपके पास कितने पैसे हैं: जेब में, बैंक में, कार्ड पर। ऐप ऐसी हर जगह को वॉलेट कहता है।</string>
+    <string name="manual_start_1">लिखें कि आपके पास कितने पैसे हैं: नकद, बैंक में, कार्ड पर। ऐप ऐसी हर जगह को वॉलेट कहता है।</string>
     <string name="manual_start_2">जब भी कुछ खर्च करें, “%1$s” पर टैप करें, रकम लिखें और चुनें कि किस पर खर्च हुआ। इसमें कुछ ही सेकंड लगते हैं।</string>
     <string name="manual_start_3">कुछ दिनों बाद “%1$s” दिखाता है कि कितने पैसे बचे हैं और इस महीने कितना खर्च हुआ। “%2$s” दिखाता है कि किस पर हुआ।</string>
 

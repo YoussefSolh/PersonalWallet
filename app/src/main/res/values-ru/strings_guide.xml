@@ -23,7 +23,7 @@
     <string name="guide_tap_here">Нажмите здесь.</string>
 
     <!-- The first tour -->
-    <string name="guide_purse">Сколько наличных у вас сейчас с собой? Нажмите здесь, чтобы записать.</string>
+    <string name="guide_purse">Сколько у вас сейчас наличных? Нажмите здесь, чтобы записать.</string>
     <string name="guide_purse_amount">Введите сумму. Подойдёт и примерная, исправить её можно в любой момент.</string>
     <string name="guide_purse_save">Теперь сохраните. С этого момента приложение считает вместе с вами.</string>
     <string name="guide_elsewhere">Есть ли у вас деньги где-то ещё: на счёте в банке, на карте или в другой валюте? Нажмите здесь, чтобы добавить. Каждое место, где лежат деньги, приложение называет кошельком.</string>
@@ -37,7 +37,7 @@
     <string name="guide_expense_category">На что ушли деньги? Нажмите то, что подходит лучше всего.</string>
     <string name="guide_expense_save">Вот и всё. Нажмите «%1$s».</string>
     <string name="guide_latest">Это ваша последняя запись. Нажмите на неё, когда захотите изменить или удалить.</string>
-    <string name="guide_total">А это всё, что у вас осталось, во всех местах вместе.</string>
+    <string name="guide_total">Это все ваши деньги вместе.</string>
     <string name="guide_remind">Кое-что из записанного нужно оплатить к определённому дню. Напоминать вам заранее?</string>
     <string name="guide_remind_kinds">Здесь вы выбираете, о чём напоминать и когда.</string>
     <!-- %1$s is the name of the manual -->

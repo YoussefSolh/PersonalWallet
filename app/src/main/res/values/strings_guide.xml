@@ -23,7 +23,7 @@
     <string name="guide_tap_here">Tap here.</string>
 
     <!-- The first tour -->
-    <string name="guide_purse">How much money is in your purse right now? Tap here to write it down.</string>
+    <string name="guide_purse">How much cash do you have right now? Tap here to write it down.</string>
     <string name="guide_purse_amount">Type the amount. A rough number is fine, you can correct it at any time.</string>
     <string name="guide_purse_save">Now save it. From here on, the app counts along with you.</string>
     <string name="guide_elsewhere">Do you have money anywhere else, such as in a bank account, on a card or in another currency? Tap here to add it. The app calls every place where you keep money a wallet.</string>
@@ -37,7 +37,7 @@
     <string name="guide_expense_category">What was it for? Tap what fits best.</string>
     <string name="guide_expense_save">That is all it takes. Tap “%1$s”.</string>
     <string name="guide_latest">Here is what you wrote down last. Tap it whenever you want to change or delete it.</string>
-    <string name="guide_total">And this is how much you have left, in all places together.</string>
+    <string name="guide_total">This is how much you have in total.</string>
     <string name="guide_remind">Some of what you have written down has to be paid on a certain day. Would you like to be told before it is due?</string>
     <string name="guide_remind_kinds">Here you choose what you want to be reminded of, and when.</string>
     <!-- %1$s is the name of the manual -->
@@ -77,7 +77,7 @@
 
     <string name="manual_start_title">First steps</string>
     <string name="manual_start_summary">How to begin, and what you get out of it</string>
-    <string name="manual_start_1">Write down how much money you have: in your purse, in the bank, on a card. The app calls each of these places a wallet.</string>
+    <string name="manual_start_1">Write down how much money you have: in cash, in the bank, on a card. The app calls each of these places a wallet.</string>
     <string name="manual_start_2">Whenever you spend something, tap “%1$s”, enter the amount and tap what it was for. It takes a few seconds.</string>
     <string name="manual_start_3">After a few days, “%1$s” shows how much you have left and what you spent this month. “%2$s” shows what you spent it on.</string>
 
@@ -90,7 +90,7 @@
 
     <string name="manual_wallets_title">Accounts, cards and cash</string>
     <string name="manual_wallets_summary">A wallet for each place where you keep money</string>
-    <string name="manual_wallets_1">On Home, tap “%1$s” for each place where you keep money: your purse, a bank account, a credit card.</string>
+    <string name="manual_wallets_1">On Home, tap “%1$s” for each place where you keep money: your cash, a bank account, a credit card.</string>
     <string name="manual_wallets_2">The app is not connected to your bank, so it goes by what you enter. Check it against your bank statement from time to time. “%1$s” in the menu of a wallet helps you with that.</string>
     <string name="manual_wallets_3">Money that only moves from one of your wallets to another is a transfer: choose “%1$s” in the title of the form. Cash from a machine is one, too.</string>
     <string name="manual_wallets_4">The page of a credit card shows what you owe and when it is due. Paid it? Then tap “%1$s” there, so that the app knows.</string>

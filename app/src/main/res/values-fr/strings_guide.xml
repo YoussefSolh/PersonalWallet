@@ -23,7 +23,7 @@
     <string name="guide_tap_here">Appuyez ici.</string>
 
     <!-- The first tour -->
-    <string name="guide_purse">Combien d\'argent avez-vous en ce moment sur vous ? Appuyez ici pour le noter.</string>
+    <string name="guide_purse">Combien avez-vous en espèces en ce moment ? Appuyez ici pour le noter.</string>
     <string name="guide_purse_amount">Saisissez le montant. Un chiffre approximatif suffit, vous pouvez le corriger à tout moment.</string>
     <string name="guide_purse_save">Enregistrez-le. À partir de là, l\'application compte avec vous.</string>
     <string name="guide_elsewhere">Avez-vous de l\'argent ailleurs, par exemple sur un compte bancaire, sur une carte ou dans une autre devise ? Appuyez ici pour l\'ajouter. L\'application appelle portefeuille chaque endroit où vous gardez de l\'argent.</string>
@@ -37,7 +37,7 @@
     <string name="guide_expense_category">C\'était pour quoi ? Appuyez sur ce qui convient le mieux.</string>
     <string name="guide_expense_save">C\'est tout. Appuyez sur « %1$s ».</string>
     <string name="guide_latest">Voici ce que vous avez noté en dernier. Appuyez dessus quand vous voulez le modifier ou le supprimer.</string>
-    <string name="guide_total">Et voici ce qu\'il vous reste, tous endroits réunis.</string>
+    <string name="guide_total">Voici ce que vous avez en tout.</string>
     <string name="guide_remind">Une partie de ce que vous avez noté doit être payée à une date précise. Voulez-vous être prévenu avant ?</string>
     <string name="guide_remind_kinds">Choisissez ici ce qui doit vous être rappelé, et quand.</string>
     <!-- %1$s is the name of the manual -->
@@ -77,7 +77,7 @@
 
     <string name="manual_start_title">Premiers pas</string>
     <string name="manual_start_summary">Comment commencer, et ce que cela vous apporte</string>
-    <string name="manual_start_1">Notez combien d\'argent vous avez : sur vous, à la banque, sur une carte. L\'application appelle portefeuille chacun de ces endroits.</string>
+    <string name="manual_start_1">Notez combien d\'argent vous avez : en espèces, à la banque, sur une carte. L\'application appelle portefeuille chacun de ces endroits.</string>
     <string name="manual_start_2">Chaque fois que vous dépensez quelque chose, appuyez sur « %1$s », saisissez le montant et indiquez pour quoi c\'était. Cela prend quelques secondes.</string>
     <string name="manual_start_3">Après quelques jours, « %1$s » montre ce qu\'il vous reste et ce que vous avez dépensé ce mois-ci. « %2$s » montre pour quoi.</string>
 
