@@ -59,7 +59,11 @@ release, then what can't be taken back, what to do when a release is bad, and wh
 
    GitHub deletes the file after 90 days. Google Play keeps the bundle, with the mapping inside.
 
-8. **Closed test.** In the Play Console, create a release in the closed test and upload the bundle.
+   Once [publishing.md](play/publishing.md) is set up, the run also uploads the bundle to the internal
+   test, with the texts from `store/metadata` as "What's new". The testers there get it within minutes.
+
+8. **Closed test.** In the Play Console, create a release in the closed test and take the bundle from the
+   library, or upload it.
    Update the app on your own phone from the store, over the version that holds your data, and check
    what no test here can:
 
@@ -223,5 +227,6 @@ policy and to the source code.
   [play/closed-test.md](play/closed-test.md) has the plan and the messages to them.
 - **The forms of the Play Console**, with the answer to each: [play/forms.md](play/forms.md). Its
   section 6 is a check list for later versions.
+- **Uploading by itself** to the internal test: [play/publishing.md](play/publishing.md).
 - **Google Drive** only works in a build whose key Google knows:
   [play/google-cloud.md](play/google-cloud.md) has the steps, and what to look at when it fails.

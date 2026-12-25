@@ -9,6 +9,8 @@ name: Release build
 #   sign     signs what "build" made. This is the only job that gets the key, and it runs no code
 #            of the app, its libraries or its build plugins: only GitHub's own actions and the
 #            tools on GitHub's machine.
+#   publish  uploads the signed bundle to the internal test of Google Play, once that is set up
+#            (docs/play/publishing.md). There is no key for it: Google believes GitHub's word.
 #   release  drafts the GitHub release. This is the only job that may write to the repository.
 #
 # The key is in four secrets of the environment "release":
@@ -225,6 +227,36 @@ jobs:
           name: release-${{ github.run_number }}
           path: signed/
           if-no-files-found: error
+
+  publish:
+    needs: sign
+    # Without this variable everything else works, and the bundle is uploaded by hand
+    if: vars.PLAY_SERVICE_ACCOUNT != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Google only lets this environment in. Its rule in the settings: only v* tags
+    environment: play
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-${{ github.run_number }}
+          path: signed/
+
+      - name: Give it to the internal testers
+        env:
+          PLAY_SERVICE_ACCOUNT: ${{ vars.PLAY_SERVICE_ACCOUNT }}
+          PLAY_PROVIDER: ${{ vars.PLAY_PROVIDER }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          python3 scripts/publish_play.py signed/app-release.aab --name "${TAG#v}" --mapping signed/mapping.txt \
+            | tee -a "$GITHUB_STEP_SUMMARY"
 
   release:
     needs: sign
