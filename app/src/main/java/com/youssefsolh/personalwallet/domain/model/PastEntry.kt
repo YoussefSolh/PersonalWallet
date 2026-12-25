@@ -15,5 +15,6 @@ data class PastEntry(
     /** How many entries it stands for: those with the same description. */
     val uses: Int = 1,
     /** All categories it was for. */
-    val categoryIds: Set<String> = setOf(categoryId)
+    val categoryIds: Set<String> = setOf(categoryId),
+    val debitCardId: String? = null
 )

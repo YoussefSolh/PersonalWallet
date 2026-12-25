@@ -42,6 +42,11 @@
     <string name="contact_no_mail_message">Você pode escrever para este endereço de outro dispositivo:</string>
 
     <string name="about_version">Versão %1$s</string>
+    <string-array name="whats_new_0_6_0">
+        <item>Diga o que é cada carteira: dinheiro, conta bancária, conta poupança, carteira digital e mais.</item>
+        <item>Cartões de débito pertencem à sua conta bancária. O que você paga com um deles sai da conta, e a transação lembra o cartão.</item>
+        <item>Contas poupança mostram mais ou menos quanto de juros esperar e oferecem registrá-los no dia.</item>
+    </string-array>
     <string-array name="whats_new_0_5_0">
         <item>Registre uma despesa em uma frase, como “café 3,50 ontem dinheiro”. O app preenche o formulário e você salva.</item>
         <item>Você também pode dizê-la, com o microfone do teclado.</item>

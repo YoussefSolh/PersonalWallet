@@ -353,7 +353,7 @@ class RoomDataTest {
         val updater = WalletBalanceUpdater(wallets, currencies)
         val add = AddTransactionUseCase(transactions, updater, runner)
         val goals = SavingsGoalUseCase(
-            wallets, transactions, recurring, add, DeleteWalletUseCase(wallets, transactions, runner), updater, runner
+            wallets, transactions, recurring, add, DeleteWalletUseCase(wallets, transactions, DebitCardRepositoryImpl(database.debitCardDao(), owner), runner), updater, runner
         )
         val observe = ObserveGoalsUseCase(wallets, transactions, currencies, GetPeriodsUseCase(FakePeriodSettings()))
         val check = CheckBalancesUseCase(wallets, transactions, runner)

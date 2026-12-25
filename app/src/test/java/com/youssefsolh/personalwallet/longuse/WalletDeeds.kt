@@ -20,7 +20,7 @@ suspend fun Person.newWallet() {
     val balance = anyBalance(books.decimals(coin))
     val name = next("Wallet")
     note("$name with $balance $coin")
-    app.createWallet(name, balance, coin, isInTotal = !oneIn(4))
+    app.createWallet(name, balance, coin, isInTotal = !oneIn(4), account = anyTerms(books.decimals(coin)).takeIf { oneIn(2) })
     assertThat(books().wallets.single { it["name"] == name }.number("balance")).isEqualTo(balance)
 }
 
@@ -49,6 +49,7 @@ suspend fun Person.deleteWallet() {
     val id = wallet.text("id")
     note("${wallet["name"]}")
     expect { app.deleteWallet(id) }
+    assertThat(books().mine("debit_cards").filter { it["walletId"] == id && !it.isSet("isDeleted") }).isEmpty()
     // Its own entries go with it. Transfers changed another wallet, too, and stay
     val staying = books.entries.filter { it["type"] == "TRANSFER" || it["fromWalletId"] != id && it["toWalletId"] != id }
     assertThat(books().entries.map { it["id"] }).containsExactlyElementsIn(staying.map { it["id"] })

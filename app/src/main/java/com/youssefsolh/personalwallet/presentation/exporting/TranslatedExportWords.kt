@@ -115,6 +115,7 @@ private fun ExportColumn.nameRes(): Int = when (this) {
     ExportColumn.AMOUNT_IN_DEFAULT -> R.string.export_column_in_default
     ExportColumn.DEFAULT_CURRENCY, ExportColumn.IS_DEFAULT -> R.string.export_column_default_currency
     ExportColumn.TAGS -> R.string.export_column_tags
+    ExportColumn.DEBIT_CARD -> R.string.export_column_debit_card
     ExportColumn.PART_NOTE -> R.string.export_column_part_note
     ExportColumn.PHOTOS -> R.string.photos_title
     ExportColumn.ID -> R.string.export_column_id
@@ -124,6 +125,10 @@ private fun ExportColumn.nameRes(): Int = when (this) {
     ExportColumn.BALANCE_AFTER -> R.string.export_column_balance_end
     ExportColumn.CURRENT_BALANCE -> R.string.wallet_current_balance_label
     ExportColumn.IS_IN_TOTAL -> R.string.export_column_in_total
+    ExportColumn.ACCOUNT_TYPE -> R.string.export_column_account_type
+    ExportColumn.IS_EVERYDAY -> R.string.export_column_everyday
+    ExportColumn.LOW_BALANCE -> R.string.export_column_low_balance
+    ExportColumn.INTEREST_RATE -> R.string.export_column_interest_rate
     ExportColumn.CREDIT_LIMIT -> R.string.export_column_credit_limit
     ExportColumn.STATEMENT_DAY -> R.string.export_column_statement_day
     ExportColumn.CARD_DUE_DAY -> R.string.export_column_card_due_day
@@ -169,6 +174,13 @@ private fun ExportWord.textRes(): Int = when (this) {
     ExportWord.SETTLED_TRANSFER_DEBT -> R.string.transaction_debt_settled
     ExportWord.TRANSFER_FEE -> R.string.fee_title
     ExportWord.DELETED_WALLET -> R.string.wallet_deleted_name
+    ExportWord.CASH -> R.string.account_cash
+    ExportWord.BANK_ACCOUNT -> R.string.account_bank
+    ExportWord.SAVINGS_ACCOUNT -> R.string.account_savings
+    ExportWord.CREDIT_CARD -> R.string.card_title
+    ExportWord.PREPAID_CARD -> R.string.account_prepaid
+    ExportWord.E_WALLET -> R.string.account_e_wallet
+    ExportWord.OTHER_ACCOUNT -> R.string.account_other
     ExportWord.ALL_SPENDING -> R.string.budget_all_spending
     ExportWord.MONTH -> R.string.budget_period_month
     ExportWord.WEEK -> R.string.budget_period_week

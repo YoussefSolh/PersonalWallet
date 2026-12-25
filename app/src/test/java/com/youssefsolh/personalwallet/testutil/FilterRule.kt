@@ -13,6 +13,7 @@ fun TransactionFilter.matches(transaction: Transaction): Boolean =
         (transaction.parts.map { it.description } + transaction.description).any { it.forSearch().contains(text.forSearch()) } ||
         transaction.tags.any { it.forSearch().contains(text.removePrefix("#").forSearch()) }) &&
         (tagSpellings.isEmpty() || transaction.tags.any { it in tagSpellings }) &&
+        (debitCardId == null || transaction.debitCardId == debitCardId) &&
         (type == null || transaction.type == type) &&
         (walletId == null || transaction.fromWalletId == walletId || transaction.toWalletId == walletId) &&
         (categoryIds.isEmpty() || transaction.shares.any { it.categoryId in categoryIds }) &&

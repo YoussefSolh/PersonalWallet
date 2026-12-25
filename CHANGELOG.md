@@ -5,6 +5,30 @@ What each version means for the people who use the app. The form follows
 
 ## [Unreleased]
 
+### Added
+
+- A new wallet begins with the question what it is: cash, a bank account, a savings account, a credit card, a debit card, a
+  prepaid card, an e-wallet or something else. The form then asks only what belongs to it. Your wallets stay as they are, and
+  you can say what they are at any time.
+- Debit cards. A debit card belongs to an account and has no money of its own. When you enter an expense, it stands below its
+  account; the money leaves the account, and the transaction remembers the card. The page of the account shows what was
+  paid with each card this month. "Took out cash" is a transfer to your cash. The app never asks for the number of a card.
+- If you once made a wallet for a debit card, its menu has "This card belongs to an account". From then on you enter new
+  expenses with the card, and the old wallet stays with everything in it.
+- Savings accounts with an interest rate show about how much interest to expect. On the day it is due, you can enter it with
+  one tap, with the amount open to change. The app never enters it by itself.
+- A wallet can be left out of the everyday money. It stays in the total, but "Left until pay day" does not count it. Savings
+  accounts begin that way.
+- For each account you can say below which balance you want to know. The page of the account says so then.
+- A sentence such as "lunch 12.50 with my Visa" finds a debit card, too.
+- Exported tables have the kind of each wallet and the debit card of each transaction.
+- A category "Interest" for income.
+
+### Fixed
+
+- When you add a credit card on which you already owe something, the app asks how much of it is on the bill that has been
+  made. Before, all of it was on the next bill, and the first due day was missed.
+
 ## [0.5.0] - 2026-12-25
 
 ### Added

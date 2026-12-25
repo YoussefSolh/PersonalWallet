@@ -37,6 +37,8 @@ class InMemoryWalletStore {
     val transactions = linkedMapOf<String, Transaction>()
     val currencies = linkedMapOf<String, Currency>()
 
+    val debitCards = FakeDebitCards()
+
     /** When set, the next wallet update throws (simulates a failure mid-transaction). */
     var failNextWalletUpdate = false
 

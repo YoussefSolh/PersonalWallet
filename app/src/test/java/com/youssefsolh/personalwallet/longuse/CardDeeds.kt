@@ -22,7 +22,14 @@ suspend fun Person.changeCard(isCard: Boolean = !oneIn(4)) {
     val books = books()
     val wallet = books.everyday().let { all -> if (isCard) all else all.filter { it["kind"] == "CARD" }.ifEmpty { all } }.pick()!!
     fun anyDay() = if (oneIn(5)) null else random.nextInt(1, 32)
-    val terms = CardTerms(anyAmount(books.decimals(wallet.text("currency"))).takeIf { oneIn(2) }, anyDay(), anyDay())
+    // Only before anything is booked does the form ask what was on the bill already
+    val owed = wallet.number("openingBalance").negate()
+    val onBill = if (owed.signum() > 0 && books.entriesOf(wallet.text("id")).isEmpty()) {
+        listOf(null, BigDecimal.ZERO, owed, partOf(owed, books.decimals(wallet.text("currency"))).min(owed)).pick()
+    } else {
+        null
+    }
+    val terms = CardTerms(anyAmount(books.decimals(wallet.text("currency"))).takeIf { oneIn(2) }, anyDay(), anyDay(), onBill)
     note("${wallet["name"]} is " + if (isCard) "a card, $terms" else "a wallet")
     val use = if (isCard) WalletUse.Card(terms) else WalletUse.Everyday
     expect { app.editWallet(wallet.text("id"), wallet.text("name"), null, wallet.text("currency"), use = use) }
@@ -146,6 +153,15 @@ fun dueDayOf(closing: LocalDate, statementDay: Int, dueDay: Int): LocalDate =
 /** Everything that has changed the balance of a card, with what it began with. The clock may have been set back since. */
 fun Books.cardHistory(card: Books.Row, today: LocalDate): List<Pair<LocalDate, BigDecimal>> =
     entriesOf(card.text("id")).map { dayOf(it.time("timestamp")) to effect(it, card.text("id")) } +
-        (minOf(dayOf(card.time("createdAt")), today) to card.number("openingBalance"))
+        startOf(card, minOf(dayOf(card.time("createdAt")), today))
+
+/** What was on the last bill already is a purchase of the day that was made, and the rest one of the first day. */
+private fun startOf(card: Books.Row, day: LocalDate): List<Pair<LocalDate, BigDecimal>> {
+    val opening = card.number("openingBalance")
+    val onBill = (card.numberOrNull("openingOnBill") ?: BigDecimal.ZERO).min(opening.negate()).max(BigDecimal.ZERO)
+    val statementDay = card["statementDay"]?.toInt() ?: return listOf(day to opening)
+    val made = generateSequence(day) { it.minusDays(1) }.first { it == dayIn(YearMonth.from(it), statementDay) }
+    return listOf(made to onBill.negate(), day to opening + onBill)
+}
 
 private const val MOST_PURCHASES = 3

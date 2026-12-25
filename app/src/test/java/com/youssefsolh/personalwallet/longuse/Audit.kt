@@ -37,6 +37,7 @@ class Audit(private val app: AppWithoutScreens, private val clock: PhoneClock) {
         checkBudgets(books)
         checkLeft(books)
         checkCards(books)
+        checkAccounts(books)
         checkForecast(books)
         checkTicks(books, random)
         checkDeleted(books)
@@ -206,7 +207,7 @@ class Audit(private val app: AppWithoutScreens, private val clock: PhoneClock) {
         val today = dayOf(clock.now)
         payDayAfter(today)?.let { assertWithMessage("Pay day").that(LocalDate.ofEpochDay(left.payDay.day)).isEqualTo(it) }
         val lastDay = LocalDate.ofEpochDay(left.payDay.day - 1)
-        fun counts(id: String?) = books.wallet(id)?.let { it["kind"] == "NORMAL" && it.isSet("isInTotal") } == true
+        fun counts(id: String?) = books.wallet(id)?.let { it["kind"] == "NORMAL" && it.isSet("isInTotal") && it.isSet("isEveryday") } == true
         fun leaves(row: Books.Row) = row["type"] != "INCOME" && counts(row["fromWalletId"]) && !(row["type"] == "TRANSFER" && counts(row["toWalletId"]))
 
         val later = books.entries.filter { dayOf(it.time("timestamp")) > today }
@@ -229,6 +230,39 @@ class Audit(private val app: AppWithoutScreens, private val clock: PhoneClock) {
         assertSame("What is planned until $lastDay", left.plannedSum, worth(entries) + worth(rules) + worth(debts) + worth(cardsUntil(books, today, lastDay)))
         assertSame("Left until pay day", left.amount, left.money - left.plannedSum - left.reserved)
         assertThat(left.reserved.signum()).isAtLeast(0)
+    }
+
+    /** What to expect of savings accounts, which accounts are low, and what was paid with each debit card. Cards have no balance. */
+    private suspend fun checkAccounts(books: Books) {
+        val today = dayOf(clock.now)
+        val earning = books.wallets.filter { it["kind"] == "NORMAL" && it["accountType"] == "SAVINGS_ACCOUNT" && it["interestRate"] != null }
+        val shown = app.observeInterest.all { clock.now }.first().associate { it.account.id to it.outlook }
+        assertThat(shown.keys).containsExactlyElementsIn(earning.map { it["id"] })
+        for (account in earning) {
+            val outlook = shown.getValue(account.text("id"))
+            val next = account.nextPayDay(after = today)
+            val last = account.lastPayDay(before = next)
+            assertThat(LocalDate.ofEpochDay(outlook.next.day)).isEqualTo(next)
+            assertSame("Interest of ${account["name"]} on $next", outlook.next.amount, books.interestOf(account, last, next))
+            val due = books.interestOf(account, account.lastPayDay(before = last), last)
+            val isEntered = books.entries.any {
+                it["type"] == "INCOME" && it["toWalletId"] == account["id"] && it["categoryId"] == "income_interest" &&
+                    dayOf(it.time("timestamp")) in last.minusDays(7)..next.minusDays(8)
+            }
+            assertWithMessage("Interest of ${account["name"]} to enter").that(outlook.toEnter?.amount?.stripTrailingZeros())
+                .isEqualTo(due.takeIf { it.signum() > 0 && !isEntered }?.stripTrailingZeros())
+        }
+
+        val low = books.wallets.filter { wallet -> wallet["kind"] == "NORMAL" && wallet.numberOrNull("lowBalance")?.let { wallet.number("balance") < it } == true }
+        assertThat(app.observeLowBalances().first().map { it.id }).containsExactlyElementsIn(low.map { it["id"] })
+
+        for (wallet in books.wallets) {
+            for (line in app.observeAccountCards(wallet.text("id")) { clock.now }.first()) {
+                val paid = books.reported("EXPENSE", line.month.start, line.month.end).filter { it["debitCardId"] == line.card.id }
+                assertThat(paid.map { it["fromWalletId"] }.toSet() - wallet["id"]).isEmpty()
+                assertSame("Paid with ${line.card.name}", line.spent, paid.map { it.number("amount") }.sum())
+            }
+        }
     }
 
     /** What is owed on each card and what its bills ask for, and that both are the same money. */

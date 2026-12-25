@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.model.AccountTerms
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddCurrencyUseCase
@@ -17,11 +18,15 @@ import com.youssefsolh.personalwallet.domain.usecase.WalletUse
 import com.youssefsolh.personalwallet.domain.util.CatalogCurrency
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.Limits
+import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.cutTo
 import com.youssefsolh.personalwallet.domain.util.isCard
 import com.youssefsolh.personalwallet.domain.util.resultOf
+import com.youssefsolh.personalwallet.presentation.accounts.AccountForm
+import com.youssefsolh.personalwallet.presentation.accounts.AccountKind
+import com.youssefsolh.personalwallet.presentation.cards.BillBefore
 import com.youssefsolh.personalwallet.presentation.cards.CardForm
 import com.youssefsolh.personalwallet.presentation.cards.withOtherSign
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
@@ -57,7 +62,7 @@ class AddWalletViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(AddWalletUiState())
     val uiState: StateFlow<AddWalletUiState> = _uiState.asStateFlow()
 
-    private val form = FormMemory(savedState, _uiState) { state ->
+    private val form = FormMemory(savedState, _uiState, notes = setOf("choosing")) { state ->
         state.takeUnless { it.isLoading || it.isSaved }?.let {
             mapOf(
                 "name" to it.name,
@@ -65,8 +70,9 @@ class AddWalletViewModel @Inject constructor(
                 "currency" to it.currencyCode,
                 "rate" to it.newCurrency?.rate?.text,
                 "fetched" to it.newCurrency?.rate?.fetchedAt?.toString(),
-                "inTotal" to it.isInTotal.toString()
-            ) + it.card.toFields()
+                "inTotal" to it.isInTotal.toString(),
+                "choosing" to it.isChoosingKind.toString()
+            ) + it.card.toFields() + it.account.toFields()
         }
     }
     val hasChanges: Flow<Boolean> = form.hasChanges
@@ -78,6 +84,7 @@ class AddWalletViewModel @Inject constructor(
     private var loadedBalance: String? = null
     private var loadedCurrency: String? = null
     private var loadedLimit: BigDecimal? = null
+    private var loadedAccount: AccountTerms? = null
     private var wasCard = false
 
     /** Loads the form for a new wallet, or for [walletId] when editing. Safe to call again. */
@@ -85,7 +92,7 @@ class AddWalletViewModel @Inject constructor(
         if (started) return
         started = true
         this.walletId = walletId
-        form.filledIn { _uiState.update { it.copy(isEditMode = walletId != null, isLoading = walletId != null) } }
+        form.filledIn { _uiState.update { it.copy(isEditMode = walletId != null, isLoading = walletId != null, isChoosingKind = walletId == null) } }
 
         viewModelScope.launch {
             currencyRepository.getAllCurrencies()
@@ -109,7 +116,9 @@ class AddWalletViewModel @Inject constructor(
                 currencyCode = kept["currency"],
                 newCurrency = NewCurrency.restored(kept["currency"], kept["rate"], kept["fetched"]),
                 isInTotal = kept["inTotal"]?.toBoolean() ?: it.isInTotal,
-                card = CardForm.restored(kept)
+                card = CardForm.restored(kept),
+                account = AccountForm.restored(kept),
+                isChoosingKind = kept["choosing"].toBoolean()
             )
         }
     }
@@ -137,6 +146,8 @@ class AddWalletViewModel @Inject constructor(
                 loadedBalance = balance
                 loadedCurrency = wallet.currency
                 loadedLimit = wallet.creditLimit
+                val account = AccountForm.of(wallet)
+                loadedAccount = account.toTerms(wallet.unit.decimals, wallet.lowBalance)
                 wasCard = wallet.isCard
                 form.filledIn {
                     _uiState.update {
@@ -147,7 +158,9 @@ class AddWalletViewModel @Inject constructor(
                             currencyCode = wallet.currency,
                             currencyLocked = locked,
                             isInTotal = wallet.isInTotal,
-                            card = CardForm.of(wallet)
+                            today = LocalDays.number(wallet.createdAt),
+                            card = CardForm.of(wallet),
+                            account = account
                         )
                     }
                 }
@@ -199,9 +212,26 @@ class AddWalletViewModel @Inject constructor(
     fun onInTotalChanged(isInTotal: Boolean) = _uiState.update { it.copy(isInTotal = isInTotal) }
 
     /** The balance stays the same. A card only says it as what is owed. */
-    fun onCardChosen(isCard: Boolean) = _uiState.update {
-        if (it.card.isCard == isCard) it else it.copy(card = it.card.copy(isCard = isCard), balance = withOtherSign(it.balance), balanceError = null)
+    fun onCardChosen(isCard: Boolean) = _uiState.update { it.asCard(isCard) }
+
+    private fun AddWalletUiState.asCard(isCard: Boolean): AddWalletUiState =
+        if (card.isCard == isCard) this else copy(card = card.copy(isCard = isCard), balance = withOtherSign(balance), balanceError = null)
+
+    /** What kind of wallet it is. A debit card is none, so it is not for this form. */
+    fun onKindChosen(kind: AccountKind) {
+        val choose = {
+            _uiState.update {
+                val isCard = kind == AccountKind.CREDIT_CARD
+                it.asCard(isCard).copy(account = if (isCard) it.account else it.account.of(kind.type), isChoosingKind = false)
+            }
+        }
+        // For a new wallet it is only the way into the form, and nothing that could be lost
+        if (walletId == null) form.filledIn(choose) else choose()
     }
+
+    fun onChooseKind(isChoosing: Boolean) = _uiState.update { it.copy(isChoosingKind = isChoosing) }
+
+    fun onAccountChanged(account: AccountForm) = _uiState.update { it.copy(account = account) }
 
     fun onCardChanged(card: CardForm) = _uiState.update { it.copy(card = card) }
 
@@ -237,20 +267,33 @@ class AddWalletViewModel @Inject constructor(
         val currencyError = if (currencyCode == null) uiText(R.string.error_currency_required) else null
         val newCurrency = state.newCurrency?.checked()
         val storedLimit = loadedLimit.takeIf { currencyCode == loadedCurrency }
+        // What is owed at the start can only be said once: as soon as something is booked, the start is what it is
+        val owed = state.billBefore?.let { MoneyParser.parsePlainOrNull(typedBalance, decimals, allowNegative = true) }?.negate()
         val card = state.card.checked(decimals, storedLimit)
+            .run { if (owed == null) copy(onBillError = null) else withBillChecked(owed, decimals, isRequired = !state.isEditMode) }
+        val storedLow = loadedAccount?.lowBalance.takeIf { currencyCode == loadedCurrency }
+        val account = if (card.isCard) state.account else state.account.checked(decimals, storedLow)
 
-        if (nameError != null || balanceError != null || currencyCode == null || newCurrency?.rate?.error != null || card.hasErrors) {
+        if (nameError != null || balanceError != null || currencyCode == null || newCurrency?.rate?.error != null || card.hasErrors ||
+            !card.isCard && account.hasErrors
+        ) {
             _uiState.update {
                 it.copy(
-                    nameError = nameError, balanceError = balanceError, currencyError = currencyError, newCurrency = newCurrency, card = card
+                    nameError = nameError, balanceError = balanceError, currencyError = currencyError, newCurrency = newCurrency, card = card,
+                    account = account
                 )
             }
             return
         }
 
-        _uiState.update { it.copy(isSaving = true, nameError = null, balanceError = null, currencyError = null, card = card) }
-        val terms = card.toTerms(decimals, storedLimit).takeIf { card.isCard }
-        val use = if (terms != null) WalletUse.Card(terms) else WalletUse.Everyday.takeIf { wasCard }
+        _uiState.update { it.copy(isSaving = true, nameError = null, balanceError = null, currencyError = null, card = card, account = account) }
+        val terms = card.toTerms(decimals, storedLimit).takeIf { card.isCard }?.copy(openingOnBill = owed?.let { card.amountOnBill(it, decimals) })
+        val accountTerms = account.toTerms(decimals, storedLow)
+        val use = when {
+            terms != null -> WalletUse.Card(terms)
+            accountTerms != loadedAccount -> WalletUse.Account(accountTerms)
+            else -> WalletUse.Everyday.takeIf { wasCard }
+        }
         viewModelScope.launch {
             val id = walletId
             val result = resultOf {
@@ -264,7 +307,8 @@ class AddWalletViewModel @Inject constructor(
                         initialBalance = balance ?: BigDecimal.ZERO,
                         currency = currencyCode,
                         isInTotal = state.isInTotal,
-                        card = terms
+                        card = terms,
+                        account = accountTerms.takeIf { terms == null && it != AccountTerms() }
                     )
                 }
             }
@@ -305,6 +349,12 @@ data class AddWalletUiState(
     val isInTotal: Boolean = true,
     /** Whether it is a credit card, and what is known about that. The [balance] is what is owed then. */
     val card: CardForm = CardForm(),
+    /** What else is known about it when it is no credit card. */
+    val account: AccountForm = AccountForm(),
+    /** The page with all kinds is there instead of the form. A new wallet begins with it. */
+    val isChoosingKind: Boolean = false,
+    /** The day on which the wallet was or is added. */
+    val today: Long = LocalDays.number(System.currentTimeMillis()),
     val nameError: UiText? = null,
     val balanceError: UiText? = null,
     val currencyError: UiText? = null,
@@ -319,6 +369,17 @@ data class AddWalletUiState(
 ) {
     val selectedCurrency: Currency?
         get() = currencies.firstOrNull { it.code == currencyCode } ?: newCurrency?.preview(others = currencies)
+
+    /** Null when the user has not said what it is. */
+    val kind: AccountKind? get() = if (card.isCard) AccountKind.CREDIT_CARD else AccountKind.of(account.type)
+
+    /** The bill made before the card is added, while something is owed on it and nothing has been booked. */
+    val billBefore: BillBefore?
+        get() = if (!card.isCard || currencyLocked || balance.none { it in '1'..'9' } || balance.trim().startsWith('-')) {
+            null
+        } else {
+            card.billBefore(today)
+        }
 
     /** What the rate of a new currency is counted from. Null while there is no currency at all. */
     val defaultCurrencyCode: String? get() = currencies.firstOrNull { it.isDefault }?.code

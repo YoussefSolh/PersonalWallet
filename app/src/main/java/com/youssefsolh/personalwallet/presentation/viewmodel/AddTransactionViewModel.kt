@@ -9,6 +9,7 @@ import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.model.DebitCard
 import com.youssefsolh.personalwallet.domain.model.DefaultCategories
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.PastEntry
@@ -21,6 +22,7 @@ import com.youssefsolh.personalwallet.domain.model.isTransferFee
 import com.youssefsolh.personalwallet.domain.model.userDescription
 import com.youssefsolh.personalwallet.domain.model.withNote
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
+import com.youssefsolh.personalwallet.domain.repository.DebitCardRepository
 import com.youssefsolh.personalwallet.domain.sentence.SentenceReader
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.FindDescriptionsUseCase
@@ -49,6 +51,7 @@ import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.entry.FilledIn
 import com.youssefsolh.personalwallet.presentation.entry.SentenceActions
 import com.youssefsolh.personalwallet.presentation.entry.SentenceWording
+import com.youssefsolh.personalwallet.presentation.entry.PreparedEntry
 import com.youssefsolh.personalwallet.presentation.entry.SplitActions
 import com.youssefsolh.personalwallet.presentation.entry.categoryFrom
 import com.youssefsolh.personalwallet.presentation.entry.filledWith
@@ -126,6 +129,7 @@ class AddTransactionViewModel @Inject constructor(
     private val currencyRepository: CurrencyRepository,
     private val savedEntries: SavedEntries,
     private val instalmentsUseCase: InstalmentsUseCase,
+    private val debitCardRepository: DebitCardRepository,
     savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
@@ -144,6 +148,7 @@ class AddTransactionViewModel @Inject constructor(
                 "parts" to it.parts.toText(),
                 NEW_CATEGORY_FOR to it.newCategoryFor?.toString(),
                 "wallet" to it.sourceWalletId,
+                "debit_card" to it.debitCardId,
                 // The one that is shown, which is only the user's choice after they have chosen
                 "destination" to (it.destinationWalletId ?: it.destinationWallet?.id).takeIf { _ -> it.type == TransactionType.TRANSFER },
                 "received" to it.receivedByHand,
@@ -186,14 +191,16 @@ class AddTransactionViewModel @Inject constructor(
     /**
      * Starts the form: empty, as a copy of [repeatId], or with [transactionId] to edit it. An
      * empty one is for [type], and for [walletId] when it was opened from a wallet. With a
-     * [foundAmount] it is about something the bank has and the wallet has not. Safe to call again.
+     * [foundAmount] it is about something the bank has and the wallet has not. [prepared] is what is known already of
+     * something the app has suggested. Safe to call again.
      */
     fun start(
         walletId: String? = null,
         type: TransactionType? = null,
         repeatId: String? = null,
         transactionId: String? = null,
-        foundAmount: String? = null
+        foundAmount: String? = null,
+        prepared: PreparedEntry? = null
     ) {
         if (started) return
         started = true
@@ -211,9 +218,18 @@ class AddTransactionViewModel @Inject constructor(
                     recordId = editedId ?: newId(),
                     type = firstType,
                     sourceWalletId = openedFrom,
-                    amount = foundAmount.orEmpty(),
+                    amount = foundAmount ?: prepared?.amount.orEmpty(),
+                    categoryId = prepared?.categoryId,
+                    destinationWalletId = prepared?.toWalletId,
+                    debitCardId = prepared?.debitCardId,
+                    timestamp = prepared?.day?.let { day -> prepared.momentOn(day, it.timestamp) } ?: it.timestamp,
                     foundInWalletId = openedFrom.takeIf { foundAmount != null },
-                    byHand = ByHand(amount = foundAmount != null, wallet = openedFrom != null),
+                    byHand = ByHand(
+                        amount = foundAmount != null || prepared?.amount != null,
+                        category = prepared?.categoryId != null,
+                        wallet = openedFrom != null,
+                        date = prepared?.day != null
+                    ),
                     isEditMode = editedId != null,
                     isLoading = editedId != null || repeatId != null || isKeptCopy
                 )
@@ -222,6 +238,7 @@ class AddTransactionViewModel @Inject constructor(
 
         watchCategories()
         watchCurrencies()
+        watchDebitCards()
         watchWallets()
         watchDescription()
         when {
@@ -269,6 +286,14 @@ class AddTransactionViewModel @Inject constructor(
             flow { emitAll(currencyRepository.getAllCurrencies()) }
                 .catch { Log.w(TAG, "Reading the exchange rates failed", it) }
                 .collect { currencies -> _uiState.update { it.copy(currencies = currencies) } }
+        }
+    }
+
+    private fun watchDebitCards() {
+        viewModelScope.launch {
+            debitCardRepository.getAllIncludingDeleted()
+                .catch { Log.w(TAG, "Reading the debit cards failed", it) }
+                .collect { cards -> _uiState.update { it.copy(allDebitCards = cards) } }
         }
     }
 
@@ -374,6 +399,7 @@ class AddTransactionViewModel @Inject constructor(
             categoryId = transaction.categoryId.takeUnless { isTransfer },
             parts = transaction.parts.map { PartInput(it.categoryId, amountText(it.amount, source), it.description) },
             sourceWalletId = transaction.sourceId,
+            debitCardId = transaction.debitCardId,
             destinationWalletId = transaction.toWalletId.takeIf { isTransfer },
             tags = transaction.tags,
             byHand = ByHand(amount = true, description = true, category = true, wallet = true)
@@ -404,6 +430,7 @@ class AddTransactionViewModel @Inject constructor(
             parts = partInputsFromText(kept["parts"]),
             newCategoryFor = kept[NEW_CATEGORY_FOR]?.toIntOrNull(),
             sourceWalletId = kept["wallet"],
+            debitCardId = kept["debit_card"],
             destinationWalletId = kept["destination"],
             receivedInput = kept["received"].takeIf { text -> RateChoice.named(text) == null },
             receivedRate = RateChoice.named(kept["received"]),
@@ -486,6 +513,7 @@ class AddTransactionViewModel @Inject constructor(
         description = suggestion.entry.description,
         categoryId = if (byHand.category) categoryId else suggestion.category?.id,
         sourceWalletId = suggestion.wallet?.id?.takeUnless { byHand.wallet } ?: sourceWalletId,
+        debitCardId = if (byHand.wallet) debitCardId else suggestion.entry.debitCardId,
         amount = when {
             byHand.amount -> amount
             takesAmountOf(suggestion) -> amountText(suggestion.entry.amount, suggestion.wallet)
@@ -534,7 +562,7 @@ class AddTransactionViewModel @Inject constructor(
         _uiState.update {
             // What the database has said since is newer
             before.copy(
-                allWallets = it.allWallets, currencies = it.currencies, habits = it.habits, hasPhotos = it.hasPhotos, message = it.message,
+                allWallets = it.allWallets, allDebitCards = it.allDebitCards, currencies = it.currencies, habits = it.habits, hasPhotos = it.hasPhotos, message = it.message,
                 categories = if (it.type == before.type) it.categories else before.categories
             )
         }
@@ -542,9 +570,13 @@ class AddTransactionViewModel @Inject constructor(
 
     fun onTagsChanged(tags: List<String>) = _uiState.update { it.copy(tags = tags) }
 
-    fun onWalletSelected(wallet: Wallet) = _uiState.update {
+    fun onWalletSelected(wallet: Wallet) = onPaidWith(wallet, card = null)
+
+    /** The money leaves the account of the [card], or the [wallet] itself. */
+    fun onPaidWith(wallet: Wallet, card: DebitCard?) = _uiState.update {
         it.copy(
             sourceWalletId = wallet.id,
+            debitCardId = card?.id,
             // Choosing the destination as the source swaps the two
             destinationWalletId = if (wallet.id == it.destinationWallet?.id) it.sourceWalletId else it.destinationWalletId,
             byHand = it.byHand.copy(wallet = true),
@@ -676,7 +708,8 @@ class AddTransactionViewModel @Inject constructor(
             // A debt is a transfer; it stops being one if the type changes
             isDebt = state.isDebt && isTransfer && state.isBetweenEverydayWallets,
             destinationAmount = arrived,
-            tags = state.tags
+            tags = state.tags,
+            debitCardId = state.debitCard?.id
         )
 
         _uiState.value = checked.copy(isSaving = true, timestamp = timestamp)
@@ -783,7 +816,8 @@ internal fun AddTransactionUiState.withType(type: TransactionType): AddTransacti
 
 internal fun AddTransactionUiState.withLastWallet(): AddTransactionUiState {
     val wallet = sourceWallets.find { it.id == habits?.lastWalletId } ?: sourceWallets.firstOrNull()
-    return copy(sourceWalletId = wallet?.id, receivedInput = null, receivedRate = null, byHand = byHand.copy(wallet = false))
+    val cardId = habits?.lastDebitCardId.takeIf { wallet != null && wallet.id == habits?.lastWalletId }
+    return copy(sourceWalletId = wallet?.id, debitCardId = cardId, receivedInput = null, receivedRate = null, byHand = byHand.copy(wallet = false))
 }
 
 /** With only what the user has set by hand. What a suggestion or an earlier entry has filled in is gone. */
@@ -871,6 +905,10 @@ data class AddTransactionUiState(
     val areWalletsLoaded: Boolean = false,
     /** The wallet money comes from (or goes into, for income). */
     val sourceWalletId: String? = null,
+    /** With the deleted ones, which an earlier transaction can still name. */
+    val allDebitCards: List<DebitCard> = emptyList(),
+    /** What it was paid with, see [debitCard]. */
+    val debitCardId: String? = null,
     /** The wallet at whose bank a new transaction was found: there it is ticked from the start. */
     val foundInWalletId: String? = null,
     val byHand: ByHand = ByHand(),
@@ -908,6 +946,15 @@ data class AddTransactionUiState(
 ) {
     /** Looked up among all wallets: an earlier transaction may have one that is no longer offered. */
     val sourceWallet: Wallet? get() = allWallets.find { it.id == sourceWalletId }
+
+    /** The card of the wallet that is chosen. A new transaction has none that is not used any more. */
+    val debitCard: DebitCard?
+        get() = allDebitCards.find { it.id == debitCardId && it.walletId == sourceWalletId && (isEditMode && stored?.debitCardId == it.id || it.isUsable) }
+
+    /** The cards to choose from, which stand below their accounts. */
+    val debitCards: List<DebitCard> get() = allDebitCards.filter { it.isUsable || it.id == debitCard?.id }
+
+    private val DebitCard.isUsable: Boolean get() = isActive && !isDeleted
 
     /** The wallets to choose from. Money only gets into savings, and out again, by a transfer. */
     val sourceWallets: List<Wallet>

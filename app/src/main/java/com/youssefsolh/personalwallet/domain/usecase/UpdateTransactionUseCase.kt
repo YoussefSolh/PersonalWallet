@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.model.debitCardWalletId
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import java.math.BigDecimal
@@ -59,7 +60,8 @@ class UpdateTransactionUseCase @Inject constructor(
             stored == null -> fees.add(transfer, amount)
             else -> {
                 val changed = stored.copy(
-                    amount = amount, fromWalletId = transfer.fromWalletId, timestamp = transfer.timestamp, parts = emptyList()
+                    amount = amount, fromWalletId = transfer.fromWalletId, timestamp = transfer.timestamp, parts = emptyList(),
+                    debitCardId = transfer.debitCardId
                 )
                 if (changed != stored) change(stored, changed)
             }
@@ -110,7 +112,11 @@ class UpdateTransactionUseCase @Inject constructor(
             updatedAt = System.currentTimeMillis(),
             isChecked = stored.isChecked && isStillFound,
             // Of another type it would mean something else: a settlement that became an expense is nobody's fee
-            relatedTransactionId = newTransaction.relatedTransactionId.takeIf { stored.type == newTransaction.type }
+            relatedTransactionId = newTransaction.relatedTransactionId.takeIf { stored.type == newTransaction.type },
+            // A card pays from one account only
+            debitCardId = newTransaction.debitCardId.takeIf {
+                it != stored.debitCardId || newTransaction.debitCardWalletId == stored.debitCardWalletId
+            }
         ).requireStorable()
         transactionRepository.updateTransaction(updated)
         balanceUpdater.apply(updated)
