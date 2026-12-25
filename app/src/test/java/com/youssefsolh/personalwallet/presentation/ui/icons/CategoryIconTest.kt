@@ -7,6 +7,7 @@ import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import com.youssefsolh.personalwallet.domain.model.DefaultCategories
 import com.youssefsolh.personalwallet.domain.model.GoalLabel
+import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.util.Emoji
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,7 +28,7 @@ class CategoryIconTest {
 
     @Test
     fun `everything the app comes with has a drawn icon`() {
-        (DefaultCategories.getDefaultCategories().map { it.icon } + GoalLabel.DEFAULT_SYMBOL + "💰" + "🤝" + "💳").forEach {
+        (DefaultCategories.getDefaultCategories().map { it.icon } + SystemCategories.all().map { it.icon } + GoalLabel.DEFAULT_SYMBOL + "💰" + "🤝" + "💳").forEach {
             assertWithMessage(it).that(CategoryIcon.of(it)).isNotNull()
         }
     }

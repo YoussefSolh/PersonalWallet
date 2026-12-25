@@ -30,6 +30,7 @@
     <string name="icon_price_tag">प्राइस टैग</string>
     <string name="icon_form">फ़ॉर्म</string>
     <string name="icon_work">ब्रीफ़केस</string>
+    <string name="icon_scales">तराज़ू</string>
     <string name="icon_handshake">हाथ मिलाना</string>
     <string name="icon_donation">दान</string>
     <string name="icon_gift">उपहार</string>
@@ -117,6 +118,7 @@
     <string name="icon_tree">पेड़</string>
     <string name="icon_flower">फूल</string>
     <string name="icon_sun">सूरज</string>
+    <string name="icon_umbrella">छाता</string>
     <string name="icon_star">तारा</string>
     <string name="icon_diamond">गहने</string>
 </resources>

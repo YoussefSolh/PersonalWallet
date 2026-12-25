@@ -31,6 +31,7 @@
     <string name="icon_price_tag">Price tag</string>
     <string name="icon_form">Form</string>
     <string name="icon_work">Briefcase</string>
+    <string name="icon_scales">Scales</string>
     <string name="icon_handshake">Handshake</string>
     <string name="icon_donation">Donation</string>
     <string name="icon_gift">Gift</string>
@@ -118,6 +119,7 @@
     <string name="icon_tree">Trees</string>
     <string name="icon_flower">Flower</string>
     <string name="icon_sun">Sun</string>
+    <string name="icon_umbrella">Umbrella</string>
     <string name="icon_star">Star</string>
     <string name="icon_diamond">Jewelry</string>
 </resources>

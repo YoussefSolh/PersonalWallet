@@ -247,7 +247,7 @@ abstract class ListOpenSource : DefaultTask() {
         }
 
         (config.getValue("copied") as List<*>).forEach { item ->
-            fun value(key: String) = (item as Map<*, *>).getValue(key) as String
+            fun value(key: String) = (item as Map<*, *>)[key] as String
             entries += mapOf(
                 "name" to value("name"),
                 "source" to value("source"),
