@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tags_title">Tags</string>
+    <string name="tags_hint">Rename and delete them</string>
+    <string name="tags_load_failed">Couldn\'t load the tags.</string>
+    <string name="tags_empty_title">No tags yet</string>
+    <string name="tags_empty_message">A tag holds together what belongs together, such as a holiday, across categories and wallets. You add tags in the form of a transaction.</string>
+    <string name="tag_add">Add tag</string>
+    <string name="tag_add_named">Add “%1$s”</string>
+    <string name="tags_choose_title">Tags</string>
+    <string name="tag_type_label">Search or new tag</string>
+    <string name="tags_full">A transaction can have up to %1$d tags.</string>
+    <string name="cd_tag_remove">Remove the tag %1$s</string>
+    <string name="cd_tag_open">Show all transactions with it</string>
+    <string name="cd_tag_rename">Rename the tag %1$s</string>
+    <string name="cd_tag_delete">Delete the tag %1$s</string>
+    <string name="tag_rename_title">Rename tag</string>
+    <string name="tag_name_label">Name of the tag</string>
+    <string name="tag_will_join">There is already a tag “%1$s”. The two will become one.</string>
+    <string name="tag_renamed">Tag renamed</string>
+    <string name="tags_joined">The two tags are one now</string>
+    <string name="tag_deleted">Tag deleted. The transactions stay.</string>
+    <string name="tag_change_failed">Couldn\'t change the tag.</string>
+    <string name="tag_filter">Tag</string>
+    <string name="filter_all_tags">All tags</string>
+    <string name="export_column_tags">Tags</string>
+    <string name="help_tags_question">How do I see what a holiday cost?</string>
+    <string name="help_tags_answer">Give everything that belongs to it the same tag, with “%3$s” in the form of a transaction. It can be in any category and any wallet. Tap the tag in a transaction, or under “%2$s” in %1$s, to see all of it and what it adds up to.</string>
+
+    <!-- How a list writes a tag. The same in every language -->
+    <string name="tag_in_list" translatable="false">#%1$s</string>
+    <string name="tag_in_list_with_more" translatable="false">#%1$s +%2$s</string>
+</resources>

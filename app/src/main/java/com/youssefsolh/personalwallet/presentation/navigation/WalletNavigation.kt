@@ -90,6 +90,10 @@ import com.youssefsolh.personalwallet.presentation.planning.planningScreens
 import com.youssefsolh.personalwallet.presentation.start.FirstStartRoute
 import com.youssefsolh.personalwallet.presentation.start.isBeforeHome
 import com.youssefsolh.personalwallet.presentation.start.startScreens
+import com.youssefsolh.personalwallet.presentation.tags.LocalOpenTag
+import com.youssefsolh.personalwallet.presentation.tags.TagsRoute
+import com.youssefsolh.personalwallet.presentation.tags.tagScreens
+import com.youssefsolh.personalwallet.presentation.tags.transactionsWith
 import com.youssefsolh.personalwallet.presentation.ui.common.FixedPlaceLabel
 import com.youssefsolh.personalwallet.presentation.ui.common.LocalFrameMessages
 import com.youssefsolh.personalwallet.presentation.ui.common.OnEscape
@@ -212,7 +216,10 @@ fun WalletApp(
 
     val savedEntry: SavedEntryViewModel = hiltViewModel()
     val messages = remember { SnackbarHostState() }
-    CompositionLocalProvider(LocalFrameMessages provides messages) {
+    val openTag: (String) -> Unit = { tag ->
+        navController.currentBackStackEntry?.let { entry -> navController.from(entry) { navigate(transactionsWith(tag)) } }
+    }
+    CompositionLocalProvider(LocalFrameMessages provides messages, LocalOpenTag provides openTag) {
         WalletAppScaffold(
             currentTab = currentTab,
             onTabSelected = { navController.openTab(it) },
@@ -385,6 +392,7 @@ private fun WalletNavHost(
         composable<SettingsRoute> { entry ->
             SettingsScreen(
                 onNavigateBack = { navController.from(entry) { popBackStack() } },
+                onNavigateToTags = { navController.from(entry) { navigate(TagsRoute) } },
                 onNavigateToCategories = { navController.from(entry) { navigate(CategoriesRoute) } },
                 onNavigateToCurrencies = { navController.from(entry) { navigate(CurrenciesRoute) } },
                 onNavigateToLeft = { navController.from(entry) { navigate(LeftRoute) } },
@@ -462,6 +470,7 @@ private fun WalletNavHost(
         compareScreens(navController)
 
         deletedScreens(navController)
+        tagScreens(navController)
 
         entryScreens(navController)
 

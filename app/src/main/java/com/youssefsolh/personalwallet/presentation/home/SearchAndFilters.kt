@@ -60,6 +60,7 @@ import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.domain.util.forTransfers
 import com.youssefsolh.personalwallet.presentation.compare.UncheckedFilter
 import com.youssefsolh.personalwallet.presentation.entry.ENTRY_TYPES
+import com.youssefsolh.personalwallet.presentation.tags.TagFilter
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.ChoiceChip
 import com.youssefsolh.personalwallet.presentation.ui.common.PickerField
@@ -199,6 +200,7 @@ private fun ActiveFilters(state: TransactionSearchState, onFiltersChanged: (List
                 onFiltersChanged(filters.copy(categoryId = null, withoutSubcategories = false))
             }
         }
+        filters.tag?.let { tag -> FilterChip(tag) { onFiltersChanged(filters.copy(tag = null)) } }
         if (filters.onlyUnchecked) {
             FilterChip(stringResource(R.string.compare_open_title)) { onFiltersChanged(filters.copy(onlyUnchecked = false)) }
         }
@@ -352,6 +354,7 @@ fun FilterSheetContent(
                 Text(stringResource(R.string.filter_all_categories))
             }
         }
+        TagFilter(state.tags, filters.tag, onSelected = { onFiltersChanged(filters.copy(tag = it)) })
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
             TextButton(onClick = { onFiltersChanged(ListFilters()) }, enabled = filters.count > 0) {
                 Text(stringResource(R.string.action_clear))

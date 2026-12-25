@@ -99,8 +99,8 @@ fun BackupData.withTextsCut(): BackupData = copy(
     },
     // Only where needed: there can be tens of thousands
     transactions = transactions.map {
-        if (it.description.length > Limits.DESCRIPTION_LENGTH) {
-            it.copy(description = it.description.cutTo(Limits.DESCRIPTION_LENGTH))
+        if (it.description.length > Limits.DESCRIPTION_LENGTH || it.tags.isNotEmpty()) {
+            it.copy(description = it.description.cutTo(Limits.DESCRIPTION_LENGTH), tags = it.tags.tidyTags())
         } else {
             it
         }

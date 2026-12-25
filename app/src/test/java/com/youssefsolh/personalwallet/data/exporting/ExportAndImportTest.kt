@@ -136,7 +136,7 @@ class ExportAndImportTest {
             val arrived = if (entry.type == TransactionType.TRANSFER) entry.destinationAmount else null
             listOf(
                 entry.timestamp / 1_000, kind, entry.amount.plain(), wallets[entry.fromWalletId], wallets[entry.toWalletId], arrived?.plain(), what,
-                entry.userDescription.replace("\n", " ")
+                entry.userDescription.replace("\n", " "), entry.tags
             ).joinToString(" | ")
         }.sorted()
     }

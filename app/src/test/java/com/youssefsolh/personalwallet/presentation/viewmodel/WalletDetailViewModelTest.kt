@@ -114,7 +114,7 @@ class WalletDetailViewModelTest {
             search = TransactionSearch(
                 ListTransactionsUseCase(transactionRepository, categoryRepository, walletRepository, currencyRepository, photosOf()),
                 SumTransactionsUseCase(transactionRepository, walletRepository, currencyRepository),
-                categoryRepository, walletRepository, GetPeriodsUseCase(FakePeriodSettings()), names, testDispatcher
+                categoryRepository, walletRepository, mockk { coEvery { observeTags() } returns flowOf(emptyList()) }, GetPeriodsUseCase(FakePeriodSettings()), names, testDispatcher
             ),
             deleteWalletUseCase = deleteWalletUseCase,
             csvExporter = csvExporter,

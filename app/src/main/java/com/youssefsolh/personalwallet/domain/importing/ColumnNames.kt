@@ -28,6 +28,9 @@ enum class ImportField {
     OTHER_AMOUNT,
     OTHER_CURRENCY,
 
+    /** Names that hold transactions together, other apps call them labels. Several in one column. */
+    TAGS,
+
     /** What was in the wallet after the row. */
     BALANCE,
 
@@ -174,6 +177,11 @@ internal object ColumnNames {
         ImportField.CURRENCY to foldAll(
             "currency, currency code, ccy, 币种, 货币, मुद्रा, करेंसी, moneda, divisa, العملة, عملة, رمز العملة, devise, monnaie, মুদ্রা, " +
                 "কারেন্সি, moeda, валюта, валюта операции, mata uang, valuta"
+        ),
+        // Without "label": in the files of banks that is what the transaction was
+        ImportField.TAGS to foldAll(
+            "tags, tag, labels, hashtags, 标签, 标记, टैग, टैग्स, लेबल, etiquetas, etiqueta, الوسوم, وسوم, وسم, étiquettes, étiquette, " +
+                "mots-clés, mot-clé, ট্যাগ, ট্যাগসমূহ, লেবেল, marcadores, rótulos, метки, метка, теги, тег, ярлыки, penanda"
         ),
         ImportField.BALANCE to foldAll(
             "balance, running balance, account balance, available balance, closing balance, balance after, 余额, 账户余额, शेष, " +

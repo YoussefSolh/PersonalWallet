@@ -37,6 +37,7 @@ import com.youssefsolh.personalwallet.domain.util.cutTo
 import com.youssefsolh.personalwallet.domain.util.everyday
 import com.youssefsolh.personalwallet.domain.util.forTransfers
 import com.youssefsolh.personalwallet.domain.util.resultOf
+import com.youssefsolh.personalwallet.domain.util.splitIntoTags
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.entry.decimals
 import com.youssefsolh.personalwallet.presentation.entry.readAmount
@@ -115,6 +116,7 @@ class AddTransactionViewModel @Inject constructor(
                 "received" to it.receivedByHand,
                 "fee" to it.fee,
                 "debt" to it.isDebt.toString(),
+                "tags" to it.tags.joinToString("\n"),
                 "timestamp" to it.timestamp.toString(),
                 "found_in" to it.foundInWalletId,
                 BY_HAND to it.byHand.toText(),
@@ -320,6 +322,7 @@ class AddTransactionViewModel @Inject constructor(
             categoryId = transaction.categoryId.takeUnless { isTransfer },
             sourceWalletId = transaction.sourceId,
             destinationWalletId = transaction.toWalletId.takeIf { isTransfer },
+            tags = transaction.tags,
             byHand = ByHand(amount = true, description = true, category = true, wallet = true)
         )
     }
@@ -355,6 +358,7 @@ class AddTransactionViewModel @Inject constructor(
             receivedInput = kept["received"],
             fee = kept["fee"].orEmpty(),
             isDebt = kept["debt"].toBoolean(),
+            tags = kept["tags"].orEmpty().splitIntoTags(),
             timestamp = kept["timestamp"]?.toLongOrNull() ?: timestamp,
             foundInWalletId = kept["found_in"],
             byHand = ByHand.fromText(kept[BY_HAND].orEmpty()),
@@ -444,6 +448,8 @@ class AddTransactionViewModel @Inject constructor(
         amountError = null,
         descriptionError = null
     )
+
+    fun onTagsChanged(tags: List<String>) = _uiState.update { it.copy(tags = tags) }
 
     fun onWalletSelected(wallet: Wallet) = _uiState.update {
         it.copy(
@@ -567,7 +573,8 @@ class AddTransactionViewModel @Inject constructor(
             timestamp = timestamp,
             // A debt is a transfer; it stops being one if the type changes
             isDebt = state.isDebt && isTransfer && state.isBetweenEverydayWallets,
-            destinationAmount = arrived
+            destinationAmount = arrived,
+            tags = state.tags
         )
 
         _uiState.value = checked.copy(isSaving = true, timestamp = timestamp)
@@ -678,6 +685,7 @@ data class AddTransactionUiState(
     val receivedInput: String? = null,
     /** What it cost, as plain text. Mostly empty. */
     val fee: String = "",
+    val tags: List<String> = emptyList(),
     val timestamp: Long = System.currentTimeMillis(),
     /** The categories that can be chosen for [type]. */
     val categories: List<Category> = emptyList(),

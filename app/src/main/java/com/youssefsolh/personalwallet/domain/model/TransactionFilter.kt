@@ -2,7 +2,7 @@ package com.youssefsolh.personalwallet.domain.model
 
 /** Which transactions a list shows. What is null, empty or false does not narrow it. */
 data class TransactionFilter(
-    /** Part of what the user wrote. Capital letters and accents make no difference, see forSearch. */
+    /** Part of what the user wrote, as a description or as a tag. Capital letters and accents make no difference, see forSearch. */
     val text: String = "",
     /** Categories whose names contain [text] too: a list shows the name where nothing was written. */
     val textCategoryIds: Set<String> = emptySet(),
@@ -13,6 +13,8 @@ data class TransactionFilter(
     val walletId: String? = null,
     /** Any of these. A main category comes with what is below it, see CategoryTree.withChildren. */
     val categoryIds: Set<String> = emptySet(),
+    /** Every way one tag is written, see UsedTag. */
+    val tagSpellings: Set<String> = emptySet(),
     /** The first and the last moment. */
     val start: Long? = null,
     val end: Long? = null,

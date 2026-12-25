@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tags_title">标签</string>
+    <string name="tags_hint">重命名或删除</string>
+    <string name="tags_load_failed">无法加载标签。</string>
+    <string name="tags_empty_title">还没有标签</string>
+    <string name="tags_empty_message">标签把相关的交易归在一起，例如一次旅行，即使它们属于不同的分类和钱包。你可以在交易表单中添加标签。</string>
+    <string name="tag_add">添加标签</string>
+    <string name="tag_add_named">添加“%1$s”</string>
+    <string name="tags_choose_title">标签</string>
+    <string name="tag_type_label">搜索或输入新标签</string>
+    <string name="tags_full">一笔交易最多可以有 %1$d 个标签。</string>
+    <string name="cd_tag_remove">移除标签 %1$s</string>
+    <string name="cd_tag_open">显示带有此标签的所有交易</string>
+    <string name="cd_tag_rename">重命名标签 %1$s</string>
+    <string name="cd_tag_delete">删除标签 %1$s</string>
+    <string name="tag_rename_title">重命名标签</string>
+    <string name="tag_name_label">标签名称</string>
+    <string name="tag_will_join">已有标签“%1$s”。两个标签将合并为一个。</string>
+    <string name="tag_renamed">标签已重命名</string>
+    <string name="tags_joined">两个标签已合并</string>
+    <string name="tag_deleted">标签已删除，交易保留。</string>
+    <string name="tag_change_failed">无法更改标签。</string>
+    <string name="tag_filter">标签</string>
+    <string name="filter_all_tags">全部标签</string>
+    <string name="export_column_tags">标签</string>
+    <string name="help_tags_question">怎样查看一次旅行花了多少钱？</string>
+    <string name="help_tags_answer">在交易表单中点按“%3$s”，给与旅行有关的所有交易加上同一个标签，分类和钱包不限。在交易中点按该标签，或在%1$s的“%2$s”中打开它，就能看到全部交易及合计。</string>
+</resources>

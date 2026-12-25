@@ -14,7 +14,7 @@ internal object OwnTables {
     private val fields = listOf(
         ImportField.DATE, ImportField.TIME, ImportField.TYPE, ImportField.WALLET, ImportField.AMOUNT, ImportField.CURRENCY,
         ImportField.CATEGORY, ImportField.SUBCATEGORY, ImportField.DESCRIPTION, ImportField.OTHER_WALLET, ImportField.OTHER_AMOUNT,
-        ImportField.OTHER_CURRENCY, ImportField.ENTRY_ID
+        ImportField.OTHER_CURRENCY, ImportField.ENTRY_ID, ImportField.TAGS
     )
 
     /** Together, no other app has these in its files. */
@@ -23,7 +23,10 @@ internal object OwnTables {
         ImportField.OTHER_AMOUNT
     )
 
-    /** The short table of one wallet. Others may have the same words in their files, but not these alone. */
+    /**
+     * The short table of one wallet; since there are tags, these stand behind it. Others may have the same words in
+     * their files, but not these alone.
+     */
     private val basic = listOf(
         ImportField.DATE, ImportField.TYPE, ImportField.WALLET, ImportField.AMOUNT, ImportField.CURRENCY, ImportField.CATEGORY,
         ImportField.SUBCATEGORY, ImportField.DESCRIPTION
@@ -32,49 +35,49 @@ internal object OwnTables {
     val formats: List<KnownFormat> = listOf(
         table(
             "date, time, type, wallet, amount, currency, category, subcategory, description, other wallet, amount in other wallet, " +
-                "currency of other wallet, transaction code",
+                "currency of other wallet, transaction code, tags",
             debt = "Debt"
         ),
         table(
-            "日期, 时间, 类型, 钱包, 金额, 货币, 分类, 子分类, 说明, 另一个钱包, 另一个钱包的金额, 另一个钱包的货币, 交易代码",
+            "日期, 时间, 类型, 钱包, 金额, 货币, 分类, 子分类, 说明, 另一个钱包, 另一个钱包的金额, 另一个钱包的货币, 交易代码, 标签",
             debt = "债务"
         ),
         table(
-            "तारीख, समय, प्रकार, वॉलेट, रकम, करेंसी, कैटेगरी, सब-कैटेगरी, विवरण, दूसरा वॉलेट, दूसरे वॉलेट में रकम, दूसरे वॉलेट की करेंसी, लेन-देन का कोड",
+            "तारीख, समय, प्रकार, वॉलेट, रकम, करेंसी, कैटेगरी, सब-कैटेगरी, विवरण, दूसरा वॉलेट, दूसरे वॉलेट में रकम, दूसरे वॉलेट की करेंसी, लेन-देन का कोड, टैग",
             debt = "उधार"
         ),
         table(
             "fecha, hora, tipo, billetera, importe, moneda, categoría, subcategoría, descripción, otra billetera, importe en la otra billetera, " +
-                "moneda de la otra billetera, código de la transacción",
+                "moneda de la otra billetera, código de la transacción, etiquetas",
             debt = "Deuda"
         ),
         table(
             "التاريخ, الوقت, النوع, المحفظة, المبلغ, العملة, الفئة, الفئة الفرعية, الوصف, المحفظة الأخرى, المبلغ في المحفظة الأخرى, " +
-                "عملة المحفظة الأخرى, رمز المعاملة",
+                "عملة المحفظة الأخرى, رمز المعاملة, الوسوم",
             debt = "دين"
         ),
         table(
             "date, heure, type, portefeuille, montant, devise, catégorie, sous-catégorie, description, autre portefeuille, " +
-                "montant dans l'autre portefeuille, devise de l'autre portefeuille, code de la transaction",
+                "montant dans l'autre portefeuille, devise de l'autre portefeuille, code de la transaction, étiquettes",
             debt = "Dette"
         ),
         table(
-            "তারিখ, সময়, ধরন, ওয়ালেট, পরিমাণ, মুদ্রা, ক্যাটাগরি, সাব-ক্যাটাগরি, বিবরণ, অন্য ওয়ালেট, অন্য ওয়ালেটে পরিমাণ, অন্য ওয়ালেটের মুদ্রা, লেনদেনের কোড",
+            "তারিখ, সময়, ধরন, ওয়ালেট, পরিমাণ, মুদ্রা, ক্যাটাগরি, সাব-ক্যাটাগরি, বিবরণ, অন্য ওয়ালেট, অন্য ওয়ালেটে পরিমাণ, অন্য ওয়ালেটের মুদ্রা, লেনদেনের কোড, ট্যাগ",
             debt = "ধার"
         ),
         table(
             "data, hora, tipo, carteira, valor, moeda, categoria, subcategoria, descrição, outra carteira, valor na outra carteira, " +
-                "moeda da outra carteira, código da transação",
+                "moeda da outra carteira, código da transação, etiquetas",
             debt = "Dívida"
         ),
         table(
             "дата, время, тип, кошелёк, сумма, валюта, категория, подкатегория, описание, другой кошелёк, сумма в другом кошельке, " +
-                "валюта другого кошелька, код операции",
+                "валюта другого кошелька, код операции, метки",
             debt = "Долг"
         ),
         table(
             "tanggal, jam, jenis, dompet, jumlah, mata uang, kategori, subkategori, keterangan, dompet lain, jumlah di dompet lain, " +
-                "mata uang dompet lain, kode transaksi",
+                "mata uang dompet lain, kode transaksi, tag",
             debt = "Utang"
         )
     )
@@ -102,7 +105,8 @@ internal object OwnTables {
             names = names,
             typeWords = debt.split('/').associateWith { RowKind.BALANCE },
             matchesOtherwise = { header ->
-                required.all { has(header, it) } || (header.size == basic.size && basic.all { has(header, it) })
+                val basicSize = basic.size + if (has(header, ImportField.TAGS)) 1 else 0
+                required.all { has(header, it) } || (header.size == basicSize && basic.all { has(header, it) })
             }
         )
     }
