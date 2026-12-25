@@ -36,12 +36,3 @@ interface AlertStore {
 
     suspend fun setAsked()
 }
-
-/** The plans that single cards have. */
-interface CardPlans {
-    /** By the id of the card, as text, see CardReminderPlan. */
-    fun observe(): Flow<Map<String, String>>
-
-    /** Null for a card that goes along with all others. */
-    suspend fun set(cardId: String, plan: String?)
-}

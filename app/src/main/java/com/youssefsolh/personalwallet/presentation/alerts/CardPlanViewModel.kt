@@ -9,9 +9,9 @@ import com.youssefsolh.personalwallet.data.reminders.ReminderNotifier
 import com.youssefsolh.personalwallet.domain.model.AlertKind
 import com.youssefsolh.personalwallet.domain.model.CardReminderPlan
 import com.youssefsolh.personalwallet.domain.model.Wallet
-import com.youssefsolh.personalwallet.domain.repository.CardPlans
 import com.youssefsolh.personalwallet.domain.repository.ReminderStore
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
+import com.youssefsolh.personalwallet.domain.usecase.SetCardPlanUseCase
 import com.youssefsolh.personalwallet.domain.util.isCard
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
@@ -35,7 +35,7 @@ import javax.inject.Inject
 @HiltViewModel
 class CardPlanViewModel @Inject constructor(
     private val store: ReminderStore,
-    private val plans: CardPlans,
+    private val setCardPlan: SetCardPlanUseCase,
     private val walletRepository: WalletRepository,
     private val notifier: ReminderNotifier
 ) : ViewModel() {
@@ -57,12 +57,16 @@ class CardPlanViewModel @Inject constructor(
         viewModelScope.launch {
             flow {
                 emitAll(
-                    combine(store.settings, plans.observe(), walletRepository.getAllWallets()) { settings, plans, wallets ->
-                        val own = plans.mapNotNull { (id, text) -> CardReminderPlan.from(text)?.let { id to it } }.toMap()
+                    combine(store.settings, walletRepository.getAllWallets()) { settings, wallets ->
                         val cards = wallets.filter { it.isCard }
-                        Loaded(own[cardId] ?: settings.card, cards.firstOrNull { it.id == cardId }, own[cardId] != null, cards.mapNotNull { card ->
-                            own[card.id]?.let { card to it }
-                        })
+                        val card = cards.firstOrNull { it.id == cardId }
+                        val own = CardReminderPlan.from(card?.cardReminders)
+                        Loaded(
+                            plan = own ?: settings.card,
+                            card = card,
+                            isOwn = own != null,
+                            cardsWithOwn = cards.mapNotNull { each -> CardReminderPlan.from(each.cardReminders)?.let { each to it } }
+                        )
                     }
                 )
             }.catch { e ->
@@ -88,15 +92,18 @@ class CardPlanViewModel @Inject constructor(
         if (id == null) {
             store.update { it.copy(card = change(it.card)) }
         } else {
-            val own = CardReminderPlan.from(plans.observe().first()[id]) ?: store.settings.first().card
-            plans.set(id, change(own).toText())
+            val general = store.settings.first().card
+            setCardPlan(id) { own -> change(own ?: general) }.getOrThrow()
         }
     }
 
     /** Whether the card has settings of its own, which begin as a copy of those for all cards. */
     fun setOwn(isOwn: Boolean) {
         val id = cardId ?: return
-        write { plans.set(id, if (isOwn) store.settings.first().card.toText() else null) }
+        write {
+            val general = store.settings.first().card
+            setCardPlan(id) { own -> if (isOwn) own ?: general else null }.getOrThrow()
+        }
     }
 
     fun clearMessage() = _uiState.update { it.copy(message = null) }

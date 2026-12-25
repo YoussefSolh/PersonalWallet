@@ -3,7 +3,6 @@ package com.youssefsolh.personalwallet.domain.usecase
 import com.youssefsolh.personalwallet.domain.model.CardReminderPlan
 import com.youssefsolh.personalwallet.domain.model.NewBill
 import com.youssefsolh.personalwallet.testutil.FakeAlertStore
-import com.youssefsolh.personalwallet.testutil.FakeCardPlans
 import com.youssefsolh.personalwallet.testutil.FakeReminderStore
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
@@ -34,12 +33,11 @@ class GetRemindersUseCaseTest {
     private val store = InMemoryWalletStore()
     private val settings = FakeReminderStore()
     private val alerts = FakeAlertStore()
-    private val plans = FakeCardPlans()
     private val getReminders = GetRemindersUseCase(
         store.recurringRepository, store.personDebtRepository,
         CardRemindersUseCase(
             ObserveCardUseCase(store.walletRepository, store.transactionRepository, store.recurringRepository, mockk()),
-            store.transactionRepository, settings, alerts, plans
+            store.transactionRepository, settings, alerts
         )
     )
     private val wasAnythingEntered = WasAnythingEnteredUseCase(store.transactionRepository, store.recurringRepository)
@@ -236,15 +234,19 @@ class GetRemindersUseCaseTest {
         assertThat(reminders("2026-03-27T09:00", "2026-03-26", daily)).isEmpty()
     }
 
+    private fun setPlan(text: String) {
+        store.wallets["card"] = store.wallets.getValue("card").copy(cardReminders = text)
+    }
+
     @Test
     fun `a card can have a plan of its own, and none for itself`() = runTest {
         card(5, 20, "2026-03-01" to "80")
-        plans.set("card", CardReminderPlan(daysBefore = setOf(7)).toText())
+        setPlan(CardReminderPlan(daysBefore = setOf(7)).toText())
         assertThat(reminders("2026-03-13T09:00", "2026-03-12")).containsExactly("card 80 7")
         assertThat(reminders("2026-03-20T09:00", "2026-03-19")).isEmpty()
-        plans.set("card", CardReminderPlan(isOn = false).toText())
+        setPlan(CardReminderPlan(isOn = false).toText())
         assertThat(reminders("2026-03-21T09:00", "2026-03-20")).isEmpty()
-        plans.set("card", "not a plan")
+        setPlan("not a plan")
         assertThat(reminders("2026-03-20T09:00", "2026-03-19")).containsExactly("card 80 0")
     }
 

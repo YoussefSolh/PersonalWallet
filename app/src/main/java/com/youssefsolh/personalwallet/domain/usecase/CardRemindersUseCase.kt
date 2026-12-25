@@ -5,7 +5,6 @@ import com.youssefsolh.personalwallet.domain.model.Reminder
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.AlertMarks
 import com.youssefsolh.personalwallet.domain.repository.AlertStore
-import com.youssefsolh.personalwallet.domain.repository.CardPlans
 import com.youssefsolh.personalwallet.domain.repository.ReminderStore
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.util.CardReminderDays
@@ -34,19 +33,18 @@ class CardRemindersUseCase @Inject constructor(
     private val observeCard: ObserveCardUseCase,
     private val transactionRepository: TransactionRepository,
     private val settings: ReminderStore,
-    private val alerts: AlertStore,
-    private val plans: CardPlans
+    private val alerts: AlertStore
 ) {
     /** For the list in the app. Follows every change. */
     @OptIn(ExperimentalCoroutinesApi::class)
     fun observe(now: () -> Long): Flow<List<MentionedBill>> =
-        combine(observeCard.observeStandings(now), settings.settings, plans.observe(), alerts.marks) { standings, settings, plans, marks ->
-            Known(standings, settings.card, plans, marks)
+        combine(observeCard.observeStandings(now), settings.settings, alerts.marks) { standings, settings, marks ->
+            Known(standings, settings.card, marks)
         }.mapLatest { known -> known.mentioned { true } }
 
     /** What a notification has to say today: what belongs to one of these [days], the last of which is today. */
     suspend fun notified(now: Long, days: LongRange): List<Reminder.CardBill> {
-        val known = Known(observeCard.standings(now), settings.settings.first().card, plans.observe().first(), alerts.marks.first())
+        val known = Known(observeCard.standings(now), settings.settings.first().card, alerts.marks.first())
         return known.mentioned { it.onPhone && it.day in days }
             // Who has cleared it in the app this morning knows about it
             .filter { it.key !in known.marks.cleared }
@@ -56,12 +54,11 @@ class CardRemindersUseCase @Inject constructor(
     private class Known(
         val standings: List<Pair<Wallet, CardStanding>>,
         val general: CardReminderPlan,
-        val plans: Map<String, String>,
         val marks: AlertMarks
     )
 
     private suspend fun Known.mentioned(counts: (Mention) -> Boolean): List<MentionedBill> = standings.mapNotNull { (card, standing) ->
-        val plan = CardReminderPlan.from(plans[card.id]) ?: general
+        val plan = CardReminderPlan.from(card.cardReminders) ?: general
         val made = standing.bills.filter { it.isMade(standing.today) }
         made.filterNot { isAnswered(Reminder.CardBill.keyOf(card.id, it.closingDay)) }
             .mapNotNull { bill ->

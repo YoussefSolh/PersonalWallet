@@ -4,7 +4,6 @@ import com.youssefsolh.personalwallet.domain.usecase.CardBillAlerts
 import com.youssefsolh.personalwallet.domain.usecase.CardRemindersUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ObserveAlertsUseCase
 import com.youssefsolh.personalwallet.testutil.FakeAlertStore
-import com.youssefsolh.personalwallet.testutil.FakeCardPlans
 import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
@@ -65,7 +64,7 @@ class ReminderRunsTest {
     private val alerts = FakeAlertStore()
     private val cardReminders = CardRemindersUseCase(
         ObserveCardUseCase(store.walletRepository, store.transactionRepository, store.recurringRepository, mockk()),
-        store.transactionRepository, settings, alerts, FakeCardPlans()
+        store.transactionRepository, settings, alerts
     )
     private val runs = ReminderRuns(
         setUp,

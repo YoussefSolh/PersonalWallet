@@ -117,6 +117,19 @@ class CardViewModelsTest {
     }
 
     @Test
+    fun `opened from a reminder, it notes which bill was answered with which transfer`() = runTest(dispatcher) {
+        spend("80.00", daysAgo = 3)
+        pay.start("card", closingDay = 20_500)
+        advanceUntilIdle()
+        assertThat(alerts.marks.value.answered).isEmpty()
+        pay.onAmountChanged("50")
+        pay.save()
+        advanceUntilIdle()
+        assertThat(alerts.marks.value.answered)
+            .containsExactly("card/card/20500", savedEntries.notice.value!!.entry!!.transaction.id)
+    }
+
+    @Test
     fun `from a wallet in another currency, just what is owed arrives`() = runTest(dispatcher) {
         spend("80.01", daysAgo = 3)
         pay.start("card")

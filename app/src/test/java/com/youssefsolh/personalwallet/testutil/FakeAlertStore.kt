@@ -2,7 +2,6 @@ package com.youssefsolh.personalwallet.testutil
 
 import com.youssefsolh.personalwallet.domain.repository.AlertMarks
 import com.youssefsolh.personalwallet.domain.repository.AlertStore
-import com.youssefsolh.personalwallet.domain.repository.CardPlans
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
@@ -20,11 +19,4 @@ class FakeAlertStore : AlertStore {
         marks.update { it.copy(seen = it.seen intersect current, cleared = it.cleared intersect current) }
     override suspend fun wasAsked() = isAsked
     override suspend fun setAsked() { isAsked = true }
-}
-
-class FakeCardPlans : CardPlans {
-    val plans = MutableStateFlow(emptyMap<String, String>())
-    override fun observe() = plans
-    override suspend fun set(cardId: String, plan: String?) =
-        plans.update { if (plan == null) it - cardId else it + (cardId to plan) }
 }

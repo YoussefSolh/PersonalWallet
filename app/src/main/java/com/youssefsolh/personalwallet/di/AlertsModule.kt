@@ -2,9 +2,7 @@ package com.youssefsolh.personalwallet.di
 
 import com.youssefsolh.personalwallet.data.backup.BackupAlerts
 import com.youssefsolh.personalwallet.data.reminders.AlertMarksStore
-import com.youssefsolh.personalwallet.data.repository.CardPlansImpl
 import com.youssefsolh.personalwallet.domain.repository.AlertStore
-import com.youssefsolh.personalwallet.domain.repository.CardPlans
 import com.youssefsolh.personalwallet.domain.usecase.AlertSource
 import com.youssefsolh.personalwallet.domain.usecase.BillAlerts
 import com.youssefsolh.personalwallet.domain.usecase.BudgetAlerts
@@ -25,9 +23,6 @@ abstract class AlertsModule {
 
     @Binds
     abstract fun alertStore(impl: AlertMarksStore): AlertStore
-
-    @Binds
-    abstract fun cardPlans(impl: CardPlansImpl): CardPlans
 
     @Binds
     @IntoSet
