@@ -13,22 +13,22 @@
     <string name="alerts_clear_all">Tout effacer</string>
     <string name="alerts_settings">Régler les rappels</string>
     <!-- %1$s is the title of a notification -->
-    <string name="cd_alert_clear">Effacer : %1$s</string>
+    <string name="cd_alert_clear">Effacer : %1$s</string>
     <string name="alerts_cleared">Effacé</string>
     <string name="alerts_none_title">Rien à regarder pour le moment</string>
     <string name="alerts_none_message">Les relevés de carte, factures, dettes, budgets et sauvegardes qui demandent votre attention apparaissent ici.</string>
     <string name="alerts_failed">Tout n\'a pas pu être chargé, il peut donc manquer quelque chose ici.</string>
     <!-- %1$s are the names of credit cards -->
-    <string name="alerts_without_days">L\'application ne peut pas vous rappeler ces relevés, car elle ne connaît pas leur échéance : %1$s</string>
+    <string name="alerts_without_days">L\'application ne peut pas vous rappeler ces relevés, car elle ne connaît pas leur échéance : %1$s</string>
     <!-- %1$s is the name of a credit card -->
-    <string name="alerts_enter_days">Saisir les jours : %1$s</string>
-    <string name="alerts_not_allowed">Votre téléphone n\'autorise pas les notifications de l\'application : vous ne voyez les rappels que dans l\'application.</string>
+    <string name="alerts_enter_days">Saisir les jours : %1$s</string>
+    <string name="alerts_not_allowed">Votre téléphone n\'autorise pas les notifications de l\'application : vous ne voyez les rappels que dans l\'application.</string>
     <string name="alerts_due_unknown">Le jour d\'échéance n\'est pas saisi</string>
-    <string name="alerts_check_bank">Le montant correspond-il à celui de votre banque ?</string>
+    <string name="alerts_check_bank">Le montant correspond-il à celui de votre banque ?</string>
     <string name="alerts_weekend">Les banques peuvent être fermées ce jour-là.</string>
     <!-- %1$s is what a budget is for, such as Groceries -->
-    <string name="alerts_budget_close">Presque épuisé : %1$s</string>
-    <string name="alerts_budget_over">Limite dépassée : %1$s</string>
+    <string name="alerts_budget_close">Presque épuisé : %1$s</string>
+    <string name="alerts_budget_over">Limite dépassée : %1$s</string>
     <string name="alerts_backup_look">Touchez pour voir ce qui ne va pas.</string>
     <!-- Buttons on a card bill, in the list and in its notification. The first opens the payment, filled in -->
     <string name="alerts_already_paid">Déjà payé</string>
