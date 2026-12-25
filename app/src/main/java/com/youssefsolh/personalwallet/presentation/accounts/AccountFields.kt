@@ -69,8 +69,8 @@ data class AccountForm(
     /** Where it says something. A wallet from before keeps its switch when that is off. */
     val asksForEveryday: Boolean get() = type == AccountType.BANK || type == AccountType.SAVINGS_ACCOUNT || !isEveryday
 
-    /** Not for a wallet that nobody has called anything yet: its form is as it always was. */
-    val asksForLowBalance: Boolean get() = type != null || lowBalance.isNotEmpty()
+    /** Not for cash, which everybody sees, nor for a wallet that nobody has called anything yet: its form is as it always was. */
+    val asksForLowBalance: Boolean get() = type != null && type != AccountType.CASH || lowBalance.isNotEmpty()
 
     /** Money put aside is not for every day, unless the user says so. */
     fun of(type: AccountType?): AccountForm =
