@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Uploads a signed bundle to the internal test of Google Play and gives it to the testers there.
+"""Uploads a signed bundle to a test in Google Play and gives it to the testers there.
 
 "Release build" on GitHub runs it. There is no key for Google anywhere: GitHub confirms with a token that
 lasts a few minutes which repository and which environment is asking, and Google lets only this one in
-(scripts/play_access.sh sets that up). It uploads to the internal test and to nothing else. What goes on
-from there to all people is decided by a person in the Play Console.
+(scripts/play_access.sh sets that up). It knows the internal and the closed test and nothing else. What goes
+on from there to all people is decided by a person in the Play Console.
 
-Usage: python3 scripts/publish_play.py BUNDLE --name 0.5.0 [--mapping FILE]
+Usage: python3 scripts/publish_play.py BUNDLE --name 0.5.0 [--mapping FILE] [--to internal|closed] [--status completed|draft]
 """
 import argparse
 import json
@@ -23,8 +23,8 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TEXTS = ROOT / "store/metadata/android"
-# Google's name for the internal test: https://developers.google.com/android-publisher/tracks
-TRACK = "qa"
+# Google's names for the tests: https://developers.google.com/android-publisher/tracks
+TRACKS = {"internal": "qa", "closed": "alpha"}
 LONGEST_NOTE = 500
 SCOPE = "https://www.googleapis.com/auth/androidpublisher"
 HOSTS = {
@@ -99,7 +99,7 @@ def notes():
     return found
 
 
-def publish(token, package, bundle, name, mapping=None):
+def publish(token, package, bundle, name, mapping=None, to="internal", status="completed"):
     """All of it is one edit: Google takes over everything at the end, or nothing."""
     app = f"/androidpublisher/v3/applications/{package}/edits"
     base, upload = HOSTS["play"] + app, f"{HOSTS['play']}/upload{app}"
@@ -112,19 +112,21 @@ def publish(token, package, bundle, name, mapping=None):
 
     def give(status):
         release = {"name": name, "versionCodes": [str(code)], "status": status, "releaseNotes": notes()}
-        call("PUT", f"{base}/{edit}/tracks/{TRACK}", token, {"track": TRACK, "releases": [release]})
+        call("PUT", f"{base}/{edit}/tracks/{TRACKS[to]}", token, {"track": TRACKS[to], "releases": [release]})
         call("POST", f"{base}/{edit}:commit", token)
 
     try:
-        give("completed")
+        give(status)
+        if status == "draft":
+            return f"{name} ({code}) is in the {to} test as a draft. Start it in the Play Console."
     except Problem as problem:
         # Until the forms of a new app are filled in, Google takes only drafts
-        if "draft" not in str(problem).lower():
+        if status == "draft" or "draft" not in str(problem).lower():
             raise
         give("draft")
-        return (f"{name} ({code}) is in the internal test as a draft, because the app itself is still a draft at Google. "
+        return (f"{name} ({code}) is in the {to} test as a draft, because the app itself is still a draft at Google. "
                 "Open it in the Play Console and press the button that starts it.")
-    return f"{name} ({code}) is on its way to the internal testers."
+    return f"{name} ({code}) is on its way to the testers of the {to} test."
 
 
 # ---------------------------------------------------------------- command line
@@ -194,6 +196,10 @@ def self_test():
             assert len(changed) == 1 + is_draft and all(change["track"] == "qa" for change in changed)
             assert len(changed[0]["releases"][0]["releaseNotes"]) == 10
             assert Pretended.seen[-1][1].endswith("/edits/7:commit")
+        Pretended.is_draft, Pretended.seen = False, []
+        assert "as a draft" in publish(token, "org.example", bundle, "1.2.3", to="closed", status="draft")
+        track, = [sent for sent in Pretended.seen if sent[0] == "PUT"]
+        assert track[1].endswith("/tracks/alpha") and json.loads(track[3])["releases"][0]["status"] == "draft"
         try:
             call("GET", f"{here}/refused/x", token)
             raise AssertionError("A refusal was not noticed")
@@ -208,6 +214,8 @@ def main():
     parser.add_argument("bundle", nargs="?", type=pathlib.Path, help="the signed .aab file")
     parser.add_argument("--name", help="the version, as the testers see it")
     parser.add_argument("--mapping", type=pathlib.Path, help="mapping.txt, which makes crash reports readable")
+    parser.add_argument("--to", choices=TRACKS, default="internal", help="which test gets it")
+    parser.add_argument("--status", choices=("completed", "draft"), default="completed", help="give it to them, or leave a draft")
     parser.add_argument("--self-test", action="store_true", help="test this script, without Google")
     options = parser.parse_args()
     if options.self_test:
@@ -217,7 +225,7 @@ def main():
         parser.error("a bundle and --name are needed")
     package = re.search(r"^app\.applicationId=(\S+)", (ROOT / "gradle.properties").read_text(encoding="utf-8"), re.M)[1]
     try:
-        print(publish(sign_in(), package, options.bundle, options.name, options.mapping))
+        print(publish(sign_in(), package, options.bundle, options.name, options.mapping, options.to, options.status))
     except Problem as problem:
         print(f"::error::{problem}")
         return 1

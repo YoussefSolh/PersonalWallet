@@ -19,8 +19,8 @@ echo "2 of 4: an account for the release build. It has no rights in the project 
 gcloud iam service-accounts describe "$ACCOUNT" --project "$PROJECT" > /dev/null 2>&1 ||
   gcloud iam service-accounts create "$NAME" --project "$PROJECT" --display-name "Uploads to Google Play"
 
-echo "3 of 4: whom Google believes: this repository, in its environment 'play', for a tag that begins with v"
-RULE="assertion.repository_id == '$REPOSITORY' && assertion.environment == 'play' && assertion.ref.startsWith('refs/tags/v')"
+echo "3 of 4: whom Google believes: this repository, in its environment 'play', on main or a tag that begins with v"
+RULE="assertion.repository_id == '$REPOSITORY' && assertion.environment == 'play' && (assertion.ref == 'refs/heads/main' || assertion.ref.startsWith('refs/tags/v'))"
 MAPPING="google.subject=assertion.sub,attribute.repository_id=assertion.repository_id"
 gcloud iam workload-identity-pools describe $POOL --project "$PROJECT" --location global > /dev/null 2>&1 ||
   gcloud iam workload-identity-pools create $POOL --project "$PROJECT" --location global --display-name "GitHub"
