@@ -9,6 +9,8 @@
     <string name="sentence_understood">आपके वाक्य से भरा गया</string>
     <string name="sentence_part">%1$s: %2$s</string>
     <string name="sentence_amount_missing">रकम साफ़ नहीं थी। कृपया उसे लिखें।</string>
+    <string name="sentence_amount_kept">वाक्य में कोई साफ़ रकम नहीं थी। पहले वाली रकम अब भी वहीं है। कृपया उसे जाँच लें।</string>
+    <string name="sentence_in_future">वाक्य में आने वाले दिन की बात है। तारीख नहीं बदली गई। कृपया उसे जाँच लें।</string>
     <string name="sentence_other_currency">रकम %1$s में है, लेकिन वॉलेट की मुद्रा अलग है। कृपया रकम लिखें।</string>
     <string name="sentence_is_transfer">यह वॉलेट के बीच ट्रांसफ़र लगता है। वाक्य से केवल आय और खर्च भरे जा सकते हैं। ट्रांसफ़र के लिए ऊपर “%1$s” चुनें।</string>
     <string name="sentence_is_debt">यह उधार लगता है। वाक्य से केवल आय और खर्च भरे जा सकते हैं। उधार “%1$s” में जोड़े जाते हैं।</string>

@@ -148,9 +148,7 @@ fun FilledInCard(state: AddTransactionUiState, onUndo: () -> Unit, modifier: Mod
                     }
                 }
             }
-            if (state.amount.isEmpty()) {
-                Text(filledIn.note?.asString() ?: stringResource(R.string.sentence_amount_missing), style = MaterialTheme.typography.bodyMedium)
-            }
+            filledIn.notesFor(state).forEach { Text(it.asString(), style = MaterialTheme.typography.bodyMedium) }
         }
         if (filledIn.canBeUndone(state)) {
             TextButton(onClick = onUndo, modifier = Modifier.align(Alignment.End).padding(horizontal = 8.dp).heightIn(min = 48.dp)) {

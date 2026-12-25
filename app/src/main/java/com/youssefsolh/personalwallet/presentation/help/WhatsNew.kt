@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.sentence.SentenceWords
 import com.youssefsolh.personalwallet.presentation.home.HomeNotice
 import com.youssefsolh.personalwallet.presentation.home.HomeNoticeSource
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
+import java.util.Locale
 import javax.inject.Inject
 
 /**
@@ -28,6 +30,9 @@ enum class WhatsNew(val version: String, @ArrayRes val points: Int) {
 
     companion object {
         val newest: WhatsNew get() = entries.first()
+
+        /** The entries for a phone in [language]. What the app does not offer in it is no news there. */
+        fun shownIn(language: String): List<WhatsNew> = entries.filter { it != V0_5_0 || SentenceWords.isOffered(language) }
     }
 }
 
@@ -59,7 +64,9 @@ class WhatsNewMemory @Inject constructor(
 
 class WhatsNewNotice @Inject constructor(private val memory: WhatsNewMemory) : HomeNoticeSource {
 
-    override fun observe(): Flow<HomeNotice?> = memory.hasNews.map { hasNews -> if (hasNews) NOTICE else null }
+    override fun observe(): Flow<HomeNotice?> = memory.hasNews.map { hasNews ->
+        NOTICE.takeIf { hasNews && WhatsNew.newest in WhatsNew.shownIn(Locale.getDefault().language) }
+    }
 
     override suspend fun onDismissed() = memory.markSeen()
 

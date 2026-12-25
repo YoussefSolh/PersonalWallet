@@ -392,11 +392,6 @@ class AddTransactionViewModel @Inject constructor(
         return if (form.destinationWallet in form.otherWallets) form else form.copy(destinationWalletId = null, receivedInput = null, receivedRate = null)
     }
 
-    private fun AddTransactionUiState.withLastWallet(): AddTransactionUiState {
-        val wallet = sourceWallets.find { it.id == habits?.lastWalletId } ?: sourceWallets.firstOrNull()
-        return copy(sourceWalletId = wallet?.id, receivedInput = null, receivedRate = null, byHand = byHand.copy(wallet = false))
-    }
-
     private fun AddTransactionUiState.restored(kept: Map<String, String?>): AddTransactionUiState {
         val type = kept["type"]?.let { TransactionType.valueOf(it) } ?: return this
         selectedType.value = type
@@ -427,23 +422,7 @@ class AddTransactionViewModel @Inject constructor(
     fun onTypeSelected(type: TransactionType) {
         if (type == _uiState.value.type) return
         selectedType.value = type
-        _uiState.update {
-            // Categories belong to a type, so the choice does not carry over
-            val changed = it.copy(
-                type = type,
-                categoryId = null,
-                parts = it.parts.map { part -> part.copy(categoryId = null, categoryError = null, amountError = null) },
-                splitError = null,
-                byHand = it.byHand.copy(category = false),
-                chosenSuggestion = null,
-                descriptionError = null,
-                destinationError = null,
-                receivedError = null,
-                feeError = null
-            )
-            // Nor does a savings wallet, which only a transfer can take from
-            if (changed.sourceWallet == null || changed.sourceWallet in changed.sourceWallets) changed else changed.withLastWallet()
-        }
+        _uiState.update { it.withType(type) }
     }
 
     fun onAmountChanged(amount: String) = _uiState.update {
@@ -522,11 +501,13 @@ class AddTransactionViewModel @Inject constructor(
         if (state.sentence.isNullOrBlank() || readingSentence?.isActive == true) return
         readingSentence = viewModelScope.launch {
             val categories = categoriesFor(TransactionType.EXPENSE).first() + categoriesFor(TransactionType.INCOME).first()
-            val read = withContext(Dispatchers.Default) { state.readSentence(sentenceReader, wording, categories, System.currentTimeMillis()) }
-            val type = state.typeFor(read)
-            val categoryId = read.categoryId ?: earlierCategory(type, read.description).takeIf { id -> categories.any { it.id == id && it.type == type } }
-            // Something was typed in the meantime
-            if (_uiState.value.sentence != state.sentence) return@launch
+            // What a suggestion had filled in was about something else
+            val clean = state.withoutSuggestion()
+            val read = withContext(Dispatchers.Default) { clean.readSentence(sentenceReader, wording, categories, System.currentTimeMillis()) }
+            val type = clean.typeFor(read)
+            val categoryId = (read.categoryId ?: earlierCategory(type, read.description))?.takeIf { id -> categories.any { it.id == id && it.type == type } }
+            // Something was typed in the meantime, or the form is for something else now
+            if (_uiState.value.run { sentence != state.sentence || this.type != state.type }) return@launch
             // After having been told once, the user may go on all the same
             val whatElse = state.whatElse(read).takeIf { state.sentenceNote == null }
             if (whatElse != null) {
@@ -776,6 +757,42 @@ class AddTransactionViewModel @Inject constructor(
         const val BY_HAND = "by_hand"
         const val NEW_CATEGORY_FOR = "category_for"
     }
+}
+
+/** The form for another [type], without what only belongs to the one it had. */
+internal fun AddTransactionUiState.withType(type: TransactionType): AddTransactionUiState {
+    if (type == this.type) return this
+    // Categories belong to a type, so the choice does not carry over
+    val changed = copy(
+        type = type,
+        categoryId = null,
+        parts = parts.map { part -> part.copy(categoryId = null, categoryError = null, amountError = null) },
+        splitError = null,
+        byHand = byHand.copy(category = false),
+        chosenSuggestion = null,
+        descriptionError = null,
+        destinationError = null,
+        receivedError = null,
+        feeError = null
+    )
+    // Nor does a savings wallet, which only a transfer can take from
+    return if (changed.sourceWallet == null || changed.sourceWallet in changed.sourceWallets) changed else changed.withLastWallet()
+}
+
+internal fun AddTransactionUiState.withLastWallet(): AddTransactionUiState {
+    val wallet = sourceWallets.find { it.id == habits?.lastWalletId } ?: sourceWallets.firstOrNull()
+    return copy(sourceWalletId = wallet?.id, receivedInput = null, receivedRate = null, byHand = byHand.copy(wallet = false))
+}
+
+/** With only what the user has set by hand. What a suggestion or an earlier entry has filled in is gone. */
+internal fun AddTransactionUiState.withoutSuggestion(): AddTransactionUiState {
+    val own = copy(
+        amount = if (byHand.amount) amount else "",
+        description = if (byHand.description) description else "",
+        categoryId = categoryId.takeIf { byHand.category },
+        chosenSuggestion = null
+    )
+    return if (byHand.wallet) own else own.withLastWallet()
 }
 
 /**

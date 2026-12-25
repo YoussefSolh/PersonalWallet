@@ -29,6 +29,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
@@ -36,6 +37,7 @@ import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.sentence.SentenceWords
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.PageTitle
 import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
@@ -115,7 +117,8 @@ fun HelpContent(
                 .verticalScroll(rememberScrollState())
                 .inTheMiddle()
         ) {
-            HelpTopic.entries.forEach { topic ->
+            val language = LocalConfiguration.current.locales[0].language
+            HelpTopic.entries.filter { it != HelpTopic.SENTENCE || SentenceWords.isOffered(language) }.forEach { topic ->
                 Question(topic = topic, isOpen = topic in open, onToggle = { onToggle(topic) })
                 HorizontalDivider()
             }

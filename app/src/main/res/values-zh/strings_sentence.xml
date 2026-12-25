@@ -9,6 +9,8 @@
     <string name="sentence_understood">已根据您的话填写</string>
     <string name="sentence_part">%1$s: %2$s</string>
     <string name="sentence_amount_missing">金额不够明确，请输入。</string>
+    <string name="sentence_amount_kept">这句话里没有明确的金额，之前的金额仍然保留。请检查。</string>
+    <string name="sentence_in_future">这句话提到的日期还没到，日期没有更改。请检查。</string>
     <string name="sentence_other_currency">金额的货币是 %1$s，与钱包的货币不同。请输入金额。</string>
     <string name="sentence_is_transfer">这看起来是钱包之间的转账。一句话只能填写收入和支出。如需转账，请在顶部选择“%1$s”。</string>
     <string name="sentence_is_debt">这看起来是债务。一句话只能填写收入和支出。债务请在“%1$s”中添加。</string>

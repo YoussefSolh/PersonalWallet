@@ -9,6 +9,8 @@
     <string name="sentence_understood">Заполнено по вашей фразе</string>
     <string name="sentence_part">%1$s: %2$s</string>
     <string name="sentence_amount_missing">Сумму не удалось понять. Введите её, пожалуйста.</string>
+    <string name="sentence_amount_kept">Во фразе не было понятной суммы. Осталась прежняя. Проверьте её, пожалуйста.</string>
+    <string name="sentence_in_future">Во фразе назван день, который ещё не наступил. Дата не изменена. Проверьте её, пожалуйста.</string>
     <string name="sentence_other_currency">Сумма указана в %1$s, а у кошелька другая валюта. Введите сумму, пожалуйста.</string>
     <string name="sentence_is_transfer">Похоже на перевод между кошельками. Фразой можно заполнить только доходы и расходы. Для перевода выберите «%1$s» вверху.</string>
     <string name="sentence_is_debt">Похоже на долг. Фразой можно заполнить только доходы и расходы. Долги добавляются в разделе «%1$s».</string>

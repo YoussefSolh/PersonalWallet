@@ -9,6 +9,8 @@
     <string name="sentence_understood">Rempli à partir de votre phrase</string>
     <string name="sentence_part">%1$s: %2$s</string>
     <string name="sentence_amount_missing">Le montant n\'était pas clair. Veuillez le saisir.</string>
+    <string name="sentence_amount_kept">La phrase ne donnait pas de montant clair. Celui d\'avant est toujours là. Veuillez le vérifier.</string>
+    <string name="sentence_in_future">La phrase parle d\'un jour à venir. La date n\'a pas changé. Veuillez la vérifier.</string>
     <string name="sentence_other_currency">Le montant est en %1$s, mais le portefeuille a une autre devise. Veuillez saisir le montant.</string>
     <string name="sentence_is_transfer">Cela ressemble à un transfert entre portefeuilles. Une phrase ne peut remplir que des revenus et des dépenses. Pour un transfert, choisissez « %1$s » en haut.</string>
     <string name="sentence_is_debt">Cela ressemble à une dette. Une phrase ne peut remplir que des revenus et des dépenses. Les dettes s\'ajoutent sous « %1$s ».</string>
