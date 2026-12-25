@@ -30,6 +30,7 @@
     <string name="icon_price_tag">价格标签</string>
     <string name="icon_form">表格</string>
     <string name="icon_work">公文包</string>
+    <string name="icon_scales">天平</string>
     <string name="icon_handshake">握手</string>
     <string name="icon_donation">捐款</string>
     <string name="icon_gift">礼物</string>
@@ -117,6 +118,7 @@
     <string name="icon_tree">树木</string>
     <string name="icon_flower">花</string>
     <string name="icon_sun">太阳</string>
+    <string name="icon_umbrella">雨伞</string>
     <string name="icon_star">星星</string>
     <string name="icon_diamond">珠宝</string>
 </resources>
