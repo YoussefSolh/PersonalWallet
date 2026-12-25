@@ -1,0 +1,12 @@
+testDebugUnitTest
+-Ponefork
+--tests
+*.LockedCopyPicturesTest
+--tests
+*.SavedEntryMessageTest
+--tests
+*.FeeFieldTest
+--tests
+*.HomeContentTest
+--tests
+*.RatesToCheckNoticeTest
