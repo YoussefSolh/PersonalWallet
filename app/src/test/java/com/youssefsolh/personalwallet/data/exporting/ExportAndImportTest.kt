@@ -186,15 +186,13 @@ class ExportAndImportTest {
         val reading = file.findReading()
         val content = file.read(reading)
         val surroundings = GetImportSurroundingsUseCase(old.wallets, old.categories, old.currencies, imports)(content)
-        val plan = ImportPlanner(content, reading, surroundings, TranslatedCategoryNames(context).get(), "file.csv", System.currentTimeMillis())
-            .plan(ImportChoices(withFuture = true))
-        // Savings goals, deleted wallets and the wallet with another name in the file are new to the import
-        val known = setOf("Cash", "Bank; \"old\", main", "大阪 Trip", "=Dinar", "Points")
-        val new = plan.entries.filter { it.wallet.name in known && (it.toWallet == null || it.toWallet!!.name in known) }
-        assertThat(new).isEmpty()
-        assertThat(plan.duplicates.size).isAtLeast(15)
+        val planner = ImportPlanner(content, reading, surroundings, TranslatedCategoryNames(context).get(), "file.csv", System.currentTimeMillis())
+        val plan = planner.plan(ImportChoices(withFuture = true))
+        // The code in each row tells, also for savings goals and deleted wallets, which the import takes for new ones
+        assertThat(plan.entries).isEmpty()
+        assertThat(plan.duplicates).hasSize(old.allTransactions().size)
         // Its own categories are found again, also below a built-in one whose name is translated
-        val categories = plan.categories.filter { it.count > 0 }
+        val categories = planner.plan(ImportChoices(withFuture = true, withDuplicates = true)).categories.filter { it.count > 0 }
         assertThat(categories.filter { it.isNew }.map { it.use.category?.name }).containsExactly("Cigars")
     }
 

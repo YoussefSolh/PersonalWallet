@@ -13,7 +13,7 @@
     <string name="split_done">Tout le montant est réparti</string>
     <string name="split_of">sur %1$s</string>
     <string name="export_column_part_note">Note sur la part</string>
-    <string name="export_readme_parts">Une transaction répartie sur plusieurs catégories a une ligne pour chacune. Ces lignes ont le même « %1$s » et font ensemble le montant total.</string>
-    <string name="help_split_question">Un ticket contient des achats de plusieurs catégories. Comment le saisir ?</string>
-    <string name="help_split_answer">Saisissez le montant total et touchez « %1$s » sous les catégories. Indiquez ensuite combien va à chacune ; la dernière reçoit ce qui reste. Votre portefeuille et la liste montrent une seule transaction, tandis que les budgets et les rapports comptent chaque part dans sa catégorie.</string>
+    <string name="export_readme_parts">Une transaction répartie sur plusieurs catégories a une ligne pour chacune. Ces lignes ont le même « %1$s » et font ensemble le montant total.</string>
+    <string name="help_split_question">Un ticket contient des achats de plusieurs catégories. Comment le saisir ?</string>
+    <string name="help_split_answer">Saisissez le montant total et touchez « %1$s » sous les catégories. Indiquez ensuite combien va à chacune ; la dernière reçoit ce qui reste. Votre portefeuille et la liste montrent une seule transaction, tandis que les budgets et les rapports comptent chaque part dans sa catégorie.</string>
 </resources>
