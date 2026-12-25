@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.first
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.YearMonth
+import java.time.ZoneId
 
 // Credit cards, and what is bought with them in instalments
 
@@ -40,7 +41,12 @@ suspend fun Person.buyInInstalments() {
     val decimals = books.decimals(card.text("currency"))
     val months = random.nextInt(2, 25)
     val price = BigDecimal.valueOf(random.nextLong(months.toLong(), 1_000_000), decimals)
-    val day = clock.now - random.nextInt(0, 100) * DAY
+    // Often in the first hour of the last day of a month: in the next time zone that is another day, and it has no equal in February
+    val day = if (oneIn(3)) {
+        YearMonth.from(dayOf(clock.now)).minusMonths(random.nextLong(1, 4)).atEndOfMonth().atTime(0, 30).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    } else {
+        clock.now - random.nextInt(0, 100) * DAY
+    }
     note("$price ${card["currency"]} with ${card["name"]} in $months months, ${dayOf(day)}")
     val purchase = Transaction(
         id = newId(), amount = price, type = TransactionType.EXPENSE, description = anyText(), categoryId = books.categoriesFor(TransactionType.EXPENSE).pick()!!,

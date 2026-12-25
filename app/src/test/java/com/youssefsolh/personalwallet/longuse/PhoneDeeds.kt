@@ -148,12 +148,14 @@ suspend fun Person.travel() {
     note(zone)
     val books = books()
     TimeZone.setDefault(TimeZone.getTimeZone(zone))
+    // How many instalments there are, and what each of them costs, is the same everywhere
     for (rule in books.mine("recurring_transactions").filter { it["instalmentTotal"] != null }) {
-        val before = rule.number("instalmentTotal") - rule.number("amount") * BigDecimal(rule.time("nextIndex"))
-        // All of them are over, so nothing is left of the price
-        if (rule.time("nextIndex") == books.datesInAll(rule).toLong()) continue
-        val toCome = app.recurring.getById(rule.text("id"))!!.amountToCome!!
-        assertWithMessage("Still to pay of ${rule["instalmentTotal"]} in $zone").that(toCome).isEquivalentAccordingToCompareTo(before)
+        val stored = app.recurring.getById(rule.text("id"))!!
+        val number = books.datesInAll(rule)
+        assertWithMessage("Instalments in $zone").that(stored.times).isEqualTo(number)
+        for (index in 0 until number) {
+            assertWithMessage("Instalment $index in $zone").that(stored.amountOf(index)).isEquivalentAccordingToCompareTo(books.amountOf(rule, index.toLong()))
+        }
     }
 }
 
