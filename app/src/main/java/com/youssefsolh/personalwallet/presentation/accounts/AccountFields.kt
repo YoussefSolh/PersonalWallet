@@ -37,10 +37,13 @@ import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.ChoiceChip
+import com.youssefsolh.personalwallet.presentation.ui.common.FieldLabel
 import com.youssefsolh.personalwallet.presentation.ui.common.NumberField
 import com.youssefsolh.personalwallet.presentation.ui.common.SwitchRow
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.presentation.ui.common.below
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
+import com.youssefsolh.personalwallet.presentation.ui.common.rememberLabelRoom
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.presentation.viewmodel.readAmount
@@ -200,12 +203,13 @@ private fun MonthDropdown(every: InterestPeriod, month: Int, onChosen: (Int) -> 
     fun textOf(month: Int): String = if (every == InterestPeriod.YEAR) names[month - 1] else formatList((month..12 step every.months).map { names[it - 1] })
     val options = (1..every.months).toList()
     val selected = options.first { (it - month) % every.months == 0 }
-    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
+    val room = rememberLabelRoom()
+    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }, modifier = Modifier.below(room)) {
         OutlinedTextField(
             value = textOf(selected),
             onValueChange = {},
             readOnly = true,
-            label = { Text(stringResource(if (every == InterestPeriod.YEAR) R.string.interest_month_label else R.string.interest_months_label)) },
+            label = { FieldLabel(stringResource(if (every == InterestPeriod.YEAR) R.string.interest_month_label else R.string.interest_months_label), room = room) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             modifier = Modifier
                 .fillMaxWidth()

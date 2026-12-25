@@ -35,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,6 +52,8 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -66,6 +69,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.DebitCard
 import com.youssefsolh.personalwallet.domain.model.Wallet
@@ -119,6 +123,7 @@ fun FormTextField(
     /** With it the keyboard's action key is Done, and calls this. */
     onDone: (() -> Unit)? = null
 ) {
+    val room = rememberLabelRoom()
     var typed by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
     OutlinedTextField(
         value = if (typed.text == value) typed else TextFieldValue(value, TextRange(value.length)),
@@ -126,9 +131,10 @@ fun FormTextField(
             typed = it
             if (it.text != value) onValueChange(it.text)
         },
-        label = { FieldLabel(label, spokenLabel) },
+        label = { FieldLabel(label, spokenLabel, room) },
         modifier = modifier
             .fillMaxWidth()
+            .below(room)
             .showsProblem(error)
             .then(if (onDone == null) Modifier.goesOnWithEnter() else Modifier),
         enabled = enabled,
@@ -146,8 +152,33 @@ fun FormTextField(
  * instead of what was typed.
  */
 @Composable
-internal fun FieldLabel(label: String, spokenLabel: String) =
-    Text(label, modifier = if (spokenLabel == label) Modifier else Modifier.semantics { contentDescription = spokenLabel })
+internal fun FieldLabel(label: String, spokenLabel: String = label, room: LabelRoom? = null) {
+    val density = LocalDensity.current
+    Text(
+        text = label,
+        modifier = if (spokenLabel == label) Modifier else Modifier.semantics { contentDescription = spokenLabel },
+        onTextLayout = { room?.above = with(density) { ((it.size.height - it.size.height / it.lineCount) / 2).toDp() } }
+    )
+}
+
+/**
+ * A label sits with its middle on the frame. The field has room for the upper half of one line; with large text a label
+ * can have several, and the rest of them would touch what is above the field.
+ */
+@Stable
+internal class LabelRoom {
+    var above by mutableStateOf(0.dp)
+}
+
+@Composable
+internal fun rememberLabelRoom(): LabelRoom = remember { LabelRoom() }
+
+/** Reads the state only while measuring, so a longer label does not build the field anew. */
+internal fun Modifier.below(room: LabelRoom): Modifier = layout { measurable, constraints ->
+    val above = room.above.roundToPx()
+    val field = measurable.measure(constraints.offset(vertical = -above))
+    layout(field.width, field.height + above) { field.place(0, above) }
+}
 
 /**
  * Looks like a text field, but opens a chooser when tapped (a category, a currency, a date). [value]
@@ -172,9 +203,11 @@ fun PickerField(
     val errorText = error?.asString()
     val interactions = remember { MutableInteractionSource() }
     val colors = OutlinedTextFieldDefaults.colors()
+    val room = rememberLabelRoom()
     Box(
         modifier = modifier
             .fillMaxWidth()
+            .below(room)
             .showsProblem(error)
             // The frame shows a tap and the focus, see below
             .clickable(interactions, indication = null, enabled = enabled, role = Role.DropdownList, onClick = onClick)
@@ -201,7 +234,7 @@ fun PickerField(
             visualTransformation = VisualTransformation.None,
             interactionSource = interactions,
             isError = error != null,
-            label = { Text(label) },
+            label = { FieldLabel(label, room = room) },
             leadingIcon = leading,
             trailingIcon = { Icon(imageVector = trailingIcon, contentDescription = null) },
             supportingText = supportingLine(error, hint = null),
@@ -296,12 +329,13 @@ fun WalletDropdown(
     onCardSelected: (Wallet, DebitCard) -> Unit = { _, _ -> }
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
+    val room = rememberLabelRoom()
     // The field may be in a dialog. Its menu is another window
     SpokenAmounts()
     ExposedDropdownMenuBox(
         expanded = expanded,
         onExpandedChange = { if (enabled) expanded = it },
-        modifier = modifier.showsProblem(error)
+        modifier = modifier.below(room).showsProblem(error)
     ) {
         OutlinedTextField(
             value = selected?.let { walletAndCard(it.name, selectedCard?.name) } ?: noneLabel ?: stringResource(R.string.wallet_select),
@@ -309,7 +343,7 @@ fun WalletDropdown(
             readOnly = true,
             enabled = enabled,
             singleLine = true,
-            label = { Text(label) },
+            label = { FieldLabel(label, room = room) },
             isError = error != null,
             supportingText = supportingLine(
                 error,
