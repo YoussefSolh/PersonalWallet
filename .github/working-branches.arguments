@@ -1,0 +1,11 @@
+testDebugUnitTest
+--tests
+*LockedCopyPicturesTest
+--tests
+*ForecastPicturesTest
+--tests
+*SecondRatePicturesTest
+--tests
+*ForecastContentTest
+--tests
+*CurrencyPicturesTest
