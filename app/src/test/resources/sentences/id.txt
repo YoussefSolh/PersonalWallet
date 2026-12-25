@@ -1,0 +1,210 @@
+// Sentences and what must be read from them. See SentenceExamTest for how this is written.
+@language id
+@zone Asia/Jakarta
+@now 2026-03-18T06:20
+@separators , .
+@currency IDR Rp
+@currency USD $
+@currency EUR €
+@wallet cash IDR Tunai
+@wallet bank IDR Rekening bank
+@wallet blue IDR Kartu biru
+@wallet travel EUR Uang jalan
+@wallet joint IDR Kontrakan
+@category +salary Gaji
+@category +freelance Kerja lepas
+@category +investment Investasi
+@category +gift Hadiah
+@category +bonus Bonus
+@category +rental Pendapatan sewa
+@category +refund Pengembalian dana
+@category +other Pemasukan lain
+@category rent Sewa/KPR
+@category food Makan & minum
+@category groceries Belanja harian
+@category transport Transportasi
+@category utilities Listrik, air & gas
+@category entertainment Hiburan
+@category shopping Belanja
+@category health Kesehatan
+@category education Pendidikan
+@category travel Perjalanan
+@category bills Tagihan
+@category fitness Kebugaran & olahraga
+@category pets Hewan peliharaan
+@category home Rumah & taman
+@category subscriptions Langganan
+@category insurance Asuransi
+@category personal_care Perawatan diri
+@category clothing Pakaian
+@category fuel Bensin & BBM
+@category internet Internet & telepon
+@category coffee Kopi & camilan
+@category gifts Hadiah untuk orang lain
+@category charity Amal & donasi
+@category car_maintenance Perawatan mobil
+@category restaurants Restoran & bar
+@category loans Pinjaman & utang
+@category savings Tabungan
+@category children Anak & pengasuhan
+@category business Biaya usaha
+@category parking Parkir & tol
+@category laundry Laundry & kebersihan
+@category books Buku & media
+@category furniture Perabot & elektronik
+@category taxes Pajak
+@category other Pengeluaran lain
+@category gym Renang
+@category catfood Makanan kucing
+@category mila Mila
+
+kopi 18.000 kemarin tunai | 18000 | day=2026-03-17 wallet=cash category=coffee/- | kopi
+kopi 18rb | 18000 | category=coffee/- | kopi
+kopi 18 ribu | 18000 | category=coffee/- | kopi
+kopi 18k tunai | 18000 | wallet=cash category=coffee/- | kopi
+makan siang 35.000 | 35000 |  | makan siang
+makan siang 35 ribu sama sari kartu biru | 35000 | wallet=blue | makan siang (sama) sari
+belanja harian 286.500 rekening bank | 286500 | wallet=bank category=groceries | belanja harian
+belanja harian 154.000 kemarin | 154000 | day=2026-03-17 category=groceries | belanja harian
+belanja 125.000 indomaret | 125000 | category=shopping | (belanja) indomaret
+bensin 50.000 | 50000 | category=fuel/- | bensin
+bensin 50rb kemarin lusa | 50000 | day=2026-03-16 category=fuel/- | bensin
+isi bensin rp50.000 kartu biru | 50000 | currency=IDR wallet=blue category=fuel/- | isi bensin
+gojek ke bandara 85.000 | 85000 |  | gojek ke bandara
+taksi Rp 120.000 kemarin | 120000 | currency=IDR day=2026-03-17 | taksi
+2 kopi 36.000 | 36000 | category=coffee/- | 2 kopi
+bus 42 3.500 | 3500 |  | bus 42
+angkot 06 5000 | 5000 |  | angkot 06
+roti dan susu 31.500 tunai | 31500 | wallet=cash | roti dan susu
+sewa kos 1.500.000 | 1500000 | category=rent/- | sewa kos
+sewa kos 1,5 juta rekening bank | 1500000 | wallet=bank category=rent/- | sewa kos
+kos 1.5jt | 1500000 |  | kos
+bayar listrik 200.000 | 200000 | category=utilities/- | (bayar) listrik
+bayar listrik 200rb senin | 200000 | day=2026-03-16 category=utilities/- | (bayar) listrik
+makan malam 88.000 hari jum'at | 88000 | day=2026-03-13/- | makan malam (hari jum'at)
+pizza minggu 121.500 | 121500 | day=2026-03-15 | pizza
+pizza hari minggu 121.500 | 121500 | day=2026-03-15 | pizza
+potong rambut 25.000 hari ini | 25000 | day=2026-03-18 | potong rambut
+parkir lima ribu | 5000 | category=parking/- | parkir
+kopi dua puluh ribu | 20000 | category=coffee/- | kopi
+makan siang tiga puluh lima ribu rupiah | 35000 | currency=IDR | makan siang
+nonton lima puluh ribu kemarin | 50000 | day=2026-03-17 | nonton
+renang 30.000 | 30000 | category=gym | renang
+makanan kucing 64.900 | 64900 | category=catfood | makanan kucing
+gaji 5.200.000 | 5200000 | income category=+salary | gaji
+gajian 5.200.000 | 5200000 | income/- category=+salary/- | gajian
+dapat 50.000 dari nenek | 50000 | income | (dapat) (dari) nenek
+terima 120.000 pengembalian dana sepatu | 120000 | income category=+refund | (terima) (pengembalian dana) sepatu
++ 200000 kerja lepas | 200000 | income category=+freelance | kerja lepas
+jual sepeda lama 800.000 | 800000 | income/- | (jual) sepeda lama
+kopi | - | category=coffee/- | kopi
+kopi kemarin | - | day=2026-03-17 category=coffee/- | kopi
+makan siang sama tomi jumat | - | day=2026-03-13 | makan siang (sama) tomi
+kemarin tunai | - | day=2026-03-17 wallet=cash |
+12.500 | 12500 |  |
+Rp9.900 | 9900 | currency=IDR |
+12.500 tunai | 12500 | wallet=cash |
+taksi 50.000 atau 60.000 | - |  | ~
+makan malam antara 80rb dan 90rb | - |  | ~
+casing iphone 15 99.000 | 99000 |  | casing iphone 15
+casing iphone 15 99rb | 99000 |  | casing iphone 15
+game ps5 759.000 | 759000 |  | game ps5
+kabel usb 2m 45.000 | 45000 |  | kabel usb 2m
+3 es teh 15.000 | 15000 |  | 3 es teh
+6 telur 14.000 | 14000 |  | 6 telur
+telur sekilo 29.500 | 29500 |  | telur sekilo
+2 tiket Rp90.000 | 90000 | currency=IDR | 2 tiket
+90 ribu buat 2 tiket | 90000 |  | (buat) 2 tiket
+4 ban 2.400.000 sabtu rekening bank | 2400000 | day=2026-03-14 wallet=bank | 4 ban
+12 mawar 150.000 kartu biru | 150000 | wallet=blue | 12 mawar
+2 kg jeruk 48.000 | 48000 |  | 2 kg jeruk
+setengah kilo daging 70.000 | 70000 |  | setengah kilo daging
+beras 5 kg 72 ribu | 72000 |  | beras 5 kg
+popok ukuran 4 87.500 | 87500 |  | popok ukuran 4
+grab 24.750 #kerja | 24750 | #kerja | grab
+hotel 620.000 #liburan #lombok | 620000 | #liburan #lombok | hotel
+makan siang 48.000 #klien kemarin kartu biru | 48000 | day=2026-03-17 wallet=blue #klien | makan siang
+museum 15 euro uang jalan | 15 | currency=EUR wallet=travel | museum
+buku 89.000 | 89000 | category=books/- | buku
+laksa 8 dolar singapura | 8 | currency=SGD/- | laksa
+nasi lemak 7 ringgit | 7 | currency=MYR/- | nasi lemak
+nasi lemak RM7.50 | 7.50 | currency=MYR/- | nasi lemak
+kue €4 | 4 | currency=EUR | kue
+buku tulis 5000 idr | 5000 | currency=IDR | buku tulis
+apotik 37.500 kemaren | 37500 | day=2026-03-17/- | apotik (kemaren)
+apotek 37.500 hari selasa | 37500 | day=2026-03-17 | apotek
+apotek 37.500 kamis lalu | 37500 | day=2026-03-12 | apotek (lalu)
+apotek 2 hari lalu 37.500 | 37500 | day=2026-03-16/- | apotek (2 hari lalu)
+apotek dua hari yang lalu 37.500 | 37500 | day=2026-03-16/- | apotek (dua hari yang lalu)
+roti rabu 15.600 | 15600 | day=2026-03-11/2026-03-18/- | roti (rabu)
+restorn 97.000 jum | 97000 | day=2026-03-13/- | restorn (jum)
+gorengan 10.000 tadi pagi | 10000 | day=2026-03-18/- | gorengan (tadi pagi)
+gorengan 10rb pagi ini | 10000 | day=2026-03-18/- | gorengan (pagi ini)
+permen 500 | 500 |  | permen
+permen 500 perak | 500 | currency=IDR/- | permen (perak)
+laptop 8.349.000 | 8349000 |  | laptop
+laptop 8.349.000 kartu biru 3 maret | 8349000 | day=2026-03-03 wallet=blue | laptop
+laptop 8,349,000 | 8349000 |  | laptop
+laptop 8 juta | 8000000 |  | laptop
+servis motor 250.000,00 | 250000 |  | servis motor
+dokter gigi 250.000 tanggal 5 | 250000 | day=2026-03-05 | dokter gigi
+dokter gigi 250.000 5 maret | 250000 | day=2026-03-05 | dokter gigi
+dokter gigi 250.000 tgl 5 maret | 250000 | day=2026-03-05 | dokter gigi (tgl)
+dokter gigi 250rb 5/3 | 250000 | day=2026-03-05 | dokter gigi
+bunga 75.000 14 februari | 75000 | day=2026-02-14 | bunga
+kado 380.000 20 desember | 380000 | day=2025-12-20 | kado
+konser 750.000 10 april 2026 | 750000 | day=2026-04-10 | konser
+tisu 18.900 kemarin lusa | 18900 | day=2026-03-16 | tisu
+pakaian 170.000 celana jeans | 170000 | category=clothing | (pakaian) celana jeans
+hewan peliharaan 160.000 dokter hewan | 160000 | category=pets | (hewan peliharaan) dokter hewan
+transportasi 21.800 krl | 21800 | category=transport | (transportasi) krl
+spotify 54.990 langganan | 54990 | category=subscriptions | spotify (langganan)
+kesehatan 280.000 periksa | 280000 | category=health | (kesehatan) periksa
+hiburan 60.000 bowling | 60000 | category=entertainment | (hiburan) bowling
+pendidikan 450.000 spp | 450000 | category=education | (pendidikan) spp
+tadi makan di warung padang habis 56.000 | 56000 |  | (tadi) (makan) (di) warung padang (habis)
+catat 19.000 es krim | 19000 |  | (catat) es krim
+tolong catat 135 ribu buat pengasuh | 135000 |  | (tolong) (catat) (buat) pengasuh
+dua puluh lima ribu keju | 25000 |  | keju
+empat puluh dua ribu rupiah di pasar | 42000 | currency=IDR | (di) pasar
+seratus dua puluh ribu sandal | 120000 |  | sandal
+seratus ribu tukang ledeng | 100000 |  | tukang ledeng
+dua juta rupiah atap | 2000000 | currency=IDR | atap
+lima belas ribu bakso | 15000 |  | bakso
+satu kopi dan dua roti 58.000 | 58000 | category=coffee/- | satu kopi dan dua roti
+satu kopi 20 ribu | 20000 | category=coffee/- | satu kopi
+bakso goceng | 5000/- |  | bakso (goceng)
+kopi 18.000 jam 8.30 | 18000 | category=coffee/- | kopi (jam 8.30)
+sarapan jam 9 16.500 | 16500 |  | sarapan (jam 9)
+kemeja diskon 20 persen 64.000 | 64000 |  | kemeja diskon 20 persen
+2 x 14.500 bakwan | 14500/- |  | ~
+kamar 214 minibar 19.000 | 19000 |  | kamar 214 minibar
+pesawat ga 118 889.000 | 889000 |  | pesawat ga 118
+pesanan 88213 74.900 | 74900 |  | pesanan 88213
+faktur 2026-114 Rp75.000 | 75000 | currency=IDR | faktur 2026-114
+parkir 6.000 tunai #kota | 6000 | wallet=cash category=parking/- #kota | parkir
+pulsa 50.000 rekening bank 10 maret | 50000 | day=2026-03-10 wallet=bank | pulsa
+KOPI 18.000 TUNAI | 18000 | wallet=cash category=coffee/- | kopi
+Kopi, 18.000, tunai | 18000 | wallet=cash category=coffee/- | kopi
+kopi: 18.000 | 18000 | category=coffee/- | kopi
+kopi 18.000. | 18000 | category=coffee/- | kopi
+kemeja biru 137.000 kartu biru | 137000 | wallet=blue | kemeja biru
+gas 3kg 22.000 kontrakan | 22000 | wallet=joint | gas 3kg
+air galon 21.000 kontrakan | 21000 | wallet=joint | air galon
+sabun cuci 63.180 pakai kontrakan | 63180 | wallet=joint | sabun cuci (pakai)
+transfer 200.000 dari tunai ke rekening bank | 200000/- | ~ other=TRANSFER | ~
+pinjamkan 50.000 ke tomi | 50000/- | ~ other=DEBT | ~
+sedekah 25.000 selasa | 25000 | day=2026-03-17 | sedekah
+nonton dan popcorn sabtu malam 83.400 kartu biru | 83400 | day=2026-03-14 wallet=blue | nonton dan popcorn (malam)
+kado nikahan lina dan bayu 250.000 rekening bank tanggal 12 | 250000 | day=2026-03-12 wallet=bank | kado nikahan lina dan bayu
+refund pajak 640.000 rekening bank | 640000 | income/- wallet=bank category=taxes/- | ~
+bunga deposito 41.200 | 41200 | income/- | bunga deposito
+besok dokter gigi 180.000 | 180000 |  | (besok) dokter gigi
+monitor 1.299.000 | 1299000 |  | monitor
+roti 12.500 susu 6.800 | 6800/- |  | ~
+apel 13.200 dan pir 14.100 | 14100/- |  | ~
+charger 49.900 bukan 79.900 | -/49900 |  | ~
+perjalanan 940.000 tiket ke bali | 940000 | category=travel | (perjalanan) tiket ke bali
+kelas yoga delapan puluh ribu senin | 80000 | day=2026-03-16 | kelas yoga
+sofa 2.459.000 rekening bank 28 februari | 2459000 | day=2026-02-28 wallet=bank | sofa
+kemarin 17 ribu es krim | 17000 | day=2026-03-17 | es krim

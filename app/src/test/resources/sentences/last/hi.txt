@@ -1,0 +1,110 @@
+// Sentences and what must be read from them. See SentenceExamTest for how this is written.
+@language hi
+@zone Asia/Kolkata
+@now 2026-03-18T14:20
+@separators . ,
+@currency INR ₹
+@currency USD $
+@currency EUR €
+@wallet cash INR नकद
+@wallet bank INR बैंक खाता
+@wallet blue INR नीला कार्ड
+@wallet travel EUR सफ़र का पैसा
+@wallet joint INR घर खर्च
+@category +salary वेतन
+@category +freelance फ़्रीलांस
+@category +investment निवेश
+@category +gift उपहार
+@category +bonus बोनस
+@category +rental किराए से आय
+@category +refund रिफ़ंड
+@category +other अन्य आय
+@category rent किराया/होम लोन
+@category food खाना-पीना
+@category groceries राशन और किराना
+@category transport आना-जाना
+@category utilities बिजली, पानी, गैस
+@category entertainment मनोरंजन
+@category shopping शॉपिंग
+@category health सेहत और इलाज
+@category education शिक्षा
+@category travel यात्रा
+@category bills बिल
+@category fitness फ़िटनेस और खेल
+@category pets पालतू जानवर
+@category home घर और बगीचा
+@category subscriptions सब्सक्रिप्शन
+@category insurance बीमा
+@category personal_care पर्सनल केयर
+@category clothing कपड़े
+@category fuel पेट्रोल और ईंधन
+@category internet इंटरनेट और फ़ोन
+@category coffee कॉफ़ी और स्नैक्स
+@category gifts दिए गए उपहार
+@category charity दान
+@category car_maintenance कार का रखरखाव
+@category restaurants रेस्टोरेंट और बार
+@category loans लोन और कर्ज़
+@category savings बचत
+@category children बच्चे और उनकी देखभाल
+@category business बिज़नेस के खर्च
+@category parking पार्किंग और टोल
+@category laundry लॉन्ड्री और सफ़ाई
+@category books किताबें और मीडिया
+@category furniture फ़र्नीचर और उपकरण
+@category taxes टैक्स
+@category other अन्य खर्च
+@category gym जिम
+@category catfood बिल्ली का खाना
+@category mila मीला
+
+चाय 20 | 20 |  | चाय
+दूध ६४ रु | 64 | currency=INR | दूध
+दूध 64 रु. | 64 | currency=INR | दूध
+ऑटो 80 | 80 |  | ऑटो
+ओला 212.75 कल रात | 212.75 | day=2026-03-17 | ओला (रात)
+डिनर 1380 शुक्रवार नीला कार्ड | 1380 | day=2026-03-13 wallet=blue | डिनर
+फिल्म टिकट तीन सौ रुपये | 300 | currency=INR | फिल्म टिकट
+छत की मरम्मत दो हजार रुपये | 2000 | currency=INR | छत की मरम्मत
+टीवी की मरम्मत डेढ़ हजार | 1500/- |  | टीवी की मरम्मत (डेढ़ हजार)
+जिम की फीस 1200 बैंक खाता | 1200 | wallet=bank category=gym | (जिम की) फीस
+बिल्ली का खाना 649 | 649 | category=catfood | बिल्ली का खाना
+बिल्ली का खाना 649 नीला कार्ड कल | 649 | day=2026-03-17 wallet=blue category=catfood | बिल्ली का खाना
+वेतन 45000 | 45000 | income category=+salary | वेतन
+सैलरी 1,25,000 बैंक खाता | 125000 | income wallet=bank category=+salary/- | सैलरी
+दादी से 500 मिले | 500 | income | दादी (से) (मिले)
+रिफ़ंड 1200 मिला कल | 1200 | income day=2026-03-17 category=+refund | (रिफ़ंड) (मिला)
++500 जन्मदिन | 500 | income | जन्मदिन
+कल नकद | - | day=2026-03-17 wallet=cash |
+125 नकद | 125 | wallet=cash |
+3 वड़ा पाव 75 | 75 |  | 3 वड़ा पाव
+2 टिकट ₹600 | 600 | currency=INR | 2 टिकट
+600 रुपये 2 टिकट के लिए | 600 | currency=INR | 2 टिकट (के लिए)
+दावई 173.50 कल | 173.50 | day=2026-03-17 | दावई
+दवाई 2 दिन पहले 173 | 173 | day=2026-03-16/- | दवाई (2 दिन पहले)
+लैपटॉप 81,349.99 | 81349.99 |  | लैपटॉप
+लैपटॉप 81349 नीला कार्ड 3 मार्च | 81349 | day=2026-03-03 wallet=blue | लैपटॉप
+स्कूटर 1,12,500 बैंक खाता | 112500 | wallet=bank | स्कूटर
+गाड़ी रिपेयर 20 हजार | 20000/- |  | गाड़ी रिपेयर (हजार)
+डेंटिस्ट 800 5 तारीख को | 800 | day=2026-03-05 | डेंटिस्ट
+डेंटिस्ट 800 5 मार्च | 800 | day=2026-03-05 | डेंटिस्ट
+तोहफे 1800 25 तारीख | 1800 | day=2026-02-25 | तोहफे
+बीमा 9600 2 मार्च बैंक खाता | 9600 | day=2026-03-02 wallet=bank category=insurance | बीमा
+मीला के जूते 899 | 899 | category=mila | (मीला के) जूते
+सब्सक्रिप्शन 119 स्पॉटिफाई | 119 | category=subscriptions | (सब्सक्रिप्शन) स्पॉटिफाई
+नेटफ्लिक्स 199 | 199 |  | नेटफ्लिक्स
+ढाबे पर खाना खाया 560 लगे | 560 |  | ढाबे पर खाना (खाया) (लगे)
+चाय 20 8:30 बजे | 20 |  | चाय (8:30 बजे)
+नाश्ता 9 बजे 65 | 65 |  | नाश्ता (9 बजे)
+जूते 50% छूट 1400 | 1400 |  | जूते 50% छूट
+शर्ट 20 प्रतिशत छूट 640 | 640 |  | शर्ट 20 प्रतिशत छूट
+2 x 145 सैंडविच | 145/- |  | ~
+फोन रिचार्ज 239 बैंक खाता 10 मार्च | 239 | day=2026-03-10 wallet=bank category=internet/- | फोन रिचार्ज
+चाय20 | 20/- |  | ~
+बैंक चार्ज 59 | 59 | wallet=bank/- | (बैंक) चार्ज
+गैस सिलेंडर 903 घर खर्च | 903 | wallet=joint category=utilities/- | गैस सिलेंडर
+2000 नकद से बैंक खाता में ट्रांसफर | 2000/- | ~ other=TRANSFER | ~
+तुषार को 500 उधार दिए | 500/- | ~ other=DEBT | ~
+सिनेमा और पॉपकॉर्न शनिवार शाम 734 नीला कार्ड | 734 | day=2026-03-14 wallet=blue | सिनेमा और पॉपकॉर्न (शाम)
+कल 70 रुपये आइसक्रीम | 70 | currency=INR day=2026-03-17 | आइसक्रीम
+bhai ko 500 diye | 500 | ~ | ~
