@@ -1,0 +1,5 @@
+testDebugUnitTest
+-PlongUse=170x120
+-PlongUse.first=20000
+--tests
+*LongUseTest
