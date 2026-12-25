@@ -363,6 +363,11 @@ fine, but it should be made on purpose.
   eye is on that page as well.
 - **The widget** shows no amount while app lock is on. Its "+" opens the form for an expense, after
   unlocking. A very narrow widget has no "+".
+- **The widgets for pay day and budgets** read nothing at all while app lock is on or amounts are
+  hidden, not even the names of budgets. The one with budgets shows those that are used up most, so
+  whatever is close to its limit comes first; how many fit depends on its height. Both change at
+  midnight, because their numbers depend on the day. The phone is not woken for it: the change waits
+  until somebody wakes it, and no permission for exact alarms is needed.
 - **No crash-reporting, analytics or advertising library.**
 - **A deleted category** keeps its name in the history. A category's type is fixed.
 - **Subcategories** go one level deep. A category that has some can't belong to another one.

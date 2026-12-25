@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same as in res/xml, except that the widget can't be placed on the lock screen, where anyone
+     could read the balance. That can be said since Android 16. Keep the two files in step. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_left_description"
+    android:initialLayout="@layout/widget_empty"
+    android:minWidth="110dp"
+    android:minHeight="48dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="48dp"
+    android:previewImage="@drawable/widget_preview"
+    android:previewLayout="@layout/widget_left_preview"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="3"
+    android:targetCellHeight="1"
+    android:updatePeriodMillis="21600000"
+    android:widgetCategory="home_screen|not_keyguard" />

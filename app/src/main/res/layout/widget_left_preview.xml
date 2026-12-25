@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only for the list of widgets: widget_balance with the title that belongs here -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingEnd="8dp"
+    tools:targetApi="o">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingTop="4dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="4dp"
+        tools:ignore="RtlSymmetry">
+
+        <TextView
+            android:id="@+id/widget_title"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="2"
+            android:autoSizeMaxTextSize="14sp"
+            android:autoSizeMinTextSize="9dp"
+            android:autoSizeTextType="uniform"
+            android:ellipsize="end"
+            android:gravity="start|bottom"
+            android:maxLines="1"
+            android:text="@string/left_title"
+            android:textAlignment="viewStart"
+            android:textColor="@color/on_brand_soft"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/widget_text"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="3"
+            android:autoSizeMaxTextSize="44sp"
+            android:autoSizeMinTextSize="9dp"
+            android:autoSizeTextType="uniform"
+            android:ellipsize="end"
+            android:fontFeatureSettings="tnum"
+            android:gravity="start|top"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="@string/widget_left_sample"
+            android:textAlignment="viewStart"
+            android:textColor="@color/on_brand"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/widget_add"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="@drawable/widget_add_background"
+        android:scaleType="center"
+        android:src="@drawable/widget_add"
+        tools:ignore="ContentDescription" />
+
+</LinearLayout>

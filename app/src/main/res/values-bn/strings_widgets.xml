@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widgets with what is left until pay day and with the budgets -->
+<resources>
+    <string name="widget_left_description">বেতনের দিন পর্যন্ত আর কত খরচ করতে পারেন। অ্যাপ লক চালু থাকলে পরিমাণ লুকানো থাকে।</string>
+    <string name="widget_budgets_description">সর্বোচ্চ তিনটি বাজেটে কত বাকি আছে। অ্যাপ লক চালু থাকলে পরিমাণ লুকানো থাকে।</string>
+    <string name="widget_left_choose">বেতনের দিন বেছে নিতে ট্যাপ করুন</string>
+    <string name="widget_left_without">%1$s ছাড়া হাতে আছে</string>
+    <string name="widget_missing_without">%1$s ছাড়া কম পড়ছে</string>
+    <string name="widget_budgets_without">%1$s ছাড়া বাজেট</string>
+</resources>

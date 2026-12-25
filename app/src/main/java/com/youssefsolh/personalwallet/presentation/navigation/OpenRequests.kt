@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.presentation.navigation
 
 import android.os.SystemClock
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.presentation.left.LeftRoute
 import com.youssefsolh.personalwallet.presentation.planning.BillRoute
 import com.youssefsolh.personalwallet.presentation.planning.BillsLaterRoute
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,7 +31,11 @@ enum class OutsideScreen(val route: (id: String?) -> Any?) {
 
     /** One debt with a person. */
     DEBT({ id -> id?.let { PersonDebtRoute(it) } }),
-    DEBTS({ DebtsRoute })
+    DEBTS({ DebtsRoute }),
+
+    /** Where the widgets with what is left until pay day and with the budgets lead. */
+    LEFT({ LeftRoute }),
+    BUDGETS({ BudgetsRoute })
 }
 
 /**

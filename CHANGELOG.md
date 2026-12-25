@@ -5,6 +5,11 @@ What each version means for the people who use the app. The form follows
 
 ## [Unreleased]
 
+### Added
+
+- Two more widgets for the home screen: what is left until pay day, and up to three budgets with what is
+  left of them. They hide their amounts like the one with the balance, and change at midnight too.
+
 ## [0.3.0] - 2026-12-24
 
 ### Added

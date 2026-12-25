@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widgets with what is left until pay day and with the budgets -->
+<resources>
+    <string name="widget_left_description">ما يمكنك إنفاقه حتى يوم الراتب. يُخفى المبلغ عندما يكون قفل التطبيق مفعّلًا.</string>
+    <string name="widget_budgets_description">المتبقي في ثلاث ميزانيات على الأكثر. تُخفى المبالغ عندما يكون قفل التطبيق مفعّلًا.</string>
+    <string name="widget_left_choose">اضغط لاختيار يوم الراتب</string>
+    <string name="widget_left_without">المتبقي من دون %1$s</string>
+    <string name="widget_missing_without">الناقص من دون %1$s</string>
+    <string name="widget_budgets_without">الميزانيات من دون %1$s</string>
+</resources>

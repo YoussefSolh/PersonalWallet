@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widgets with what is left until pay day and with the budgets -->
+<resources>
+    <string name="widget_left_description">वेतन मिलने तक आप और कितना खर्च कर सकते हैं। ऐप लॉक चालू होने पर रकम छिपी रहती है।</string>
+    <string name="widget_budgets_description">ज़्यादा से ज़्यादा तीन बजट में कितना बाकी है। ऐप लॉक चालू होने पर रकम छिपी रहती है।</string>
+    <string name="widget_left_choose">वेतन का दिन चुनने के लिए टैप करें</string>
+    <string name="widget_left_without">%1$s के बिना बाकी</string>
+    <string name="widget_missing_without">%1$s के बिना कमी</string>
+    <string name="widget_budgets_without">%1$s के बिना बजट</string>
+</resources>
