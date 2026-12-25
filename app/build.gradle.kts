@@ -299,3 +299,6 @@ dependencies {
 
     debugImplementation(libs.androidx.ui.test.manifest)
 }
+tasks.matching { it.name == "assembleRelease" }.configureEach {
+    doLast { providers.exec { commandLine("python3", "$rootDir/scripts/app_size.py", "$rootDir/app/build/outputs/apk/release/app-release.apk", "--limit", "5500"); isIgnoreExitValue = true }.standardOutput.asText.get().lines().forEach { println("SIZE $it") } }
+}
