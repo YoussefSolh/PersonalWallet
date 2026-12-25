@@ -23,7 +23,7 @@ What each version means for the people who use the app. The form follows
   A transfer between currencies offers what arrives at either rate.
 - The next twelve months: from Planning, a line and a table show what your balance may be at the end of
   each month. They count recurring transactions and bills, debts with a due date and, if you like, an
-  average of your everyday spending.
+  average of your everyday spending. What is owed on credit cards and instalments still to come are in it.
 - A transaction can be split into several categories, such as one receipt with groceries and things
   for the household. You say how much goes where, and the last category gets what is left over.
   Reports, budgets, the search and "Left until pay day" count each part in its own category, while
@@ -32,7 +32,8 @@ What each version means for the people who use the app. The form follows
   of this app puts them together again.
 - Tags such as "Holiday 2027" hold together transactions of any category and wallet, up to ten for each.
   A tap on a tag shows everything that has it and what it adds up to. The search and the filters know
-  tags too, and under Settings > Tags they are renamed, joined and deleted.
+  tags too, and under Settings > Tags they are renamed, joined and deleted. A purchase in instalments passes
+  its tags on to each instalment.
 - Tags are in the exported tables, and come along when transactions are imported: labels, tags or
   events of Money Lover, Bluecoins, Money Manager, Wallet by BudgetBakers, Spendee, 1Money and My
   Expenses, or a column with tags in any other file.

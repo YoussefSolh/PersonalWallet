@@ -44,7 +44,8 @@ Keep the replies. If Google later decides otherwise, they are your best argument
 >
 > The app does not hold, send, receive, lend or invest money. It is not connected to banks, cards or payment
 > services, it sells no financial products, and it gives no personal advice. People can also write down who owes
-> them money, as in a notebook. The app does not arrange or offer loans.
+> them money, and what they owe on a credit card, as in a notebook. The app never asks for the number of a card, and
+> does not arrange or offer loans.
 >
 > My questions:
 >
