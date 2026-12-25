@@ -135,6 +135,40 @@ fine, but it should be made on purpose.
   It has one category, because every instalment is one recurring expense; the form says so where splitting would be.
   Paying the rest at once adds one expense of today. Someone who made a mistake deletes it and enters it again.
 
+## Notifications
+
+- **A card bill is told of three days before, on the due day and once more on the day after.** That is what the app
+  suggests, at nine in the morning. Whoever has ever changed a reminder in an earlier version keeps exactly what was chosen.
+- **There is one plan for all cards, and a card can have its own**, kept with the card and so in backups. The time of the
+  day is one for all reminders: with several, the app would have to be woken several times a day.
+- **Never before the bill is made**, because until then nobody knows how much it will be. "14 days before" falls on the
+  first day of the bill when there are only ten.
+- **Every day until it is paid begins on the due day**, not with the first reminder. Otherwise the days chosen before it
+  would mean nothing.
+- **A paid bill is told of no more.** "Already paid" opens the transfer, filled in. Once that is saved, the bill is dealt with,
+  also when less was paid than it asks for, and as long as the transfer is there: if it is deleted or undone, the
+  reminders are back. What is left stands on the card's page and in the next bill.
+- **Nothing is booked from the notification of a card.** The app can't know when and from where it was paid.
+- **"Remind me tomorrow"** brings the bill back with the other reminders of that day. It adds one and takes none away.
+- **Only in the app, quiet, normal, urgent** are groups of their own, because Android lets the app decide only once how
+  loud a group is. "Normal" is the group there was before. Whoever has silenced that one in the phone's settings hears of
+  no card bill through another. Urgent comes up over other apps, but never fills the screen.
+- **No exact alarm.** A reminder may come late, and much later when the app has not been opened for days, because Android
+  saves the battery. The settings say so, and that a widget helps.
+- **The days are counted by the calendar of the phone.** What was missed while it was off is told once, with what holds
+  now, and nothing is told twice on one day, whatever the clock or the time zone does.
+- **A weekend moves no date.** The notification only says that banks may be closed. Which days are the weekend depends on
+  the region of the phone.
+- **The amount is only as right as what was written down**, so before the due day the notification asks whether it
+  matches the bank.
+- **The app asks for the permission** when the first due day was entered or the bell is tapped, once, and never at the first
+  start. If it was refused, the page of the card says that reminders are only in the app.
+- **The list behind the bell is worked out from the data.** Only what was seen, cleared, put off or answered is kept, as ids
+  and days. So nothing in it can be out of date, and what is dealt with is gone by itself. Something that was cleared
+  comes back for a new reason: the next day of the plan, or a budget that is now over its limit.
+- **An empty list does not say that nothing is due** when a card has no due day. It names the card.
+- **Home still has one notice at a time.** The bill of a card is one from seven days before it is due.
+
 ## Left until pay day
 
 - **The number** is the money in the wallets that count towards the total, without savings goals and cards, less

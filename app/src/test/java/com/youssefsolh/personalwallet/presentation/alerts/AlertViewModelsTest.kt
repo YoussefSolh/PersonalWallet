@@ -13,6 +13,7 @@ import com.youssefsolh.personalwallet.domain.usecase.CardRemindersUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ObserveAlertsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ObserveCardUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SetCardPlanUseCase
+import com.youssefsolh.personalwallet.domain.util.FirstContent
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.presentation.cards.PayCardRoute
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
@@ -20,7 +21,6 @@ import com.youssefsolh.personalwallet.testutil.FakeAlertStore
 import com.youssefsolh.personalwallet.testutil.FakeReminderStore
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
-import com.youssefsolh.personalwallet.testutil.finish
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -71,8 +71,11 @@ class AlertViewModelsTest {
     )
     private val list by lazy {
         AlertsViewModel(
-            ObserveAlertsUseCase(setOf(CardBillAlerts(cardReminders)), alerts), alerts, walletRepository, notifier, savedEntries, dispatcher
-        ).apply { now = { this@AlertViewModelsTest.now } }
+            ObserveAlertsUseCase(setOf(CardBillAlerts(cardReminders)), alerts), alerts, walletRepository, notifier, savedEntries, dispatcher, FirstContent(longestWait = 0, pause = 0)
+        ).apply {
+            now = { this@AlertViewModelsTest.now }
+            onShown()
+        }
     }
     private val today get() = LocalDays.number(now)
     private val bill get() = "card/visa/${LocalDays.number(time.at("2026-03-05"))}"
@@ -98,7 +101,6 @@ class AlertViewModelsTest {
 
     @Test
     fun `what was looked at is not new any more, but stays marked while the page is open`() = runTest(dispatcher) {
-        advanceUntilIdle()
         list
         advanceUntilIdle()
         assertThat(list.uiState.value.newCount).isEqualTo(1)
@@ -107,7 +109,6 @@ class AlertViewModelsTest {
         assertThat(list.uiState.value.newCount).isEqualTo(0)
         assertThat(list.uiState.value.newHere).containsExactly("$bill/$today")
         verify { notifier.keepCards(setOf("visa")) }
-        list.finish()
     }
 
     @Test
@@ -121,7 +122,6 @@ class AlertViewModelsTest {
         assertThat(savedEntries.notice.value!!.undo!!.act()).isTrue()
         advanceUntilIdle()
         assertThat(list.uiState.value.alerts).hasSize(1)
-        list.finish()
     }
 
     @Test
@@ -133,10 +133,8 @@ class AlertViewModelsTest {
         assertThat(list.uiState.value.alerts).isEmpty()
         now += LocalDays.DAY_MILLIS
         list.onShown()
-        list.onShown()
         advanceUntilIdle()
         assertThat(list.uiState.value.alerts).hasSize(1)
-        list.finish()
     }
 
     @Test
@@ -145,7 +143,6 @@ class AlertViewModelsTest {
         list
         advanceUntilIdle()
         assertThat(list.uiState.value.cardsWithoutDays.map { it.id }).containsExactly("visa")
-        list.finish()
     }
 
     @Test
@@ -154,7 +151,6 @@ class AlertViewModelsTest {
         every { notifier.isAllowed() } returns false
         assertThat(list.mayAsk()).isTrue()
         assertThat(list.mayAsk()).isFalse()
-        list.finish()
     }
 
     private fun question() = FirstDueDayViewModel(walletRepository, settings, alerts, notifier)

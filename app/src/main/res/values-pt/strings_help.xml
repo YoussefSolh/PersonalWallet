@@ -42,6 +42,10 @@
     <string name="contact_no_mail_message">Você pode escrever para este endereço de outro dispositivo:</string>
 
     <string name="about_version">Versão %1$s</string>
+    <string-array name="whats_new_0_6_0">
+        <item>Escolha quando e como ser lembrado da fatura do cartão de crédito: dias antes, todos os dias até ser paga, sem som ou com urgência. Cada cartão pode ser diferente.</item>
+        <item>Um sino no Início mostra tudo o que precisa de atenção: faturas do cartão, contas, dívidas, orçamentos e backups.</item>
+    </string-array>
     <string-array name="whats_new_0_5_0">
         <item>Registre uma despesa em uma frase, como “café 3,50 ontem dinheiro”. O app preenche o formulário e você salva.</item>
         <item>Você também pode dizê-la, com o microfone do teclado.</item>

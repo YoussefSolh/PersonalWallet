@@ -5,6 +5,21 @@ What each version means for the people who use the app. The form follows
 
 ## [Unreleased]
 
+### Added
+
+- You decide how you are reminded of credit card bills: 14, 7, 3 or 1 days before, on the due day, or several of
+  these, and every day until the bill is paid if you like. A reminder can stay in the app, or come quietly, as usual or
+  urgently. Each card can have its own settings.
+- A reminder of a card bill has two buttons. "Already paid" opens the payment, filled in, and "Remind me tomorrow" brings
+  it back the next day. It asks whether the amount matches your bank, and says when the due day is on a weekend.
+- A bell on Home shows how many notifications are new. Behind it are card bills, bills, debts, budgets that are nearly
+  used up and backups that need a look, day by day. Each can be opened or cleared.
+- "Send a test" in the settings of the reminders shows what a reminder looks and sounds like.
+
+### Changed
+
+- If you have never changed the reminders, card bills are now announced three days before as well.
+
 ## [0.5.0] - 2026-12-25
 
 ### Added
