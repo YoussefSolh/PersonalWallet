@@ -21,13 +21,13 @@
     <string name="subs_price_changed">من %1$s إلى %2$s منذ %3$s</string>
     <string name="subs_trial_until">مجاني حتى %1$s</string>
     <string name="subs_trial_ends">تنتهي الفترة التجريبية المجانية: %1$s</string>
-    <string name="subs_trial_then">آخر يوم مجاني: %1$s. بعد ذلك تصبح التكلفة %2$s.</string>
+    <string name="subs_trial_then">آخر يوم مجاني: %1$s. بعد ذلك تصبح التكلفة: %2$s</string>
     <string name="subs_suggested">قد تكون اشتراكات</string>
     <string name="subs_yes">اشتراك</string>
     <string name="subs_no">ليس اشتراكًا</string>
     <string name="subs_other_price">آخر ما دُفع: %1$s</string>
     <string name="subs_use_price">اعتماده سعرًا جديدًا</string>
-    <string name="subs_end">أُلغي</string>
+    <string name="subs_end">تعليمه كملغى</string>
     <string name="cd_subs_end">تعليمه كملغى: %1$s</string>
     <string name="subs_ended">انتهى: %1$s</string>
     <string name="subs_ended_title">منتهية</string>
@@ -37,7 +37,7 @@
     <string name="subs_empty_title">لا توجد اشتراكات بعد</string>
     <string name="subs_empty_message">علّم مصروفًا متكررًا على أنه اشتراك، وسترى هنا تكلفة كل اشتراكاتك.</string>
     <string name="subs_add">إضافة اشتراك</string>
-    <string name="subs_explained">تُحسب السنة هنا 52 أسبوعًا. والاشتراكات في فترتها التجريبية المجانية تُحسب بالسعر الذي يليها. أما المتوقفة مؤقتًا والمنتهية فلا تُحسب.</string>
+    <string name="subs_explained">تُحسب السنة هنا ٥٢ أسبوعًا. والاشتراكات في فترتها التجريبية المجانية تُحسب بالسعر الذي يليها. أما المتوقفة مؤقتًا والمنتهية فلا تُحسب.</string>
     <string name="subs_load_failed">تعذّر تحميل اشتراكاتك.</string>
     <string name="subs_change_failed">تعذّر حفظ هذا.</string>
     <string name="subs_switch_message">يظهر مع اشتراكاتك الأخرى مع تكلفتها في السنة</string>

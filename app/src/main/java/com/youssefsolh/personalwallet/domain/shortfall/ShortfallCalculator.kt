@@ -25,6 +25,7 @@ import com.youssefsolh.personalwallet.domain.util.isGoal
 import com.youssefsolh.personalwallet.domain.util.withoutThoseOf
 import java.math.BigDecimal
 import java.util.Calendar
+import java.util.SortedMap
 import java.util.TimeZone
 
 /** Everything a warning is worked out from, as it is at one moment. */
@@ -98,18 +99,24 @@ class ShortfallCalculator(private val sources: ShortfallSources) {
         if (sources.work.isLongAgo(sources.now)) return emptyList()
         val movements = (bookedToday.map(::ofEntry) + ofRules() + ofLater() + ofDebts() + ofCards() + ofItems()).filter { it.day <= lastDay }
         val happening = withoutWaitingForGoals(movements.sortedBy { it.day })
-        val accounts = watchedAccounts().mapNotNull { find(Shortfall.Subject.Account(it), listOf(it), happening) }
+        val courses = watchedAccounts().map { courseOf(Shortfall.Subject.Account(it), listOf(it), happening) }
+        val accounts = courses.mapNotNull { shortfallIn(it) }
         val together = everyday.filter { it.value.size > 1 }.mapNotNull { (currency, wallets) ->
             val unit = currencies[currency]?.unit ?: wallets.first().unit
-            find(Shortfall.Subject.Everyday(currency, unit, wallets), wallets, happening)?.takeUnless { it.isSaidBy(accounts) }
+            shortfallIn(courseOf(Shortfall.Subject.Everyday(currency, unit, wallets), wallets, happening)) { !it.isSaidBy(courses) }
         }
         return (accounts + together).sortedWith(compareBy<Shortfall> { it.day }.thenBy { it.subject.id })
     }
 
-    /** The accounts of this currency say so already, not later and with no less. */
-    private fun Shortfall.isSaidBy(accounts: List<Shortfall>): Boolean {
-        val same = accounts.filter { it.subject.currency == subject.currency && it.level == Shortfall.Level.ZERO }
-        return same.any { it.day <= day } && same.fold(BigDecimal.ZERO) { sum, it -> sum + it.mostMissing } >= mostMissing
+    /**
+     * Whether what is missing altogether is missing in the accounts, on the same days: then it is no news. It can be the second time
+     * for one of them, which is told of after the first, or an account can be below zero since before today.
+     */
+    private fun Shortfall.isSaidBy(accounts: List<Course>): Boolean {
+        val same = accounts.filter { it.subject.currency == subject.currency }
+        return (listOf(Shortfall.Missing(day, missing)) + listOfNotNull(worst)).all { (day, amount) ->
+            same.fold(BigDecimal.ZERO) { sum, account -> sum + account.balanceOn(day).negate().max(BigDecimal.ZERO) } >= amount
+        }
     }
 
     /**
@@ -123,55 +130,75 @@ class ShortfallCalculator(private val sources: ShortfallSources) {
 
     // Day by day
 
-    private fun find(subject: Shortfall.Subject, of: List<Wallet>, movements: List<Movement>): Shortfall? {
-        val ids = of.mapTo(mutableSetOf()) { it.id }
-        val start = of.fold(BigDecimal.ZERO) { sum, wallet -> sum + startOf(wallet) }
-        // Nobody has said yet what is in it
-        if (start.signum() == 0 && of.all { it.openingBalance.signum() == 0 && it.balance.signum() <= 0 }) return null
+    /** What becomes of the money in some wallets. */
+    private class Course(
+        val subject: Shortfall.Subject,
+        val wallets: List<Wallet>,
+        val start: BigDecimal,
+        val changes: List<Pair<Movement, BigDecimal>>
+    ) {
+        /** What is there at the end of each day on which something happens. */
+        val atEnd: SortedMap<Long, BigDecimal> = sortedMapOf<Long, BigDecimal>().also { atEnd ->
+            var balance = start
+            for ((movement, change) in changes) {
+                balance += change
+                atEnd[movement.day] = balance
+            }
+        }
 
+        fun balanceOn(day: Long): BigDecimal = atEnd.headMap(day + 1).let { if (it.isEmpty()) start else it.getValue(it.lastKey()) }
+
+        /** Nobody has said yet what is in them. */
+        val isBlank: Boolean get() = start.signum() == 0 && wallets.all { it.openingBalance.signum() == 0 && it.balance.signum() <= 0 }
+    }
+
+    /** [movements] are in the order of their days. */
+    private fun courseOf(subject: Shortfall.Subject, of: List<Wallet>, movements: List<Movement>): Course {
+        val ids = of.mapTo(mutableSetOf()) { it.id }
+        val hasAll = ids.containsAll(everyday[subject.currency].orEmpty().map { it.id })
         val changes = movements.mapNotNull { movement ->
-            val open = movement.open?.takeIf { (currency, _) -> currency == subject.currency && ids.containsAll(everyday[currency].orEmpty().map { it.id }) }
+            val open = movement.open?.takeIf { (currency, _) -> hasAll && currency == subject.currency }
             val change = movement.changes.filterKeys { it in ids }.values.fold(open?.second ?: BigDecimal.ZERO, BigDecimal::add)
             if (change.signum() == 0) null else movement to change
         }
-        val atEnd = sortedMapOf<Long, BigDecimal>()
-        var balance = start
-        changes.groupBy { it.first.day }.toSortedMap().forEach { (day, ofDay) ->
-            balance = ofDay.fold(balance) { sum, (_, change) -> sum + change }
-            atEnd[day] = balance
-        }
-        // What is below zero is worse, also when the account is low some days before
-        val (level, limit) = listOfNotNull(
+        return Course(subject, of, start = of.fold(BigDecimal.ZERO) { sum, wallet -> sum + startOf(wallet) }, changes)
+    }
+
+    /** The first one that [isNews], and one below zero before any other. */
+    private fun shortfallIn(course: Course, isNews: (Shortfall) -> Boolean = { true }): Shortfall? {
+        if (course.isBlank) return null
+        val limits = listOfNotNull(
+            // What is below zero is worse, also when the account is low some days before
             Shortfall.Level.ZERO to BigDecimal.ZERO,
-            of.singleOrNull()?.lowBalance?.let { Shortfall.Level.LOW to it }
-        ).firstOrNull { (_, limit) -> firstBelow(limit, start, atEnd) != null } ?: return null
-        val day = firstBelow(limit, start, atEnd) ?: return null
+            course.wallets.singleOrNull()?.lowBalance?.let { Shortfall.Level.LOW to it }
+        )
+        return limits.firstNotNullOfOrNull { (level, limit) -> daysBelow(limit, course).map { shortfall(course, level, limit, it) }.firstOrNull(isNews) }
+    }
+
+    private fun shortfall(course: Course, level: Shortfall.Level, limit: BigDecimal, day: Long): Shortfall {
+        val atEnd = course.atEnd
         val missing = limit - atEnd.getValue(day)
         val worst = atEnd.tailMap(day).entries.takeWhile { it.value < limit }.minBy { it.value }
-        val steps = changes.filter { it.first.day <= worst.key }.map { (movement, change) ->
+        val steps = course.changes.filter { it.first.day <= worst.key }.map { (movement, change) ->
             Shortfall.Step(movement.planned, movement.day, change, atEnd.getValue(movement.day), movement.isConverted)
         }
         return Shortfall(
-            subject = subject,
+            subject = course.subject,
             level = level,
             day = day,
             missing = missing,
             worst = Shortfall.Missing(worst.key, limit - worst.value).takeIf { it.day > day },
-            balance = start,
+            balance = course.start,
             steps = steps,
-            notCounted = owedToUser(subject.currency, until = day),
-            isDoubtful = hasUsualIncome(ids, until = day, atLeast = limit - worst.value)
+            notCounted = owedToUser(course.subject.currency, until = day),
+            isDoubtful = hasUsualIncome(course.wallets.mapTo(mutableSetOf()) { it.id }, until = day, atLeast = limit - worst.value)
         )
     }
 
-    /** The first day at whose end there is less than [limit], after there was enough. */
-    private fun firstBelow(limit: BigDecimal, start: BigDecimal, atEnd: Map<Long, BigDecimal>): Long? {
-        var before = start
-        for ((day, balance) in atEnd) {
-            if (before >= limit && balance < limit) return day
-            before = balance
-        }
-        return null
+    /** The days at whose end there is less than [limit], each after there was enough. */
+    private fun daysBelow(limit: BigDecimal, course: Course): Sequence<Long> {
+        val before = sequenceOf(course.start) + course.atEnd.values.asSequence()
+        return course.atEnd.entries.asSequence().zip(before).filter { (end, before) -> before >= limit && end.value < limit }.map { (end, _) -> end.key }
     }
 
     /** What is there without what is still to come, and without what the app has added by itself today: that is to be told as well. */

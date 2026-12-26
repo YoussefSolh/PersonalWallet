@@ -105,9 +105,9 @@ class EditRecurringViewModel @Inject constructor(
     private var started = false
     private var stored: RecurringTransaction? = null
 
-    /** Loads the form for a new rule, or for [ruleId] when editing. Safe to call again. */
+    /** Loads the form for a new rule, [asSubscription] when it is meant to be one, or for [ruleId] when editing. Safe to call again. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun start(ruleId: String?) {
+    fun start(ruleId: String?, asSubscription: Boolean = false) {
         if (started) return
         started = true
         _uiState.update { it.copy(isEditMode = ruleId != null) }
@@ -122,7 +122,7 @@ class EditRecurringViewModel @Inject constructor(
                 // It stays with the rule until the user changes something about it
                 val own = rule?.debitCardId?.takeIf { id -> cards.none { it.id == id } }?.let { debitCards.find(it) }
                 stored = rule
-                form.filledIn { _uiState.update { it.copy(wallets = wallets, debitCards = cards, unusableCard = own, isLoading = false).filledFrom(rule, wallets) } }
+                form.filledIn { _uiState.update { it.copy(wallets = wallets, debitCards = cards, unusableCard = own, isLoading = false, isSubscription = asSubscription).filledFrom(rule, wallets) } }
                 form.kept()?.let { kept -> _uiState.update { it.restored(kept) } }
                 selectedType.value = _uiState.value.type
             }.onFailure { e ->

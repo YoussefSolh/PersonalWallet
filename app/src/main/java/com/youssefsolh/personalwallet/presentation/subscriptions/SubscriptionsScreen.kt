@@ -43,7 +43,6 @@ import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.subscriptions.Subscription
 import com.youssefsolh.personalwallet.domain.subscriptions.Subscriptions
 import com.youssefsolh.personalwallet.domain.util.LocalDays
-import com.youssefsolh.personalwallet.presentation.navigation.AddRecurringRoute
 import com.youssefsolh.personalwallet.presentation.navigation.EditRecurringRoute
 import com.youssefsolh.personalwallet.presentation.planning.LabelsAndAmount
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
@@ -103,7 +102,7 @@ fun SubscriptionsContent(state: SubscriptionsUiState, actions: SubscriptionsActi
                 title = stringResource(R.string.subs_empty_title),
                 message = stringResource(R.string.subs_empty_message),
                 modifier = Modifier.verticalScroll(rememberScrollState()),
-                action = { Button(onClick = { actions.onOpen(AddRecurringRoute) }) { Text(stringResource(R.string.subs_add)) } }
+                action = { Button(onClick = { actions.onOpen(AddSubscriptionRoute) }) { Text(stringResource(R.string.subs_add)) } }
             )
 
             else -> PageList(
@@ -113,7 +112,7 @@ fun SubscriptionsContent(state: SubscriptionsUiState, actions: SubscriptionsActi
                 if (subscriptions.active.isNotEmpty()) item(key = "cost") { CostCard(subscriptions) }
                 items(subscriptions.active, key = { it.rule.id }) { ActiveCard(it, subscriptions, actions) }
                 section(R.string.subs_suggested, subscriptions.suggested) { SuggestedCard(it, actions) }
-                section(R.string.bills_paused, subscriptions.paused) { SubscriptionCard(it, actions) }
+                section(R.string.recurring_paused, subscriptions.paused) { SubscriptionCard(it, actions) }
                 section(R.string.subs_ended_title, subscriptions.ended) { subscription ->
                     SubscriptionCard(subscription, actions) {
                         Quiet(stringResource(R.string.bill_ended, formatDate(subscription.rule.endDate ?: subscription.rule.nextDate)))

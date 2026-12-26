@@ -24,10 +24,10 @@
     <string name="subs_trial_then">Último dia grátis: %1$s. Depois custa %2$s.</string>
     <string name="subs_suggested">Podem ser assinaturas</string>
     <string name="subs_yes">Assinatura</string>
-    <string name="subs_no">Não é</string>
+    <string name="subs_no">Não é assinatura</string>
     <string name="subs_other_price">Último pagamento: %1$s</string>
     <string name="subs_use_price">Usar como novo preço</string>
-    <string name="subs_end">Cancelada</string>
+    <string name="subs_end">Marcar como cancelada</string>
     <string name="cd_subs_end">Marcar como cancelada: %1$s</string>
     <string name="subs_ended">Encerrada: %1$s</string>
     <string name="subs_ended_title">Encerradas</string>

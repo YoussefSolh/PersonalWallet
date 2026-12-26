@@ -13,7 +13,7 @@
     <!-- %1$s: a date, %2$s: an amount -->
     <string name="short_missing_low">Below what you want to keep, on %1$s: %2$s</string>
     <!-- More is missing some days later. %1$s: a date, %2$s: an amount -->
-    <string name="short_worst">Most is missing on %1$s: %2$s</string>
+    <string name="short_worst">Largest gap on %1$s: %2$s</string>
     <!-- %1$s: names of payments -->
     <string name="short_cause">Planned that day: %1$s</string>
     <string name="short_doubtful">In the last two months, money came in before that day. It is not planned, so it is not counted. A recurring income is counted.</string>
@@ -42,12 +42,12 @@
     <string name="subs_suggested">Could be subscriptions</string>
     <!-- Two buttons below a recurring expense that may be a subscription -->
     <string name="subs_yes">Subscription</string>
-    <string name="subs_no">Not one</string>
+    <string name="subs_no">Not a subscription</string>
     <!-- The user has paid something else than the usual price. %1$s: an amount -->
     <string name="subs_other_price">Paid last: %1$s</string>
     <string name="subs_use_price">Use as the new price</string>
     <!-- A button: the user has cancelled the subscription -->
-    <string name="subs_end">Cancelled</string>
+    <string name="subs_end">Mark as cancelled</string>
     <string name="cd_subs_end">Mark as cancelled: %1$s</string>
     <!-- After the button. %1$s: the name of a subscription -->
     <string name="subs_ended">Ended: %1$s</string>

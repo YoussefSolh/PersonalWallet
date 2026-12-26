@@ -89,17 +89,18 @@ class EditRecurringActions(
     val onMessageShown: () -> Unit = {}
 )
 
-/** Creates a recurring transaction, or edits [ruleId] when one is given. */
+/** Creates a recurring transaction, which is a subscription at first with [asSubscription], or edits [ruleId] when one is given. */
 @Composable
 fun EditRecurringScreen(
     onNavigateBack: () -> Unit,
     ruleId: String? = null,
+    asSubscription: Boolean = false,
     viewModel: EditRecurringViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val hasChanges by viewModel.hasChanges.collectAsStateWithLifecycle(initialValue = false)
 
-    LaunchedEffect(ruleId) { viewModel.start(ruleId) }
+    LaunchedEffect(ruleId) { viewModel.start(ruleId, asSubscription) }
     GoOnWhenSaved(state.isDone, onNavigateBack)
 
     val scope = rememberCoroutineScope()

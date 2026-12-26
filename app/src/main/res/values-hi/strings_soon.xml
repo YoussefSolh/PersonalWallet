@@ -24,10 +24,10 @@
     <string name="subs_trial_then">आखिरी मुफ़्त दिन: %1$s। उसके बाद इसकी कीमत %2$s है।</string>
     <string name="subs_suggested">ये सब्सक्रिप्शन हो सकते हैं</string>
     <string name="subs_yes">सब्सक्रिप्शन</string>
-    <string name="subs_no">यह नहीं है</string>
+    <string name="subs_no">सब्सक्रिप्शन नहीं है</string>
     <string name="subs_other_price">पिछली बार दिया: %1$s</string>
     <string name="subs_use_price">नई कीमत के रूप में रखें</string>
-    <string name="subs_end">रद्द किया</string>
+    <string name="subs_end">रद्द के रूप में चिह्नित करें</string>
     <string name="cd_subs_end">रद्द के रूप में चिह्नित करें: %1$s</string>
     <string name="subs_ended">खत्म हुआ: %1$s</string>
     <string name="subs_ended_title">खत्म हुए</string>

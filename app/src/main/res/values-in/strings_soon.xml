@@ -27,7 +27,7 @@
     <string name="subs_no">Bukan langganan</string>
     <string name="subs_other_price">Terakhir dibayar: %1$s</string>
     <string name="subs_use_price">Jadikan harga baru</string>
-    <string name="subs_end">Sudah dibatalkan</string>
+    <string name="subs_end">Tandai sebagai dibatalkan</string>
     <string name="cd_subs_end">Tandai sebagai dibatalkan: %1$s</string>
     <string name="subs_ended">Berakhir: %1$s</string>
     <string name="subs_ended_title">Berakhir</string>

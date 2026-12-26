@@ -27,7 +27,7 @@
     <string name="subs_no">Не подписка</string>
     <string name="subs_other_price">В последний раз уплачено: %1$s</string>
     <string name="subs_use_price">Сделать новой ценой</string>
-    <string name="subs_end">Отменена</string>
+    <string name="subs_end">Отметить как отменённую</string>
     <string name="cd_subs_end">Отметить как отменённую: %1$s</string>
     <string name="subs_ended">Завершена: %1$s</string>
     <string name="subs_ended_title">Завершённые</string>

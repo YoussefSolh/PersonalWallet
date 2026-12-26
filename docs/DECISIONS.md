@@ -287,6 +287,7 @@ fine, but it should be made on purpose.
 - **What waits for an answer counts for a week**, in both directions, and of a bill only its last date. After that it was most likely paid and
   not entered, and it must not warn for ever. The same holds for the bill of a card and for a debt.
 - **What others owe the user does not count.** The page names it.
+- **All everyday money together is only told of when the accounts don't say it already**, on the same days and with no less.
 - **Which account pays a card or a debt is not known**, so they count against all everyday money of their currency together. With a
   single account it is that one. A currency without everyday money is paid from that of the default currency, about.
 - **A card without a due day does not count**, because no day could be named.

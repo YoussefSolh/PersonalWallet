@@ -24,10 +24,10 @@
     <string name="subs_trial_then">Dernier jour gratuit : %1$s. Ensuite, le prix est de %2$s.</string>
     <string name="subs_suggested">Peut-être des abonnements</string>
     <string name="subs_yes">Abonnement</string>
-    <string name="subs_no">Ce n\'en est pas un</string>
+    <string name="subs_no">Pas un abonnement</string>
     <string name="subs_other_price">Dernier paiement : %1$s</string>
     <string name="subs_use_price">Prendre comme nouveau prix</string>
-    <string name="subs_end">Résilié</string>
+    <string name="subs_end">Marquer comme résilié</string>
     <string name="cd_subs_end">Marquer comme résilié : %1$s</string>
     <string name="subs_ended">Terminé : %1$s</string>
     <string name="subs_ended_title">Terminés</string>

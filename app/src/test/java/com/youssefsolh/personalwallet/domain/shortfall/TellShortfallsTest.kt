@@ -146,12 +146,13 @@ class TellShortfallsTest {
             val tellShortfalls = TellShortfallsUseCase(home.observeShortfalls, alerts)
 
             val told = mutableListOf<Pair<Long, Long>>()
+            val log = mutableListOf<String>()
             val first = home.day("2026-01-09")
             for (day in first..first + 180) {
                 val morning = LocalDays.start(day) + 9 * 3_600_000L
                 val before = store.balanceOf("bank")
                 addDue(morning).getOrThrow()
-                tellShortfalls(morning, isOn = true) { news -> told += news.map { day to it.day }; true }
+                tellShortfalls(morning, isOn = true) { news -> told += news.map { day to it.day }; log += news.map { "$day ${it.key} -${it.missing}" }; true }
                 for (rule in store.recurring.values.toList().filter { it.asksFirst }) {
                     rule.openDates(until = morning).forEach { answer.add(rule.id, it.index, morning).getOrThrow() }
                 }
@@ -162,7 +163,7 @@ class TellShortfallsTest {
                 if (random.nextInt(4) > 0) home.spend("${random.nextInt(1, 2 * perDay + 1)}", LocalDate.ofEpochDay(day).toString() + "T15:00")
             }
             told.zipWithNext { (day, about), (nextDay, nextAbout) ->
-                assertWithMessage("seed $seed").that(abs(about - nextAbout) > ShortfallNews.SAME_DAYS || nextDay - day >= ShortfallNews.REMEMBERED_DAYS).isTrue()
+                assertWithMessage("seed $seed: ${log}").that(abs(about - nextAbout) > ShortfallNews.SAME_DAYS || nextDay - day >= ShortfallNews.REMEMBERED_DAYS).isTrue()
             }
             // Six months, and never more than one a week
             assertWithMessage("seed $seed").that(told.size).isAtMost(26)

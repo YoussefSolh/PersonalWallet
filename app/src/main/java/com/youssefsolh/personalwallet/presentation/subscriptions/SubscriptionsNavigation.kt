@@ -19,11 +19,16 @@ import com.youssefsolh.personalwallet.presentation.navigation.from
 import com.youssefsolh.personalwallet.presentation.ui.common.asButton
 import com.youssefsolh.personalwallet.presentation.ui.common.markedWhileOpen
 import com.youssefsolh.personalwallet.presentation.ui.common.opening
+import com.youssefsolh.personalwallet.presentation.ui.screen.EditRecurringScreen
 import kotlinx.serialization.Serializable
 
 /** What the subscriptions cost. */
 @Serializable
 data object SubscriptionsRoute
+
+/** The form for a recurring transaction, for a new subscription. */
+@Serializable
+data object AddSubscriptionRoute
 
 fun NavGraphBuilder.subscriptionScreens(navController: NavHostController) {
     composable<SubscriptionsRoute> { entry ->
@@ -31,6 +36,10 @@ fun NavGraphBuilder.subscriptionScreens(navController: NavHostController) {
             onNavigateBack = { navController.from(entry) { popBackStack() } },
             onOpen = { route -> navController.from(entry) { navigate(route) } }
         )
+    }
+
+    composable<AddSubscriptionRoute> { entry ->
+        EditRecurringScreen(onNavigateBack = { navController.from(entry) { popBackStack() } }, asSubscription = true)
     }
 }
 

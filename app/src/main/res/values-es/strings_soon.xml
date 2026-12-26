@@ -5,7 +5,7 @@
     <string name="short_everyday">Tu dinero para el día a día en %1$s puede quedar por debajo de cero</string>
     <string name="short_missing">Falta el %1$s: %2$s</string>
     <string name="short_missing_low">Por debajo de lo que quieres mantener, el %1$s: %2$s</string>
-    <string name="short_worst">Lo máximo que falta, el %1$s: %2$s</string>
+    <string name="short_worst">La mayor falta, el %1$s: %2$s</string>
     <string name="short_cause">Previsto ese día: %1$s</string>
     <string name="short_doubtful">En los dos últimos meses entró dinero antes de ese día. No está previsto, así que no se cuenta. Un ingreso recurrente sí se cuenta.</string>
     <string name="short_together">Algunos de estos pagos no tienen cuenta asignada, así que todo el dinero del día a día en %1$s cuenta junto.</string>
@@ -24,10 +24,10 @@
     <string name="subs_trial_then">Último día gratis: %1$s. Después cuesta %2$s.</string>
     <string name="subs_suggested">Podrían ser suscripciones</string>
     <string name="subs_yes">Suscripción</string>
-    <string name="subs_no">No lo es</string>
+    <string name="subs_no">No es una suscripción</string>
     <string name="subs_other_price">Último pago: %1$s</string>
     <string name="subs_use_price">Usar como precio nuevo</string>
-    <string name="subs_end">Cancelada</string>
+    <string name="subs_end">Marcar como cancelada</string>
     <string name="cd_subs_end">Marcar como cancelada: %1$s</string>
     <string name="subs_ended">Terminada: %1$s</string>
     <string name="subs_ended_title">Terminadas</string>

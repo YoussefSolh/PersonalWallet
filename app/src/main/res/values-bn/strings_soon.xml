@@ -27,7 +27,7 @@
     <string name="subs_no">সাবস্ক্রিপশন নয়</string>
     <string name="subs_other_price">শেষবার দেওয়া হয়েছে: %1$s</string>
     <string name="subs_use_price">নতুন দাম হিসেবে নিন</string>
-    <string name="subs_end">বাতিল করেছি</string>
+    <string name="subs_end">বাতিল হিসেবে চিহ্নিত করুন</string>
     <string name="cd_subs_end">বাতিল হিসেবে চিহ্নিত করুন: %1$s</string>
     <string name="subs_ended">শেষ হয়েছে: %1$s</string>
     <string name="subs_ended_title">শেষ হয়েছে</string>
@@ -37,7 +37,7 @@
     <string name="subs_empty_title">এখনও কোনো সাবস্ক্রিপশন নেই</string>
     <string name="subs_empty_message">কোনো নিয়মিত খরচকে সাবস্ক্রিপশন হিসেবে চিহ্নিত করুন, তাহলে সবগুলোর মোট খরচ এখানে দেখবেন।</string>
     <string name="subs_add">সাবস্ক্রিপশন যোগ করুন</string>
-    <string name="subs_explained">এখানে এক বছরে 52 সপ্তাহ ধরা হয়। ফ্রি ট্রায়ালে থাকা সাবস্ক্রিপশন পরের দামে ধরা হয়। থামানো ও শেষ হওয়াগুলো ধরা হয় না।</string>
+    <string name="subs_explained">এখানে এক বছরে ৫২ সপ্তাহ ধরা হয়। ফ্রি ট্রায়ালে থাকা সাবস্ক্রিপশন পরের দামে ধরা হয়। থামানো ও শেষ হওয়াগুলো ধরা হয় না।</string>
     <string name="subs_load_failed">আপনার সাবস্ক্রিপশনগুলো লোড করা যায়নি।</string>
     <string name="subs_change_failed">এটি সেভ করা যায়নি।</string>
     <string name="subs_switch_message">আপনার অন্য সাবস্ক্রিপশনগুলোর সঙ্গে বছরের খরচসহ দেখায়</string>

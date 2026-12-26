@@ -27,7 +27,7 @@
     <string name="subs_no">不是订阅</string>
     <string name="subs_other_price">上次支付：%1$s</string>
     <string name="subs_use_price">设为新价格</string>
-    <string name="subs_end">已取消</string>
+    <string name="subs_end">标记为已取消</string>
     <string name="cd_subs_end">标记为已取消：%1$s</string>
     <string name="subs_ended">已结束：%1$s</string>
     <string name="subs_ended_title">已结束</string>
