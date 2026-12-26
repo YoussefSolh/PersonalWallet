@@ -277,4 +277,21 @@ class ReminderPlannerTest {
         planner().run { onAppShown(); onAppShown() }
         eventually { coVerify(exactly = 1) { notifier.coverLeftovers() } }
     }
+
+    @Test
+    fun `the runs are planned also when what was told can't be forgotten`() = runTest {
+        store.isNoteBroken = true
+        store.update { it.copy(evening = true, eveningTime = 21 * 60) }
+        planner().plan(time.at("2026-03-15T07:00"))
+        assertThat(planned).containsExactly("reminders_daily", time.at("2026-03-15T09:00"), "reminders_evening", time.at("2026-03-15T21:00"))
+    }
+
+    @Test
+    fun `after a restore a run of today is done again also when the notifications can't be removed`() = runTest {
+        every { notifier.removeAll() } throws IllegalStateException("busy")
+        store.dailyRun = day("2026-03-15")
+        val now = time.at("2026-03-15T14:00")
+        planner().startOver(now)
+        assertThat(planned["reminders_daily"]).isEqualTo(now)
+    }
 }
