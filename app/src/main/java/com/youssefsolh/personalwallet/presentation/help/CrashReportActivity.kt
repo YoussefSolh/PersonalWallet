@@ -48,7 +48,6 @@ class CrashReportActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        coveredNotice.onCreate()
         enableEdgeToEdge()
         val comesFirst = intent.getBooleanExtra(COMES_FIRST, false)
         setContent {

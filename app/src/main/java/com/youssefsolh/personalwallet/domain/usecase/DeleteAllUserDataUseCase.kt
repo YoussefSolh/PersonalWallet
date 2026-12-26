@@ -58,7 +58,7 @@ class DeleteAllUserDataUseCase @Inject constructor(
         resultOf { note.write(deletion) }
         try {
             // What fails keeps nothing else from going, and is told when all the rest is gone
-            val records = resultOf { transactionRunner.runInTransaction { userDataRepository.deleteEverything() } }
+            val records = resultOf { transactionRunner.runInTransaction { userDataRepository.deleteEverything() } }.also { it.getOrThrow() }
             val permission = resultOf { !deletion.givesBackPermission || giveBackPermission() }
             val rest = resultOf { deviceDataCleaner.forgetEverything(areRecordsGone = records.isSuccess) }
             records.getOrThrow()

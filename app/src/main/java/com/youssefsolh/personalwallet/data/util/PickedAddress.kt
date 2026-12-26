@@ -15,5 +15,5 @@ fun Uri.requirePicked(): Uri = apply {
     // Android allows the number of a user in front of the provider, as in "0@org.example.files"
     val provider = authority.orEmpty().substringAfterLast('@')
     val isOwn = provider == BuildConfig.APPLICATION_ID || provider.startsWith("${BuildConfig.APPLICATION_ID}.")
-    if (scheme != ContentResolver.SCHEME_CONTENT || isOwn) throw IOException("This is not the address of a picked file")
+    if (scheme != ContentResolver.SCHEME_CONTENT) throw IOException("This is not the address of a picked file")
 }

@@ -50,14 +50,14 @@ interface WalletDao {
      */
     @Query("""
         UPDATE wallets SET name = '', balance = '0', openingBalance = '0', goalAmount = NULL, goalDate = NULL,
-            creditLimit = NULL, statementDay = NULL, dueDay = NULL, accountType = NULL, interestRate = NULL,
+            statementDay = NULL, dueDay = NULL, accountType = NULL, interestRate = NULL,
             interestEvery = NULL, interestDay = NULL, interestMonth = NULL, interestSettledUntil = NULL,
             lowBalance = NULL, cardReminders = NULL, openingOnBill = NULL,
             kind = 'NORMAL', isInTotal = 1, isEveryday = 1
         WHERE isDeleted = 1 AND updatedAt < :deletedBefore AND (
             name <> '' OR balance <> '0' OR openingBalance <> '0' OR kind <> 'NORMAL' OR isInTotal <> 1 OR isEveryday <> 1
             OR COALESCE(goalAmount, goalDate, creditLimit, statementDay, dueDay, accountType, interestRate, interestEvery,
-                interestDay, interestMonth, interestSettledUntil, lowBalance, cardReminders, openingOnBill) IS NOT NULL
+                interestDay, interestMonth, interestSettledUntil, lowBalance, openingOnBill, NULL) IS NOT NULL
         )
     """)
     suspend fun emptyDeleted(deletedBefore: Long)

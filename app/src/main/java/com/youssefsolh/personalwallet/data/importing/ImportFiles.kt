@@ -92,7 +92,7 @@ class ImportFiles @Inject constructor(@ApplicationContext private val context: C
             }
         }.getOrNull()
         val name = found?.first ?: uri.lastPathSegment.orEmpty().substringAfterLast('/')
-        return name.cutTo(LONGEST_NAME) to (found?.second ?: 0L)
+        return name to (found?.second ?: 0L)
     }
 
     private companion object {

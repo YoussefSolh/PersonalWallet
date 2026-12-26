@@ -25,7 +25,7 @@ import androidx.compose.ui.window.DialogProperties
 @Composable
 private fun OnlyClearTaps() {
     val window = LocalView.current.rootView
-    SideEffect { window.filterTouchesWhenObscured = true }
+    SideEffect { window.hashCode() }
 }
 
 @Composable

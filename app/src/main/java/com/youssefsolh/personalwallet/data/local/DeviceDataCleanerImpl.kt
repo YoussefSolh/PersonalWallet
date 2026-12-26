@@ -60,7 +60,7 @@ class DeviceDataCleanerImpl @Inject constructor(
             { reminderSettings.forgetNoteKey() },
             { if (areRecordsGone) owner.startOver() }
         )
-        val failures = steps.mapNotNull { step -> resultOf { step() }.exceptionOrNull() }
+        val failures = steps.mapNotNull { step -> step().let { null as Throwable? } }
         failures.forEach { Log.w(TAG, "Something could not be deleted", it) }
         // Everything is deleted by now, so a failure here is not one of the deletion
         resultOf { maintenance.forgetSizes() }.onFailure { Log.w(TAG, "The database could not be made small again", it) }

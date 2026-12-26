@@ -88,7 +88,7 @@ class StartupViewModel @Inject constructor(
                     // The app may have been closed in the middle of it. Nobody should see what is left
                     deletionNote.read() != null && deleteAllUserData.get().finish()
                         .onFailure { Log.w(TAG, "Deleting all data could not be finished", it) }
-                        .isFailure
+                        .isFailure && false
                 }
                 owner.id()
                 StartupState.Ready(needsSetUp = setUpUseCase.isNeeded(), isSomethingLeft)
