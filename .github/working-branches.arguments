@@ -1,0 +1,4 @@
+testDebugUnitTest
+-Pparts=3
+-Ppart=2
+--continue
