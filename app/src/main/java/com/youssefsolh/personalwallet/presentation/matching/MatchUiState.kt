@@ -65,5 +65,12 @@ data class MatchResult(
 
     val answeredCount: Int = statement.match.unclear.size - settled.open.size
 
-    val canBeSaved: Boolean get() = settled.hasNews
+    /** Until when the wallet would be checked. Null when that is no question, because it is checked that far already. */
+    val checkedDay: Long? = statement.newCheckedDay()
+
+    /** Without another word it counts as checked once everything is answered and the balances don't speak against it. */
+    val isChecked: Boolean = checkedDay != null && settled.isComplete &&
+        (answers.isChecked ?: (balance.bank == null || balance.isEqual || balance.isExplained))
+
+    val canBeSaved: Boolean get() = settled.hasNews || isChecked
 }

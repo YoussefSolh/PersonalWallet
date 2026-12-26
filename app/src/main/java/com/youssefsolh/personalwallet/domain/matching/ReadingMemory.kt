@@ -9,8 +9,8 @@ data class RememberedReading(
     /** The names of the columns, as a checksum. Another table has to be looked at anew. */
     val columnNames: Int,
     val reading: FileReading,
-    /** The account in the file, where there were several. */
-    val account: String? = null
+    /** The account in the file, where there were several. Banks name it by its number, so this is only a checksum. */
+    val account: Int? = null
 ) {
     /** [found] is how the app reads the new file by itself. Null when that is another kind of table. */
     fun applyTo(found: FileReading, names: List<String>): FileReading? {
@@ -33,7 +33,7 @@ data class RememberedReading(
         /** Null for a table without names, because then nothing says that the next one is the same. */
         fun of(reading: FileReading, names: List<String>, account: String?): RememberedReading? =
             // The amount in question is nothing to keep outside the encrypted database
-            if (names.all { it.isEmpty() }) null else RememberedReading(checksum(names), reading.copy(unclearAmount = null), account)
+            if (names.all { it.isEmpty() }) null else RememberedReading(checksum(names), reading.copy(unclearAmount = null), account?.hashCode())
 
         private fun checksum(names: List<String>): Int = names.joinToString("\u0000").hashCode()
     }

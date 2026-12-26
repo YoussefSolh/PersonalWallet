@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -56,10 +57,10 @@ import com.youssefsolh.personalwallet.presentation.importing.Option
 import com.youssefsolh.personalwallet.presentation.importing.OptionDialog
 import com.youssefsolh.personalwallet.presentation.importing.ProblemRow
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
-import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.PageList
 import com.youssefsolh.personalwallet.presentation.ui.common.QuietButton
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
+import com.youssefsolh.personalwallet.presentation.ui.common.SwitchRow
 import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatCount
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
@@ -67,9 +68,11 @@ import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.formatPeriod
 import com.youssefsolh.personalwallet.presentation.ui.common.formatSignedMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.transactionTitle
+import com.youssefsolh.personalwallet.presentation.ui.icons.CategoryAvatar
 import com.youssefsolh.personalwallet.ui.theme.moneyColors
 
 private const val MOST_ROWS_IN_CARD = 20
+private const val LARGE_TEXT = 1.3f
 
 /** What the statement and the wallet have in common, what is missing on either side, and the balance at the end. */
 @Composable
@@ -98,6 +101,18 @@ internal fun ResultStep(result: MatchResult, fileName: String, actions: MatchAct
             }
         }
         item(key = "balance") { InPage { Balance(result, actions) } }
+        // As long as a question is open, nobody can say that it is checked
+        result.checkedDay?.takeIf { settled.isComplete }?.let { day ->
+            item(key = "checked") {
+                SwitchRow(
+                    title = stringResource(R.string.match_checked_title, formatDate(LocalDays.start(day))),
+                    subtitle = stringResource(R.string.match_checked_hint),
+                    checked = result.isChecked,
+                    onCheckedChange = actions.onChooseChecked,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+            }
+        }
         if (settled.found.isNotEmpty() || settled.corrections.isNotEmpty()) {
             item(key = "found") {
                 Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -176,7 +191,7 @@ private fun Summary(result: MatchResult, fileName: String, actions: MatchActions
     ImportCard(statement.wallet.displayName()) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                formatPeriod(LocalContext.current, LocalDays.start(statement.firstDay), LocalDays.start(statement.lastDay)),
+                formatPeriod(LocalContext.current, LocalDays.start(statement.firstDay), LocalDays.end(statement.lastDay)),
                 style = MaterialTheme.typography.bodyLarge
             )
             Text(
@@ -288,6 +303,8 @@ private fun Label(text: String) = Text(
 /** A line of the bank or a transaction, with a box in front of it where there is something to choose. */
 @Composable
 private fun PlainRow(title: String, detail: String, amount: String, checked: Boolean?, onChecked: (Boolean) -> Unit, onOpen: (() -> Unit)? = null) {
+    // With large text there is no room for a title next to an amount and a button
+    val isLarge = LocalDensity.current.fontScale > LARGE_TEXT
     val description = listOf(title, amount, detail).joinToString(stringResource(R.string.list_separator))
     Row(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
         if (checked != null) {
@@ -296,8 +313,9 @@ private fun PlainRow(title: String, detail: String, amount: String, checked: Boo
         Column(Modifier.weight(1f).padding(vertical = 4.dp)) {
             Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (isLarge) Text(amount, style = MaterialTheme.typography.titleSmall)
         }
-        Text(amount, modifier = Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleSmall)
+        if (!isLarge) Text(amount, modifier = Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleSmall)
         if (onOpen != null) {
             val spoken = stringResource(R.string.cd_match_open, title)
             TextButton(onClick = onOpen, modifier = Modifier.semantics { contentDescription = spoken }) { Text(stringResource(R.string.match_open)) }
