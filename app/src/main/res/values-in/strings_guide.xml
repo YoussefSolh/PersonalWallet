@@ -29,9 +29,11 @@
     <string name="guide_elsewhere">Apakah Anda punya uang di tempat lain, misalnya di rekening bank, di kartu, atau dalam mata uang lain? Ketuk di sini untuk menambahkannya. Aplikasi menyebut setiap tempat menyimpan uang sebagai dompet.</string>
     <string name="guide_wallet_name">Beri nama yang mudah Anda kenali, misalnya nama bank Anda.</string>
     <string name="guide_wallet_kind">Tempat seperti apa itu? Ketuk yang paling cocok.</string>
-    <string name="guide_wallet_balance">Berapa isinya sekarang? Aplikasi tidak terhubung ke bank Anda. Yang diketahuinya hanya yang Anda tulis di sini.</string>
+    <string name="guide_wallet_balance">Ketik jumlahnya. Aplikasi tidak terhubung ke bank Anda. Yang diketahuinya hanya yang Anda tulis di sini.</string>
+    <!-- Only for a credit card -->
+    <string name="guide_card_days">Tanggal berapa tagihan dicetak, dan tanggal berapa jatuh temponya? Keduanya ada di tagihan terakhir Anda. Aplikasi memerlukannya untuk mengingatkan Anda tepat waktu.</string>
     <string name="guide_wallet_currency">Jika mata uangnya lain, Anda bisa mengubahnya di sini.</string>
-    <string name="guide_wallet_save">Simpan, dan jumlahnya masuk ke total Anda.</string>
+    <string name="guide_wallet_save">Simpan, dan jumlahnya dihitung dalam total Anda.</string>
     <string name="guide_expense">Terakhir kali uang Anda dipakai untuk apa? Kopi, naik bus, belanja? Ketuk di sini untuk mencatatnya.</string>
     <string name="guide_expense_amount">Berapa harganya?</string>
     <string name="guide_expense_category">Untuk apa? Ketuk yang paling cocok.</string>
@@ -47,14 +49,20 @@
     <string name="guide_wallets_list">Ini semua dompet Anda. Ketuk salah satu untuk melihat apa yang masuk dan keluar.</string>
     <string name="guide_wallets_transfer">Saat Anda mengambil uang di ATM, uangnya hanya pindah tempat. Ketuk “%1$s” lalu pilih “%2$s” di bagian atas, supaya tidak dihitung sebagai pengeluaran.</string>
     <string name="guide_reminders_open">Pengingat ada di pengaturan. Ketuk di sini.</string>
+    <string name="guide_cards_open">Kartu kredit punya halaman sendiri untuk ini. Ketuk di sini.</string>
+    <string name="guide_cards_when">Pilih berapa lama sebelum jatuh tempo Anda ingin diberi tahu tentang tagihan. Anda bisa memilih beberapa.</string>
+    <string name="guide_cards_how">Dan di sini Anda pilih caranya: hanya di aplikasi, tanpa suara, seperti biasa, atau mendesak.</string>
+    <string name="guide_bell">Semua yang perlu dilihat ada di balik lonceng ini, juga saat ponsel Anda tidak menampilkan notifikasi.</string>
     <string name="guide_backup_open">Semua yang Anda catat hanya ada di perangkat ini. Cadangan mengembalikannya jika perangkat rusak atau hilang. Mulainya di pengaturan: ketuk di sini.</string>
     <string name="guide_backup_state">Di sini Anda langsung melihat apakah data Anda aman.</string>
     <string name="guide_backup_folder">Pilih sebuah folder, dan aplikasi menyimpan cadangan di sana dengan sendirinya.</string>
     <string name="guide_backup_drive">Atau biarkan cadangan disimpan ke Google Drive Anda sendiri. Cadangan tetap aman walaupun perangkat ini sudah tidak ada.</string>
     <string name="guide_backup_password">Dengan sandi, tidak ada orang lain yang bisa membaca cadangan Anda. Catat di tempat yang aman, karena tanpa sandi itu Anda juga tidak bisa membukanya.</string>
     <string name="guide_budget_open">Anggaran adalah batas yang Anda tentukan sendiri, misalnya untuk makan di luar. Ketuk di sini untuk menambahkannya.</string>
+    <string name="guide_budget_purpose">Batas itu untuk apa? Pilih satu kategori, atau semua pengeluaran Anda.</string>
     <string name="guide_budget_amount">Paling banyak berapa yang ingin Anda belanjakan?</string>
-    <string name="guide_budget_save">Simpan. Setelah itu Anda melihat sisanya di sini. Tidak ada yang diblokir.</string>
+    <string name="guide_budget_save">Simpan. Setelah itu aplikasi menunjukkan berapa sisanya. Tidak ada yang pernah diblokir.</string>
+    <string name="guide_budget_list">Di sini Anda melihat sisa setiap anggaran. Ketuk salah satu untuk melihat dipakai untuk apa.</string>
     <string name="guide_entry_open">Ada cara yang lebih cepat untuk mencatat. Ketuk di sini dulu.</string>
     <!-- %1$s is an example of a sentence: coffee 3.50 yesterday cash -->
     <string name="guide_entry_sentence">Ketuk ini untuk menulis seperti Anda mengucapkannya, misalnya “%1$s”. Aplikasi mengisi formulirnya untuk Anda.</string>
@@ -87,6 +95,7 @@
     <string name="manual_entries_2">Jumlah dan kategori sudah cukup. Jika mau, tambahkan deskripsi, tanggal lain, tag, atau foto struk.</string>
     <string name="manual_entries_3">Ketuk sebuah transaksi di daftar untuk melihat semuanya. Di sana Anda bisa mengedit, mengulang, atau menghapusnya.</string>
     <string name="manual_entries_4">Terhapus tanpa sengaja? Selama 30 hari Anda bisa mengembalikannya: buka “%2$s” di menu “%1$s”.</string>
+    <string name="manual_entries_5">Setiap kategori punya ikon dan warna yang bisa Anda ubah di %1$s, pada “%2$s”. Jika Anda lebih suka emoji daripada ikon gambar, pilih di sana pada “%3$s”.</string>
 
     <string name="manual_wallets_title">Rekening, kartu, dan uang tunai</string>
     <string name="manual_wallets_summary">Satu dompet untuk setiap tempat menyimpan uang</string>
@@ -111,8 +120,10 @@
     <string name="manual_reminders_title">Pengingat</string>
     <string name="manual_reminders_summary">Tahu tentang tagihan sebelum jatuh tempo</string>
     <string name="manual_reminders_1">Di %1$s, buka “%2$s” lalu pilih apa yang ingin diingatkan, dan kapan.</string>
-    <string name="manual_reminders_2">Ponsel Anda lalu bertanya apakah aplikasi boleh mengirim notifikasi. Jika Anda tidak mau, “%1$s” tetap menampilkan apa yang harus dibayar.</string>
-    <string name="manual_reminders_3">Android menghemat baterai dan bisa menampilkan pengingat sedikit lebih lambat dari waktu yang Anda pilih.</string>
+    <string name="manual_reminders_2">Untuk tagihan kartu kredit, Anda pilih berapa hari sebelumnya, seberapa sering, dan seberapa keras. Setiap kartu bisa berbeda: ketuk “%1$s” di halaman kartu itu.</string>
+    <string name="manual_reminders_3">Ponsel Anda lalu bertanya apakah aplikasi boleh mengirim notifikasi. Jika Anda tidak mau, lonceng di “%1$s” tetap menampilkan semua yang harus dibayar, juga sisanya jika Anda baru membayar sebagian tagihan kartu.</string>
+    <string name="manual_reminders_4">Android menghemat baterai dan bisa menampilkan pengingat sedikit lebih lambat dari waktu yang Anda pilih.</string>
+    <string name="manual_reminders_5">Untuk setiap rekening Anda bisa mengisi berapa yang ingin Anda sisakan di dalamnya. Jika kurang dari itu, aplikasi memberi tahu sekali, tanpa suara.</string>
 
     <string name="manual_debts_title">Pinjam-meminjam</string>
     <string name="manual_debts_summary">Siapa berutang kepada siapa, dan berapa sisanya</string>

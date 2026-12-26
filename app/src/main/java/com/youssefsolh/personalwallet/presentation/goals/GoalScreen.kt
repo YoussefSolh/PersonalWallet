@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.goals
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,13 +13,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.EventRepeat
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -42,7 +36,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -68,7 +62,6 @@ import com.youssefsolh.personalwallet.presentation.home.rememberOpenTransaction
 import com.youssefsolh.personalwallet.presentation.home.transactionActions
 import com.youssefsolh.personalwallet.presentation.home.transactionDays
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
-import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.DiscardDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.GoOnWhenSaved
@@ -81,6 +74,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown
 import com.youssefsolh.personalwallet.presentation.ui.common.asButton
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
+import com.youssefsolh.personalwallet.presentation.ui.icons.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.screen.labelRes
 
 /** Where the page of a goal leads. */
@@ -226,9 +220,9 @@ private fun GoalMenu(goal: SavingsGoal, actions: GoalActions, navigation: GoalNa
     var isOpen by remember { mutableStateOf(false) }
 
     @Composable
-    fun Item(text: String, icon: ImageVector, onClick: () -> Unit) = DropdownMenuItem(
+    fun Item(text: String, @DrawableRes icon: Int, onClick: () -> Unit) = DropdownMenuItem(
         text = { Text(text) },
-        leadingIcon = { Icon(icon, contentDescription = null) },
+        leadingIcon = { Icon(painterResource(icon), contentDescription = null) },
         onClick = {
             isOpen = false
             onClick()
@@ -237,16 +231,16 @@ private fun GoalMenu(goal: SavingsGoal, actions: GoalActions, navigation: GoalNa
 
     Box {
         IconButton(onClick = { isOpen = true }) {
-            Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.action_more))
+            Icon(painterResource(R.drawable.symbol_more_vert), contentDescription = stringResource(R.string.action_more))
         }
         DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
             if (goal.isFinished) {
-                Item(stringResource(R.string.goal_reopen), Icons.Default.Refresh, actions.onReopen)
+                Item(stringResource(R.string.goal_reopen), R.drawable.symbol_refresh, actions.onReopen)
             } else {
-                Item(stringResource(R.string.goal_edit), Icons.Default.Edit, navigation.onEdit)
-                Item(stringResource(R.string.goal_finish), Icons.Default.CheckCircle, actions.onFinish)
+                Item(stringResource(R.string.goal_edit), R.drawable.symbol_edit, navigation.onEdit)
+                Item(stringResource(R.string.goal_finish), R.drawable.symbol_check_circle, actions.onFinish)
             }
-            Item(stringResource(R.string.goal_delete), Icons.Default.Delete, actions.onDelete)
+            Item(stringResource(R.string.goal_delete), R.drawable.symbol_delete, actions.onDelete)
         }
     }
 }
@@ -345,7 +339,7 @@ private fun LazyListScope.regularTransfers(state: GoalUiState, navigation: GoalN
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Icon(Icons.Default.EventRepeat, contentDescription = null)
+                Icon(painterResource(R.drawable.symbol_event_repeat), contentDescription = null)
                 Column(modifier = Modifier.weight(1f)) {
                     Text(stringResource(R.string.goal_regular_title), style = MaterialTheme.typography.titleSmall)
                     Text(regularTransferText(transfer), style = MaterialTheme.typography.bodyMedium)

@@ -1,7 +1,10 @@
 package com.youssefsolh.personalwallet.screenshot
 
 import androidx.compose.runtime.Composable
+import com.youssefsolh.personalwallet.domain.model.CardReminderPlan
 import com.youssefsolh.personalwallet.domain.usecase.CardOverview
+import com.youssefsolh.personalwallet.presentation.alerts.CardPlanUiState
+import com.youssefsolh.personalwallet.presentation.alerts.CardRemindersLineContent
 import com.youssefsolh.personalwallet.presentation.cards.PayCardActions
 import com.youssefsolh.personalwallet.presentation.cards.PayCardContent
 import com.youssefsolh.personalwallet.presentation.cards.PayCardUiState
@@ -37,7 +40,8 @@ class CardPicturesTest : ScreenPictures() {
             onAddTransaction = {},
             onTransfer = {},
             onEditWallet = {},
-            card = card
+            card = card,
+            cardReminders = { CardRemindersLineContent(CardPlanUiState(CardReminderPlan(), card.card), onOpen = {}, onAllow = {}) }
         )
     }
 

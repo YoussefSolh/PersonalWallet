@@ -119,6 +119,7 @@ fun NumberField(
     val input = remember(style, decimals, allowNegative) { AmountInput(decimals, style, allowNegative) }
     val state = remember { NumberFieldState(value) }
     state.follow(value)
+    val room = rememberLabelRoom()
 
     // The place for the symbol is there from the start. One that is added to a text field later stays invisible
     val besideNumber: (@Composable () -> Unit)? = symbol?.let { { Text(if (it.isBlank()) "" else style.besideNumber(it)) } }
@@ -128,9 +129,10 @@ fun NumberField(
         OutlinedTextField(
             value = state.field,
             onValueChange = { state.change(it, input)?.let(onValueChange) },
-            label = { FieldLabel(label, spokenLabel) },
+            label = { FieldLabel(label, spokenLabel, room) },
             modifier = modifier
                 .fillMaxWidth()
+                .below(room)
                 .showsProblem(error)
                 .then(if (onDone == null) Modifier.goesOnWithEnter() else Modifier),
             enabled = enabled,

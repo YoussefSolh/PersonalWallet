@@ -13,9 +13,9 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.usecase.SavedEntry
 import com.youssefsolh.personalwallet.domain.util.PaymentPlanner
 import com.youssefsolh.personalwallet.domain.util.personKey
-import kotlinx.coroutines.flow.first
 import java.math.BigDecimal
 import java.math.RoundingMode
+import kotlinx.coroutines.flow.first
 // Entries and debts: what somebody writes down, changes, deletes and takes back
 
 suspend fun Person.write(type: TransactionType) {

@@ -116,9 +116,17 @@ private fun RunningTour(
         }
     }
     GoOnWhenDone(progress, moveKey, isReady, targets, viewModel)
+    // The form could not be saved, and shows why. Then the tour steps aside until the user has dealt with it
+    var isStuck by remember(moveKey, isHere) { mutableStateOf(false) }
+    LaunchedEffect(moveKey, isHere) {
+        if (!isHere || move.action != GuideAction.SAVE) return@LaunchedEffect
+        snapshotFlow { targets.triesToSave }.drop(1).first()
+        delay(PATIENCE_MS)
+        isStuck = true
+    }
 
     if (isHere) {
-        if (!isReady) return
+        if (!isReady || isStuck) return
         val bounds = targets.bounds
         if (move.target != null && bounds == null) return
         GuideOverlay(
@@ -128,6 +136,7 @@ private fun RunningTour(
                     ?.let { stringResource(R.string.guide_step, progress.number(facts), it) },
                 action = move.action,
                 isEnd = progress.isEnd(facts),
+                canGoOn = !move.isNeeded || (move.target != null && targets.doneAt(move.target) != null),
                 hasNotNow = move.action != GuideAction.LOOK || !progress.isLastMove(),
                 key = progress.asKey()
             ),
@@ -135,6 +144,9 @@ private fun RunningTour(
             actions = GuideBubbleActions(viewModel::next, viewModel::nextStep, viewModel::end)
         )
         BringIntoView(move.target, targets)
+    } else if (place?.isForm == true) {
+        // Nothing may lie over the button that saves it. Closed, it leads back by itself
+        return
     } else if (!progress.opens || isKept) {
         GuideSheet(
             title = null,

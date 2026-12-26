@@ -28,6 +28,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.presentation.guide.GuideTarget
+import com.youssefsolh.personalwallet.presentation.guide.LocalGuideTargets
+import com.youssefsolh.personalwallet.presentation.guide.guideTarget
 
 /** The button that saves a form. [shortText] is for the top bar, where there is little room. */
 class FormButton(
@@ -35,6 +38,10 @@ class FormButton(
     val onClick: () -> Unit,
     val isBusy: Boolean = false,
     val shortText: String? = null,
+    /** Whether it has done its work. The page closes then. */
+    val isSaved: Boolean = false,
+    /** What a tour calls it. */
+    val target: GuideTarget? = null,
     /** What it does goes on when the page is closed, so nobody has to stay for it. */
     val goesOnAlone: Boolean = false
 )
@@ -73,8 +80,11 @@ fun FormPage(
     fields: @Composable FormScope.() -> Unit
 ) {
     val problems = remember { FormProblems() }
+    val guide = LocalGuideTargets.current
+    val marked = if (button.target == null) Modifier else Modifier.guideTarget(button.target, done = true.takeIf { button.isSaved })
     val onSave = {
         problems.onTryToSave()
+        guide?.onTriedToSave()
         button.onClick()
     }
     val leave = stayWhileSaving(button.isBusy && !button.goesOnAlone, onNavigateBack)
@@ -91,7 +101,7 @@ fun FormPage(
                         SaveButton(
                             onClick = onSave,
                             busy = button.isBusy,
-                            modifier = Modifier.padding(horizontal = 8.dp),
+                            modifier = Modifier.padding(horizontal = 8.dp).then(marked),
                             text = button.shortText ?: stringResource(R.string.action_save)
                         )
                     }
@@ -127,7 +137,7 @@ fun FormPage(
                             text = button.text,
                             onClick = onSave,
                             busy = button.isBusy,
-                            modifier = Modifier.padding(top = 8.dp)
+                            modifier = Modifier.padding(top = 8.dp).then(marked)
                         )
                     }
                     belowButton()

@@ -1,13 +1,13 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
-import com.youssefsolh.personalwallet.domain.util.isGoal
-import com.youssefsolh.personalwallet.domain.util.resultOf
-import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.error.DomainError
+import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.repository.DebitCardRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
+import com.youssefsolh.personalwallet.domain.util.isGoal
+import com.youssefsolh.personalwallet.domain.util.resultOf
 import javax.inject.Inject
 
 /**

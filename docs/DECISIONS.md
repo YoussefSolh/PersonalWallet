@@ -169,6 +169,45 @@ fine, but it should be made on purpose.
   It has one category, because every instalment is one recurring expense; the form says so where splitting would be.
   Paying the rest at once adds one expense of today. Someone who made a mistake deletes it and enters it again.
 
+## Notifications
+
+- **A card bill is told of three days before, on the due day and once more on the day after.** That is what the app
+  suggests, at nine in the morning. Whoever has ever changed a reminder in an earlier version keeps exactly what was chosen.
+- **There is one plan for all cards, and a card can have its own**, kept with the card and so in backups. The time of the
+  day is one for all reminders: with several, the app would have to be woken several times a day.
+- **Never before the bill is made**, because until then nobody knows how much it will be. "14 days before" falls on the
+  first day of the bill when there are only ten.
+- **Every day until it is paid begins on the due day**, not with the first reminder. Otherwise the days chosen before it
+  would mean nothing.
+- **A paid bill is told of no more.** "Already paid" opens the transfer, filled in. If less was paid than
+  the bill asks for, the rest stays in the list, and the phone tells of it once more, on the due day: it can cost a fee. That
+  holds as long as the transfer is there. If it is deleted or undone, all the reminders are back.
+- **Nothing is booked from the notification of a card.** The app can't know when and from where it was paid.
+- **"Remind me tomorrow"** brings the bill back with the other reminders of that day. It adds one and takes none away.
+- **Only in the app, quiet, normal, urgent** are groups of their own, because Android lets the app decide only once how
+  loud a group is. "Normal" is the group there was before. Whoever has silenced that one in the phone's settings hears of
+  no card bill through another. Urgent comes up over other apps, but never fills the screen.
+- **No exact alarm.** A reminder may come late, and much later when the app has not been opened for days, because Android
+  saves the battery. The settings say so, and that a widget helps.
+- **The days are counted by the calendar of the phone.** What was missed while it was off is told once, with what holds
+  now, and nothing is told twice on one day, whatever the clock or the time zone does.
+- **A weekend moves no date.** The notification only says that banks may be closed. Which days are the weekend depends on
+  the region of the phone.
+- **The amount is only as right as what was written down**, so before the due day the notification asks whether it
+  matches the bank.
+- **The app asks for the permission** when the first due day was entered or the bell is tapped, once, and never at the first
+  start. If it was refused, the page of the card says that reminders are only in the app.
+- **The list behind the bell is worked out from the data.** Only what was seen, cleared, put off or answered is kept, as ids
+  and days. So nothing in it can be out of date, and what is dealt with is gone by itself. Something that was cleared
+  comes back for a new reason: the next day of the plan, or a budget that is now over its limit.
+- **A low balance is told of quietly and once**, and again only after there was enough in the account. The app looks once a
+  day, with the other reminders, so a balance that is low for some hours goes unmentioned.
+- **Interest to enter and a debit card that expires are only in the app.** They can wait until the app is
+  opened, and notifications that can wait make people silence those that can't.
+- **An empty list does not say that nothing is due** when a card has no due day. It names the card.
+- **Home still has one notice at a time.** The bill of a card is one from seven days before it is due.
+  Interest comes after everything that is due.
+
 ## Left until pay day
 
 - **The number** is the money in the wallets that count towards the total, without savings goals and cards, less
@@ -343,6 +382,21 @@ fine, but it should be made on purpose.
 - **The manual** has the questions that were on the help page, each in one chapter. Its texts take the names
   of buttons and pages from the app, so they can't differ. The small drawings are made of the app's own
   parts and have no words, so they need no translation.
+
+## Icons and colors
+
+- **Icons are Google's Material Symbols**, rounded, in one weight and one size, as drawable resources.
+  `scripts/import_symbols.py` fetches them. A filled one stands only for what is chosen, such as the tab that is open.
+- **Categories and goals have drawn icons**, because emoji look different on every phone and next to each other
+  like a rainbow. Every icon stands in the same shape, on a quiet ground.
+- **What is saved is still an emoji.** `CategoryIcon` says which icon is drawn for it. So old backups, exported
+  tables and older versions of the app work as before, and nobody loses anything by going back to emoji.
+- **An emoji without a drawn icon stays an emoji.** It was chosen for what it shows, and the nearest icon would
+  be a guess.
+- **Nine tones instead of any color.** A category keeps the color it is saved with and is shown in the nearest
+  tone. All tones are equally strong, and an icon has a contrast of at least 4.5 to its ground in both themes.
+  They don't follow the wallpaper, so a category always looks the same. Goals have no color and do follow it.
+- **The name of a goal's wallet begins with its emoji** wherever only the name is shown, as in a choice of wallets.
 
 ## Forms and deleting
 

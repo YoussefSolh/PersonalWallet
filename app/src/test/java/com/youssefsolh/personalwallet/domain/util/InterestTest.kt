@@ -5,10 +5,10 @@ import com.youssefsolh.personalwallet.domain.model.AccountType
 import com.youssefsolh.personalwallet.domain.model.InterestPeriod
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
-import org.junit.Test
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.ZoneId
+import org.junit.Test
 
 class InterestTest {
 

@@ -10,11 +10,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Label
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
@@ -33,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -58,13 +54,13 @@ import com.youssefsolh.personalwallet.domain.util.tagNamed
 import com.youssefsolh.personalwallet.domain.util.tidyTag
 import com.youssefsolh.personalwallet.domain.util.withoutTag
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
-import javax.inject.Inject
 
 /** The tags that can be chosen in a form: all that are in use. */
 @HiltViewModel
@@ -119,14 +115,14 @@ fun EntryTagsRow(tags: List<String>, onRemove: (String) -> Unit, onAdd: () -> Un
                 onClick = { onRemove(tag) },
                 label = { Text(tag) },
                 modifier = Modifier.semantics { contentDescription = description },
-                trailingIcon = { Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(InputChipDefaults.IconSize)) }
+                trailingIcon = { Icon(painterResource(R.drawable.symbol_close), contentDescription = null, modifier = Modifier.size(InputChipDefaults.IconSize)) }
             )
         }
         AssistChip(
             onClick = onAdd,
             label = { Text(stringResource(R.string.tag_add)) },
             leadingIcon = {
-                Icon(Icons.AutoMirrored.Filled.Label, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize))
+                Icon(painterResource(R.drawable.symbol_label), contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize))
             }
         )
     }
@@ -224,7 +220,7 @@ private fun TagChips(choice: TagChoice, known: List<UsedTag>, onChange: (TagChoi
             AssistChip(
                 onClick = { onChange(choice.withTyped(known)) },
                 label = { Text(stringResource(R.string.tag_add_named, tag)) },
-                leadingIcon = { Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) }
+                leadingIcon = { Icon(painterResource(R.drawable.symbol_add), contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) }
             )
         }
         offered.forEach { tag ->
@@ -235,7 +231,7 @@ private fun TagChips(choice: TagChoice, known: List<UsedTag>, onChange: (TagChoi
                 label = { Text(tag) },
                 enabled = isChosen || !choice.isFull,
                 leadingIcon = if (isChosen) {
-                    { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
+                    { Icon(painterResource(R.drawable.symbol_check), contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
                 } else {
                     null
                 }

@@ -6,6 +6,8 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import com.youssefsolh.personalwallet.domain.model.CardReminderPlan
 import com.youssefsolh.personalwallet.domain.model.ReminderSettings
 import com.youssefsolh.personalwallet.domain.repository.ReminderStore
 import kotlinx.coroutines.flow.Flow
@@ -25,9 +27,12 @@ class ReminderSettingsStore @Inject constructor(private val store: DataStore<Pre
             val changed = change(read(stored))
             stored[BILLS] = changed.bills
             stored[DEBTS] = changed.debts
-            stored[CARDS] = changed.cards
+            // The switch of the earlier versions goes along with it
+            stored[CARDS] = changed.card.isOn
+            stored[CARD_PLAN] = changed.card.toText()
             stored[DAYS_BEFORE] = changed.daysBefore
             stored[ADDED] = changed.added
+            stored[LOW_BALANCE] = changed.lowBalance
             stored[EVENING] = changed.evening
             stored[MORNING_TIME] = changed.morningTime
             stored[EVENING_TIME] = changed.eveningTime
@@ -39,13 +44,22 @@ class ReminderSettingsStore @Inject constructor(private val store: DataStore<Pre
         return ReminderSettings(
             bills = stored[BILLS] ?: default.bills,
             debts = stored[DEBTS] ?: default.debts,
-            cards = stored[CARDS] ?: default.cards,
+            card = CardReminderPlan.from(stored[CARD_PLAN]) ?: earlierPlan(stored) ?: default.card,
             daysBefore = stored[DAYS_BEFORE]?.takeIf { it in ReminderSettings.DAYS_BEFORE } ?: default.daysBefore,
             added = stored[ADDED] ?: default.added,
+            lowBalance = stored[LOW_BALANCE] ?: default.lowBalance,
             evening = stored[EVENING] ?: default.evening,
             morningTime = stored[MORNING_TIME]?.takeIf { it in ReminderSettings.MINUTES_OF_DAY } ?: default.morningTime,
             eveningTime = stored[EVENING_TIME]?.takeIf { it in ReminderSettings.MINUTES_OF_DAY } ?: default.eveningTime
         )
+    }
+
+    /**
+     * What the user had chosen before there were plans. All settings were written together, so without this number nobody
+     * has ever changed one, and what the app suggests now holds.
+     */
+    private fun earlierPlan(stored: Preferences): CardReminderPlan? = stored[DAYS_BEFORE]?.let { days ->
+        CardReminderPlan.asBefore(isOn = stored[CARDS] ?: true, daysBefore = days.takeIf { it in ReminderSettings.DAYS_BEFORE } ?: 0)
     }
 
     override suspend fun lastDailyRun(): Long? = store.data.first()[LAST_DAILY_RUN]
@@ -64,8 +78,10 @@ class ReminderSettingsStore @Inject constructor(private val store: DataStore<Pre
         val BILLS = booleanPreferencesKey("reminders_bills")
         val DEBTS = booleanPreferencesKey("reminders_debts")
         val CARDS = booleanPreferencesKey("reminders_cards")
+        val CARD_PLAN = stringPreferencesKey("reminders_card_plan")
         val DAYS_BEFORE = intPreferencesKey("reminders_days_before")
         val ADDED = booleanPreferencesKey("reminders_added")
+        val LOW_BALANCE = booleanPreferencesKey("reminders_low_balance")
         val EVENING = booleanPreferencesKey("reminders_evening")
         val MORNING_TIME = intPreferencesKey("reminders_morning_time")
         val EVENING_TIME = intPreferencesKey("reminders_evening_time")

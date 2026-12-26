@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.presentation.ui.common
 
 import android.content.Context
 import android.view.accessibility.AccessibilityManager
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -15,10 +16,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -31,7 +28,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -40,26 +36,22 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
 import com.youssefsolh.personalwallet.R
-import com.youssefsolh.personalwallet.presentation.ui.icons.PictureShape
 import com.youssefsolh.personalwallet.ui.HoldStartScreen
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -76,7 +68,7 @@ fun LoadingState(modifier: Modifier = Modifier) {
 /** What a list shows when it has nothing in it, with an optional button for the next step. */
 @Composable
 fun EmptyState(
-    icon: ImageVector,
+    @DrawableRes icon: Int,
     title: String,
     message: String,
     modifier: Modifier = Modifier,
@@ -122,7 +114,7 @@ fun ErrorState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
     ) {
-        StateIcon(Icons.Default.ErrorOutline, isError = true)
+        StateIcon(R.drawable.symbol_error, isError = true)
         Text(
             text = stringResource(R.string.state_error_title),
             style = MaterialTheme.typography.titleMedium,
@@ -143,7 +135,7 @@ fun ErrorState(
 
 /** The symbol above the words of a screen that has only words to show: an empty, failed or locked one. */
 @Composable
-fun StateIcon(icon: ImageVector, isError: Boolean = false) {
+fun StateIcon(@DrawableRes icon: Int, isError: Boolean = false) {
     val colors = MaterialTheme.colorScheme
     // The words matter more, and what can be done
     val isSmall = isWindowLow()
@@ -154,7 +146,7 @@ fun StateIcon(icon: ImageVector, isError: Boolean = false) {
         contentAlignment = Alignment.Center
     ) {
         Icon(
-            imageVector = icon,
+            painter = painterResource(icon),
             contentDescription = null,
             modifier = Modifier.size(if (isSmall) 24.dp else 40.dp),
             tint = if (isError) colors.onErrorContainer else colors.onSecondaryContainer
@@ -215,7 +207,7 @@ fun PageTitle(text: String) =
 fun BackButton(onClick: () -> Unit) {
     IconButton(onClick = onClick) {
         Icon(
-            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+            painter = painterResource(R.drawable.symbol_arrow_back),
             contentDescription = stringResource(R.string.action_back)
         )
     }
@@ -229,7 +221,7 @@ fun BackButton(onClick: () -> Unit) {
 fun AddButton(label: String, onClick: () -> Unit) {
     ExtendedFloatingActionButton(
         onClick = onClick,
-        icon = { Icon(Icons.Default.Add, contentDescription = label) },
+        icon = { Icon(painterResource(R.drawable.symbol_add), contentDescription = label) },
         text = { Text(label) }
     )
 }
@@ -263,32 +255,6 @@ fun SectionHeading(text: String, modifier: Modifier = Modifier) {
         style = MaterialTheme.typography.titleMedium,
         modifier = modifier.semantics { heading() }
     )
-}
-
-/** A category's emoji on its colour. The emoji is decoration; the name next to it is what gets read out. */
-@Composable
-fun CategoryAvatar(
-    icon: String,
-    colorHex: String?,
-    modifier: Modifier = Modifier,
-    size: Dp = 48.dp
-) {
-    // Sized in dp, and with a style of its own because the height of a line grows with the font
-    // setting too: either would push the emoji out of its box
-    val style = TextStyle(fontSize = with(LocalDensity.current) { (size * 0.5f).toSp() })
-    Surface(
-        modifier = modifier.size(size),
-        shape = PictureShape,
-        color = parseColorOrNull(colorHex) ?: MaterialTheme.colorScheme.primaryContainer
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(
-                text = icon,
-                style = style,
-                modifier = Modifier.clearAndSetSemantics { }
-            )
-        }
-    }
 }
 
 /** A "#RRGGBB" colour, or null when the text is not a colour (for example from an edited backup). */

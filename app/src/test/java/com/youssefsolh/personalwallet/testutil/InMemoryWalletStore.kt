@@ -24,9 +24,9 @@ import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.util.TagsInUse
 import com.youssefsolh.personalwallet.domain.util.usedTags
+import java.math.BigDecimal
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
-import java.math.BigDecimal
 
 /**
  * In-memory stand-in for the Room-backed repositories. [runner] snapshots state and

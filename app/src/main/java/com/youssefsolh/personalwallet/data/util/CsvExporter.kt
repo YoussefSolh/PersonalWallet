@@ -17,11 +17,11 @@ import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.DebitCardRepository
 import com.youssefsolh.personalwallet.domain.util.resultOf
-import kotlinx.coroutines.flow.first
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Provider
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.first
 
 /**
  * Writes a wallet's transactions to a CSV file that can be shared with another app. It has the

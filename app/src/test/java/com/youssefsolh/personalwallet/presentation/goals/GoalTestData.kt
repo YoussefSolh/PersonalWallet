@@ -23,8 +23,8 @@ import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import com.youssefsolh.personalwallet.testutil.photosOf
 import io.mockk.coEvery
 import io.mockk.mockk
-import kotlinx.coroutines.flow.flowOf
 import java.math.BigDecimal
+import kotlinx.coroutines.flow.flowOf
 
 /** The view models of the goals on the real rules, with the data in memory. */
 class GoalTestData {

@@ -34,6 +34,15 @@ class LookSettingsTest {
     }
 
     @Test
+    fun `icons are drawn until emoji are chosen`() = runTest(UnconfinedTestDispatcher()) {
+        val settings = LookSettings(MemoryStore(), flowOf(ThemeMode.SYSTEM), backgroundScope)
+        assertThat(settings.look.value!!.drawnIcons).isTrue()
+
+        settings.setDrawnIcons(false)
+        assertThat(settings.look.value!!.drawnIcons).isFalse()
+    }
+
+    @Test
     fun `the look is unknown until both settings have been read`() = runTest(UnconfinedTestDispatcher()) {
         val themeMode = MutableSharedFlow<ThemeMode>()
         val settings = LookSettings(MemoryStore(), themeMode, backgroundScope)

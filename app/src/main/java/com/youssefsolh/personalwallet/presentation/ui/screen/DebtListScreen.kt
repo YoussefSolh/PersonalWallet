@@ -11,8 +11,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Handshake
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -142,7 +140,7 @@ fun DebtListContent(
             )
 
             state.debts.isEmpty() && people.open.isEmpty() && people.settled.isEmpty() -> EmptyState(
-                icon = Icons.Default.Handshake,
+                icon = R.drawable.symbol_handshake,
                 title = stringResource(R.string.debts_empty_title),
                 message = stringResource(R.string.debts_empty_message),
                 modifier = Modifier.padding(padding).verticalScroll(rememberScrollState())

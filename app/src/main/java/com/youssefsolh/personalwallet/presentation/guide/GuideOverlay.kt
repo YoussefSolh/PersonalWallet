@@ -78,6 +78,8 @@ data class GuideBubble(
     val isEnd: Boolean = false,
     /** "Not now" would do the same as the button that goes on. */
     val hasNotNow: Boolean = true,
+    /** False as long as something is missing that the form needs. */
+    val canGoOn: Boolean = true,
     /** Tells one move from another, to ask for each anew what was read. */
     val key: Any = text
 ) {
@@ -86,7 +88,7 @@ data class GuideBubble(
     internal val goOn: Int?
         get() = when (action) {
             GuideAction.OPEN, GuideAction.SAVE -> null
-            GuideAction.FILL, GuideAction.CHOOSE -> R.string.guide_next
+            GuideAction.FILL, GuideAction.CHOOSE -> R.string.guide_next.takeIf { canGoOn }
             GuideAction.LOOK -> if (isEnd) R.string.guide_done else R.string.guide_next
             GuideAction.ASK -> R.string.guide_yes
         }

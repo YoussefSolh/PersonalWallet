@@ -9,10 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -35,6 +31,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
@@ -156,10 +153,10 @@ fun PersonDebtContent(
                 actions = {
                     if (row != null && state.loadError == null) {
                         IconButton(onClick = onEdit) {
-                            Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.action_edit))
+                            Icon(painterResource(R.drawable.symbol_edit), contentDescription = stringResource(R.string.action_edit))
                         }
                         IconButton(onClick = { confirmingDelete = true }) {
-                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.action_delete))
+                            Icon(painterResource(R.drawable.symbol_delete), contentDescription = stringResource(R.string.action_delete))
                         }
                     }
                 }
@@ -323,7 +320,7 @@ private fun PaymentRow(payment: DebtPayment, unit: MoneyUnit, enabled: Boolean, 
             )
         }
         IconButton(onClick = onDelete, enabled = enabled) {
-            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.cd_debt_payment_delete, amount, date))
+            Icon(painterResource(R.drawable.symbol_delete), contentDescription = stringResource(R.string.cd_debt_payment_delete, amount, date))
         }
     }
 }
@@ -354,7 +351,7 @@ internal fun PaymentFields(form: PaymentForm, row: PersonDebtRow, wallets: List<
         value = formatDate(form.date),
         placeholder = "",
         onClick = { choosingDate = true },
-        trailingIcon = Icons.Default.CalendarToday
+        trailingIcon = R.drawable.symbol_calendar_today
     )
     if (choosingDate) {
         DayPickerDialog(initial = form.date, onPicked = actions.onPaymentDatePicked, onDismiss = { choosingDate = false })

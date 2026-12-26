@@ -21,6 +21,8 @@ import com.youssefsolh.personalwallet.domain.util.CardCalendar
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.isCard
+import com.youssefsolh.personalwallet.presentation.guide.GuideTarget
+import com.youssefsolh.personalwallet.presentation.guide.guideTarget
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.ChoiceChip
 import com.youssefsolh.personalwallet.presentation.ui.common.InlineError
@@ -160,23 +162,28 @@ fun CardFields(form: CardForm, unit: MoneyUnit?, onChanged: (CardForm) -> Unit) 
         unit = unit,
         error = form.limitError
     )
-    NumberField(
-        value = form.statementDay,
-        onValueChange = { onChanged(form.copy(statementDay = MoneyParser.shorten(it), statementDayError = null)) },
-        label = stringResource(R.string.card_statement_day_label),
-        decimals = 0,
-        error = form.statementDayError,
-        hint = stringResource(R.string.card_statement_day_hint)
-    )
-    NumberField(
-        value = form.dueDay,
-        onValueChange = { onChanged(form.copy(dueDay = MoneyParser.shorten(it), dueDayError = null)) },
-        label = stringResource(R.string.card_due_day_label),
-        decimals = 0,
-        error = form.dueDayError,
-        hint = stringResource(R.string.card_due_day_hint),
-        imeAction = ImeAction.Done
-    )
+    Column(
+        modifier = Modifier.guideTarget(GuideTarget.CARD_DAYS, done = (form.statementDay + form.dueDay).ifBlank { null }),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        NumberField(
+            value = form.statementDay,
+            onValueChange = { onChanged(form.copy(statementDay = MoneyParser.shorten(it), statementDayError = null)) },
+            label = stringResource(R.string.card_statement_day_label),
+            decimals = 0,
+            error = form.statementDayError,
+            hint = stringResource(R.string.card_statement_day_hint)
+        )
+        NumberField(
+            value = form.dueDay,
+            onValueChange = { onChanged(form.copy(dueDay = MoneyParser.shorten(it), dueDayError = null)) },
+            label = stringResource(R.string.card_due_day_label),
+            decimals = 0,
+            error = form.dueDayError,
+            hint = stringResource(R.string.card_due_day_hint),
+            imeAction = ImeAction.Done
+        )
+    }
 }
 
 /**

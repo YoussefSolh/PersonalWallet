@@ -96,6 +96,7 @@ class GuideHostTest {
     private var hasEntries by mutableStateOf(false)
     private var linesBefore by mutableStateOf(0)
     private var direction by mutableStateOf(LayoutDirection.Ltr)
+    private var isRefused by mutableStateOf(false)
     private var fontScale by mutableStateOf(1f)
 
     private fun viewModel() = GuideViewModel(GuideMemory(MemorySettings()), useCase, savedState)
@@ -176,8 +177,11 @@ class GuideHostTest {
             Button(onClick = leave) { Text("Arrow") }
             if (field == GuideTarget.AMOUNT) Categories()
             TextField(text, { text = it }, Modifier.fillMaxWidth().testTag("field").guideTarget(field, done = text.ifEmpty { null }))
+            val targets = LocalGuideTargets.current
             Button(
                 onClick = {
+                    targets?.onTriedToSave()
+                    if (isRefused) return@Button
                     isSaved = true
                     onSaved()
                     navigation.popBackStack()
@@ -268,10 +272,25 @@ class GuideHostTest {
         tap(R.string.guide_not_now)
         text(R.string.discard_title).assertIsDisplayed()
 
-        // Whoever stays can finish, and the tour waits
+        // Whoever stays can finish, and nothing of the tour lies over the button that saves
         tap(R.string.discard_keep)
         rule.onNodeWithText("80").assertIsDisplayed()
-        text(R.string.guide_waits).assertIsDisplayed()
+        text(R.string.guide_waits).assertDoesNotExist()
+        tap("Save")
+        text(R.string.guide_elsewhere).assertIsDisplayed()
+    }
+
+    @Test
+    fun `the tour steps aside when the form can't be saved, and goes on when it was`() {
+        open()
+        begin()
+        tap("Purse")
+        tap(R.string.guide_next)
+        isRefused = true
+        tap("Save")
+        text(R.string.guide_purse_save).assertDoesNotExist()
+        rule.onNodeWithTag("field").performClick().performTextInput("80")
+        isRefused = false
         tap("Save")
         text(R.string.guide_elsewhere).assertIsDisplayed()
     }
@@ -357,6 +376,10 @@ class GuideHostTest {
         begin()
         repeat(2) { onScreen(guide::nextStep) }
         tap("Add expense")
+        // Without an amount there is no going on, because the form could not be saved
+        text(R.string.guide_expense_amount).assertIsDisplayed()
+        text(R.string.guide_next).assertDoesNotExist()
+        rule.onNodeWithTag("field").performTextInput("80")
         tap(R.string.guide_next)
         tap("More than Food")
         repeat(3) { onScreen { } }

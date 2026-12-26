@@ -11,6 +11,7 @@ import com.youssefsolh.personalwallet.domain.util.Interest
 import com.youssefsolh.personalwallet.domain.util.InterestOutlook
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.earnsInterest
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -18,7 +19,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import javax.inject.Inject
 
 /** A savings account with its interest: what to expect, and what waits to be entered. The app never books it by itself. */
 data class AccountInterest(val account: Wallet, val outlook: InterestOutlook)

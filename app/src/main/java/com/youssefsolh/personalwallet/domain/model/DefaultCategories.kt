@@ -24,7 +24,7 @@ object DefaultCategories {
         if (type == TransactionType.INCOME) "income_other" else "expense_other"
 
     fun getDefaultCategories(): List<Category> = listOf(
-        // Income Categories - Using emojis for vibrant visual appeal
+        // Income Categories
         Category(
             id = "income_salary",
             name = "Salary",
@@ -98,7 +98,7 @@ object DefaultCategories {
             isDefault = true
         ),
 
-        // Expense Categories - Using emojis
+        // Expense Categories
         Category(
             id = "expense_rent",
             name = "Rent/Mortgage",
@@ -379,45 +379,5 @@ object DefaultCategories {
             type = TransactionType.EXPENSE,
             isDefault = true
         )
-    )
-}
-
-object EmojiIconLibrary {
-    val availableIcons = listOf(
-        // Money & Finance
-        "💰", "💵", "💴", "💶", "💷", "💳", "🏦", "💼", "💻", "📈", "📊", "💹", "🎁", "🎉",
-
-        // Shopping & Food
-        "🍽️", "🍕", "🍔", "🍟", "🍜", "☕", "🍺", "🍷", "🛒", "🛍️", "👕", "👗", "👠",
-
-        // Transportation
-        "🚗", "🚕", "🚙", "🚌", "🚎", "🏎️", "🚓", "🚑", "🚒", "🚐", "🚚", "🚛", "🚜",
-        "🏍️", "🛵", "🚲", "🛴", "⛽", "✈️", "🚁", "⛵", "🚤", "🚆", "🚇", "🚊", "🚝",
-
-        // Entertainment
-        "🎬", "🎮", "🎯", "🎲", "🎪", "🎨", "🎭", "🎤", "🎧", "🎵", "🎸", "🎹", "🎺", "🎻",
-
-        // Health & Education
-        "🏥", "⚕️", "💊", "💉", "🩺", "📚", "📖", "📝", "✏️", "🎓", "🏫", "🔬", "🔭",
-
-        // Home & Utilities
-        "🏡", "🏠", "🏘️", "🏗️", "🔨", "🔧", "🛠️", "⚡", "💡", "🔥", "💧", "📱", "💻", "⌨️", "🖱️",
-
-        // Sports & Fitness
-        "⚽", "🏀", "🏈", "⚾", "🥎", "🎾", "🏐", "🏉", "🥏", "🎱", "🏓", "🏸", "🏒", "🏑",
-        "🥍", "🏏", "⛳", "🏹", "🎣", "🥊", "🥋", "🥅", "⛸️", "🎿", "🛷", "⛷️", "🏂",
-        "🏋️", "🤸", "🧘", "🚴", "🚵", "🤾", "🏊", "🏄", "🧗", "🤺",
-
-        // Pets & Animals
-        "🐾", "🐶", "🐱", "🐭", "🐹", "🐰", "🦊", "🐻", "🐼", "🐨", "🐯", "🦁", "🐮",
-        "🐷", "🐸", "🐵", "🐔", "🐧", "🐦", "🐤", "🦆", "🦅", "🦉", "🦇", "🐺", "🐗",
-
-        // Nature & Weather
-        "🌸", "🌺", "🌻", "🌹", "🌷", "🌱", "🌲", "🌳", "🌴", "🌵", "🌾", "🌿", "☀️",
-        "🌙", "⭐", "🌟", "⛅", "⛈️", "🌈", "❄️", "⚡", "🔥", "💧", "🌊",
-
-        // Common
-        "❤️", "⭐", "🔔", "⚙️", "ℹ️", "✅", "❌", "➕", "✏️", "🗑️", "📧", "👤", "📍",
-        "💬", "📞", "📅", "⏰", "🔒", "🔓", "🔑", "🎯", "🏆", "🎖️", "💎", "👑"
     )
 }
