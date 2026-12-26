@@ -33,15 +33,41 @@ internal object StatementFiles {
         val currency: String = "",
         val account: String = "",
         val balance: String = ""
-    )
+    ) {
+        fun of(account: String) = Row(date, amount, description, more, category, currency, account, balance)
+    }
 
     // OFX
+
+    /** Two accounts can end in the same four signs, and a bank can give one number to a checking and a savings account. */
+    private class Account(val number: String = "", val bank: String = "", var type: String = "")
+
+    /**
+     * Four signs are enough to tell most accounts apart, and nobody needs the whole number here. Where they are not,
+     * there are as many as it takes, so that the name of an account does not depend on the order in the file.
+     */
+    private fun namesOf(accounts: Collection<Account>): Map<Account, String> {
+        fun idOf(account: Account) = account.bank + account.number
+        val names = HashMap<Account, String>()
+        for (alike in accounts.groupBy { it.number.takeLast(SHOWN_SIGNS) }.values) {
+            val ids = alike.map(::idOf).distinct()
+            val length = if (ids.size == 1) SHOWN_SIGNS else (SHOWN_SIGNS..ids.maxOf { it.length }).first { length -> ids.distinctBy { it.takeLast(length) }.size == ids.size }
+            val types = alike.groupBy(::idOf).mapValues { (_, same) -> same.map { it.type }.distinct().size }
+            for (account in alike) {
+                val end = if (ids.size == 1) account.number.takeLast(length) else idOf(account).takeLast(length)
+                names[account] = if (types.getValue(idOf(account)) > 1) "$end ${account.type.lowercase()}".trim() else end
+            }
+        }
+        return names
+    }
 
     private fun ofx(text: String): String {
         if (DEFINITIONS.any { text.contains(it, ignoreCase = true) }) throw ImportException(ImportFailure.NOT_A_TABLE)
         val rows = ArrayList<Row>()
-        val accounts = HashSet<String>()
-        var account = ""
+        // The account of each row
+        val accounts = ArrayList<Account>()
+        var bank = ""
+        var account = Account()
         var currency = ""
         var firstOfStatement = 0
         var values: HashMap<String, String>? = null
@@ -67,21 +93,23 @@ internal object StatementFiles {
             when (name) {
                 "STMTTRN" -> values = HashMap()
                 "/STMTTRN" -> {
-                    values?.let { rows += ofxRow(it, currency, account) }
-                    accounts += account
+                    values?.let {
+                        rows += ofxRow(it, currency)
+                        accounts += account
+                    }
                     if (rows.size > ImportLimits.MAX_ROWS) throw ImportException(ImportFailure.TOO_MANY_ROWS)
                     values = null
                 }
                 "STMTRS", "CCSTMTRS" -> {
                     finishStatement()
-                    account = ""
+                    account = Account()
+                    bank = ""
                 }
                 "/STMTRS", "/CCSTMTRS" -> finishStatement()
                 "CURDEF" -> currency = value(text, end + 1, next).uppercase().takeIf { it.length == 3 }.orEmpty()
-                "ACCTID" -> if (values == null) {
-                    // Enough to tell two accounts apart. Nobody needs the whole number here
-                    account = value(text, end + 1, next).takeLast(4)
-                }
+                "BANKID" -> if (values == null) bank = value(text, end + 1, next)
+                "ACCTID" -> if (values == null) account = Account(value(text, end + 1, next), bank)
+                "ACCTTYPE" -> if (values == null) account.type = value(text, end + 1, next)
                 "LEDGERBAL" -> isLedger = true
                 "AVAILBAL", "/LEDGERBAL" -> isLedger = false
                 "BALAMT" -> if (isLedger) ledger = value(text, end + 1, next)
@@ -90,10 +118,12 @@ internal object StatementFiles {
             position = if (next < text.length) next else -1
         }
         finishStatement()
-        return write(rows, isAccountNeeded = accounts.size > 1)
+        val names = namesOf(accounts.toSet())
+        val named = rows.mapIndexed { index, row -> row.of(names.getValue(accounts[index])) }
+        return write(named, isAccountNeeded = names.values.toSet().size > 1)
     }
 
-    private fun ofxRow(values: Map<String, String>, currency: String, account: String): Row {
+    private fun ofxRow(values: Map<String, String>, currency: String): Row {
         val name = values["NAME"].orEmpty()
         val memo = values["MEMO"].orEmpty()
         return Row(
@@ -102,8 +132,7 @@ internal object StatementFiles {
             amount = plainAmount(values["TRNAMT"].orEmpty()),
             description = name.ifEmpty { memo },
             more = memo.takeIf { name.isNotEmpty() && it != name }.orEmpty(),
-            currency = currency,
-            account = account
+            currency = currency
         )
     }
 
@@ -249,6 +278,7 @@ internal object StatementFiles {
         CATEGORY to ImportField.CATEGORY, CURRENCY to ImportField.CURRENCY, BALANCE to ImportField.BALANCE, ACCOUNT to ImportField.WALLET
     )
     private const val BEGINNING = 2_000
+    private const val SHOWN_SIGNS = 4
 
     /** A mark with a longer name is none that is known here. */
     private const val LONGEST_NAME = 40

@@ -74,6 +74,9 @@ enum class RowProblem {
     /** Struck out in the other app. */
     CANCELLED,
 
+    /** The bank says that it did not go through. */
+    DECLINED,
+
     /** Still to come when the file was written. */
     PLANNED
 }
@@ -90,6 +93,8 @@ class FileContent(
     val unreadableCount: Int,
     /** What was in the wallets at the end, where the file says so. */
     val balances: Map<FileWallet, BigDecimal>,
-    /** Words of the type column that the user has to explain, because no amount has a minus. */
-    val unknownTypes: List<String>
+    /** Words of the type column that the user still has to explain. An empty one stands for the amounts without a word or a sign. */
+    val unknownTypes: List<String>,
+    /** The same with those that the user has explained already. */
+    val askedTypes: List<String> = unknownTypes
 )

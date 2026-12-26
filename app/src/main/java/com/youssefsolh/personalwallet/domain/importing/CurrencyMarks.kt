@@ -31,6 +31,8 @@ internal class CurrencyMarks(
     /** The currency that a column name gives in "Amount (EUR)" or "Betrag in €". */
     fun inName(name: String): String? =
         name.split(' ', '(', ')', '[', ']', '/', '（', '）').filter { it.isNotEmpty() && it != name }.firstNotNullOfOrNull { ofMark(it) }
+            // "CAD$"
+            ?: name.trim().takeIf { it.endsWith('$') }?.dropLast(1)?.let(::code)?.let(::ofMark)
 
     private fun code(text: String): String? =
         text.trim().uppercase(Locale.ROOT).takeIf { it.length == 3 && it.all { char -> char in 'A'..'Z' } }
