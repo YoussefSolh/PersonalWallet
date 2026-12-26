@@ -1,0 +1,142 @@
+// The second exam, written by others who had not seen the rules, after the first one. See docs/DECISIONS.md for its result.
+@language en
+@zone America/Chicago
+@now 2026-10-14T19:20
+@week sunday
+@currency USD
+@dates month-first
+@wallet chase USD Chase checking
+@wallet ally USD Ally
+@wallet venmo USD Venmo
+@wallet cash USD Cash
+@card visa Visa debit
+@category groceries Groceries
+@category dining Eating out
+@category gas Gas
+@category mortgage Mortgage
+@category utilities Utilities
+@category phone Phone & internet
+@category kids Kids & school
+@category pets Pets
+@category health Doctor & pharmacy
+@category car Car repairs
+@category clothes Clothes & shoes
+@category home Home & garden
+@category fun Entertainment
+@category gifts Gifts
+@category travel Travel
+@category insurance Insurance
+@category +paycheck Paycheck
+@category +side Side gigs
+@category +refund Refunds
+@tag Florida trip
+@tag bathroom remodel
+@tag Emma's wedding
+@person Mike
+@person Dana
+@person Tyler
+@description Starbucks
+@description dog food
+@description haircut
+@description Uber
+
+how much did I spend on groceries last month | sum category=groceries when=2026-09
+What did we spend eating out this week? | sum category=dining when=2026-10-11..2026-10-17
+how much have I put into gas this year so far | sum category=gas when=2026-01-01..2026-10-14
+total spent yesterday | sum when=2026-10-13
+how much did i spend today | sum when=2026-10-14
+So what did the vet cost me in August? | sum words="vet" when=2026-08
+How much went to Starbucks in the last 30 days? | sum words="Starbucks" when=2026-09-15..2026-10-14
+what have I spent on the bathroom remodel all together | sum tag="bathroom remodel"
+How much was the Florida trip in total? | sum tag="Florida trip"
+How much did I spend on shoes in September 2025? | sum category=clothes when=2025-09
+dog food since june, how much | sum words="dog food" when=2026-06-01..2026-10-14
+Could you tell me how much I paid for insurance last year? | sum category=insurance when=2025
+what'd I spend on my visa debit last week | sum card=visa when=2026-10-04..2026-10-10
+How much did I spend in cash last month? | sum wallet=cash when=2026-09
+how much money did I blow on Uber last friday | sum words="Uber" when=2026-10-09
+money spent from 9/1 to 9/15 | sum when=2026-09-01..2026-09-15
+How much did we spend on the kids between July 4th and July 19th? | sum category=kids when=2026-07-04..2026-07-19
+spending on 8/22 | sum when=2026-08-22
+What did I spend on gifts last December? | sum category=gifts when=2025-12
+how much did I spend at target on 11/28 | sum words="target" when=2025-11-28
+How much have piano lessons cost me this year? | sum words="piano lessons" when=2026
+how much has the phone bill run me since January? | sum category=phone when=2026-01-01..2026-10-14
+utilites last 3 months | sum category=utilities when=2026-07-15..2026-10-14
+What did I pay for Netflix over the past 12 months? | sum words="Netflix" when=2025-10-15..2026-10-14
+How much did I spend in all of 2025? | sum when=2025
+how much did the mortgage come to in the last half a year | sum category=mortgage when=2026-04-15..2026-10-14
+hey how much did i spend at costco on sunday | sum words="costco" when=2026-10-11
+Entertainment in July? | sum category=fun when=2026-07
+How much for Emma's wedding came out of Chase? | sum tag="Emma's wedding" wallet=chase
+what did I spend on pets through Venmo this month | sum category=pets wallet=venmo when=2026-10
+how much have I paid the babysitter this month up to now | sum words="babysitter" when=2026-10-01..2026-10-14
+How much did I spend on contact lenses in February? | sum words="contact lenses" when=2026-02
+pharmacy spending past 90 days | sum category=health when=2026-07-17..2026-10-14
+two days ago, how much did I spend? | sum when=2026-10-12
+What have I spent on home and garden, ever? | sum category=home
+how much was eating out on the Florida trip | sum category=dining tag="Florida trip"
+I'd like to know what I spent on travel in 2024, please. | sum category=travel when=2024
+Please tell me what I spent on October 3rd. | sum when=2026-10-03
+how much did I spend on candy in October last year | sum words="candy" when=2025-10
+how much did parking cost me from March through May | sum words="parking" when=2026-03-01..2026-05-31
+internet bill last month? | sum category=phone when=2026-09
+How much did I give to church this year? | sum words="church" when=2026
+how many times did I eat out last week | number category=dining when=2026-10-04..2026-10-10
+How many times did I buy gas in September? | number category=gas when=2026-09
+how many transactions do I have this month | number any when=2026-10
+how many Ubers have I taken since the beginning of the year | number words="Uber" when=2026-01-01..2026-10-14
+number of purchases on my Visa debit in the last 10 days | number card=visa when=2026-10-05..2026-10-14
+How often did I go to Trader Joe's in August? | number words="Trader Joe's" when=2026-08
+how many times did I get money from side gigs last year | number income category=side when=2025
+how many times have we ordered pizza in the last two weeks | number words="pizza" when=2026-10-01..2026-10-14
+What do I spend on groceries per week on average? | average per=week category=groceries
+average monthly utilities this year | average per=month category=utilities when=2026
+how much did I spend a day on average in the last 7 days | average per=day when=2026-10-08..2026-10-14
+What's my average purchase at Home Depot? | average per=entry words="Home Depot"
+On average, what do I spend on eating out? | average per=month category=dining
+how much do I make a month on average | average per=month income
+avg price of a haircut | average per=entry words="haircut"
+What do I spend on travel per year on average? | average per=year category=travel
+what was my biggest expense last month | biggest when=2026-09
+Most expensive thing I bought this year? | biggest when=2026
+largest transaction in the past six months | biggest any when=2026-04-15..2026-10-14
+what's the most I ever paid for a single car repair? | biggest category=car
+biggest paycheck this year | biggest income category=paycheck when=2026
+priciest gift I bought last year | biggest category=gifts when=2025
+How much money is in my Chase account? | balance wallet=chase
+whats my venmo balance | balance wallet=venmo
+how much cash do I have right now | balance wallet=cash
+What do I have in all my accounts put together? | balance
+how much does Mike owe me | balance person="Mike"
+What do I still owe Dana? | balance person="Dana"
+whats still open between me and Tyler | balance person="Tyler"
+How much can I still spend on groceries this month? | budget-left category=groceries
+whats left in my eating out budget | budget-left category=dining
+how much of my total budget is left for this month | budget-left
+How much room do I have left in the clothes budget? | budget-left category=clothes
+Did I spend more on groceries this month than last month? | compare category=groceries when=2026-10 with=2026-09
+compare my spending in August and September | compare when=2026-09 with=2026-08
+am I spending less on gas than last year | compare category=gas when=2026 with=2025
+How does this week compare to last week? | compare when=2026-10-11..2026-10-17 with=2026-10-04..2026-10-10
+did I earn more this year than in 2025 | compare income when=2026 with=2025
+how much did I make last month | sum income when=2026-09
+What have my side gigs brought in since May? | sum income category=side when=2026-05-01..2026-10-14
+how much did I get in refunds in April | sum income category=refund when=2026-04
+Total income year to date | sum income when=2026-01-01..2026-10-14
+How much paycheck money landed in Ally in September? | sum income category=paycheck wallet=ally when=2026-09
+gas 38.20 shell on main st | none
+What's my electric bill going to be next month? | none
+how much did I have in Chase on September 1st | none
+Where did I spend the most last week? | none
+show me everything I bought at Costco in August | none
+How much did I spend on groceries and gas last month? | none
+total for September without the mortgage | none
+how much do we usually spend on weekends | none
+what did I spend over Memorial Day | none
+How many purchases over $100 did I make this year? | none
+what percent of my paycheck goes to the mortgage | none
+how much does Kevin owe me | none
+second biggest expense this year | none
+Who can I call for cheaper car insurance? | none
+when did I last get an oil change | none

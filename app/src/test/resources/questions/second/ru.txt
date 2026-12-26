@@ -1,0 +1,147 @@
+// The second exam, written by others who had not seen the rules, after the first one. See docs/DECISIONS.md for its result.
+@language ru
+@zone Asia/Almaty
+@now 2027-01-22T08:50
+@week monday
+@currency KZT
+@dates day-first
+@wallet cash KZT Наличные
+@wallet kaspi KZT Kaspi Gold
+@wallet halyk KZT Счёт Halyk
+@wallet usd USD Доллары
+@card forte Forte Black
+@card jusan Jusan
+@category food Продукты
+@category cafe Кафе и рестораны
+@category transport Транспорт
+@category car Машина
+@category rent Аренда
+@category utilities Коммуналка
+@category mobile Связь и интернет
+@category health Здоровье
+@category kids Дети
+@category clothes Одежда и обувь
+@category beauty Красота
+@category home Дом и ремонт
+@category fun Развлечения
+@category pets Питомцы
+@category gifts Подарки
+@category education Образование
+@category +salary Зарплата
+@category +side Подработка
+@category +benefit Пособие
+@tag Отпуск Турция
+@tag Дача
+@tag Свадьба брата
+@person Айгуль
+@person Данияр
+@person Олжас
+@description корм
+@description кофе
+@description такси
+@description бензин
+@description Магнум
+@description садик
+@description подгузники
+@description Netflix
+
+сколько денег на Kaspi Gold | balance wallet=kaspi
+Красота с понедельника сколько мне стоила? | sum category=beauty when=2027-01-18..2027-01-22
+Сколько мы отдали за образование с сентября по декабрь? | sum category=education when=2026-09-01..2026-12-31
+сколько в среднем уходит на продукты в неделю | average per=week category=food
+Сколько ушло на питомцев с начала месяца? | sum category=pets when=2027-01-01..2027-01-22
+сколько потратила наличными в декабре | sum wallet=cash when=2026-12
+какой сейчас курс доллара | none
+сколько отдала за лекарства позавчера | sum words="лекарства" when=2027-01-20
+Самая большая трата за прошлый год | biggest when=2026
+сколько раз приходила зарплата в 2026 | number income category=salary when=2026
+сколько я тратила в январе прошлого года | sum when=2026-01
+Сколько в среднем я трачу в день в этом месяце? | average per=day when=2027-01
+Подскажите, пожалуйста, сколько я заплатила за садик с сентября? | sum words="садик" when=2026-09-01..2027-01-22
+покажи все траты за декабрь | none
+сколько ушло на корм за последние полгода | sum words="корм" when=2026-07-23..2027-01-22
+Осталось что-нибудь в бюджете на кафе? | budget-left category=cafe
+Продукты: на этой неделе больше вышло или на прошлой? | compare category=food when=2027-01-18..2027-01-24 with=2027-01-11..2027-01-17
+сколько всего операций было в декабре? | number any when=2026-12
+Сколько я потратила за новогодние праздники? | none
+сколько денег ушло на такси за прошлую неделю | sum words="такси" when=2027-01-11..2027-01-17
+сколько я потратила на Айгуль в ноябре | sum words="Айгуль" when=2026-11
+Сколько осталось от бюджета на продукты? | budget-left category=food
+Сколько доходов пришло на счет Halyk в декабре? | sum income wallet=halyk when=2026-12
+сколько вообще я потратила за всё время | sum
+сколько у меня было покупок дороже 50 000 тенге? | none
+сколько долларов у меня осталось | balance wallet=usd
+бюджет на развлечения, сколько еще можно потратить | budget-left category=fun
+8 марта сколько я потратила? | sum when=2026-03-08
+сколько ушло на кафе и на продукты вместе в декабре? | none
+Какая у меня была зарплата в декабре? | sum income category=salary when=2026-12
+Траты на продукты 13.01 | sum category=food when=2027-01-13
+сколько раз покупала подгузники за последние 30 дней | number words="подгузники" when=2026-12-24..2027-01-22
+сколько покупок я сделала вчера | number when=2027-01-21
+Почему в декабре так много потратила? | none
+Такси с Kaspi Gold в декабре на сколько вышло? | sum words="такси" wallet=kaspi when=2026-12
+развлечения в воскресенье, сколько потратили? | sum category=fun when=2027-01-17
+Сколько было на Kaspi Gold 1 января? | none
+Какой у меня остаток бюджета на этот месяц? | budget-left
+самый большой расход на здоровье в 2026 году | biggest category=health when=2026
+Сколько у меня всего денег на всех счетах? | balance
+В 2026 я заработала больше, чем в 2025? | compare income when=2026 with=2025
+средняя цена такси за 2026 год | average per=entry words="такси" when=2026
+сравни расходы за ноябрь и декабрь | compare when=2026-12 with=2026-11
+Какая у меня самая большая трата на подарки? | biggest category=gifts
+во сколько мне обошлась аренда в прошлом году | sum category=rent when=2026
+Сколько мы уже вложили в дачу? | sum tag="Дача"
+Сколько денег ушло 31 декабря? | sum when=2026-12-31
+Сколько ушло на продукты в декабре? | sum category=food when=2026-12
+Скажи, сколько я потратила за последние 7 дней | sum when=2027-01-16..2027-01-22
+Сколько раз мы были в кафе в этом месяце? | number category=cafe when=2027-01
+расходы по карте Forte Black за прошлую неделю | sum card=forte when=2027-01-11..2027-01-17
+Расходы за сегодня | sum when=2027-01-22
+сравни коммуналку в декабре 2026 и в декабре 2025 | compare category=utilities when=2026-12 with=2025-12
+хлеб 250 | none
+Сколько я зарабатываю в месяц в среднем? | average income per=month
+Сколько я потратила в среду? | sum when=2027-01-20
+скок потратила вчера | sum when=2027-01-21
+Самое крупное поступление за прошлый год? | biggest income when=2026
+На что я трачу больше всего? | none
+Какую долю зарплаты я трачу на продукты? | none
+На какую сумму я накупила по Jusan в ноябре? | sum card=jusan when=2026-11
+на транспорт в декабре ушло больше чем в октябре? | compare category=transport when=2026-12 with=2026-10
+я айгуль сколько должна? | balance person="Айгуль"
+когда я последний раз покупала корм | none
+кофе на этой неделе, сколько вышло? | sum words="кофе" when=2027-01-18..2027-01-24
+Остаток на счёте Halyk | balance wallet=halyk
+свадьба брата сколько денег съела в 2026 | sum tag="Свадьба брата" when=2026
+отпуск в Турции во сколько нам обошелся? | sum tag="Отпуск Турция"
+какая была самая крупная покупка в декабре? | biggest when=2026-12
+а в пятницу сколько потратила | sum when=2027-01-15
+пособие за последние 12 месяцев, сколько всего получила? | sum income category=benefit when=2026-01-23..2027-01-22
+На детей сколько ушло в прошлом месяце? | sum category=kids when=2026-12
+Расходы за декабрь без аренды | none
+расходы с 1 по 10 января | sum when=2027-01-01..2027-01-10
+одежда и обувь за 2026 год | sum category=clothes when=2026
+Коммуналка за ноябрь сколько вышла? | sum category=utilities when=2026-11
+Сколько раз я брала такси в декабре? | number words="такси" when=2026-12
+сколько потратила на продукты наличными за последние 10 дней | sum category=food wallet=cash when=2027-01-13..2027-01-22
+На подарки в декабре много вышло? Сколько всего? | sum category=gifts when=2026-12
+сколько у меня сейчас наличных? | balance wallet=cash
+Сколько мне должен Данияр? | balance person="Данияр"
+Сколько я оставила в Магнуме в этом месяце? | sum words="Магнум" when=2027-01
+Сколько всего денег пришло в этом месяце? | sum income when=2027-01
+Сколько я потратила на кафе и рестораны с начала года? | sum category=cafe when=2027-01-01..2027-01-22
+Сколько я перевела с Kaspi Gold на счёт Halyk в декабре? | none
+Сколько в месяц я отдаю за связь и интернет? | average per=month category=mobile
+Сколько в среднем я трачу на кафе? | average per=month category=cafe
+на бензин сколько потратили за последние 3 месяца | sum words="бензин" when=2026-10-23..2027-01-22
+Netflix сколько съел за прошлый год | sum words="Netflix" when=2026
+сколько потратила до 10 января | none
+Я уже потратила больше, чем в прошлом месяце? | compare when=2027-01 with=2026-12
+Какая средняя покупка в Магнуме? | average per=entry words="Магнум"
+сколько я потратила в этом месяце | sum when=2027-01
+сколько я потрачу в феврале | none
+Сколько я вчера потратила с Kaspi Gold? | sum wallet=kaspi when=2027-01-21
+сколько ушло на машину с 15 декабря по 15 января? | sum category=car when=2026-12-15..2027-01-15
+Количество операций по Kaspi Gold на этой неделе | number any wallet=kaspi when=2027-01-18..2027-01-24
+сколько принесла подработка за прошлый год | sum income category=side when=2026
+Сколько ушло на дом и ремонт в октябре? | sum category=home when=2026-10
+Что у нас с Олжасом по долгам? | balance person="Олжас"

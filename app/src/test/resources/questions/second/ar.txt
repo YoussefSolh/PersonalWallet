@@ -1,0 +1,142 @@
+// The second exam, written by others who had not seen the rules, after the first one. See docs/DECISIONS.md for its result.
+@language ar
+@zone Asia/Riyadh
+@now 2026-06-11T22:15
+@week sunday
+@currency SAR
+@dates day-first
+@wallet rajhi SAR الراجحي
+@wallet ahli SAR الأهلي
+@wallet stc SAR STC Pay
+@wallet cash SAR كاش
+@card mada بطاقة مدى
+@category groceries مقاضي
+@category food مطاعم وكافيهات
+@category gas بنزين
+@category rent إيجار
+@category bills كهرباء وماء
+@category phone جوال وإنترنت
+@category school مدارس
+@category health صحة وأدوية
+@category clothes ملابس
+@category car صيانة السيارة
+@category gifts هدايا
+@category travel سفر
+@category fun ترفيه
+@category subs اشتراكات
+@category charity صدقات
+@category maid العاملة المنزلية
+@category +salary راتب
+@category +free عمل حر
+@category +bonus مكافآت
+@tag سفرة أبها
+@tag زواج أخوي
+@tag تجهيز البيت الجديد
+@person فهد
+@person نورة
+@person أبو سعد
+@description هنقرستيشن
+@description قهوة
+@description حلاق
+@description جرير
+
+كم صرفت على المقاضي الشهر اللي فات؟ | sum category=groceries when=2026-05
+كم صرفت اليوم | sum when=2026-06-11
+وش مجموع مصاريفي هالأسبوع | sum when=2026-06-07..2026-06-13
+كم راح مني على البنزين من بداية السنة | sum category=gas when=2026-01-01..2026-06-11
+كم دفعت ايجار السنة الماضية؟ | sum category=rent when=2025
+ابغى اعرف كم كلفتني سفرة أبها | sum tag="سفرة أبها"
+كم صرفنا على زواج اخوي كله | sum tag="زواج أخوي"
+امس كم صرفت؟ | sum when=2026-06-10
+كم صرفت في المطاعم والكافيهات خلال آخر 30 يوم؟ | sum category=food when=2026-05-13..2026-06-11
+كم دفعت في هنقرستيشن الاسبوع اللي راح | sum words="هنقرستيشن" when=2026-05-31..2026-06-06
+فاتورة الكهرباء شهر ٤ كم كانت | sum category=bills when=2026-04
+ما إجمالي ما أنفقته في شهر مارس؟ | sum when=2026-03
+كم صرفت على القهوة هالشهر | sum words="قهوة" when=2026-06
+كم دفعنا للمدارس من سبتمبر إلى الآن | sum category=school when=2025-09-01..2026-06-11
+يوم الجمعة كم صرفت | sum when=2026-06-05
+بكم شريت من جرير في اغسطس | sum words="جرير" when=2025-08
+كم صرفت من حساب الراجحي الشهر الماضي؟ | sum wallet=rajhi when=2026-05
+كم صرفت كاش هالاسبوع | sum wallet=cash when=2026-06-07..2026-06-13
+المبلغ اللي دفعته ببطاقة مدى في اخر اسبوعين | sum card=mada when=2026-05-29..2026-06-11
+كم أنفقت على الأدوية في آخر ثلاثة أشهر؟ | sum category=health when=2026-03-12..2026-06-11
+كم كلفتني صيانة السيارة هالسنة لين اليوم | sum category=car when=2026-01-01..2026-06-11
+كم دفعت للحلاق هالسنة | sum words="حلاق" when=2026
+كم صرفت على الملابس من ١ مارس الى ٢٠ مارس | sum category=clothes when=2026-03-01..2026-03-20
+مصاريف يوم ١٥/٥ | sum when=2026-05-15
+كم صرفت بتاريخ 3/12/2025 | sum when=2025-12-03
+كم دفعت للعاملة المنزلية في اخر ٦ شهور | sum category=maid when=2025-12-12..2026-06-11
+صدقات هالشهر كم صارت | sum category=charity when=2026-06
+كم أنفقت على الهدايا في ديسمبر الماضي؟ | sum category=gifts when=2025-12
+لو سمحت كم دفعت في نون من اول السنة | sum words="نون" when=2026-01-01..2026-06-11
+كم كلفنا الاثاث في تجهيز البيت الجديد | sum words="اثاث" tag="تجهيز البيت الجديد"
+فاتورة الجوال اخر شهرين كم طلعت | sum category=phone when=2026-04-12..2026-06-11
+كم صرفنا على الترفيه يوم السبت | sum category=fun when=2026-06-06
+كم دفعت اشتراكات من STC Pay في مايو | sum category=subs wallet=stc when=2026-05
+مصاريف السفر في 2024 كم كانت؟ | sum category=travel when=2024
+قبل أمس كم صرفت | sum when=2026-06-09
+كم دفعت لدكتور الاسنان من شهر يناير لليوم | sum words="دكتور الاسنان" when=2026-01-01..2026-06-11
+كم صرفت في آخر ٧ ايام | sum when=2026-06-05..2026-06-11
+كم دفعت مخالفات السنة اللي فاتت | sum words="مخالفات" when=2025
+الحفاضات كم كلفتني الشهر الماضي | sum words="حفاضات" when=2026-05
+كم كلفتنا الفنادق في سفرة ابها؟ | sum words="فنادق" tag="سفرة أبها"
+كم دفعت مواقف من 27/4 الى 26/5 | sum words="مواقف" when=2026-04-27..2026-05-26
+كم دفعت للنادي بالمجموع | sum words="نادي"
+كم مرة طلبت من هنقرستيشن هالشهر | number words="هنقرستيشن" when=2026-06
+كم مرة عبيت بنزين الشهر اللي راح؟ | number category=gas when=2026-05
+كم عملية عندي اليوم | number any when=2026-06-11
+كم عدد العمليات في حساب الأهلي خلال شهر مايو؟ | number any wallet=ahli when=2026-05
+كم مرة رحنا مطاعم الاسبوع الماضي | number category=food when=2026-05-31..2026-06-06
+كم مرة شريت تميس في اخر عشرة ايام | number words="تميس" when=2026-06-02..2026-06-11
+كم مرة غيرت زيت في 2025 | number words="زيت" when=2025
+كم مرة نزل لي راتب هالسنة | number income category=salary when=2026
+كم متوسط صرفي في اليوم خلال الشهر الماضي | average per=day when=2026-05
+كم اصرف بالشهر على المقاضي في المتوسط | average per=month category=groceries
+ما هو متوسط إنفاقي الأسبوعي على المطاعم هذا العام؟ | average per=week category=food when=2026
+المعدل الشهري للكهرباء السنة الماضية | average per=month category=bills when=2025
+وش متوسط سعر القهوة اللي اشتريها | average per=entry words="قهوة"
+بالمعدل كم اصرف على البنزين؟ | average per=month category=gas
+كم متوسط دخلي الشهري | average per=month income
+كم اصرف على السفر في السنة بالمتوسط | average per=year category=travel
+وش اكبر مصروف لي هالشهر | biggest when=2026-06
+اغلى شي شريته السنة اللي راحت | biggest when=2025
+ما أكبر عملية في حساب الراجحي هذا العام؟ | biggest any wallet=rajhi when=2026
+اكبر مبلغ دفعته مرة وحدة على صيانة السيارة | biggest category=car
+وش اكبر مكافأة جتني | biggest income category=bonus
+أغلى هدية شريتها في ابريل | biggest category=gifts when=2026-04
+كم رصيدي في الراجحي؟ | balance wallet=rajhi
+كم معي كاش الحين | balance wallet=cash
+كم عندي فلوس في كل الحسابات مع بعض | balance
+رصيد STC Pay لو سمحت | balance wallet=stc
+كم لي عند فهد | balance person="فهد"
+كم باقي علي لنورة؟ | balance person="نورة"
+وش الحساب اللي بيني وبين ابو سعد، كم باقي | balance person="أبو سعد"
+كم باقي من ميزانية المطاعم | budget-left category=food
+كم اقدر اصرف بعد على المقاضي هالشهر | budget-left category=groceries
+كم المتبقي من ميزانيتي لهذا الشهر؟ | budget-left
+ميزانية الملابس كم باقي فيها | budget-left category=clothes
+هل صرفت هالشهر اكثر من الشهر اللي فات؟ | compare when=2026-06 with=2026-05
+قارن مصاريف البنزين بين ابريل ومايو | compare category=gas when=2026-05 with=2026-04
+صرفي على الترفيه هالسنة مقارنة بالسنة الماضية | compare category=fun when=2026 with=2025
+قارن لي هذا الاسبوع بالاسبوع اللي قبله | compare when=2026-06-07..2026-06-13 with=2026-05-31..2026-06-06
+هل دخلي هالسنة اعلى من السنة الماضية | compare income when=2026 with=2025
+كم كان دخلي الشهر الماضي؟ | sum income when=2026-05
+كم جاني من العمل الحر هالسنة | sum income category=free when=2026
+كم نزل لي راتب في شهر ٣ | sum income category=salary when=2026-03
+مجموع الدخل اللي جاني على الأهلي في آخر ٩٠ يوم | sum income wallet=ahli when=2026-03-14..2026-06-11
+كم استلمت مكافآت في 2025؟ | sum income category=bonus when=2025
+قهوة ١٨ ريال | none
+كم بيصير ايجاري السنة الجاية | none
+كم كان رصيدي في الأهلي اول الشهر | none
+وين راحت فلوسي الشهر الماضي؟ | none
+ورني كل مصاريف مايو | none
+كم صرفت على الملابس والبنزين هالشهر | none
+كم صرفت الشهر الماضي بدون الايجار | none
+كم صرفت في رمضان | none
+كم نصرف عادة في الويكند | none
+كم عملية عندي فوق ٥٠٠ ريال | none
+كم بالمية من راتبي يروح للايجار | none
+متى آخر مرة دفعت فاتورة الجوال؟ | none
+كم لي عند خالد | none
+كم سعر صرف الدولار اليوم | none
+حول ٣٠٠ من الراجحي للأهلي | none

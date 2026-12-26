@@ -35,7 +35,7 @@ internal val englishQuestions = QuestionWords(
         "entries did i make, entries have i made",
     doing = "fill up, filled up, get, got, had, have i had, did i have, been, pop into, popped into, stop at, stopped at, grab, grabbed, use, used, purchase from, " +
         "buy, bought, go, go to, went, went to, visit, visited, order, ordered, take, took, taken, eat, ate, eaten, drink, drank, been to, gone to, go for, " +
-        "shop, shopped, shop at, eat out, buying, going to",
+        "shop, shopped, shop at, buying, going to",
 
     average = "average price of, average cost of, average amount of, average price, average cost, usually spend, normally spend, tend to, typical, " +
         "roughly how much do i, average, on average, an average, averages, avg, typically, usually, normally, in an average, averaged",
@@ -139,6 +139,7 @@ internal val englishQuestions = QuestionWords(
     stepsOfAverage = "in a week=week, in a month=month, in a day=day, in a year=year, during a week=week, during a month=month",
     headIsLast = true,
     partsOfDay = "morning, evening, afternoon, at night, in the morning, in the evening, in the afternoon",
+    otherNames = "eat out=eating out, ate out=eating out, eaten out=eating out, eats out=eating out",
     fillers = "well, um, uh, erm, eh, hmm, listen, look, right, now then, anyway, haha, lol, lmao, mate, dude, buddy, quick question, quick one, roughly speaking, " +
         "in the end, at the end of the day, all told, all together, again, please and thanks, thanks, thank you, cheers, remind me, i wonder, wondering, " +
         "i was wondering, wonder, do you reckon, any idea, any idea how much, could you, can you, would you, let me know how much, just curious, curious, " +
