@@ -182,6 +182,8 @@ has nothing to do with that of the lock, and `timestamp` the time of the backup.
 - A transaction with a `sharedTotal` is a bill that was shared with friends. Its `amount` is only the user's own part, and `sharedTotal`
   what was paid for all. The debts that came from it name it in `expenseId`. One without a wallet was paid by somebody else, and its
   currency is in `originalCurrency`.
+- Two `debtPayments` with the same `setOffId` were set off against each other: as much was owed in both directions, and no money
+  changed hands. Without that field, or with `null`, a payment stands for itself.
 - In `recurring`, `isSubscription` marks what the user calls a subscription, `trialEndsOn` is the last day that costs nothing, and
   `previousAmount` what it cost before `amountChangedOn`, the first day on which it costs its `amount`.
 - `circles` are groups in which everybody pays `contribution` in each round, and one place gets all of it. `circleMembers` has one

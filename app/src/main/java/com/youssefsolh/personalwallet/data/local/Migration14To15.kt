@@ -5,7 +5,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 
 /**
- * Makes room for subscriptions, expenses shared with friends, savings circles, loans, belongings, and the day up to which a
+ * Makes room for subscriptions, expenses shared with friends, both halves of what was set off between debts, savings circles, loans, belongings, and the day up to which a
  * wallet was compared with the bank, and adds the categories for money that goes into a circle or a loan and comes out of it.
  * It only adds, so nothing that is there changes.
  */
@@ -21,6 +21,8 @@ internal object Migration14To15 : Migration(14, 15) {
             "ALTER TABLE person_debts ADD COLUMN expenseId TEXT",
             "ALTER TABLE person_debts ADD COLUMN isDeleted INTEGER NOT NULL DEFAULT 0",
             "CREATE INDEX IF NOT EXISTS `index_person_debts_expenseId` ON `person_debts` (`expenseId`)",
+            "ALTER TABLE debt_payments ADD COLUMN setOffId TEXT",
+            "CREATE INDEX IF NOT EXISTS `index_debt_payments_setOffId` ON `debt_payments` (`setOffId`)",
             """
             CREATE TABLE IF NOT EXISTS `savings_circles` (
                 `id` TEXT NOT NULL, `userId` TEXT NOT NULL, `name` TEXT NOT NULL, `currency` TEXT NOT NULL,
