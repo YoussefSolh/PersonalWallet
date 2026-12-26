@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="category_circle_paid_in">সঞ্চয় সমিতিতে জমা</string>
+    <string name="category_circle_pot">সঞ্চয় সমিতি থেকে পাওয়া</string>
+    <string name="category_loan_received">ঋণ পাওয়া</string>
+    <string name="category_loan_repaid">ঋণ শোধ করা</string>
+    <string name="error_transaction_belongs_to_circle">এটি একটি সঞ্চয় সমিতির অংশ। সেখান থেকে এটি বদলান।</string>
+    <string name="error_transaction_belongs_to_loan">এটি একটি ঋণের অংশ। সেখান থেকে এটি বদলান।</string>
+</resources>

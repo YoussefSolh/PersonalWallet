@@ -198,8 +198,14 @@ class InMemoryWalletStore {
     val personDebtRepository = object : PersonDebtRepository {
         private fun withPayments(debt: PersonDebt) =
             PersonDebtWithPayments(debt, debtPayments.values.filter { it.debtId == debt.id })
-        override suspend fun getAll(): Flow<List<PersonDebtWithPayments>> = flowOf(personDebts.values.map { withPayments(it) })
-        override suspend fun getById(id: String): PersonDebtWithPayments? = personDebts[id]?.let { withPayments(it) }
+        override suspend fun getAll(): Flow<List<PersonDebtWithPayments>> = flowOf(personDebts.values.filterNot { it.isDeleted }.map { withPayments(it) })
+        override suspend fun getById(id: String): PersonDebtWithPayments? =
+            personDebts[id]?.takeUnless { it.isDeleted }?.let { withPayments(it) }
+        override suspend fun getOfExpense(expenseId: String, deleted: Boolean): List<PersonDebtWithPayments> =
+            personDebts.values.filter { it.expenseId == expenseId && it.isDeleted == deleted }.map { withPayments(it) }
+        override suspend fun markOfExpense(expenseId: String, isDeleted: Boolean, time: Long) = personDebts.values
+            .filter { it.expenseId == expenseId && it.isDeleted != isDeleted }.toList()
+            .forEach { personDebts[it.id] = it.copy(isDeleted = isDeleted, updatedAt = time) }
         override suspend fun insertDebt(debt: PersonDebt) { personDebts[debt.id] = debt }
         override suspend fun updateDebt(debt: PersonDebt) { personDebts[debt.id] = debt }
         override suspend fun deleteDebt(id: String) {

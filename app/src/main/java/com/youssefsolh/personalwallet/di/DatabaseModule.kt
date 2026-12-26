@@ -10,6 +10,9 @@ import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.data.local.dao.CategoryDao
 import com.youssefsolh.personalwallet.data.local.dao.CurrencyDao
 import com.youssefsolh.personalwallet.data.local.dao.DebitCardDao
+import com.youssefsolh.personalwallet.data.local.dao.BelongingDao
+import com.youssefsolh.personalwallet.data.local.dao.LoanDao
+import com.youssefsolh.personalwallet.data.local.dao.SavingsCircleDao
 import com.youssefsolh.personalwallet.data.local.dao.OwnerDao
 import com.youssefsolh.personalwallet.data.local.dao.TransactionDao
 import com.youssefsolh.personalwallet.data.local.dao.WalletDao
@@ -60,6 +63,15 @@ object DatabaseModule {
 
     @Provides
     fun provideDebitCardDao(database: WalletDatabase): DebitCardDao = database.debitCardDao()
+
+    @Provides
+    fun provideBelongingDao(database: WalletDatabase): BelongingDao = database.belongingDao()
+
+    @Provides
+    fun provideLoanDao(database: WalletDatabase): LoanDao = database.loanDao()
+
+    @Provides
+    fun provideSavingsCircleDao(database: WalletDatabase): SavingsCircleDao = database.savingsCircleDao()
 
     @Provides
     fun provideOwnerDao(database: WalletDatabase): OwnerDao = database.ownerDao()

@@ -2,7 +2,6 @@ package com.youssefsolh.personalwallet.domain.usecase
 
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
-import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.debitCardWalletId
@@ -43,9 +42,7 @@ class UpdateTransactionUseCase @Inject constructor(
                     "Transaction ${oldTransaction.id} not found"
                 )
 
-            if (stored.categoryId in SystemCategories.personDebtIds) {
-                throw DomainException(DomainError.TRANSACTION_BELONGS_TO_DEBT, "Change it from the debt")
-            }
+            stored.requireNotElsewhere()
             val storedFee = fees.of(stored)
             balanceUpdater.withoutOverdrawingGoals(stored, newTransaction) {
                 changeFee(storedFee, change(stored, newTransaction, received), fee ?: storedFee?.amount ?: BigDecimal.ZERO)

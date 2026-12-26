@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="category_circle_paid_in">Aporte a un grupo de ahorro</string>
+    <string name="category_circle_pot">Cobro de un grupo de ahorro</string>
+    <string name="category_loan_received">Préstamo recibido</string>
+    <string name="category_loan_repaid">Pago de un préstamo</string>
+    <string name="error_transaction_belongs_to_circle">Esto pertenece a un grupo de ahorro. Modifícalo allí.</string>
+    <string name="error_transaction_belongs_to_loan">Esto pertenece a un préstamo. Modifícalo allí.</string>
+</resources>
