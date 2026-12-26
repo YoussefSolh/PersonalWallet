@@ -94,6 +94,20 @@ class ReminderPlanner @Inject constructor(
         }.onFailure { Log.w("ReminderPlanner", "Planning the reminders failed", it) }
     }
 
+    /**
+     * After a restore, or when one was undone: what is shown speaks of data that is gone, and what is due today in the other
+     * data has not been told of. So a run of today that is over is done again.
+     */
+    suspend fun startOver(now: Long = System.currentTimeMillis()) {
+        resultOf {
+            notifier.removeAll()
+            val today = LocalDays.number(now)
+            if (ReminderTimes.wasDoneOn(today, store.lastTold())) store.setLastTold(today - 1)
+            if (ReminderTimes.wasDoneOn(today, store.lastDailyRun())) store.setLastDailyRun(today - 1)
+        }.onFailure { Log.w("ReminderPlanner", "The reminders could not start over", it) }
+        plan(now)
+    }
+
     /** The run of today is over, but only now the phone allows what it had to say. */
     private suspend fun canTellNow(today: Long, lastRun: Long?): Boolean =
         ReminderTimes.wasDoneOn(today, lastRun) && store.lastTold().let { it != null && !ReminderTimes.wasDoneOn(today, it) } && notifier.isAllowed()

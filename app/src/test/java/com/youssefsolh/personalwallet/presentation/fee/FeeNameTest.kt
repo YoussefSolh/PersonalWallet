@@ -35,12 +35,12 @@ class FeeNameTest {
         rule.setContent { Text(transactionTitle(fee)) }
         rule.onNodeWithText("Transfer fee").assertExists()
         assertThat(CategoryNames(context).ofFees()).isEqualTo("Transfer fee")
-        assertThat(entryName(fee.transaction, fee.category, toWallet = null).asString(context)).isEqualTo("Transfer fee")
+        assertThat(entryName(fee.transaction, fee.category, toWallet = null).asString(context, drawnIcons = true)).isEqualTo("Transfer fee")
     }
 
     @Test
     fun `unless somebody has written something`() {
         val written = fee.transaction.copy(description = "Express")
-        assertThat(entryName(written, fee.category, toWallet = null).asString(context)).isEqualTo("Express")
+        assertThat(entryName(written, fee.category, toWallet = null).asString(context, drawnIcons = true)).isEqualTo("Express")
     }
 }

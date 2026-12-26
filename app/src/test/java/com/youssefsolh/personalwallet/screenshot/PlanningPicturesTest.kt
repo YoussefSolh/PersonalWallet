@@ -127,6 +127,19 @@ class PlanningPicturesTest : ScreenPictures() {
     @Test
     fun recurringWithCardLargeText() = captureLargeText("edit_recurring_debit_card") { RecurringWithCard() }
 
+    @Composable
+    private fun RecurringWithCardOff() =
+        EditRecurringContent(state = PlanningSampleData.editRecurringWithCardOff, actions = EditRecurringActions(), onNavigateBack = {})
+
+    @Test
+    fun recurringWithCardOff() = capture("edit_recurring_card_off") { RecurringWithCardOff() }
+
+    @Test
+    fun recurringWithCardOffArabic() = captureArabic("edit_recurring_card_off") { RecurringWithCardOff() }
+
+    @Test
+    fun recurringWithCardOffLargeText() = captureLargeText("edit_recurring_card_off") { RecurringWithCardOff() }
+
     @Test
     fun billWithCard() = capture("bill_debit_card") {
         BillContent(state = PlanningSampleData.billWithCard, actions = BillActions(), onNavigateBack = {})

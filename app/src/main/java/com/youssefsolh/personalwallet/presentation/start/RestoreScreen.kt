@@ -7,12 +7,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -28,10 +30,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.backup.StoredBackup
@@ -51,6 +57,8 @@ import com.youssefsolh.personalwallet.presentation.backup.RestoreViewModel
 import com.youssefsolh.personalwallet.presentation.backup.placeName
 import com.youssefsolh.personalwallet.presentation.backup.rememberFolderPicker
 import com.youssefsolh.personalwallet.presentation.lockedcopy.UnlockDialog
+import com.youssefsolh.personalwallet.presentation.planning.openNotificationSettings
+import com.youssefsolh.personalwallet.presentation.planning.rememberWayToNotifications
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.BeforeAnotherOpens
 import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
@@ -79,6 +87,9 @@ class RestoreActions(
     val onPasswordDismissed: () -> Unit = {},
     val onReplaceAnswered: (replace: Boolean) -> Unit = {},
     val onGoOnAnswered: (goOn: Boolean) -> Unit = {},
+    /** To allow notifications: Android's question, or the phone's settings. */
+    val onAllowNotifications: () -> Unit = {},
+    val onOpenPhoneSettings: () -> Unit = {},
     val onFinish: () -> Unit = {},
     val onMessageShown: () -> Unit = {}
 )
@@ -103,6 +114,9 @@ fun RestoreScreen(
     val pickFolder = rememberFolderPicker(viewModel::openFolder, viewModel::onNoPicker)
     // Any type: some file apps do not know .json files and would grey them out
     val openFile = rememberLauncherForActivityResult(ChooseBackupFile()) { uri -> if (uri != null) viewModel.restoreFile(uri) }
+    val context = LocalContext.current
+    val allowNotifications = rememberWayToNotifications(viewModel::onNotificationsAnswered)
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.checkPhone() }
     GoogleScreenEffect(state.googleScreen, viewModel::onGoogleScreenOpened, viewModel::onGoogleAnswered)
 
     RestoreContent(
@@ -122,6 +136,8 @@ fun RestoreScreen(
             onPasswordDismissed = viewModel::onPasswordDismissed,
             onReplaceAnswered = viewModel::onReplaceAnswered,
             onGoOnAnswered = viewModel::onGoOnAnswered,
+            onAllowNotifications = allowNotifications,
+            onOpenPhoneSettings = { openNotificationSettings(context) },
             onFinish = viewModel::finish,
             onMessageShown = viewModel::clearMessage
         )
@@ -291,7 +307,7 @@ private fun ReplaceDialog(backup: PickedBackup, onAnswer: (Boolean) -> Unit) {
     }
     ConfirmDialog(
         title = stringResource(R.string.restore_confirm_title),
-        message = listOfNotNull(message, photos).joinToString("\n\n"),
+        message = listOfNotNull(message, if (backup.setsReminders) stringResource(R.string.restore_confirm_reminders) else null, photos).joinToString("\n\n"),
         confirmLabel = stringResource(R.string.restore_confirm),
         destructive = true,
         onConfirm = { onAnswer(true) },
@@ -310,19 +326,23 @@ private fun FinishedDialog(finished: FinishedRestore, state: RestoreUiState, act
             stringResource(if (finished.isFileWithoutPhotos) R.string.restore_photos_not_in_file else R.string.restore_photos_missing, it)
         },
         if (finished.isNotLocked) stringResource(R.string.restore_not_locked, stringResource(R.string.settings_backup)) else null,
-        finished.silencedReminders.takeIf { it.isNotEmpty() }?.let { names ->
-            stringResource(R.string.restore_reminders_off, names.map { stringResource(it) }.joinToString(stringResource(R.string.list_separator)), stringResource(R.string.reminders_title))
+        finished.silencedReminders.takeIf { it.isNotEmpty() }?.let {
+            stringResource(R.string.restore_reminders_off, listed(it), stringResource(R.string.reminders_title))
         },
+        finished.changedReminders.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.restore_reminders_changed, listed(it)) },
         goOnIn?.let { stringResource(R.string.restore_go_on, placeName(it, state.folder?.name).asString()) }
     )
     AlertDialog(
         // Not by a tap next to it: the question about backups would be gone for good
         onDismissRequest = { if (goOnIn == null) actions.onFinish() },
         title = { Text(stringResource(R.string.restore_finished_title)) },
-        text = if (lines.isEmpty()) null else {
+        text = if (lines.isEmpty() && !finished.areRemindersBlocked) null else {
             {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    lines.forEach { Text(it) }
+                    (if (goOnIn == null) lines else lines.dropLast(1)).forEach { Text(it) }
+                    if (finished.areRemindersBlocked) BlockedReminders(finished.wasRefused, actions)
+                    // The buttons of the dialog answer this question
+                    if (goOnIn != null) Text(lines.last())
                 }
             }
         },
@@ -339,4 +359,19 @@ private fun FinishedDialog(finished: FinishedRestore, state: RestoreUiState, act
             { TextButton(onClick = { actions.onGoOnAnswered(false) }, enabled = state.job == null) { Text(stringResource(R.string.restore_go_on_no)) } }
         }
     )
+}
+
+@Composable
+private fun listed(names: List<Int>): String = names.map { stringResource(it) }.joinToString(stringResource(R.string.list_separator))
+
+/** On a new phone nobody has allowed notifications yet, and the backup brings reminders. */
+@Composable
+private fun BlockedReminders(wasRefused: Boolean, actions: RestoreActions) = Column(horizontalAlignment = Alignment.Start) {
+    Text(stringResource(R.string.restore_reminders_blocked))
+    FilledTonalButton(
+        onClick = if (wasRefused) actions.onOpenPhoneSettings else actions.onAllowNotifications,
+        modifier = Modifier.padding(top = 8.dp).heightIn(min = 48.dp)
+    ) {
+        Text(stringResource(if (wasRefused) R.string.reminders_open_settings else R.string.reminders_allow))
+    }
 }

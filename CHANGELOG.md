@@ -8,10 +8,11 @@ What each version means for the people who use the app. The form follows
 ### Added
 
 - A recurring transaction can name the debit card it is paid with, as any other transaction can. If the card is deleted or
-  switched off later, the transaction goes on without it.
+  switched off later, the transaction goes on without it, and uses it again once it is back.
 - The filters of the transactions have your debit cards, if you have any. The list says which card it is narrowed to.
 - Backups hold the settings of your reminders: which ones, the plan for credit card bills, the times and the low balance. They
-  come back with a restore. If a reminder is off after that, the app says which one. Older backups change nothing about them.
+  come back with a restore. If a reminder is off after that, the app says which one, and it asks for notifications
+  when the phone lets none through. Older backups change nothing about them.
 - Enter an income or an expense in one sentence in Russian, too. It now works in all ten languages of the app.
 
 ### Changed

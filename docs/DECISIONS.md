@@ -124,8 +124,9 @@ fine, but it should be made on purpose.
   card that is only blocked can be switched off instead.
 - **A recurring transaction keeps its card, and each date looks whether it can be used.** While the card is deleted, switched
   off or of another account, the date is added without it, because the money leaves the account all the same. So deleting a
-  card needs no question here either, and one that comes back is used again. The form shows only a card that can be used, and
-  saving it stores what it shows.
+  card needs no question here either, and one that comes back is used again. The form shows a
+  card that is switched off as well, says so, and keeps it until the user chooses another way to pay. Only a deleted one is
+  no longer shown, and goes when the form is saved.
 - **Taking out cash is a transfer** that names the card, and so does its fee. What was spent with a card this month is
   its expenses, as in the reports.
 - **A wallet that is a debit card in truth is not converted.** Moving its transactions into the account would change balances
@@ -546,8 +547,15 @@ fine, but it should be made on purpose.
   whether it should go on in the place that the backup came from.
 - **The settings of the reminders come with the data**: which kinds, the plan for all cards, the times and the low balance.
   They are about what is due, and on a new phone nobody would notice that a reminder is missing. A restore takes the
-  place of what is set here, as with the data, and says which reminders are off since then, on a new phone too. Undoing it
-  brings the earlier ones back. All other settings belong to the phone.
+  place of what is set here, as with the data. The question before it says so, and afterwards the app names which reminders
+  are off since then, on a new phone too, and where data was replaced also what else is set differently. The plan for all
+  cards is left out when each card has its own. Undoing it brings the earlier ones back. All other settings belong to the phone.
+- **One setting of the reminders that can't be read is left out**, not the whole backup.
+- **After a restore the app asks for notifications** when a reminder is on and the phone lets none through. That is with a
+  button in its last message, because on a new phone nothing else would ever ask.
+- **After a restore or its undo the reminders of the day start over**, because what is due today in the other data was not
+  told of. What had made its sound that day is shown again without one. It is known by a checksum, because a restore gives
+  everything other ids.
 
 ## The password for backups
 

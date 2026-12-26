@@ -77,6 +77,7 @@ class BackupRestorerTest {
         coEvery { repository.restoreBackup(backup) } returns Result.failure(IllegalStateException("database is locked"))
         assertThat(restorer.restore(kept, backup).isFailure).isTrue()
         assertThat(replacement()).isNull()
+        coVerify(exactly = 0) { planner.startOver(any()) }
         coVerify(exactly = 0) { photoReturn.begin(any()) }
         coVerify(exactly = 0) { photoReturn.cancel() }
     }
@@ -91,6 +92,7 @@ class BackupRestorerTest {
         coEvery { repository.undoRestore() } returns Result.success(Unit)
         restorer.undo().getOrThrow()
         assertThat(replacement()).isEqualTo(BackupRecords.Replacement(NOW, from = null))
+        coVerify(exactly = 2) { planner.startOver(NOW) }
         coVerify(exactly = 2) { photoReturn.cancel() }
     }
 

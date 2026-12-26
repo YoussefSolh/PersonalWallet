@@ -32,4 +32,17 @@ class BackedUpRemindersTest {
             "reminders":{"cardReminders":"x","daysBefore":400,"morningTime":-1,"eveningTime":1440,"later":true,"bills":true}}"""
         assertThat(BackupFormat.decode(strange).reminders!!.over(chosen)).isEqualTo(chosen.copy(bills = true))
     }
+
+    @Test
+    fun `one odd setting costs nothing but itself`() {
+        fun read(reminders: String) = BackupFormat.decode(
+            """{"wallets":[],"transactions":[],"categories":[],"version":"7","timestamp":1,"reminders":$reminders}"""
+        ).reminders?.over(chosen)
+
+        for (odd in listOf("{}", "[]", "7", "\"off\"", "null")) assertThat(read(odd) ?: chosen).isEqualTo(chosen)
+        val fields = listOf("bills" to "\"off\"", "bills" to "1", "morningTime" to "540.5", "morningTime" to "9e99", "daysBefore" to "[3]", "cardReminders" to "{}", "evening" to "null")
+        for ((name, value) in fields) {
+            assertThat(read("""{"$name":$value,"lowBalance":true}""")).isEqualTo(chosen.copy(lowBalance = true))
+        }
+    }
 }

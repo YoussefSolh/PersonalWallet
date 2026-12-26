@@ -165,6 +165,15 @@ class BackupPicturesTest : ScreenPictures() {
     @Test
     fun restoredQuieterLargeText() = captureLargeText("restore_reminders_off") { Restore(BackupSampleData.restoredQuieter) }
 
+    @Test
+    fun restoredBlocked() = capture("restore_reminders_blocked") { Restore(BackupSampleData.restoredBlocked) }
+
+    @Test
+    fun restoredBlockedArabic() = captureArabic("restore_reminders_blocked") { Restore(BackupSampleData.restoredBlocked) }
+
+    @Test
+    fun restoredBlockedLargeText() = captureLargeText("restore_reminders_blocked") { Restore(BackupSampleData.restoredBlocked) }
+
     // Home
 
     @Composable

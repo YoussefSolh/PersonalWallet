@@ -324,7 +324,7 @@ private fun TotalCard(state: HomeUiState, actions: HomeActions) = Box {
             }
             if (total.leftOut.isNotEmpty()) {
                 WithoutRateNote(
-                    names = total.leftOut.map { "${it.name} (${it.currency})" },
+                    names = total.leftOut.map { "${it.displayName()} (${it.currency})" },
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
                 TotalCardLink(text = stringResource(R.string.home_set_rate), onClick = { onOpen(CurrenciesRoute) })

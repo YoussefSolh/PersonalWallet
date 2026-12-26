@@ -18,12 +18,14 @@ import com.youssefsolh.personalwallet.data.backup.folder.BackupFolder
 import com.youssefsolh.personalwallet.data.backup.folder.ChosenFolder
 import com.youssefsolh.personalwallet.data.backup.folder.FolderStorage
 import com.youssefsolh.personalwallet.data.local.UserPreferences
+import com.youssefsolh.personalwallet.data.reminders.ReminderNotifier
 import com.youssefsolh.personalwallet.data.remote.drive.DriveConnection
 import com.youssefsolh.personalwallet.data.remote.drive.DriveStorage
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.AlertKind
 import com.youssefsolh.personalwallet.domain.model.Attachment
+import com.youssefsolh.personalwallet.domain.model.BackedUpReminders
 import com.youssefsolh.personalwallet.domain.model.BackupData
 import com.youssefsolh.personalwallet.domain.model.BackupPlace
 import com.youssefsolh.personalwallet.domain.model.CardReminderPlan
@@ -34,6 +36,7 @@ import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.usecase.SetUpUseCase
 import com.youssefsolh.personalwallet.presentation.lockedcopy.PasswordQuestion
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.testutil.FakeAlertStore
 import com.youssefsolh.personalwallet.testutil.FakeBackupLockControl
 import com.youssefsolh.personalwallet.testutil.FakeReminderStore
 import io.mockk.coEvery
@@ -72,6 +75,9 @@ class RestoreViewModelTest {
     private val attachmentRepository: AttachmentRepository = mockk()
     private val lockControl = FakeBackupLockControl()
     private val reminders = FakeReminderStore()
+    private var isAllowed = true
+    private val notifier: ReminderNotifier = mockk { every { isAllowed() } answers { this@RestoreViewModelTest.isAllowed } }
+    private val alerts = FakeAlertStore()
     private val setUp: SetUpUseCase = mockk()
 
     private val automatic = MutableStateFlow(mapOf("u" to AutoBackupSettings(), FolderStorage.RECORD_ID to AutoBackupSettings()))
@@ -95,7 +101,7 @@ class RestoreViewModelTest {
 
     private val viewModel by lazy {
         RestoreViewModel(
-            restorer, keeper, photoReturn, folder, drive, driveStorage, scheduler, userPreferences, attachmentRepository, lockControl, reminders, setUp
+            restorer, keeper, photoReturn, folder, drive, driveStorage, scheduler, userPreferences, attachmentRepository, lockControl, reminders, notifier, alerts, setUp
         )
     }
     private val state get() = viewModel.uiState.value
@@ -501,5 +507,89 @@ class RestoreViewModelTest {
         advanceUntilIdle()
         assertThat(state.finished?.silencedReminders).isEmpty()
         assertThat(state.isDone).isTrue()
+    }
+
+    private fun openedWith(vararg cards: Wallet) = coEvery { restorer.open(any(), any()) } returns
+        Result.success(BackupFiles.Opened(data.copy(wallets = data.wallets + cards), isArchive = false))
+
+    private fun card(plan: CardReminderPlan?) = wallet.copy(id = "visa$plan", kind = WalletKind.CARD, cardReminders = plan?.toText())
+
+    @Test
+    fun `where data was replaced every other change is named as well`() = runTest(testDispatcher) {
+        withData()
+        reminders.settings.value = ReminderSettings(debts = false)
+        brings(
+            ReminderSettings(card = CardReminderPlan(kind = AlertKind.QUIET), daysBefore = 7, added = false, evening = true, morningTime = 60)
+        )
+        viewModel.restoreFile(file)
+        advanceUntilIdle()
+        viewModel.onReplaceAnswered(true)
+        advanceUntilIdle()
+        assertThat(state.finished?.silencedReminders).containsExactly(R.string.reminders_added)
+        assertThat(state.finished?.changedReminders).containsExactly(
+            R.string.reminders_debts, R.string.reminders_cards, R.string.reminders_before, R.string.reminders_time, R.string.reminders_evening
+        ).inOrder()
+    }
+
+    @Test
+    fun `the plan for all cards is not mentioned when each has its own`() = runTest(testDispatcher) {
+        openedWith(card(CardReminderPlan()))
+        brings(ReminderSettings(card = CardReminderPlan(isOn = false)))
+        viewModel.restoreFile(file)
+        advanceUntilIdle()
+        assertThat(state.finished?.silencedReminders).isEmpty()
+
+        openedWith(card(CardReminderPlan()), card(null))
+        reminders.settings.value = ReminderSettings()
+        viewModel.restoreFile(file)
+        advanceUntilIdle()
+        assertThat(state.finished?.silencedReminders).containsExactly(R.string.reminders_cards)
+    }
+
+    @Test
+    fun `on a new phone that lets no notification through it says so before the app opens`() = runTest(testDispatcher) {
+        isAllowed = false
+        viewModel.restoreFile(file)
+        advanceUntilIdle()
+        assertThat(state.finished?.areRemindersBlocked).isTrue()
+        assertThat(state.isDone).isFalse()
+
+        viewModel.onNotificationsAnswered()
+        advanceUntilIdle()
+        assertThat(state.finished?.wasRefused).isTrue()
+        assertThat(alerts.wasAsked()).isTrue()
+        // Back from the phone's settings
+        isAllowed = true
+        viewModel.checkPhone()
+        assertThat(state.finished?.areRemindersBlocked).isFalse()
+        assertThat(state.isDone).isFalse()
+    }
+
+    @Test
+    fun `without a reminder nobody has to allow notifications, and one for a single card is enough`() = runTest(testDispatcher) {
+        isAllowed = false
+        val nothing = ReminderSettings(bills = false, debts = false, card = CardReminderPlan(isOn = false), added = false, lowBalance = false)
+        reminders.settings.value = nothing
+        viewModel.restoreFile(file)
+        advanceUntilIdle()
+        assertThat(state.finished?.areRemindersBlocked).isFalse()
+
+        openedWith(card(CardReminderPlan()))
+        viewModel.restoreFile(file)
+        advanceUntilIdle()
+        assertThat(state.finished?.areRemindersBlocked).isTrue()
+    }
+
+    @Test
+    fun `the question before a restore knows whether the backup sets the reminders`() = runTest(testDispatcher) {
+        withData()
+        for (settings in listOf(null, BackedUpReminders())) {
+            coEvery { restorer.open(any(), any()) } returns Result.success(BackupFiles.Opened(data.copy(reminders = settings), isArchive = false))
+            viewModel.restoreFile(file)
+            advanceUntilIdle()
+            assertThat(state.opened?.setsReminders).isEqualTo(settings != null)
+            viewModel.onReplaceAnswered(false)
+            advanceUntilIdle()
+        }
     }
 }

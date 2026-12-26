@@ -621,4 +621,25 @@ class ReminderNotifierTest {
             assertThat(everythingIn(shown().single())).contains("Transfer to $name")
         }
     }
+
+    /** A notification in a group that leaves the sound to a summary which is not there. */
+    private val Notification.isSilent get() = group == "silent" && groupAlertBehavior == Notification.GROUP_ALERT_SUMMARY
+
+    @Test
+    fun `what has made its sound is shown again without one, and takes it from nothing new`() = runBlocking<Unit> {
+        val (old, new) = bill("power", "Electricity", "84.2") to bill("water", "Water", "20")
+        notifier.show(listOf(old, new), silent = setOf(old))
+        assertThat(shown().filterNot { it.isSilent }.map { it.title() }).containsExactly("Water")
+        manager.cancelAll()
+        notifier.show(listOf(old, new), silent = setOf(old, new))
+        assertThat(shown().filterNot { it.isSilent }).isEmpty()
+        manager.cancelAll()
+        notifier.show(listOf(old, new))
+        assertThat(shown().filterNot { it.isSilent }.map { it.title() }).containsExactly("Electricity")
+
+        manager.cancelAll()
+        appLock.value = true
+        notifier.show(listOf(old), silent = setOf(old))
+        assertThat(shown().single().isSilent).isTrue()
+    }
 }

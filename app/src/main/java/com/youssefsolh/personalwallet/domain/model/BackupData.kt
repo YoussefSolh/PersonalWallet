@@ -20,7 +20,7 @@ data class BackupData(
     /** Added in format 6, with the deleted ones that transactions still name. */
     val debitCards: List<DebitCard> = emptyList(),
     /** Added in format 7. Missing (null) in older backups, and in one of data that is not shown on the phone. */
-    val reminders: BackedUpReminders? = null,
+    val reminders: @Serializable(with = LenientReminders::class) BackedUpReminders? = null,
     val timestamp: Long = System.currentTimeMillis(),
     val version: String = CURRENT_VERSION
 ) {

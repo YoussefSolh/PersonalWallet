@@ -22,6 +22,11 @@ interface ReminderStore {
 
     suspend fun setLastTold(day: Long)
 
+    /** What was told on that day, see Reminder.content. Empty for every other day than the last one. */
+    suspend fun toldOn(day: Long): Set<String>
+
+    suspend fun setToldOn(day: Long, contents: Set<String>)
+
     /** The same for the question in the evening. */
     suspend fun lastEvening(): Long?
 

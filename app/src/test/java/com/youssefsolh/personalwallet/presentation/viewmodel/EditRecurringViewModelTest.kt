@@ -496,7 +496,7 @@ class EditRecurringViewModelTest {
     }
 
     @Test
-    fun `a card that is gone does not show, and goes with the next change`() = runTest(testDispatcher) {
+    fun `a deleted card does not show, and goes with the next change`() = runTest(testDispatcher) {
         store.debitCards.insert(DebitCard("visa", walletId = "bank", name = "Visa"))
         store.addWallet("bank", "1000")
         coEvery { repository.getById("r1") } returns rent.copy(debitCardId = "deleted")
@@ -508,5 +508,26 @@ class EditRecurringViewModelTest {
         viewModel.save()
         advanceUntilIdle()
         coVerify { repository.update(match { it.debitCardId == null && it.amount.toInt() == 550 }) }
+    }
+
+    @Test
+    fun `a card that is switched off stays until another way to pay is chosen`() = runTest(testDispatcher) {
+        val off = DebitCard("visa", walletId = "bank", name = "Visa", isActive = false)
+        store.debitCards.insert(off)
+        store.addWallet("bank", "1000")
+        store.addWallet("cash", "10")
+        coEvery { repository.getById("r1") } returns rent.copy(debitCardId = "visa")
+        viewModel.start("r1")
+        advanceUntilIdle()
+        assertThat(state.debitCard).isEqualTo(off)
+        assertThat(state.debitCardChoices).containsExactly(off)
+        assertThat(viewModel.hasChanges.first()).isFalse()
+
+        viewModel.onPaidWith(bank, null)
+        assertThat(state.debitCard).isNull()
+        assertThat(state.debitCardChoices).isEmpty()
+        viewModel.save()
+        advanceUntilIdle()
+        coVerify(exactly = 1) { repository.update(match { it.debitCardId == null }) }
     }
 }

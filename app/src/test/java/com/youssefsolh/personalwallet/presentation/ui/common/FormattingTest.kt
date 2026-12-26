@@ -32,7 +32,7 @@ class FormattingTest {
         // Not even the sign: a debt is nobody's business either
         assertThat(formatMoney(amount.negate(), dollars)).isEqualTo("•••")
         assertThat(formatSignedMoney(amount, dollars, incoming = true)).isEqualTo("•••")
-        assertThat(message.asString(mockk())).isEqualTo("•••")
+        assertThat(message.asString(mockk(), drawnIcons = true)).isEqualTo("•••")
         // An example and an exchange rate say nothing about anybody
         assertThat(formatOpenly(amount, dollars)).isEqualTo("$1,234.50")
         assertThat(rate("2.50")).isEqualTo("1 USD = 2.5 KWD")

@@ -70,15 +70,14 @@ class BackupRestorer @Inject constructor(
 
     private suspend fun note(place: BackupPlace, backup: BackupData) {
         records.noteReplacement(now(), BackupRecords.Restored(place, backup.timestamp))
-        // The backup may bring another time of the day for them
-        reminderPlanner.plan()
+        reminderPlanner.startOver(now())
     }
 
     /** Puts back what the last restore replaced. */
     suspend fun undo(): Result<Unit> = repository.undoRestore().map {
         photoReturn.cancel()
         records.noteReplacement(now(), from = null)
-        reminderPlanner.plan()
+        reminderPlanner.startOver(now())
     }
 
     private companion object {

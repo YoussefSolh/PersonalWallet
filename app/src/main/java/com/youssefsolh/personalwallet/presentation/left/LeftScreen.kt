@@ -227,7 +227,7 @@ private fun LazyListScope.wallets(left: LeftUntilPayDay, onOpen: (route: Any) ->
             Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
                 WithoutRateNote(
                     with(left.withoutRate) {
-                        wallets.map { "${it.name} (${it.currency})" } + planned.map { "${it.name.asString()} (${it.currency})" } + inBudgets
+                        wallets.map { "${it.displayName()} (${it.currency})" } + planned.map { "${it.name.asString()} (${it.currency})" } + inBudgets
                     }
                 )
                 TextButton(onClick = { onOpen(CurrenciesRoute) }, contentPadding = PaddingValues(vertical = 8.dp)) {

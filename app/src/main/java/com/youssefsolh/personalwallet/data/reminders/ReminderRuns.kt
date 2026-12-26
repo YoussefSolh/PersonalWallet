@@ -61,7 +61,11 @@ class ReminderRuns @Inject constructor(
         val lastTold = store.lastTold() ?: lastRun
         if (!ReminderTimes.wasDoneOn(today, lastTold)) {
             if (notifier.isAllowed()) {
-                notifier.show(getReminders(now, lastTold, settings).getOrThrow())
+                val reminders = getReminders(now, lastTold, settings).getOrThrow()
+                // It is told of again when a restore has replaced the data since. Nobody needs to hear the same twice
+                val told = store.toldOn(today)
+                notifier.show(reminders, silent = reminders.filterTo(mutableSetOf()) { it.content in told })
+                store.setToldOn(today, told + reminders.map { it.content })
                 store.setLastTold(today)
                 resultOf { tellLowBalances(settings.lowBalance) { notifier.showLowBalances(it) } }
                     .onFailure { Log.w("ReminderRuns", "Looking for low balances failed", it) }

@@ -121,7 +121,7 @@ object BudgetsWidgetViews {
         val amount = formatMoney(status.remaining.abs(), unit, locale, hidden = false)
         val layout = if (isNarrow) R.layout.widget_budget_row_narrow else R.layout.widget_budget_row
         return RemoteViews(context.packageName, layout).apply {
-            setTextViewText(R.id.widget_budget_name, budgetName(status).asString(localized))
+            setTextViewText(R.id.widget_budget_name, budgetName(status).asString(localized, drawnIcons = true))
             setTextViewText(R.id.widget_budget_rest, localized.getString(if (status.isOver) R.string.budget_over else R.string.budget_left, amount))
             setProgressBar(R.id.widget_budget_bar, FULL, (status.fraction.coerceIn(0f, 1f) * FULL).toInt(), false)
         }

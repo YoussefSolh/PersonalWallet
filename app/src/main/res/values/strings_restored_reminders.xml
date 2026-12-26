@@ -2,4 +2,14 @@
 <resources>
     <!-- After a restore. %1$s are the names of reminders, separated by commas, %2$s is the title of their page in the settings -->
     <string name="restore_reminders_off">As in the backup, these reminders are now off on your phone: %1$s. You can turn them on again in the settings under “%2$s”.</string>
+    <!-- Follows the question whether to restore a backup -->
+    <string name="restore_confirm_reminders">It also sets your reminders as they are in the backup.</string>
+    <!-- Follows the question whether to undo a restore -->
+    <string name="restore_undo_reminders">Your reminders are set as they were then, too.</string>
+    <!-- After a restore. %1$s are the names of settings, separated by commas -->
+    <string name="restore_reminders_changed">These settings of your reminders are now as in the backup: %1$s.</string>
+    <!-- After a restore, above a button that allows notifications -->
+    <string name="restore_reminders_blocked">Reminders are on, but your phone doesn\'t let the app notify you.</string>
+    <!-- In the form of a recurring transaction. %1$s is the name of a debit card -->
+    <string name="recurring_card_off">%1$s is switched off. Until you turn it on again, this goes on without the card.</string>
 </resources>

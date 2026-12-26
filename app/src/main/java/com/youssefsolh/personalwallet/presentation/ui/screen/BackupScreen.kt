@@ -321,7 +321,10 @@ private fun UndoCard(state: BackupUiState, enabled: Boolean, onUndo: () -> Unit)
     if (confirming) {
         ConfirmDialog(
             title = stringResource(R.string.restore_undo_title),
-            message = stringResource(R.string.restore_undo_confirm),
+            message = listOfNotNull(
+                stringResource(R.string.restore_undo_confirm),
+                if (state.undoSetsReminders) stringResource(R.string.restore_undo_reminders) else null
+            ).joinToString("\n\n"),
             confirmLabel = stringResource(R.string.restore_undo_action),
             destructive = true,
             onConfirm = {
