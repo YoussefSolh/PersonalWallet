@@ -12,8 +12,8 @@ There is no key for Google that could be stolen. GitHub confirms with a token th
 which repository is asking, and Google believes it only for this repository, its environment `play`, and `main` or
 a tag that begins with `v`.
 
-Written on 25 December 2026 from Google's and GitHub's pages. It was tried only against a pretended
-Google, because the consoles can't be opened from here.
+Written on 25 December 2026 from Google's and GitHub's pages. Version 0.5.0 went to
+the internal test this way on the same day.
 
 ## Before
 
@@ -41,7 +41,7 @@ Google, because the consoles can't be opened from here.
    the same if it is renamed.
 
    ```bash
-   curl -fsSLO https://raw.githubusercontent.com/YoussefSolh/PersonalWallet/main/scripts/play_access.sh
+   curl -fsSLO https://raw.githubusercontent.com/YoussefSolh/PersonalWallet/1dc79cbe93684195086de266d8b8e0f897ffb28b/scripts/play_access.sh
    bash play_access.sh my-project-id 1068724528
    ```
 

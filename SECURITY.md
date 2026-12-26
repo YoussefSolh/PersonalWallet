@@ -16,6 +16,9 @@ there is a fix. Report it here instead:
 You can also get there from this repository's Security tab. You need a GitHub account. Only you and
 the maintainer can see the report.
 
+If that page is not there or you have no GitHub account, write to support@webhostlb.net with "Security" in the
+subject. Say only what kind of problem it is, and you are told how to send the rest.
+
 This helps:
 
 - the version of the app (Settings > About) or the commit, and the version of Android
