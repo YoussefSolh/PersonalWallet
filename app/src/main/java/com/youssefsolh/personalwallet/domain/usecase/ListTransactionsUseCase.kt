@@ -6,6 +6,7 @@ import com.youssefsolh.personalwallet.domain.model.ListedSharing
 import com.youssefsolh.personalwallet.domain.model.ListedTransaction
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
+import com.youssefsolh.personalwallet.domain.model.RecordOwner
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionDay
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
@@ -42,7 +43,8 @@ class ListTransactionsUseCase @Inject constructor(
     private val walletRepository: WalletRepository,
     private val currencyRepository: CurrencyRepository,
     private val attachmentRepository: AttachmentRepository,
-    private val debtRepository: PersonDebtRepository
+    private val debtRepository: PersonDebtRepository,
+    private val owners: TransactionOwners = TransactionOwners.NONE
 ) {
     /**
      * At most [limit] of them, the newest ones, or all.
@@ -56,38 +58,46 @@ class ListTransactionsUseCase @Inject constructor(
         limit: Int? = null,
         zone: TimeZone = TimeZone.getDefault()
     ): Flow<TransactionList> = combine(
-        transactionRepository.search(filter, limit).withDebts(),
+        transactionRepository.search(filter, limit).withOthers(),
         categoryRepository.getAllCategoriesIncludingDeleted(),
         walletRepository.getAllWallets(),
         currencyRepository.getAllCurrencies(),
         attachmentRepository.observeRecordsWithPhotos()
-    ) { (transactions, debts), categories, wallets, currencies, withPhotos ->
-        ListBuilder(filter.walletId, filter.categoryIds, categories, wallets, currencies, withPhotos, debts)
+    ) { found, categories, wallets, currencies, withPhotos ->
+        val transactions = found.transactions
+        ListBuilder(filter.walletId, filter.categoryIds, categories, wallets, currencies, withPhotos, found.debts, found.owners)
             .build(transactions, zone, hasMore = limit != null && transactions.size >= limit)
     }
 
-    /** With the debts of shared expenses, by the id of the expense. They are only read when there is such an expense in the list. */
+    private class Found(
+        val transactions: List<Transaction>,
+        /** Of shared expenses, by the id of the expense. */
+        val debts: Map<String, List<PersonDebtWithPayments>>,
+        val owners: Map<String, RecordOwner>
+    )
+
+    /** With what belongs to them elsewhere in the app. It is only read when there is such a transaction in the list. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    private fun Flow<List<Transaction>>.withDebts(): Flow<Pair<List<Transaction>, Map<String, List<PersonDebtWithPayments>>>> =
-        flatMapLatest { transactions ->
-            if (transactions.none { it.sharedTotal != null }) {
-                flowOf(transactions to emptyMap())
-            } else {
-                debtRepository.getAll().map { debts -> transactions to debts.filter { it.debt.expenseId != null }.groupBy { it.debt.expenseId.orEmpty() } }
-            }
+    private fun Flow<List<Transaction>>.withOthers(): Flow<Found> = flatMapLatest { transactions ->
+        val debts = if (transactions.none { it.sharedTotal != null }) {
+            flowOf(emptyMap())
+        } else {
+            debtRepository.getAll().map { debts -> debts.filter { it.debt.expenseId != null }.groupBy { it.debt.expenseId.orEmpty() } }
         }
+        combine(debts, owners.of(transactions)) { debtsByExpense, owners -> Found(transactions, debtsByExpense, owners) }
+    }
 
     /** One of them, as a list of all wallets shows it. Null when it is not there any more. */
     suspend fun single(id: String): Flow<ListedTransaction?> = combine(
         // The newest one says that something about the transactions has changed, whichever it was
-        transactionRepository.search(TransactionFilter(), limit = 1).map { listOfNotNull(transactionRepository.getTransactionById(id)) }.withDebts(),
+        transactionRepository.search(TransactionFilter(), limit = 1).map { listOfNotNull(transactionRepository.getTransactionById(id)) }.withOthers(),
         categoryRepository.getAllCategoriesIncludingDeleted(),
         walletRepository.getAllWallets(),
         currencyRepository.getAllCurrencies(),
         attachmentRepository.observeRecordsWithPhotos()
-    ) { (transactions, debts), categories, wallets, currencies, withPhotos ->
-        val builder = ListBuilder(ownWalletId = null, onlyCategories = emptySet(), categories, wallets, currencies, withPhotos, debts)
-        transactions.singleOrNull()?.let(builder::single)
+    ) { found, categories, wallets, currencies, withPhotos ->
+        val builder = ListBuilder(ownWalletId = null, onlyCategories = emptySet(), categories, wallets, currencies, withPhotos, found.debts, found.owners)
+        found.transactions.singleOrNull()?.let(builder::single)
     }
 }
 
@@ -98,7 +108,8 @@ private class ListBuilder(
     wallets: List<Wallet>,
     currencies: List<Currency>,
     private val idsWithPhotos: Set<String>,
-    private val debtsByExpense: Map<String, List<PersonDebtWithPayments>>
+    private val debtsByExpense: Map<String, List<PersonDebtWithPayments>>,
+    private val owners: Map<String, RecordOwner>
 ) {
     private val categories = categories.associateBy { it.id }
     private val wallets = wallets.associateBy { it.id }
@@ -110,7 +121,7 @@ private class ListBuilder(
         val lastDay = byDay.keys.lastOrNull()
         return TransactionList(
             days = byDay.map { (day, ofThisDay) ->
-                val rows = rows(ofThisDay)
+                val rows = rows(ofThisDay, isCutOff = hasMore && day == lastDay)
                 TransactionDay(
                     start = LocalDays.start(day, zone),
                     rows = rows,
@@ -124,17 +135,25 @@ private class ListBuilder(
     }
 
     /** A shared expense takes in what was lent with it: at the bank it is one line as well. In a narrowed list both stay as they are. */
-    private fun rows(transactions: List<Transaction>): List<ListedTransaction> {
+    private fun rows(transactions: List<Transaction>, isCutOff: Boolean): List<ListedTransaction> {
         if (onlyCategories.isNotEmpty() || transactions.none { it.sharedTotal != null }) return transactions.map { row(it) }
         val lentIds = transactions.flatMap { it.lentIds() }.toSet()
         val lent = transactions.filter { it.id in lentIds }.associateBy { it.id }
-        return transactions.filter { it.id !in lent }.map { expense -> row(expense, expense.lentIds().mapNotNull(lent::get).map { row(it) }) }
+        return transactions.filter { it.id !in lent }.map { expense ->
+            val row = row(expense, expense.lentIds().mapNotNull(lent::get).map { row(it) })
+            // The rest of it is among the earlier ones that were not asked for
+            if (isCutOff) row.withAllThatWasLent() else row
+        }
     }
 
     /** With what was lent, as the debts say, because there are no other rows. */
-    fun single(transaction: Transaction): ListedTransaction = row(transaction).run {
-        copy(sharing = sharing?.run { copy(lentHere = debts.filter { it.debt.transactionId != null }.fold(BigDecimal.ZERO) { sum, item -> sum + item.debt.amount }) })
-    }
+    fun single(transaction: Transaction): ListedTransaction = row(transaction).withAllThatWasLent()
+
+    private fun ListedTransaction.withAllThatWasLent(): ListedTransaction = copy(
+        sharing = sharing?.run {
+            copy(lentHere = debts.filter { it.debt.transactionId != null }.fold(BigDecimal.ZERO) { sum, item -> sum + item.debt.amount })
+        }
+    )
 
     private fun Transaction.lentIds(): List<String> =
         if (sharedTotal == null) emptyList() else debtsByExpense[id].orEmpty().mapNotNull { it.debt.transactionId }
@@ -166,7 +185,8 @@ private class ListBuilder(
             countedAmount = transaction.parts.countedIn(onlyCategories, transaction.amount) { it }?.takeIf { it.compareTo(transaction.amount) != 0 },
             sharing = transaction.sharedTotal?.let {
                 ListedSharing(debtsByExpense[transaction.id].orEmpty(), lentHere = lent.fold(BigDecimal.ZERO) { sum, row -> sum + row.amount }, lentRows = lent)
-            }
+            },
+            owner = owners[transaction.id]
         )
     }
 
@@ -179,21 +199,15 @@ private class ListBuilder(
     }
 
     private fun total(rows: List<ListedTransaction>): BigDecimal? {
-        val counted = rows.filter { it.isInOrOut }.ifEmpty { return null }
+        // Each transaction is converted by itself, as in every other sum
+        val counted = rows.flatMap { listOf(it) + it.sharing?.lentRows.orEmpty() }.filter { it.isInOrOut }.ifEmpty { return null }
         return counted.fold(BigDecimal.ZERO) { sum, row ->
-            val amount = amountInListUnit(row) ?: return null
+            val amount = amountInListUnit(row.item) ?: return null
             if (row.item.isIncoming) sum + amount else sum - amount
         }
     }
 
-    private fun amountInListUnit(row: ListedTransaction): BigDecimal? {
-        val item = row.item
-        // Only the user's own part has categories
-        if (onlyCategories.isEmpty()) {
-            if (ownWalletId != null) return row.amount
-            val code = currencyOf(wallets[item.currentWalletId], item.transaction)
-            return defaultCurrency?.let { currencies[code]?.convert(row.amount, it) }
-        }
+    private fun amountInListUnit(item: TransactionWithCategory): BigDecimal? {
         val parts = item.transaction.parts
         if (ownWalletId != null) return parts.countedIn(onlyCategories, item.amountInWallet) { it }
         val code = currencyOf(wallets[item.currentWalletId], item.transaction)

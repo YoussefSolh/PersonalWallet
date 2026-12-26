@@ -7,8 +7,8 @@
     <string name="receipt_share_target">Despesa de um recibo</string>
 
     <string name="receipt_reading_title">Ler recibos</string>
-    <string name="receipt_reading_hint">Quando você adiciona uma foto a uma despesa, o aplicativo procura nela o valor e a data. Isso acontece no seu celular e não precisa de internet.</string>
+    <string name="receipt_reading_hint">Quando você adiciona uma foto a uma despesa, o app procura nela o valor e a data. Isso acontece no seu celular e não precisa de internet.</string>
 
     <string name="privacy_receipt_title">Textos e códigos dos recibos</string>
-    <string name="privacy_receipt_text">O aplicativo procura o valor e o dia em uma foto que você adiciona a uma despesa, e no texto de um recibo que você compartilha ou cola. Ele faz isso neste dispositivo. Não guarda o texto, não abre nenhum endereço de um código e não envia nada a lugar nenhum.</string>
+    <string name="privacy_receipt_text">O app procura o valor e o dia em uma foto que você adiciona a uma despesa, e no texto de um recibo que você compartilha ou cola. Ele faz isso neste dispositivo. Não guarda o texto, não abre nenhum endereço de um código e não envia nada a lugar nenhum.</string>
 </resources>

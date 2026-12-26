@@ -351,6 +351,13 @@ suspend fun Person.undo() {
     if (offered().isEmpty()) write(TransactionType.EXPENSE)
     val last = offered().maxByOrNull { it.time } ?: return
     note(last.what)
+    if (last === undoableImport && last.isGone(books())) {
+        val before = books()
+        assertThat(last.undo().isFailure).isTrue()
+        before.requireSame(books(), "Undoing an import that is gone")
+        undoableImport = null
+        return
+    }
     val refusal = last.refusal(books())
     if (refusal != null) {
         expect(refusal) { last.undo() }

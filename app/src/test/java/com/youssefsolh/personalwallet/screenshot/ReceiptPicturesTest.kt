@@ -7,6 +7,7 @@ import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.domain.receipt.ReadReceipt
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.presentation.entry.ReceiptOnForm
+import com.youssefsolh.personalwallet.presentation.entry.ReceiptReadingRow
 import com.youssefsolh.personalwallet.presentation.entry.withReceiptTaken
 import com.youssefsolh.personalwallet.presentation.photos.RecordPhotosActions
 import com.youssefsolh.personalwallet.presentation.photos.RecordPhotosContent
@@ -61,6 +62,10 @@ class ReceiptPicturesTest : ScreenPictures() {
 
     @Test
     fun unsureInArabic() = captureArabic("receipt_unsure") { Form(unsure) }
+
+    @Test
+    @Config(qualifiers = "h200dp")
+    fun setting() = capture("receipt_setting") { ReceiptReadingRow(isOn = true, onChange = {}) }
 
     @Test
     fun taken() = capture("receipt_taken") { Form(taken) }

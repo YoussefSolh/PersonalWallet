@@ -4,8 +4,12 @@ import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.Recurrence
 import com.youssefsolh.personalwallet.domain.util.isGoal
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import java.math.BigDecimal
 import java.util.UUID
+
+/** What one date of a plan costs, and how much of it is spent. */
+data class PlannedPayment(val amount: BigDecimal, val spent: BigDecimal)
 
 enum class RecurrenceFrequency { DAILY, WEEKLY, EVERY_TWO_WEEKS, MONTHLY, YEARLY }
 
@@ -52,7 +56,13 @@ data class RecurringTransaction(
     val trialEndsOn: Long? = null,
     /** What it cost before [amount], and since when it costs [amount]. Both are null while the price has never changed. */
     val previousAmount: @Serializable(with = BigDecimalSerializer::class) BigDecimal? = null,
-    val amountChangedOn: Long? = null
+    val amountChangedOn: Long? = null,
+    /**
+     * For the payments of a loan, while something looks ahead: what each date from the next one on costs. It is worked out
+     * from the loan and not stored. Everywhere else [amount] is what the next one costs.
+     */
+    @Transient
+    val plan: List<PlannedPayment>? = null
 ) {
     /** When the next transaction is due. */
     val nextDate: Long get() = dateOf(nextIndex)
@@ -62,7 +72,10 @@ data class RecurringTransaction(
 
     /** What the date with this number costs. Always the usual amount, except for the last one of a purchase in instalments. */
     fun amountOf(index: Int): BigDecimal =
-        if (instalmentTotal == null || index + 1 != times) amount else instalmentTotal - amount * index.toBigDecimal()
+        plan?.getOrNull(index - nextIndex)?.amount ?: if (instalmentTotal == null || index + 1 != times) amount else instalmentTotal - amount * index.toBigDecimal()
+
+    /** How much of that is spent, for budgets: of the payment of a loan only the interest. */
+    fun spentOf(index: Int): BigDecimal = plan?.getOrNull(index - nextIndex)?.spent ?: amountOf(index)
 
     /** What the next date costs. */
     val nextAmount: BigDecimal get() = amountOf(nextIndex)

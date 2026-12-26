@@ -6,7 +6,7 @@ The privacy policy that counts is the one on the website: <https://webhostlb.net
 says the same in more detail, for those who also read the source code.
 
 This is a personal finance app for Android. It keeps track of your wallets,
-transactions, transfers and debts. It has no accounts and no server: you don't sign in, and
+transactions, transfers, debts, loans and the things you own. It has no accounts and no server: you don't sign in, and
 your data stays on your device unless you make or turn on backups, or make an export. This policy
 explains what the app does with your data.
 
@@ -14,9 +14,10 @@ explains what the app does with your data.
 
 - **Your financial records**: wallets and what kind of account each is, savings goals, credit cards with their
   limit and the days of their bills, debit cards with the name you give them and the month they expire, interest rates,
-  balances, transactions, debts, categories, tags, budgets, recurring transactions,
+  balances, transactions, debts, categories, tags, budgets, recurring transactions and which of them are subscriptions, loans
+  with the name of the lender if you enter it, savings groups with the names of their members and who has paid, things you own with what they are worth,
   currencies and exchange rates you enter. The app never asks for the number of a card, not even for a part of it. A debt holds the name
-  you type for the other person; the app does not read your contacts. They are stored on your
+  you type for the other person, and so does an expense that you split with friends; the app does not read your contacts. They are stored on your
   device, in an encrypted database. Its key is protected by the Android Keystore.
 - **Photos** you add to transactions and debts. You take them with your phone's own camera app
   or choose them in Android's photo picker, so the app needs no permission and cannot see your
@@ -57,7 +58,9 @@ explains what the app does with your data.
   entry stays, with its currency and the dates it was made and deleted: undoing an import, exports and the reminder to make
   a backup need them.
   For those 30 days you can put a transaction back under "Recently deleted", or delete it for good right
-  away. A debt is gone at once.
+  away. A loan, a savings group, a thing you own, and the debts of an expense that was split and deleted, are kept for these 30 days
+  as well, although you can bring them back only right after deleting them, or with the expense. Any other debt is gone at once, and so is
+  a single payment or value that you delete.
 - **Data replaced by a restore**: when you restore a backup, the records it replaced stay in
   the same encrypted database for 7 days so that you can undo the restore. After that they are
   deleted the next time the app is opened.
@@ -187,6 +190,18 @@ settled debts unless you leave them out. Nothing about your wallets, your catego
 with other people is in it. A text is handed over directly. For a picture the app makes a file in its
 own storage, which is kept for a day. After that it is deleted the next time the app is opened.
 
+## Sending the list of a savings group
+
+If you keep the list of a savings group, you can send the group a message. It holds the names you typed, who has paid in the round
+and who has not, who gets the money, and the amounts. You see all of it before, and it goes as text to the app you choose, and to
+nobody else.
+
+## Sharing a year as a picture
+
+The look back at a year can be shared as a picture. It shows what you see on that page: your categories, the description and the day of
+your largest expense, and your amounts unless you turn them off. It goes to the app you choose, and to nobody else. The app makes a file
+in its own storage for it, which is kept for a day and then deleted the next time the app is opened.
+
 ## Home-screen widgets
 
 There are three widgets. One shows your total balance, one what is left until pay day, and one up
@@ -198,7 +213,7 @@ see them without unlocking the tablet, unless app lock is on.
 
 ## Notifications
 
-Reminders name bills, credit cards and debts with their amounts, an account whose balance is low with that balance, an account
+Reminders name bills, credit cards, debts and savings groups with their amounts, an account whose balance is low with that balance, an account
 in which money will run short with what is missing and what is planned that day, and a free trial that ends with its price, for
 anyone who holds the unlocked phone. On
 the lock screen they follow your phone's settings: where those hide sensitive content, only
@@ -223,7 +238,7 @@ Google Drive or in a file.
 ## Deleting your data
 
 - **Settings > Delete all my data** permanently removes everything the app has on the device:
-  wallets, credit cards, debit cards, savings goals, transactions with their tags, debts, photos, budgets, recurring
+  wallets, credit cards, debit cards, savings goals, transactions with their tags, debts, loans, savings groups, things you own, photos, budgets, recurring
   transactions, custom categories, currencies, data replaced by a restore, data of other accounts, exported files and
   pictures of summaries, databases that could not be opened, the key for locked backups, and the
   settings. Only these stay: theme, wallpaper colors, icons, language and app lock. If something can't be deleted, all

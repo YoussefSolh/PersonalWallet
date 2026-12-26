@@ -143,6 +143,7 @@
     <string name="error_circle_half">Esta cantidad no se puede dividir en dos mitades.</string>
     <string name="error_circle_rounds">Ingresa un número del %1$s al %2$s.</string>
     <string name="error_circle_rounds_paid">La ronda %1$s ya tiene pagos.</string>
+    <string name="error_circle_rounds_handed">Alguien ya recibió el dinero de %1$s rondas.</string>
     <string name="error_circle_no_share">Agrega al menos una parte.</string>
     <string name="error_circle_unnamed">Falta el nombre de alguien en la lista.</string>
     <string name="error_circle_too_many">Hay más partes que rondas.</string>
@@ -153,4 +154,8 @@
     <string name="notify_circle_got">%1$s: te toca recibir %2$s</string>
     <string name="notify_circle_list">%1$s: faltan por pagar %2$s</string>
     <string name="notify_locked_circle">Hay algo pendiente en un grupo de ahorro</string>
+
+    <!-- On other pages, only for somebody who saves in a group -->
+    <string name="reminders_bills_and_circles">El día en que vence una factura o un aporte a tu grupo de ahorro, y cuando te toca recibir</string>
+    <string name="circles_count_too">También cuenta lo que aportas a tus grupos de ahorro y lo que recibes de ellos.</string>
 </resources>

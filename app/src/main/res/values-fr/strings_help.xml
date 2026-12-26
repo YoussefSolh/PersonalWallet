@@ -40,6 +40,18 @@
     <string name="contact_no_mail_message">Vous pouvez écrire à cette adresse depuis un autre appareil :</string>
 
     <string name="about_version">Version %1$s</string>
+    <string-array name="whats_new_0_8_0">
+        <item>Partagez une dépense avec des amis. Seule votre part compte comme dépense, et ce que les autres vous doivent se trouve dans Dettes. Cela marche aussi si quelqu\'un d\'autre a payé.</item>
+        <item>L\'application vous prévient si des paiements prévus peuvent faire passer un compte sous zéro dans les cinq prochaines semaines.</item>
+        <item>Marquez des dépenses récurrentes comme abonnements et voyez ce qu\'elles coûtent par mois et par an.</item>
+        <item>Comparez un portefeuille avec un fichier CSV, OFX ou QIF de votre banque. Vous voyez ce qui manque de chaque côté avant que quoi que ce soit ne soit ajouté.</item>
+        <item>Prêts\u00a0: voyez à peu près quand un prêt sera remboursé, à combien s\'élèvent les intérêts et ce que changerait un paiement plus élevé.</item>
+        <item>Tout ce que vous possédez sur une page\u00a0: l\'argent, des biens comme une voiture ou de l\'or et ce que l\'on vous doit, moins ce que vous devez. Vous saisissez les valeurs vous-même.</item>
+        <item>Épargne en groupe\u00a0: chacun verse la même somme et, à chaque fois, une personne reçoit le tout. L\'application sait quand vient votre tour.</item>
+        <item>Revoyez une année entière dans Rapports et partagez-la en image, avec ou sans montants.</item>
+    </string-array>
+    <string name="whats_new_ask">Posez une question sur votre argent, par exemple\u00a0: «\u00a0Combien ai-je dépensé en courses le mois dernier ?\u00a0» L\'application montre ce qu\'elle a compris, et vous pouvez le modifier.</string>
+    <string name="whats_new_receipt">Ajoutez la photo d\'un reçu à une dépense, et l\'application propose le montant et le jour qu\'elle y trouve. Elle ne remplit rien d\'elle-même.</string>
     <string-array name="whats_new_0_7_0">
         <item>Une transaction récurrente peut indiquer la carte de débit avec laquelle elle est payée, comme toute autre transaction.</item>
         <item>Filtrez vos transactions par carte de débit.</item>

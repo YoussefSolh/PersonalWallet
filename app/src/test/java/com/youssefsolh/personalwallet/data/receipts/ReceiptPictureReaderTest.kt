@@ -63,6 +63,7 @@ class ReceiptPictureReaderTest {
 
     @Test
     fun `the code on a receipt is found, large or small`() {
+        assumeTrue(BuildConfig.READS_RECEIPTS)
         assertThat(read(photoOf(sale)).codes).containsExactly(sale)
         assertThat(read(photoOf(sale, size = 170, degrees = -4f)).codes).containsExactly(sale)
     }

@@ -9,6 +9,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.MainActivity
 import com.youssefsolh.personalwallet.domain.receipt.ReceiptReader
+import com.youssefsolh.personalwallet.presentation.help.Feature
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -95,8 +96,9 @@ class ReceiveReceiptActivityTest {
         )
         val own = listOfNotNull(info.activities, info.services, info.receivers, info.providers).flatMap { it.toList() }
             .filter { it.exported && it.name.startsWith("com.youssefsolh.") }.map { it.name }
-        assertThat(own).containsExactly(MainActivity::class.java.name, ReceiveReceiptActivity::class.java.name)
-        val door = context.packageManager.getActivityInfo(ComponentName(context, ReceiveReceiptActivity::class.java), 0)
+        // Without the feature this one is not there for anybody, so no other app offers it
+        assertThat(own).containsExactlyElementsIn(listOfNotNull(MainActivity::class.java.name, ReceiveReceiptActivity::class.java.name.takeIf { Feature.RECEIPTS_ARE_READ }))
+        val door = context.packageManager.getActivityInfo(ComponentName(context, ReceiveReceiptActivity::class.java), PackageManager.MATCH_DISABLED_COMPONENTS)
         assertThat(door.taskAffinity.orEmpty()).isEmpty()
     }
 }

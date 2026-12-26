@@ -57,6 +57,7 @@ import com.youssefsolh.personalwallet.presentation.guide.GuideReady
 import com.youssefsolh.personalwallet.presentation.guide.GuideTarget
 import com.youssefsolh.personalwallet.presentation.guide.ManualRoute
 import com.youssefsolh.personalwallet.presentation.guide.guideTarget
+import com.youssefsolh.personalwallet.presentation.help.Feature
 import com.youssefsolh.personalwallet.presentation.help.OpenSourceRoute
 import com.youssefsolh.personalwallet.presentation.help.WhatsNewRoute
 import com.youssefsolh.personalwallet.presentation.help.rememberContact
@@ -184,7 +185,7 @@ fun SettingsScreen(
         monthStart = {
             MonthStartSetting()
             LeftSetting(onOpen = onNavigateToLeft)
-            ReceiptReadingRow()
+            if (Feature.RECEIPTS_ARE_READ) ReceiptReadingRow()
         },
         lookRows = {
             WallpaperColorsRow()

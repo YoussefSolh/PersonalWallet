@@ -6,6 +6,8 @@ import com.youssefsolh.personalwallet.data.reminders.ReminderNotifier
 import com.youssefsolh.personalwallet.domain.loans.LoanProblem
 import com.youssefsolh.personalwallet.domain.loans.LoanUseCase
 import com.youssefsolh.personalwallet.domain.loans.ObserveLoansUseCase
+import com.youssefsolh.personalwallet.domain.loans.PaymentSplit
+import com.youssefsolh.personalwallet.domain.loans.terms
 import com.youssefsolh.personalwallet.domain.model.Belonging
 import com.youssefsolh.personalwallet.domain.model.BelongingKind
 import com.youssefsolh.personalwallet.domain.model.DefaultCategories
@@ -21,12 +23,14 @@ import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
 import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.ui.common.areAmountsHidden
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.presentation.worth.CurrencyChooser
 import com.youssefsolh.personalwallet.testutil.FakeBelongingRepository
 import com.youssefsolh.personalwallet.testutil.FakeLoanRepository
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
+import com.youssefsolh.personalwallet.testutil.ShownAmounts
 import io.mockk.mockk
 import io.mockk.verify
 import java.math.BigDecimal
@@ -49,6 +53,9 @@ class LoanViewModelsTest {
 
     @get:Rule
     val time = FixedTime()
+
+    @get:Rule
+    val shownAmounts = ShownAmounts()
 
     private val dispatcher = StandardTestDispatcher()
     private val store = InMemoryWalletStore()
@@ -293,6 +300,58 @@ class LoanViewModelsTest {
         assertThat(viewModel.uiState.value.isGone).isTrue()
         assertThat(undoLast()).isTrue()
         assertThat(loans.getById(id)!!.owed.toPlainString()).isEqualTo("990.50")
+    }
+
+    @Test
+    fun `a correction starts with an empty field while amounts are hidden`() = runTest(dispatcher) {
+        val viewModel = pageViewModel()
+        viewModel.watch(loan())
+        advanceUntilIdle()
+        areAmountsHidden = true
+        viewModel.startCorrecting()
+        assertThat(viewModel.uiState.value.correction).isEqualTo(Correction(text = "", atFirst = ""))
+    }
+
+    @Test
+    fun `a payment that was answered below a dialog or a form is not taken back by it`() = runTest(dispatcher) {
+        val id = loan()
+        val page = pageViewModel()
+        page.watch(id)
+        val payment = paymentViewModel()
+        payment.start(id, isExtra = false)
+        val form = formViewModel()
+        form.start(id)
+        advanceUntilIdle()
+        page.startCorrecting()
+        useCase.pay(id, PaymentSplit(BigDecimal("162.55"), BigDecimal("10.00")), 20_484, "bank", time.at("2026-01-31T10:00")).getOrThrow()
+
+        page.correct()
+        payment.save()
+        form.onNoteChanged("Red")
+        form.save()
+        advanceUntilIdle()
+        assertThat(page.uiState.value.correction).isNull()
+        assertThat(payment.uiState.value.isSaved).isTrue()
+        val item = loans.getById(id)!!
+        assertThat(item.payments).hasSize(1)
+        assertThat(item.owed.toPlainString()).isEqualTo("837.45")
+        assertThat(item.loan.note).isEqualTo("Red")
+        assertThat(item.terms.paymentsLeft).isEqualTo(5)
+        assertThat(store.recurring.values.single().nextIndex).isEqualTo(1)
+    }
+
+    @Test
+    fun `a form without its deleted wallet puts the loan right`() = runTest(dispatcher) {
+        val id = loan()
+        store.walletRepository.deleteWallet("bank")
+        val form = formViewModel()
+        form.start(id)
+        advanceUntilIdle()
+        assertThat(form.uiState.value.wallet).isNull()
+        form.save()
+        advanceUntilIdle()
+        assertThat(loans.getById(id)!!.loan.walletId).isNull()
+        assertThat(store.recurring).isEmpty()
     }
 
     @Test

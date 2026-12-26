@@ -116,6 +116,16 @@
     <string name="manual_planning_2">Aluguel, salário, assinatura: anote uma vez o que se repete, e o app adiciona no dia certo ou pergunta antes.</string>
     <string name="manual_planning_3">Para uma viagem ou um celular novo, adicione uma meta de poupança e guarde dinheiro quando puder.</string>
     <string name="manual_planning_4">“%1$s”, na tela inicial, mostra quanto você ainda pode gastar depois das contas e dos orçamentos.</string>
+    <string name="manual_planning_5">“%2$s”, em “%1$s”, mostra como seu saldo pode evoluir. Ali, “%3$s” diz se há o suficiente para o que está previsto, sem os gastos do dia a dia. Anote seu salário como receita recorrente para que ele conte.</string>
+    <string name="manual_planning_6">Se uma despesa recorrente é uma assinatura, ative “%1$s” no formulário dela. “%2$s”, em “%3$s”, mostra então quanto todas custam por mês e por ano.</string>
+
+    <string name="manual_group_summary">Pagar juntos e receber tudo, um de cada vez</string>
+    <string name="manual_group_1">Em “%1$s”, toque em “%2$s”. Informe o valor de cada rodada, de quanto em quanto tempo se paga, o dia da primeira rodada e o número de rodadas.</string>
+    <string name="manual_group_2">Escolha a vez da sua cota. Você pode ter várias cotas, ou meia cota. Se a ordem ainda não foi decidida, deixe a vez em aberto e escolha depois.</string>
+    <string name="manual_group_3">Quando vencer um pagamento, abra o grupo e toque em “%1$s”. Quando for a sua vez, toque em “%2$s”. Se o seu próprio pagamento foi descontado desse dinheiro, ative “%3$s”, e os dois são registrados.</string>
+    <string name="manual_group_4">Se é você quem cuida da lista, ative “%1$s” no formulário e adicione os outros. Assim você pode anotar quem pagou, e “%2$s” prepara uma mensagem para o grupo.</string>
+    <string name="manual_group_5">Para mudar uma vez, toque nela na página do grupo. Isso funciona enquanto o dinheiro daquela vez não foi entregue.</string>
+    <string name="manual_group_6">O que você paga ao grupo não é despesa, e o que você recebe não é receita. A página do grupo mostra quanto volta para você, ou quanto você ainda precisa pagar.</string>
 
     <string name="manual_reminders_title">Lembretes</string>
     <string name="manual_reminders_summary">Saber das contas antes do vencimento</string>
@@ -151,4 +161,18 @@
     <!-- Questions that belong to the manual, like those in strings_help.xml. %1$s and %2$s are names of buttons -->
     <string name="help_held_question">Meu banco só me paga uma parte do meu dinheiro. Como mostro isso?</string>
     <string name="help_held_answer">Coloque esse dinheiro em uma carteira separada, para não confundi-lo com o que você pode gastar. Se você desativar “%1$s” ali, ele continua no total, mas não conta no que resta até o dia do pagamento. Se em dinheiro vivo você recebe menos do que o banco diz, use “%2$s”: você escolhe o nome da moeda e quanto ela vale de verdade, e a carteira usa essa moeda.</string>
+    <string name="help_shared_question">Paguei por várias pessoas. Como registro isso?</string>
+    <string name="help_shared_answer">Digite tudo o que você pagou e toque em “%1$s” abaixo da descrição. Adicione as pessoas e escolha como dividir. O valor inteiro sai da sua carteira, só a sua parte conta como despesa, e o que cada um deve a você fica em Dívidas. Se você tocar em “%2$s” ali, nenhuma carteira muda, e você vê quanto deve. Para alterar ou apagar depois, abra a despesa. As dívidas acompanham.</string>
+    <string name="help_match_question">Como comparo uma carteira com o extrato do banco?</string>
+    <string name="help_match_answer">Baixe suas transações do site do banco em CSV, OFX ou QIF. Abra a carteira, escolha “%1$s” no menu dela e toque em “%2$s”. O app encontra o que está dos dois lados, mesmo que o banco tenha lançado alguns dias depois, e mostra o que falta. Quando não tem certeza, pergunta. Só adiciona o que está marcado e nunca apaga nada. Logo depois, “%3$s” deixa tudo como antes.</string>
+    <string name="help_loans_question">O que o app sabe sobre o meu empréstimo?</string>
+    <string name="help_loans_answer">Só o que você informa em “%2$s”, em “%1$s”: quanto falta hoje e dois destes três dados: a parcela, o número de parcelas e a taxa de juros. Com isso ele calcula mais ou menos quanto tempo leva e quanto são os juros. O banco pode calcular de um jeito um pouco diferente, então você pode informar os valores dele a cada pagamento e corrigir quanto falta quando quiser. Ao registrar um pagamento, só os juros contam como despesa. O resto diminui a dívida.</string>
+    <string name="help_worth_question">O que há em “Tudo o que você tem”?</string>
+    <string name="help_worth_answer">Esta página, em “%1$s”, soma suas carteiras e metas de poupança, bens como um carro ou ouro, o que devem a você e o seu dinheiro em grupos de poupança, menos cartões, empréstimos e dinheiro que você pegou emprestado. Para os bens, você informa quanto valem e desde quando. O app nunca consulta preços e marca os valores antigos. Se vender algo, escolha “%2$s” no menu do item, e o passado fica como estava. As carteiras que você deixa fora do total também ficam fora daqui.</string>
+    <string name="help_year_question">Como revejo um ano?</string>
+    <string name="help_year_answer">Em “%1$s”, vá até um ano que já terminou e toque no botão no alto da página para revê-lo. Em dezembro, o ano atual também tem esse botão. Para tirar todos os valores da página e da imagem que você pode compartilhar, desative “%2$s”. A imagem também traz a descrição da sua maior despesa, então dê uma olhada antes de compartilhar.</string>
+    <string name="help_ask_question">Posso perguntar ao app quanto gastei?</string>
+    <string name="help_ask_answer">Sim. Toque em “%1$s” em %2$s, ou abaixo da busca de transações. Abaixo da resposta você vê o que foi entendido. Toque em uma parte para alterar. Dívidas, transferências e correções não são despesas, como nos relatórios. O app lê a pergunta neste dispositivo, não a guarda e não a envia a lugar algum.</string>
+    <string name="help_receipt_question">O app consegue ler um recibo?</string>
+    <string name="help_receipt_answer">Sim, para uma despesa nova. Adicione uma foto do recibo, e o app procura nela o valor e o dia. O que ele encontra aparece abaixo da foto e só é usado se você tocar no botão. Compare com o recibo antes de salvar. Se nada estiver claro o bastante, preencha o formulário você mesmo. Tudo acontece neste dispositivo, e o texto do recibo não é guardado. Ele lê recibos em letras latinas, e os árabes se os números estiverem escritos 1, 2, 3. Você também pode compartilhar com este app o texto de um recibo de outro app. Para desligar a leitura das fotos, vá em “%1$s” e depois em “%2$s”.</string>
 </resources>

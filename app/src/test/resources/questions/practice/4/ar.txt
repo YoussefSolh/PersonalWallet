@@ -1,0 +1,53 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language ar
+@zone Africa/Cairo
+@now 2026-05-20T21:15
+@week saturday
+@currency EGP
+@dates day-first
+@wallet cash EGP كاش
+@wallet ahly EGP البنك الأهلي
+@wallet home EGP فلوس البيت
+@wallet jordan JOD حساب الأردن
+@card meeza كارت ميزة
+@category grocery بقالة وخضار
+@category eat مطاعم وكافيهات
+@category rent إيجار
+@category bills كهرباء ومياه وغاز
+@category net موبايل وإنترنت
+@category trans مواصلات
+@category car بنزين وصيانة
+@category school مدارس ودروس
+@category health دكاترة وأدوية
+@category clothes ملابس
+@category gifts هدايا
+@category outings خروجات
+@category smoke سجاير
+@category charity صدقات
+@category +salary مرتب
+@category +free شغل حر
+@category +bonus مكافآت
+@tag رحلة العقبة
+@tag فرح سارة
+@person أحمد
+@person أم يوسف
+@person خالد
+@description كارفور
+@description أوبر
+@description طلبات
+@description قهوة
+@description حلاق
+بصرف كام كل يوم جمعة | none
+سلفت خالد كام | none
+أكتر شهر صرفت فيه إيه | none
+حولت كام للبنك الأهلي | none
+كام مصروف فوق ٥٠٠ جنيه | none
+كم نسبة الإيجار من المرتب | none
+مين عليه فلوس ليا | none
+كام صرفت الصبح | none
+هدفع كام بكرة | none
+خالد بيقبض كام | none
+صرفت كام على المواصلات والملابس | none
+الإيجار زاد كام | none
+كيلو اللحمة بكام | none
+كام باقي على المرتب | none

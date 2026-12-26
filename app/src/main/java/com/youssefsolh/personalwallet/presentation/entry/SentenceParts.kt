@@ -49,6 +49,7 @@ import com.youssefsolh.personalwallet.domain.sentence.SentenceReader
 import com.youssefsolh.personalwallet.domain.sentence.SentenceWords
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.presentation.accounts.walletAndCard
+import com.youssefsolh.personalwallet.presentation.help.Feature
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
@@ -95,7 +96,7 @@ fun SentenceField(state: AddTransactionUiState, actions: SentenceActions, wordin
         OutlinedTextField(
             value = typed,
             onValueChange = { new ->
-                if (new.text.length > typed.text.length + 1 && ReceiptReader.isReceipt(new.text)) {
+                if (Feature.RECEIPTS_ARE_READ && new.text.length > typed.text.length + 1 && ReceiptReader.isReceipt(new.text)) {
                     actions.onReceiptPasted(new.text)
                 } else if (new.text.length <= SentenceReader.MAX_LENGTH || new.text.length < typed.text.length) {
                     val hasChanged = new.text != typed.text

@@ -143,6 +143,7 @@
     <string name="error_circle_half">এই টাকা সমান দুই ভাগ করা যায় না।</string>
     <string name="error_circle_rounds">%1$s থেকে %2$s পর্যন্ত একটি সংখ্যা দিন।</string>
     <string name="error_circle_rounds_paid">রাউন্ড %1$s-এ জমা হয়ে গেছে।</string>
+    <string name="error_circle_rounds_handed">কেউ একজন এর মধ্যেই %1$sটি রাউন্ডের টাকা পেয়েছেন।</string>
     <string name="error_circle_no_share">অন্তত একটি ভাগ যোগ করুন।</string>
     <string name="error_circle_unnamed">তালিকায় কারও নাম এখনও দেওয়া হয়নি।</string>
     <string name="error_circle_too_many">রাউন্ডের চেয়ে ভাগ বেশি।</string>
@@ -153,4 +154,8 @@
     <string name="notify_circle_got">%1$s: এবার আপনার %2$s পাওয়ার পালা</string>
     <string name="notify_circle_list">%1$s: %2$s এখনও বাকি</string>
     <string name="notify_locked_circle">সঞ্চয় দলে কিছু বাকি আছে</string>
+
+    <!-- On other pages, only for somebody who saves in a group -->
+    <string name="reminders_bills_and_circles">বিল বা সঞ্চয় দলের জমার নির্ধারিত দিনে, আর যখন আপনার পালা আসে</string>
+    <string name="circles_count_too">সঞ্চয় দলে আপনি যা জমা দেন ও সেখান থেকে যা পান, তা-ও ধরা হয়।</string>
 </resources>

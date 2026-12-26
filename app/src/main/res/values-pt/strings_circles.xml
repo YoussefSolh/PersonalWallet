@@ -143,6 +143,7 @@
     <string name="error_circle_half">Este valor não pode ser dividido em duas metades.</string>
     <string name="error_circle_rounds">Digite um número de %1$s a %2$s.</string>
     <string name="error_circle_rounds_paid">A rodada %1$s já tem pagamentos.</string>
+    <string name="error_circle_rounds_handed">Alguém já recebeu o dinheiro de %1$s rodadas.</string>
     <string name="error_circle_no_share">Adicione pelo menos uma cota.</string>
     <string name="error_circle_unnamed">Falta o nome de alguém na lista.</string>
     <string name="error_circle_too_many">Há mais cotas do que rodadas.</string>
@@ -153,4 +154,8 @@
     <string name="notify_circle_got">%1$s: é a sua vez de receber %2$s</string>
     <string name="notify_circle_list">%1$s: faltam %2$s</string>
     <string name="notify_locked_circle">Há algo pendente em um grupo de poupança</string>
+
+    <!-- On other pages, only for somebody who saves in a group -->
+    <string name="reminders_bills_and_circles">No dia em que vence uma conta ou um pagamento ao seu grupo de poupança, e quando chega a sua vez</string>
+    <string name="circles_count_too">O que você paga aos grupos de poupança e o que recebe deles também conta.</string>
 </resources>

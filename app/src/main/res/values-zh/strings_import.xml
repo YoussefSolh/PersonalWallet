@@ -7,7 +7,7 @@
     <string name="import_reading">正在读取文件</string>
     <string name="import_steps_title">操作方法</string>
     <string name="import_step_export">在其他应用的设置中找到“导出”。在银行网站上，找到交易记录旁边的“下载”。</string>
-    <string name="import_step_format">如果可以选择格式，请选“CSV”。这是一种简单的表格，大多数程序都能保存。</string>
+    <string name="import_step_format">如果可以选择格式，请选“CSV”。这是一种简单的表格，大多数程序都能保存。有些银行提供的 OFX 和 QIF 格式也可以。</string>
     <string name="import_step_choose">把文件保存到这部手机，然后在这里选择它。</string>
     <string name="import_apps_title">可识别的文件</string>
     <string name="import_apps_message">应用能识别来自%1$s的文件。对于其他文件，你只需告诉它每一列是什么。</string>

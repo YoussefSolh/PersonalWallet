@@ -38,7 +38,12 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
     fun mine(table: String): List<Row> = all(table).filter { it["userId"] == owner }.let { rows ->
         when (table) {
             "person_debts" -> rows.filterNot { it.isSet("isDeleted") }
-            "debt_payments" -> mine("person_debts").map { it["id"] }.toSet().let { debts -> rows.filter { it["debtId"] in debts } }
+            "debt_payments" -> mine("person_debts").map { it["id"] }.toSet().let { debts ->
+                val there = rows.filter { it["debtId"] in debts }
+                val halves = there.mapNotNull { it["setOffId"] }.groupingBy { it }.eachCount()
+                // One half does not count while the debt with the other one is deleted
+                there.filter { it["setOffId"] == null || halves[it["setOffId"]] == 2 }
+            }
             else -> rows
         }
     }
@@ -60,6 +65,15 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
     val default: Row? = coins.values.firstOrNull { it.isSet("is_default") }
 
     fun wallet(id: String?): Row? = wallets.firstOrNull { it["id"] == id }
+
+    /** What was lent and paid back with a deleted bill, and is still kept. */
+    fun deletedWithBill(id: String): List<String> {
+        val debts = all("person_debts").filter { it["userId"] == owner && it["expenseId"] == id && it.isSet("isDeleted") }
+        val paid = all("debt_payments").filter { payment -> debts.any { it["id"] == payment["debtId"] } }
+        val ids = (debts + paid).mapNotNull { it["transactionId"] }
+        return mine("transactions").filter { it.isSet("isDeleted") }.map { it.text("id") }.filter { it in ids }
+    }
+
     fun entry(id: String): Row = entries.first { it["id"] == id }
 
     /** What a transfer has cost is an expense that names it. */

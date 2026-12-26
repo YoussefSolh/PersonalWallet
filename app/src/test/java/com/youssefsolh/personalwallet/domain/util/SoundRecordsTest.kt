@@ -9,6 +9,7 @@ import com.youssefsolh.personalwallet.domain.model.CircleMember
 import com.youssefsolh.personalwallet.domain.model.CirclePayment
 import com.youssefsolh.personalwallet.domain.model.CirclePaymentDirection
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
+import com.youssefsolh.personalwallet.domain.model.DebtPayment
 import com.youssefsolh.personalwallet.domain.model.DefaultCategories
 import com.youssefsolh.personalwallet.domain.model.Loan
 import com.youssefsolh.personalwallet.domain.model.LoanKind
@@ -57,6 +58,16 @@ class SoundRecordsTest {
         assertThat(sound.circlePayments).containsExactly(payment)
         assertThat(sound.loanPayments.map { it.id }).containsExactly("l")
         assertThat(sound.belongingValues.map { it.id }).containsExactly("v2")
+    }
+
+    @Test
+    fun `what was set off keeps its link as long as both halves are there, also under new ids`() {
+        fun half(id: String, setOffId: String?) = DebtPayment(id, "d", BigDecimal.ONE, date = 1, createdAt = 1, setOffId = setOffId)
+        val sound = file { copy(debtPayments = listOf(half("a", "x"), half("b", "x"), half("c", "alone"), half("e", null))) }
+        assertThat(sound.debtPayments.map { it.setOffId }).containsExactly("x", "x", null, null).inOrder()
+        val renewed = sound.withFreshIds().debtPayments.map { it.setOffId }
+        assertThat(renewed[0]).isNotEqualTo("x")
+        assertThat(renewed).containsExactly(renewed[0], renewed[0], null, null).inOrder()
     }
 
     @Test

@@ -40,6 +40,18 @@
     <string name="contact_no_mail_message">Você pode escrever para este endereço de outro dispositivo:</string>
 
     <string name="about_version">Versão %1$s</string>
+    <string-array name="whats_new_0_8_0">
+        <item>Divida uma despesa com amigos. Só a sua parte conta como despesa, e o que os outros devem a você fica em Dívidas. Também funciona quando outra pessoa pagou.</item>
+        <item>O app avisa quando pagamentos previstos podem deixar uma conta abaixo de zero nas próximas cinco semanas.</item>
+        <item>Marque despesas recorrentes como assinaturas e veja quanto custam por mês e por ano.</item>
+        <item>Compare uma carteira com um arquivo CSV, OFX ou QIF do seu banco. Você vê o que falta de cada lado antes que algo seja adicionado.</item>
+        <item>Empréstimos: veja mais ou menos quando um empréstimo termina, quanto são os juros e o que mudaria se você pagasse mais.</item>
+        <item>Tudo o que você tem em uma página: dinheiro, bens como um carro ou ouro e o que devem a você, menos o que você deve. Você mesmo informa os valores.</item>
+        <item>Poupança em grupo: todos pagam o mesmo valor e, a cada vez, uma pessoa recebe tudo. O app sabe quando é a sua vez.</item>
+        <item>Reveja um ano inteiro em Relatórios e compartilhe como imagem, com ou sem valores.</item>
+    </string-array>
+    <string name="whats_new_ask">Pergunte sobre o seu dinheiro, por exemplo: “Quanto gastei no supermercado no mês passado?” O app mostra o que entendeu, e você pode alterar.</string>
+    <string name="whats_new_receipt">Adicione a foto de um recibo a uma despesa, e o app sugere o valor e o dia que encontra nela. Ele não preenche nada sozinho.</string>
     <string-array name="whats_new_0_7_0">
         <item>Uma transação recorrente pode indicar o cartão de débito com que é paga, como qualquer outra transação.</item>
         <item>Filtre suas transações por cartão de débito.</item>

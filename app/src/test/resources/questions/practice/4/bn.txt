@@ -1,0 +1,55 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language bn
+@zone Asia/Dhaka
+@now 2026-02-11T13:15
+@week sunday
+@currency BDT
+@dates day-first
+@wallet cash BDT ক্যাশ
+@wallet bkash BDT বিকাশ
+@wallet dbbl BDT ডাচ্-বাংলা ব্যাংক
+@wallet city BDT সিটি ব্যাংক
+@wallet usd USD ডলার অ্যাকাউন্ট
+@card visa ভিসা কার্ড
+@card nexus নেক্সাস কার্ড
+@category bazar বাজার
+@category rent বাসা ভাড়া
+@category utility গ্যাস ও বিদ্যুৎ
+@category net ইন্টারনেট ও মোবাইল
+@category transport যাতায়াত
+@category restaurant রেস্টুরেন্ট
+@category snacks চা-নাস্তা
+@category health ওষুধ ও চিকিৎসা
+@category study লেখাপড়া
+@category clothes জামাকাপড়
+@category parents বাবা-মা
+@category fun বিনোদন
+@category charity দান-সদকা
+@category maid কাজের বুয়া
+@category gift উপহার
+@category +salary বেতন
+@category +freelance ফ্রিল্যান্সিং
+@category +bonus বোনাস
+@tag কক্সবাজার ট্যুর
+@tag নতুন বাসা
+@person সোহেল
+@person রিনা আপা
+@person মামুন ভাই
+@person করিম চাচা
+@description রিকশা
+@description পাঠাও
+@description ফুচকা
+প্রতি শুক্রবার কত খরচ হয় | none
+সোহেলকে কত ধার দিয়েছি | none
+কোন মাসে সবচেয়ে বেশি খরচ হয়েছে | none
+বিকাশে কত ট্রান্সফার করেছি | none
+৫০০ টাকার বেশি কয়টা খরচ | none
+বেতনের কত শতাংশ ভাড়ায় যায় | none
+কে কে আমার কাছে টাকা ধার নিয়েছে | none
+সকালে কত খরচ করেছি | none
+আগামীকাল কত খরচ হবে | none
+সোহেলের বেতন কত | none
+বাজার আর যাতায়াতে কত খরচ | none
+বাসা ভাড়া কত বেড়েছে | none
+দুধের লিটার কত | none
+বেতন পেতে আর কত দিন বাকি | none

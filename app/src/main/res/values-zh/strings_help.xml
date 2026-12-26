@@ -40,6 +40,18 @@
     <string name="contact_no_mail_message">你可以在其他设备上写信到此地址：</string>
 
     <string name="about_version">版本 %1$s</string>
+    <string-array name="whats_new_0_8_0">
+        <item>和朋友分摊支出。只有你自己的部分算作支出，别人欠你的会记在“债务”里。别人付款时也可以使用。</item>
+        <item>如果计划中的付款可能使账户在未来五周内低于零，应用会告诉你。</item>
+        <item>将定期支出标记为订阅，查看它们每月和每年的费用。</item>
+        <item>将钱包与银行的 CSV、OFX 或 QIF 文件核对。在添加任何内容之前，你会先看到两边各缺少什么。</item>
+        <item>贷款：查看大约何时还清、利息是多少，以及多还一些会有什么变化。</item>
+        <item>在一个页面上查看你的全部财产：资金、汽车或黄金等物品，以及别人欠你的钱，减去你的欠款。价值由你自己填写。</item>
+        <item>多人轮流储蓄：每人存入相同金额，每次由一人领取全部。应用知道何时轮到你。</item>
+        <item>在“报表”中回顾一整年，并分享为图片，可以显示金额，也可以不显示。</item>
+    </string-array>
+    <string name="whats_new_ask">询问你的收支，例如“上个月交通花了多少钱？”。应用会显示它理解的内容，你可以更改。</string>
+    <string name="whats_new_receipt">给支出添加收据照片，应用会提供它在上面找到的金额和日期。它不会自动填写任何内容。</string>
     <string-array name="whats_new_0_7_0">
         <item>定期交易可以像其他交易一样，注明用哪张借记卡付款。</item>
         <item>可以按借记卡筛选交易。</item>

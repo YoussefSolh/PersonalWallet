@@ -17,7 +17,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
-import com.youssefsolh.personalwallet.domain.sentence.SentenceWords
+import com.youssefsolh.personalwallet.presentation.help.Feature
 import com.youssefsolh.personalwallet.presentation.help.Website
 import com.youssefsolh.personalwallet.presentation.help.rememberPage
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
@@ -64,8 +64,9 @@ private val SECTIONS = listOf(
     R.string.privacy_drive_title to R.string.privacy_drive_text,
     R.string.privacy_files_title to R.string.privacy_files_text,
     R.string.privacy_photos_title to R.string.privacy_photos_text,
-    R.string.privacy_sentence_title to R.string.privacy_sentence_text,
     R.string.privacy_receipt_title to R.string.privacy_receipt_text,
+    R.string.privacy_sentence_title to R.string.privacy_sentence_text,
+    R.string.ask_title to R.string.privacy_ask_text,
     R.string.privacy_statement_title to R.string.privacy_statement_text,
     R.string.privacy_rates_title to R.string.privacy_rates_text,
     R.string.privacy_nothing_title to R.string.privacy_nothing_text,
@@ -74,6 +75,12 @@ private val SECTIONS = listOf(
     R.string.privacy_delete_title to R.string.privacy_delete_text
 )
 
-/** The part about sentences is only there where the app reads them. */
-internal fun sectionsIn(language: String): List<Pair<Int, Int>> =
-    SECTIONS.filter { (title, _) -> title != R.string.privacy_sentence_title || SentenceWords.isOffered(language) }
+/** The parts that are only there where the app offers what they are about, by their titles. */
+internal val SECTIONS_OF_FEATURES = mapOf(
+    R.string.privacy_sentence_title to Feature.SENTENCES,
+    R.string.ask_title to Feature.QUESTIONS,
+    R.string.privacy_receipt_title to Feature.RECEIPTS
+)
+
+internal fun sectionsIn(language: String, offers: (Feature, String) -> Boolean = Feature::isOffered): List<Pair<Int, Int>> =
+    SECTIONS.filter { (title, _) -> SECTIONS_OF_FEATURES[title]?.let { offers(it, language) } ?: true }

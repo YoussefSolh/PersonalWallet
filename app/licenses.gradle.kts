@@ -313,7 +313,7 @@ listOf("Debug", "Release").forEach { variant ->
         files = released.map { libraries -> libraries.values.map { file -> layout.projectDirectory.file(file.path) } }
         buildFiles = released.map { buildFilesOf(it.keys.toList()) }
         known = layout.projectDirectory.dir("licenses")
-        features = listOf("readsPrintedReceipts").filter { providers.gradleProperty("app.$it").orNull.toBoolean() }
+        features = listOf("readsPrintedReceipts").filter { name -> listOf("readsReceipts", name).all { providers.gradleProperty("app.$it").orNull.toBoolean() } }
         licenseOfTheApp = rootProject.layout.projectDirectory.file("LICENSE")
     }
 }

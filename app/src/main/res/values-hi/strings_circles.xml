@@ -143,6 +143,7 @@
     <string name="error_circle_half">यह रकम दो बराबर हिस्सों में नहीं बँट सकती।</string>
     <string name="error_circle_rounds">%1$s से %2$s तक की संख्या डालें।</string>
     <string name="error_circle_rounds_paid">दौर %1$s में भुगतान हो चुके हैं।</string>
+    <string name="error_circle_rounds_handed">किसी को %1$s दौर की रकम पहले ही मिल चुकी है।</string>
     <string name="error_circle_no_share">कम से कम एक हिस्सा जोड़ें।</string>
     <string name="error_circle_unnamed">सूची में किसी का नाम बाकी है।</string>
     <string name="error_circle_too_many">हिस्से दौर से ज़्यादा हैं।</string>
@@ -153,4 +154,8 @@
     <string name="notify_circle_got">%1$s: आपकी %2$s पाने की बारी है</string>
     <string name="notify_circle_list">%1$s: %2$s अभी बाकी</string>
     <string name="notify_locked_circle">बचत समूह में कुछ देय है</string>
+
+    <!-- On other pages, only for somebody who saves in a group -->
+    <string name="reminders_bills_and_circles">जिस दिन बिल या बचत समूह की रकम देय हो, और जब आपकी बारी आए</string>
+    <string name="circles_count_too">बचत समूहों में आप जो जमा करते हैं और उनसे जो पाते हैं, वह भी गिना जाता है।</string>
 </resources>

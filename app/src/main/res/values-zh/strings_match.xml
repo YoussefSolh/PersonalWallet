@@ -3,7 +3,7 @@
 <resources>
     <string name="match_title">与银行文件核对</string>
     <string name="match_use_file">使用银行的文件</string>
-    <string name="match_intro">应用会在这个钱包里查找银行账单的每一行，并显示两边各缺少什么。在您看过之前不会有任何改动，文件也只留在这部手机上。</string>
+    <string name="match_intro">应用会在这个钱包里查找银行账单的每一行，并显示两边各缺少什么。在你看过之前不会有任何改动，文件也只留在这部手机上。</string>
     <string name="match_file_hint">银行网站上通常可以下载交易记录。CSV、OFX 或 QIF 文件都可以。</string>
     <string name="match_account_title">文件中的哪个账户是“%1$s”？</string>
     <string name="match_account_unnamed">未命名的账户</string>
@@ -54,7 +54,7 @@
     <string name="match_balance_differs">相差 %1$s。</string>
     <string name="match_before_message">这个钱包的初始余额已包含它们，因此不会添加。</string>
     <string name="match_checked_title">已核对至 %1$s</string>
-    <string name="match_checked_hint">钱包会记住这一天，下次您就知道从哪里继续。</string>
+    <string name="match_checked_hint">钱包会记住这一天，下次你就知道从哪里继续。</string>
     <plurals name="match_saved_added">
         <item quantity="other">账单已核对，添加了 %1$d 笔交易</item>
     </plurals>

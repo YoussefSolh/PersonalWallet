@@ -1,0 +1,63 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language ar
+@zone Asia/Amman
+@now 2026-10-15T18:00
+@week monday
+@currency JOD
+@dates day-first
+@wallet arab JOD حساب البنك العربي
+@wallet cash JOD مصاري كاش
+@wallet zain JOD زين كاش
+@card visa فيزا البنك
+@category sopr سوبرماركت
+@category out أكل برا
+@category car بنزين وتصليح سيارة
+@category bill كهربا ومي
+@category kids مصاريف الأولاد
+@category doc دكتور وصيدلية
+@category cloth أواعي
+@category home أغراض البيت
+@category fun طلعات
+@category +sal راتب
+@category +extra شغل إضافي
+@tag سفرة تركيا
+@tag عرس ليلى
+@person ليلى
+@person أبو محمد
+@description طلبات
+@description حلاق
+@description قهوة
+طيب كم صرفت أكل برا هالشهر | sum category=out when=2026-10
+قديش راح على البنزين الأسبوع الماضي | sum category=car when=2026-10-05..2026-10-11
+كم دفعنا كهربا بشهر 9 | sum category=bill when=2026-09
+سفرة تركيا كم كلفت بالآخر | sum tag="سفرة تركيا"
+بدي أعرف كم صرفت مبارح | sum when=2026-10-14
+صرفت كام على طلبات الشهر اللي فات | sum words="طلبات" when=2026-09
+كم صرفت من 1 إلى 20 آب | sum when=2026-08-01..2026-08-20
+شو مجموع مصاريف الأولاد من أول السنة | sum category=kids when=2026-01-01..2026-10-15
+كم طلع من حساب البنك العربي بأيلول | sum wallet=arab when=2026-09
+كم دفعت بالفيزا يوم الاثنين | sum card=visa when=2026-10-12
+كم حطيت على أغراض البيت السنة الماضية | sum category=home when=2025
+كم نزل راتب الشهر الماضي | sum income category=sal when=2026-09
+كم طلعت من الشغل الإضافي هالسنة | sum income category=extra when=2026
+كم مرة رحت عالحلاق هالسنة | number words="حلاق" when=2026
+كم حركة صار مبارح | number any when=2026-10-14
+كم مرة طلبت من طلبات بشهر أيلول | number words="طلبات" when=2026-09
+كم بصرف بالعادة بالأسبوع على السوبرماركت | average per=week category=sopr
+معدل مصروف الدكتور بالشهر | average per=month category=doc
+أغلى إشي دفعته هالسنة | biggest when=2026
+أكبر فاتورة كهربا دفعتها | biggest category=bill
+كم معي بزين كاش | balance wallet=zain
+قديش ضايل بحساب البنك العربي | balance wallet=arab
+أبو محمد لسا عليه إلي مصاري؟ | balance person="أبو محمد"
+كم علي لليلى | balance person="ليلى"
+كم ضايل من ميزانية الأواعي | budget-left category=cloth
+لسا فيني أصرف على الطلعات هالشهر | budget-left category=fun
+صرفت بنزين هالشهر أكتر من الشهر الماضي؟ | compare category=car when=2026-10 with=2026-09
+قارنلي آب بأيلول على السوبرماركت | compare category=sopr when=2026-09 with=2026-08
+فرجيني كل مصاريف مبارح | none
+اعرضلي قائمة المشتريات | none
+كم صرفت ليلى على العرس | none
+قديش سعر البنزين اليوم | none
+شو اشتريت يوم الاثنين | none
+كم لازم أوفر بالشهر | none

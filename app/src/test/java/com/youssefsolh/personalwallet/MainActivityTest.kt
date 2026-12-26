@@ -64,6 +64,7 @@ import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
 import com.youssefsolh.personalwallet.testutil.ShownAmounts
 import com.youssefsolh.personalwallet.testutil.put
 import com.youssefsolh.personalwallet.testutil.tapInItsWindow
+import com.youssefsolh.personalwallet.testutil.whileMainGoesOn
 import com.youssefsolh.personalwallet.widget.BalanceWidgetState
 import com.youssefsolh.personalwallet.widget.BalanceWidgetViews
 import io.mockk.every
@@ -76,7 +77,6 @@ import java.math.BigDecimal
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -118,14 +118,14 @@ class MainActivityTest {
         every { DatabaseModule.provideWalletDatabase(any()) } returns database
         // On a phone it is started by a provider, and there is none in these tests
         every { WorkManager.getInstance(any()) } returns mockk(relaxed = true)
-        runBlocking {
+        whileMainGoesOn {
             database.currencyDao().insertCurrency(Currency("USD", "US Dollar", "$", isDefault = true).toEntity())
             preferences.setAppLockEnabled(false)
             HiddenAmountsStore(app, app.dataStore).setHidden(false)
         }
     }
 
-    private fun asJustInstalled() = runBlocking { database.currencyDao().deleteAll() }
+    private fun asJustInstalled() = whileMainGoesOn { database.currencyDao().deleteAll() }
 
     @After
     fun tearDown() {
@@ -222,7 +222,7 @@ class MainActivityTest {
     @Test
     fun `deleting all data ends on the first screen, and everything can begin again`() {
         val lastImport = stringPreferencesKey("last_import_someone")
-        runBlocking {
+        whileMainGoesOn {
             database.walletDao().insertWallet(Wallet(id = "w", name = "Pocket", balance = BigDecimal.TEN).toEntity("someone"))
             // Other parts of the app keep notes of their own among the settings, such as this one
             app.dataStore.edit { it[lastImport] = "{}" }
@@ -230,8 +230,8 @@ class MainActivityTest {
         start(launcherIcon)
         deleteAllData()
 
-        assertThat(runBlocking { database.ownerDao().lastChanges() }).isEmpty()
-        assertThat(runBlocking { app.dataStore.data.first() }.asMap().keys).doesNotContain(lastImport)
+        assertThat(whileMainGoesOn { database.ownerDao().lastChanges() }).isEmpty()
+        assertThat(whileMainGoesOn { app.dataStore.data.first() }.asMap().keys).doesNotContain(lastImport)
         tap(R.string.first_start_begin)
         tap(R.string.guide_offer_later)
         waitFor(firstWallet)
@@ -240,21 +240,21 @@ class MainActivityTest {
     @Test
     fun `closed while all data is being deleted, the app does the rest before it shows anything`() {
         val lastImport = stringPreferencesKey("last_import_someone")
-        runBlocking {
+        whileMainGoesOn {
             database.walletDao().insertWallet(Wallet(id = "w", name = "Pocket", balance = BigDecimal.TEN).toEntity("someone"))
             app.dataStore.edit { it[lastImport] = "{}" }
             DeletionNoteFile(app).write(UnfinishedDeletion(givesBackPermission = false))
         }
         start(launcherIcon)
         waitFor(firstScreen)
-        assertThat(runBlocking { database.ownerDao().lastChanges() }).isEmpty()
-        assertThat(runBlocking { app.dataStore.data.first() }.asMap().keys).doesNotContain(lastImport)
-        assertThat(runBlocking { DeletionNoteFile(app).read() }).isNull()
+        assertThat(whileMainGoesOn { database.ownerDao().lastChanges() }).isEmpty()
+        assertThat(whileMainGoesOn { app.dataStore.data.first() }.asMap().keys).doesNotContain(lastImport)
+        assertThat(whileMainGoesOn { DeletionNoteFile(app).read() }).isNull()
     }
 
     @Test
     fun `when the rest can't be deleted either, the app says so once and goes on with what is left`() {
-        runBlocking {
+        whileMainGoesOn {
             database.walletDao().insertWallet(Wallet(id = "w", name = "Pocket", balance = BigDecimal.TEN).toEntity("someone"))
             DeletionNoteFile(app).write(UnfinishedDeletion(givesBackPermission = false))
         }
@@ -264,8 +264,8 @@ class MainActivityTest {
         tap(R.string.action_ok)
         waitFor(home)
         rule.waitUntilDoesNotExist(hasText(name(R.string.deletion_unfinished_title)), TIMEOUT_MS)
-        assertThat(runBlocking { DeletionNoteFile(app).read() }).isNull()
-        assertThat(runBlocking { database.walletDao().countWallets("someone") }).isEqualTo(1)
+        assertThat(whileMainGoesOn { DeletionNoteFile(app).read() }).isNull()
+        assertThat(whileMainGoesOn { database.walletDao().countWallets("someone") }).isEqualTo(1)
     }
 
     /** By way of the settings, until the first screen is there. */
@@ -287,7 +287,7 @@ class MainActivityTest {
         .associate { (path, file) -> path to (word in String(file.readBytes(), Charsets.ISO_8859_1)) }
 
     /** The ids that records and backups of this installation are marked with. */
-    private fun ids(): List<String> = runBlocking { app.dataStore.data.first() }.let { settings ->
+    private fun ids(): List<String> = whileMainGoesOn { app.dataStore.data.first() }.let { settings ->
         listOf("data_owner", "guest_user_id").mapNotNull { settings[stringPreferencesKey(it)] }
     }
 
@@ -295,7 +295,7 @@ class MainActivityTest {
     fun `after deleting all data nothing of it is left in any file`() {
         val word = "Zanzibar"
         val now = System.currentTimeMillis()
-        runBlocking {
+        whileMainGoesOn {
             for (owner in listOf("someone", "someone else")) {
                 database.walletDao().insertWallet(Wallet(id = "w $owner", name = word, balance = BigDecimal.TEN).toEntity(owner))
                 database.personDebtDao().insertDebt(PersonDebt("d $owner", word, DebtDirection.LENT, BigDecimal.ONE, "USD", date = 1).toEntity(owner))
@@ -333,14 +333,14 @@ class MainActivityTest {
         assertThat(left.filterValues { it }.keys).isEmpty()
         // Only what a newly installed app has as well. A file that is new in this list has to be looked at
         assertThat(left.keys.filterNot { it.startsWith("files/datastore/") } - FILES_OF_A_NEW_APP).isEmpty()
-        assertThat(runBlocking { app.dataStore.data.first() }.asMap().values.map { it.toString() }).doesNotContain(word)
+        assertThat(whileMainGoesOn { app.dataStore.data.first() }.asMap().values.map { it.toString() }).doesNotContain(word)
         assertThat(ids()).containsNoneIn(idsBefore)
         assertThat(idsBefore.filter { id -> filesWith(id).containsValue(true) }).isEmpty()
     }
 
     @Test
     fun `hidden amounts stay hidden, also after the app was closed`() {
-        runBlocking {
+        whileMainGoesOn {
             app.dataStore.edit { it[stringPreferencesKey("data_owner")] = "someone" }
             database.walletDao().insertWallet(Wallet(id = "w", name = "Pocket", balance = BigDecimal("12.34")).toEntity("someone"))
         }
@@ -405,7 +405,7 @@ class MainActivityTest {
 
     @Test
     fun `the same behind the app lock`() {
-        runBlocking { preferences.setAppLockEnabled(true) }
+        whileMainGoesOn { preferences.setAppLockEnabled(true) }
         val activity = start(deepLink())
         activity.unlock()
         beginWallet("Holiday")
@@ -483,7 +483,7 @@ class MainActivityTest {
 
     @Test
     fun `with the app lock on they are blocked all the time`() {
-        runBlocking { preferences.setAppLockEnabled(true) }
+        whileMainGoesOn { preferences.setAppLockEnabled(true) }
         val activity = start(launcherIcon)
         fun waitBlockedFor(matcher: SemanticsMatcher) = rule.waitUntil(TIMEOUT_MS) {
             assertThat(activity.blocksScreenshots()).isTrue()
@@ -498,7 +498,7 @@ class MainActivityTest {
 
     @Test
     fun `once a share sheet is closed, leaving the app locks it at once again`() {
-        runBlocking { preferences.setAppLockEnabled(true) }
+        whileMainGoesOn { preferences.setAppLockEnabled(true) }
         val activity = start(launcherIcon)
         activity.unlock()
         waitFor(home)
@@ -542,9 +542,9 @@ class MainActivityTest {
         }
         touch(MotionEvent.FLAG_WINDOW_IS_OBSCURED)
         rule.onNode(dark).assertExists()
-        assertThat(runBlocking { preferences.themeMode.first() }).isNotEqualTo(ThemeMode.DARK)
+        assertThat(whileMainGoesOn { preferences.themeMode.first() }).isNotEqualTo(ThemeMode.DARK)
         touch(flags = 0)
-        rule.waitUntil(TIMEOUT_MS) { runBlocking { preferences.themeMode.first() } == ThemeMode.DARK }
+        rule.waitUntil(TIMEOUT_MS) { whileMainGoesOn { preferences.themeMode.first() } == ThemeMode.DARK }
     }
 
     private fun MainActivity.touch(at: Offset, flags: Int) {
@@ -569,14 +569,14 @@ class MainActivityTest {
         }
         val replaced = "replaced_by_restore:alex"
         asJustInstalled()
-        runBlocking {
+        whileMainGoesOn {
             database.walletDao().insertWallet(Wallet(id = "w", name = "Pocket", balance = BigDecimal.TEN).toEntity(replaced))
         }
         start(launcherIcon)
         waitFor(firstScreen)
         rule.waitUntil(TIMEOUT_MS) {
             rule.waitForIdle()
-            !export.exists() && runBlocking { database.ownerDao().lastChanges() }.isEmpty()
+            !export.exists() && whileMainGoesOn { database.ownerDao().lastChanges() }.isEmpty()
         }
     }
 

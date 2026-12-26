@@ -1,0 +1,53 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language id
+@zone Asia/Jakarta
+@now 2027-02-11T08:20
+@week monday
+@currency IDR
+@dates day-first
+@wallet bca IDR BCA
+@wallet mandiri IDR Mandiri
+@wallet cash IDR Tunai
+@wallet gopay IDR GoPay
+@card jenius Kartu Jenius
+@card blue Kartu Biru
+@category food Makan & minum
+@category coffee Kopi
+@category staples Sembako
+@category transport Transportasi
+@category petrol Bensin
+@category utilities Listrik & air
+@category phone Pulsa & internet
+@category rent Sewa kos
+@category health Kesehatan
+@category clothes Pakaian
+@category fun Hiburan
+@category education Pendidikan
+@category charity Sedekah & zakat
+@category care Perawatan diri
+@category gifts Hadiah
+@category +salary Gaji
+@category +bonus Bonus
+@category +sales Jualan online
+@tag Liburan Bali
+@tag Nikahan Rina
+@tag Servis motor
+@person Budi
+@person Mbak Sari
+@person Andi
+@description bakso
+@description gojek
+@description laundry
+berapa pengeluaran tiap Sabtu | none
+berapa yang aku pinjamkan ke Budi | none
+bulan apa paling boros | none
+berapa transfer ke GoPay | none
+pengeluaran di atas 100 ribu berapa | none
+berapa persen gajiku buat makan | none
+siapa yang utang sama aku | none
+berapa pengeluaran malam hari | none
+minggu depan bayar berapa | none
+gaji Budi berapa | none
+berapa harga bensin | none
+kopi atau makan lebih banyak mana | none
+berapa kembalian tadi | none

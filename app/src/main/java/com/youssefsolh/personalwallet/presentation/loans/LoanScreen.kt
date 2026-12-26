@@ -66,7 +66,6 @@ import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffe
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
-import com.youssefsolh.personalwallet.presentation.ui.common.formatOpenly
 import com.youssefsolh.personalwallet.presentation.ui.window.DropdownMenu
 import com.youssefsolh.personalwallet.presentation.worth.formatDay
 import java.math.BigDecimal
@@ -311,7 +310,8 @@ private fun MoreCard(state: LoanUiState, loan: LoanOverview, actions: LoanAction
             )
             effect.with.lastDay?.let { Text(stringResource(R.string.loan_plan_end, formatDay(it)), style = MaterialTheme.typography.bodyMedium) }
             if (loan.standing.loan.kind != LoanKind.NO_INTEREST) {
-                Text(stringResource(R.string.loan_more_interest, formatOpenly(effect.interestLess, loan.unit)), style = MaterialTheme.typography.bodyMedium)
+                // It comes of the debt as much as of what is typed
+                Text(stringResource(R.string.loan_more_interest, formatMoney(effect.interestLess, loan.unit)), style = MaterialTheme.typography.bodyMedium)
             }
             Note(stringResource(R.string.loan_more_fee))
         }

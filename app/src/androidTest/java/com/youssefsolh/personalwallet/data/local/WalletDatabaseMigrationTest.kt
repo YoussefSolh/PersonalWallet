@@ -544,6 +544,7 @@ class WalletDatabaseMigrationTest {
                 "INSERT INTO person_debts (id, userId, person, direction, amount, currency, description, date, dueDate, transactionId, createdAt, updatedAt) " +
                     "VALUES ('d', 'u', 'Sam', 'LENT', '40.00', 'USD', '', 5, NULL, 't', 1, 1)"
             )
+            execSQL("INSERT INTO debt_payments (id, userId, debtId, amount, date, transactionId, createdAt) VALUES ('p', 'u', 'd', '7.50', 6, NULL, 2)")
             execSQL(
                 "INSERT INTO recurring_transactions (id, userId, amount, type, description, categoryId, fromWalletId, toWalletId, frequency, startDate, " +
                     "nextIndex, isPaused, createdAt, updatedAt, endDate, asksFirst, instalmentTotal, debitCardId) " +
@@ -553,6 +554,7 @@ class WalletDatabaseMigrationTest {
         }
         val db = helper.runMigrationsAndValidate(TEST_DB, 15, true, WalletDatabase.MIGRATION_14_15)
         assertEquals("40.00", queryString(db, "SELECT amount FROM person_debts WHERE transactionId = 't' AND expenseId IS NULL AND isDeleted = 0"))
+        assertEquals("7.50", queryString(db, "SELECT amount FROM debt_payments WHERE debtId = 'd' AND setOffId IS NULL"))
         assertEquals("visa", queryString(db, "SELECT debitCardId FROM recurring_transactions WHERE isSubscription = 0 AND trialEndsOn IS NULL AND previousAmount IS NULL"))
         for (table in listOf("savings_circles", "circle_members", "circle_payments", "loans", "loan_payments", "belongings", "belonging_values")) {
             assertEquals(table, "0", queryString(db, "SELECT COUNT(*) FROM $table"))

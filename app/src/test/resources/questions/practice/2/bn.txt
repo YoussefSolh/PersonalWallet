@@ -1,0 +1,67 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language bn
+@zone Asia/Dhaka
+@now 2026-05-06T21:40
+@week sunday
+@currency BDT
+@dates day-first
+@wallet cash BDT নগদ টাকা
+@wallet bkash BDT বিকাশ
+@wallet brac BDT ব্র্যাক ব্যাংক
+@card ebl ইবিএল কার্ড
+@category bazar কাঁচাবাজার
+@category bhara বাড়ি ভাড়া
+@category bidyut বিদ্যুৎ বিল
+@category gari গাড়ি
+@category osudh ওষুধ
+@category school স্কুল
+@category jama জামাকাপড়
+@category khabar বাইরে খাওয়া
+@category binodon বিনোদন
+@category mobile মোবাইল
+@category +beton বেতন
+@category +tuition টিউশনি
+@tag সিলেট ভ্রমণ
+@tag বোনের বিয়ে
+@person রফিক
+@person সালমা আপা
+@description ফুডপান্ডা
+@description চা
+@description উবার
+এই মাসে কাঁচাবাজারে কত খরচ হয়েছে | sum category=bazar when=2026-05-01..2026-05-31
+গত সপ্তাহে ফুডপান্ডায় কত টাকা গেছে | sum words="ফুডপান্ডা" when=2026-04-26..2026-05-02
+বিকাশে এখন কত টাকা আছে | balance wallet=bkash
+রফিক আমার কাছে কত ধারে | balance person="রফিক" | none
+রফিকের কাছে কত টাকা পাই | balance person="রফিক"
+সালমা আপাকে কত দিতে হবে | balance person="সালমা আপা"
+সিলেট ভ্রমণে মোট কত খরচ হলো | sum tag="সিলেট ভ্রমণ"
+প্রতি মাসে গড়ে গাড়িতে কত খরচ হয় | average per=month category=gari
+এপ্রিলে কতবার উবার নিয়েছি | number words="উবার" when=2026-04-01..2026-04-30
+এই বছরের সবচেয়ে বড় খরচ কোনটা | biggest when=2026-01-01..2026-12-31
+এই মাসে বিনোদনে কি গত মাসের চেয়ে বেশি খরচ করেছি | compare category=binodon when=2026-05-01..2026-05-31 with=2026-04-01..2026-04-30
+জামাকাপড়ের বাজেটে আর কত বাকি | budget-left category=jama
+এপ্রিলে বেতন কত পেয়েছি | sum income category=beton when=2026-04-01..2026-04-30
+টিউশনি থেকে এ বছর কত আয় হলো | sum income category=tuition when=2026-01-01..2026-12-31
+১ এপ্রিল থেকে ১৫ এপ্রিল পর্যন্ত কত খরচ | sum when=2026-04-01..2026-04-15
+গতকাল ইবিএল কার্ডে কত খরচ করেছি | sum card=ebl when=2026-05-05
+জানুয়ারি থেকে স্কুলে কত দিয়েছি | sum category=school when=2026-01-01..2026-05-06
+আজকে কত খরচ করলাম ভাই | sum when=2026-05-06 | none
+গতকালের সব খরচ দেখাও | none
+আজ ডলারের দাম কত | none
+আমার টাকা কোথায় যায় | none
+রফিক কত খরচ করেছে | none
+সোমবার কত খরচ করেছি | sum when=2026-05-04
+আমার মোট কত টাকা আছে | balance
+বাড়ি ভাড়া বাদে কত খরচ | none
+আগামী মাসে কত খরচ হবে | none
+এ বছর কত টাকা জমিয়েছি | none
+২০২৫ সালে বাড়ি ভাড়া কত দিয়েছি | sum category=bhara when=2025-01-01..2025-12-31
+গত তিন মাসে ওষুধে কত খরচ হয়েছে | sum category=osudh when=2026-02-07..2026-05-06
+আজ কয়টা লেনদেন করেছি | number any when=2026-05-06
+বাইরে খাওয়ায় আর কত খরচ করতে পারি | budget-left category=khabar
+চায়ের পেছনে এই সপ্তাহে কত গেল | sum words="চা" when=2026-05-03..2026-05-09
+দৈনিক গড় খরচ কত | average per=day
+এপ্রিলের সবচেয়ে দামি কেনাকাটা | biggest when=2026-04-01..2026-04-30
+মোবাইল আর ওষুধে কত খরচ | none
+জুতা কিনতে কত লেগেছে এ বছর | sum words="জুতা" when=2026-01-01..2026-12-31
+বোনের বিয়েতে কত টাকা খরচ করেছি আমরা | sum tag="বোনের বিয়ে"

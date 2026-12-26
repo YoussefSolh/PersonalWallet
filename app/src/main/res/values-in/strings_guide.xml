@@ -116,6 +116,16 @@
     <string name="manual_planning_2">Sewa, gaji, langganan: catat satu kali apa yang datang berulang, dan aplikasi menambahkannya pada tanggalnya atau bertanya dulu.</string>
     <string name="manual_planning_3">Untuk liburan atau ponsel baru, tambahkan target tabungan dan sisihkan uang kapan pun Anda bisa.</string>
     <string name="manual_planning_4">“%1$s” di beranda menunjukkan berapa yang masih bisa dipakai setelah tagihan dan anggaran.</string>
+    <string name="manual_planning_5">“%2$s” di “%1$s” menunjukkan bagaimana saldo Anda bisa berkembang. Di sana, “%3$s” menunjukkan apakah uangnya cukup untuk yang direncanakan, tanpa pengeluaran harian. Catat gaji Anda sebagai pemasukan berulang agar ikut dihitung.</string>
+    <string name="manual_planning_6">Aktifkan “%1$s” di formulir pengeluaran berulang yang merupakan langganan. “%2$s” di “%3$s” lalu menunjukkan biaya semuanya per bulan dan per tahun.</string>
+
+    <string name="manual_group_summary">Menyetor bersama, dan bergiliran menerima seluruhnya</string>
+    <string name="manual_group_1">Di “%1$s”, ketuk “%2$s”. Isi jumlah untuk setiap putaran, seberapa sering disetor, hari putaran pertama, dan jumlah putaran.</string>
+    <string name="manual_group_2">Pilih giliran untuk bagian Anda. Anda bisa punya beberapa bagian, atau setengah bagian. Jika urutannya belum ditentukan, biarkan gilirannya terbuka dan pilih nanti.</string>
+    <string name="manual_group_3">Saat setoran jatuh tempo, buka arisannya dan ketuk “%1$s”. Saat giliran Anda tiba, ketuk “%2$s”. Jika setoran Anda sendiri dipotong dari uang itu, aktifkan “%3$s”, dan keduanya dicatat.</string>
+    <string name="manual_group_4">Jika Anda yang memegang daftarnya, aktifkan “%1$s” di formulir dan tambahkan yang lain. Anda bisa mencatat siapa yang sudah membayar, dan “%2$s” membuat pesan untuk semua.</string>
+    <string name="manual_group_5">Untuk mengubah giliran, ketuk giliran itu di halaman arisan. Ini bisa dilakukan selama uang giliran itu belum diserahkan.</string>
+    <string name="manual_group_6">Yang Anda setor bukan pengeluaran, dan yang Anda terima bukan pemasukan. Halaman arisan menunjukkan berapa yang akan kembali kepada Anda, atau berapa yang masih harus Anda setor.</string>
 
     <string name="manual_reminders_title">Pengingat</string>
     <string name="manual_reminders_summary">Tahu tentang tagihan sebelum jatuh tempo</string>
@@ -151,4 +161,18 @@
     <!-- Questions that belong to the manual, like those in strings_help.xml. %1$s and %2$s are names of buttons -->
     <string name="help_held_question">Bank saya hanya mencairkan sebagian uang saya. Bagaimana mencatatnya?</string>
     <string name="help_held_answer">Buat dompet tersendiri untuk uang itu, supaya tidak tercampur dengan uang yang bisa Anda pakai. Jika “%1$s” dimatikan di sana, uang itu tetap ada di total, tetapi tidak dihitung dalam sisa sampai gajian. Jika tunai yang Anda terima lebih sedikit daripada angka di bank, pakai “%2$s”: Anda menentukan nama mata uangnya dan berapa nilai sebenarnya, lalu dompet itu memakainya.</string>
+    <string name="help_shared_question">Saya membayar untuk beberapa orang. Bagaimana mencatatnya?</string>
+    <string name="help_shared_answer">Isi seluruh jumlah yang Anda bayar, lalu ketuk “%1$s” di bawah deskripsi. Tambahkan orangnya dan pilih cara membaginya. Dompet Anda berkurang sebesar jumlah penuh, hanya bagian Anda yang dihitung sebagai pengeluaran, dan utang setiap orang ada di Utang. Jika Anda mengetuk “%2$s” di sana, tidak ada dompet yang berubah, dan Anda melihat berapa utang Anda. Untuk mengubah atau menghapusnya nanti, buka pengeluarannya. Utangnya ikut berubah.</string>
+    <string name="help_match_question">Bagaimana cara mencocokkan dompet dengan rekening koran?</string>
+    <string name="help_match_answer">Unduh transaksi Anda dari situs web bank sebagai CSV, OFX, atau QIF. Buka dompet, pilih “%1$s” di menunya, lalu ketuk “%2$s”. Aplikasi menemukan yang ada di kedua sisi, juga jika bank membukukannya beberapa hari kemudian, dan menunjukkan yang kurang. Jika tidak yakin, aplikasi bertanya. Aplikasi hanya menambahkan yang dicentang dan tidak pernah menghapus apa pun. Sesaat setelahnya, “%3$s” mengembalikan semuanya.</string>
+    <string name="help_loans_question">Apa yang diketahui aplikasi tentang pinjaman saya?</string>
+    <string name="help_loans_answer">Hanya yang Anda masukkan di “%2$s” pada “%1$s”: sisa hari ini, dan dua dari tiga ini: angsuran, jumlah angsuran, dan suku bunga. Dari situ aplikasi memperkirakan berapa lama dan berapa bunganya. Perhitungan bank bisa sedikit berbeda, jadi Anda bisa memasukkan angkanya pada setiap pembayaran dan memperbaiki sisanya kapan saja. Saat pembayaran dicatat, hanya bunga yang dihitung sebagai pengeluaran. Selebihnya mengurangi utang Anda.</string>
+    <string name="help_worth_question">Apa isi “Semua yang Anda miliki”?</string>
+    <string name="help_worth_answer">Halaman di “%1$s” ini menjumlahkan dompet dan target tabungan Anda, barang seperti mobil atau emas, utang orang lain kepada Anda, dan uang Anda di arisan, dikurangi kartu, pinjaman, dan uang yang Anda pinjam. Untuk barang, Anda memasukkan nilainya dan tanggalnya. Aplikasi tidak pernah mencari harga dan menandai nilai yang sudah lama. Jika menjual sesuatu, pilih “%2$s” di menunya, dan catatan masa lalu tetap seperti semula. Dompet yang Anda keluarkan dari total juga tidak dihitung di sini.</string>
+    <string name="help_year_question">Bagaimana melihat kembali satu tahun?</string>
+    <string name="help_year_answer">Di “%1$s”, buka tahun yang sudah berakhir dan ketuk tombol di bagian atas untuk melihatnya kembali. Pada bulan Desember, tahun berjalan juga punya tombol itu. Untuk menghilangkan semua jumlah dari halaman dan dari gambar yang bisa Anda bagikan, nonaktifkan “%2$s”. Gambar itu juga memuat deskripsi pengeluaran terbesar Anda, jadi periksa dulu sebelum membagikannya.</string>
+    <string name="help_ask_question">Bisakah saya bertanya kepada aplikasi berapa pengeluaran saya?</string>
+    <string name="help_ask_answer">Bisa. Ketuk “%1$s” di %2$s, atau di bawah pencarian transaksi. Di bawah jawabannya terlihat apa yang dipahami. Ketuk satu bagian untuk mengubahnya. Utang, transfer, dan koreksi bukan pengeluaran, seperti di laporan. Aplikasi membaca pertanyaan di perangkat ini, tidak menyimpannya, dan tidak mengirimnya ke mana pun.</string>
+    <string name="help_receipt_question">Bisakah aplikasi membaca struk?</string>
+    <string name="help_receipt_answer">Bisa, untuk pengeluaran baru. Tambahkan foto struk, dan aplikasi mencari jumlah dan tanggal di dalamnya. Yang ditemukan ditawarkan di bawah foto, dan hanya dipakai jika Anda mengetuk tombolnya. Cocokkan dengan struk sebelum menyimpan. Jika tidak ada yang cukup jelas, isi formulirnya sendiri. Semua ini terjadi di perangkat ini, dan teks struk tidak disimpan. Aplikasi membaca struk berhuruf Latin, dan struk berbahasa Arab jika angkanya ditulis 1, 2, 3. Anda juga bisa membagikan teks struk dari aplikasi lain ke aplikasi ini. Untuk mematikan pembacaan foto, buka “%1$s” lalu “%2$s”.</string>
 </resources>

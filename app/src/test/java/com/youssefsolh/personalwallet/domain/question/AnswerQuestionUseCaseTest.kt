@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.domain.question
 
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import com.youssefsolh.personalwallet.domain.model.Budget
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
@@ -149,6 +150,24 @@ class AnswerQuestionUseCaseTest {
         assertThat(perEntry.amount).isEqualTo(BigDecimal("45.00"))
         val none = ask(Question(QuestionKind.AVERAGE, text = "nothing", per = AverageStep.DAY)) as QuestionAnswer.Average
         assertThat(none.amount).isNull()
+    }
+
+    @Test
+    fun `an average is the same at any time of the day, and in any time zone`() = runTest {
+        for (zone in listOf("UTC", "Pacific/Auckland", "America/Los_Angeles", "Africa/Cairo")) {
+            TimeZone.setDefault(TimeZone.getTimeZone(zone))
+            store.transactions.clear()
+            spend("0", "1", "2026-02-15", category = "rent")
+            spend("1", "90", "2026-03-10")
+            // At noon where the user is
+            store.transactions.replaceAll { _, entry -> entry.copy(timestamp = LocalDays.start(LocalDays.number(entry.timestamp, TimeZone.getTimeZone("UTC"))) + LocalDays.DAY_MILLIS / 2) }
+            val today = day("2026-03-18")
+            for (moment in listOf(LocalDays.start(today), LocalDays.start(today) + LocalDays.DAY_MILLIS / 2, LocalDays.end(today))) {
+                val average = answer(Question(QuestionKind.AVERAGE, categoryId = "food", per = AverageStep.MONTH), moment).getOrThrow() as QuestionAnswer.Average
+                // 14 of 28 days of February and 18 of 31 days of March
+                assertWithMessage("$zone $moment").that(average.amount).isEqualTo(BigDecimal("83.28"))
+            }
+        }
     }
 
     @Test

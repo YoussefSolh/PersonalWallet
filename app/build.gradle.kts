@@ -47,7 +47,8 @@ baselineProfile {
 
 // What the app is called and where users reach its maker, from gradle.properties. The addresses are empty until they are known
 fun appValue(name: String): String = providers.gradleProperty("app.$name").getOrElse("").trim()
-val readsPrintedReceipts = appValue("readsPrintedReceipts").toBoolean()
+val readsReceipts = appValue("readsReceipts").toBoolean()
+val readsPrintedReceipts = readsReceipts && appValue("readsPrintedReceipts").toBoolean()
 fun quoted(name: String): String = "\"" + appValue(name) + "\""
 
 android {
@@ -75,6 +76,8 @@ android {
         buildConfigField("String", "SUPPORT_EMAIL", quoted("supportEmail"))
         buildConfigField("String", "WEBSITE", quoted("website"))
         buildConfigField("String", "SOURCE_URL", quoted("sourceUrl"))
+        buildConfigField("boolean", "READS_RECEIPTS", readsReceipts.toString())
+        manifestPlaceholders["readsReceipts"] = readsReceipts.toString()
         buildConfigField("boolean", "READS_PRINTED_RECEIPTS", readsPrintedReceipts.toString())
 
         ndk {

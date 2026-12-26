@@ -214,6 +214,32 @@ class SharedExpenseTest {
         assertThat(open()).containsExactly("Anna", "0.00", "Ben", "15.00", "Cem", "15.00")
     }
 
+    /** What was lent is stored as it was, also where the list shows the bill as one row. */
+    @Test
+    fun `the lent transactions are back after undoing, and after a restart`() = runBlocking<Unit> {
+        pay()
+        paysBack("Ben", "5.00")
+        val before = history().map { it.id }.toSet()
+        assertThat(before).hasSize(5)
+        val deleted = room.shared.delete(room.stored("dinner")).getOrThrow()!!
+        repeat(2) { room.shared.undoDelete(deleted).getOrThrow() }
+        assertThat(history().map { it.id }.toSet()).isEqualTo(before)
+        room.assertBalances("cash" to "40.00", "bank" to "1005.00")
+
+        // After a restart nothing is known but what is stored
+        room.shared.delete(room.stored("dinner")).getOrThrow()
+        val shared = SharedExpenseUseCase(
+            room.debts, room.transactions, room.currencies, room.categories, room.balances, room.add, room.update, room.delete, room.undoDelete, room.runner
+        )
+        val page = RecentlyDeletedUseCase(room.transactions, room.wallets, photosOf(), room.list, shared, room.runner)
+        repeat(2) { page.putBack(setOf("dinner")).getOrThrow() }
+        assertThat(history().map { it.id }.toSet()).isEqualTo(before)
+        room.assertBalances("cash" to "40.00", "bank" to "1005.00")
+        assertThat(open()).containsExactly("Anna", "15.00", "Ben", "10.00", "Cem", "15.00")
+        val row = room.list(TransactionFilter(walletId = "cash")).first().rows.single()
+        assertThat(row.sharing!!.lentRows).hasSize(3)
+    }
+
     @Test
     fun `nobody else may delete or change a shared expense or its debts`() = runBlocking<Unit> {
         pay()

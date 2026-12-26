@@ -143,6 +143,7 @@
     <string name="error_circle_half">Эту сумму нельзя разделить пополам.</string>
     <string name="error_circle_rounds">Введите число от %1$s до %2$s.</string>
     <string name="error_circle_rounds_paid">В круге %1$s уже есть платежи.</string>
+    <string name="error_circle_rounds_handed">Кто-то уже получил деньги за столько кругов: %1$s.</string>
     <string name="error_circle_no_share">Добавьте хотя бы одну долю.</string>
     <string name="error_circle_unnamed">В списке у кого-то нет имени.</string>
     <string name="error_circle_too_many">Долей больше, чем кругов.</string>
@@ -153,4 +154,8 @@
     <string name="notify_circle_got">%1$s: ваша очередь получить %2$s</string>
     <string name="notify_circle_list">%1$s: ещё не оплачено %2$s</string>
     <string name="notify_locked_circle">В группе накоплений подошёл срок</string>
+
+    <!-- On other pages, only for somebody who saves in a group -->
+    <string name="reminders_bills_and_circles">В день, когда подходит срок счёта или взноса в группу накоплений, и когда наступает ваша очередь</string>
+    <string name="circles_count_too">Взносы в группы накоплений и деньги, которые вы из них получаете, тоже учитываются.</string>
 </resources>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="icon_search">搜索图标</string>
-    <string name="icon_search_nothing">未找到图标。您可以改为输入表情符号。</string>
+    <string name="icon_search_nothing">未找到图标。你可以改为输入表情符号。</string>
     <string name="icon_own_emoji">自选表情符号</string>
     <string name="settings_icon_style">分类图标</string>
     <string name="settings_icon_style_drawn">线条图标</string>

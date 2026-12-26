@@ -143,6 +143,7 @@
     <string name="error_circle_half">Jumlah ini tidak dapat dibagi dua sama besar.</string>
     <string name="error_circle_rounds">Masukkan angka dari %1$s sampai %2$s.</string>
     <string name="error_circle_rounds_paid">Putaran %1$s sudah memiliki pembayaran.</string>
+    <string name="error_circle_rounds_handed">Seseorang sudah menerima uang untuk %1$s putaran.</string>
     <string name="error_circle_no_share">Tambahkan setidaknya satu bagian.</string>
     <string name="error_circle_unnamed">Ada orang dalam daftar yang belum diberi nama.</string>
     <string name="error_circle_too_many">Jumlah bagian lebih banyak daripada putaran.</string>
@@ -153,4 +154,8 @@
     <string name="notify_circle_got">%1$s: giliran Anda menerima %2$s</string>
     <string name="notify_circle_list">%1$s: %2$s belum dibayar</string>
     <string name="notify_locked_circle">Ada yang jatuh tempo di arisan</string>
+
+    <!-- On other pages, only for somebody who saves in a group -->
+    <string name="reminders_bills_and_circles">Pada hari tagihan atau setoran arisan jatuh tempo, dan saat giliran Anda tiba</string>
+    <string name="circles_count_too">Setoran Anda ke arisan dan uang yang Anda terima darinya juga dihitung.</string>
 </resources>

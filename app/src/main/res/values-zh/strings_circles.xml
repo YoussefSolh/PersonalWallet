@@ -143,6 +143,7 @@
     <string name="error_circle_half">这个金额无法平分成两半。</string>
     <string name="error_circle_rounds">请输入 %1$s 到 %2$s 之间的数字。</string>
     <string name="error_circle_rounds_paid">第 %1$s 轮已有付款。</string>
+    <string name="error_circle_rounds_handed">已有人领取了 %1$s 轮的钱。</string>
     <string name="error_circle_no_share">请至少添加一份。</string>
     <string name="error_circle_unnamed">名单中有人还没有填写名字。</string>
     <string name="error_circle_too_many">份额多于轮数。</string>
@@ -153,4 +154,8 @@
     <string name="notify_circle_got">%1$s：轮到你领取 %2$s</string>
     <string name="notify_circle_list">%1$s：还有 %2$s 未付</string>
     <string name="notify_locked_circle">储蓄小组有待办事项</string>
+
+    <!-- On other pages, only for somebody who saves in a group -->
+    <string name="reminders_bills_and_circles">账单或储蓄小组存款到期当天，以及轮到你领取时</string>
+    <string name="circles_count_too">你存入储蓄小组和从中领取的钱也计算在内。</string>
 </resources>

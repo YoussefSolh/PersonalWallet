@@ -26,7 +26,7 @@ class ReceiptPictureReader @Inject constructor(
 ) : PictureReader {
 
     override suspend fun read(jpeg: ByteArray): PictureContents {
-        if (!setting.isOn.first()) return PictureContents()
+        if (!BuildConfig.READS_RECEIPTS || !setting.isOn.first()) return PictureContents()
         return withContext(Dispatchers.Default) {
             // Who has waited that long has typed the amount by then
             withTimeoutOrNull(TIME_LIMIT_MS) {

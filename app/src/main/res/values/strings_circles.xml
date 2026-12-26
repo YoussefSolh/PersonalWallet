@@ -143,6 +143,7 @@
     <string name="error_circle_half">This amount can\'t be divided into two halves.</string>
     <string name="error_circle_rounds">Enter a number from %1$s to %2$s.</string>
     <string name="error_circle_rounds_paid">Round %1$s has payments already.</string>
+    <string name="error_circle_rounds_handed">Somebody has already got the money for %1$s rounds.</string>
     <string name="error_circle_no_share">Add at least one share.</string>
     <string name="error_circle_unnamed">Somebody in the list has no name yet.</string>
     <string name="error_circle_too_many">There are more shares than rounds.</string>
@@ -153,4 +154,8 @@
     <string name="notify_circle_got">%1$s: it is your turn to get %2$s</string>
     <string name="notify_circle_list">%1$s: %2$s not paid yet</string>
     <string name="notify_locked_circle">Something is due in a savings group</string>
+
+    <!-- On other pages, only for somebody who saves in a group -->
+    <string name="reminders_bills_and_circles">On the day a bill or a payment to your savings group is due, and when it is your turn</string>
+    <string name="circles_count_too">What you pay into savings groups and get from them counts as well.</string>
 </resources>

@@ -53,6 +53,7 @@
         -->
         <activity
             android:name=".presentation.navigation.ReceiveReceiptActivity"
+            android:enabled="${readsReceipts}"
             android:excludeFromRecents="true"
             android:exported="true"
             android:label="@string/receipt_share_target"

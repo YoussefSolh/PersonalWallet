@@ -90,6 +90,9 @@ import com.youssefsolh.personalwallet.presentation.guide.LocalGuideTargets
 import com.youssefsolh.personalwallet.presentation.guide.LocalGuideTips
 import com.youssefsolh.personalwallet.presentation.guide.manualScreens
 import com.youssefsolh.personalwallet.presentation.help.helpScreens
+import com.youssefsolh.personalwallet.domain.model.RecordOwner
+import com.youssefsolh.personalwallet.presentation.circles.CircleRoute
+import com.youssefsolh.personalwallet.presentation.home.LocalOpenOwner
 import com.youssefsolh.personalwallet.presentation.home.PlanningTab
 import com.youssefsolh.personalwallet.presentation.home.TransactionDetailsRoute
 import com.youssefsolh.personalwallet.presentation.home.TransactionListRoute
@@ -109,8 +112,7 @@ import com.youssefsolh.personalwallet.presentation.people.people
 import com.youssefsolh.personalwallet.presentation.planning.BillRoute
 import com.youssefsolh.personalwallet.presentation.planning.BillsLaterRoute
 import com.youssefsolh.personalwallet.presentation.planning.RemindersRoute
-import com.youssefsolh.personalwallet.presentation.loans.LoansRoute
-import com.youssefsolh.personalwallet.presentation.loans.LocalOpenLoans
+import com.youssefsolh.personalwallet.presentation.loans.LoanRoute
 import com.youssefsolh.personalwallet.presentation.loans.loanScreens
 import com.youssefsolh.personalwallet.presentation.planning.planningScreens
 import com.youssefsolh.personalwallet.presentation.shortfall.shortfallScreens
@@ -278,11 +280,17 @@ fun WalletApp(
     val openTag: (String) -> Unit = { tag ->
         navController.currentBackStackEntry?.let { entry -> navController.from(entry) { navigate(transactionsWith(tag)) } }
     }
-    val openLoans = { navController.currentBackStackEntry?.let { entry -> navController.from(entry) { navigate(LoansRoute) } } ?: Unit }
+    val openOwner: (RecordOwner) -> Unit = { owner ->
+        val route: Any = when (owner) {
+            is RecordOwner.Loan -> LoanRoute(owner.id)
+            is RecordOwner.Circle -> CircleRoute(owner.id)
+        }
+        navController.currentBackStackEntry?.let { entry -> navController.from(entry) { navigate(route) } }
+    }
     CompositionLocalProvider(
         LocalFrameMessages provides messages,
         LocalOpenTag provides openTag,
-        LocalOpenLoans provides openLoans,
+        LocalOpenOwner provides openOwner,
         LocalPaneState provides remember(isWide) { PaneState(isWide) },
         LocalGuideTargets provides guideTargets,
         LocalGuideTips provides remember(openTips) { GuideTips(openTips, guide::onTipRead) }

@@ -1,0 +1,70 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language fr
+@zone Europe/Brussels
+@now 2026-09-09T12:00
+@week monday
+@currency EUR
+@dates day-first
+@wallet ing EUR ING compte à vue
+@wallet ep EUR Compte épargne
+@wallet liq EUR Liquide
+@card mc Mastercard
+@category cour Alimentation
+@category resto Restaurants
+@category loy Loyer
+@category ener Énergie
+@category auto Voiture
+@category sante Santé
+@category creche Crèche
+@category vet Vêtements
+@category sport Sport
+@category vac Vacances
+@category +sal Salaire
+@category +loc Loyers perçus
+@tag Déménagement
+@tag Anniversaire Léa
+@person Sophie
+@person Mehdi
+@description Delhaize
+@description Uber Eats
+@description pharmacie
+j'ai claqué combien au resto le mois passé | sum category=resto when=2026-08-01..2026-08-31
+combien j'ai dépensé chez Delhaize depuis début août | sum words="Delhaize" when=2026-08-01..2026-09-09
+combien me reste-t-il sur mon compte à vue ? | balance wallet=ing
+Mehdi me doit combien ? | balance person="Mehdi"
+combien je dois à Sophie | balance person="Sophie"
+le déménagement nous a coûté combien au total | sum tag="Déménagement"
+en moyenne je dépense combien par mois en alimentation | average per=month category=cour
+combien de fois j'ai commandé sur Uber Eats cet été | none
+combien de fois ai-je commandé Uber Eats en juillet | number words="Uber Eats" when=2026-07-01..2026-07-31
+quelle a été ma plus grosse dépense en août | biggest when=2026-08-01..2026-08-31
+total des dépenses de la semaine dernière | sum when=2026-08-31..2026-09-06
+j'ai gagné combien cette année | sum income when=2026-01-01..2026-12-31
+combien de salaire en juin | sum income category=sal when=2026-06-01..2026-06-30
+combien j'ai payé avec ma Mastercard hier | sum card=mc when=2026-09-08
+il reste quoi du budget vêtements | budget-left category=vet
+je peux encore dépenser combien en restos ce mois-ci | budget-left category=resto
+est-ce que l'énergie m'a coûté plus cher cette année que l'an dernier | compare category=ener when=2026-01-01..2026-12-31 with=2025-01-01..2025-12-31
+combien ai-je dépensé du 1er au 15 juillet | sum when=2026-07-01..2026-07-15
+la crèche ça me revient à combien par mois | average per=month category=creche
+dis-moi combien a coûté l'anniversaire de Léa | sum tag="Anniversaire Léa"
+liste mes dépenses d'hier | none
+combien coûte un abonnement Netflix | none
+quand est-ce que j'ai payé le loyer | none
+qui me doit de l'argent | none
+combien j'ai mis de côté cette année | none
+combien pour la pharmacie depuis janvier | sum words="pharmacie" when=2026-01-01..2026-09-09
+dépenses voiture 2025 | sum category=auto when=2025-01-01..2025-12-31
+combien de dépenses aujourd'hui | number when=2026-09-09
+ben combien j'ai en liquide | balance wallet=liq
+conbien j'ai dépensé en vétements | sum category=vet
+combien ai-je dépensé lundi | sum when=2026-09-07
+combien a-t-on dépensé pour le chat | sum words="chat"
+combien je vais dépenser ce mois-ci | none
+combien j'ai dépensé hors loyer | none
+combien a dépensé Sophie | none
+compare août et juillet | compare when=2026-08-01..2026-08-31 with=2026-07-01..2026-07-31
+montant total du loyer versé en 2025 | sum category=loy when=2025-01-01..2025-12-31
+combien d'argent est rentré le mois dernier | sum income when=2026-08-01..2026-08-31
+combien en vacances ces 6 derniers mois | sum category=vac when=2026-03-10..2026-09-09
+combien coûtent mes courses en moyenne par semaine | average per=week words="courses" | average per=week category=cour | none

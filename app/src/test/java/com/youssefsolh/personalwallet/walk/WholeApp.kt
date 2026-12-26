@@ -36,11 +36,11 @@ import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.data.local.dataStore
 import com.youssefsolh.personalwallet.di.DatabaseModule
+import com.youssefsolh.personalwallet.testutil.whileMainGoesOn
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
-import kotlinx.coroutines.runBlocking
 import org.junit.rules.ExternalResource
 import org.robolectric.Robolectric
 import org.robolectric.RuntimeEnvironment
@@ -68,7 +68,7 @@ class WholeApp(private val rule: ComposeTestRule, private val timeoutMs: Long = 
         every { DatabaseModule.provideWalletDatabase(any()) } returns database
         // On a phone it is started by a provider, and there is none in these tests
         every { WorkManager.getInstance(any()) } returns mockk(relaxed = true)
-        runBlocking {
+        whileMainGoesOn {
             // The settings outlive a test, and what one has been asked for before would never be asked for again
             context.dataStore.edit { it.clear() }
             UserPreferences(context, context.dataStore).setAppLockEnabled(false)

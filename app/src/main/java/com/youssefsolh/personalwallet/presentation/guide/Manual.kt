@@ -43,7 +43,7 @@ enum class ManualChapter(
             ManualStep(R.string.manual_entries_4, R.string.wallet_transactions, R.string.deleted_title),
             ManualStep(R.string.manual_entries_5, R.string.settings_title, R.string.settings_categories, R.string.settings_icon_style)
         ),
-        listOf(HelpTopic.SENTENCE, HelpTopic.SPLIT, HelpTopic.TAGS),
+        listOf(HelpTopic.SENTENCE, HelpTopic.RECEIPT, HelpTopic.SPLIT, HelpTopic.SHARED, HelpTopic.TAGS),
         GuideTour.ENTRY
     ),
     WALLETS(
@@ -56,7 +56,8 @@ enum class ManualChapter(
             ManualStep(R.string.manual_wallets_4, R.string.card_pay_bill)
         ),
         listOf(
-            HelpTopic.BALANCE, HelpTopic.DEBIT_CARD, HelpTopic.CARD, HelpTopic.INSTALMENTS, HelpTopic.SAVINGS_ACCOUNT, HelpTopic.HELD_MONEY
+            HelpTopic.BALANCE, HelpTopic.MATCH, HelpTopic.DEBIT_CARD, HelpTopic.CARD, HelpTopic.INSTALMENTS, HelpTopic.SAVINGS_ACCOUNT,
+            HelpTopic.HELD_MONEY
         ),
         GuideTour.WALLETS
     ),
@@ -77,9 +78,11 @@ enum class ManualChapter(
             ManualStep(R.string.manual_planning_1, R.string.planning_title),
             ManualStep(R.string.manual_planning_2),
             ManualStep(R.string.manual_planning_3),
-            ManualStep(R.string.manual_planning_4, R.string.left_title)
+            ManualStep(R.string.manual_planning_4, R.string.left_title),
+            ManualStep(R.string.manual_planning_5, R.string.planning_title, R.string.forecast_title, R.string.forecast_weeks),
+            ManualStep(R.string.manual_planning_6, R.string.subs_yes, R.string.category_expense_subscriptions, R.string.planning_title)
         ),
-        listOf(HelpTopic.BUDGET, HelpTopic.BILL, HelpTopic.LEFT),
+        listOf(HelpTopic.BUDGET, HelpTopic.BILL, HelpTopic.LEFT, HelpTopic.WORTH),
         GuideTour.BUDGETS
     ),
     REMINDERS(
@@ -103,7 +106,20 @@ enum class ManualChapter(
             ManualStep(R.string.manual_debts_2),
             ManualStep(R.string.manual_debts_3)
         ),
-        listOf(HelpTopic.TRANSFER)
+        listOf(HelpTopic.TRANSFER, HelpTopic.LOANS)
+    ),
+    GROUPS(
+        R.string.circles_title, R.string.manual_group_summary, R.drawable.symbol_autorenew, Tone.TEAL,
+        MiniPage(MiniPart.TOTAL, MiniPart.BUTTON, MiniPart.LINES, marked = 1),
+        listOf(
+            ManualStep(R.string.manual_group_1, R.string.planning_title, R.string.circle_add),
+            ManualStep(R.string.manual_group_2),
+            ManualStep(R.string.manual_group_3, R.string.circle_paid, R.string.circle_got, R.string.circle_kept_back_title),
+            ManualStep(R.string.manual_group_4, R.string.circle_organiser_title, R.string.circle_send_list),
+            ManualStep(R.string.manual_group_5),
+            ManualStep(R.string.manual_group_6)
+        ),
+        emptyList()
     ),
     REPORTS(
         R.string.manual_reports_title, R.string.manual_reports_summary, R.drawable.symbol_pie_chart, Tone.PURPLE,
@@ -113,7 +129,7 @@ enum class ManualChapter(
             ManualStep(R.string.manual_reports_2),
             ManualStep(R.string.manual_reports_3, R.string.wallet_transactions)
         ),
-        listOf(HelpTopic.PDF, HelpTopic.EXPORT)
+        listOf(HelpTopic.ASK, HelpTopic.YEAR, HelpTopic.PDF, HelpTopic.EXPORT)
     ),
     BACKUP(
         R.string.manual_backup_title, R.string.manual_backup_summary, R.drawable.symbol_shield, Tone.BLUE,
