@@ -98,7 +98,8 @@ class ScreensAfterTenYearsTest {
      */
     private fun limits(): Map<Places.Place, Int> = with(places) {
         mapOf(
-            home to 80,
+            // The bell and the notice each look at what is planned for the next weeks
+            home to 88,
             transactions to 14, moreTransactions to 75, searchOften to 30, searchRare to 30, searchNothing to 30,
             filterCategory to 18, filterMuch to 18, busyWallet to 14, quietWallet to 14,
             reportOfMonth to 18, reportOfYear to 18, reportOfAllTime to 18,

@@ -112,7 +112,7 @@ fun ForecastContent(state: ForecastUiState, actions: ForecastActions, onNavigate
                     item(key = "end") { EndCard(forecast) }
                     // The ends of months say nothing about the days between them
                     item(key = "weeks") {
-                        LinkRow(stringResource(R.string.short_title), stringResource(R.string.forecast_weeks), onClick = actions.onOpenShortfalls)
+                        LinkRow(stringResource(R.string.forecast_weeks), stringResource(R.string.forecast_weeks_line), onClick = actions.onOpenShortfalls)
                     }
                     item(key = "months") { MonthsCard(forecast, startsWithTable) }
                     item(key = "estimate") { Estimate(forecast, actions.onEstimateCounted) }

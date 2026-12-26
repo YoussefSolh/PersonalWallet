@@ -11,7 +11,8 @@
     <string name="short_together">Aucun compte n\'est indiqué pour certains de ces paiements, donc tout l\'argent du quotidien en %1$s est compté ensemble.</string>
     <string name="short_none">Avec ce qui est prévu, aucun compte ne passe sous zéro dans les cinq prochaines semaines.</string>
     <string name="short_explained">Seul compte ce qui est prévu pour les cinq prochaines semaines : les transactions récurrentes, les factures de carte avec une échéance, les dettes que vous devez rembourser et les transactions à une date ultérieure. Les dépenses du quotidien ne sont pas incluses.</string>
-    <string name="forecast_weeks">Les cinq prochaines semaines, jour par jour</string>
+    <string name="forecast_weeks">Les cinq prochaines semaines</string>
+    <string name="forecast_weeks_line">Y a-t-il assez pour ce qui est prévu</string>
     <string name="short_load_failed">Impossible de consulter ce qui est prévu.</string>
     <string name="reminders_short_message">Vous prévient une fois, sans son, quand des paiements prévus peuvent faire passer un compte sous zéro ou sous ce que vous voulez y garder</string>
     <string name="notify_locked_short">L\'argent peut manquer sur un compte</string>

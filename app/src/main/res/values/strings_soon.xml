@@ -1,6 +1,6 @@
 <!-- The warning before money runs short, and subscriptions -->
 <resources>
-    <!-- A page, a switch in the settings and a group of notifications. Not certain, so "may" -->
+    <!-- A switch in the settings and a group of notifications. Not certain, so "may" -->
     <string name="short_title">Money may run short</string>
     <!-- %1$s: the name of an account -->
     <string name="short_zero">%1$s may fall below zero</string>
@@ -22,7 +22,8 @@
     <!-- On the page when all is well -->
     <string name="short_none">With what is planned, no account falls below zero in the next five weeks.</string>
     <string name="short_explained">Only what is planned for the next five weeks counts: recurring transactions, card bills with a due day, debts you have to pay back and transactions with a later date. Everyday spending is not included.</string>
-    <string name="forecast_weeks">The next five weeks, day by day</string>
+    <string name="forecast_weeks">The next five weeks</string>
+    <string name="forecast_weeks_line">Whether there is enough for what is planned</string>
     <string name="short_load_failed">Couldn\'t look at what is planned.</string>
     <string name="reminders_short_message">Tells you quietly, once, when planned payments may take an account below zero or below what you want to keep there</string>
     <string name="notify_locked_short">An account may run short of money</string>
