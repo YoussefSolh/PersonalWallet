@@ -5,6 +5,8 @@ What each version means for the people who use the app. The form follows
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-26
+
 ### Added
 
 - A recurring transaction can name the debit card it is paid with, as any other transaction can. If the card is deleted or
@@ -355,6 +357,7 @@ The first complete version. It was not published in a store.
 - Ten languages, light and dark theme, and labels for screen readers.
 
 [Unreleased]: https://github.com/YoussefSolh/PersonalWallet/commits/main
+[0.7.0]: https://github.com/YoussefSolh/PersonalWallet/commits/main
 [0.6.0]: https://github.com/YoussefSolh/PersonalWallet/commits/main
 [0.5.0]: https://github.com/YoussefSolh/PersonalWallet/commits/main
 [0.4.0]: https://github.com/YoussefSolh/PersonalWallet/commits/main
