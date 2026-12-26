@@ -29,6 +29,8 @@ def main(apk):
         # The first wallet, which the first start creates. The wallets are at the end of Home
         look_for("Cash", scroll=True)
         tap("Add wallet", scroll=True)
+        # The form comes after the kind
+        tap("Bank account")
         look_for("Wallet name")
         tap_field(0)
         type_text("Pocket")
