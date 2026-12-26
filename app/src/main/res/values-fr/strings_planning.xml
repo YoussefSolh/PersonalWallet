@@ -143,6 +143,7 @@
     <!-- %1$s is a bill, such as Rent -->
     <string name="notify_add_failed">Ajout impossible : %1$s</string>
     <string name="notify_add_failed_text">Ouvrez l\'application pour voir pourquoi.</string>
+    <string name="notify_add_locked_text">Déverrouillez le téléphone, puis faites l\'ajout dans l\'application.</string>
 
     <!-- On Home, about bills that are due. %1$s is a bill, such as Rent -->
     <string name="notice_bill_title">À traiter : %1$s</string>

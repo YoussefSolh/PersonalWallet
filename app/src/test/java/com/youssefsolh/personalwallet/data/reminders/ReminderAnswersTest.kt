@@ -134,20 +134,20 @@ class ReminderAnswersTest {
     @Test
     fun `a bill that can't be added on a locked phone gets a notification that leads to it, unless it was answered`() = runTest {
         answers.addInTheApp("power", 0)
-        coVerify(exactly = 1) { notifier.showBillFailed(match { it.id == "power" }) }
+        coVerify(exactly = 1) { notifier.showBillFailed(match { it.id == "power" }, wasLocked = true) }
         assertThat(store.transactions).isEmpty()
 
         answers.answer(ReminderAction.ADD, "power", 0, now)
         clearMocks(notifier)
         answers.addInTheApp("power", 0)
         answers.addInTheApp("gone", 0)
-        coVerify(exactly = 0) { notifier.showBillFailed(any()) }
+        coVerify(exactly = 0) { notifier.showBillFailed(any(), any()) }
         verify { notifier.removeBill("power") }
         verify { notifier.removeBill("gone") }
 
         appLock.value = true
         answers.addInTheApp("power", 1)
         verify { notifier.coverNames() }
-        coVerify(exactly = 0) { notifier.showBillFailed(any()) }
+        coVerify(exactly = 0) { notifier.showBillFailed(any(), any()) }
     }
 }

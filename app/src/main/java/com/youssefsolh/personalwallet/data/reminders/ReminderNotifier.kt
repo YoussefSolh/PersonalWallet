@@ -224,10 +224,10 @@ class ReminderNotifier @Inject constructor(
         if (isAllowed()) post(EVENING, ReminderNotifications(context).evening())
     }
 
-    /** After "Add" in a notification did not work. */
-    suspend fun showBillFailed(rule: RecurringTransaction) {
+    /** After "Add" in a notification did not work, with [wasLocked] because the phone was not unlocked. */
+    suspend fun showBillFailed(rule: RecurringTransaction, wasLocked: Boolean = false) {
         if (!isAllowed() || isLocked()) return
-        post(billTag(rule.id), ReminderNotifications(context, hasDrawnIcons()).billFailed(rule.id, loadNames().of(rule)))
+        post(billTag(rule.id), ReminderNotifications(context, hasDrawnIcons()).billFailed(rule.id, loadNames().of(rule), wasLocked))
     }
 
     fun removeBill(ruleId: String) {

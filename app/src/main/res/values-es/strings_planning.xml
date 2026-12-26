@@ -143,6 +143,7 @@
     <!-- %1$s is a bill, such as Rent -->
     <string name="notify_add_failed">No se pudo agregar: %1$s</string>
     <string name="notify_add_failed_text">Abre la app para ver el motivo.</string>
+    <string name="notify_add_locked_text">Desbloquea el teléfono y agrégala en la app.</string>
 
     <!-- On Home, about bills that are due. %1$s is a bill, such as Rent -->
     <string name="notice_bill_title">Pendiente: %1$s</string>
