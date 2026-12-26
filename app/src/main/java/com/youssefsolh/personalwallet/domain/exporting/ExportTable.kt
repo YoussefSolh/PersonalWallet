@@ -1,7 +1,14 @@
 package com.youssefsolh.personalwallet.domain.exporting
 
 /** The tables of the export, in the order they have in the file. */
-enum class ExportTable { TRANSACTIONS, WALLETS, GOALS, BUDGETS, RECURRING, DEBTS, DEBT_PAYMENTS, CATEGORIES, CURRENCIES }
+enum class ExportTable {
+    TRANSACTIONS, WALLETS, GOALS, BUDGETS, RECURRING, DEBTS, DEBT_PAYMENTS,
+    CIRCLES, CIRCLE_SHARES, CIRCLE_PAYMENTS, LOANS, LOAN_PAYMENTS, BELONGINGS, BELONGING_VALUES,
+    CATEGORIES, CURRENCIES;
+
+    /** The others are there also when they are empty, so that nobody takes them for missing. Most people never have any of these. */
+    val isOnlyForUsers: Boolean get() = this in CIRCLES..BELONGING_VALUES
+}
 
 /** Everything a column can be about. What is written above it comes from [ExportWords]. */
 enum class ExportColumn {
@@ -35,6 +42,9 @@ enum class ExportColumn {
     /** Only when there are any: what it was paid with. */
     DEBIT_CARD,
 
+    /** Only when a bill was shared with friends: what was paid for all of them. */
+    SHARED_TOTAL,
+
     /** The names of the pictures that belong to it. */
     PHOTOS,
     ID,
@@ -52,6 +62,8 @@ enum class ExportColumn {
     IS_EVERYDAY,
     LOW_BALANCE,
     INTEREST_RATE,
+
+    CHECKED_UNTIL,
 
     // Only when there are credit cards
     CREDIT_LIMIT,
@@ -78,11 +90,47 @@ enum class ExportColumn {
     /** Only when something is paid in instalments: what it costs altogether. */
     PRICE_IN_ALL,
 
+    // Only when something is a subscription, has a trial, or costs something else than before
+    IS_SUBSCRIPTION,
+    TRIAL_UNTIL,
+    PREVIOUS_PRICE,
+    PRICE_SINCE,
+
     // Debts
     PERSON,
     PAID_BACK,
     STILL_OPEN,
     DUE_DATE,
+
+    // Savings circles
+    CIRCLE,
+    CONTRIBUTION,
+    ROUNDS,
+    PAID_IN,
+    RECEIVED,
+    IS_ME,
+    PLACE,
+    IS_HALF,
+    ROUND,
+
+    // Loans
+    LOAN,
+    LENDER,
+    BORROWED,
+    OWED_AT_START,
+    PAYMENT,
+    NUMBER_OF_PAYMENTS,
+    FIRST_PAYMENT,
+    PRINCIPAL,
+    INTEREST,
+    PAID_EXTRA,
+    IS_CORRECTION,
+
+    // Belongings
+    BELONGING,
+    QUANTITY,
+    UNIT,
+    VALUE,
 
     // Categories
     ICON,

@@ -39,7 +39,9 @@ class TransactionTable(
     /** Null when the photos do not come along. */
     private val photoNames: PhotoNames? = null,
     /** With deleted ones. Empty for people without any, who need no column for them. */
-    debitCards: List<DebitCard> = emptyList()
+    debitCards: List<DebitCard> = emptyList(),
+    /** Whether a bill was shared with friends. Only then there is a column for what was paid for all. */
+    hasSharedBills: Boolean = false
 ) {
     /** One end of a transaction: a wallet, and what changed in it. */
     private class End(val walletId: String?, val change: BigDecimal, val currency: String)
@@ -84,10 +86,16 @@ class TransactionTable(
         column(ExportColumn.PART_NOTE) { textCell(it.part?.description.orEmpty()) }
         column(ExportColumn.TAGS) { textCell(it.transaction.tags.joinToString(", ")) }
         if (cardNames.isNotEmpty()) column(ExportColumn.DEBIT_CARD) { textCell(it.transaction.debitCardId?.let(cardNames::get).orEmpty()) }
+        // Also only once, because it belongs to no single part
+        if (hasSharedBills) {
+            column(ExportColumn.SHARED_TOTAL) { row ->
+                row.transaction.sharedTotal?.takeIf { row.isFirst }?.let { ExportCell.Number(it, decimals.of(row.own.currency)) } ?: ExportCell.Empty
+            }
+        }
         // Each picture stands there once, so the first row of a transaction has all of them
         if (photoNames != null) column(ExportColumn.PHOTOS) { textCell(if (it.isFirst) photosOf(it.transaction, photoNames) else "") }
         column(ExportColumn.ID) { textCell(it.transaction.id) }
-    }.only(columns + ExportColumn.PHOTOS)
+    }.only(columns + ExportColumn.PHOTOS + ExportColumn.SHARED_TOTAL)
 
     val columns: List<ExportColumn> get() = layout.columns
 
@@ -186,12 +194,12 @@ class TransactionTable(
         )
 
         /**
-         * The word for a transaction. Corrected balances and money lent to people are told apart from
+         * The word for a transaction. Corrected balances and money that was lent, borrowed or put into a circle are told apart from
          * income and spending, so that a sum over one word is the number that the app's reports have.
          */
         fun kindOf(type: TransactionType, categoryId: String): ExportWord = when {
             type == TransactionType.TRANSFER -> ExportWord.TRANSFER
-            categoryId in SystemCategories.personDebtIds -> ExportWord.DEBT
+            categoryId in SystemCategories.bookedElsewhereIds -> ExportWord.DEBT
             categoryId in SystemCategories.notInReports -> ExportWord.ADJUSTMENT
             type == TransactionType.INCOME -> ExportWord.INCOME
             else -> ExportWord.EXPENSE

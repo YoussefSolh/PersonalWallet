@@ -1,14 +1,24 @@
 package com.youssefsolh.personalwallet.longuse
 
 import com.youssefsolh.personalwallet.domain.model.BackupData
+import com.youssefsolh.personalwallet.domain.model.Belonging
+import com.youssefsolh.personalwallet.domain.model.BelongingKind
+import com.youssefsolh.personalwallet.domain.model.BelongingValue
 import com.youssefsolh.personalwallet.domain.model.Budget
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.CircleMember
+import com.youssefsolh.personalwallet.domain.model.CirclePayment
+import com.youssefsolh.personalwallet.domain.model.CirclePaymentDirection
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.DebtPayment
+import com.youssefsolh.personalwallet.domain.model.Loan
+import com.youssefsolh.personalwallet.domain.model.LoanKind
+import com.youssefsolh.personalwallet.domain.model.LoanPayment
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
+import com.youssefsolh.personalwallet.domain.model.SavingsCircle
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
@@ -70,6 +80,28 @@ fun backupOfSomebodyElse(day: Long): BackupData {
             PersonDebt("their debt", "Their friend", DebtDirection.BORROWED, BigDecimal("33.330"), "KWD", date = day, createdAt = day, updatedAt = day)
         ),
         debtPayments = listOf(DebtPayment("their payment", "their debt", BigDecimal("3.33"), day, createdAt = day)),
+        circles = listOf(
+            SavingsCircle(
+                "their circle", "Their circle", "EUR", BigDecimal("40.00"), RecurrenceFrequency.MONTHLY, startDay = day / DAY, rounds = 2, walletId = "purse",
+                createdAt = day, updatedAt = day
+            )
+        ),
+        circleMembers = listOf(
+            CircleMember("their share", "their circle", "Them", isMe = true, place = 1, createdAt = day),
+            CircleMember("another share", "their circle", "Another", createdAt = day)
+        ),
+        circlePayments = listOf(
+            CirclePayment("their part", "their circle", "their share", 1, CirclePaymentDirection.PAID_IN, BigDecimal("40.00"), day / DAY, createdAt = day)
+        ),
+        loans = listOf(
+            Loan(
+                "their loan", "Their loan", currency = "GBP", owedAtStart = BigDecimal("500.00"), startedOn = day / DAY, firstDueDay = day / DAY + 30,
+                kind = LoanKind.NO_INTEREST, payment = BigDecimal("50.00"), recurringId = "their rent", createdAt = day, updatedAt = day
+            )
+        ),
+        loanPayments = listOf(LoanPayment("their instalment", "their loan", day / DAY, principal = BigDecimal("50.00"), createdAt = day)),
+        belongings = listOf(Belonging("their car", "Their car", BelongingKind.CAR, "EUR", createdAt = day, updatedAt = day)),
+        belongingValues = listOf(BelongingValue("their value", "their car", day / DAY, BigDecimal("3000"), createdAt = day)),
         timestamp = day
     )
 }

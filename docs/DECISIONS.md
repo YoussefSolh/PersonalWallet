@@ -80,6 +80,25 @@ fine, but it should be made on purpose.
 - A transfer between one's own wallets can be marked as a debt. A settled one can't be deleted
   before its settlement.
 
+## Records for circles, loans, belongings and shared bills
+
+- **Every movement of the user's own money is an ordinary transaction**, whatever it is for. A savings circle, a loan and a debt
+  only name theirs. So a balance is always what its transactions make of it, and nothing has to be kept in step.
+- **What comes back is not spent, and what is owed is not earned.** Money paid into a circle and its pot, the money of a loan and
+  paying it back have categories of their own, which reports and budgets leave out. The interest of a loan is spent.
+- **These transactions change only where they were made.** The list doesn't change or delete them, or put them back, because the
+  circle or the loan would then say something else. The interest has an ordinary category and is protected all the same.
+- **Deleting a wallet leaves the payments.** Its transactions go, but what was paid was paid.
+- **A deleted circle, loan or belonging is kept for 30 days** with all that is below it, and then goes for good. The debts of a
+  shared bill go and come back with it. Once the bill is deleted for good, they are too.
+- **A restore keeps a payment whose transaction is missing**, without the link. What belongs to a circle, a loan or a belonging that
+  is not in the backup is left out. A recurring payment for a loan that is not there goes on as an ordinary expense.
+- **Bills with friends and payments may be 200,000 in a backup**, not 10,000 as other records: a few every week come to that many
+  in some years, and a backup must never fail because somebody uses the app a lot.
+- **In the export they are tables of their own**, only for those who have any. In the table of transactions their money counts as
+  "Debt", because that is neither income nor spending either, and the category says what it was.
+- **An export of some wallets has no belongings**, because they are in none.
+
 ## A clock that may be wrong
 
 - **When the last daily work is more than 92 days ago**, nothing that recurs is added by itself

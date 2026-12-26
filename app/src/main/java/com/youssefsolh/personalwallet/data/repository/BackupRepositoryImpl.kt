@@ -7,7 +7,10 @@ import com.youssefsolh.personalwallet.data.local.dao.AttachmentDao
 import com.youssefsolh.personalwallet.data.local.dao.BudgetDao
 import com.youssefsolh.personalwallet.data.local.dao.CategoryDao
 import com.youssefsolh.personalwallet.data.local.dao.CurrencyDao
+import com.youssefsolh.personalwallet.data.local.dao.BelongingDao
 import com.youssefsolh.personalwallet.data.local.dao.DebitCardDao
+import com.youssefsolh.personalwallet.data.local.dao.LoanDao
+import com.youssefsolh.personalwallet.data.local.dao.SavingsCircleDao
 import com.youssefsolh.personalwallet.data.local.dao.PersonDebtDao
 import com.youssefsolh.personalwallet.data.local.dao.RecurringTransactionDao
 import com.youssefsolh.personalwallet.data.local.dao.TransactionDao
@@ -42,6 +45,7 @@ import com.youssefsolh.personalwallet.domain.util.withOpeningBalances
 import com.youssefsolh.personalwallet.domain.util.withSoundAccounts
 import com.youssefsolh.personalwallet.domain.util.withSoundCards
 import com.youssefsolh.personalwallet.domain.util.withSoundParts
+import com.youssefsolh.personalwallet.domain.util.withSoundRecords
 import com.youssefsolh.personalwallet.domain.util.withTransactionCurrencies
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
@@ -66,6 +70,9 @@ class BackupRepositoryImpl @Inject constructor(
     private val personDebtDao: PersonDebtDao,
     private val attachmentDao: AttachmentDao,
     private val debitCardDao: DebitCardDao,
+    private val savingsCircleDao: SavingsCircleDao,
+    private val loanDao: LoanDao,
+    private val belongingDao: BelongingDao,
     private val userDataRepository: UserDataRepository,
     private val driveFiles: DriveFiles,
     private val driveConnection: DriveConnection,
@@ -100,6 +107,16 @@ class BackupRepositoryImpl @Inject constructor(
             val categories = categoryDao.getAllCategoriesIncludingDeleted(userId).first().map { it.toDomain() }
             val currencies = currencyDao.getAllCurrencies().first().map { it.toDomain() }
 
+            val debts = personDebtDao.getDebts(userId).first().map { it.toDomain() }
+            val circles = savingsCircleDao.getCircles(userId).first().map { it.toDomain() }
+            val loans = loanDao.getLoans(userId).first().map { it.toDomain() }
+            val belongings = belongingDao.getBelongings(userId).first().map { it.toDomain() }
+            // Of what was deleted the parts are still there, for bringing it back
+            val debtIds = debts.mapTo(HashSet()) { it.id }
+            val circleIds = circles.mapTo(HashSet()) { it.id }
+            val loanIds = loans.mapTo(HashSet()) { it.id }
+            val belongingIds = belongings.mapTo(HashSet()) { it.id }
+
             BackupData(
                 wallets = wallets,
                 transactions = transactions,
@@ -107,10 +124,17 @@ class BackupRepositoryImpl @Inject constructor(
                 currencies = currencies,
                 budgets = budgetDao.getBudgets(userId).first().map { it.toDomain() },
                 recurring = recurringTransactionDao.getAll(userId).first().map { it.toDomain() },
-                personDebts = personDebtDao.getDebts(userId).first().map { it.toDomain() },
-                debtPayments = personDebtDao.getPayments(userId).first().map { it.toDomain() },
+                personDebts = debts,
+                debtPayments = personDebtDao.getPayments(userId).first().filter { it.debtId in debtIds }.map { it.toDomain() },
                 attachments = attachmentDao.getAll(userId).first().map { it.toDomain() },
-                debitCards = debitCardDao.getAllIncludingDeleted(userId).first().map { it.toDomain() }
+                debitCards = debitCardDao.getAllIncludingDeleted(userId).first().map { it.toDomain() },
+                circles = circles,
+                circleMembers = savingsCircleDao.getMembers(userId).first().filter { it.circleId in circleIds }.map { it.toDomain() },
+                circlePayments = savingsCircleDao.getPayments(userId).first().filter { it.circleId in circleIds }.map { it.toDomain() },
+                loans = loans,
+                loanPayments = loanDao.getPayments(userId).first().filter { it.loanId in loanIds }.map { it.toDomain() },
+                belongings = belongings,
+                belongingValues = belongingDao.getValues(userId).first().filter { it.belongingId in belongingIds }.map { it.toDomain() }
             )
         }
     }
@@ -159,7 +183,7 @@ class BackupRepositoryImpl @Inject constructor(
             addMissingCurrencies(backupData)
             val keptReplacedData = userDataRepository.hasRecords(userId)
             onKept(keptReplacedData)
-            val backup = backupData.withSoundParts().withFreshIds()
+            val backup = backupData.withSoundParts().withSoundRecords().withFreshIds()
                 .withTransactionCurrencies()
                 .withDestinationAmounts(currencyDao.getAllCurrencies().first().map { it.toDomain() })
                 .withOpeningBalances()
@@ -187,6 +211,13 @@ class BackupRepositoryImpl @Inject constructor(
             backup.recurring.forEach { recurringTransactionDao.insert(it.toEntity(userId)) }
             backup.personDebts.forEach { personDebtDao.insertDebt(it.toEntity(userId)) }
             backup.debtPayments.forEach { personDebtDao.insertPayment(it.toEntity(userId)) }
+            backup.circles.forEach { savingsCircleDao.insertCircle(it.toEntity(userId)) }
+            savingsCircleDao.insertMembers(backup.circleMembers.map { it.toEntity(userId) })
+            savingsCircleDao.insertPayments(backup.circlePayments.map { it.toEntity(userId) })
+            backup.loans.forEach { loanDao.insertLoan(it.toEntity(userId)) }
+            loanDao.insertPayments(backup.loanPayments.map { it.toEntity(userId) })
+            backup.belongings.forEach { belongingDao.insertBelonging(it.toEntity(userId)) }
+            belongingDao.putValues(backup.belongingValues.map { it.toEntity(userId) })
             backup.attachments.forEach { attachmentDao.insert(it.toEntity(userId)) }
         }
     }

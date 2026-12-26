@@ -130,6 +130,7 @@ class InMemoryWalletStore {
             active().any { it.fromWalletId == walletId || it.toWalletId == walletId }
         override suspend fun getTransactionById(id: String): Transaction? = transactions[id]?.takeIf { !it.isDeleted }
         override suspend fun getDeletedTransactionById(id: String): Transaction? = transactions[id]?.takeIf { it.isDeleted }
+        override suspend fun isInterestOfLoan(id: String): Boolean = false
         override suspend fun insertTransaction(transaction: Transaction) { transactions[transaction.id] = transaction }
         override suspend fun updateTransaction(transaction: Transaction) { transactions[transaction.id] = transaction }
         override suspend fun partDeletedFrom(walletId: String) {
