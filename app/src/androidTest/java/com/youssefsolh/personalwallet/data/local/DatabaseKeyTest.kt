@@ -280,7 +280,7 @@ class DatabaseKeyTest {
         val sql = startApp().openHelper.writableDatabase
         // So little is kept in memory that the changes are in the file before they are complete
         sql.execSQL("PRAGMA cache_size = 5")
-        val columns = "userId, name, balance, currency, createdAt, updatedAt, isDeleted, openingBalance, kind, isInTotal"
+        val columns = "userId, name, balance, currency, createdAt, updatedAt, isDeleted, openingBalance, kind, isInTotal, isEveryday"
         sql.beginTransaction()
         repeat(3_000) { sql.execSQL("INSERT INTO wallets (id, $columns) SELECT 'cut $it', $columns FROM wallets WHERE id = 'Cash'") }
         val cutOff = listOf(files.database, journal).associateWith { it.readBytes() }
