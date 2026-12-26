@@ -72,6 +72,7 @@ import com.youssefsolh.personalwallet.domain.model.Report
 import com.youssefsolh.personalwallet.domain.model.ReportGranularity
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
+import com.youssefsolh.personalwallet.presentation.ask.rememberAskWording
 import com.youssefsolh.personalwallet.presentation.guide.GuideTip
 import com.youssefsolh.personalwallet.presentation.guide.GuideTipCard
 import com.youssefsolh.personalwallet.presentation.home.DateRangeDialog
@@ -89,6 +90,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.PageInTwoParts
+import com.youssefsolh.personalwallet.presentation.ui.common.QuietButton
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.WithoutRateNote
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
@@ -118,13 +120,19 @@ class ReportsActions(
     /** Opens the list of the transactions behind a number. */
     val onOpenTransactions: (TransactionListRoute) -> Unit = {},
     /** To the report on paper, with the period on screen. */
-    val onOpenPdf: (PdfRoute) -> Unit = {}
+    val onOpenPdf: (PdfRoute) -> Unit = {},
+    /** To a question about one's own money. Null in a language in which it can't be asked. */
+    val onAsk: (() -> Unit)? = null,
+    /** To the look back at a year, by its first moment. */
+    val onOpenYear: (Long) -> Unit = {}
 )
 
 @Composable
 fun ReportsScreen(
     onOpenTransactions: (TransactionListRoute) -> Unit,
     onOpenPdf: (PdfRoute) -> Unit,
+    onAsk: () -> Unit,
+    onOpenYear: (Long) -> Unit,
     viewModel: ReportsViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -135,7 +143,10 @@ fun ReportsScreen(
 
     val currentOnOpenTransactions by rememberUpdatedState(onOpenTransactions)
     val currentOnOpenPdf by rememberUpdatedState(onOpenPdf)
-    val actions = remember(viewModel) {
+    val currentOnAsk by rememberUpdatedState(onAsk)
+    val currentOnOpenYear by rememberUpdatedState(onOpenYear)
+    val canAsk = rememberAskWording() != null
+    val actions = remember(viewModel, canAsk) {
         ReportsActions(
             onPeriodSelected = viewModel::onPeriodSelected,
             onCustomRangeSelected = viewModel::onCustomRangeSelected,
@@ -144,7 +155,9 @@ fun ReportsScreen(
             onRetry = viewModel::refresh,
             onCategoryToggled = viewModel::onCategoryToggled,
             onOpenTransactions = { currentOnOpenTransactions(it) },
-            onOpenPdf = { currentOnOpenPdf(it) }
+            onOpenPdf = { currentOnOpenPdf(it) },
+            onAsk = { currentOnAsk() }.takeIf { canAsk },
+            onOpenYear = { currentOnOpenYear(it) }
         )
     }
     ReportsContent(state = state, actions = actions)
@@ -288,6 +301,11 @@ private fun ReportBody(report: Report, state: ReportsUiState, actions: ReportsAc
     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
     first = {
         GuideTipCard(GuideTip.REPORTS)
+        actions.onAsk?.let { onAsk -> WideButton(stringResource(R.string.ask_title), R.drawable.symbol_search, onAsk) }
+        state.yearToReview?.let { year ->
+            val name = formatPeriod(LocalContext.current, year, ReportBuckets.unitContaining(year, ReportGranularity.YEAR).end)
+            WideButton(stringResource(R.string.year_open, name), R.drawable.symbol_calendar_today) { actions.onOpenYear(year) }
+        }
         SummaryCard(report, state.previous, actions.onOpenTransactions)
         TrendCard(report)
     },
@@ -304,6 +322,14 @@ private fun ReportBody(report: Report, state: ReportsUiState, actions: ReportsAc
         WithoutRateNote(report.withoutRate)
     }
 )
+
+/** The way to another page, as wide as the cards below it. */
+@Composable
+private fun WideButton(text: String, @DrawableRes icon: Int, onClick: () -> Unit) =
+    QuietButton(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+        Icon(painter = painterResource(icon), contentDescription = null, modifier = Modifier.size(20.dp))
+        Text(text = text, modifier = Modifier.padding(start = 8.dp).weight(1f))
+    }
 
 /** The card the parts of a report sit on. */
 @Composable

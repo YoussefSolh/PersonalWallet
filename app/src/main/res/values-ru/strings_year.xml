@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="year_open">Итоги за %1$s</string>
+    <string name="year_title">Итоги за %1$s</string>
+    <string name="year_title_short">Итоги года</string>
+    <string name="year_until">По состоянию на %1$s</string>
+    <string name="year_top_month">Месяц с самыми большими расходами</string>
+    <string name="year_categories">Самые большие категории</string>
+    <string name="year_change_more">На %1$s больше, чем годом ранее</string>
+    <string name="year_change_less">На %1$s меньше, чем годом ранее</string>
+    <string name="year_change_same">Столько же, сколько годом ранее</string>
+    <string name="year_biggest">Самый большой расход</string>
+    <string name="year_saved">Накопления</string>
+    <string name="year_put_aside">Отложено на цели</string>
+    <string name="year_subscriptions">Подписки</string>
+    <string name="year_quiet_days">Дни без расходов</string>
+    <string name="year_days_of">%1$s из %2$s</string>
+    <string name="year_with_amounts">Показывать суммы</string>
+    <string name="year_with_amounts_hint">На картинке будет то, что вы видите на этой странице.</string>
+    <string name="year_amounts_hidden">Суммы скрыты в приложении, поэтому на картинке их нет.</string>
+    <string name="year_share">Поделиться картинкой</string>
+    <plurals name="year_subscriptions_count">
+        <item quantity="one">%1$d подписка</item>
+        <item quantity="few">%1$d подписки</item>
+        <item quantity="many">%1$d подписок</item>
+        <item quantity="other">%1$d подписки</item>
+    </plurals>
+</resources>

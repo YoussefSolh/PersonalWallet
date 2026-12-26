@@ -98,7 +98,11 @@ import com.youssefsolh.personalwallet.presentation.importing.importScreens
 import com.youssefsolh.personalwallet.presentation.left.LeftRoute
 import com.youssefsolh.personalwallet.presentation.left.leftScreens
 import com.youssefsolh.personalwallet.presentation.lockedcopy.backupLockScreens
+import com.youssefsolh.personalwallet.presentation.ask.AskRoute
+import com.youssefsolh.personalwallet.presentation.ask.askScreens
 import com.youssefsolh.personalwallet.presentation.pdf.pdfScreens
+import com.youssefsolh.personalwallet.presentation.year.YearRoute
+import com.youssefsolh.personalwallet.presentation.year.yearScreens
 import com.youssefsolh.personalwallet.presentation.people.people
 import com.youssefsolh.personalwallet.presentation.planning.BillRoute
 import com.youssefsolh.personalwallet.presentation.planning.BillsLaterRoute
@@ -469,7 +473,9 @@ private fun NavHostController.walletGraph(
         composable<ReportsRoute> { entry ->
             ReportsScreen(
                 onOpenTransactions = { route -> navController.from(entry) { navigate(route) } },
-                onOpenPdf = { route -> navController.from(entry) { navigate(route) } }
+                onOpenPdf = { route -> navController.from(entry) { navigate(route) } },
+                onAsk = { navController.from(entry) { navigate(AskRoute()) } },
+                onOpenYear = { moment -> navController.from(entry) { navigate(YearRoute(moment)) } }
             )
         }
 
@@ -498,6 +504,8 @@ private fun NavHostController.walletGraph(
         importScreens(navController)
         exportScreens(navController)
         pdfScreens(navController)
+        askScreens(navController)
+        yearScreens(navController)
 
         backupScreens(navController)
 

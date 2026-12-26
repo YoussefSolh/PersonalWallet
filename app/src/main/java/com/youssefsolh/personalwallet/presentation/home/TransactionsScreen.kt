@@ -32,6 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.ListedTransaction
 import com.youssefsolh.personalwallet.presentation.accounts.DebitCardFact
+import com.youssefsolh.personalwallet.presentation.ask.rememberAskWording
 import com.youssefsolh.personalwallet.presentation.fee.FeeFact
 import com.youssefsolh.personalwallet.presentation.photos.RecordPhotos
 import com.youssefsolh.personalwallet.presentation.ui.common.AddButton
@@ -58,6 +59,7 @@ fun TransactionsScreen(
     onOpenDeleted: (() -> Unit)? = null,
     onNavigateBack: (() -> Unit)? = null,
     onEditBudget: (() -> Unit)? = null,
+    onAsk: ((String) -> Unit)? = null,
     /** Where the details have room beside the list. Otherwise they open over it. */
     onOpenDetails: ((transactionId: String) -> Unit)? = null,
     initial: ListFilters = ListFilters(),
@@ -76,7 +78,8 @@ fun TransactionsScreen(
         onExport = onExport,
         onOpenDeleted = onOpenDeleted,
         onEditBudget = onEditBudget,
-        onOpenDetails = onOpenDetails
+        onOpenDetails = onOpenDetails,
+        onAsk = onAsk.takeIf { rememberAskWording() != null }
     )
 }
 
@@ -118,7 +121,8 @@ fun TransactionsContent(
     onOpenDeleted: (() -> Unit)? = null,
     /** For the list of what a budget has been spent on. */
     onEditBudget: (() -> Unit)? = null,
-    onOpenDetails: ((transactionId: String) -> Unit)? = null
+    onOpenDetails: ((transactionId: String) -> Unit)? = null,
+    onAsk: ((String) -> Unit)? = null
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val controls = rememberSearchControls(state)
@@ -147,7 +151,7 @@ fun TransactionsContent(
                 .fillMaxSize()
                 .padding(padding)
         ) {
-            SearchBar(state, controls, searchActions)
+            SearchBar(state, controls, searchActions, onAsk)
             when {
                 state.isLoading -> LoadingState()
 
