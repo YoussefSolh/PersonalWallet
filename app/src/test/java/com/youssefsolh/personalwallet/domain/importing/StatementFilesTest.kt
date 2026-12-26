@@ -108,6 +108,15 @@ class StatementFilesTest {
     }
 
     @Test
+    fun `a file with nothing but deposits holds no expenses`() {
+        assertThat(linesOf("<OFX><STMTTRN><DTPOSTED>20260404<TRNAMT>1800.00<NAME>Salary</STMTTRN></OFX>")).containsExactly("2026-04-04 INCOME 1800.00 GBP | Salary")
+        val qif = open("!Type:Bank\nD25/03/2026\nT1800.00\nPSalary\n^\n")
+        assertThat(ImportSamples.lines(content(qif)).single()).contains("INCOME")
+        // So nobody is asked about it either
+        assertThat(qif.findReading().dependsOnMinus).isFalse()
+    }
+
+    @Test
     fun `a QIF file whose dates can mean two things is asked about`() {
         assertThat(open("!Type:CCard\nD03/04/2026\nT-5.00\nPTea\n^\n").findReading().isDateOrderSure).isFalse()
     }

@@ -1,0 +1,16 @@
+testDebugUnitTest
+--tests
+*.matching.*
+--tests
+*ReadingMemoryStoreTest
+--tests
+*StatementFilesTest
+--tests
+*ReadingFinderTest
+--tests
+*MatchPicturesTest
+--tests
+*NamesInTextsTest
+--tests
+*ImportViewModelTest
+--continue

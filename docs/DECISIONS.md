@@ -924,7 +924,8 @@ fine, but it should be made on purpose.
 - **Lines from before the wallet began are not offered.** They are in the balance it began with, and would count twice.
 - **What only the app has is shown and never touched.** Only what lies within the days of the file is listed, and close to
   its first and last day the app says that it may be on another statement.
-- **The file is not kept**, and neither are its lines. Which column is which is remembered for each wallet, without anything that was in them. The account in a file with several is known by a checksum.
+- **The file is not kept**, and neither are its lines. How the columns are to be read is remembered for each wallet, encrypted like the
+  note about the last import, because the words that the user has explained and a checksum of the account belong to it.
 - **"Checked up to" only moves forward**, and only with every question answered. The app suggests it when the
   balances agree, or differ by just what the bank doesn't have. Otherwise the user can still say so.
 - **A category is never added by a statement.** It is the one of the file if the app has it, else the one that was used for

@@ -341,7 +341,7 @@ class MatchViewModel @Inject constructor(
             remember(result.statement.wallet.id)
             choreSignal.onFinished()
             savedEntries.announce(
-                if (done.addedIds.isEmpty()) uiText(R.string.match_saved) else UiText.Counted(R.plurals.match_saved_added, done.addedIds.size),
+                if (done.addedCount == 0) uiText(R.string.match_saved) else UiText.Counted(R.plurals.match_saved_added, done.addedCount),
                 Undo { undoStatement(done).onSuccess { choreSignal.onFinished() }.isSuccess }
             )
             forgetFile()

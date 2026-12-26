@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.domain.matching
 
+import com.youssefsolh.personalwallet.domain.util.cutTo
 import java.math.BigDecimal
 import java.math.RoundingMode
 import kotlin.math.abs
@@ -20,13 +21,20 @@ class StatementMatcher(
     /** The day the wallet began, or null when nobody knows. */
     private val startDay: Long? = null,
     /** Codes of currencies other than that of the wallet. */
-    private val foreignCodes: Set<String> = emptySet()
+    private val foreignCodes: Set<String> = emptySet(),
+    /** What is planned in this wallet and still open. */
+    private val planned: List<OpenPayment> = emptyList(),
+    /** Up to this day the wallet was checked with earlier statements. */
+    private val checkedUntil: Long? = null,
+    /** Called again and again while it is working, and may throw to stop. */
+    private val onStep: () -> Unit = {}
 ) {
     private val firstDay = lines.minOfOrNull { it.day }
     private val lastDay = lines.maxOfOrNull { it.day }
     private val evidence = TextEvidence(lines)
     private val texts = HashMap<BankLine, TextEvidence.Bank>()
     private val ownTexts = HashMap<OwnUnit, TextEvidence.Own>()
+    private var textsLeft = MOST_TEXTS_IN_ALL
     private val units = unitsOf(entries.filter { it.change.signum() != 0 }, groups)
 
     private val found = ArrayList<FoundLine>()
@@ -35,18 +43,21 @@ class StatementMatcher(
     fun match(): StatementMatch {
         found.clear()
         unclear.clear()
+        textsLeft = MOST_TEXTS_IN_ALL
         if (firstDay == null || lastDay == null) return StatementMatch(emptyList(), emptyList(), emptyList(), emptyList(), emptyList())
         var openLines = ArrayList<BankLine>()
         var openUnits = ArrayList<OwnUnit>()
         val unitsByChange = units.groupBy { it.change.stripTrailingZeros() }
         val linesByChange = lines.groupBy { it.change.stripTrailingZeros() }
         for ((change, same) in linesByChange) {
+            onStep()
             val rest = matchSameAmount(same.sortedBy { it.day }, unitsByChange[change].orEmpty().sortedBy { it.day })
             openLines += rest.first
             openUnits += rest.second
         }
         unitsByChange.forEach { (change, same) -> if (change !in linesByChange) openUnits += same }
 
+        askAboutThoseFoundBefore(firstDay)
         askAboutFarOnes(openLines, openUnits)
         val asked = unclear.flatMapTo(HashSet()) { it.lines }
         val askedUnits = unclear.flatMapTo(HashSet()) { it.units }
@@ -58,18 +69,36 @@ class StatementMatcher(
         openUnits.removeAll(pairs.flatMapTo(HashSet()) { it.units })
 
         val (before, missing) = openLines.partition { startDay != null && it.day < startDay }
-        // What lies outside the time of the statement can't be on it
-        val onlyHere = openUnits.filter { it.day in firstDay..lastDay }
-        val doubts = Doubts(onlyHere, similar)
+        // What lies outside the time of the statement can't be on it, and what was checked right before it was on another one
+        val onlyHere = openUnits.filter { it.day in firstDay..lastDay && !(isSettled(it) && it.day + NEAR.first < firstDay) }
+        val doubts = Doubts(onlyHere.filterNot(::isSettled), similar).of(missing, unclear.flatMap { it.lines })
         return StatementMatch(
             found = found.sortedWith(compareByDescending<FoundLine> { it.line.day }.thenBy { it.line.index }),
-            missing = missing.sortedWith(NEWEST_FIRST).map { MissingLine(it, doubts.about(it)) },
+            missing = missing.sortedWith(NEWEST_FIRST).map { MissingLine(it, doubts[it.index]) },
             onlyHere = onlyHere.sortedByDescending { it.day }.map { unit ->
                 OnlyHere(unit, isAtEdge = unit.day > lastDay - NEAR.last || unit.day < firstDay - NEAR.first)
             },
             unclear = unclear.sortedByDescending { group -> group.lines.maxOf { it.day } },
-            beforeStart = before.sortedWith(NEWEST_FIRST)
+            beforeStart = before.sortedWith(NEWEST_FIRST),
+            doubts = doubts,
+            startDay = startDay
         )
+    }
+
+    // What was found on an earlier statement
+
+    /** Ticked, and from the time that was checked. A later line is about something else: the next bus ticket for example. */
+    private fun isSettled(unit: OwnUnit): Boolean = checkedUntil != null && unit.isTicked && unit.day <= checkedUntil
+
+    private fun canBe(line: BankLine, unit: OwnUnit): Boolean = !isSettled(unit) || line.day <= checkedUntil!!
+
+    /** Ticked in a time that nobody has called checked, and so early that it may have been for a line before this file. */
+    private fun askAboutThoseFoundBefore(firstDay: Long) {
+        val (doubtful, sure) = found.partition { (it.unit.isTicked && !isSettled(it.unit)) && it.unit.day < firstDay && it.line.day != it.unit.day }
+        if (doubtful.isEmpty()) return
+        found.clear()
+        found += sure
+        doubtful.mapTo(unclear) { UnclearGroup(UnclearGroup.Reason.FOUND_BEFORE, listOf(it.line), listOf(it.unit)) }
     }
 
     // What belongs together here
@@ -80,9 +109,14 @@ class StatementMatcher(
         val byId = entries.associateBy { it.id }
         val grouped = HashSet<String>()
         val units = ArrayList<OwnUnit>()
-        val days = lines.groupBy({ it.change.stripTrailingZeros() }, { it.day })
-        fun isThere(unit: OwnUnit) = days[unit.change.stripTrailingZeros()].orEmpty().any { it - unit.day in NEAR }
+        val days = lines.groupBy({ it.change.stripTrailingZeros() }, { it.day }).mapValues { (_, days) -> days.toLongArray().apply { sort() } }
+        fun isThere(unit: OwnUnit): Boolean {
+            val ofThisAmount = days[unit.change.stripTrailingZeros()] ?: return false
+            val next = firstFrom(ofThisAmount, unit.day + NEAR.first)
+            return next < ofThisAmount.size && ofThisAmount[next] - unit.day in NEAR
+        }
         for (group in groups) {
+            onStep()
             val members = group.ids.distinct().filter { it !in grouped }.mapNotNull { byId[it] }
             if (members.size < 2) continue
             val whole = OwnUnit(members)
@@ -103,6 +137,9 @@ class StatementMatcher(
         if (units.isEmpty()) return lines to units
         val (openLines, openUnits) = matchByText(lines, units)
         if (openLines.isEmpty() || openUnits.isEmpty()) return openLines to openUnits
+        if (openUnits.any { unit -> isSettled(unit) && openLines.any { !canBe(it, unit) && it.day - unit.day in NEAR } }) {
+            return matchWithSettled(openLines, openUnits)
+        }
 
         val lineDays = LongArray(openLines.size) { openLines[it].day }
         val unitDays = LongArray(openUnits.size) { openUnits[it].day }
@@ -146,10 +183,104 @@ class StatementMatcher(
         return restLines to restUnits
     }
 
+    /**
+     * The same where some transactions were found before and can't be later lines. Then the days alone don't say who is a
+     * neighbour of whom, so each pair is looked at.
+     */
+    private fun matchWithSettled(lines: List<BankLine>, units: List<OwnUnit>): Pair<List<BankLine>, List<OwnUnit>> {
+        if (lines.size.toLong() * units.size > MOST_PAIRS) {
+            // Only a made-up file has so many of one amount
+            val settled = units.filter(::isSettled)
+            val (earlier, later) = lines.partition { it.day <= checkedUntil!! }
+            val (restLines, restUnits) = matchSameAmount(earlier, settled)
+            val rest = matchSameAmount((restLines + later).sortedBy { it.day }, units.filterNot(::isSettled))
+            return rest.first to rest.second + restUnits
+        }
+        val linesOf = units.map { unit ->
+            onStep()
+            lines.indices.filter { lines[it].day - unit.day in NEAR && canBe(lines[it], unit) }
+        }
+        val unitsOf = List(lines.size) { ArrayList<Int>() }
+        linesOf.forEachIndexed { unit, near -> near.forEach { unitsOf[it] += unit } }
+        val lineOf = IntArray(units.size) { -1 }
+        val unitOf = IntArray(lines.size) { -1 }
+        fun findLine(unit: Int, seen: BooleanArray): Boolean = linesOf[unit].any { line ->
+            if (seen[line]) return@any false
+            seen[line] = true
+            (unitOf[line] < 0 || findLine(unitOf[line], seen)).also {
+                if (it) {
+                    unitOf[line] = unit
+                    lineOf[unit] = line
+                }
+            }
+        }
+        for (unit in units.indices) {
+            onStep()
+            findLine(unit, BooleanArray(lines.size))
+        }
+
+        // Whatever could change places with one that is left over is not certain, as above
+        val isUnitInDoubt = BooleanArray(units.size)
+        val isLineInDoubt = BooleanArray(lines.size)
+        fun spread(partner: IntArray, neighbours: List<List<Int>>, marked: BooleanArray, others: BooleanArray, partnerOfOther: IntArray) {
+            val waiting = ArrayDeque(partner.indices.filter { partner[it] < 0 })
+            waiting.forEach { marked[it] = true }
+            val seen = BooleanArray(others.size)
+            while (waiting.isNotEmpty()) {
+                for (other in neighbours[waiting.removeFirst()]) {
+                    if (seen[other]) continue
+                    seen[other] = true
+                    others[other] = true
+                    val next = partnerOfOther[other]
+                    if (next >= 0 && !marked[next]) {
+                        marked[next] = true
+                        waiting += next
+                    }
+                }
+            }
+        }
+        spread(unitOf, unitsOf, isLineInDoubt, isUnitInDoubt, lineOf)
+        spread(lineOf, linesOf, isUnitInDoubt, isLineInDoubt, unitOf)
+
+        val restLines = ArrayList<BankLine>()
+        val restUnits = ArrayList<OwnUnit>()
+        val isDone = BooleanArray(units.size)
+        fun groupOf(first: Int): Pair<Set<Int>, Set<Int>> {
+            val inUnits = linkedSetOf(first)
+            val inLines = linkedSetOf<Int>()
+            val waiting = ArrayDeque(listOf(first))
+            while (waiting.isNotEmpty()) {
+                val unit = waiting.removeFirst()
+                for (line in linesOf[unit]) if (isLineInDoubt[line] == isUnitInDoubt[first] && inLines.add(line)) {
+                    for (other in unitsOf[line]) if (isUnitInDoubt[other] == isUnitInDoubt[first] && inUnits.add(other)) waiting += other
+                }
+            }
+            inUnits.forEach { isDone[it] = true }
+            return inLines to inUnits
+        }
+        for (unit in units.indices) {
+            if (isDone[unit]) continue
+            val (inLines, inUnits) = groupOf(unit)
+            val group = Together(inLines.sorted().map { lines[it] }, inUnits.sorted().map { units[it] })
+            when {
+                inLines.isEmpty() -> restUnits += group.units
+                isUnitInDoubt[unit] || isForced(group) -> unclear += UnclearGroup(UnclearGroup.Reason.SAME_AMOUNT, group.lines, group.units)
+                else -> inUnits.forEach { found += FoundLine(lines[lineOf[it]], units[it]) }
+            }
+        }
+        lines.indices.filterTo(ArrayList()) { isLineInDoubt[it] && unitsOf[it].isEmpty() }.mapTo(restLines) { lines[it] }
+        return restLines to restUnits
+    }
+
     /** Names that only one line and one transaction share. The rest is matched without these two. */
     private fun matchByText(lines: List<BankLine>, units: List<OwnUnit>): Pair<List<BankLine>, List<OwnUnit>> {
-        if (lines.size == 1 && units.size == 1 || lines.size.toLong() * units.size > MOST_TEXTS) return lines to units
-        val linesOf = units.map { unit -> lines.filter { it.day - unit.day in NEAR && speakOfTheSame(it, unit) } }
+        val comparisons = lines.size.toLong() * units.size
+        if (comparisons == 1L || comparisons > MOST_TEXTS || comparisons > textsLeft) return lines to units
+        textsLeft -= comparisons
+        val linesOf = units.map { unit ->
+            onStep()
+            lines.filter { it.day - unit.day in NEAR && canBe(it, unit) && speakOfTheSame(it, unit) }
+        }
         val times = linesOf.flatten().groupingBy { it }.eachCount()
         val matchedLines = HashSet<BankLine>()
         val openUnits = units.filterIndexed { index, unit ->
@@ -198,6 +329,7 @@ class StatementMatcher(
             waiting += it
         }
         while (waiting.isNotEmpty()) {
+            onStep()
             val a = waiting.removeFirst()
             var b = open(firstFrom(daysOfB, daysOfA[a] + low))
             while (b < daysOfB.size && daysOfB[b] <= daysOfA[a] + high) {
@@ -231,6 +363,7 @@ class StatementMatcher(
         var line = 0
         var unit = 0
         while (line < lines.size || unit < units.size) {
+            onStep()
             val fromLine = line
             val fromUnit = unit
             // The last day on which something can still belong to this group, seen from each side
@@ -267,6 +400,14 @@ class StatementMatcher(
     // What needs a question
 
     private fun askAboutFarOnes(lines: List<BankLine>, units: List<OwnUnit>) {
+        val settled = units.filterTo(HashSet(), ::isSettled)
+        askAboutFarOnesAmong(lines, units.filter { it !in settled })
+        if (settled.isEmpty()) return
+        val asked = unclear.flatMapTo(HashSet()) { it.lines }
+        askAboutFarOnesAmong(lines.filter { it.day <= checkedUntil!! && it !in asked }, settled.toList())
+    }
+
+    private fun askAboutFarOnesAmong(lines: List<BankLine>, units: List<OwnUnit>) {
         val unitsByChange = units.groupBy { it.change.stripTrailingZeros() }
         for ((change, same) in lines.groupBy { it.change.stripTrailingZeros() }) {
             val candidates = unitsByChange[change] ?: continue
@@ -279,11 +420,13 @@ class StatementMatcher(
     /** Returns the lines that could be one of several transactions at another rate. */
     private fun askAboutOtherRates(lines: List<BankLine>, units: List<OwnUnit>): Map<BankLine, OwnUnit> {
         if (lines.size.toLong() * units.size > MOST_RATES) return emptyMap()
+        val changeable = units.filter { it.entries.size == 1 && !it.entries.single().isFixed }
+        val foreignUnits = changeable.filterTo(HashSet()) { it.isConverted || namesForeignCurrency(it.entries.single().text) }
         val candidates = lines.associateWith { line ->
+            onStep()
             val isForeign = namesForeignCurrency(line.text)
-            units.filter { unit ->
-                unit.entries.size == 1 && !unit.entries.single().isFixed && (unit.isConverted || isForeign || namesForeignCurrency(unit.entries.single().text)) &&
-                    line.day - unit.day in NEAR && isSimilar(line.change, unit.change)
+            changeable.filter { unit ->
+                (isForeign || unit in foreignUnits) && line.day - unit.day in NEAR && canBe(line, unit) && isSimilar(line.change, unit.change)
             }
         }.filterValues { it.isNotEmpty() }
         val times = candidates.values.flatten().groupingBy { it }.eachCount()
@@ -296,21 +439,65 @@ class StatementMatcher(
     }
 
     private fun namesForeignCurrency(text: String): Boolean =
-        foreignCodes.isNotEmpty() && text.split(NO_LETTERS).any { it.length == 3 && it in foreignCodes }
+        foreignCodes.isNotEmpty() && text.cutTo(COMPARED_CHARACTERS).split(NO_LETTERS).any { it.length == 3 && it in foreignCodes }
 
     private fun isSimilar(first: BigDecimal, second: BigDecimal): Boolean = first.signum() == second.signum() &&
         (first - second).abs() <= second.abs().multiply(RATE_MARGIN).setScale(maxOf(2, second.scale()), RoundingMode.HALF_UP)
 
     private inner class Doubts(onlyHere: List<OwnUnit>, private val similar: Map<BankLine, OwnUnit>) {
-        private val others = elsewhere.groupBy { it.change.stripTrailingZeros() }
-        private val turned = onlyHere.groupBy { it.change.negate().stripTrailingZeros() }
+        // By the amount and then by the day: of several on one day the first is as good as any other
+        private val others = byDay(elsewhere) { it.day to it.change }
+        /** Each is half of one transfer only, so it goes once it was named. */
+        private val otherHalves = elsewhere.filter { it.canBeHalf }.groupBy { it.change.negate().stripTrailingZeros() }
+            .mapValues { (_, same) -> same.groupByTo(HashMap()) { it.day } }
+        private val turned = byDay(onlyHere) { it.day to it.change.negate() }
 
-        fun about(line: BankLine): Doubt? {
-            if (line.isPending) return Doubt.Pending
+        private fun <T> byDay(items: List<T>, place: (T) -> Pair<Long, BigDecimal>): Map<BigDecimal, Map<Long, T>> {
+            val byAmount = HashMap<BigDecimal, HashMap<Long, T>>()
+            for (item in items) {
+                val (day, change) = place(item)
+                byAmount.getOrPut(change.stripTrailingZeros()) { HashMap() }.putIfAbsent(day, item)
+            }
+            return byAmount
+        }
+
+        private fun <T> Map<Long, T>.nearest(line: BankLine, window: LongRange): T? =
+            window.sortedBy { abs(it) }.firstNotNullOfOrNull { this[line.day - it] }
+
+        /** For all lines by their place. Those that are certainly [missing] come first where only one can be a payment. */
+        fun of(missing: List<BankLine>, unclear: List<BankLine>): Map<Int, Doubt> {
+            val payments = HashMap<BankLine, OpenPayment>()
+            val open = planned.sortedBy { it.day }.groupByTo(HashMap()) { it.change.stripTrailingZeros() }
+            for (lines in listOf(missing, unclear)) {
+                for (line in lines.sortedBy { it.day }) {
+                    onStep()
+                    if (startDay != null && line.day < startDay) continue
+                    val same = open[line.change.stripTrailingZeros()] ?: continue
+                    // The first one that is still possible, so that as many as possible find theirs
+                    val index = same.indexOfFirst { line.day - it.day in FAR }
+                    if (index >= 0) payments[line] = same.removeAt(index)
+                }
+            }
+            val doubts = HashMap<Int, Doubt>()
+            for (line in missing + unclear) about(line, payments[line])?.let { doubts[line.index] = it }
+            return doubts
+        }
+
+        private fun about(line: BankLine, payment: OpenPayment?): Doubt? {
+            onStep()
             val change = line.change.stripTrailingZeros()
+            if (payment != null) return Doubt.Planned(payment)
+            if (line.isPending) return Doubt.Pending
             similar[line]?.let { return Doubt.Similar(it.ids.first()) }
-            turned[change]?.firstOrNull { line.day - it.day in FAR }?.let { return Doubt.OtherDirection(it.ids.first()) }
-            others[change]?.filter { line.day - it.day in NEAR }?.minByOrNull { abs(line.day - it.day) }?.let { return Doubt.OtherWallet(it.id) }
+            turned[change]?.nearest(line, FAR)?.let { return Doubt.OtherDirection(it.ids.first()) }
+            otherHalves[change]?.let { byDay ->
+                byDay.nearest(line, NEAR_HALF)?.let { halves ->
+                    val half = halves.removeFirst()
+                    if (halves.isEmpty()) byDay.remove(half.day)
+                    return Doubt.OtherHalf(half.id)
+                }
+            }
+            others[change]?.nearest(line, NEAR)?.let { return Doubt.OtherWallet(it.id) }
             return Doubt.FirstDay.takeIf { line.day == startDay }
         }
     }
@@ -322,6 +509,9 @@ class StatementMatcher(
         /** Possible, but nothing to rely on. */
         private val FAR = -5L..10L
 
+        /** The two halves of a transfer were written down by hand, or booked by two banks. Either can be the later one. */
+        private val NEAR_HALF = -5L..5L
+
         /** Nobody wonders about these. */
         private val CLOSE = -1L..2L
         private const val FEW = 4
@@ -331,6 +521,9 @@ class StatementMatcher(
 
         // A file can be made to take forever. Beyond this there is no comparing of texts and rates
         private const val MOST_TEXTS = 40_000L
+        private const val MOST_PAIRS = 250_000L
+        private const val MOST_TEXTS_IN_ALL = 2_000_000L
+        private const val COMPARED_CHARACTERS = 300
         private const val MOST_RATES = 4_000_000L
         private val NO_LETTERS = Regex("[^A-Za-z]+")
         private val NEWEST_FIRST = compareByDescending<BankLine> { it.day }.thenBy { it.index }
@@ -342,8 +535,8 @@ class StatementMatcher(
          * Whether the bank writes what is spent without a minus and what comes in with one, as some do for credit cards.
          * Only when that is clear from what is found.
          */
-        fun areSignsReversed(lines: List<BankLine>, entries: List<OwnEntry>, groups: List<EntryGroup>): Boolean {
-            fun count(lines: List<BankLine>) = StatementMatcher(lines, entries, groups).match().found.size
+        fun areSignsReversed(lines: List<BankLine>, entries: List<OwnEntry>, groups: List<EntryGroup>, onStep: () -> Unit = {}): Boolean {
+            fun count(lines: List<BankLine>) = StatementMatcher(lines, entries, groups, onStep = onStep).match().found.size
             val turned = count(lines.map { BankLine(it.index, it.day, it.change.negate(), it.text, it.isPending) })
             return turned >= 3 && turned >= 3 * count(lines)
         }

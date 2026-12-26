@@ -42,6 +42,8 @@ import com.youssefsolh.personalwallet.domain.util.resultOf
 import java.math.BigDecimal
 import java.util.UUID
 import javax.inject.Inject
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -96,13 +98,17 @@ class MatchStatementUseCase @Inject constructor(
     private val history: EntryHistory,
     private val listTransactions: ListTransactionsUseCase,
     private val categoryNames: BuiltInCategoryNames,
-    private val groups: BankGroups
+    private val groups: BankGroups,
+    private val openPayments: OpenPayments
 ) {
     /** Tells each time that something about the transactions of the wallet has changed. */
     suspend fun changes(walletId: String): Flow<Any> = transactionRepository.amounts(TransactionFilter(walletId = walletId)).distinctUntilChanged().drop(1)
 
     /** The lines of [account] in the file. Null when the wallet is gone, or when the file has nothing about that account. */
     suspend operator fun invoke(walletId: String, content: FileContent, account: FileWallet): Statement? {
+        // Whoever leaves the page waits for nothing any more, and neither should the phone go on
+        val caller = currentCoroutineContext()
+        val onStep = { caller.ensureActive() }
         val wallets = walletRepository.getAllWallets().first()
         val wallet = wallets.firstOrNull { it.id == walletId } ?: return null
         val entries = LinkedHashMap<Int, FileEntry>()
@@ -130,12 +136,17 @@ class MatchStatementUseCase @Inject constructor(
         val places = HashMap<String, Pair<Wallet, Long>>()
         val ownIds = single.mapTo(HashSet()) { it.id }
         val elsewhere = ArrayList<OwnEntry>()
+        val turnedChanges = lines.mapTo(HashSet()) { it.change.negate().stripTrailingZeros() }
         for (entry in importRepository.getEntriesBetween(start, end)) {
             if (entry.id in ownIds) continue
+            onStep()
             entry.forEachChange { otherId, change ->
                 val other = sameCurrency[otherId] ?: return@forEachChange
                 places[entry.id] = other to entry.time
-                elsewhere += OwnEntry(entry.id, LocalDays.number(entry.time), change, entry.description)
+                elsewhere += OwnEntry(
+                    entry.id, LocalDays.number(entry.time), change, entry.description,
+                    canBeHalf = entry.type != TransactionType.TRANSFER && change.stripTrailingZeros() in turnedChanges && canBecomeTransfer(entry.id)
+                )
             }
         }
         val currencies = currencyRepository.getAllCurrencies().first()
@@ -143,13 +154,14 @@ class MatchStatementUseCase @Inject constructor(
         // What it began with was entered on the day it was created. Transactions from before that day came with an import
         val beginning = transactionRepository.amounts(TransactionFilter(walletId = walletId)).first()
         val startDay = LocalDays.number(minOf(wallet.createdAt, beginning.minOfOrNull { it.timestamp } ?: Long.MAX_VALUE))
-        val match = StatementMatcher(lines, own, togetherAtBank, elsewhere, startDay, foreign).match()
+        val planned = openPayments.of(wallet, lastDay + StatementMatcher.DAYS_AROUND)
+        val match = StatementMatcher(lines, own, togetherAtBank, elsewhere, startDay, foreign, planned, wallet.checkedUntil, onStep).match()
 
         val categories = categoryRepository.getAllCategoriesIncludingDeleted().first()
         // Everything that may still turn out to be missing
         val open = match.missing.map { it.line } + match.unclear.flatMap { it.lines }
         val past = if (open.isEmpty()) emptyList() else TYPES.flatMap { history.descriptions(it) }
-        val suggested = StatementCategories(categories, categoryNames, past, open)
+        val suggested = StatementCategories(categories, categoryNames, past, open, onStep)
         val transferWallets = wallets.forTransfers().filter { it.id in sameCurrency }
         val afterwards = beginning.filter { LocalDays.number(it.timestamp) > lastDay }.changesByWallet()[walletId] ?: BigDecimal.ZERO
         return Statement(
@@ -157,8 +169,15 @@ class MatchStatementUseCase @Inject constructor(
             entries = entries,
             match = match,
             rows = rows.associateBy { it.id },
-            suggestions = open.associate { it.index to LineTarget.Category(suggested.of(it, entries.getValue(it.index).category)) },
-            namedWallets = namedWallets(open, transferWallets),
+            suggestions = open.associate { line ->
+                // Whoever marks such a line means the likely answer, and an ordinary entry next to it would count twice
+                line.index to when (val doubt = match.doubts[line.index]) {
+                    is Doubt.Planned -> doubt.payment.target
+                    is Doubt.OtherHalf -> LineTarget.OtherHalf(doubt.entryId)
+                    else -> LineTarget.Category(suggested.of(line, entries.getValue(line.index).category))
+                }
+            },
+            namedWallets = namedWallets(open, transferWallets, onStep),
             elsewhere = places,
             transferWallets = transferWallets,
             categories = categories.filter { !it.isDeleted && it.id !in SystemCategories.ids },
@@ -166,10 +185,15 @@ class MatchStatementUseCase @Inject constructor(
             lastDay = lastDay,
             balanceAtEnd = wallet.balance - afterwards,
             statedBalance = content.balances[account],
-            seemsReversed = StatementMatcher.areSignsReversed(lines, own, togetherAtBank),
+            seemsReversed = StatementMatcher.areSignsReversed(lines, own, togetherAtBank, onStep),
             lastBookedDay = lines.filter { !it.isPending }.maxOfOrNull { it.day }
         )
     }
+
+    /** Not when it has parts, which say what it was for, or when a debt, a loan or anything else has booked it. */
+    private suspend fun canBecomeTransfer(id: String): Boolean = transactionRepository.getTransactionById(id)?.let {
+        it.parts.isEmpty() && it.sharedTotal == null && it.relatedTransactionId == null && it.categoryId !in SystemCategories.ids && !transactionRepository.isInterestOfLoan(id)
+    } == true
 
     private fun ListedTransaction.toOwnEntry(wallet: Wallet) = OwnEntry(
         id = id,
@@ -181,14 +205,16 @@ class MatchStatementUseCase @Inject constructor(
         isFixed = item.transaction.let {
             it.parts.isNotEmpty() || it.sharedTotal != null || it.isDebt || it.relatedTransactionId != null || it.categoryId in SystemCategories.ids - SystemCategories.plainTransferIds ||
                 it.type == TransactionType.TRANSFER && !item.isIncoming
-        }
+        },
+        isTicked = item.transaction.isChecked && item.transaction.type != TransactionType.TRANSFER
     )
 
-    private fun namedWallets(lines: List<BankLine>, wallets: List<Wallet>): Map<Int, String> {
+    private fun namedWallets(lines: List<BankLine>, wallets: List<Wallet>, onStep: () -> Unit): Map<Int, String> {
         val evidence = TextEvidence(emptyList())
         val names = wallets.filter { it.name.fold().length >= 4 }.map { it.id to evidence.Own(it.name) }
         if (names.isEmpty()) return emptyMap()
         return lines.mapNotNull { line ->
+            onStep()
             val bank = TextEvidence.Bank(line)
             names.firstOrNull { it.second.isIn(bank) }?.let { line.index to it.first }
         }.toMap()
@@ -232,7 +258,12 @@ class SavedStatement(
     val addedIds: List<String>,
     /** What was not marked as found before. */
     val tickedIds: List<String>,
+    /** Entries that have taken over something of the bank: its amount, or this wallet as the other side of a transfer. */
     val corrected: List<SavedEntry>,
+    /** Planned payments that were answered, in this order. */
+    val answered: List<AnsweredPayment> = emptyList(),
+    /** How many lines were added in one way or another. */
+    val addedCount: Int = addedIds.size,
     /** Until when the wallet is checked now, if that has changed, and until when it was. */
     val checkedUntil: Long? = null,
     val checkedBefore: Long? = null
@@ -244,6 +275,7 @@ class SaveStatementUseCase @Inject constructor(
     private val walletRepository: WalletRepository,
     private val addTransaction: AddTransactionUseCase,
     private val updateTransaction: UpdateTransactionUseCase,
+    private val openPayments: OpenPayments,
     private val transactionRunner: TransactionRunner
 ) {
     /**
@@ -267,10 +299,27 @@ class SaveStatementUseCase @Inject constructor(
             val found = settled.found.filter { !it.line.isPending }.flatMap { it.unit.ids } + corrected.filter { !it.first.line.isPending }.map { it.second.id }
             val ticked = found.filter { stored[it]?.isChecked == false || corrected.any { (_, before) -> before.id == it } }.distinct()
             val steps = settled.additions.size
-            val added = settled.additions.mapIndexed { index, addition ->
+            val added = ArrayList<String>()
+            val answered = ArrayList<AnsweredPayment>()
+            val answeredIds = ArrayList<String>()
+            val halves = ArrayList<Transaction>()
+            // The dates of a bill are answered one after the other, the earliest first
+            settled.additions.sortedWith(compareBy({ (it.target as? LineTarget.RuleDate)?.index ?: 0 }, { it.line.day })).forEachIndexed { index, addition ->
                 if (index % 20 == 0) onStep(index.toFloat() / steps)
-                transactionOf(addition, statement.entries.getValue(addition.line.index), statement).also { addTransaction(it).getOrThrow() }.id
+                val entry = statement.entries.getValue(addition.line.index)
+                when (val target = addition.target) {
+                    is LineTarget.Planned -> {
+                        val (ids, payment) = openPayments.answer(target, addition.line, walletId, entry.time, System.currentTimeMillis())
+                        if (!addition.line.isPending) answeredIds += ids
+                        answered += payment
+                    }
+                    is LineTarget.OtherHalf -> halves += makeTransfer(target.entryId, addition.line, walletId)
+                    is LineTarget.Category, is LineTarget.Transfer ->
+                        added += transactionOf(addition, entry, statement).also { addTransaction(it).getOrThrow() }.id
+                }
             }
+            val halvesToTick = settled.additions.filter { !it.line.isPending }.mapNotNull { (it.target as? LineTarget.OtherHalf)?.entryId }
+            transactionRepository.setChecked(answeredIds + halvesToTick, isChecked = true)
             transactionRepository.setChecked(ticked, isChecked = true)
             // Read after the additions, which have changed its balance
             val wallet = walletRepository.getWalletById(walletId) ?: throw ImportException(ImportFailure.CHOICE_OUTDATED)
@@ -280,7 +329,9 @@ class SaveStatementUseCase @Inject constructor(
                 walletId = walletId,
                 addedIds = added,
                 tickedIds = ticked - corrected.map { it.second.id }.toSet(),
-                corrected = corrected.map { (_, before) -> SavedEntry(checkNotNull(transactionRepository.getTransactionById(before.id)), previous = before) },
+                corrected = (corrected.map { it.second } + halves).map { before -> SavedEntry(checkNotNull(transactionRepository.getTransactionById(before.id)), previous = before) },
+                answered = answered,
+                addedCount = steps,
                 checkedUntil = checkedUntil,
                 checkedBefore = wallet.checkedUntil
             )
@@ -292,6 +343,25 @@ class SaveStatementUseCase @Inject constructor(
         val amount = line.change.abs()
         val hasArrived = stored.type == TransactionType.TRANSFER && stored.toWalletId == walletId
         updateTransaction(stored, if (hasArrived) stored else stored.copy(amount = amount), received = amount.takeIf { hasArrived }).getOrThrow()
+        return stored
+    }
+
+    /** Turns what the other wallet has into the transfer that it was half of. Returns it as it was before. */
+    private suspend fun makeTransfer(entryId: String, line: BankLine, walletId: String): Transaction {
+        val stored = transactionRepository.getTransactionById(entryId) ?: throw ImportException(ImportFailure.CHOICE_OUTDATED)
+        val otherId = if (stored.type == TransactionType.INCOME) stored.toWalletId else stored.fromWalletId
+        // Changed meanwhile: then it is no longer the other half
+        if (otherId == null || stored.type == TransactionType.TRANSFER || stored.changeIn(otherId).compareTo(line.change.negate()) != 0) {
+            throw ImportException(ImportFailure.CHOICE_OUTDATED)
+        }
+        val transfer = stored.copy(
+            type = TransactionType.TRANSFER,
+            categoryId = SystemCategories.TRANSFER,
+            fromWalletId = if (stored.type == TransactionType.INCOME) walletId else otherId,
+            toWalletId = if (stored.type == TransactionType.INCOME) otherId else walletId,
+            debitCardId = null
+        )
+        updateTransaction(stored, transfer).getOrThrow()
         return stored
     }
 
@@ -328,10 +398,14 @@ class UndoStatementUseCase @Inject constructor(
     private val walletRepository: WalletRepository,
     private val deleteTransaction: DeleteTransactionUseCase,
     private val undoSavedEntry: UndoSavedEntryUseCase,
+    private val openPayments: OpenPayments,
     private val transactionRunner: TransactionRunner
 ) {
     suspend operator fun invoke(saved: SavedStatement): Result<Unit> = resultOf {
         transactionRunner.runInTransaction {
+            val now = System.currentTimeMillis()
+            // The last date of a bill first, or an earlier one could not be asked for again
+            saved.answered.asReversed().forEach { openPayments.undo(it, now) }
             for (id in saved.addedIds) transactionRepository.getTransactionById(id)?.let { deleteTransaction(it).getOrThrow() }
             transactionRepository.setChecked(saved.tickedIds, isChecked = false)
             saved.corrected.forEach { undoSavedEntry(it).getOrThrow() }

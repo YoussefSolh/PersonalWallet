@@ -14,6 +14,22 @@ sealed interface LineTarget {
     /** Money that went to another wallet of the user, or came from there. */
     @Serializable
     data class Transfer(val walletId: String) : LineTarget
+
+    /** What another wallet has as income or as an expense becomes the transfer that it was. */
+    @Serializable
+    data class OtherHalf(val entryId: String) : LineTarget
+
+    /** The line is a payment that the app was waiting for. It is answered where it is planned, so that nobody asks for it again. */
+    @Serializable
+    sealed interface Planned : LineTarget
+
+    /** The next open date of a recurring transaction, of a bill or of a loan. */
+    @Serializable
+    data class RuleDate(val ruleId: String, val index: Int) : Planned
+
+    /** What the user pays into a savings circle for a round, or the pot. */
+    @Serializable
+    data class CircleRound(val circleId: String, val round: Int, val isPot: Boolean) : Planned
 }
 
 /** What the user says about a line that is missing here. */
@@ -51,7 +67,7 @@ class Addition(val line: BankLine, val target: LineTarget)
 class SettledStatement(
     match: StatementMatch,
     private val answers: StatementAnswers,
-    suggestions: Map<Int, LineTarget>,
+    private val suggestions: Map<Int, LineTarget>,
     /** Lines that the user has to look at for another reason than a [Doubt]. */
     private val unsure: Set<Int> = emptySet()
 ) {
@@ -60,6 +76,7 @@ class SettledStatement(
     val corrections: List<Correction>
     val missing: List<MissingLine>
     val onlyHere: List<OnlyHere>
+    val beforeStart: List<BankLine>
 
     /** Questions that are still open. */
     val open: List<UnclearGroup>
@@ -69,6 +86,7 @@ class SettledStatement(
         val corrections = ArrayList<Correction>()
         val missing = match.missing.toMutableList()
         val onlyHere = match.onlyHere.toMutableList()
+        val beforeStart = match.beforeStart.toMutableList()
         val open = ArrayList<UnclearGroup>()
         for (group in match.unclear) {
             val answer = answers.groups[group.key]
@@ -81,14 +99,27 @@ class SettledStatement(
             lines.sortedBy { it.day }.zip(units.sortedBy { it.day }) { line, unit ->
                 if (group.reason == UnclearGroup.Reason.OTHER_RATE) corrections += Correction(unit, line) else found += FoundLine(line, unit)
             }
-            otherLines.mapTo(missing) { line -> MissingLine(line, Doubt.Pending.takeIf { line.isPending }) }
+            for (line in otherLines) {
+                // No answer makes a line newer than the wallet
+                if (match.isBeforeStart(line)) beforeStart += line else missing += MissingLine(line, match.doubts[line.index])
+            }
             otherUnits.mapTo(onlyHere) { OnlyHere(it, isAtEdge = false) }
         }
         this.found = found
         this.corrections = corrections
         this.missing = missing.sortedWith(compareByDescending<MissingLine> { it.line.day }.thenBy { it.line.index })
         this.onlyHere = onlyHere.sortedByDescending { it.unit.day }
+        this.beforeStart = beforeStart
         this.open = open
+    }
+
+    /** What a line becomes. A payment that is no longer open can't be answered, whatever was said before. */
+    fun targetOf(line: BankLine): LineTarget {
+        val suggested = suggestions.getValue(line.index)
+        return when (val chosen = answers.lines[line.index]?.target) {
+            is LineTarget.Category, is LineTarget.Transfer -> chosen
+            else -> suggested
+        }
     }
 
     /** What the app is sure about is chosen to be added. The user has to choose the rest. */
@@ -96,7 +127,7 @@ class SettledStatement(
         answers.lines[line.line.index]?.isAdded ?: (line.doubt == null && line.line.index !in unsure)
 
     val additions: List<Addition> = missing.filter { isAdded(it) }.map { missing ->
-        Addition(missing.line, answers.lines[missing.line.index]?.target ?: suggestions.getValue(missing.line.index))
+        Addition(missing.line, targetOf(missing.line))
     }
 
     /** Everything that can be done has been decided: no question is open, and no line is left out that the user has said nothing about. */

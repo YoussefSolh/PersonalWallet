@@ -28,6 +28,13 @@
     <string name="match_at_bank_day">Bank: %1$s</string>
     <string name="match_pending">masih tertunda</string>
     <string name="match_question_rate">Jumlahnya hampir sama. Apakah ini transaksi yang sama dengan kurs bank?</string>
+    <string name="match_doubt_planned">“%1$s” direncanakan pada %2$s dengan jumlah yang sama.</string>
+    <string name="match_planned_yes">Ini pembayaran itu</string>
+    <string name="match_target_planned">Pembayaran terencana “%1$s”</string>
+    <string name="match_doubt_half">“%1$s” punya jumlah yang sama dengan arah sebaliknya pada %2$s. Mungkin ini satu transfer.</string>
+    <string name="match_half_yes">Jadikan satu transfer</string>
+    <string name="match_target_half">Satu transfer dengan “%1$s”</string>
+    <string name="match_question_before">Transaksi ini sudah pernah ditemukan di bank. Apakah ini baris yang sama?</string>
     <string name="match_question_far">Jumlahnya sama, tetapi selisih beberapa hari. Apakah ini transaksi yang sama?</string>
     <string name="match_question_several">Jumlah yang sama beberapa kali. Centang yang berpasangan, sama banyak di kedua sisi.</string>
     <string name="match_twice">Mungkin salah satunya dicatat dua kali.</string>
