@@ -416,8 +416,8 @@ class MainActivityTest {
     @Test
     fun `the text of a receipt waits behind the app lock, and then fills in the form without saving it`() {
         // The settings are the same for all tests of this class, and one of them may have left an owner there
-        val owner = runBlocking { app.dataStore.data.first()[stringPreferencesKey("data_owner")] } ?: "someone"
-        runBlocking {
+        val owner = whileMainGoesOn { app.dataStore.data.first()[stringPreferencesKey("data_owner")] } ?: "someone"
+        whileMainGoesOn {
             preferences.setAppLockEnabled(true)
             database.walletDao().insertWallet(Wallet(id = "w", name = "Pocket", balance = BigDecimal.TEN, currency = "USD").toEntity(owner))
         }
@@ -431,7 +431,7 @@ class MainActivityTest {
         activity.unlock()
         waitFor(hasText(name(R.string.transaction_amount_label)) and hasSetTextAction() and hasText("12.50", substring = true))
         assertThat(OpenRequests.pending.value).isNull()
-        assertThat(runBlocking { database.transactionDao().getAllTransactions(owner).first() }).isEmpty()
+        assertThat(whileMainGoesOn { database.transactionDao().getAllTransactions(owner).first() }).isEmpty()
     }
 
     /** With the same request Android brings the running app back instead of opening it a second time. */
