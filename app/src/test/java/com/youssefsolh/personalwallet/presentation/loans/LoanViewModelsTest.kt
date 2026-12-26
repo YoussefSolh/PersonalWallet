@@ -1,5 +1,8 @@
 package com.youssefsolh.personalwallet.presentation.loans
 
+import com.youssefsolh.personalwallet.domain.usecase.AnswerBillUseCase
+import com.youssefsolh.personalwallet.testutil.afterProcessDeath
+import androidx.lifecycle.SavedStateHandle
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.reminders.ReminderNotifier
@@ -48,6 +51,7 @@ import org.junit.Rule
 import org.junit.Test
 
 /** The form of a loan, its page, and the form for a payment. */
+@org.junit.runner.RunWith(org.robolectric.RobolectricTestRunner::class)
 @OptIn(ExperimentalCoroutinesApi::class)
 class LoanViewModelsTest {
 
@@ -380,4 +384,29 @@ class LoanViewModelsTest {
         assertThat(ofLoan.loan.value).isEqualTo(LoanOfRule(id))
         assertThat(other.loan.value).isEqualTo(LoanOfRule(null))
     }
+
+
+    private fun restoredPayment(handle: SavedStateHandle) = LoanPaymentViewModel(useCase, observe, store.walletRepository, notifier, savedEntries, handle).apply { now = { time.at("2026-01-31T10:00") } }
+
+    @Test
+    fun `x a payment form that comes back after its date was answered`() = runTest(dispatcher) {
+        val id = loan()
+        val handle = SavedStateHandle()
+        val first = restoredPayment(handle)
+        first.start(id, isExtra = false)
+        advanceUntilIdle()
+        first.onAmountChanged("180")
+        val back = handle.afterProcessDeath()
+        val rule = store.recurring.values.single()
+        AnswerBillUseCase(store.recurringRepository, store.walletRepository, AddTransactionUseCase(store.transactionRepository, updater, store.runner, store.debitCards), store.runner, useCase)
+            .add(rule.id, 0, time.at("2026-01-31T09:00")).getOrThrow()
+        val second = restoredPayment(back)
+        second.start(id, isExtra = false)
+        advanceUntilIdle()
+        assertThat(second.uiState.value.amount).isEqualTo("180")
+        second.save()
+        advanceUntilIdle()
+        assertThat(loans.getById(id)!!.payments.map { java.time.LocalDate.ofEpochDay(it.dueDay!!).toString() }).containsExactly("2026-01-31")
+    }
+
 }

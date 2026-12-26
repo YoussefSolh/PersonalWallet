@@ -392,4 +392,108 @@ class LoanUseCaseTest {
         assertThat(answer.add(rule(id).id, 0, at("2026-01-31"), amount = "1010".amount()).getOrThrow()).isTrue()
         assertThat(rule(id).hasEnded).isTrue()
     }
+
+
+    @Test
+    fun `x a left out date and no wallet any more keep the end of the month`() = runTest {
+        val id = created()
+        answer.skip(rule(id).id, 0, at("2026-01-31")).getOrThrow()
+        useCase.edit(id, details(walletId = null, nextDue = "2026-02-28"), at("2026-02-02")).getOrThrow()
+        fun next(i: com.youssefsolh.personalwallet.domain.model.LoanWithPayments) = LocalDate.ofEpochDay(LoanStanding.of(i, null, 2).nextDueDay).toString()
+        assertThat(next(item(id))).isEqualTo("2026-02-28")
+        useCase.pay(id, PaymentSplit("162.55".amount(), "10".amount()), day("2026-02-28"), null, at("2026-02-28")).getOrThrow()
+        assertThat(next(item(id))).isEqualTo("2026-03-31")
+    }
+
+    @Test
+    fun `x loans at random`() = runBlocking<Unit> {
+        store.addCurrency("JPY", "150")
+        store.addCurrency("KWD", "0.3")
+        store.currencies["JPY"] = store.currencies.getValue("JPY").copy(decimals = 0)
+        store.currencies["KWD"] = store.currencies.getValue("KWD").copy(decimals = 3)
+        store.addWallet("JPY", "9000000", "JPY")
+        store.addWallet("KWD", "90000", "KWD")
+        store.wallets.replaceAll { _, wallet -> if (wallet.id in listOf("JPY", "KWD")) wallet.copy(openingBalance = wallet.balance) else wallet }
+        val zoneBefore = java.util.TimeZone.getDefault()
+        val problems = linkedSetOf<String>()
+        try {
+            for (seed in 1..400) {
+                java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone(listOf("Asia/Beirut", "America/Santiago", "Pacific/Auckland", "UTC", "Africa/Cairo")[seed % 5]))
+                val random = kotlin.random.Random(seed)
+                val (code, decimals) = listOf("USD" to 2, "JPY" to 0, "KWD" to 3)[seed % 3]
+                val wallet = if (code == "USD") "bank" else code
+                val owed = BigDecimal(random.nextInt(1000, 500_000)).movePointLeft(decimals)
+                val kind = LoanKind.entries.random(random)
+                val answerTerms = LoanPlanner.terms(owed, kind, if (kind == LoanKind.NO_INTEREST) null else BigDecimal(random.nextInt(0, 40)), null, random.nextInt(2, 30), decimals)
+                val terms = (answerTerms as? LoanAnswer.Terms)?.terms ?: continue
+                val first = day("2026-01-01") + random.nextInt(0, 95)
+                var clock = LocalDays.start(first - 5) + 36_000_000L
+                val log = mutableListOf("seed $seed $code $owed $terms ${LocalDate.ofEpochDay(first)}")
+                val id = useCase.create(LoanDetails("L", currency = code, owed = owed, terms = terms, nextDueDay = first, walletId = wallet.takeIf { random.nextInt(4) > 0 }), clock).getOrThrow().loanId
+                suspend fun ruleOrNull() = item(id).loan.recurringId?.let { store.recurring[it] }
+                suspend fun standing() = LoanStanding.of(item(id), ruleOrNull(), decimals)
+                suspend fun picture() = listOf(item(id).owed.stripTrailingZeros().toPlainString(), standing().nextDueDay, item(id).payments.map { it.id }.toSet(), item(id).loan.copy(updatedAt = 0), store.balanceOf(wallet).stripTrailingZeros().toPlainString(), ruleOrNull()?.let { listOf(it.nextIndex, it.amount.stripTrailingZeros(), it.endDate) })
+                repeat(25) {
+                    clock += random.nextInt(1, 20) * 86_400_000L
+                    val before = picture()
+                    val next = standing().next
+                    val what = random.nextInt(9)
+                    val payFrom = wallet.takeIf { random.nextBoolean() }
+                    log += "$what"
+                    var change: Result<LoanChange?>? = null
+                    when (what) {
+                        0, 1 -> if (next != null) change = useCase.payDue(id, standing().nextDueDay, PaymentSplit(next.principal, next.interest), LocalDays.number(clock), payFrom, clock)
+                        2 -> if (next != null) change = useCase.payExtra(id, item(id).owed.min(BigDecimal(random.nextInt(1, 500)).movePointLeft(decimals)), LocalDays.number(clock), payFrom, clock)
+                        3 -> change = useCase.correct(id, BigDecimal(random.nextInt(0, 500_000)).movePointLeft(decimals), LocalDays.number(clock), clock)
+                        4 -> item(id).payments.randomOrNull(random)?.let { change = useCase.removePayment(id, it.id, clock) }
+                        5, 6 -> {
+                            val s = standing()
+                            change = useCase.edit(id, LoanDetails("L$it", currency = code, owed = s.owed, terms = s.terms, nextDueDay = s.nextDueDay, walletId = wallet.takeIf { random.nextBoolean() }), clock)
+                            if (standing().nextDueDay != s.nextDueDay) problems += "edit moved the date: $log"
+                        }
+                        7 -> ruleOrNull()?.takeIf { !it.hasEnded }?.let { r ->
+                            var added: Transaction? = null
+                            val index = r.nextIndex
+                            val done = answer.add(r.id, index, clock) { t -> added = t }
+                            if (done.isFailure) problems += "answer failed ${done.exceptionOrNull()}: $log"
+                            if (done.getOrDefault(false) && random.nextBoolean()) {
+                                if (undoAnswer(r.id, index, added!!, clock).getOrThrow().not()) problems += "no undo: $log"
+                                if (picture() != before) problems += "undo of answer: $log\n$before\n${picture()}"
+                            }
+                        }
+                        8 -> ruleOrNull()?.takeIf { !it.hasEnded }?.let { r ->
+                            answer.skip(r.id, r.nextIndex, clock).getOrThrow()
+                            if (random.nextBoolean()) { answer.undoSkip(r.id, r.nextIndex, clock).getOrThrow(); if (picture() != before) problems += "undo of skip: $log" }
+                        }
+                    }
+                    change?.let { c ->
+                        if (c.isFailure) problems += "failed ${c.exceptionOrNull()}: $log"
+                        val done = c.getOrNull()
+                        if (done != null && random.nextInt(3) == 0) {
+                            val undone = useCase.undo(done, clock)
+                            log += "u"
+                            if (undone.isFailure) problems += "undo failed ${undone.exceptionOrNull()}: $log"
+                            else if (picture() != before) problems += "undo differs: $log\n$before\n${picture()}"
+                        }
+                    }
+                    val s = standing()
+                    val r = ruleOrNull()
+                    if (s.nextDueDay in item(id).payments.mapNotNull { p -> p.dueDay } && !s.isPaidOff) problems += "paid date asked again: $log"
+                    if (r != null) {
+                        if (LocalDays.number(r.nextDate) != s.nextDueDay) problems += "rule date: $log"
+                        if (s.isPaidOff != r.hasEnded) problems += "ended ${s.isPaidOff} ${r.hasEnded}: $log"
+                        if (!s.isPaidOff && r.amount.compareTo(s.next!!.total) != 0) problems += "rule amount: $log"
+                    }
+                    assertBalancesExplained()
+                }
+                useCase.delete(id, clock).getOrThrow()
+                assertBalancesExplained()
+            }
+        } finally {
+            java.util.TimeZone.setDefault(zoneBefore)
+        }
+        val groups = problems.groupBy { it.substringBefore(':').take(60) }.map { (k, v) -> "$k x${v.size}: ${v.minBy { it.length }.take(1500)}" }
+        if (groups.isNotEmpty()) throw AssertionError("expected none\n" + groups.joinToString("\n") { "e: " + it.replace("\n", " ## ") })
+    }
+
 }

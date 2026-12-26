@@ -1,0 +1,6 @@
+testDebugUnitTest
+--continue
+--tests
+*Rev8dTest
+--tests
+*LoanUseCaseTest
