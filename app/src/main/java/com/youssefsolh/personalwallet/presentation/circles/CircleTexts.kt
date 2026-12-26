@@ -1,13 +1,18 @@
 package com.youssefsolh.personalwallet.presentation.circles
 
 import android.content.Context
+import android.view.View
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.circles.CircleBook
 import com.youssefsolh.personalwallet.domain.circles.CircleNews
 import com.youssefsolh.personalwallet.domain.model.CircleMember
 import com.youssefsolh.personalwallet.domain.model.CirclePaymentMethod
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
+import com.youssefsolh.personalwallet.domain.util.LEFT_TO_RIGHT_MARK
 import com.youssefsolh.personalwallet.domain.util.LocalDays
+import com.youssefsolh.personalwallet.domain.util.RIGHT_TO_LEFT_MARK
+import com.youssefsolh.personalwallet.domain.util.isRightToLeft
+import com.youssefsolh.personalwallet.domain.util.withMarksForIsolates
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.formatCount
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
@@ -77,25 +82,45 @@ internal val CirclePaymentMethod.labelRes: Int
 
 /**
  * The list of a round for the group, as a message. It is written for everybody who reads it, so the user is called by
- * name, or the organiser.
+ * name, or the organiser, and the amounts are there also while they are hidden on this phone.
  */
 internal fun CircleBook.message(round: Int, unit: MoneyUnit, context: Context): String {
+    val isRightToLeft = context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+    fun isolated(written: String) = if (isRightToLeft || written.any { it.isRightToLeft() }) ownDirection(written) else written
     fun nameOf(member: CircleMember): String {
-        val name = ownDirection(member.name.ifBlank { context.getString(R.string.circle_message_organiser) })
+        val name = isolated(member.name.ifBlank { context.getString(R.string.circle_message_organiser) })
         return if (member.isHalf) context.getString(R.string.circle_half_of, name) else name
     }
-    fun names(members: List<CircleMember>) = members.joinToString("\n") { "– " + nameOf(it) }
 
     val open = unpaid(round)
     val paid = members - open.toSet()
-    val turn = membersAt(round)
-    return listOfNotNull(
-        ownDirection(circle.name),
-        context.getString(R.string.circle_round, formatCount(round), formatCount(circle.rounds)) + " · " + dayText(dayOf(round)),
-        context.getString(R.string.circle_message_share, formatOpenly(circle.contribution, unit)),
-        turn.takeIf { it.isNotEmpty() }?.let { context.getString(R.string.circle_gets, it.joinToString(context.getString(R.string.list_separator), transform = ::nameOf)) },
-        "",
-        if (open.isEmpty()) context.getString(R.string.circle_all_paid) else context.getString(R.string.circle_message_open) + "\n" + names(open),
-        paid.takeIf { it.isNotEmpty() && open.isNotEmpty() }?.let { "\n" + context.getString(R.string.circle_message_paid) + "\n" + names(it) }
-    ).joinToString("\n")
+    val turn = membersAt(round).joinToString(context.getString(R.string.list_separator), transform = ::nameOf)
+    val lines = buildList {
+        add(isolated(circle.name))
+        add(context.getString(R.string.circle_round, formatCount(round), formatCount(circle.rounds)) + " · " + dayText(dayOf(round)))
+        add(context.getString(R.string.circle_message_share, formatOpenly(circle.contribution, unit)))
+        if (turn.isNotEmpty()) add(context.getString(R.string.circle_gets, turn))
+        add("")
+        if (open.isEmpty()) {
+            add(context.getString(R.string.circle_all_paid))
+        } else {
+            add(context.getString(R.string.circle_message_open))
+            open.forEach { add("• " + nameOf(it)) }
+            if (paid.isNotEmpty()) {
+                add("")
+                add(context.getString(R.string.circle_message_paid))
+                paid.forEach { add("• " + nameOf(it)) }
+            }
+        }
+    }
+    return lines.joinToString("\n") { line ->
+        // A messenger takes the direction of a line from its first letter, which can be one of a name in another script
+        val mark = when {
+            line.isEmpty() -> ""
+            isRightToLeft -> RIGHT_TO_LEFT_MARK.toString()
+            line.any { it.isRightToLeft() } -> LEFT_TO_RIGHT_MARK.toString()
+            else -> ""
+        }
+        mark + line.withMarksForIsolates(isRightToLeft)
+    }
 }
