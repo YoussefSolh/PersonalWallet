@@ -1,0 +1,11 @@
+testDebugUnitTest
+--tests
+*ExpenseWithoutWalletTest
+--tests
+*CirclesLoansAndBelongingsTest
+--tests
+*LongUseTest
+--tests
+*OldVersionsTest
+--tests
+*WhatsNewTest
