@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.data.repository
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import com.youssefsolh.personalwallet.data.local.BackupTimeStore
 import com.youssefsolh.personalwallet.data.local.DataOwner
 import com.youssefsolh.personalwallet.data.local.RoomDataMaintenance
@@ -460,6 +461,47 @@ class RoomDataTest {
         assertThat(categories.getAllCategoriesIncludingDeleted().first().map { it.id }).containsExactly("used", "just deleted")
         // An import that brought both wallets can still be undone
         assertThat(database.importDao().countWallets("alex", listOf("old", "new"))).isEqualTo(2)
+    }
+
+    /** Goes by the columns that the table has, so that one that is new is not forgotten. */
+    @Test
+    fun `nothing about a wallet stays that was deleted long ago, also where a part was emptied before`() = runBlocking {
+        val now = System.currentTimeMillis()
+        val db = database.openHelper.writableDatabase
+        class Column(val name: String, val isNumber: Boolean, val mayBeNull: Boolean)
+        val columns = db.query("PRAGMA table_info(wallets)").use { rows ->
+            buildList { while (rows.moveToNext()) add(Column(rows.getString(1), rows.getString(2) == "INTEGER", rows.getInt(3) == 0)) }
+        }.filter { it.name !in setOf("id", "userId", "currency", "createdAt", "updatedAt", "isDeleted") }
+        assertThat(columns.map { it.name }).containsAtLeast("name", "creditLimit", "openingOnBill")
+
+        // One with something in every column, and for every column one that has only this left
+        val ids = columns.map { it.name } + "everything"
+        for (id in ids + "alive" + "just deleted") {
+            wallets.insertWallet(Wallet(id = id, name = "", balance = BigDecimal.ZERO, currency = "USD"))
+            columns.filter { id !in ids || id == "everything" || id == it.name }
+                .forEach { db.execSQL("UPDATE wallets SET ${it.name} = ${if (it.isNumber) "0" else "'MINE'"} WHERE id = '$id'") }
+        }
+        val month = 31L * 24 * 60 * 60 * 1000
+        db.execSQL("UPDATE wallets SET isDeleted = 1, updatedAt = ${now - month} WHERE id NOT IN ('alive', 'just deleted', 'w')")
+        db.execSQL("UPDATE wallets SET isDeleted = 1, updatedAt = $now WHERE id = 'just deleted'")
+        fun contents(id: String): Map<String, String?> = db.query("SELECT ${columns.joinToString { it.name }} FROM wallets WHERE id = '$id'")
+            .use { row -> row.moveToFirst(); columns.indices.associate { columns[it].name to row.getString(it) } }
+        val before = listOf("alive", "just deleted").map(::contents)
+
+        RoomDataMaintenance(database).clearDeleted(now)
+
+        // What a wallet has that nobody has said anything about
+        val empty = columns.associate {
+            it.name to when {
+                it.mayBeNull -> null
+                it.name in setOf("balance", "openingBalance") -> "0"
+                it.name == "kind" -> WalletKind.NORMAL.name
+                it.isNumber -> "1"
+                else -> ""
+            }
+        }
+        for (id in ids) assertWithMessage("Only $id was left").that(contents(id)).isEqualTo(empty)
+        assertThat(listOf("alive", "just deleted").map(::contents)).isEqualTo(before)
     }
 
     @Test
