@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.goals
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -7,9 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -19,7 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
@@ -30,9 +28,9 @@ import com.youssefsolh.personalwallet.domain.model.GoalPlan
 import com.youssefsolh.personalwallet.domain.model.GoalStep
 import com.youssefsolh.personalwallet.domain.model.SavingsGoal
 import com.youssefsolh.personalwallet.domain.model.Wallet
-import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.asButton
 import com.youssefsolh.personalwallet.presentation.ui.common.formatPercent
+import com.youssefsolh.personalwallet.presentation.ui.icons.CategoryAvatar
 import java.math.BigDecimal
 
 /** One goal in a list: how far it is, and what gets it there. */
@@ -82,7 +80,7 @@ fun GoalCard(goal: SavingsGoal, onClick: () -> Unit, modifier: Modifier = Modifi
 @Composable
 internal fun GoalStatus(goal: SavingsGoal) {
     if (goal.isReached) {
-        IconLine(Icons.Default.CheckCircle, stringResource(R.string.goal_reached))
+        IconLine(R.drawable.symbol_check_circle, stringResource(R.string.goal_reached))
         return
     }
     Text(text = wayText(goal), style = MaterialTheme.typography.bodyMedium)
@@ -95,16 +93,16 @@ internal fun GoalStatus(goal: SavingsGoal) {
 @Composable
 private fun PaceLine(plan: GoalPlan, wallet: Wallet) {
     if (plan.isOnTrack) {
-        IconLine(Icons.Default.CheckCircle, stringResource(R.string.goal_on_track))
+        IconLine(R.drawable.symbol_check_circle, stringResource(R.string.goal_on_track))
     } else {
         AttentionLabel(stringResource(R.string.goal_behind, wallet.money(plan.behind)))
     }
 }
 
 @Composable
-private fun IconLine(icon: ImageVector, text: String) {
+private fun IconLine(@DrawableRes icon: Int, text: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+        Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
         Text(text = text, style = MaterialTheme.typography.bodyMedium)
     }
 }
@@ -122,7 +120,7 @@ private fun AttentionLabel(text: String) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Icon(Icons.Default.Schedule, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(painterResource(R.drawable.symbol_schedule), contentDescription = null, modifier = Modifier.size(18.dp))
             Text(text = text, style = MaterialTheme.typography.bodyMedium)
         }
     }

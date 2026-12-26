@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,14 +24,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.TableRows
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -52,9 +45,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -79,6 +72,8 @@ import com.youssefsolh.personalwallet.domain.model.Report
 import com.youssefsolh.personalwallet.domain.model.ReportGranularity
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
+import com.youssefsolh.personalwallet.presentation.guide.GuideTip
+import com.youssefsolh.personalwallet.presentation.guide.GuideTipCard
 import com.youssefsolh.personalwallet.presentation.home.DateRangeDialog
 import com.youssefsolh.personalwallet.presentation.home.FittingText
 import com.youssefsolh.personalwallet.presentation.home.TransactionListRoute
@@ -89,7 +84,6 @@ import com.youssefsolh.personalwallet.presentation.ui.chart.ChartGroup
 import com.youssefsolh.personalwallet.presentation.ui.chart.ChartScale
 import com.youssefsolh.personalwallet.presentation.ui.chart.IncomeExpenseChart
 import com.youssefsolh.personalwallet.presentation.ui.chart.LegendDot
-import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.ChoiceChip
 import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
@@ -104,6 +98,8 @@ import com.youssefsolh.personalwallet.presentation.ui.common.formatAxisDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.formatPercent
 import com.youssefsolh.personalwallet.presentation.ui.common.formatPeriod
+import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
+import com.youssefsolh.personalwallet.presentation.ui.icons.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.viewmodel.ReportPeriod
 import com.youssefsolh.personalwallet.presentation.viewmodel.ReportsUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.ReportsViewModel
@@ -184,12 +180,14 @@ fun ReportsContent(state: ReportsUiState, actions: ReportsActions) {
 
                 report == null -> LoadingState()
 
-                report.isEmpty -> EmptyState(
-                    icon = Icons.Default.BarChart,
-                    title = stringResource(R.string.reports_empty_title),
-                    message = stringResource(R.string.reports_empty_message),
-                    modifier = Modifier.verticalScroll(rememberScrollState())
-                )
+                report.isEmpty -> Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    GuideTipCard(GuideTip.REPORTS, Modifier.inTheMiddle().padding(horizontal = 16.dp, vertical = 8.dp))
+                    EmptyState(
+                        icon = R.drawable.symbol_bar_chart,
+                        title = stringResource(R.string.reports_empty_title),
+                        message = stringResource(R.string.reports_empty_message)
+                    )
+                }
 
                 else -> ReportBody(report, state, actions)
             }
@@ -235,7 +233,7 @@ internal fun PeriodControls(state: ReportsUiState, actions: ReportsActions, onPi
                         if (period == ReportPeriod.CUSTOM) onPickRange() else actions.onPeriodSelected(period)
                     },
                     label = stringResource(period.labelRes()),
-                    icon = Icons.Default.DateRange.takeIf { period == ReportPeriod.CUSTOM }
+                    icon = R.drawable.symbol_date_range.takeIf { period == ReportPeriod.CUSTOM }
                 )
             }
         }
@@ -249,7 +247,7 @@ internal fun PeriodControls(state: ReportsUiState, actions: ReportsActions, onPi
             StepButton(
                 shown = state.canStep,
                 enabled = true,
-                icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                icon = R.drawable.symbol_keyboard_arrow_left,
                 description = stringResource(R.string.cd_reports_previous),
                 onClick = actions.onPreviousPeriod
             )
@@ -265,7 +263,7 @@ internal fun PeriodControls(state: ReportsUiState, actions: ReportsActions, onPi
             StepButton(
                 shown = state.canStep,
                 enabled = state.canGoForward,
-                icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                icon = R.drawable.symbol_keyboard_arrow_right,
                 description = stringResource(R.string.cd_reports_next),
                 onClick = actions.onNextPeriod
             )
@@ -275,10 +273,10 @@ internal fun PeriodControls(state: ReportsUiState, actions: ReportsActions, onPi
 
 /** An arrow to the period before or after. When not [shown] it still takes its room, so the dates stay centred. */
 @Composable
-private fun StepButton(shown: Boolean, enabled: Boolean, icon: ImageVector, description: String, onClick: () -> Unit) {
+private fun StepButton(shown: Boolean, enabled: Boolean, @DrawableRes icon: Int, description: String, onClick: () -> Unit) {
     if (shown) {
         IconButton(onClick = onClick, enabled = enabled) {
-            Icon(imageVector = icon, contentDescription = description)
+            Icon(painter = painterResource(icon), contentDescription = description)
         }
     } else {
         Spacer(modifier = Modifier.size(48.dp))
@@ -289,6 +287,7 @@ private fun StepButton(shown: Boolean, enabled: Boolean, icon: ImageVector, desc
 private fun ReportBody(report: Report, state: ReportsUiState, actions: ReportsActions) = PageInTwoParts(
     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
     first = {
+        GuideTipCard(GuideTip.REPORTS)
         SummaryCard(report, state.previous, actions.onOpenTransactions)
         TrendCard(report)
     },
@@ -402,7 +401,7 @@ private fun AmountRow(color: Color, label: String, amount: String, onClick: () -
             modifier = Modifier.weight(1f)
         )
         Icon(
-            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            painter = painterResource(R.drawable.symbol_keyboard_arrow_right),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -480,7 +479,7 @@ private fun TrendCard(report: Report) {
             }
             IconButton(onClick = { showTable = !showTable }) {
                 Icon(
-                    imageVector = if (showTable) Icons.Default.BarChart else Icons.Default.TableRows,
+                    painter = painterResource(if (showTable) R.drawable.symbol_bar_chart else R.drawable.symbol_table_rows),
                     contentDescription = stringResource(
                         if (showTable) R.string.cd_reports_show_chart else R.string.cd_reports_show_table
                     )
@@ -730,11 +729,13 @@ private fun CategoryRow(
             SpendingDetail(spending, type)
         }
         Icon(
-            imageVector = when (isOpen) {
-                true -> Icons.Default.ExpandLess
-                false -> Icons.Default.ExpandMore
-                null -> Icons.AutoMirrored.Filled.KeyboardArrowRight
-            },
+            painter = painterResource(
+                when (isOpen) {
+                    true -> R.drawable.symbol_keyboard_arrow_up
+                    false -> R.drawable.symbol_keyboard_arrow_down
+                    null -> R.drawable.symbol_keyboard_arrow_right
+                }
+            ),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant
         )

@@ -47,6 +47,14 @@ class GuideTargets {
     var timesLeft by mutableStateOf(0)
         private set
 
+    /** Counts the taps on the button that saves a form. */
+    var triesToSave by mutableStateOf(0)
+        private set
+
+    fun onTriedToSave() {
+        triesToSave++
+    }
+
     /** Pages that lie over the marked one for a moment, such as the one with all categories. */
     private var pauses by mutableStateOf(0)
     val isPaused: Boolean get() = pauses > 0
@@ -54,6 +62,8 @@ class GuideTargets {
     val hasList: Boolean get() = lists.isNotEmpty()
 
     fun isThere(target: GuideTarget): Boolean = target in places
+
+    fun hasFocus(target: GuideTarget): Boolean = places[target]?.hasFocus == true
 
     fun doneAt(target: GuideTarget): Any? = done[target]
 
@@ -170,7 +180,8 @@ internal class GuideTargetNode(var target: GuideTarget, private var done: Any?) 
     Modifier.Node(), GlobalPositionAwareModifierNode, FocusEventModifierNode, CompositionLocalConsumerModifierNode {
 
     private var targets: GuideTargets? = null
-    private var hadFocus = false
+    var hasFocus = false
+        private set
 
     override fun onAttach() {
         targets = currentValueOf(LocalGuideTargets)
@@ -181,7 +192,7 @@ internal class GuideTargetNode(var target: GuideTarget, private var done: Any?) 
     override fun onDetach() {
         targets?.remove(this)
         targets = null
-        hadFocus = false
+        hasFocus = false
     }
 
     fun update(target: GuideTarget, done: Any?) {
@@ -199,8 +210,9 @@ internal class GuideTargetNode(var target: GuideTarget, private var done: Any?) 
     }
 
     override fun onFocusEvent(focusState: FocusState) {
-        if (hadFocus && !focusState.hasFocus) targets?.onLeft(this)
-        hadFocus = focusState.hasFocus
+        val hadFocus = hasFocus
+        hasFocus = focusState.hasFocus
+        if (hadFocus && !hasFocus) targets?.onLeft(this)
     }
 
     fun boundsNow(): Rect? = if (isAttached) requireLayoutCoordinates().takeIf { it.isAttached }?.boundsInRoot() else null

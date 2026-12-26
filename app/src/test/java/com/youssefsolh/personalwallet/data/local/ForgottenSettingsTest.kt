@@ -24,14 +24,15 @@ class ForgottenSettingsTest {
         val look = LookSettings(store, preferences.themeMode, CoroutineScope(Dispatchers.Unconfined))
         preferences.setThemeMode(ThemeMode.DARK)
         look.setWallpaperColors(true)
+        look.setDrawnIcons(false)
         preferences.setAppLockEnabled(true)
         preferences.setAutoRates(true)
         preferences.setRatesUpdatedAt(5L, emptyList())
 
         preferences.forgetEverything()
 
-        assertThat(look.look.first { it != null }).isEqualTo(Look(ThemeMode.DARK, wallpaperColors = true))
+        assertThat(look.look.first { it != null }).isEqualTo(Look(ThemeMode.DARK, wallpaperColors = true, drawnIcons = false))
         assertThat(preferences.appLockEnabled.first()).isTrue()
-        assertThat(store.data.first().asMap()).hasSize(3)
+        assertThat(store.data.first().asMap()).hasSize(4)
     }
 }

@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.presentation.cards
 
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.data.reminders.ReminderNotifier
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.WalletKind
@@ -13,9 +14,11 @@ import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.entry.savedEntryText
+import com.youssefsolh.personalwallet.testutil.FakeAlertStore
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import io.mockk.coEvery
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -51,8 +54,10 @@ class CardViewModelsTest {
     private val savedEntries = SavedEntries()
     private val now = System.currentTimeMillis()
 
+    private val alerts = FakeAlertStore()
+    private val notifier: ReminderNotifier = mockk(relaxed = true)
     private val pay = PayCardViewModel(
-        observe, store.walletRepository, store.transactionRepository, store.currencyRepository, add, savedEntries
+        observe, store.walletRepository, store.transactionRepository, store.currencyRepository, add, savedEntries, alerts, notifier
     )
     private val state get() = pay.uiState.value
 
@@ -112,6 +117,21 @@ class CardViewModelsTest {
         assertThat(savedEntries.notice.value!!.text)
             .isEqualTo(savedEntryText(payment, null, store.wallets.getValue("bank"), store.wallets.getValue("card")))
         assertThat(observe("card").first()!!.standing.due.signum()).isEqualTo(0)
+    }
+
+    @Test
+    fun `opened from a reminder, it notes which bill was answered with which transfer`() = runTest(dispatcher) {
+        spend("80.00", daysAgo = 3)
+        pay.start("card", closingDay = 20_500)
+        advanceUntilIdle()
+        assertThat(alerts.marks.value.answered).isEmpty()
+        pay.onAmountChanged("50")
+        pay.save()
+        advanceUntilIdle()
+        assertThat(alerts.marks.value.answered)
+            .containsExactly("card/card/20500", savedEntries.notice.value!!.entry!!.transaction.id)
+        // It names an amount that is not right any more
+        verify { notifier.removeCard("card") }
     }
 
     @Test
@@ -201,7 +221,7 @@ class CardViewModelsTest {
         assertThat(state.transfer.amount).isEmpty()
 
         spend("30.00", daysAgo = 0)
-        val other = PayCardViewModel(observe, store.walletRepository, store.transactionRepository, store.currencyRepository, add, savedEntries)
+        val other = PayCardViewModel(observe, store.walletRepository, store.transactionRepository, store.currencyRepository, add, savedEntries, alerts, notifier)
         other.start("card")
         advanceUntilIdle()
         assertThat(other.uiState.value.payments).containsExactly(CardPayment.EVERYTHING)

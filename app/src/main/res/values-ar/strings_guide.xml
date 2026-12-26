@@ -29,9 +29,11 @@
     <string name="guide_elsewhere">هل لديك مال في مكان آخر، مثل حساب في البنك أو بطاقة أو بعملة أخرى؟ اضغط هنا لإضافته. يسمّي التطبيق كل مكان تحتفظ فيه بالمال محفظة.</string>
     <string name="guide_wallet_name">اختر له اسمًا تعرفه، مثل اسم بنكك.</string>
     <string name="guide_wallet_kind">ما نوع هذا المكان؟ اضغط على الأنسب.</string>
-    <string name="guide_wallet_balance">كم فيه الآن؟ التطبيق غير متصل ببنكك، ولا يعرف إلا ما تكتبه هنا.</string>
+    <string name="guide_wallet_balance">اكتب المبلغ. التطبيق غير متصل ببنكك، ولا يعرف إلا ما تكتبه هنا.</string>
+    <!-- Only for a credit card -->
+    <string name="guide_card_days">في أي يوم تصدر الفاتورة، وفي أي يوم تستحق؟ تجد اليومين في آخر فاتورة لك. يحتاج إليهما التطبيق ليذكّرك في الوقت المناسب.</string>
     <string name="guide_wallet_currency">إذا كان بعملة أخرى، فيمكنك تغييرها هنا.</string>
-    <string name="guide_wallet_save">احفظ، فيُضاف المبلغ إلى إجمالي ما لديك.</string>
+    <string name="guide_wallet_save">احفظ، فيُحتسب المبلغ في الإجمالي.</string>
     <string name="guide_expense">على ماذا أنفقت آخر مرة؟ قهوة، مواصلات، مشتريات؟ اضغط هنا لتسجيل ذلك.</string>
     <string name="guide_expense_amount">كم كان المبلغ؟</string>
     <string name="guide_expense_category">على ماذا كان؟ اضغط على الأنسب.</string>
@@ -47,14 +49,20 @@
     <string name="guide_wallets_list">هذه كل محافظك. اضغط على واحدة لترى ما دخل إليها وما خرج منها.</string>
     <string name="guide_wallets_transfer">عندما تسحب نقودًا من الصرّاف، ينتقل المال من مكان إلى آخر فقط. اضغط على «%1$s» واختر «%2$s» في الأعلى حتى لا يُحسب مصروفًا.</string>
     <string name="guide_reminders_open">التذكيرات موجودة في الإعدادات. اضغط هنا.</string>
+    <string name="guide_cards_open">لبطاقات الائتمان صفحة خاصة بذلك. اضغط هنا.</string>
+    <string name="guide_cards_when">اختر قبل كم من يوم الاستحقاق تريد أن تعرف بالفاتورة. يمكنك اختيار أكثر من موعد.</string>
+    <string name="guide_cards_how">وهنا تختار كيف: في التطبيق فقط، أو بلا صوت، أو كالمعتاد، أو كتذكير عاجل.</string>
+    <string name="guide_bell">كل ما يحتاج إلى انتباهك تجده خلف هذا الجرس، حتى عندما لا يعرض هاتفك إشعارات.</string>
     <string name="guide_backup_open">كل ما تسجّله موجود على هذا الجهاز فقط. النسخة الاحتياطية تعيده إذا تعطّل الجهاز أو ضاع. البداية من الإعدادات: اضغط هنا.</string>
     <string name="guide_backup_state">هنا ترى بنظرة واحدة هل بياناتك في أمان.</string>
     <string name="guide_backup_folder">اختر مجلدًا، ويحفظ التطبيق النسخ فيه بنفسه.</string>
     <string name="guide_backup_drive">أو دعه يحفظ النسخ على Google Drive الخاص بك. تبقى هناك في أمان حتى لو لم يعد هذا الجهاز معك.</string>
     <string name="guide_backup_password">بكلمة مرور لا يستطيع أحد غيرك قراءة نسخك. اكتبها في مكان آمن، فبدونها لن تستطيع أنت أيضًا فتحها.</string>
     <string name="guide_budget_open">الميزانية سقف تضعه لنفسك، مثلًا للأكل خارج البيت. اضغط هنا لإضافة واحدة.</string>
+    <string name="guide_budget_purpose">لأي شيء هذا السقف؟ اختر فئة واحدة أو كل مصروفاتك.</string>
     <string name="guide_budget_amount">كم تريد أن تنفق كحد أقصى؟</string>
-    <string name="guide_budget_save">احفظها، وسترى هنا بعد ذلك كم تبقّى. لا يُمنع شيء أبدًا.</string>
+    <string name="guide_budget_save">احفظها. بعد ذلك يعرض التطبيق كم تبقّى، ولا يمنع شيئًا أبدًا.</string>
+    <string name="guide_budget_list">هنا ترى كم تبقّى من كل ميزانية. اضغط على واحدة لترى على ماذا أُنفقت.</string>
     <string name="guide_entry_open">هناك طرق أسرع للتسجيل. اضغط هنا أولًا.</string>
     <!-- %1$s is an example of a sentence: coffee 3.50 yesterday cash -->
     <string name="guide_entry_sentence">اضغط هنا لتكتب كما تتكلم، مثل «%1$s». ويملأ التطبيق النموذج نيابةً عنك.</string>
@@ -87,6 +95,7 @@
     <string name="manual_entries_2">يكفي المبلغ والفئة. وإن شئت فأضف وصفًا أو يومًا آخر أو وسومًا أو صورة للإيصال.</string>
     <string name="manual_entries_3">اضغط على معاملة في القائمة لترى كل شيء عنها. ومن هناك يمكنك تعديلها أو تكرارها أو حذفها.</string>
     <string name="manual_entries_4">حذفت شيئًا بالخطأ؟ يمكنك إعادته خلال 30 يومًا: افتح «%2$s» من قائمة «%1$s».</string>
+    <string name="manual_entries_5">لكل فئة أيقونة ولون يمكنك تغييرهما في %1$s، ضمن «%2$s». وإذا كنت تفضّل الرموز التعبيرية على الأيقونات المرسومة، فاخترها هناك ضمن «%3$s».</string>
 
     <string name="manual_wallets_title">الحسابات والبطاقات والنقد</string>
     <string name="manual_wallets_summary">محفظة لكل مكان تحتفظ فيه بالمال</string>
@@ -111,8 +120,10 @@
     <string name="manual_reminders_title">التذكيرات</string>
     <string name="manual_reminders_summary">أن تعرف بالفواتير قبل موعدها</string>
     <string name="manual_reminders_1">في %1$s، افتح «%2$s» واختر بماذا يذكّرك التطبيق ومتى.</string>
-    <string name="manual_reminders_2">يسألك هاتفك عندها هل يُسمح للتطبيق بإرسال الإشعارات. وإن لم ترغب في ذلك، فستظل «%1$s» تعرض لك ما يستحق الدفع.</string>
-    <string name="manual_reminders_3">يوفّر Android البطارية، وقد يصل التذكير بعد الوقت الذي اخترته بقليل.</string>
+    <string name="manual_reminders_2">لفواتير بطاقات الائتمان تختار قبل كم يوم، وكم مرة، وبأي صوت. ويمكن أن تختلف كل بطاقة: اضغط على «%1$s» في صفحة البطاقة.</string>
+    <string name="manual_reminders_3">يسألك هاتفك عندها هل يُسمح للتطبيق بإرسال الإشعارات. وإن لم ترغب في ذلك، فسيظل الجرس في «%1$s» يعرض لك كل ما يستحق الدفع، وكذلك ما بقي إذا دفعت جزءًا فقط من فاتورة بطاقة.</string>
+    <string name="manual_reminders_4">يوفّر Android البطارية، وقد يصل التذكير بعد الوقت الذي اخترته بقليل.</string>
+    <string name="manual_reminders_5">لكل حساب يمكنك إدخال المبلغ الذي تريد إبقاءه فيه. وعندما يقل الرصيد عنه يخبرك التطبيق مرة واحدة وبلا صوت.</string>
 
     <string name="manual_debts_title">ما أقرضته وما اقترضته</string>
     <string name="manual_debts_summary">من عليه لمن، وكم بقي</string>

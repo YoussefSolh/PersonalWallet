@@ -1,8 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
@@ -163,7 +161,7 @@ fun EditPersonDebtContent(
                 value = formatDate(state.date),
                 placeholder = "",
                 onClick = { choosingDate = true },
-                trailingIcon = Icons.Default.CalendarToday
+                trailingIcon = R.drawable.symbol_calendar_today
             )
         }
         PickerField(
@@ -171,7 +169,7 @@ fun EditPersonDebtContent(
             value = state.dueDate?.let { formatDate(it) },
             placeholder = stringResource(R.string.debt_due_none),
             onClick = { choosingDueDate = true },
-            trailingIcon = Icons.Default.CalendarToday
+            trailingIcon = R.drawable.symbol_calendar_today
         )
         if (state.dueDate != null) {
             TextButton(onClick = { actions.onDueDatePicked(null) }) {

@@ -25,10 +25,34 @@ What each version means for the people who use the app. The form follows
   one tap, with the amount open to change. The app never enters it by itself.
 - A wallet can be left out of the everyday money. It stays in the total, but "Left until pay day" does not count it. Savings
   accounts begin that way.
-- For each account you can say below which balance you want to know. The page of the account says so then.
+- For each account you can say below which balance you want to know. The page of the account and Home say so then.
 - A sentence such as "lunch 12.50 with my Visa" finds a debit card, too.
 - Exported tables have the kind of each wallet and the debit card of each transaction.
 - A category "Interest" for income.
+- You decide how you are reminded of credit card bills: 14, 7, 3 or 1 days before, on the due day, or several of
+  these, and every day until the bill is paid if you like. A reminder can stay in the app, or come quietly, as usual or
+  urgently. Each card can have its own settings.
+- A reminder of a card bill has two buttons. "Already paid" opens the payment, filled in, and "Remind me tomorrow" brings
+  it back the next day. It asks whether the amount matches your bank, and says when the due day is on a weekend.
+- A bell on Home shows how many notifications are new. Behind it are card bills, bills, debts, budgets that are nearly
+  used up, accounts with too little in them, interest to enter, debit cards that expire and backups that need a look, day
+  by day. Each can be opened or cleared.
+- After a part of a card bill was paid, what is left stays in the list, and there is one more reminder on the due day.
+- A quiet notification, once, when there is less in an account than you want to keep there. It has a switch of its own.
+- "Send a test" in the settings of the reminders shows what a reminder looks and sounds like.
+
+### Changed
+
+- If you have never changed the reminders, card bills are now announced three days before as well.
+
+### Changed
+
+- New icons. Categories and savings goals have drawn icons in quiet colors instead of emoji, which looked
+  different on every phone, and the icons of the whole app have one style. Nothing in your data changes. If
+  you prefer emoji, choose them in the settings under "Icons of categories".
+- Choosing an icon has a page of its own with about 100 icons in groups and a search. An emoji of your own
+  works as before.
+- A category has one of nine colors. One with another color from before is shown in the nearest of them.
 
 ### Fixed
 

@@ -46,9 +46,12 @@
     <!-- What's new. One list for each version, the newest first. WhatsNew.kt says which versions there are -->
     <string name="about_version">Version %1$s</string>
     <string-array name="whats_new_0_6_0">
+        <item>New icons, drawn in one style, for categories, savings goals and the whole app. There are about 100 to choose from, with a search. If you prefer emoji, you can bring them back in the settings.</item>
         <item>Say what each wallet is: cash, a bank account, a savings account, an e-wallet and more.</item>
         <item>Debit cards belong to your bank account. What you pay with one leaves the account, and the transaction remembers the card.</item>
         <item>Savings accounts show about how much interest to expect, and offer to enter it on the day.</item>
+        <item>Choose when and how you are reminded of a credit card bill: days before, every day until it is paid, quietly or urgently. Each card can be different.</item>
+        <item>A bell on Home shows everything that needs a look: card bills, bills, debts, budgets and backups.</item>
         <item>A manual in Settings with short steps and a search, and tours that show you on the real pages where to tap.</item>
     </string-array>
     <string-array name="whats_new_0_5_0">

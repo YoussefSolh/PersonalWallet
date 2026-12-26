@@ -56,6 +56,10 @@ class GuideViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val openTips: StateFlow<Set<GuideTip>> = memory.openTips.stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
 
+    /** False once the user has said no to being told before something is due. */
+    var isReminderWanted = true
+        private set
+
     fun start(tour: GuideTour) {
         go(GuideProgress.start(tour, facts.value))
         // Whoever has found a tour does not have to be asked any more
@@ -80,7 +84,10 @@ class GuideViewModel @Inject constructor(
     fun next() = change { it.next(facts.value) }
 
     /** "Not now". */
-    fun nextStep() = change { it.nextStep(facts.value) }
+    fun nextStep() {
+        if (_progress.value?.move?.action == GuideAction.ASK) isReminderWanted = false
+        change { it.nextStep(facts.value) }
+    }
 
     fun withoutTarget() = change { it.withoutTarget(facts.value) }
 

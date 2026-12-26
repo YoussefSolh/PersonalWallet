@@ -7,7 +7,6 @@ import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.TotalBalance
 import com.youssefsolh.personalwallet.testutil.AppWithoutScreens
-import kotlinx.coroutines.flow.first
 import java.math.BigDecimal
 import java.time.DayOfWeek
 import java.time.Instant
@@ -18,6 +17,7 @@ import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
 import kotlin.math.ceil
 import kotlin.random.Random
+import kotlinx.coroutines.flow.first
 
 /**
  * Compares the numbers the app shows with the [Books]: the total, reports, lists with their sums,

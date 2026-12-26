@@ -11,11 +11,11 @@ import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.usecase.WalletUse
 import com.youssefsolh.personalwallet.domain.util.LocalDays
-import kotlinx.coroutines.flow.first
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDate
 import java.time.YearMonth
+import kotlinx.coroutines.flow.first
 
 // Kinds of accounts, debit cards, and the interest of savings accounts
 

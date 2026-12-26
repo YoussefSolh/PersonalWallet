@@ -22,9 +22,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -46,6 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -220,7 +218,7 @@ private fun ChoiceStep(state: ExportUiState, actions: ExportActions, modifier: M
             modifier = Modifier.padding(horizontal = 16.dp).semantics(mergeDescendants = true) {},
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Icon(Icons.Default.LockOpen, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Icon(painterResource(R.drawable.symbol_lock_open), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             Text(stringResource(R.string.export_readable), style = MaterialTheme.typography.bodyMedium)
         }
     }
@@ -387,7 +385,7 @@ internal fun ReadyStep(
     warning: String? = null
 ) {
     CenteredPage(modifier) {
-        Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(56.dp), tint = MaterialTheme.colorScheme.primary)
+        Icon(painterResource(R.drawable.symbol_check_circle), contentDescription = null, modifier = Modifier.size(56.dp), tint = MaterialTheme.colorScheme.primary)
         PageTitle(stringResource(R.string.export_ready_title))
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(text = name, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)

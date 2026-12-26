@@ -40,7 +40,8 @@ enum class ManualChapter(
             ManualStep(R.string.manual_entries_1, R.string.action_add),
             ManualStep(R.string.manual_entries_2),
             ManualStep(R.string.manual_entries_3),
-            ManualStep(R.string.manual_entries_4, R.string.wallet_transactions, R.string.deleted_title)
+            ManualStep(R.string.manual_entries_4, R.string.wallet_transactions, R.string.deleted_title),
+            ManualStep(R.string.manual_entries_5, R.string.settings_title, R.string.settings_categories, R.string.settings_icon_style)
         ),
         listOf(HelpTopic.SENTENCE, HelpTopic.SPLIT, HelpTopic.TAGS),
         GuideTour.ENTRY
@@ -86,8 +87,10 @@ enum class ManualChapter(
         MiniPage(MiniPart.SWITCH, MiniPart.SWITCH, MiniPart.FIELD, marked = 0),
         listOf(
             ManualStep(R.string.manual_reminders_1, R.string.settings_title, R.string.reminders_title),
-            ManualStep(R.string.manual_reminders_2, R.string.nav_home),
-            ManualStep(R.string.manual_reminders_3)
+            ManualStep(R.string.manual_reminders_2, R.string.reminders_title),
+            ManualStep(R.string.manual_reminders_3, R.string.nav_home),
+            ManualStep(R.string.manual_reminders_4),
+            ManualStep(R.string.manual_reminders_5)
         ),
         emptyList(),
         GuideTour.REMINDERS

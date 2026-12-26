@@ -2,8 +2,8 @@ package com.youssefsolh.personalwallet.domain.util
 
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.domain.model.DebitCard
-import org.junit.Test
 import java.time.LocalDate
+import org.junit.Test
 
 class CardExpiryTest {
 

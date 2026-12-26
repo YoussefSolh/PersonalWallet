@@ -6,10 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +20,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -35,7 +32,6 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.presentation.times.timesLines
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
-import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.DayPickerDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
 import com.youssefsolh.personalwallet.presentation.ui.common.FormButton
@@ -47,6 +43,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffe
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.askBeforeLeaving
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
+import com.youssefsolh.personalwallet.presentation.ui.icons.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.screen.labelRes
 import com.youssefsolh.personalwallet.presentation.viewmodel.RecurringRow
 
@@ -108,7 +105,7 @@ fun BillContent(state: BillUiState, actions: BillActions, onNavigateBack: () -> 
         insteadOfForm = if (state.isAnswered) {
             { modifier ->
                 EmptyState(
-                    icon = Icons.Default.TaskAlt,
+                    icon = R.drawable.symbol_task_alt,
                     title = stringResource(R.string.bill_answered_title),
                     message = stringResource(R.string.bill_answered_already),
                     modifier = modifier
@@ -120,7 +117,7 @@ fun BillContent(state: BillUiState, actions: BillActions, onNavigateBack: () -> 
         actions = {
             if (row != null) {
                 IconButton(onClick = { actions.onEdit(row.rule.id) }) {
-                    Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.recurring_edit))
+                    Icon(painterResource(R.drawable.symbol_edit), contentDescription = stringResource(R.string.recurring_edit))
                 }
             }
         },
@@ -150,7 +147,7 @@ fun BillContent(state: BillUiState, actions: BillActions, onNavigateBack: () -> 
             value = formatDate(state.date),
             placeholder = "",
             onClick = { choosingDate = true },
-            trailingIcon = Icons.Default.CalendarToday
+            trailingIcon = R.drawable.symbol_calendar_today
         )
     }
 

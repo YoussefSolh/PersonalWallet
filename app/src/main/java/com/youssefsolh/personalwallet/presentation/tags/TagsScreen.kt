@@ -11,10 +11,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Label
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -36,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -116,7 +113,7 @@ fun TagsContent(state: TagsUiState, actions: TagsActions) {
                 ErrorState(message = state.loadError.asString(), modifier = Modifier.padding(padding), onRetry = actions.onRetry)
 
             state.tags.isEmpty() -> EmptyState(
-                icon = Icons.AutoMirrored.Filled.Label,
+                icon = R.drawable.symbol_label,
                 title = stringResource(R.string.tags_empty_title),
                 message = stringResource(R.string.tags_empty_message),
                 modifier = Modifier.padding(padding).verticalScroll(rememberScrollState())
@@ -167,10 +164,10 @@ private fun TagRow(tag: UsedTag, onOpen: () -> Unit, onRename: () -> Unit, onDel
             )
         }
         IconButton(onClick = onRename) {
-            Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.cd_tag_rename, tag.name))
+            Icon(painterResource(R.drawable.symbol_edit), contentDescription = stringResource(R.string.cd_tag_rename, tag.name))
         }
         IconButton(onClick = onDelete) {
-            Icon(Icons.Default.DeleteOutline, contentDescription = stringResource(R.string.cd_tag_delete, tag.name))
+            Icon(painterResource(R.drawable.symbol_delete), contentDescription = stringResource(R.string.cd_tag_delete, tag.name))
         }
     }
 }

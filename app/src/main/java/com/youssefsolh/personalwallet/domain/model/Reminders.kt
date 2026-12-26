@@ -8,15 +8,17 @@ data class ReminderSettings(
     val bills: Boolean = true,
     /** Debts with people, on the due date and once more when it has passed. */
     val debts: Boolean = true,
-    /** Bills of credit cards, just like debts. */
-    val cards: Boolean = true,
+    /** Bills of credit cards, as long as a card has no plan of its own. */
+    val card: CardReminderPlan = CardReminderPlan(),
     /** Another reminder of a bill or a debt so many days before. 0 for none. */
     val daysBefore: Int = 0,
     /** Tells quietly what was added by itself while the app was closed. */
     val added: Boolean = true,
+    /** Tells quietly, once, when there is less in an account than the user wants to have there. */
+    val lowBalance: Boolean = true,
     /** Asks in the evening of a day without any entry. */
     val evening: Boolean = false,
-    /** Minutes since midnight, as the clock on the wall shows them. Bills and debts come at this time. */
+    /** Minutes since midnight, as the clock on the wall shows them. All reminders but the one of the evening come at this time. */
     val morningTime: Int = 9 * 60,
     val eveningTime: Int = 20 * 60
 ) {
@@ -29,11 +31,11 @@ data class ReminderSettings(
 
 /** A bill, a debt or the bill of a credit card that has to be mentioned today. */
 sealed interface Reminder {
-    /** The day it is due. */
-    val date: Long
+    /** The day it is due. Null when nobody has said it. */
+    val date: Long?
 
     /** 0 when it is due today, more when it is still to come, less when its day has passed. */
-    val daysLeft: Int
+    val daysLeft: Int?
 
     /** Date number [index] of a bill that is not answered yet. */
     data class Bill(
@@ -45,6 +47,22 @@ sealed interface Reminder {
 
     data class Debt(val debt: PersonDebtWithPayments, override val date: Long, override val daysLeft: Int) : Reminder
 
-    /** The bill of a credit card, with the [amount] that is open on it and on those before it. */
-    data class CardBill(val card: Wallet, val amount: BigDecimal, override val date: Long, override val daysLeft: Int) : Reminder
+    /** The bill of a credit card that was made on [closingDay], with the [amount] that is open on it and on those before it. */
+    data class CardBill(
+        val card: Wallet,
+        val amount: BigDecimal,
+        val closingDay: Long,
+        override val date: Long?,
+        override val daysLeft: Int?,
+        val kind: AlertKind = AlertKind.NORMAL,
+        /** A part was paid as an answer to a reminder, and the [amount] is what is left. */
+        val isRest: Boolean = false
+    ) : Reminder {
+        /** Tells this bill from every other one. */
+        val key: String get() = keyOf(card.id, closingDay)
+
+        companion object {
+            fun keyOf(cardId: String, closingDay: Long) = "card/$cardId/$closingDay"
+        }
+    }
 }

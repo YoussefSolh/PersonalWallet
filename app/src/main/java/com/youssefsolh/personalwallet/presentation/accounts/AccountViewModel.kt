@@ -9,6 +9,7 @@ import com.youssefsolh.personalwallet.domain.usecase.ObserveAccountCardsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ObserveInterestUseCase
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,7 +23,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /** What the page of an account shows besides its balance. */
 data class AccountDetails(

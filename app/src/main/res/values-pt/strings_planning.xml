@@ -109,7 +109,6 @@
     <string name="reminders_evening">À noite</string>
     <string name="reminders_evening_message">Pergunta se há algo para anotar, nos dias sem transações</string>
     <string name="reminders_lock_note">Com o bloqueio do app ativado, as notificações não mostram nomes nem valores.</string>
-    <string name="reminders_inexact_note">Para economizar bateria, seu celular pode mostrar um lembrete um pouco mais tarde.</string>
     <string name="reminders_blocked_title">Seu celular não permite que o app envie notificações</string>
     <string name="reminders_blocked_message">Os lembretes só chegam depois que você permitir as notificações.</string>
     <string name="reminders_refused_message">Sem a sua permissão, nenhum lembrete pode chegar. Você continua vendo tudo o que vence no Início e em Planejamento. Para mudar isso, permita as notificações nas configurações do seu celular.</string>
@@ -154,7 +153,7 @@
 
     <!-- On the page about privacy -->
     <string name="privacy_reminders_title">Notificações</string>
-    <string name="privacy_reminders_text">Os lembretes mostram em notificações os nomes e valores de contas e dívidas, se o seu celular permitir. Com o bloqueio do app ativado, eles só dizem que algo vence. São criados neste dispositivo; nada é enviado.</string>
+    <string name="privacy_reminders_text">Os lembretes mostram em notificações os nomes e valores de contas a pagar, cartões de crédito e dívidas, e o nome e o saldo de uma conta com saldo baixo, se o seu celular permitir. Com o bloqueio do app ativado, eles só dizem que algo precisa de atenção. São criados neste dispositivo; nada é enviado.</string>
 
     <!-- What waits because the app has not been used for months, or the clock is wrong -->
     <plurals name="backlog_title">

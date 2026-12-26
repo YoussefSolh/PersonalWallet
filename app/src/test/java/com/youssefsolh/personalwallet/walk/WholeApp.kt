@@ -95,6 +95,9 @@ class WholeApp(private val rule: ComposeTestRule, private val timeoutMs: Long = 
         waitFor(hasText(text(R.string.nav_home)) and isSelected())
     }
 
+    /** What Android was asked to allow last, or null when nothing was asked for. */
+    val askedPermissions: List<String> get() = shadowOf(activity!!.get()).lastRequestedPermission?.requestedPermissions?.toList().orEmpty()
+
     fun pressBack() {
         rule.runOnIdle { activity!!.get().onBackPressedDispatcher.onBackPressed() }
         rule.waitForIdle()

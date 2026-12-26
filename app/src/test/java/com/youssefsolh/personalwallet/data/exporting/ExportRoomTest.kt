@@ -20,6 +20,9 @@ import com.youssefsolh.personalwallet.domain.util.changesByWallet
 import com.youssefsolh.personalwallet.presentation.exporting.TranslatedExportWords
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.put
+import java.io.File
+import java.math.BigDecimal
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -30,9 +33,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.io.File
-import java.math.BigDecimal
-import java.util.Locale
 
 /** The file with everything, made from a real database and opened the way a spreadsheet does. */
 @RunWith(RobolectricTestRunner::class)
