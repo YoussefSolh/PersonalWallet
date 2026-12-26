@@ -75,6 +75,7 @@ class ReminderRunsTest {
         is Reminder.Bill -> "${reminder.rule.id} ${reminder.daysLeft}"
         is Reminder.Debt -> "${reminder.debt.debt.id} ${reminder.daysLeft}"
         is Reminder.CardBill -> "${reminder.card.id} ${reminder.daysLeft}"
+        is Reminder.Circle -> "${reminder.book.circle.id} ${reminder.daysLeft}"
     }
 
     private val alerts = FakeAlertStore()

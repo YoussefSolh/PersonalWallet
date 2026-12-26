@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The list of groups, and the part of the Planning tab -->
-    <string name="circles_title">Menabung bersama</string>
-    <string name="circles_empty_title">Belum ada kelompok tabungan</string>
+    <string name="circles_title">Arisan</string>
+    <string name="circles_empty_title">Belum ada arisan</string>
     <string name="circles_empty_message">Semua orang menyetor jumlah yang sama, dan setiap kali satu orang menerima seluruhnya, sampai semua mendapat giliran.</string>
-    <string name="circles_load_failed">Tidak dapat memuat kelompok tabungan Anda.</string>
-    <string name="circles_show_ended">Tampilkan kelompok yang sudah selesai</string>
-    <string name="circles_hide_ended">Sembunyikan kelompok yang sudah selesai</string>
-    <string name="circle_add">Tambah kelompok</string>
-    <string name="circle_edit">Edit kelompok</string>
-    <string name="circle_load_failed">Tidak dapat memuat kelompok ini.</string>
-    <string name="circle_save_failed">Tidak dapat menyimpan kelompok.</string>
-    <string name="error_circle_not_found">Kelompok ini sudah tidak ada.</string>
+    <string name="circles_load_failed">Tidak dapat memuat arisan Anda.</string>
+    <string name="circles_show_ended">Tampilkan arisan yang sudah selesai</string>
+    <string name="circles_hide_ended">Sembunyikan arisan yang sudah selesai</string>
+    <string name="circle_add">Tambah arisan</string>
+    <string name="circle_edit">Edit arisan</string>
+    <string name="circle_load_failed">Tidak dapat memuat arisan ini.</string>
+    <string name="circle_save_failed">Tidak dapat menyimpan arisan.</string>
+    <string name="error_circle_not_found">Arisan ini sudah tidak ada.</string>
 
     <!-- How a group stands. %1$s and %2$s are numbers, dates or amounts -->
     <string name="circle_round">Putaran %1$s dari %2$s</string>
@@ -96,22 +96,22 @@
     <string name="circle_move_failed">Tidak dapat mengubah giliran.</string>
 
     <!-- When a group stops early, and deleting it -->
-    <string name="circle_stop">Kelompok berhenti</string>
-    <string name="circle_stop_title">Apakah kelompok ini berhenti?</string>
+    <string name="circle_stop">Arisan berhenti</string>
+    <string name="circle_stop_title">Apakah arisan ini berhenti?</string>
     <string name="circle_stop_message">Aplikasi tidak lagi meminta setoran. Yang belum selesai tetap terbuka sampai Anda mencatatnya sebagai dibayar atau menutupnya.</string>
     <string name="circle_stop_confirm">Sudah berhenti</string>
-    <string name="circle_stopped_notice">Kelompok dihentikan</string>
-    <string name="circle_go_on">Kelompok berlanjut</string>
+    <string name="circle_stopped_notice">Arisan dihentikan</string>
+    <string name="circle_go_on">Arisan berlanjut</string>
     <string name="circle_settle">Tidak akan ada lagi</string>
     <string name="circle_settle_back">%1$s yang sudah Anda setor tidak lagi dihitung sebagai uang yang akan kembali. Jumlah ini tidak dicatat sebagai pengeluaran.</string>
     <string name="circle_settle_owed">%1$s yang Anda terima tidak lagi dihitung sebagai uang yang harus dibayar. Jumlah ini tidak dicatat sebagai pemasukan.</string>
     <string name="circle_settle_confirm">Selesaikan</string>
     <string name="circle_settled_notice">Sudah diselesaikan</string>
     <string name="circle_unsettle">Hitung lagi</string>
-    <string name="circle_delete">Hapus kelompok</string>
-    <string name="circle_delete_title">Hapus kelompok ini?</string>
-    <string name="circle_delete_message">Kelompok ini dan pembayarannya akan dihapus, dan saldo dompet terkait kembali seperti tanpa kelompok ini. Kelompok yang sudah selesai boleh dibiarkan saja.</string>
-    <string name="circle_delete_failed">Tidak dapat menghapus kelompok.</string>
+    <string name="circle_delete">Hapus arisan</string>
+    <string name="circle_delete_title">Hapus arisan ini?</string>
+    <string name="circle_delete_message">Arisan ini dan pembayarannya akan dihapus, dan saldo dompet terkait kembali seperti tanpa arisan ini. Arisan yang sudah selesai boleh dibiarkan saja.</string>
+    <string name="circle_delete_failed">Tidak dapat menghapus arisan.</string>
 
     <!-- The form -->
     <string name="circle_name_label">Nama</string>
@@ -137,7 +137,7 @@
     <string name="circle_my_name_label">Nama Anda dalam daftar</string>
     <string name="cd_circle_remove_share">Hapus bagian: %1$s</string>
     <string name="circle_note_label">Catatan (opsional)</string>
-    <string name="error_circle_name">Beri nama kelompok ini.</string>
+    <string name="error_circle_name">Beri nama arisan ini.</string>
     <string name="error_circle_half">Jumlah ini tidak dapat dibagi dua sama besar.</string>
     <string name="error_circle_rounds">Masukkan angka dari %1$s sampai %2$s.</string>
     <string name="error_circle_rounds_paid">Putaran %1$s sudah memiliki pembayaran.</string>
@@ -150,5 +150,5 @@
     <string name="notify_circle_pay">%1$s: setor %2$s</string>
     <string name="notify_circle_got">%1$s: giliran Anda menerima %2$s</string>
     <string name="notify_circle_list">%1$s: %2$s belum dibayar</string>
-    <string name="notify_locked_circle">Ada yang jatuh tempo di kelompok tabungan</string>
+    <string name="notify_locked_circle">Ada yang jatuh tempo di arisan</string>
 </resources>
