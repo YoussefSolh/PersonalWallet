@@ -11,8 +11,11 @@ import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
+import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.Reminder
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.shortfall.Shortfall
 import com.youssefsolh.personalwallet.presentation.amounts.withSpokenAmounts
 import com.youssefsolh.personalwallet.presentation.alerts.cardDueText
 import com.youssefsolh.personalwallet.presentation.alerts.cardHints
@@ -20,7 +23,12 @@ import com.youssefsolh.personalwallet.presentation.cards.PayCardRoute
 import com.youssefsolh.personalwallet.presentation.navigation.OpenScreenActivity
 import com.youssefsolh.personalwallet.presentation.navigation.OutsideScreen
 import com.youssefsolh.personalwallet.presentation.planning.dueText
+import com.youssefsolh.personalwallet.presentation.shortfall.shortfallLines
+import com.youssefsolh.personalwallet.presentation.shortfall.shortfallTitle
+import com.youssefsolh.personalwallet.presentation.subscriptions.trialText
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.presentation.ui.common.uiText
+import java.math.BigDecimal
 import java.util.Locale
 
 /**
@@ -129,6 +137,31 @@ class ReminderNotifications(
 
     fun lockedLowBalance(accountIds: List<String>): NotificationCompat.Builder =
         locked(ReminderKind.LOW_BALANCE, R.string.notify_locked_low_balance).about(accountIds).setContentIntent(open(OutsideScreen.ALERTS))
+
+    /** Amounts are written with [money]. */
+    fun runsShort(shortfall: Shortfall, money: (BigDecimal, MoneyUnit) -> String): NotificationCompat.Builder {
+        val lines = shortfallLines(shortfall, locale) { amount, unit -> UiText.Plain(money(amount, unit)) }.map { it.asString(localized, drawnIcons) }
+        return builder(ReminderKind.RUNS_SHORT, shortfallTitle(shortfall).asString(localized, drawnIcons), lines.first(), hidden = R.string.notify_locked_short)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(speakable(lines.joinToString("\n"))))
+            .about(listOf(shortfall.subject.id))
+            .setContentIntent(open(OutsideScreen.RUNS_SHORT))
+    }
+
+    /** [ids] are those of what runs short, see Shortfall. */
+    fun lockedRunsShort(ids: List<String>): NotificationCompat.Builder =
+        locked(ReminderKind.RUNS_SHORT, R.string.notify_locked_short).about(ids).setContentIntent(open(OutsideScreen.RUNS_SHORT))
+
+    /** The free trial of a subscription ends, and then it costs [price]. */
+    fun trial(rule: RecurringTransaction, name: UiText, price: String): NotificationCompat.Builder {
+        val text = trialText(rule.trialEndsOn ?: 0, UiText.Plain(price), locale).asString(localized, drawnIcons)
+        return builder(ReminderKind.BILLS, uiText(R.string.subs_trial_ends, name).asString(localized, drawnIcons), text, hidden = R.string.notify_locked_trial)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(speakable(text)))
+            .about(listOf(rule.id))
+            .setContentIntent(open(OutsideScreen.SUBSCRIPTIONS))
+    }
+
+    fun lockedTrials(ruleIds: List<String>): NotificationCompat.Builder =
+        locked(ReminderKind.BILLS, R.string.notify_locked_trial).about(ruleIds).setContentIntent(open(OutsideScreen.SUBSCRIPTIONS))
 
     /** [entries] are the names and amounts of what was added by itself. */
     fun added(entries: List<Pair<UiText, String>>): NotificationCompat.Builder {

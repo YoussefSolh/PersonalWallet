@@ -149,7 +149,7 @@
 
     <!-- On the page about privacy -->
     <string name="privacy_reminders_title">Notifications</string>
-    <string name="privacy_reminders_text">Reminders show the names and amounts of bills, credit cards and debts in notifications, if your phone allows them, and the name and the balance of an account that is low. While app lock is on, they only say that something needs a look. They are made on this device; nothing is sent for them.</string>
+    <string name="privacy_reminders_text">Reminders show the names and amounts of bills, credit cards and debts in notifications, if your phone allows them, and the name and the balance of an account that is low, or what will be missing in it. While app lock is on, they only say that something needs a look. They are made on this device; nothing is sent for them.</string>
 
     <!-- What waits because the app has not been used for months, or the clock is wrong -->
     <plurals name="backlog_title">

@@ -13,13 +13,19 @@ import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
+import com.youssefsolh.personalwallet.domain.planned.PlannedItem
+import com.youssefsolh.personalwallet.domain.planned.PlannedItems
+import com.youssefsolh.personalwallet.domain.planned.PlannedSource
 import com.youssefsolh.personalwallet.domain.repository.BudgetRepository
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
+import com.youssefsolh.personalwallet.domain.shortfall.ObserveShortfallsUseCase
+import com.youssefsolh.personalwallet.domain.shortfall.Shortfall
 import com.youssefsolh.personalwallet.domain.usecase.GetBudgetStatusUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ObserveForecastUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ReportAmounts
 import com.youssefsolh.personalwallet.domain.util.LocalDays
+import com.youssefsolh.personalwallet.testutil.FakeDailyWork
 import com.youssefsolh.personalwallet.testutil.FakeForecastSettings
 import com.youssefsolh.personalwallet.testutil.FakePayDaySettings
 import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
@@ -29,6 +35,7 @@ import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import java.math.BigDecimal
 
@@ -73,13 +80,28 @@ class Household(private val time: FixedTime, monthStart: Int = 25) {
             budgetRepository, categoryRepository, store.currencyRepository,
             ReportAmounts(store.transactionRepository, store.walletRepository, store.currencyRepository), getPeriods
         ),
-        getPeriods, periodSettings, payDaySettings
+        getPeriods, periodSettings, payDaySettings, PlannedItems(setOf(Plans()))
     )
+
+    /** What another part of the app has planned. */
+    var items = emptyList<PlannedItem>()
+
+    private inner class Plans : PlannedSource {
+        override fun observe(now: () -> Long, until: Long): Flow<List<PlannedItem>> = flow { emit(items) }
+    }
+
+    val dailyWork = FakeDailyWork()
+    val observeShortfalls = ObserveShortfallsUseCase(
+        store.walletRepository, store.currencyRepository, categoryRepository, store.recurringRepository, store.personDebtRepository,
+        store.transactionRepository, dailyWork, PlannedItems(setOf(Plans()))
+    )
+
+    suspend fun shortfalls(now: String): List<Shortfall> = observeShortfalls { time.at(now) }.first()
 
     val forecastSettings = FakeForecastSettings()
     val observeForecast = ObserveForecastUseCase(
         store.walletRepository, store.currencyRepository, store.recurringRepository, store.personDebtRepository,
-        store.transactionRepository, getPeriods, forecastSettings
+        store.transactionRepository, getPeriods, forecastSettings, PlannedItems(setOf(Plans()))
     )
 
     suspend fun forecast(now: String): Forecast = observeForecast { time.at(now) }.first()

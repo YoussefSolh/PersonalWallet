@@ -7,6 +7,8 @@ import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.planned.PlannedItem
+import com.youssefsolh.personalwallet.domain.planned.PlannedItems
 import com.youssefsolh.personalwallet.domain.repository.BudgetRepository
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
@@ -72,7 +74,8 @@ class ObserveLeftUseCase @Inject constructor(
     private val getBudgetStatus: GetBudgetStatusUseCase,
     private val getPeriods: GetPeriodsUseCase,
     private val periodSettings: PeriodSettings,
-    private val payDaySettings: PayDaySettings
+    private val payDaySettings: PayDaySettings,
+    private val plannedItems: PlannedItems = PlannedItems.NONE
 ) {
     @OptIn(ExperimentalCoroutinesApi::class)
     operator fun invoke(now: () -> Long = System::currentTimeMillis): Flow<LeftOverview> = everyDay(now)
@@ -86,7 +89,8 @@ class ObserveLeftUseCase @Inject constructor(
         val categories: List<Category>,
         val rules: List<RecurringTransaction>,
         val debts: List<PersonDebtWithPayments>,
-        val later: List<Transaction> = emptyList()
+        val later: List<Transaction> = emptyList(),
+        val items: List<PlannedItem> = emptyList()
     )
 
     private class Choices(val payDay: PayDay?, val isMonthStartDayChosen: Boolean, val isOnHome: Boolean)
@@ -102,8 +106,9 @@ class ObserveLeftUseCase @Inject constructor(
         // From tomorrow on. It also emits when any other transaction has changed, and with it a budget
         transactionRepository.search(TransactionFilter(start = LocalDays.start(LocalDays.number(moment) + 1))),
         budgetRepository.getBudgets(),
-        periodSettings.monthStartDay
-    ) { records, later, _, _ -> records.copy(later = later) }
+        periodSettings.monthStartDay,
+        plannedItems.observe({ moment }, until = LocalDays.number(moment) + LONGEST)
+    ) { records, later, _, _, items -> records.copy(later = later, items = items) }
 
     private fun choices(): Flow<Choices> = combine(
         payDaySettings.payDay,
@@ -125,6 +130,7 @@ class ObserveLeftUseCase @Inject constructor(
                 later = records.later,
                 budgets = budgets.budgets,
                 budgetsWithoutRate = budgets.withoutRate,
+                items = records.items,
                 cards = records.wallets.filter { it.isCard }.associate { it.id to changesOf(it) },
                 periods = periods
             )
@@ -160,6 +166,9 @@ class ObserveLeftUseCase @Inject constructor(
     private companion object {
         /** So far ahead most people have to plan. */
         const val A_MONTH = 31L
+
+        /** No pay day is further away: an income once a year. */
+        const val LONGEST = 366L
     }
 }
 

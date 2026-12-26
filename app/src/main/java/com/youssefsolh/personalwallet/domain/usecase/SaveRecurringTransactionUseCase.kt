@@ -6,6 +6,7 @@ import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.toTransaction
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
+import com.youssefsolh.personalwallet.domain.subscriptions.SubscriptionRules
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.Recurrence
 import com.youssefsolh.personalwallet.domain.util.RuleSchedule
@@ -45,13 +46,16 @@ class SaveRecurringTransactionUseCase @Inject constructor(
      *
      * The number of [times] includes those that are over. A date that was skipped was one of them, but
      * not the dates of a pause: they are made up for at the end.
+     *
+     * Another amount of a subscription is its new price, and what it cost before is noted, unless [isSameCurrency] is false.
      */
     suspend fun update(
         rule: RecurringTransaction,
         keepSchedule: Boolean,
         now: Long,
         times: Int? = null,
-        isDateKept: Boolean = false
+        isDateKept: Boolean = false,
+        isSameCurrency: Boolean = true
     ): Result<Unit> = resultOf {
         requireRate(rule)
         transactionRunner.runInTransaction {
@@ -81,9 +85,21 @@ class SaveRecurringTransactionUseCase @Inject constructor(
 
                 else -> RuleSchedule(stored.startDate, stored.frequency, stored.nextIndex)
             }
-            val changed = rule.on(schedule, times)
-            recurringRepository.update(if (keepSchedule) changed else changed.copy(nextIndex = firstIndex(rule, schedule, now)))
+            val changed = rule.on(schedule, times).let { if (keepSchedule) it else it.copy(nextIndex = firstIndex(rule, schedule, now)) }
+            recurringRepository.update(if (isSameCurrency) changed.withPriceOf(stored) else changed)
         }
+    }
+
+    /** What the subscription cost before. The new price holds from the next date on. */
+    private fun RecurringTransaction.withPriceOf(stored: RecurringTransaction): RecurringTransaction {
+        if (!isSubscription || !stored.isSubscription) return this
+        val priced = SubscriptionRules.withPrice(stored, amount, stored.nextIndex)
+        val isNew = amount.compareTo(stored.amount) != 0
+        return copy(
+            previousAmount = priced.previousAmount,
+            // The form may have moved the next date
+            amountChangedOn = if (isNew && priced.amountChangedOn != null) LocalDays.number(nextDate) else priced.amountChangedOn
+        )
     }
 
     private fun RecurringTransaction.on(schedule: RuleSchedule, times: Int?): RecurringTransaction {

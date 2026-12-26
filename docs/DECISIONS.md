@@ -294,6 +294,51 @@ fine, but it should be made on purpose.
 - **The lowest point is that of the ends of months.** A low between two of them is what "Left until pay day" is for.
 - **It never sounds certain:** amounts are "about", the line is dashed, and there is no advice.
 
+## Before money runs short
+
+- **Only plans count**, never an estimate: recurring transactions, salaries and transfers included, bills of cards, debts the
+  user has to pay back by a day, entries for a later day, and what other parts of the app have planned. A warning that
+  turns out wrong is worse than none, because the next one is not believed. The page says that everyday spending is not in it.
+- **A day is looked at when it is over.** Salary and rent on one day are no shortfall. It looks 35 days ahead, from one salary to
+  the one after the next.
+- **It is about falling below zero, or below what the user wants to keep in the account**, after there was enough. An account that is below zero
+  already is not told of again. Below zero is worse: when both come, that is what is told.
+- **What waits for an answer counts for a week**, in both directions, and of a bill only its last date. After that it was most likely paid and
+  not entered, and it must not warn for ever. The same holds for the bill of a card and for a debt.
+- **What others owe the user does not count.** The page names it.
+- **All everyday money together is only told of when the accounts don't say it already**, on the same days and with no less.
+- **Which account pays a card or a debt is not known**, so they count against all everyday money of their currency together. With a
+  single account it is that one. A currency without everyday money is paid from that of the default currency, about.
+- **A card without a due day does not count**, because no day could be named.
+- **Cash is not looked at by itself**, unless it is all there is: it is filled up without a plan. It is part of the everyday money.
+- **Nothing is said about a wallet that has never held anything**: nobody has entered what is in it.
+- **Income that is not planned makes it doubtful.** When enough money that is in no plan came in at this time in both of the last two months, the
+  app can't know that anything is missing. Then it is only behind the bell and on the page, which say why, and neither on Home nor in a notification.
+- **Told once.** Everyday spending moves the day, so up to seven days earlier or later is the same event. It is another one when it moves further, when an account that should only
+  get low falls below zero, or when it comes back after more than a week. Somebody who has cleared it in the app is not told on the phone.
+- **What the app has added this morning still counts as to come**, so that the rent that empties the account is told of on that day at the latest.
+- **After three months without the app nothing is said**, as nothing is booked then either.
+- **Its switch begins like the one for low balances**: whoever has turned that off wants to hear of neither. It is for the phone; the app shows it anyway.
+- **It never says what to do.**
+- **One place for all plans:** a part of the app that plans payments of its own adds a `PlannedSource`. From then on they count in
+  the twelve months, in what is left until pay day and here. What a recurring transaction books must not be named there again.
+
+## Subscriptions
+
+- **A mark on a recurring expense, and nothing else.** Only the user sets it. The app suggests by category and by words, asks once for
+  each, and remembers a no on this phone. Purchases in instalments and paying back a loan can't be one.
+- **The cost is what the repetition adds up to**: 365 days, 52 or 26 weeks, 12 months. A month is a twelfth of the year. During a free trial the price
+  after it counts, because that is what it will cost. Paused and ended ones cost nothing.
+- **Another amount is a new price.** A bill that is no subscription costs something else every time, and its usual amount stays. The form says so
+  before it is saved, and undoing takes the price back as well.
+- **What the app has added by itself, and the user has corrected**, is offered as the new price. The entry does not know its rule, so this
+  needs a description and only one entry that fits.
+- **Only a price that was paid is noted as the old one.** Correcting a slip is no change, going back to the old price removes the note, and an
+  account in another currency starts without one.
+- **"Cancelled" ends the rule and keeps it**, with all that was booked. Its form takes that back at any time.
+- **The end of a free trial is told of once, from three days before**, also when it was entered late. It goes with the switch for bills.
+- **The Planning tab shows the line only to whoever has one** or something that looks like one. The switch is in the form of every recurring expense.
+
 ## Two exchange rates
 
 - **The first rate is the one that updates replace, the second belongs to the user.** Everything converts with the one

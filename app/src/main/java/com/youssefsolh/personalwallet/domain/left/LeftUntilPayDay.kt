@@ -7,6 +7,7 @@ import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.planned.PlannedItem
 import com.youssefsolh.personalwallet.domain.util.CardBill
 import java.math.BigDecimal
 import java.math.MathContext
@@ -111,6 +112,9 @@ data class PlannedMoney(
 
         /** The bill of a credit card. Null when nobody knows when it is due, and all that is owed counts. */
         data class Card(val card: Wallet, val bill: CardBill?) : Source
+
+        /** From a part of the app that has a plan of its own. */
+        data class Item(val item: PlannedItem) : Source
     }
 }
 

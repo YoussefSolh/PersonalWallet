@@ -205,6 +205,8 @@ private fun AlertPicture(alert: Alert) = when (val subject = alert.subject) {
     is Alert.Subject.CardExpiry -> AccountAvatar(AccountIcon.DEBIT_CARD, size = 36.dp)
     is Alert.Subject.Interest -> AccountAvatar(subject.account.accountIcon, size = 36.dp)
     is Alert.Subject.LowBalance -> AccountAvatar(subject.account.accountIcon, size = 36.dp)
+    is Alert.Subject.RunsShort -> IconInShape(R.drawable.symbol_account_balance_wallet, quietColors, size = 36.dp)
+    is Alert.Subject.Trial -> IconInShape(R.drawable.symbol_event_repeat, quietColors, size = 36.dp)
     is Alert.Subject.Bill -> IconInShape(R.drawable.symbol_event_repeat, quietColors, size = 36.dp)
     is Alert.Subject.Debt -> IconInShape(R.drawable.symbol_handshake, quietColors, size = 36.dp)
     is Alert.Subject.Budget -> IconInShape(R.drawable.symbol_pie_chart, quietColors, size = 36.dp)

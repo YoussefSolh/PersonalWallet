@@ -154,7 +154,7 @@
 
     <!-- On the page about privacy -->
     <string name="privacy_reminders_title">Notificações</string>
-    <string name="privacy_reminders_text">Os lembretes mostram em notificações os nomes e valores de contas a pagar, cartões de crédito e dívidas, e o nome e o saldo de uma conta com saldo baixo, se o seu celular permitir. Com o bloqueio do app ativado, eles só dizem que algo precisa de atenção. São criados neste dispositivo; nada é enviado.</string>
+    <string name="privacy_reminders_text">Os lembretes mostram em notificações os nomes e valores de contas a pagar, cartões de crédito e dívidas, e o nome e o saldo de uma conta com saldo baixo, ou o que vai faltar nela, se o seu celular permitir. Com o bloqueio do app ativado, eles só dizem que algo precisa de atenção. São criados neste dispositivo; nada é enviado.</string>
 
     <!-- What waits because the app has not been used for months, or the clock is wrong -->
     <plurals name="backlog_title">
