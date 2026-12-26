@@ -46,6 +46,12 @@ class GuideTargets {
     var bounds by mutableStateOf<Rect?>(null)
         private set
 
+    /** How much of it is in sight. */
+    var sight by mutableStateOf(Sight.NONE)
+        private set
+
+    enum class Sight { NONE, PART, WHOLE }
+
     /** Counts how often the user has left the place that is wanted, after writing something there. */
     var timesLeft by mutableStateOf(0)
         private set
@@ -86,7 +92,8 @@ class GuideTargets {
 
     fun want(target: GuideTarget?) {
         wanted = target
-        bounds = places[target]?.boundsNow()
+        bounds = null
+        places[target]?.let { node -> node.coordinatesNow()?.let { onPlaced(node, it) } }
     }
 
     /** Looks for the target, also further down in the list of the page. False when it is nowhere. */
@@ -128,7 +135,15 @@ class GuideTargets {
     }
 
     internal fun onPlaced(node: GuideTargetNode, coordinates: LayoutCoordinates) {
-        if (wanted == node.target && places[node.target] === node) bounds = coordinates.boundsInRoot()
+        if (wanted != node.target || places[node.target] !== node) return
+        val visible = coordinates.boundsInRoot()
+        bounds = visible
+        sight = when {
+            visible.isEmpty -> Sight.NONE
+            // Less than a pixel is only rounding
+            visible.height < coordinates.size.height - 1 || visible.width < coordinates.size.width - 1 -> Sight.PART
+            else -> Sight.WHOLE
+        }
     }
 
     internal fun onLeft(node: GuideTargetNode) {
@@ -255,5 +270,5 @@ internal class GuideTargetNode(var target: GuideTarget, private var done: Any?) 
         if (hadFocus && !hasFocus) targets?.onLeft(this)
     }
 
-    fun boundsNow(): Rect? = if (isAttached) requireLayoutCoordinates().takeIf { it.isAttached }?.boundsInRoot() else null
+    fun coordinatesNow(): LayoutCoordinates? = if (isAttached) requireLayoutCoordinates().takeIf { it.isAttached } else null
 }

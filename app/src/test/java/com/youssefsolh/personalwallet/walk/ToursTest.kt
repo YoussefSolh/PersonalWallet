@@ -118,7 +118,9 @@ class ToursTest {
         says(R.string.guide_wallet_save)
         app.tap(R.string.add_wallet_submit)
 
-        rule.waitUntil(WholeApp.TIMEOUT_MS) { currencyOf("My bank") == "NOK" }
+        // The next step comes when the wallet was saved
+        says(R.string.guide_expense)
+        assertThat(currencyOf("My bank")).isEqualTo("NOK")
         enterAnExpense()
         // Without a rate the crowns are not in the total
         app.see("96.50")
@@ -162,7 +164,11 @@ class ToursTest {
         assertThat(app.askedPermissions).isEmpty()
         app.tap(R.string.guide_done)
         // It was held back until now: the user has entered a due day
-        rule.waitUntil(WholeApp.TIMEOUT_MS) { app.askedPermissions.isNotEmpty() }
+        rule.waitUntil(WholeApp.TIMEOUT_MS) {
+            // The main thread of these tests works only while somebody waits for it
+            rule.waitForIdle()
+            app.askedPermissions.isNotEmpty()
+        }
     }
 
     @Test

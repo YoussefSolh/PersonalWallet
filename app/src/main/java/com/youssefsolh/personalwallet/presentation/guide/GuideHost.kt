@@ -147,7 +147,7 @@ private fun RunningTour(
             target = bounds,
             actions = GuideBubbleActions(viewModel::next, viewModel::nextStep, viewModel::end)
         )
-        BringIntoView(move.target, targets)
+        BringIntoView(move.target, targets, canBeScrolled = move.action in SCROLLED_BY_THE_USER)
     } else if (place?.isForm == true || targets.isPaused) {
         // Nothing may lie over the button that saves it. Closed, it leads back by itself
         return
@@ -203,17 +203,26 @@ private fun GoOnWhenDone(progress: GuideProgress, key: Any, isReady: Boolean, ta
     }
 }
 
-/** Again whenever there is more or less room, because the phone was turned or the keyboard has come or gone. */
+/** Places in which the user can scroll. Whoever does wants to see another part of them, and is left alone until nothing is in sight. */
+private val SCROLLED_BY_THE_USER = setOf(GuideAction.FILL, GuideAction.CHOOSE, GuideAction.TRY)
+
+/**
+ * Again whenever there is more or less room, because the phone was turned or the keyboard has come or gone, and when the
+ * page has grown and pushed it away: under the dark layer nobody could scroll back to it.
+ */
 @OptIn(FlowPreview::class)
 @Composable
-private fun BringIntoView(target: GuideTarget?, targets: GuideTargets) {
+private fun BringIntoView(target: GuideTarget?, targets: GuideTargets, canBeScrolled: Boolean) {
     if (target == null) return
     val window = rememberUpdatedState(LocalWindowInfo.current.containerSize)
     val keyboard = WindowInsets.ime
     val density = LocalDensity.current
-    LaunchedEffect(target, keyboard, density) {
+    LaunchedEffect(target, keyboard, density, canBeScrolled) {
         targets.bringIntoView(target)
-        snapshotFlow { window.value to keyboard.getBottom(density) }.debounce(KEYBOARD_COMES_MS).collect { targets.bringIntoView(target) }
+        snapshotFlow {
+            val isLost = targets.sight == GuideTargets.Sight.NONE || (!canBeScrolled && targets.sight == GuideTargets.Sight.PART)
+            Triple(window.value, keyboard.getBottom(density), isLost)
+        }.debounce(KEYBOARD_COMES_MS).collect { targets.bringIntoView(target) }
     }
 }
 

@@ -26,6 +26,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.core.content.getSystemService
+import androidx.datastore.preferences.core.edit
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.WorkManager
 import com.youssefsolh.personalwallet.MainActivity
@@ -67,7 +68,11 @@ class WholeApp(private val rule: ComposeTestRule, private val timeoutMs: Long = 
         every { DatabaseModule.provideWalletDatabase(any()) } returns database
         // On a phone it is started by a provider, and there is none in these tests
         every { WorkManager.getInstance(any()) } returns mockk(relaxed = true)
-        runBlocking { UserPreferences(context, context.dataStore).setAppLockEnabled(false) }
+        runBlocking {
+            // The settings outlive a test, and what one has been asked for before would never be asked for again
+            context.dataStore.edit { it.clear() }
+            UserPreferences(context, context.dataStore).setAppLockEnabled(false)
+        }
     }
 
     override fun after() {
