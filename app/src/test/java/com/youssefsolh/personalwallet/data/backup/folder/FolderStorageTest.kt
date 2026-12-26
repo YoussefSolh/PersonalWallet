@@ -423,4 +423,13 @@ class FolderStorageTest {
         const val DAY = 86_400_000L
         const val TIME = 1_798_101_015_000L
     }
+
+    @Test
+    fun `the name of a backup tells whether it is locked`() = runBlocking<Unit> {
+        val storage = storage(folder())
+        for ((time, isLocked) in listOf(TIME to false, TIME + 60_000 to true)) {
+            storage.add("content".toByteArray(), time, isLocked)
+            assertThat(storage.backups().maxBy { it.time }.isLocked).isEqualTo(isLocked)
+        }
+    }
 }

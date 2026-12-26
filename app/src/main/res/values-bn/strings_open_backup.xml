@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restore_open_warning">এই ব্যাকআপটি লক করা নয়, যদিও আপনার ব্যাকআপগুলো পাসওয়ার্ড দিয়ে লক করা। পাসওয়ার্ড দেওয়ার আগের হলে ঠিক আছে। না হলে অন্য কেউ এটি তৈরি করে বা বদলে থাকতে পারেন।</string>
+    <string name="restore_open_contents">ব্যাকআপটি %1$s-এর। ওয়ালেট: %2$d। লেনদেন: %3$d।</string>
+</resources>

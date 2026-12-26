@@ -13,13 +13,12 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * Whether the app lock is on.
+ * A switch that protects something and has to stay on: the app lock, or the one that hides all amounts.
  *
- * A damaged settings file is replaced by an empty one, and nobody may get past the lock that way.
- * So there is also a [note]: a file of its own that exists as long as the lock is on. It counts
- * when the settings have no answer.
+ * A damaged settings file is replaced by an empty one, and that must not turn it off. So there is also a [note]: a file
+ * of its own that exists as long as the switch is on. It counts when the settings have no answer.
  */
-internal class AppLockSetting(
+internal class NotedSwitch(
     private val settings: DataStore<Preferences>,
     private val key: Preferences.Key<Boolean>,
     private val note: File
@@ -27,7 +26,7 @@ internal class AppLockSetting(
     val enabled: Flow<Boolean> = settings.data
         .map { it[key] }
         .distinctUntilChanged()
-        // Also written here: the lock may have been turned on before there was a note
+        // Also written here: it may have been turned on before there was a note
         .map { stored -> stored?.also(::writeNote) ?: note.exists() }
         .flowOn(Dispatchers.IO)
 
@@ -39,6 +38,6 @@ internal class AppLockSetting(
     /** The settings are what counts, so a failure here can wait for the next time they are read. */
     private fun writeNote(enabled: Boolean) {
         runCatching { if (enabled) note.createNewFile() else note.delete() }
-            .onFailure { Log.w("AppLockSetting", "Writing the note failed", it) }
+            .onFailure { Log.w("NotedSwitch", "Writing the note failed", it) }
     }
 }

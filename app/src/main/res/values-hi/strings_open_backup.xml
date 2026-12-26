@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restore_open_warning">यह बैकअप लॉक नहीं है, जबकि आपके बैकअप पासवर्ड से लॉक होते हैं। अगर यह पासवर्ड से पहले का है, तो कोई बात नहीं। नहीं तो हो सकता है कि इसे किसी और ने बनाया या बदला हो।</string>
+    <string name="restore_open_contents">यह बैकअप %1$s का है। वॉलेट: %2$d। लेन-देन: %3$d।</string>
+</resources>

@@ -166,4 +166,14 @@ class BackupFilesTest {
         assertThat(runBlocking { files.read(file) }.isFailure).isTrue()
         assertThat(runBlocking { files.write(file, backup) }.isFailure).isTrue()
     }
+
+    @Test
+    fun `it says of a backup whether it is locked`() = runBlocking<Unit> {
+        for (isLocked in listOf(false, true)) {
+            if (isLocked) lock.turnOn("a password".toCharArray())
+            val content = java.io.ByteArrayOutputStream().also { out -> lock.seal(out).use { BackupFormat.write(backupOf(1), it) } }.toByteArray()
+            assertThat(files.isLocked(content)).isEqualTo(isLocked)
+            assertThat(files.open(content, "a password".toCharArray()).getOrThrow().isLocked).isEqualTo(isLocked)
+        }
+    }
 }

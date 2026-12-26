@@ -120,7 +120,7 @@ class AppWithoutScreens(private val folder: File, val name: String = "app") : Cl
         settings, File(folder, name).apply { mkdirs() }, FormerAccounts(context, settings, userData, database)
     )
     val preferences = UserPreferences(context, settings)
-    val reminders = ReminderSettingsStore(settings)
+    val reminders = ReminderSettingsStore(settings, FakeKeyVault())
     val runner = RoomTransactionRunner(database, owner)
 
     val wallets = WalletRepositoryImpl(database.walletDao(), database.currencyDao(), owner)

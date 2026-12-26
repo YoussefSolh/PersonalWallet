@@ -338,4 +338,16 @@ class BackupScreensTest {
         rule.waitForIdle()
         assertThat(lines()).isEqualTo(1)
     }
+
+    @Test
+    fun `a backup that should be locked is asked about, and on a new phone nothing is said about data that goes`() {
+        restore = BackupSampleData.restoreOpen
+        hasData = false
+        showRestore()
+        fun lines(text: String) = rule.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().size
+        assertThat(lines("This backup is not locked")).isEqualTo(1)
+        assertThat(lines("It replaces your wallets")).isEqualTo(0)
+        inDialog("Restore").performClick()
+        assertThat(done).containsExactly("replace true")
+    }
 }

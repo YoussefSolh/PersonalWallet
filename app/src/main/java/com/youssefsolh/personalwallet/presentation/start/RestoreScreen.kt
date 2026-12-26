@@ -290,16 +290,18 @@ private fun DriveToRestoreFrom(account: String, state: RestoreUiState, hasData: 
     }
 }
 
-/** Asks before the data on this phone is replaced. */
+/** Asks before the data on this phone is replaced, and before a backup is taken that should be locked and is not. */
 @Composable
 private fun ReplaceDialog(backup: PickedBackup, onAnswer: (Boolean) -> Unit) {
-    val message = stringResource(
-        R.string.restore_file_confirm_message,
-        formatDateTime(backup.timestamp),
-        backup.walletCount,
-        backup.transactionCount,
-        BackupRepository.KEEP_REPLACED_DATA_DAYS
-    )
+    val date = formatDateTime(backup.timestamp)
+    val message = if (backup.replacesData) {
+        stringResource(
+            R.string.restore_file_confirm_message, date, backup.walletCount, backup.transactionCount, BackupRepository.KEEP_REPLACED_DATA_DAYS
+        )
+    } else {
+        stringResource(R.string.restore_open_contents, date, backup.walletCount, backup.transactionCount)
+    }
+    val warning = if (backup.isUnexpectedlyOpen) stringResource(R.string.restore_open_warning) else null
     val photos = when {
         backup.photoCount == 0 -> null
         backup.photosComeAlong -> stringResource(R.string.restore_photos_along, backup.photoCount)
@@ -307,9 +309,9 @@ private fun ReplaceDialog(backup: PickedBackup, onAnswer: (Boolean) -> Unit) {
     }
     ConfirmDialog(
         title = stringResource(R.string.restore_confirm_title),
-        message = listOfNotNull(message, if (backup.setsReminders) stringResource(R.string.restore_confirm_reminders) else null, photos).joinToString("\n\n"),
+        message = listOfNotNull(warning, message, if (backup.setsReminders) stringResource(R.string.restore_confirm_reminders) else null, photos).joinToString("\n\n"),
         confirmLabel = stringResource(R.string.restore_confirm),
-        destructive = true,
+        destructive = backup.replacesData || backup.isUnexpectedlyOpen,
         onConfirm = { onAnswer(true) },
         onDismiss = { onAnswer(false) }
     )

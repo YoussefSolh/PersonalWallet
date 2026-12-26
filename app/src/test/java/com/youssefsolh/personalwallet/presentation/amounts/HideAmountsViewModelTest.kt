@@ -21,6 +21,8 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
 import java.io.IOException
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -30,7 +32,11 @@ class HideAmountsViewModelTest {
     val shownAmounts = ShownAmounts()
 
     private val dispatcher: TestDispatcher = StandardTestDispatcher()
+    @get:Rule
+    val folder = TemporaryFolder()
+
     private val settings = MemorySettings()
+    private val note by lazy { File(folder.root, "hidden") }
     private val notifier: ReminderNotifier = mockk(relaxed = true)
 
     @Before
@@ -41,20 +47,20 @@ class HideAmountsViewModelTest {
 
     @Test
     fun `amounts are shown until the user hides them, and it stays that way`() = runTest(dispatcher) {
-        assertThat(HiddenAmountsStore(settings).areHidden.first()).isFalse()
+        assertThat(HiddenAmountsStore(settings, note).areHidden.first()).isFalse()
 
-        val viewModel = HideAmountsViewModel(HiddenAmountsStore(settings), notifier)
+        val viewModel = HideAmountsViewModel(HiddenAmountsStore(settings, note), notifier)
         viewModel.setHidden(true)
         // Before anything has been written
         assertThat(areAmountsHidden).isTrue()
         verify(exactly = 1) { notifier.coverNames() }
         testScheduler.advanceUntilIdle()
-        assertThat(HiddenAmountsStore(settings).areHidden.first()).isTrue()
+        assertThat(HiddenAmountsStore(settings, note).areHidden.first()).isTrue()
 
         viewModel.setHidden(false)
         testScheduler.advanceUntilIdle()
         assertThat(areAmountsHidden).isFalse()
-        assertThat(HiddenAmountsStore(settings).areHidden.first()).isFalse()
+        assertThat(HiddenAmountsStore(settings, note).areHidden.first()).isFalse()
         verify(exactly = 1) { notifier.coverNames() }
     }
 
@@ -66,5 +72,13 @@ class HideAmountsViewModelTest {
         testScheduler.advanceUntilIdle()
 
         assertThat(areAmountsHidden).isTrue()
+    }
+
+    @Test
+    fun `they stay hidden when the settings have lost everything`() = runTest(dispatcher) {
+        HiddenAmountsStore(settings, note).setHidden(true)
+        assertThat(HiddenAmountsStore(MemorySettings(), note).areHidden.first()).isTrue()
+        HiddenAmountsStore(settings, note).setHidden(false)
+        assertThat(HiddenAmountsStore(MemorySettings(), note).areHidden.first()).isFalse()
     }
 }

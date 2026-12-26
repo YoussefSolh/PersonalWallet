@@ -77,7 +77,7 @@ class TestPhone(private val name: String, private val space: File, startsAt: Lon
     private val runner = RoomTransactionRunner(database, owner)
     private val settings = MemorySettings()
     val preferences = UserPreferences(context, settings)
-    val reminders = ReminderSettingsStore(settings)
+    val reminders = ReminderSettingsStore(settings, FakeKeyVault())
     val records = BackupRecords(settings)
     val checkRecord = CheckRecordStore(settings)
     val photoStore = photoStoreIn(File(space, "photos"))

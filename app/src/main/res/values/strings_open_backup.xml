@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Before a backup without a password is restored, where backups usually have one -->
+    <string name="restore_open_warning">This backup is not locked, although your backups are locked with a password. That is fine if it is older than the password. If not, somebody else may have made or changed it.</string>
+    <!-- What is in it. %1$s is a date with the time -->
+    <string name="restore_open_contents">The backup is from %1$s. Wallets: %2$d. Transactions: %3$d.</string>
+</resources>

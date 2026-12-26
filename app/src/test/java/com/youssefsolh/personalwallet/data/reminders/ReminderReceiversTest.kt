@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.data.reminders
 
 import android.app.Application
+import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
 import android.os.Looper
@@ -122,5 +123,21 @@ class ReminderReceiversTest {
 
         assertThat(worker(ReminderWorker.DAILY, attempt = 3).doWork()).isEqualTo(ListenableWorker.Result.success())
         coVerify(exactly = 1) { app.planner.plan(any(), any()) }
+    }
+
+    @Test
+    fun `nothing is booked while the phone is locked`() {
+        val keyguard = shadowOf(app.getSystemService(KeyguardManager::class.java))
+        fun tapBoth() = ReminderAction.entries.forEach { ReminderActionReceiver.pendingIntent(app, it, "power", 3).send() }
+        keyguard.setIsDeviceLocked(true)
+        tapBoth()
+        shadowOf(Looper.getMainLooper()).idle()
+        eventually { coVerify(exactly = 1) { app.answers.answer(ReminderAction.LATER, "power", 3, any()) } }
+        coVerify(exactly = 0) { app.answers.answer(ReminderAction.ADD, any(), any(), any()) }
+
+        keyguard.setIsDeviceLocked(false)
+        tapBoth()
+        shadowOf(Looper.getMainLooper()).idle()
+        eventually { coVerify(exactly = 1) { app.answers.answer(ReminderAction.ADD, "power", 3, any()) } }
     }
 }

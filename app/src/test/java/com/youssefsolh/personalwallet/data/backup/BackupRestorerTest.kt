@@ -12,6 +12,7 @@ import com.youssefsolh.personalwallet.testutil.FakeStorage
 import com.youssefsolh.personalwallet.testutil.MemorySettings
 import io.mockk.coEvery
 import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -98,5 +99,35 @@ class BackupRestorerTest {
 
     private companion object {
         const val NOW = 1_000L
+    }
+
+    private fun StoredBackup.isLocked(isLocked: Boolean?) {
+        val content = storage.backups.remove(storage.backups.keys.first { it.key == key })!!
+        storage.backups[copy(isLocked = isLocked)] = content
+    }
+
+    @Test
+    fun `other backups there are known to be locked by their names, or else by how they begin`() = runTest {
+        every { files.isLocked(any()) } answers { firstArg<ByteArray>().decodeToString() == "b2" }
+        assertThat(restorer.hasLockedNeighbors(kept)).isFalse()
+        assertThat(restorer.hasLockedNeighbors(BackupSource.File(file))).isFalse()
+
+        // Only the nearest in time are read
+        for (time in 1L..6) storage.put("b$time", time)
+        assertThat(restorer.hasLockedNeighbors(kept)).isFalse()
+        assertThat(storage.calls.filter { it.startsWith("read") }).containsExactly("read b6", "read b5", "read b4").inOrder()
+        storage.backups.keys.removeAll { it.name in setOf("b6", "b5") }
+        assertThat(restorer.hasLockedNeighbors(kept)).isTrue()
+
+        storage.calls.clear()
+        storage.backups.keys.first { it.name == "b1" }.isLocked(true)
+        assertThat(restorer.hasLockedNeighbors(kept)).isTrue()
+        assertThat(storage.calls).containsExactly("list")
+    }
+
+    @Test
+    fun `a place that gives no answer is no reason to keep a backup back`() = runTest {
+        storage.before = { throw DomainException(DomainError.FOLDER_NO_ANSWER) }
+        assertThat(restorer.hasLockedNeighbors(kept)).isFalse()
     }
 }

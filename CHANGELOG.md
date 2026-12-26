@@ -19,6 +19,10 @@ What each version means for the people who use the app. The form follows
 
 ### Changed
 
+- A backup that is not locked, although this phone or the place it comes from has locked ones, is only restored after a question.
+- Before Android 12, "Add" in the notification of a bill opens the bill in the app. "Later" asks for the phone to be unlocked
+  from Android 12 on.
+- Hidden amounts stay hidden when the settings of the app can't be read.
 - With drawn icons, the names of savings goals no longer begin with an emoji, on the screens and in notifications. If you
   have chosen emoji, they stay.
 - If a sentence names a currency that several countries have, such as dinars or dollars, and it isn't clear which one you
