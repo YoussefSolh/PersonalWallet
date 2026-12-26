@@ -18,14 +18,18 @@ class AddTransactionUseCase @Inject constructor(
 ) {
     private val fees = TransferFees(transactionRepository, balanceUpdater)
 
-    /** [fee] is what a transfer cost, in the currency of the wallet it leaves. Zero is the same as none. */
-    suspend operator fun invoke(transaction: Transaction, fee: BigDecimal? = null): Result<Unit> = resultOf {
+    /**
+     * [fee] is what a transfer cost, in the currency of the wallet it leaves. Zero is the same as none. [answers] is the
+     * interest that the app has asked for with a form: whatever the user made of that, it is settled.
+     */
+    suspend operator fun invoke(transaction: Transaction, fee: BigDecimal? = null, answers: AnsweredInterest? = null): Result<Unit> = resultOf {
         transactionRunner.runInTransaction {
             val toSave = balanceUpdater.prepare(transaction).requireStorable()
             transactionRepository.insertTransaction(toSave)
             balanceUpdater.withoutOverdrawingGoals(toSave) { balanceUpdater.apply(toSave) }
             // Found at the bank together with its transfer
             if (fee != null && fee.signum() > 0) fees.add(toSave, fee, isChecked = toSave.isChecked)
+            if (answers != null) balanceUpdater.settleInterest(answers)
         }
     }
 

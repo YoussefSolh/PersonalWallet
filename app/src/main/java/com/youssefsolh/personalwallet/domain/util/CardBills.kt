@@ -132,10 +132,12 @@ object CardBills {
     private fun startOf(card: Wallet, today: Long): List<CardChange> {
         val day = minOf(LocalDays.number(card.createdAt), today)
         val calendar = calendarOf(card)
-        val onBill = card.openingOnBill?.min(card.openingBalance.negate())?.takeIf { it.signum() > 0 }
-        if (calendar == null || onBill == null) return listOf(CardChange(day, card.openingBalance))
+        val owed = card.openingBalance.negate()
+        if (calendar == null || card.openingOnBill == null || owed.signum() <= 0) return listOf(CardChange(day, card.openingBalance))
+        val onBill = card.openingOnBill.min(owed).max(BigDecimal.ZERO)
         val billed = lastMadeBy(day, calendar)
-        return listOf(CardChange(billed, onBill.negate()), CardChange(day, card.openingBalance + onBill))
+        // The rest is on the bill after that one, also when that one is made today
+        return listOf(CardChange(billed, onBill.negate()), CardChange(maxOf(day, billed + 1), onBill - owed))
     }
 
     /** When the bill was made that somebody has in front of them on [day]. */

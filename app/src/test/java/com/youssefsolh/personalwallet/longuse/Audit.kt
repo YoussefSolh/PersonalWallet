@@ -248,7 +248,7 @@ class Audit(private val app: AppWithoutScreens, private val clock: PhoneClock) {
             val isEntered = books.entries.any {
                 it["type"] == "INCOME" && it["toWalletId"] == account["id"] && it["categoryId"] == "income_interest" &&
                     dayOf(it.time("timestamp")) in last.minusDays(7)..next.minusDays(8)
-            }
+            } || account["interestSettledUntil"]?.let { it.toLong() >= last.toEpochDay() } == true
             assertWithMessage("Interest of ${account["name"]} to enter").that(outlook.toEnter?.amount?.stripTrailingZeros())
                 .isEqualTo(due.takeIf { it.signum() > 0 && !isEntered }?.stripTrailingZeros())
         }

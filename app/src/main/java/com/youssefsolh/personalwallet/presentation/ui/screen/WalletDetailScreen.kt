@@ -175,6 +175,7 @@ fun WalletDetailScreen(
         account = account,
         accountActions = AccountActions(
             onEnterInterest = { onOpen(enterInterest(walletId, it)) },
+            onInterestIsThere = accountViewModel::onInterestIsThere,
             onOpenCard = { onOpen(DebitCardRoute(cardId = it.id)) },
             onAddCard = { onOpen(DebitCardRoute(walletId = walletId)) },
             onIsDebitCard = { onOpen(DebitCardRoute(insteadOf = walletId)) }

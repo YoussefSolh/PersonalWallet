@@ -36,6 +36,8 @@ import com.youssefsolh.personalwallet.presentation.ui.icons.AccountIcon
 /** What the page of an account can ask for. */
 class AccountActions(
     val onEnterInterest: (ExpectedInterest) -> Unit = {},
+    /** The user has entered it under another name, or it is in the balance. */
+    val onInterestIsThere: (AccountInterest, ExpectedInterest) -> Unit = { _, _ -> },
     val onOpenCard: (DebitCard) -> Unit = {},
     val onAddCard: () -> Unit = {},
     /** This wallet is a debit card in truth. */
@@ -72,6 +74,12 @@ private fun InterestCard(interest: AccountInterest, actions: AccountActions) {
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
                 ) { Text(stringResource(R.string.interest_enter)) }
+                TextButton(
+                    onClick = { actions.onInterestIsThere(interest, due) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                ) { Text(stringResource(R.string.interest_is_there)) }
             }
             Column(Modifier.semantics(mergeDescendants = true) {}) {
                 Text(stringResource(R.string.interest_next, dayText(next.day)), style = MaterialTheme.typography.titleSmall)

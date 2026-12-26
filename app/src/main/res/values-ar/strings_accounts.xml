@@ -37,6 +37,8 @@
     <string name="interest_next">الفوائد التالية في %1$s</string>
     <string name="interest_about">حوالي %1$s</string>
     <string name="interest_enter">إدخال الفوائد</string>
+    <string name="interest_is_there">أُدخلت من قبل</string>
+    <string name="interest_settled">فوائد %1$s موجودة في الحساب</string>
     <string name="interest_explained">بالتقريب وقبل الضريبة. قد يحسب بنكك بطريقة مختلفة. يأخذ التطبيق رصيد نهاية كل يوم، مضروبًا في المعدل، ومقسومًا على 365.</string>
     <string name="debit_card_title">بطاقة خصم</string>
     <string name="debit_cards_title">بطاقات الخصم</string>

@@ -17,7 +17,7 @@ class SoundAccountsTest {
 
     private val savings = Wallet(
         id = "s", name = "Savings", balance = BigDecimal("100"), accountType = AccountType.SAVINGS_ACCOUNT, interestRate = BigDecimal("2.75"),
-        interestEvery = InterestPeriod.QUARTER, interestDay = 31, interestMonth = 12, isEveryday = false, lowBalance = BigDecimal("50"),
+        interestEvery = InterestPeriod.QUARTER, interestDay = 31, interestMonth = 12, interestSettledUntil = 20_500, isEveryday = false, lowBalance = BigDecimal("50"),
         cardReminders = """{"days":[3]}""", openingOnBill = BigDecimal("5")
     )
     private val bank = Wallet(id = "b", name = "Bank", balance = BigDecimal("10"))
@@ -55,7 +55,7 @@ class SoundAccountsTest {
     @Test
     fun `a file can't bring rates, days and cards that can't be`() {
         val strange = savings.copy(
-            interestRate = BigDecimal("-1"), interestDay = 32, interestMonth = 13, cardReminders = "x".repeat(3_000), openingOnBill = BigDecimal("-1")
+            interestRate = BigDecimal("-1"), interestDay = 32, interestMonth = 13, interestSettledUntil = 1_798_110_000_000, cardReminders = "x".repeat(3_000), openingOnBill = BigDecimal("-1")
         )
         val refund = lunch.copy(id = "r", type = TransactionType.INCOME, fromWalletId = null, toWalletId = "b")
         val sound = backup.copy(
@@ -66,7 +66,7 @@ class SoundAccountsTest {
             )
         ).withSoundAccounts()
         with(sound.wallets.first()) {
-            assertThat(listOf(interestRate, interestDay, interestMonth, cardReminders, openingOnBill).filterNotNull()).isEmpty()
+            assertThat(listOf(interestRate, interestDay, interestMonth, interestSettledUntil, cardReminders, openingOnBill).filterNotNull()).isEmpty()
             assertThat(balance).isEqualTo(BigDecimal("100"))
         }
         assertThat(sound.debitCards.single().expiry).isNull()

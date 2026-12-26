@@ -189,6 +189,15 @@ class CardBillsTest {
         // Added on the very day of a bill, it is that one and not the one of the month before
         val sameDay = card(start = "-80", since = "2026-03-05T18:00").copy(openingOnBill = BigDecimal("80"))
         assertThat(sameDay.bills("2026-03-05")).containsExactly("2026-03-05 to 2026-03-20: 80 open of 80")
+        val onThatDay = card(start = "-200", since = "2026-03-05T18:00")
+        assertThat(onThatDay.copy(openingOnBill = BigDecimal("50")).bills("2026-03-06"))
+            .containsExactly("2026-03-05 to 2026-03-20: 50 open of 50", "2026-04-05 to 2026-04-20: 150 open of 150").inOrder()
+        for (today in listOf("2026-03-05", "2026-03-06")) {
+            assertThat(onThatDay.copy(openingOnBill = BigDecimal.ZERO).on(today).due.signum()).isEqualTo(0)
+            assertThat(onThatDay.copy(openingOnBill = BigDecimal.ZERO).bills(today)).contains("2026-04-05 to 2026-04-20: 200 open of 200")
+        }
+        // Somebody who had paid in advance is asked nothing
+        assertThat(card(start = "15").copy(openingOnBill = BigDecimal.ZERO).on("2026-03-10").credit).isEqualTo(BigDecimal("15"))
         // Without the days there is no bill that it could be on
         assertThat(card(statement = null, start = "-80").copy(openingOnBill = BigDecimal("80")).on("2026-03-10").owed).isEqualTo(BigDecimal("80"))
     }

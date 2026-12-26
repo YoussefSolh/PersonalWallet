@@ -53,7 +53,9 @@ data class AddTransactionRoute(
     val categoryId: String? = null,
     val day: Long? = null,
     val toWalletId: String? = null,
-    val debitCardId: String? = null
+    val debitCardId: String? = null,
+    /** It is the interest of the wallet for the [day], which is settled once this is saved. */
+    val isInterest: Boolean = false
 )
 
 @Serializable

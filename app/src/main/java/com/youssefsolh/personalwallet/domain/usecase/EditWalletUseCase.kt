@@ -11,9 +11,11 @@ import com.youssefsolh.personalwallet.domain.model.asCard
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
+import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.balanceAdjustment
 import com.youssefsolh.personalwallet.domain.util.isGoal
 import com.youssefsolh.personalwallet.domain.util.resultOf
+import com.youssefsolh.personalwallet.domain.util.watchedSince
 import java.math.BigDecimal
 import javax.inject.Inject
 
@@ -77,7 +79,7 @@ class EditWalletUseCase @Inject constructor(
                     openingBalance = start ?: stored.openingBalance,
                     isInTotal = isInTotal ?: stored.isInTotal,
                     updatedAt = System.currentTimeMillis()
-                ).usedAs(use)
+                ).usedAs(use).watchedSince(LocalDays.number(System.currentTimeMillis()), before = stored)
             )
 
             val difference = if (balance != null && !isUnused) balance - stored.balance else BigDecimal.ZERO
