@@ -105,6 +105,7 @@ fun BackupData.withFreshIds(newId: () -> String = { UUID.randomUUID().toString()
     val categoryIds = categories.filterNot { it.isDefault }.associate { it.id to newId() }
     val debitCardIds = debitCards.associate { it.id to newId() }
     val debtIds = personDebts.associate { it.id to newId() }
+    val setOffIds = debtPayments.mapNotNull { it.setOffId }.distinct().associateWith { newId() }
     val ruleIds = recurring.associate { it.id to newId() }
     val circleIds = circles.associate { it.id to newId() }
     val memberIds = circleMembers.associate { it.id to newId() }
@@ -141,7 +142,8 @@ fun BackupData.withFreshIds(newId: () -> String = { UUID.randomUUID().toString()
             payment.copy(
                 id = newId(),
                 debtId = debtIds[payment.debtId] ?: payment.debtId,
-                transactionId = payment.transactionId?.let { transactionIds[it] ?: it }
+                transactionId = payment.transactionId?.let { transactionIds[it] ?: it },
+                setOffId = payment.setOffId?.let(setOffIds::getValue)
             )
         },
         attachments = attachments.map { photo ->

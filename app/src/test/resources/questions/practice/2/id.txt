@@ -1,0 +1,68 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language id
+@zone Asia/Jakarta
+@now 2026-08-12T20:15
+@week monday
+@currency IDR
+@dates day-first
+@wallet mand IDR Mandiri
+@wallet ovo IDR OVO
+@wallet dompet IDR Dompet
+@card jago Kartu Jago
+@category mkn Makan & minum
+@category bel Belanja dapur
+@category trans Transportasi
+@category kos Kos
+@category list Listrik & air
+@category pul Pulsa & internet
+@category skl Sekolah anak
+@category ses Kesehatan
+@category hib Hiburan
+@category sed Sedekah
+@category +gaji Gaji
+@category +jual Jualan online
+@tag Liburan Bali
+@tag Renovasi dapur
+@person Budi
+@person Bu Sari
+@description Indomaret
+@description kopi
+@description laundry
+bulan ini aku udah habis berapa buat makan | sum category=mkn when=2026-08-01..2026-08-31
+total belanja di Indomaret bulan lalu berapa ya | sum words="Indomaret" when=2026-07-01..2026-07-31
+saldo Mandiri sekarang berapa | balance wallet=mand
+Budi masih ngutang berapa sama aku | balance person="Budi"
+utangku ke Bu Sari berapa | balance person="Bu Sari"
+liburan ke Bali kemarin habis berapa sih | sum tag="Liburan Bali" | none
+rata-rata pengeluaran transportasi per bulan | average per=month category=trans
+berapa kali beli kopi minggu ini | number words="kopi" when=2026-08-10..2026-08-16
+pengeluaran terbesar bulan Juli apa | biggest when=2026-07-01..2026-07-31
+listrik bulan ini lebih mahal dari bulan lalu? | compare category=list when=2026-08-01..2026-08-31 with=2026-07-01..2026-07-31
+sisa anggaran hiburan berapa | budget-left category=hib
+gaji masuk berapa bulan Juni | sum income category=gaji when=2026-06-01..2026-06-30
+berapa pemasukan dari jualan online tahun ini | sum income category=jual when=2026-01-01..2026-12-31
+pengeluaran dari tanggal 1 sampai 10 Juli | sum when=2026-07-01..2026-07-10
+bayar pakai kartu Jago berapa kemarin | sum card=jago when=2026-08-11
+duit di OVO tinggal berapa | balance wallet=ovo
+berapa yang aku keluarin buat laundry sejak Mei | sum words="laundry" when=2026-05-01..2026-08-12
+tunjukkan semua pengeluaran kemarin | none
+harga beras sekarang berapa | none
+kenapa pengeluaranku besar | none
+kapan terakhir bayar kos | none
+pengeluaran hari Senin berapa | sum when=2026-08-10
+bulan ini masih boleh jajan berapa lagi | budget-left | none
+pengeluaran selain makan berapa | none
+Budi habis berapa bulan ini | none
+berapa bnyk uang yang kupunya | balance
+sekolah anak tahun 2025 habis berapa | sum category=skl when=2025-01-01..2025-12-31
+pengeluaran 3 bulan terakhir berapa | sum when=2026-05-13..2026-08-12
+berapa sedekahku selama Ramadan | none
+eh berapa ya total pulsa sama internet tahun lalu | sum category=pul when=2025-01-01..2025-12-31
+renovasi dapur udah makan biaya berapa | sum tag="Renovasi dapur"
+berapa transaksi hari ini | number any when=2026-08-12
+rata2 sehari aku habis berapa | average per=day
+paling mahal beli apa tahun ini | biggest when=2026-01-01..2026-12-31 | none
+berapa pengeluran bulan ini | sum when=2026-08-01..2026-08-31
+belanja dapur minggu lalu kena berapa | sum category=bel when=2026-08-03..2026-08-09
+berapa yang bisa kutabung bulan ini | none
+pengeluaran makan dan transportasi | none

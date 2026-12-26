@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_receipt_title">Teks dan kode di struk</string>
+    <string name="privacy_receipt_text">Aplikasi mencari jumlah dan harinya di foto yang Anda tambahkan ke pengeluaran, dan di teks struk yang Anda bagikan atau tempel. Itu dilakukan di perangkat ini. Aplikasi tidak menyimpan teksnya, tidak membuka alamat dari kode, dan tidak mengirim apa pun ke mana pun.</string>
+</resources>

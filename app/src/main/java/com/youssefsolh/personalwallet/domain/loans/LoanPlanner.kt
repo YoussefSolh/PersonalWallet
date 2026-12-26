@@ -21,6 +21,10 @@ data class LoanTerms(
     val isRateEstimated: Boolean = false
 )
 
+/** Whether both say the same, however many zeros the numbers have at their end. */
+fun LoanTerms.isSameAs(other: LoanTerms): Boolean = kind == other.kind && ratePerYear.compareTo(other.ratePerYear) == 0 &&
+    payment.compareTo(other.payment) == 0 && paymentsLeft == other.paymentsLeft && isRateEstimated == other.isRateEstimated
+
 /** One payment of the plan. */
 data class LoanStep(
     val day: Long,

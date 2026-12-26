@@ -23,7 +23,7 @@
 //   number         how many entries there are
 //   average        what was spent or received per day, week, month, year or entry. It has per=day, per=week, per=month, per=year or
 //                  per=entry. When the question says "on average" and not by what, it is per=month. An "average purchase"
-//                  is per=entry
+//                  and the "average price" are per=entry
 //   biggest        the largest single entry
 //   balance        what is in a wallet now, or in all of them, or what is open between the user and a person
 //   budget-left    what a budget still allows now: of one category, or without a category of all spending
@@ -46,9 +46,11 @@
 // These are the rules for periods:
 //   - "This week", "this month" and "this year" are the whole of it, with the days to come. "Last week" is the whole week before.
 //     "Past" without a number means the same as "last"
-//   - "The last 7 days" end today, and today is one of them. "The last 3 months", asked on the 18th of March, begin on the 19th of December
+//   - "This year so far", "this month until now" end today
+//   - "The last 7 days" end today, and today is one of them. "The last 3 months", asked on the 18th of March, begin on the 19th of December.
+//     "The last half a year" is the last 6 months
 //   - "Since March" begins on the 1st of March and ends today, and so does "since the beginning of the year" or "year to date"
-//   - A month without a year is the last one that has begun. A weekday is the last one before today. A date without a year is the last time it was
+//   - A month without a year is the last one that has begun. "Last December" is the one before this month. A weekday is the last one before today. A date without a year is the last time it was
 //   - Two periods that are compared: when= is the later one and with= the earlier one, in whichever order they are said. When only one
 //     is named, the other one goes on now ("more than last month"), or is the one before it ("compare this month")
 //   - A budget and a balance are always those of now and have no when=, also when the question says "this month" or "today"
@@ -59,7 +61,7 @@
 // THE APP CAN'T ANSWER, so it has to be none:
 //   - what is no question about the user's own money, and an entry such as "coffee 3.50"
 //   - what is still to come, and balances of the past
-//   - which category, which shop, who, when, why, and lists of entries
+//   - which category, which shop, who, when, why, and lists of entries: "show me my expenses", "list all purchases"
 //   - two things at once ("food and transport"), or everything without something ("without the rent")
 //   - times without exact days (weekends, quarters, seasons, holidays, "recently"), "before" and "after" a day
 //   - only entries over or under an amount, the second largest, the smallest, percentages

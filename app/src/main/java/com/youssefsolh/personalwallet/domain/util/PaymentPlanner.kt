@@ -107,3 +107,29 @@ object PaymentPlanner {
         }
     }
 }
+
+/** As much of a debt that somebody owes the user as of one that the user owes them. */
+data class SetOffPair(val lentId: String, val borrowedId: String, val amount: BigDecimal)
+
+/**
+ * What is set off, with the two debts that each amount belongs to. Both sides come to the same, so nothing is left over. In
+ * the order of the parts, so that what is due first is set off first.
+ */
+inline fun List<PaymentPart>.inPairs(isLent: (debtId: String) -> Boolean): List<SetOffPair> {
+    val (lent, borrowed) = partition { isLent(it.debtId) }
+    require(lent.fold(BigDecimal.ZERO) { sum, it -> sum + it.amount }.compareTo(borrowed.fold(BigDecimal.ZERO) { sum, it -> sum + it.amount }) == 0) {
+        "Only as much can be set off as is owed in both directions"
+    }
+    val pairs = mutableListOf<SetOffPair>()
+    var (first, second) = 0 to 0
+    var (leftOfFirst, leftOfSecond) = lent.firstOrNull()?.amount to borrowed.firstOrNull()?.amount
+    while (leftOfFirst != null && leftOfSecond != null) {
+        val amount = leftOfFirst.min(leftOfSecond)
+        pairs += SetOffPair(lent[first].debtId, borrowed[second].debtId, amount)
+        leftOfFirst -= amount
+        leftOfSecond -= amount
+        if (leftOfFirst.signum() == 0) leftOfFirst = lent.getOrNull(++first)?.amount
+        if (leftOfSecond.signum() == 0) leftOfSecond = borrowed.getOrNull(++second)?.amount
+    }
+    return pairs
+}

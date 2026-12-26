@@ -5,6 +5,7 @@ import com.youssefsolh.personalwallet.domain.model.CirclePayment
 import com.youssefsolh.personalwallet.domain.model.CircleWithDetails
 import com.youssefsolh.personalwallet.domain.model.SavingsCircle
 import com.youssefsolh.personalwallet.domain.repository.CircleRepository
+import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -13,6 +14,19 @@ import kotlinx.coroutines.flow.update
 /** Savings circles in memory, deleted ones included. */
 class FakeCircles : CircleRepository {
     private val stored = MutableStateFlow<Map<String, CircleWithDetails>>(emptyMap())
+
+    /** Runs with [runner], and takes back what was written here as well when something fails, as a database does. */
+    fun rollingBack(runner: TransactionRunner) = object : TransactionRunner {
+        override suspend fun <R> runInTransaction(block: suspend () -> R): R {
+            val before = stored.value
+            try {
+                return runner.runInTransaction(block)
+            } catch (e: Throwable) {
+                stored.value = before
+                throw e
+            }
+        }
+    }
 
     override fun observeAll(): Flow<List<CircleWithDetails>> = stored.map { all -> all.values.filterNot { it.circle.isDeleted } }
 

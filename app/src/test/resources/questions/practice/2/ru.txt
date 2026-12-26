@@ -1,0 +1,70 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language ru
+@zone Europe/Moscow
+@now 2026-12-03T22:00
+@week monday
+@currency RUB
+@dates day-first
+@wallet sber RUB Сбер
+@wallet tink RUB Т-Банк
+@wallet nal RUB Наличка
+@card mir Карта Мир
+@category prod Продукты
+@category kafe Кафе и рестораны
+@category kvar Коммуналка
+@category auto Машина
+@category apt Аптека
+@category odez Одежда
+@category det Дети
+@category svyaz Связь и интернет
+@category razv Развлечения
+@category podar Подарки
+@category +zp Зарплата
+@category +podr Подработка
+@tag Отпуск в Сочи
+@tag Ремонт кухни
+@person Дима
+@person Тётя Галя
+@description Пятёрочка
+@description такси
+@description кофе
+сколько я просадил на такси в ноябре | sum words="такси" when=2026-11-01..2026-11-30
+сколько оставил в Пятёрочке на этой неделе | sum words="Пятёрочка" when=2026-11-30..2026-12-06
+сколько денег на Сбере | balance wallet=sber
+Дима мне сколько должен | balance person="Дима"
+сколько я должна тёте Гале | balance person="Тётя Галя"
+во сколько обошёлся отпуск в Сочи | sum tag="Отпуск в Сочи"
+сколько в среднем в месяц трачу на продукты | average per=month category=prod
+сколько раз я пила кофе в октябре | number words="кофе" when=2026-10-01..2026-10-31
+самая дорогая покупка за год | biggest when=2026-01-01..2026-12-31 | none
+в ноябре на еду ушло больше чем в октябре? | compare words="еда" when=2026-11-01..2026-11-30 with=2026-10-01..2026-10-31 | none
+на кафе в ноябре ушло больше чем в октябре? | compare category=kafe when=2026-11-01..2026-11-30 with=2026-10-01..2026-10-31
+сколько осталось от бюджета на одежду | budget-left category=odez
+какая зарплата пришла в ноябре | sum income category=zp when=2026-11-01..2026-11-30
+сколько заработала на подработке в этом году | sum income category=podr when=2026-01-01..2026-12-31
+сколько потратила с 1 по 15 ноября | sum when=2026-11-01..2026-11-15
+сколько заплатил картой Мир вчера | sum card=mir when=2026-12-02
+расходы на детей с сентября | sum category=det when=2026-09-01..2026-12-03
+покажи траты за вчера | none
+сколько стоит бензин | none
+куда уходят деньги | none
+сколько потратил Дима | none
+сколько потратил на Диму | sum words="Дима"
+сколько потратили в понедельник | sum when=2026-11-30
+слушай, а сколько вышло за коммуналку в прошлом месяце? | sum category=kvar when=2026-11-01..2026-11-30
+ремонт кухни сколько съел | sum tag="Ремонт кухни"
+скока ушло на аптеку за последние 3 месяца | sum category=apt when=2026-09-04..2026-12-03
+сколько у меня налички | balance wallet=nal
+сколько денег у меня всего | balance
+сколько покупок было вчера | number when=2026-12-02
+сколько трат кроме продуктов | none
+сколько ещё можно потратить на развлечения в этом месяце | budget-left category=razv
+доходы за 2025 год | sum income when=2025-01-01..2025-12-31
+сколько я накопил за год | none
+сколько потртатил на машину в этом году | sum category=auto when=2026-01-01..2026-12-31
+средний расход в день | average per=day
+сколько пропил в прошлом месяце | none
+сколько потратил на подарки в прошлом декабре | sum category=podar when=2025-12-01..2025-12-31
+сколько стоит моя машина | none
+сколько потратил на продукты и аптеку | none
+сколько отдал за интернет в этом году | sum category=svyaz when=2026-01-01..2026-12-31

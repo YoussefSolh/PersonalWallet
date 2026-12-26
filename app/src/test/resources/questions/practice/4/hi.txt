@@ -1,0 +1,55 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language hi
+@zone Asia/Kolkata
+@now 2026-08-19T20:40
+@week monday
+@currency INR
+@dates day-first
+@wallet cash INR कैश
+@wallet sbi INR SBI बैंक
+@wallet hdfc INR HDFC
+@wallet paytm INR Paytm
+@card rupay RuPay कार्ड
+@category grocery राशन और किराना
+@category food बाहर खाना
+@category petrol पेट्रोल
+@category rent मकान किराया
+@category power बिजली और पानी
+@category mobile मोबाइल रिचार्ज
+@category health दवाई और डॉक्टर
+@category school बच्चों की पढ़ाई
+@category clothes कपड़े
+@category fun मनोरंजन
+@category ride ऑटो और मेट्रो
+@category gift गिफ्ट
+@category maid कामवाली
+@category salon सैलून
+@category emi EMI
+@category puja पूजा और दान
+@category +salary सैलरी
+@category +tuition ट्यूशन
+@tag गोवा ट्रिप
+@tag दीदी की शादी
+@tag घर की मरम्मत
+@person राहुल
+@person सुनीता भाभी
+@person शर्मा जी
+@person अमित
+@description स्विगी
+@description चाय
+@description दूध
+@description जिम
+हर रविवार को कितना खर्च होता है | none
+राहुल को कितना उधार दिया | none
+किस महीने सबसे ज्यादा खर्च हुआ | none
+HDFC में कितना ट्रांसफर किया | none
+500 रुपये से ज्यादा के कितने खर्च हैं | none
+सैलरी का कितना प्रतिशत किराए में जाता है | none
+किस किस से पैसे लेने हैं | none
+सुबह कितना खर्च किया | none
+कल कितना खर्च करूंगा | none
+राहुल की सैलरी कितनी है | none
+राशन और पेट्रोल पर कितना खर्च हुआ | none
+किराया कितना बढ़ा | none
+दूध कितने रुपये लीटर है | none
+सैलरी आने में कितने दिन बचे हैं | none

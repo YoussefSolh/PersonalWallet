@@ -111,7 +111,8 @@ fun LoanPaymentContent(state: LoanPaymentUiState, actions: LoanPaymentActions, o
         val left = state.leftAfter
         if (split != null && left != null && split.principal.signum() >= 0) {
             Text(
-                text = stringResource(R.string.loan_pays_back, formatOpenly(split.principal, loan.unit), formatOpenly(left, loan.unit)),
+                // What is left tells of the debt, and not only of what is being typed
+                text = stringResource(R.string.loan_pays_back, formatOpenly(split.principal, loan.unit), formatMoney(left, loan.unit)),
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(horizontal = 16.dp).semantics { liveRegion = LiveRegionMode.Polite }
             )

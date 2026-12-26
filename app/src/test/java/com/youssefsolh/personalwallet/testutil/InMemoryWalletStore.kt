@@ -198,7 +198,13 @@ class InMemoryWalletStore {
 
     val personDebtRepository = object : PersonDebtRepository {
         private fun withPayments(debt: PersonDebt) =
-            PersonDebtWithPayments(debt, debtPayments.values.filter { it.debtId == debt.id })
+            PersonDebtWithPayments(debt, debtPayments.values.filter { it.debtId == debt.id && counts(it) })
+
+        /** What was set off counts as long as the debt with the other half is there. */
+        private fun counts(payment: DebtPayment) = payment.setOffId == null || otherHalf(payment)?.let { personDebts[it.debtId]?.isDeleted } == false
+        private fun otherHalf(payment: DebtPayment) =
+            debtPayments.values.firstOrNull { payment.setOffId != null && it.setOffId == payment.setOffId && it.id != payment.id }
+        override suspend fun getOtherHalf(payment: DebtPayment): DebtPayment? = otherHalf(payment)
         override suspend fun getAll(): Flow<List<PersonDebtWithPayments>> = flowOf(personDebts.values.filterNot { it.isDeleted }.map { withPayments(it) })
         override suspend fun getById(id: String): PersonDebtWithPayments? =
             personDebts[id]?.takeUnless { it.isDeleted }?.let { withPayments(it) }
@@ -211,6 +217,8 @@ class InMemoryWalletStore {
         override suspend fun updateDebt(debt: PersonDebt) { personDebts[debt.id] = debt }
         override suspend fun deleteDebt(id: String) {
             personDebts.remove(id)
+            val setOff = debtPayments.values.filter { it.debtId == id }.mapNotNull { it.setOffId }
+            debtPayments.values.removeAll { it.setOffId in setOff }
             debtPayments.values.removeAll { it.debtId == id }
         }
         override suspend fun insertPayment(payment: DebtPayment) { debtPayments[payment.id] = payment }

@@ -20,7 +20,16 @@
     <!-- %1$s: the code of a currency -->
     <string name="short_together">No account is set for some of these payments, so all everyday money in %1$s counts together.</string>
     <!-- On the page when all is well -->
-    <string name="short_none">With what is planned, no account falls below zero in the next five weeks.</string>
+    <string name="short_none">With what is planned, no everyday account falls below zero in the next five weeks.</string>
+    <!-- Below what is said about some accounts -->
+    <string name="short_none_else">Otherwise, with what is planned, no everyday account falls below zero in the next five weeks.</string>
+    <!-- %1$s: names of accounts -->
+    <string name="short_below_zero">Below zero already: %1$s</string>
+    <!-- %1$s: names of accounts -->
+    <string name="short_no_balance">No balance entered yet: %1$s</string>
+    <!-- After more than three months without the app -->
+    <string name="short_unknown_title">The app can\'t say right now</string>
+    <string name="short_unknown">The app was not used for more than three months. Go through the open bills and recurring transactions first. After that it can look ahead again.</string>
     <string name="short_explained">Only what is planned for the next five weeks counts: recurring transactions, card bills with a due day, debts you have to pay back and transactions with a later date. Everyday spending is not included.</string>
     <string name="forecast_weeks">The next five weeks</string>
     <string name="forecast_weeks_line">Whether there is enough for what is planned</string>

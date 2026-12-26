@@ -20,6 +20,7 @@ import com.youssefsolh.personalwallet.domain.repository.BudgetRepository
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.domain.shortfall.ObserveShortfallsUseCase
 import com.youssefsolh.personalwallet.domain.shortfall.Shortfall
+import com.youssefsolh.personalwallet.domain.shortfall.ShortfallOutlook
 import com.youssefsolh.personalwallet.domain.usecase.GetBudgetStatusUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ObserveForecastUseCase
@@ -95,6 +96,8 @@ class Household(private val time: FixedTime, monthStart: Int = 25) {
         store.walletRepository, store.currencyRepository, categoryRepository, store.recurringRepository, store.personDebtRepository,
         store.transactionRepository, dailyWork, PlannedItems(setOf(Plans()))
     )
+
+    suspend fun outlook(now: String): ShortfallOutlook = observeShortfalls.outlook { time.at(now) }.first()
 
     suspend fun shortfalls(now: String): List<Shortfall> = observeShortfalls { time.at(now) }.first()
 

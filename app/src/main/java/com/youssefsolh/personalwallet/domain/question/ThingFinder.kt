@@ -17,39 +17,75 @@ internal sealed interface Thing {
     data class Person(val name: String) : Thing
 }
 
-/** Everything the user has given a name to, found by the whole name, by a part of it, or in another form of the word. */
-internal class ThingFinder(private val vocabulary: QuestionVocabulary, context: QuestionContext) {
+/**
+ * Everything the user has given a name to. It is found by the whole name, by a part that no other has, in another form
+ * of its words, and with other small words between them.
+ */
+internal class ThingFinder(private val vocabulary: QuestionVocabulary, private val context: QuestionContext) {
 
-    class Found(val things: Set<Thing>, val length: Int, val isExact: Boolean)
+    class Found(val things: Set<Thing>, val length: Int, val isExact: Boolean, val isWhole: Boolean = true)
+
+    /** The words of a name that say something, each in all its forms. */
+    private class LooseName(val words: List<Set<String>>, val thing: Thing)
 
     private val tokenizer = vocabulary.tokenizer
     private val article = with(Tokenizer) { vocabulary.sentences.words.article.toKey() }
     private val joins = with(Tokenizer) { vocabulary.sentences.words.nameJoins.pieces().map { it.toKey() } }
 
-    private val names: List<Pair<String, Thing>> = context.run {
-        wallets.flatMap { wallet -> spellings(cut(wallet.name)).map { it to Thing.Wallet(wallet.id) } } +
-            cards.flatMap { card -> spellings(cut(card.name)).map { it to Thing.Card(card.id) } } +
-            categories.flatMap { category -> spellings(cut(category.name)).map { it to Thing.Category(category.id, category.type) } } +
-            partsOfCategories(categories) +
-            tags.flatMap { tag -> spellings(cut(tag)).map { it to Thing.Tag(tag) } } +
-            people.flatMap { person -> spellings(cut(person)).map { it to Thing.Person(person) } } +
-            onlyOfKind(this)
+    private val whole: List<Pair<String, Thing>> = context.run {
+        wallets.map { it.name to Thing.Wallet(it.id) } + cards.map { it.name to Thing.Card(it.id) } +
+            categories.map { it.name to Thing.Category(it.id, it.type) } + tags.map { it to Thing.Tag(it) } + people.map { it to Thing.Person(it) }
     }
+    private val wholeKeys: List<Pair<String, Thing>> = whole.flatMap { (name, thing) -> spellings(cut(name)).map { it to thing } }
+
+    private val names: List<Pair<String, Thing>> = wholeKeys + partsOfCategories(context.categories) + partsOfWallets() + tagsWithoutYear() + onlyOfKind(context)
 
     private val exact = grouped(names)
     private val stems = grouped(names.flatMap { (name, thing) -> formsOf(name).map { it to thing } })
+    private val loose: List<LooseName> = whole.mapNotNull { (name, thing) ->
+        val words = cut(name).filter { it.kind != TokenKind.SIGN }.filterNot(::isSmall)
+        // With one word left there are no words between which anything could stand
+        if (words.size < 2) null else LooseName(words.map { token -> token.forms.flatMap(vocabulary::stemsOf).toSet() }, thing)
+    }
+
+    /** All words that names are made of, for correcting typing errors. */
+    val words: Set<String> = whole.flatMap { (name, _) -> cut(name) }.filter { it.isWord }.map { it.key }.toSet()
 
     fun at(tokens: List<Token>, place: Int): Found? {
         val found = exact.at(tokens, place)
         // As it is written, and not only without what the language has put in front of it or behind it
         val isWritten = found != null && exact.at(tokens.subList(place, place + found.length).map { it.withForms(listOf(it.key)) }, 0)?.length == found.length
         val other = stems.at(tokens.drop(place).take(stems.mostTokens).map { token -> token.withForms(token.forms.flatMap(vocabulary::stemsOf)) }, 0)
-        return when {
-            found == null -> other?.let { Found(it.value, it.length, isExact = false) }
-            other == null || other.length <= found.length -> Found(found.value, found.length, isWritten)
-            else -> Found(other.value, other.length, isExact = false)
-        }
+        return listOfNotNull(
+            found?.let { Found(it.value, it.length, isWritten) }, other?.let { Found(it.value, it.length, isExact = false) }, looseAt(tokens, place)
+        ).maxByOrNull { it.length * 2 + if (it.isExact) 1 else 0 }
     }
+
+    /** "Reforma da cozinha" for "Reforma cozinha", and the other way round. */
+    private fun looseAt(tokens: List<Token>, place: Int): Found? {
+        val matches = loose.mapNotNull { name -> lengthOf(name, tokens, place)?.let { name.thing to it } }
+        val longest = matches.maxOfOrNull { it.second } ?: return null
+        return Found(matches.filter { it.second == longest }.map { it.first }.toSet(), longest, isExact = false)
+    }
+
+    private fun lengthOf(name: LooseName, tokens: List<Token>, place: Int): Int? {
+        var at = place
+        name.words.forEachIndexed { index, forms ->
+            var skipped = 0
+            while (true) {
+                val token = tokens.getOrNull(at) ?: return null
+                if (token.forms.flatMap(vocabulary::stemsOf).any { it in forms }) break
+                if (index == 0 || skipped == MOST_BETWEEN || !isSmall(token)) return null
+                skipped++
+                at++
+            }
+            at++
+        }
+        return at - place
+    }
+
+    /** Of, the, my. */
+    private fun isSmall(token: Token): Boolean = vocabulary.cues.at(listOf(token), 0)?.value?.any { it == Cue.FILLER || it == Cue.AND } == true
 
     /** A name of one word with all its endings taken off, and a longer one word by word. */
     private fun formsOf(name: String): List<String> {
@@ -72,15 +108,59 @@ internal class ThingFinder(private val vocabulary: QuestionVocabulary, context: 
         ofKind.singleOrNull()?.let { wallet -> kind.pieces().flatMap { spellings(Tokenizer().cut(it)) }.map { it to Thing.Wallet(wallet.id) } }.orEmpty()
     }.distinct()
 
+    /**
+     * People shorten the names of their wallets and cards: "Belfius" for "Compte à vue Belfius", and "current account" when
+     * there is only one. A word for any card or any account says nothing by itself.
+     */
+    private fun partsOfWallets(): List<Pair<String, Thing>> {
+        val taken = wholeKeys.map { it.first }.toSet()
+        val owners = whole.filter { (_, thing) -> thing is Thing.Wallet || thing is Thing.Card }
+        return owners.flatMap { (name, thing) ->
+            val words = cut(name).filter { it.kind != TokenKind.SIGN }
+            val parts = words.indices.flatMap { from -> (from + 1..words.size).map { to -> words.subList(from, to) } }.filter { it.size < words.size }
+            parts.filterNot { part -> saysNothing(part) }.flatMap(::spellings).distinct().map { it to thing }
+        }.groupBy { it.first }.values.mapNotNull { it.singleOrNull() }.filter { (part, _) -> part !in taken }
+    }
+
+    /** "Rome" for "Rome 2026" */
+    private fun tagsWithoutYear(): List<Pair<String, Thing>> {
+        val taken = wholeKeys.map { it.first }.toSet()
+        return whole.filter { it.second is Thing.Tag }.flatMap { (name, thing) ->
+            val words = cut(name)
+            val rest = words.filterNot { it.isNumber && it.text.length == 4 }
+            if (rest.size == words.size || saysNothing(rest)) emptyList() else spellings(rest).map { it to thing }
+        }.groupBy { it.first }.values.mapNotNull { it.singleOrNull() }.filter { it.first !in taken }
+    }
+
+    /** Whether the language has another meaning for all of it, or it begins or ends with a small word. */
+    private fun saysNothing(part: List<Token>): Boolean {
+        if (part.isEmpty()) return true
+        val isShort = part.all { it.kind == TokenKind.WORD } && part.sumOf { it.key.length } < SHORTEST_PART || part.all { it.kind == TokenKind.CHARACTER } && part.size < CHARACTERS_OF_WORD
+        val sentences = vocabulary.sentences
+        val isKnown = listOf(vocabulary.cues, vocabulary.beforeWallet, vocabulary.afterWallet, vocabulary.units, sentences.months, sentences.numbers, vocabulary.currencies, vocabulary.periods)
+            .any { it.at(part, 0)?.length == part.size }
+        if (part.size > 1 && sentences.walletKinds.at(part, 0)?.length == part.size) return false
+        // "Current" says something in "current account"
+        return isShort || isKnown || isSmall(part.first()) && part.first().key.length < SHORTEST_SAYING || isSmall(part.last())
+    }
+
     /** "Food" and "dining", from "Food & dining". One that several categories share says nothing. */
     private fun partsOfCategories(categories: List<NamedCategory>): List<Pair<String, Thing>> {
-        val whole = categories.flatMap { spellings(cut(it.name)) }.toSet()
-        return categories.flatMap { category -> partsOf(cut(category.name)).flatMap(::spellings).distinct().map { it to category } }
+        val taken = wholeKeys.map { it.first }.toSet()
+        return categories.flatMap { category -> (partsOf(cut(category.name)) + heads(category)).flatMap(::spellings).distinct().map { it to category } }
             .groupBy { (part, category) -> part to category.type }.values
             .mapNotNull { it.singleOrNull() }
             // "En" of "en-cas" is a small word like any other
-            .filter { (part, _) -> part !in whole && !isSmallWord(part) }
+            .filter { (part, _) -> part !in taken && !isSmallWord(part) }
             .map { (part, category) -> part to Thing.Category(category.id, category.type) }
+    }
+
+    /** "Insurance" for "Car insurance" */
+    private fun heads(category: NamedCategory): List<List<Token>> {
+        val name = cut(category.name)
+        return partsOf(name).ifEmpty { listOf(name.filter { it.kind != TokenKind.SIGN }) }.filter { it.size > 1 && it.all { token -> token.kind == TokenKind.WORD } }
+            .map { part -> listOf(if (vocabulary.words.headIsLast) part.last() else part.first()) }
+            .filter { it[0].key.length >= SHORTEST_HEAD && !saysNothing(it) }
     }
 
     private fun isSmallWord(part: String): Boolean =
@@ -88,9 +168,11 @@ internal class ThingFinder(private val vocabulary: QuestionVocabulary, context: 
 
     private fun partsOf(name: List<Token>): List<List<Token>> {
         val parts = mutableListOf(mutableListOf<Token>())
-        for (token in name) {
-            // "And" is written together with the next word in Arabic
-            val join = joins.firstOrNull { article.isNotEmpty() && token.key.startsWith(it + article) }
+        name.forEachIndexed { index, token ->
+            // "And" is written together with the next word in Arabic, which may have an article or not
+            val join = joins.firstOrNull { join ->
+                article.isNotEmpty() && token.key.startsWith(join) && (token.key.startsWith(join + article) || index > 0 && token.key.length - join.length >= SHORTEST_JOINED)
+            }
             when {
                 token.kind == TokenKind.SIGN || token.key in joins -> parts += mutableListOf<Token>()
                 join != null -> parts += mutableListOf(token.withForms(listOf(token.key.removePrefix(join))))
@@ -120,5 +202,12 @@ internal class ThingFinder(private val vocabulary: QuestionVocabulary, context: 
     private companion object {
         const val CHARACTERS_OF_WORD = 2
         const val MOST_FORMS = 64
+        const val SHORTEST_PART = 3
+        const val SHORTEST_JOINED = 2
+        const val SHORTEST_HEAD = 4
+        const val SHORTEST_SAYING = 5
+
+        /** Small words between two words of a name. */
+        const val MOST_BETWEEN = 2
     }
 }

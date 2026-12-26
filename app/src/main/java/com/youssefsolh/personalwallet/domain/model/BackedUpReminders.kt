@@ -36,7 +36,8 @@ data class BackedUpReminders(
         daysBefore = daysBefore?.takeIf { it in ReminderSettings.DAYS_BEFORE } ?: settings.daysBefore,
         added = added ?: settings.added,
         lowBalance = lowBalance ?: settings.lowBalance,
-        runsShort = runsShort ?: settings.runsShort,
+        // A backup from before there was this warning says it with the low balance, as the phone does after an update
+        runsShort = runsShort ?: lowBalance ?: settings.runsShort,
         evening = evening ?: settings.evening,
         morningTime = morningTime?.takeIf { it in ReminderSettings.MINUTES_OF_DAY } ?: settings.morningTime,
         eveningTime = eveningTime?.takeIf { it in ReminderSettings.MINUTES_OF_DAY } ?: settings.eveningTime

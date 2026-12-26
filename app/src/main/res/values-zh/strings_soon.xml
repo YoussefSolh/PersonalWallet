@@ -9,7 +9,12 @@
     <string name="short_cause">当天计划：%1$s</string>
     <string name="short_doubtful">过去两个月，在这一天之前都有进账。这笔钱不在计划中，所以没有计入。定期收入会计入。</string>
     <string name="short_together">其中一些付款没有指定账户，因此所有 %1$s 日常资金合并计算。</string>
-    <string name="short_none">按目前的计划，未来五周内没有账户会低于零。</string>
+    <string name="short_none">按目前的计划，未来五周内没有日常账户会低于零。</string>
+    <string name="short_none_else">除此之外，按目前的计划，未来五周内没有日常账户会低于零。</string>
+    <string name="short_below_zero">已经低于零：%1$s</string>
+    <string name="short_no_balance">尚未输入余额：%1$s</string>
+    <string name="short_unknown_title">应用目前无法判断</string>
+    <string name="short_unknown">应用已有三个多月未使用。请先处理未处理的账单和定期交易，之后应用就能再次查看未来几周。</string>
     <string name="short_explained">只计算未来五周内计划好的项目：定期交易、有还款日的信用卡账单、你要归还的债务，以及日期在将来的交易。不包括日常支出。</string>
     <string name="forecast_weeks">未来五周</string>
     <string name="forecast_weeks_line">是否足够支付计划中的项目</string>

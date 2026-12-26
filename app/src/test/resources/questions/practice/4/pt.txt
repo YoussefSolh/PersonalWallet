@@ -1,0 +1,55 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language pt
+@zone America/Sao_Paulo
+@now 2026-08-20T19:40
+@week sunday
+@currency BRL
+@dates day-first
+@wallet itau BRL Itaú
+@wallet nubank BRL Nubank
+@wallet cash BRL Dinheiro
+@wallet dollar USD Conta em dólar
+@card caixa Cartão Caixa
+@category groceries Mercado
+@category restaurants Restaurantes & delivery
+@category transport Transporte
+@category fuel Combustível
+@category rent Aluguel
+@category utilities Luz & água
+@category internet Internet & celular
+@category health Saúde
+@category pharmacy Farmácia
+@category education Educação
+@category clothes Roupas & calçados
+@category leisure Lazer
+@category travel Viagens
+@category pets Pets
+@category gifts Presentes
+@category subscriptions Assinaturas
+@category +salary Salário
+@category +freelance Freelas
+@category +refunds Reembolsos
+@tag Praia Floripa
+@tag Reforma cozinha
+@tag Aniversário Bia
+@person Rafael
+@person Dona Célia
+@person Juliana
+@description padaria
+@description uber
+@description corte de cabelo
+@description ração
+quanto gasto aos sábados | none
+quanto emprestei pra Juliana | none
+qual mês gastei mais | none
+quanto transferi pro Nubank | none
+quantos gastos acima de 200 reais | none
+quanto a gasolina subiu | none
+quanto me devem | none
+quanto gastei de manhã | none
+quanto vou pagar de aluguel | none
+quanto ganha a Juliana | none
+quanto gastei em mercado e farmácia | none
+quanto falta pra eu quitar | none
+quanto custa morar em Floripa | none
+quanto rendeu a poupança | none

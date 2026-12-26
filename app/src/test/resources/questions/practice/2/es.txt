@@ -1,0 +1,69 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language es
+@zone Europe/Madrid
+@now 2026-03-17T21:05
+@week monday
+@currency EUR
+@dates day-first
+@wallet bbva EUR Cuenta BBVA
+@wallet hucha EUR Hucha
+@wallet efe EUR Efectivo
+@card rev Tarjeta Revolut
+@category super Supermercado
+@category bar Bares y restaurantes
+@category alq Alquiler
+@category luz Luz y gas
+@category coche Coche
+@category ropa Ropa
+@category cole Colegio
+@category med Médico y farmacia
+@category ocio Ocio
+@category gim Gimnasio
+@category +nom Nómina
+@category +cla Clases particulares
+@tag Viaje a Lisboa
+@tag Comunión de Paula
+@person Marta
+@person Javi
+@description Mercadona
+@description peluquería
+@description Glovo
+cuánto me he dejado en Mercadona este mes | sum words="Mercadona" when=2026-03-01..2026-03-31
+cuánto llevo gastado en bares esta semana | sum category=bar when=2026-03-16..2026-03-22
+a ver cuánto me salió el viaje a Lisboa | sum tag="Viaje a Lisboa"
+cuánto dinero me queda en la cuenta del BBVA | balance wallet=bbva
+Javi me sigue debiendo algo? | balance person="Javi"
+qué le debo a Marta | balance person="Marta"
+gasté más en luz este año que el año pasado? | compare category=luz when=2026-01-01..2026-12-31 with=2025-01-01..2025-12-31
+de media cuánto se nos va en el súper al mes | average per=month category=super
+cuántas veces pedí Glovo en febrero | number words="Glovo" when=2026-02-01..2026-02-28
+cuánto cobré de nómina en enero | sum income category=nom when=2026-01-01..2026-01-31
+la compra más cara de febrero | biggest when=2026-02-01..2026-02-28
+cuánto he pagado con la Revolut desde el lunes | sum card=rev when=2026-03-16..2026-03-17
+cuánto gasté el sábado | sum when=2026-03-14
+cuánto gasté entre el 1 y el 10 de marzo | sum when=2026-03-01..2026-03-10
+me queda presupuesto para ropa? | budget-left category=ropa
+gasto medio diario | average per=day
+cuánto pagamos de colegio en 2025 | sum category=cole when=2025-01-01..2025-12-31
+en qué se me va el dinero | none
+cuánto me he gastado en tonterías | sum words="tonterías" | none
+enséñame los gastos de ayer | none
+qué día gasté más | none
+cuánto gastó Marta en la cena | none
+ingresos de este mes | sum income when=2026-03-01..2026-03-31
+cuánto llevo pagado del gimnasio en lo que va de año | sum category=gim when=2026-01-01..2026-03-17
+cuanto gaste en la farmacia el mes pasado | sum category=med when=2026-02-01..2026-02-28
+hola, buenas, cuánto hay en la hucha? | balance wallet=hucha
+cuánto me costó la comunión de Paula al final | sum tag="Comunión de Paula"
+cuantos gastos tuve ayer | number when=2026-03-16
+cuánto gané con las clases particulares el año pasado | sum income category=cla when=2025-01-01..2025-12-31
+cuánto me gasto normalmente en una comida fuera | none | average per=month words="comida fuera"
+cuánto gastamos en gasolina en los últimos 3 meses | sum words="gasolina" when=2025-12-18..2026-03-17
+voy bien de presupuesto este mes? | none | budget-left
+cuánto efectivo tengo | balance wallet=efe
+cuánto he gastado hoy | sum when=2026-03-17
+cuánto gasté antes de navidad | none
+cuánto ahorré en 2025 | none
+y en la peluquería cuánto llevo este año? | sum words="peluquería" when=2026-01-01..2026-12-31
+cuánto pagué de alquiler y luz | none
+cuánto más puedo gastar en ocio | budget-left category=ocio

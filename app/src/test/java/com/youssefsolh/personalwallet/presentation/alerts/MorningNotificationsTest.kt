@@ -15,6 +15,8 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
+import com.youssefsolh.personalwallet.domain.shortfall.ObserveShortfallsUseCase
+import com.youssefsolh.personalwallet.domain.shortfall.ShortfallOutlook
 import com.youssefsolh.personalwallet.domain.usecase.CardBillAlerts
 import com.youssefsolh.personalwallet.domain.usecase.CardRemindersUseCase
 import com.youssefsolh.personalwallet.domain.usecase.LowBalanceAlerts
@@ -81,8 +83,9 @@ class MorningNotificationsTest {
     )
     private val low = ObserveLowBalancesUseCase(walletRepository)
     private val observe = ObserveAlertsUseCase(setOf(CardBillAlerts(cards), LowBalanceAlerts(low)), alerts)
+    private val shortfalls: ObserveShortfallsUseCase = mockk { every { outlook(any()) } returns flowOf(ShortfallOutlook()) }
     private val list by lazy {
-        AlertsViewModel(observe, alerts, walletRepository, notifier, SavedEntries(), dispatcher, FirstContent(longestWait = 0, pause = 0))
+        AlertsViewModel(observe, alerts, walletRepository, notifier, shortfalls, SavedEntries(), dispatcher, FirstContent(longestWait = 0, pause = 0))
             .apply { now = { this@MorningNotificationsTest.now } }
     }
 

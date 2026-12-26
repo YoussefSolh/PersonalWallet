@@ -87,7 +87,9 @@ class ReminderNotifier @Inject constructor(
             }
             if (bills.isNotEmpty()) renewShared(ALL_BILLS, bills.map { it.rule.id }) { notifications.lockedBills(it).setSilent(silent.containsAll(bills)) }
             if (debts.isNotEmpty()) renew(ALL_DEBTS, notifications.lockedDebts().setSilent(silent.containsAll(debts)))
-            if (circles.isNotEmpty()) renew(ALL_CIRCLES, notifications.lockedCircles().setSilent(silent.containsAll(circles)))
+            if (circles.isNotEmpty()) {
+                renewShared(ALL_CIRCLES, circles.map { it.news.idIn(it.book.circle.id) }) { notifications.lockedCircles(it).setSilent(silent.containsAll(circles)) }
+            }
             return
         }
         val names = loadNames()
@@ -104,8 +106,11 @@ class ReminderNotifier @Inject constructor(
         bills.forEach { dropFromShared(ALL_BILLS) { id -> id == it.rule.id } }
         for (circle in circles) {
             val amount = names.money(circle.news.amount, currencies.unitOf(circle.book.circle.currency))
-            val tag = "$CIRCLE${circle.book.circle.id}/${circle.news.kind}"
-            renew(tag, notifications.circle(circle, amount).setSilent(!isFirst || circle in silent))
+            val id = circle.news.idIn(circle.book.circle.id)
+            // Another round takes the place of the one before it, and of what was said while app lock was on
+            fun isSame(other: String) = other.substringBeforeLast('/') == id.substringBeforeLast('/')
+            removeCircles(::isSame)
+            renew(CIRCLE + id, notifications.circle(circle, amount).setSilent(!isFirst || circle in silent))
             if (ReminderKind.BILLS !in blocked && circle !in silent) isFirst = false
         }
         for (debt in debts) {
@@ -192,6 +197,7 @@ class ReminderNotifier @Inject constructor(
             tag == ALL_LOW -> post(tag, notifications.lockedLowBalance(rest))
             tag == ALL_SHORT -> post(tag, notifications.lockedRunsShort(rest))
             tag == ALL_TRIALS -> post(tag, notifications.lockedTrials(rest))
+            tag == ALL_CIRCLES -> post(tag, notifications.lockedCircles(rest))
         }
     }
 
@@ -280,14 +286,31 @@ class ReminderNotifier @Inject constructor(
     fun removeCard(cardId: String) = removeCards { it == cardId }
 
     /**
-     * Takes away what is shown about cards, low balances, money that runs short and free trials, but for these: the other
+     * Takes away what is shown about cards, low balances, money that runs short, free trials and savings circles, but for these: the other
      * bills are paid by now, there is enough in the other accounts again, or all that was cleared in the app.
      */
-    fun keepOnly(cardIds: Set<String>, lowAccountIds: Set<String>, shortIds: Set<String> = emptySet(), trialIds: Set<String> = emptySet()) {
+    fun keepOnly(
+        cardIds: Set<String>,
+        lowAccountIds: Set<String>,
+        shortIds: Set<String> = emptySet(),
+        trialIds: Set<String> = emptySet(),
+        circleNewsIds: Set<String> = emptySet()
+    ) {
         removeCards { it !in cardIds }
         keepOnly(lowAccountIds, LOW, ALL_LOW)
         keepOnly(shortIds, SHORT, ALL_SHORT)
         keepOnly(trialIds, TRIAL, ALL_TRIALS)
+        keepOnly(circleNewsIds, CIRCLE, ALL_CIRCLES)
+    }
+
+    /** Takes away what is shown about this savings circle, but for these, see CircleNews.idIn. */
+    fun keepOfCircle(circleId: String, newsIds: Set<String>) = removeCircles { it.startsWith("$circleId/") && it !in newsIds }
+
+    private fun removeCircles(isOver: (newsId: String) -> Boolean) {
+        manager.activeNotifications.mapNotNull { it.tag }
+            .filter { it.startsWith(CIRCLE) && isOver(it.removePrefix(CIRCLE)) }
+            .forEach { manager.cancel(it, ID) }
+        dropFromShared(ALL_CIRCLES, isOver)
     }
 
     private fun keepOnly(ids: Set<String>, prefix: String, shared: String) {
@@ -345,7 +368,8 @@ class ReminderNotifier @Inject constructor(
         val bills = about(BILL, ALL_BILLS).ids()
         if (bills.isNotEmpty()) cover(ALL_BILLS, notifications.lockedBills(bills))
         if (about(DEBT, ALL_DEBTS).isNotEmpty()) cover(ALL_DEBTS, notifications.lockedDebts())
-        if (about(CIRCLE, ALL_CIRCLES).isNotEmpty()) cover(ALL_CIRCLES, notifications.lockedCircles())
+        val circles = about(CIRCLE, ALL_CIRCLES).ids()
+        if (circles.isNotEmpty()) cover(ALL_CIRCLES, notifications.lockedCircles(circles))
         val low = about(LOW, ALL_LOW).ids()
         if (low.isNotEmpty()) cover(ALL_LOW, notifications.lockedLowBalance(low))
         val short = about(SHORT, ALL_SHORT).ids()

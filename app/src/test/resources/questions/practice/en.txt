@@ -108,7 +108,7 @@ how much did I spend on everything except rent | none
 how much did I spend at Christmas | none
 expenses over 100 | none
 top 5 expenses | none
-show me my expenses for last week | sum when=2026-03-08..2026-03-14
+show me my expenses for last week | none
 delete my last expense | none
 what's the weather today | none
 hello | none
@@ -126,7 +126,7 @@ how much did I spend at H&M | sum words="H&M"
 How much money did I spend in total last year? | sum when=2025
 What were my expenses in February? | sum when=2026-02
 How much went on fuel in January? | none | sum words="fuel" when=2026-01
-What have I spent on health so far this year? | sum category=health when=2026
+What have I spent on health so far this year? | sum category=health when=2026-01-01..2026-03-18
 How much have I paid Netflix this year? | sum words="Netflix" when=2026
 Did I spend more on restaurants in 2025 than in 2024? | compare category=restaurants when=2025 with=2024
 What's the difference between my spending in January and February? | compare when=2026-02 with=2026-01

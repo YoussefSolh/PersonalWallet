@@ -1,0 +1,71 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language es
+@zone America/Bogota
+@now 2026-10-22T19:35
+@week sunday
+@currency COP
+@dates day-first
+@wallet cash COP Efectivo
+@wallet nequi COP Nequi
+@wallet bank COP Bancolombia
+@wallet usd USD Cuenta en dólares
+@card davi Tarjeta Davivienda
+@category market Mercado
+@category eatout Restaurantes
+@category rent Arriendo
+@category utilities Servicios públicos
+@category transport Transporte
+@category gas Gasolina
+@category health Salud y medicamentos
+@category school Educación
+@category clothes Ropa y calzado
+@category pets Mascotas
+@category phone Celular e internet
+@category fun Entretenimiento
+@category gifts Regalos
+@category beauty Belleza
+@category home Hogar
+@category +salary Salario
+@category +sales Ventas
+@category +extra Trabajos extra
+@tag Paseo a Santa Marta
+@tag Cumpleaños de Sofía
+@tag Trasteo
+@person Camila
+@person Andrés
+@person Doña Rosa
+@description tinto
+@description taxi
+@description Rappi
+@description peluquería
+cuánta plata se me fue en taxis ayer | sum words="taxis" when=2026-10-21
+cuánto pagué de arriendo este año hasta hoy | sum category=rent when=2026-01-01..2026-10-22
+cuánto me falta por gastar en restaurantes | budget-left category=eatout
+quiero saber cuánto tengo en Nequi | balance wallet=nequi
+doña Rosa cuánto me debe | balance person="Doña Rosa"
+será que le debo plata a Andrés | balance person="Andrés"
+cuánto nos gastamos en el cumpleaños de Sofía | sum tag="Cumpleaños de Sofía"
+cuántas veces he ido a la peluquería este año | number words="peluquería" when=2026-01-01..2026-12-31
+qué fue lo más caro que compré en septiembre | biggest when=2026-09-01..2026-09-30
+cuánto pago al mes de celular | average per=month category=phone
+cuánto entró por ventas la semana pasada | sum income category=sales when=2026-10-11..2026-10-17
+gastos en mercado de julio a septiembre | sum category=market when=2026-07-01..2026-09-30
+cuánto gasté con la Davivienda en agosto | sum card=davi when=2026-08-01..2026-08-31
+cuánto gasté el martes en rappi | sum words="rappi" when=2026-10-20
+este mes gasté más en transporte que en septiembre? | compare category=transport when=2026-10-01..2026-10-31 with=2026-09-01..2026-09-30
+muéstrame todos los movimientos de hoy | none
+cuánto está el dólar | none
+cuánto gastó Camila en ropa | none
+a quién le presté plata | none
+cuánto me gastaría en un viaje | none
+cuánto he gastado sin contar el arriendo | none
+cuánto gasté en regalos en diciembre del año pasado | sum category=gifts when=2025-12-01..2025-12-31
+cuantos tintos me tomé la semana pasada | number words="tinto" when=2026-10-11..2026-10-17
+cuánto gasté en la quincena | none
+cuánto plata me entró en septiembre | sum income when=2026-09-01..2026-09-30
+mis gastos de hoy | sum when=2026-10-22
+en promedio cuánto me cuesta cada ida a la peluquería | average per=entry words="peluquería" | none
+cuánto llevamos gastado en el trasteo | sum tag="Trasteo"
+cuanto gasté en gasolna este mes | sum category=gas when=2026-10-01..2026-10-31
+cuánto gasté en servicios en los últimos 2 meses | sum category=utilities when=2026-08-23..2026-10-22
+cuánta plata tengo en total | balance
