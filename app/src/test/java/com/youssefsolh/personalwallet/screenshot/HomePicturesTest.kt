@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.ListedTransaction
+import com.youssefsolh.personalwallet.presentation.alerts.AlertCount
 import com.youssefsolh.personalwallet.presentation.home.BalanceCheckActions
 import com.youssefsolh.personalwallet.presentation.home.BalanceCheckContent
 import com.youssefsolh.personalwallet.presentation.home.FilterSheetContent
@@ -171,8 +172,8 @@ class HomePicturesTest : ScreenPictures() {
     }
 
     @Composable
-    private fun Home(state: HomeUiState) = TabScreen(TopLevelTab.HOME) {
-        HomeContent(state = state, actions = HomeActions(), transactionActions = TransactionActions())
+    private fun Home(state: HomeUiState, alerts: AlertCount = if (state.isNew) AlertCount() else AlertCount(all = 4, new = 2)) = TabScreen(TopLevelTab.HOME) {
+        HomeContent(state = state, actions = HomeActions(), transactionActions = TransactionActions(), alerts = alerts)
     }
 
     @Composable

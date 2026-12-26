@@ -105,7 +105,6 @@
     <string name="reminders_evening">In the evening</string>
     <string name="reminders_evening_message">Asks if there is anything to write down, on days without a transaction</string>
     <string name="reminders_lock_note">While app lock is on, notifications show no names and no amounts.</string>
-    <string name="reminders_inexact_note">Your phone may deliver a reminder a little later to save its battery.</string>
     <string name="reminders_blocked_title">Your phone doesn\'t let the app notify you</string>
     <string name="reminders_blocked_message">Reminders can only reach you once you allow notifications.</string>
     <string name="reminders_refused_message">Without your permission no reminder can reach you. You can still see everything that is due on Home and in Planning. To change this, allow notifications in your phone\'s settings.</string>
@@ -149,7 +148,7 @@
 
     <!-- On the page about privacy -->
     <string name="privacy_reminders_title">Notifications</string>
-    <string name="privacy_reminders_text">Reminders show the names and amounts of bills and debts in notifications, if your phone allows them. While app lock is on, they only say that something is due. They are made on this device; nothing is sent for them.</string>
+    <string name="privacy_reminders_text">Reminders show the names and amounts of bills, credit cards and debts in notifications, if your phone allows them, and the name and the balance of an account that is low. While app lock is on, they only say that something needs a look. They are made on this device; nothing is sent for them.</string>
 
     <!-- What waits because the app has not been used for months, or the clock is wrong -->
     <plurals name="backlog_title">

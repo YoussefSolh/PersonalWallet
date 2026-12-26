@@ -5,14 +5,14 @@ import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
+import java.math.BigDecimal
+import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import java.math.BigDecimal
-import javax.inject.Inject
 
 /** A debit card with what was paid with it this month, in the currency of its account. */
 data class CardOfAccount(val card: DebitCard, val spent: BigDecimal, val month: ReportBuckets.Range)

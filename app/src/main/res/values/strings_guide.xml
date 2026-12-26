@@ -29,9 +29,11 @@
     <string name="guide_elsewhere">Do you have money anywhere else, such as in a bank account, on a card or in another currency? Tap here to add it. The app calls every place where you keep money a wallet.</string>
     <string name="guide_wallet_name">Give it a name that you will recognize, such as the name of your bank.</string>
     <string name="guide_wallet_kind">What kind of place is it? Tap what fits best.</string>
-    <string name="guide_wallet_balance">How much is there now? The app is not connected to your bank. It only knows what you write here.</string>
+    <string name="guide_wallet_balance">Type the amount. The app is not connected to your bank. It only knows what you write here.</string>
+    <!-- Only for a credit card -->
+    <string name="guide_card_days">When is the bill made, and when is it due? Both days are on your last bill. The app needs them to remind you in time.</string>
     <string name="guide_wallet_currency">If it is in another currency, you can change that here.</string>
-    <string name="guide_wallet_save">Save it, and it is added to your total.</string>
+    <string name="guide_wallet_save">Save it, and it counts in your total.</string>
     <string name="guide_expense">What did you last spend money on? A coffee, the bus, some shopping? Tap here to write it down.</string>
     <string name="guide_expense_amount">How much was it?</string>
     <string name="guide_expense_category">What was it for? Tap what fits best.</string>
@@ -47,14 +49,20 @@
     <string name="guide_wallets_list">Here are all your wallets. Tap one to see what came in and what went out.</string>
     <string name="guide_wallets_transfer">When you get cash from a machine, the money only moves from one place to another. Tap “%1$s” and choose “%2$s” at the top, so that it does not count as an expense.</string>
     <string name="guide_reminders_open">The reminders are in the settings. Tap here.</string>
+    <string name="guide_cards_open">Credit cards have a page of their own for this. Tap here.</string>
+    <string name="guide_cards_when">Choose how long before the due day you want to hear of a bill. You can choose several.</string>
+    <string name="guide_cards_how">And here you choose how: only in the app, quietly, as usual or urgently.</string>
+    <string name="guide_bell">Whatever needs a look is behind this bell, also when your phone shows no notifications.</string>
     <string name="guide_backup_open">Everything you write down is only on this device. A backup brings it back if the device breaks or gets lost. It starts in the settings: tap here.</string>
     <string name="guide_backup_state">Here you see at a glance whether your data is safe.</string>
     <string name="guide_backup_folder">Choose a folder, and the app saves a backup there by itself.</string>
     <string name="guide_backup_drive">Or let it save the backups to your own Google Drive. Then they are safe even if this device is gone.</string>
     <string name="guide_backup_password">With a password, nobody else can read your backups. Write it down somewhere safe, because without it you can\'t open them either.</string>
     <string name="guide_budget_open">A budget is a limit you set for yourself, for example for eating out. Tap here to add one.</string>
+    <string name="guide_budget_purpose">What is the limit for? Choose one category, or all your spending.</string>
     <string name="guide_budget_amount">How much do you want to spend at most?</string>
-    <string name="guide_budget_save">Save it. From then on you see here how much is left. Nothing is ever blocked.</string>
+    <string name="guide_budget_save">Save it. The app then shows how much is left. It never blocks anything.</string>
+    <string name="guide_budget_list">Here you see how much of each budget is left. Tap one to see what it was spent on.</string>
     <string name="guide_entry_open">There are quicker ways to write something down. Tap here first.</string>
     <!-- %1$s is an example of a sentence: coffee 3.50 yesterday cash -->
     <string name="guide_entry_sentence">Tap this to write it the way you would say it, such as “%1$s”. The app fills in the form for you.</string>
@@ -87,6 +95,7 @@
     <string name="manual_entries_2">The amount and the category are enough. If you like, add a description, another day, tags or a photo of the receipt.</string>
     <string name="manual_entries_3">Tap a transaction in a list to see everything about it. There you can edit, repeat or delete it.</string>
     <string name="manual_entries_4">Deleted something by mistake? For 30 days you can put it back: open “%2$s” in the menu of “%1$s”.</string>
+    <string name="manual_entries_5">Every category has an icon and a color, which you can change in %1$s, under “%2$s”. If you prefer emoji to the drawn icons, choose them there under “%3$s”.</string>
 
     <string name="manual_wallets_title">Accounts, cards and cash</string>
     <string name="manual_wallets_summary">A wallet for each place where you keep money</string>
@@ -111,8 +120,10 @@
     <string name="manual_reminders_title">Reminders</string>
     <string name="manual_reminders_summary">Hear about bills before they are due</string>
     <string name="manual_reminders_1">In %1$s, open “%2$s” and choose what you want to be reminded of, and when.</string>
-    <string name="manual_reminders_2">Your phone then asks whether the app may send notifications. If you don\'t want that, “%1$s” still shows you what is due.</string>
-    <string name="manual_reminders_3">Android saves battery and may deliver a reminder a little later than the time you chose.</string>
+    <string name="manual_reminders_2">For the bills of credit cards you choose how many days before, how often and how loud. Each card can be different: tap “%1$s” on the page of the card.</string>
+    <string name="manual_reminders_3">Your phone then asks whether the app may send notifications. If you don't want that, the bell on “%1$s” still shows you everything that is due, and also what is left when you have paid only a part of a card bill.</string>
+    <string name="manual_reminders_4">Android saves battery and may deliver a reminder a little later than the time you chose.</string>
+    <string name="manual_reminders_5">For each account you can enter how much you want to keep in it. When there is less, the app tells you once, quietly.</string>
 
     <string name="manual_debts_title">Lent and borrowed</string>
     <string name="manual_debts_summary">Who owes whom, and how much is still open</string>

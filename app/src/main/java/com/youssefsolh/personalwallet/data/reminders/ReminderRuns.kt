@@ -2,16 +2,20 @@ package com.youssefsolh.personalwallet.data.reminders
 
 import android.app.ActivityManager
 import android.app.ActivityManager.RunningAppProcessInfo
+import android.util.Log
 import com.youssefsolh.personalwallet.domain.model.Reminder
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.ReminderStore
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetRemindersUseCase
+import com.youssefsolh.personalwallet.domain.usecase.ObserveAlertsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SetUpUseCase
+import com.youssefsolh.personalwallet.domain.usecase.TellLowBalancesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WasAnythingEnteredUseCase
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.ReminderTimes
+import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.presentation.viewmodel.ChoreSignal
 import com.youssefsolh.personalwallet.widget.BalanceWidgetUpdater
 import kotlinx.coroutines.flow.first
@@ -28,6 +32,8 @@ class ReminderRuns @Inject constructor(
     private val addDueTransactions: AddDueTransactionsUseCase,
     private val getReminders: GetRemindersUseCase,
     private val wasAnythingEntered: WasAnythingEnteredUseCase,
+    private val observeAlerts: ObserveAlertsUseCase,
+    private val tellLowBalances: TellLowBalancesUseCase,
     private val notifier: ReminderNotifier,
     private val choreSignal: ChoreSignal,
     private val widgetUpdater: BalanceWidgetUpdater
@@ -37,7 +43,7 @@ class ReminderRuns @Inject constructor(
         RunningAppProcessInfo().also(ActivityManager::getMyMemoryState).importance == RunningAppProcessInfo.IMPORTANCE_FOREGROUND
     }
 
-    /** Adds what is due, and mentions bills and debts. */
+    /** Adds what is due, and mentions bills, debts and the bills of cards. */
     suspend fun daily(now: Long) {
         if (setUp.isNeeded()) return
         val settings = store.settings.first()
@@ -55,6 +61,9 @@ class ReminderRuns @Inject constructor(
         if (!ReminderTimes.wasDoneOn(today, lastRun)) {
             notifier.show(getReminders(now, lastRun, settings).getOrThrow())
             store.setLastDailyRun(today)
+            resultOf { tellLowBalances(settings.lowBalance) { notifier.showLowBalances(it) } }
+                .onFailure { Log.w("ReminderRuns", "Looking for low balances failed", it) }
+            resultOf { observeAlerts.tidyUp(now) }.onFailure { Log.w("ReminderRuns", "Tidying up the alerts failed", it) }
         }
         // Only now, so that a rule that can not be added does not keep the reminders away
         adding.onFailure { throw it }

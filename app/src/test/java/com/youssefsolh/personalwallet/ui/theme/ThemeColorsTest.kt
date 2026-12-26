@@ -137,6 +137,33 @@ class ThemeColorsTest {
     }
 
     @Test
+    fun `icons can be seen on their grounds, and the shape of a chosen one on the page`() {
+        Tone.entries.forEach { tone ->
+            listOf("light" to tone.light, "dark" to tone.dark).forEach { (theme, colors) ->
+                assertContrast("$theme, icon in $tone", colors.content, colors.container, forText)
+            }
+        }
+        looks.forEach { assertContrast("${it.name}, chosen icon", it.scheme.primary, it.scheme.background, forSymbols) }
+    }
+
+    @Test
+    fun `every colour a category may have is shown in the tone it looks like`() {
+        mapOf(
+            Tone.RED to listOf(0xF44336, 0xC62828, 0xFF0000),
+            Tone.ORANGE to listOf(0xFF5722, 0xFF9800, 0xEF6C00, 0xFFB74D, 0x795548, 0x5D4037, 0x8D6E63, 0xA1887F),
+            Tone.YELLOW to listOf(0xFFC107, 0xFFEB3B, 0xCDDC39),
+            Tone.GREEN to listOf(0x4CAF50, 0x8BC34A, 0x689F38),
+            Tone.TEAL to listOf(0x009688, 0x00BCD4, 0x0097A7),
+            Tone.BLUE to listOf(0x2196F3, 0x03A9F4, 0x3F51B5, 0x1565C0, 0x64B5F6),
+            Tone.PURPLE to listOf(0x9C27B0, 0x673AB7, 0x5E35B1, 0xAB47BC, 0x6A1B9A, 0x9575CD),
+            Tone.PINK to listOf(0xE91E63, 0xEC407A, 0xD81B60, 0xF48FB1),
+            Tone.GRAY to listOf(0x9E9E9E, 0x607D8B, 0x455A64, 0x78909C, 0x000000, 0xFFFFFF)
+        ).forEach { (tone, colors) ->
+            colors.forEach { assertWithMessage("%06X".format(it)).that(Tone.nearest(Color(0xFF000000L or it.toLong()))).isEqualTo(tone) }
+        }
+    }
+
+    @Test
     fun `income and expense stay apart for people who see colours differently`() = looks.forEach { look ->
         val pairs = mapOf(
             "amounts" to (look.money.income to look.money.expense),

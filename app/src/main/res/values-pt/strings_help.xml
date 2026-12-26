@@ -41,9 +41,12 @@
 
     <string name="about_version">Versão %1$s</string>
     <string-array name="whats_new_0_6_0">
+        <item>Novos ícones, desenhados em um só estilo, para as categorias, as metas de economia e todo o aplicativo. Há cerca de 100 para escolher, com busca. Se você prefere emojis, pode trazê-los de volta nas configurações.</item>
         <item>Diga o que é cada carteira: dinheiro, conta bancária, conta poupança, carteira digital e mais.</item>
         <item>Cartões de débito pertencem à sua conta bancária. O que você paga com um deles sai da conta, e a transação lembra o cartão.</item>
         <item>Contas poupança mostram mais ou menos quanto de juros esperar e oferecem registrá-los no dia.</item>
+        <item>Escolha quando e como ser lembrado da fatura do cartão de crédito: dias antes, todos os dias até ser paga, sem som ou com urgência. Cada cartão pode ser diferente.</item>
+        <item>Um sino no Início mostra tudo o que precisa de atenção: faturas do cartão, contas, dívidas, orçamentos e backups.</item>
         <item>Um manual nos ajustes, com passos curtos e busca, e tours que mostram nas páginas reais onde tocar.</item>
     </string-array>
     <string-array name="whats_new_0_5_0">

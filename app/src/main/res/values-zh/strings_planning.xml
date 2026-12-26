@@ -101,7 +101,6 @@
     <string name="reminders_evening">晚间</string>
     <string name="reminders_evening_message">在没有交易记录的日子，询问是否有需要记录的内容</string>
     <string name="reminders_lock_note">应用锁开启时，通知不会显示名称和金额。</string>
-    <string name="reminders_inexact_note">为了省电，手机可能会稍晚一些显示提醒。</string>
     <string name="reminders_blocked_title">你的手机不允许此应用发送通知</string>
     <string name="reminders_blocked_message">允许通知后，你才能收到提醒。</string>
     <string name="reminders_refused_message">没有你的许可，提醒无法送达。你仍然可以在“首页”和“计划”中看到所有到期事项。如需更改，请在手机设置中允许通知。</string>
@@ -144,7 +143,7 @@
 
     <!-- On the page about privacy -->
     <string name="privacy_reminders_title">通知</string>
-    <string name="privacy_reminders_text">如果手机允许，提醒会在通知中显示账单和债务的名称与金额。应用锁开启时，只会提示有事项到期。提醒在此设备上生成，不会发送任何内容。</string>
+    <string name="privacy_reminders_text">如果手机允许，提醒会在通知中显示账单、信用卡和债务的名称与金额，以及余额偏低的账户的名称和余额。应用锁开启时，只会提示有事项需要查看。提醒在此设备上生成，不会发送任何内容。</string>
 
     <!-- What waits because the app has not been used for months, or the clock is wrong -->
     <plurals name="backlog_title">

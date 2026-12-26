@@ -56,8 +56,8 @@ import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import io.mockk.coEvery
 import io.mockk.mockk
-import kotlinx.coroutines.flow.first
 import java.math.BigDecimal
+import kotlinx.coroutines.flow.first
 
 /**
  * An app with a bit of everything, in a real database. All of it is entered the way the app does it,

@@ -3,10 +3,10 @@ package com.youssefsolh.personalwallet.domain.usecase
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.util.isLow
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import javax.inject.Inject
 
 /** The accounts with less in them than the user wants to have there. The one that lacks the largest share of it comes first. */
 class ObserveLowBalancesUseCase @Inject constructor(private val walletRepository: WalletRepository) {

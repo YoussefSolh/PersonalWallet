@@ -29,9 +29,11 @@
     <string name="guide_elsewhere">क्या आपके पैसे कहीं और भी हैं, जैसे बैंक खाते में, कार्ड पर या किसी दूसरी करेंसी में? जोड़ने के लिए यहाँ टैप करें। जहाँ भी आप पैसे रखते हैं, ऐप उस जगह को वॉलेट कहता है।</string>
     <string name="guide_wallet_name">ऐसा नाम दें जिसे आप पहचान सकें, जैसे अपने बैंक का नाम।</string>
     <string name="guide_wallet_kind">यह किस तरह की जगह है? जो सबसे सही लगे, उस पर टैप करें।</string>
-    <string name="guide_wallet_balance">इसमें अभी कितने पैसे हैं? ऐप आपके बैंक से जुड़ा नहीं है। उसे बस वही पता है जो आप यहाँ लिखते हैं।</string>
+    <string name="guide_wallet_balance">रकम लिखें। ऐप आपके बैंक से जुड़ा नहीं है। उसे बस वही पता है जो आप यहाँ लिखते हैं।</string>
+    <!-- Only for a credit card -->
+    <string name="guide_card_days">बिल किस दिन बनता है, और उसे किस दिन तक चुकाना होता है? दोनों दिन आपके पिछले बिल पर हैं। समय पर याद दिलाने के लिए ऐप को इनकी ज़रूरत है।</string>
     <string name="guide_wallet_currency">अगर पैसे दूसरी करेंसी में हैं, तो उसे यहाँ बदल सकते हैं।</string>
-    <string name="guide_wallet_save">सेव करें, और यह आपके कुल में जुड़ जाएगा।</string>
+    <string name="guide_wallet_save">सेव करें, और यह आपके कुल में गिना जाएगा।</string>
     <string name="guide_expense">आपने पिछली बार किस पर पैसे खर्च किए? चाय, बस, कोई खरीदारी? लिखने के लिए यहाँ टैप करें।</string>
     <string name="guide_expense_amount">कितने लगे?</string>
     <string name="guide_expense_category">किस चीज़ पर? जो सबसे सही लगे, उस पर टैप करें।</string>
@@ -47,14 +49,20 @@
     <string name="guide_wallets_list">ये रहे आपके सारे वॉलेट। किसी एक पर टैप करके देखें कि क्या आया और क्या गया।</string>
     <string name="guide_wallets_transfer">मशीन से नकद निकालने पर पैसे बस एक जगह से दूसरी जगह जाते हैं। “%1$s” पर टैप करें और ऊपर “%2$s” चुनें, ताकि यह खर्च में न गिना जाए।</string>
     <string name="guide_reminders_open">रिमाइंडर सेटिंग में हैं। यहाँ टैप करें।</string>
+    <string name="guide_cards_open">क्रेडिट कार्ड के लिए इसका अलग पेज है। यहाँ टैप करें।</string>
+    <string name="guide_cards_when">चुनें कि आखिरी दिन से कितने पहले आपको बिल के बारे में बताया जाए। आप एक से ज़्यादा चुन सकते हैं।</string>
+    <string name="guide_cards_how">और यहाँ चुनें कि कैसे: सिर्फ़ ऐप में, बिना आवाज़, हमेशा की तरह या ज़रूरी सूचना के रूप में।</string>
+    <string name="guide_bell">जिस पर भी आपका ध्यान चाहिए, वह इस घंटी के पीछे है, तब भी जब आपका फ़ोन सूचनाएँ न दिखाए।</string>
     <string name="guide_backup_open">आप जो भी लिखते हैं, वह सिर्फ़ इसी डिवाइस पर है। डिवाइस खराब हो जाए या खो जाए, तो बैकअप से सब वापस आ जाता है। शुरुआत सेटिंग से होती है: यहाँ टैप करें।</string>
     <string name="guide_backup_state">यहाँ एक नज़र में दिखता है कि आपका डेटा सुरक्षित है या नहीं।</string>
     <string name="guide_backup_folder">एक फ़ोल्डर चुनें, और ऐप वहाँ अपने-आप बैकअप सेव करता रहेगा।</string>
     <string name="guide_backup_drive">या बैकअप को अपने Google Drive में सेव होने दें। यह डिवाइस न रहे, तब भी वे सुरक्षित रहेंगे।</string>
     <string name="guide_backup_password">पासवर्ड लगाने पर कोई और आपके बैकअप नहीं पढ़ सकता। इसे किसी सुरक्षित जगह लिख लें, क्योंकि इसके बिना आप भी उन्हें नहीं खोल पाएँगे।</string>
     <string name="guide_budget_open">बजट एक सीमा है जो आप खुद तय करते हैं, जैसे बाहर खाने के लिए। एक जोड़ने के लिए यहाँ टैप करें।</string>
+    <string name="guide_budget_purpose">यह सीमा किसके लिए है? एक कैटेगरी चुनें, या अपना सारा खर्च।</string>
     <string name="guide_budget_amount">आप ज़्यादा से ज़्यादा कितना खर्च करना चाहते हैं?</string>
-    <string name="guide_budget_save">इसे सेव करें। फिर यहाँ दिखेगा कि कितना बाकी है। कुछ भी रोका नहीं जाता।</string>
+    <string name="guide_budget_save">इसे सेव करें। फिर ऐप दिखाता है कि कितना बाकी है। वह कभी कुछ नहीं रोकता।</string>
+    <string name="guide_budget_list">यहाँ दिखता है कि हर बजट में कितना बाकी है। किसी एक पर टैप करके देखें कि वह किस पर खर्च हुआ।</string>
     <string name="guide_entry_open">लिखने के और भी तेज़ तरीके हैं। पहले यहाँ टैप करें।</string>
     <!-- %1$s is an example of a sentence: coffee 3.50 yesterday cash -->
     <string name="guide_entry_sentence">यहाँ टैप करके वैसे ही लिखें जैसे आप बोलते हैं, जैसे “%1$s”। फ़ॉर्म ऐप भर देता है।</string>
@@ -87,6 +95,7 @@
     <string name="manual_entries_2">रकम और कैटेगरी काफ़ी हैं। चाहें तो विवरण, कोई और दिन, टैग या रसीद की फ़ोटो जोड़ें।</string>
     <string name="manual_entries_3">सूची में किसी लेन-देन पर टैप करके उसके बारे में सब कुछ देखें। वहाँ आप उसमें बदलाव कर सकते हैं, उसे दोहरा सकते हैं या डिलीट कर सकते हैं।</string>
     <string name="manual_entries_4">गलती से कुछ डिलीट हो गया? 30 दिन तक उसे वापस लाया जा सकता है: “%1$s” के मेन्यू में “%2$s” खोलें।</string>
+    <string name="manual_entries_5">हर कैटेगरी का एक आइकॉन और रंग होता है, जिन्हें आप %1$s में “%2$s” के नीचे बदल सकते हैं। अगर आपको बने हुए आइकॉन से इमोजी ज़्यादा पसंद हैं, तो उन्हें वहीं “%3$s” में चुनें।</string>
 
     <string name="manual_wallets_title">खाते, कार्ड और नकद</string>
     <string name="manual_wallets_summary">पैसे रखने की हर जगह के लिए एक वॉलेट</string>
@@ -111,8 +120,10 @@
     <string name="manual_reminders_title">रिमाइंडर</string>
     <string name="manual_reminders_summary">बिल की जानकारी आखिरी दिन से पहले</string>
     <string name="manual_reminders_1">%1$s में “%2$s” खोलें और चुनें कि आपको क्या याद दिलाया जाए, और कब।</string>
-    <string name="manual_reminders_2">फिर आपका फ़ोन पूछता है कि ऐप सूचनाएँ भेज सकता है या नहीं। अगर आप ऐसा नहीं चाहते, तब भी “%1$s” दिखाता है कि क्या चुकाना है।</string>
-    <string name="manual_reminders_3">Android बैटरी बचाता है, इसलिए रिमाइंडर आपके चुने समय से थोड़ा देर से आ सकता है।</string>
+    <string name="manual_reminders_2">क्रेडिट कार्ड के बिल के लिए आप चुनते हैं कि कितने दिन पहले, कितनी बार और कितनी आवाज़ के साथ बताया जाए। हर कार्ड के लिए यह अलग हो सकता है: कार्ड के पेज पर “%1$s” पर टैप करें।</string>
+    <string name="manual_reminders_3">फिर आपका फ़ोन पूछता है कि ऐप सूचनाएँ भेज सकता है या नहीं। अगर आप ऐसा नहीं चाहते, तब भी “%1$s” पर घंटी वह सब दिखाती है जो चुकाना है, और कार्ड के बिल का सिर्फ़ एक हिस्सा चुकाने पर बची हुई रकम भी।</string>
+    <string name="manual_reminders_4">Android बैटरी बचाता है, इसलिए रिमाइंडर आपके चुने समय से थोड़ा देर से आ सकता है।</string>
+    <string name="manual_reminders_5">हर खाते के लिए आप लिख सकते हैं कि उसमें कम से कम कितना रखना है। उससे कम होने पर ऐप एक बार, बिना आवाज़ के बताता है।</string>
 
     <string name="manual_debts_title">उधार दिया और लिया</string>
     <string name="manual_debts_summary">किसे किससे लेना है, और कितना बाकी है</string>

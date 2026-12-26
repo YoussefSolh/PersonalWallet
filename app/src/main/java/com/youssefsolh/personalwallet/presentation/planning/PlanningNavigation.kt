@@ -5,6 +5,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import com.youssefsolh.personalwallet.presentation.alerts.CardPlanRoute
 import com.youssefsolh.personalwallet.presentation.home.TransactionListRoute
 import com.youssefsolh.personalwallet.presentation.home.transactionsOf
 import com.youssefsolh.personalwallet.presentation.navigation.AddRecurringRoute
@@ -97,6 +98,9 @@ fun NavGraphBuilder.planningScreens(navController: NavHostController) {
     }
 
     composable<RemindersRoute> { entry ->
-        ReminderSettingsScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
+        ReminderSettingsScreen(
+            onNavigateBack = { navController.from(entry) { popBackStack() } },
+            onOpenCards = { navController.from(entry) { navigate(CardPlanRoute()) } }
+        )
     }
 }

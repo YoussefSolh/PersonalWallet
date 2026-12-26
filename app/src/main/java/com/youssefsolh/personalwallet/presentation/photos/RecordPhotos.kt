@@ -21,11 +21,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddAPhoto
-import androidx.compose.material.icons.filled.BrokenImage
-import androidx.compose.material.icons.filled.PhotoCamera
-import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -51,6 +46,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -249,7 +245,7 @@ private fun Preview(picture: PhotoPicture, number: Int, count: Int, onOpen: () -
         ) {
             when (picture) {
                 PhotoPicture.Loading -> {}
-                PhotoPicture.Damaged -> Icon(Icons.Default.BrokenImage, contentDescription = null)
+                PhotoPicture.Damaged -> Icon(painterResource(R.drawable.symbol_broken_image), contentDescription = null)
                 is PhotoPicture.Ready -> Image(
                     bitmap = picture.bitmap,
                     contentDescription = null,
@@ -298,13 +294,13 @@ private fun AddPhotoButton(actions: RecordPhotosActions, hasCamera: Boolean) {
     var choosing by remember { mutableStateOf(false) }
     Box {
         QuietButton(onClick = { if (hasCamera) choosing = true else actions.onChoosePhoto() }) {
-            Icon(Icons.Default.AddAPhoto, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+            Icon(painterResource(R.drawable.symbol_add_a_photo), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
             Text(text = stringResource(R.string.photos_add), modifier = Modifier.padding(start = ButtonDefaults.IconSpacing))
         }
         DropdownMenu(expanded = choosing, onDismissRequest = { choosing = false }) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.photos_take)) },
-                leadingIcon = { Icon(Icons.Default.PhotoCamera, contentDescription = null) },
+                leadingIcon = { Icon(painterResource(R.drawable.symbol_photo_camera), contentDescription = null) },
                 onClick = {
                     choosing = false
                     actions.onTakePhoto()
@@ -312,7 +308,7 @@ private fun AddPhotoButton(actions: RecordPhotosActions, hasCamera: Boolean) {
             )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.photos_choose)) },
-                leadingIcon = { Icon(Icons.Default.PhotoLibrary, contentDescription = null) },
+                leadingIcon = { Icon(painterResource(R.drawable.symbol_photo_library), contentDescription = null) },
                 onClick = {
                     choosing = false
                     actions.onChoosePhoto()

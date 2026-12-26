@@ -16,6 +16,7 @@ import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.RoomWallet
 import com.youssefsolh.personalwallet.testutil.RoomWallet.Companion.expense
 import com.youssefsolh.personalwallet.testutil.RoomWallet.Companion.transfer
+import java.math.BigDecimal
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -24,7 +25,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.math.BigDecimal
 
 /** What becomes of the fee when something is done to its transfer. On a real database, so the balances are the app's own. */
 @RunWith(RobolectricTestRunner::class)

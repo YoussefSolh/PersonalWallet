@@ -6,6 +6,7 @@ import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.reminders.ReminderKind
 import com.youssefsolh.personalwallet.data.reminders.ReminderNotifier
 import com.youssefsolh.personalwallet.data.reminders.ReminderPlanner
+import com.youssefsolh.personalwallet.domain.model.AlertKind
 import com.youssefsolh.personalwallet.domain.model.ReminderSettings
 import com.youssefsolh.personalwallet.domain.repository.ReminderStore
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
@@ -54,7 +55,7 @@ class ReminderSettingsViewModelTest {
         advanceUntilIdle()
         val settings = viewModel.uiState.value.settings!!
         assertThat(ReminderKind.entries.filter { settings.isOn(it) })
-            .containsExactly(ReminderKind.BILLS, ReminderKind.DEBTS, ReminderKind.CARDS, ReminderKind.ADDED)
+            .containsExactlyElementsIn(ReminderKind.entries - ReminderKind.EVENING)
     }
 
     @Test
@@ -112,6 +113,19 @@ class ReminderSettingsViewModelTest {
         appLock.value = true
         advanceUntilIdle()
         assertThat(viewModel.uiState.value.isAppLockOn).isTrue()
+    }
+
+    @Test
+    fun `a test comes the way that is chosen for cards, and it is said when the phone holds it back`() = runTest(testDispatcher) {
+        store.update { it.copy(card = it.card.copy(kind = AlertKind.QUIET)) }
+        every { notifier.showTest(AlertKind.QUIET) } returns true
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.sendTest()
+        assertThat(viewModel.uiState.value.message).isNull()
+        every { notifier.showTest(any()) } returns false
+        viewModel.sendTest()
+        assertThat(viewModel.uiState.value.message).isEqualTo(uiText(R.string.plan_test_failed))
     }
 
     @Test

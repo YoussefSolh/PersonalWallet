@@ -13,6 +13,7 @@ import com.youssefsolh.personalwallet.testutil.RoomWallet.Companion.income
 import com.youssefsolh.personalwallet.testutil.RoomWallet.Companion.transfer
 import io.mockk.coVerify
 import io.mockk.mockk
+import java.math.BigDecimal
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -21,7 +22,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.math.BigDecimal
 
 /** What can be put back, what comes back with it, and what is gone for good. On a real database, so the balances are the app's own. */
 @RunWith(RobolectricTestRunner::class)

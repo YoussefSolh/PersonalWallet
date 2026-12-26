@@ -8,10 +8,10 @@ import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.util.canHaveDebitCards
 import com.youssefsolh.personalwallet.domain.util.resultOf
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
 import java.util.UUID
 import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 
 /**
  * The debit cards. They have no money of their own, so nothing here changes a balance: deleting one leaves its

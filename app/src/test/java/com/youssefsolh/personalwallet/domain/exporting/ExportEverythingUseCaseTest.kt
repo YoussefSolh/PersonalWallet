@@ -18,13 +18,13 @@ import com.youssefsolh.personalwallet.testutil.FakeDebitCards
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
+import java.math.BigDecimal
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
-import java.math.BigDecimal
 
 class ExportEverythingUseCaseTest {
 

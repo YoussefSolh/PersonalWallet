@@ -2,14 +2,12 @@ package com.youssefsolh.personalwallet.presentation.planning
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +22,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -32,6 +31,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.BudgetPeriod
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.presentation.guide.GuideTarget
+import com.youssefsolh.personalwallet.presentation.guide.guideTarget
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.ChoiceChip
@@ -109,7 +110,9 @@ fun EditBudgetContent(state: EditBudgetUiState, actions: EditBudgetActions, onNa
         button = FormButton(
             text = stringResource(if (state.isEditMode) R.string.action_save_changes else R.string.budget_add),
             onClick = actions.onSave,
-            isBusy = state.isSaving || state.isDone
+            isBusy = state.isSaving || state.isDone,
+            isSaved = state.isDone && !state.isDeleted,
+            target = GuideTarget.SAVE_BUDGET
         ),
         messages = snackbarHostState,
         isLoading = state.isLoading,
@@ -117,17 +120,22 @@ fun EditBudgetContent(state: EditBudgetUiState, actions: EditBudgetActions, onNa
         actions = {
             if (state.existing != null) {
                 IconButton(onClick = actions.onDelete) {
-                    Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.action_delete))
+                    Icon(painterResource(R.drawable.symbol_delete), contentDescription = stringResource(R.string.action_delete))
                 }
             }
         }
     ) {
-        Purpose(state, actions, onChooseCategory = { choosingCategory = true })
+        val purpose = if (state.isForAllSpending) state.isForAllSpending else state.category?.id
+        Column(
+            modifier = Modifier.guideTarget(GuideTarget.BUDGET_PURPOSE, done = purpose),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) { Purpose(state, actions, onChooseCategory = { choosingCategory = true }) }
         AmountField(
             value = state.amount,
             onValueChange = actions.onAmountChanged,
             label = stringResource(state.period.limitLabelRes()),
             unit = state.unit,
+            modifier = Modifier.guideTarget(GuideTarget.BUDGET_AMOUNT, done = state.amount.ifBlank { null }),
             error = state.amountError,
             imeAction = ImeAction.Done
         )
@@ -211,7 +219,7 @@ private fun PeriodChoice(state: EditBudgetUiState, actions: EditBudgetActions, o
             value = formatDate(state.startDate),
             placeholder = "",
             onClick = onChooseStart,
-            trailingIcon = Icons.Default.CalendarToday
+            trailingIcon = R.drawable.symbol_calendar_today
         )
     }
     val quiet = MaterialTheme.colorScheme.onSurfaceVariant
