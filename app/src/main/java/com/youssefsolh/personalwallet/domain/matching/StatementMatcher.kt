@@ -296,7 +296,7 @@ class StatementMatcher(
         }
         while (waiting.isNotEmpty()) {
             onStep()
-            val a = waiting.removeFirst()
+            val a = waiting.removeAt(0)
             var b = open(firstFrom(daysOfB, daysOfA[a] + low))
             while (b < daysOfB.size && daysOfB[b] <= daysOfA[a] + high) {
                 nextOpen[b] = b + 1
@@ -596,7 +596,7 @@ class StatementMatcher(
             sameHere[change]?.nearest(line, FAR)?.let { return Doubt.SameHere(it.ids.first()) }
             otherHalves[change]?.let { byDay ->
                 byDay.nearest(line, NEAR_HALF)?.let { halves ->
-                    val half = halves.removeFirst()
+                    val half = halves.removeAt(0)
                     if (halves.isEmpty()) byDay.remove(half.day)
                     return Doubt.OtherHalf(half.id)
                 }
