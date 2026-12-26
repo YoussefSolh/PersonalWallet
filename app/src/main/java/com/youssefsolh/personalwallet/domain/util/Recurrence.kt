@@ -25,6 +25,10 @@ object Recurrence {
         }
     }.timeInMillis
 
+    /** The same for days, numbers as in LocalDays. No clock and no time zone has a part in it. */
+    fun day(startDay: Long, frequency: RecurrenceFrequency, index: Int): Long =
+        date(startDay * LocalDays.DAY_MILLIS, frequency, index, TimeZone.getTimeZone("UTC")).floorDiv(LocalDays.DAY_MILLIS)
+
     /** How many dates there are from [start] up to the day of [lastDay]. */
     fun count(
         start: Long,

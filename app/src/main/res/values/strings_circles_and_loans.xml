@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A savings circle: a group pays the same amount in every round, and one member gets all of it each time -->
+    <string name="category_circle_paid_in">Paid into a savings circle</string>
+    <string name="category_circle_pot">Payout from a savings circle</string>
+    <string name="category_loan_received">Loan received</string>
+    <string name="category_loan_repaid">Loan paid back</string>
+    <string name="error_transaction_belongs_to_circle">This belongs to a savings circle. Change it there.</string>
+    <string name="error_transaction_belongs_to_loan">This belongs to a loan. Change it there.</string>
+</resources>

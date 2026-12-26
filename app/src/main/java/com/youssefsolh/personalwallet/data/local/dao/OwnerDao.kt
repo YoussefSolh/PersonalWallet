@@ -33,12 +33,12 @@ interface OwnerDao {
     @Query("""
         SELECT
             (SELECT COUNT(*) FROM (SELECT 1 FROM transactions WHERE userId = :owner AND isDeleted = 0 LIMIT :enough))
-                + (SELECT COUNT(*) FROM person_debts WHERE userId = :owner) AS entries,
+                + (SELECT COUNT(*) FROM person_debts WHERE userId = :owner AND isDeleted = 0) AS entries,
             (SELECT MIN(createdAt) FROM wallets WHERE userId = :owner) AS since,
             (SELECT COUNT(*) FROM wallets WHERE userId = :owner AND isDeleted = 0) > 1
                 OR EXISTS (SELECT 1 FROM wallets WHERE userId = :owner AND isDeleted = 0 AND CAST(balance AS REAL) <> 0)
                 OR EXISTS (SELECT 1 FROM transactions WHERE userId = :owner AND isDeleted = 0)
-                OR EXISTS (SELECT 1 FROM person_debts WHERE userId = :owner) AS holdsData
+                OR EXISTS (SELECT 1 FROM person_debts WHERE userId = :owner AND isDeleted = 0) AS holdsData
     """)
     fun observeUse(owner: String, enough: Int): Flow<OwnerUse>
 
