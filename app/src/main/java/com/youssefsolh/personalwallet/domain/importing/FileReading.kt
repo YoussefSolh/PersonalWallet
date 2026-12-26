@@ -29,7 +29,10 @@ data class FileReading(
     val isCurrencyKnown: Boolean = false,
     /** Whether an amount without a minus was spent. Only where no word or column tells it. */
     val plainIsExpense: Boolean = false,
-    /** What the words in the type column mean where the app does not know them. */
+    /**
+     * What the words in the type column mean where the app does not know them. The empty word stands for the amounts of a
+     * file where neither a word nor a sign says which way the money went.
+     */
     val typeWords: Map<String, RowKind> = emptyMap(),
     /** The format itself says that what was spent has a minus. A file with nothing but deposits has none all the same. */
     val isSignKnown: Boolean = false
@@ -88,7 +91,7 @@ class ReadingFinder(
             currency = if (sameAmounts) reading.currency else settled.currency,
             isCurrencyKnown = if (sameAmounts) reading.isCurrencyKnown || settled.isCurrencyKnown else settled.isCurrencyKnown,
             plainIsExpense = if (sameAmounts && sameType) reading.plainIsExpense else settled.plainIsExpense,
-            typeWords = if (sameType) reading.typeWords else emptyMap()
+            typeWords = (if (sameType) reading.typeWords else emptyMap()).let { if (sameAmounts) it else it - "" }
         )
     }
 
@@ -121,16 +124,20 @@ class ReadingFinder(
             unclearAmount = decimals.example.takeIf { !decimals.isSure },
             currency = currency,
             isCurrencyKnown = stated != null || ImportField.CURRENCY in columns,
-            plainIsExpense = reading.app == null && !reading.isSignKnown && ImportField.TYPE !in columns && ImportField.AMOUNT in columns && !hasMinus
+            // Without a minus only the user knows, unless the name of the column says it
+            plainIsExpense = reading.app == null && !reading.isSignKnown && ImportField.TYPE !in columns && !hasMinus &&
+                columns[ImportField.AMOUNT]?.let { ColumnNames.isSpent(names(reading).getOrElse(it) { "" }) } == true
         )
     }
 
     private fun texts(reading: FileReading, column: Int): Sequence<String> =
         (reading.firstRow until table.size).asSequence().map { table.cells(it).getOrElse(column) { "" } }.filter { it.isNotEmpty() }
 
+    private fun names(reading: FileReading): List<String> = reading.headerRow?.let { table.cells(it) }.orEmpty()
+
     /** The currency that the name of the column has, or that stands next to the amounts. */
     private fun currencyOf(reading: FileReading, columns: Map<ImportField, Int>, amounts: Sequence<String>): String? {
-        val names = reading.headerRow?.let { table.cells(it) }.orEmpty()
+        val names = names(reading)
         val inName = columns.filterKeys { it in FileReading.AMOUNTS }.values.firstNotNullOfOrNull { column ->
             names.getOrNull(column)?.let { marks.inName(it) ?: marks.ofMark(it) }
         }
@@ -229,7 +236,7 @@ class ReadingFinder(
         // "Tag" is a day in German
         ImportField.TAGS -> !content.areDates && !content.areNumbers
         ImportField.TIME -> content.mostly(80) { TimeOfDay.parse(it) != null } && !content.areDates
-        ImportField.AMOUNT, ImportField.MONEY_IN, ImportField.MONEY_OUT, ImportField.BALANCE -> content.areNumbers
+        ImportField.AMOUNT, ImportField.MONEY_IN, ImportField.MONEY_OUT, ImportField.BALANCE, ImportField.FEE -> content.areNumbers
         // The kinds of payment a bank tells apart, "Card", "Standing order", say nothing about in or out
         ImportField.TYPE -> content.different.size <= 4 || content.mostly(50) { RowKinds.of(it) != null }
         ImportField.CURRENCY -> content.different.size <= 40 && content.different.all { it.length <= 6 }

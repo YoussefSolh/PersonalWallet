@@ -240,4 +240,18 @@ class ExportAndImportTest {
             }
         }
     }
+
+    @Test
+    fun `the same table a second time brings nothing new, also of what somebody else has paid`() = runBlocking<Unit> {
+        speak(AppLanguage.ENGLISH, "US")
+        val table = transactionsTable()
+        val new = ExportExample(context, time)
+        try {
+            new.setUp()
+            assertThat(import(new, table).entries.count { it.isPaidByOthers }).isGreaterThan(0)
+            assertThat(import(new, table).entries.map { "${it.kind} ${it.amount} ${it.wallet} ${it.description}" }).isEmpty()
+        } finally {
+            new.close()
+        }
+    }
 }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Files of banks: why a line is not added -->
+    <string name="import_problem_declined">बैंक के अनुसार यह लेन-देन पूरा नहीं हुआ।</string>
+</resources>
