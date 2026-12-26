@@ -605,12 +605,22 @@ fine, but it should be made on purpose.
 - **The rules are the same for all languages, and the words are data** (`domain/question/words`), as for sentences. Days, months,
   numbers and currencies come from the reader of sentences. Its rules for amounts are not touched.
 - **An exam decides about each language**: at least 90 percent right, at most 2 percent wrong, the rest not understood. The
-  questions are written by others who have not seen the rules. `QuestionWords.offered` is the list, and it is empty until then:
+  questions are written by others who have not seen the rules. `QuestionWords.offered` is the list:
   in any other language there is no way to the page. `resources/questions/FORM.txt` says how an exam is written. What lies in
   `resources/questions/practice` was written by the author of the rules and is no exam.
 - **No language passed the first exam.** Between 62 and 87 of 100 questions were read rightly, and up to 20 wrongly. The worst were words
   that nobody had listed ("um", "finally"): the app looked for them in the descriptions and answered 0. The questions are practice
-  now (`resources/questions/first`), and a second exam decides for this version.
+  now (`resources/questions/first`).
+- **Six languages passed the second exam** (`resources/questions/second`) and offer the page in 0.8.0. Of 100 questions, right / not
+  understood / wrong: English 90/9/1, Portuguese 96/3/1, Indonesian 92/6/2, Bengali 93/6/1, Chinese 91/8/1, Russian 92/8/0. Not yet:
+  Spanish 89/10/1, French 88/9/3, Arabic 87/10/3, Hindi 86/9/5. The mark was set before, so 89 is not enough either. There the page
+  has no way in, and neither What's new nor the manual nor the privacy page speaks of it. A language needs a new exam, with new
+  questions by others, before it is offered.
+- **What these four lack**, as the second exam shows. *Spanish*: words of Argentina and Uruguay ("nafta", "guita", "decime", "sale" for costs),
+  "de los chicos" behind a category, "how many dollars do I have". *French*: "j'avais" (it must not become a word to look for), "touché
+  combien de salaire", the largest sum received, "depuis que". *Arabic*: the Gulf's "شريته" and "ورني" as verbs, the weekend, "كم باقي
+  علي", feminine and possessive forms beside a category. *Hindi*: English words ("total", "Paytm" in Hindi letters), "कैसा रहा",
+  "entries" as एंट्री, "का कितना उधार", "सब्जी कितने की आई".
 - **A word that is no name is looked for in the descriptions only where a thing can stand**: behind "on", "for" or "at", beside
   "expenses", as the object of "bought" or "paid", or when a description has it. Anywhere else the question is not understood. The
   names of categories are not searched for such a word: "car" would find "Personal care". Next to the name of a category it leaves the

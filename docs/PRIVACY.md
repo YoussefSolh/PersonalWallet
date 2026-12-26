@@ -169,6 +169,14 @@ If you speak instead, you use the microphone of your keyboard. The keyboard app 
 it into text, under its own privacy policy, and may use the internet for that; its settings say so. This
 app gets the text only. It never hears your voice and has no permission for the microphone.
 
+## A question about your money
+
+In English, Portuguese, Indonesian, Bengali, Chinese and Russian you can also ask a question, such as "How much did I spend on
+groceries last month?". The app reads it on your device, looks for the answer in your own records and does not keep it. While the
+page is open, Android may hold the question, as it does with every form, so that it is there again after a break. It is written
+into no log and sent nowhere. If you speak it, the same holds as for a sentence: the keyboard app hears your voice, and this app
+gets the text only.
+
 ## Sharing a photo
 
 When you share a photo, it goes to the app you choose in the share sheet, and to nobody else.

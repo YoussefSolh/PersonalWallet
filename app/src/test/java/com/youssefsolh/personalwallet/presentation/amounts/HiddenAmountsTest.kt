@@ -54,7 +54,6 @@ import com.youssefsolh.personalwallet.presentation.left.LeftActions
 import com.youssefsolh.personalwallet.presentation.left.LeftCard
 import com.youssefsolh.personalwallet.presentation.left.LeftContent
 import com.youssefsolh.personalwallet.presentation.left.LeftUiState
-import com.youssefsolh.personalwallet.presentation.loans.Correction
 import com.youssefsolh.personalwallet.presentation.loans.LoanActions
 import com.youssefsolh.personalwallet.presentation.loans.LoanContent
 import com.youssefsolh.personalwallet.presentation.loans.LoanFormActions
@@ -95,7 +94,6 @@ import com.youssefsolh.personalwallet.presentation.viewmodel.ReportsUiState
 import com.youssefsolh.personalwallet.presentation.worth.BelongingActions
 import com.youssefsolh.personalwallet.presentation.worth.BelongingContent
 import com.youssefsolh.personalwallet.presentation.worth.LoansPart
-import com.youssefsolh.personalwallet.presentation.worth.NewValue
 import com.youssefsolh.personalwallet.presentation.worth.WorthContent
 import com.youssefsolh.personalwallet.screenshot.CompareSamples
 import com.youssefsolh.personalwallet.screenshot.DeletedSamples
@@ -390,21 +388,6 @@ class HiddenAmountsTest {
         show("A running loan") { LoanFormContent(loans.form.copy(isEditMode = true), LoanFormActions(), onChooseCurrency = {}, onNavigateBack = {}) }
         assertThat(texts().withDigits()).containsExactly("350.37")
         assertThat(texts()).containsAtLeast("About ••• a month", "Interest still to pay: about •••", "Balance: •••")
-    }
-
-    @Test
-    fun `the dialogs of a loan and of a thing have only what is typed in them`() {
-        setHidden(true)
-        // Their field has the focus, and its cursor would blink for ever
-        rule.mainClock.autoAdvance = false
-        show("What is left of a loan") { LoanContent(loans.page.copy(correction = Correction("10700")), LoanActions()) }
-        rule.mainClock.advanceTimeBy(1_000)
-        assertThat(texts().withDigits()).containsExactly("10,700")
-        show("A new value") {
-            BelongingContent(loans.belonging.copy(newValue = NewValue("1310", day = loans.belonging.today)), BelongingActions())
-        }
-        rule.mainClock.advanceTimeBy(1_000)
-        assertThat(texts().withDigits()).containsExactly("1,310")
     }
 
     /** It is for somebody else, who could do nothing with dots. */

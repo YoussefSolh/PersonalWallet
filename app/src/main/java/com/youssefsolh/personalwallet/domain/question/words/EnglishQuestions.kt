@@ -35,7 +35,7 @@ internal val englishQuestions = QuestionWords(
         "entries did i make, entries have i made",
     doing = "fill up, filled up, get, got, had, have i had, did i have, been, pop into, popped into, stop at, stopped at, grab, grabbed, use, used, purchase from, " +
         "buy, bought, go, go to, went, went to, visit, visited, order, ordered, take, took, taken, eat, ate, eaten, drink, drank, been to, gone to, go for, " +
-        "shop, shopped, shop at, eat out, buying, going to",
+        "shop, shopped, shop at, buying, going to",
 
     average = "average price of, average cost of, average amount of, average price, average cost, usually spend, normally spend, tend to, typical, " +
         "roughly how much do i, average, on average, an average, averages, avg, typically, usually, normally, in an average, averaged",
@@ -139,6 +139,7 @@ internal val englishQuestions = QuestionWords(
     stepsOfAverage = "in a week=week, in a month=month, in a day=day, in a year=year, during a week=week, during a month=month",
     headIsLast = true,
     partsOfDay = "morning, evening, afternoon, at night, in the morning, in the evening, in the afternoon",
+    otherNames = "eat out=eating out, ate out=eating out, eaten out=eating out, eats out=eating out",
     fillers = "well, um, uh, erm, eh, hmm, listen, look, right, now then, anyway, haha, lol, lmao, mate, dude, buddy, quick question, quick one, roughly speaking, " +
         "in the end, at the end of the day, all told, all together, again, please and thanks, thanks, thank you, cheers, remind me, i wonder, wondering, " +
         "i was wondering, wonder, do you reckon, any idea, any idea how much, could you, can you, would you, let me know how much, just curious, curious, " +
@@ -154,29 +155,29 @@ internal val englishQuestions = QuestionWords(
         "both, wallets, across all wallets, in all wallets, all wallets, all accounts, in all accounts, across all accounts, all my wallets, all my accounts, " +
         "in all my wallets, in all my accounts, across all my accounts, across all my wallets, together",
     ands = "and, or, &, +, as well as, plus, and then",
-    unsupported = "q1, q2, q3, q4, i have to pay, do i have to pay, have to pay, have to, overspend, overspent, how much should, put aside, set aside, house price, " +
-        "minimum payment, what did i get, too, still to come, go up, gone up, each of, broken down, breakdown, per category, by category, while, must, " +
-        "need to, inflation, up, down, going up, going down, increasing, decreasing, rising, my brother, brother, my sister, sister, mother, mom, mum, father, " +
-        "dad, my son, my daughter, parents, boss, neighbour, neighbor, roommate, will, would, should, shall, could, might, gonna, am i going to, next, " +
-        "upcoming, coming, why, who, whom, whose, where, which, when, without, except, except for, excluding, exclude, not, no, don't, didn't, haven't, never, " +
-        "other than, besides, apart from, aside from, everything but, all but, but, weekend, weekends, weekday, weekdays, quarter, quarters, quarterly, " +
-        "semester, half, decade, century, mondays, tuesdays, wednesdays, thursdays, fridays, saturdays, sundays, morning, mornings, evening, evenings, " +
-        "afternoon, night, nights, at night, every, each, smallest, cheapest, least, lowest, fewest, minimum, maximum, most, second, second biggest, " +
-        "second largest, third, top, biggest category, largest category, category, categories, tag, tags, percent, percentage, per cent, %, share, proportion, " +
-        "fraction, trend, trends, forecast, predict, prediction, expect, estimate, projected, save, saved, saving, savings, interest, tax, taxes, " +
-        "exchange rate, rate, rates, price, prices, worth, net worth, profit, loss, credit limit, limit, limits, transfer, transferred, transfers, move, " +
-        "moved, lend, lent, borrow, borrowed, debt, debts, loan, loans, refund, refunds, refunded, before, after, until, till, by the end of, christmas, xmas, " +
-        "easter, holiday, holidays, vacation, ramadan, eid, diwali, thanksgiving, new year, new year's, birthday, summer, winter, spring, autumn, fall, day, " +
-        "days, week, weeks, month, months, year, years, hour, hours, minutes, today's, same, usual, normal, first, beginning, start, end, middle, half of, " +
-        "add, delete, remove, create, set, set up, change, edit, new, remind, reminder, open, close, export, import, install, update, play, call, send, write, " +
-        "translate, convert, weather, someone, everybody, everyone, people, goal, goals, afford, invest, invested, stock, stocks, crypto, bitcoin, " +
-        "what did i buy, what have i bought, this, that, these, those, last, latest, recent, recently, lately, most recent, last time, how long, how far, " +
-        "how old, how big, how do i, how can i, how to, if, because, unless, enough, too much, wrong, allowed, did i earn or spend, income and expenses, " +
-        "expenses and income, reach, reached, exceed, exceeded, over budget, go over, gone over, used up, card, cards, account, accounts, wallet, bill due, " +
-        "due, unpaid, overdue, recurring, subscription cost of, in cash or, him, her, them, their, his, you, your, he, she, they, somebody, anyone, friend, " +
-        "friends, my wife, my husband, wife, husband, tip, tips, kilos, kilo, litres, liters, percent of, per person, per kilo, per litre, per head, is it, " +
-        "is the, how much is a, how much is the, how much will, how much would, spend the most, spent the most, spend most, spent most, the most on, " +
-        "spend my money on, spending the most, money go, does my money go, did my money go",
+    unsupported = "eat out, ate out, eaten out, eats out, q1, q2, q3, q4, i have to pay, do i have to pay, have to pay, have to, overspend, overspent, how much should, " +
+        "put aside, set aside, house price, minimum payment, what did i get, too, still to come, go up, gone up, each of, broken down, breakdown, " +
+        "per category, by category, while, must, need to, inflation, up, down, going up, going down, increasing, decreasing, rising, my brother, brother, " +
+        "my sister, sister, mother, mom, mum, father, dad, my son, my daughter, parents, boss, neighbour, neighbor, roommate, will, would, should, shall, " +
+        "could, might, gonna, am i going to, next, upcoming, coming, why, who, whom, whose, where, which, when, without, except, except for, excluding, " +
+        "exclude, not, no, don't, didn't, haven't, never, other than, besides, apart from, aside from, everything but, all but, but, weekend, weekends, " +
+        "weekday, weekdays, quarter, quarters, quarterly, semester, half, decade, century, mondays, tuesdays, wednesdays, thursdays, fridays, saturdays, " +
+        "sundays, morning, mornings, evening, evenings, afternoon, night, nights, at night, every, each, smallest, cheapest, least, lowest, fewest, minimum, " +
+        "maximum, most, second, second biggest, second largest, third, top, biggest category, largest category, category, categories, tag, tags, percent, " +
+        "percentage, per cent, %, share, proportion, fraction, trend, trends, forecast, predict, prediction, expect, estimate, projected, save, saved, saving, " +
+        "savings, interest, tax, taxes, exchange rate, rate, rates, price, prices, worth, net worth, profit, loss, credit limit, limit, limits, transfer, " +
+        "transferred, transfers, move, moved, lend, lent, borrow, borrowed, debt, debts, loan, loans, refund, refunds, refunded, before, after, until, till, " +
+        "by the end of, christmas, xmas, easter, holiday, holidays, vacation, ramadan, eid, diwali, thanksgiving, new year, new year's, birthday, summer, " +
+        "winter, spring, autumn, fall, day, days, week, weeks, month, months, year, years, hour, hours, minutes, today's, same, usual, normal, first, " +
+        "beginning, start, end, middle, half of, add, delete, remove, create, set, set up, change, edit, new, remind, reminder, open, close, export, import, " +
+        "install, update, play, call, send, write, translate, convert, weather, someone, everybody, everyone, people, goal, goals, afford, invest, invested, " +
+        "stock, stocks, crypto, bitcoin, what did i buy, what have i bought, this, that, these, those, last, latest, recent, recently, lately, most recent, " +
+        "last time, how long, how far, how old, how big, how do i, how can i, how to, if, because, unless, enough, too much, wrong, allowed, " +
+        "did i earn or spend, income and expenses, expenses and income, reach, reached, exceed, exceeded, over budget, go over, gone over, used up, card, " +
+        "cards, account, accounts, wallet, bill due, due, unpaid, overdue, recurring, subscription cost of, in cash or, him, her, them, their, his, you, your, " +
+        "he, she, they, somebody, anyone, friend, friends, my wife, my husband, wife, husband, tip, tips, kilos, kilo, litres, liters, percent of, per person, " +
+        "per kilo, per litre, per head, is it, is the, how much is a, how much is the, how much will, how much would, spend the most, spent the most, " +
+        "spend most, spent most, the most on, spend my money on, spending the most, money go, does my money go, did my money go",
     nameEndings = "s, es, y, ies, ation",
     shortestStem = 3
 )

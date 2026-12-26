@@ -30,17 +30,18 @@ internal val indonesianQuestions = QuestionWords(
     doing = "beli, naik, nonton, jajan, ngopi, mampir, mampir ke, servis, ngisi, nongkrong, order, pesen, dateng, datang ke, membeli, saya beli, kubeli, pergi, " +
         "pergi ke, ke, makan, makan di, minum, pesan, memesan, pakai jasa, belanja di, mengunjungi, jajan di, isi, mengisi, belanja",
 
-    average = "harga rata-rata, biaya rata-rata, rata-ratanya berapa, kalau dirata-rata, biasa, umumnya, rata, rata-rata, rata rata, rerata, rata-ratanya, ratarata, " +
-        "biasanya, rata2",
+    average = "rata-rata harga, rata rata harga, harga rata-rata, biaya rata-rata, rata-ratanya berapa, kalau dirata-rata, biasa, umumnya, rata, rata-rata, " +
+        "rata rata, rerata, rata-ratanya, ratarata, biasanya, rata2",
     perDay = "tiap harinya, dalam satu hari, sehari-hari, sehari hari, per hari, sehari, setiap hari, tiap hari, harian, perhari, dalam sehari, seharinya",
     perWeek = "tiap minggunya, dalam satu minggu, seminggu itu, per minggu, seminggu, setiap minggu, tiap minggu, mingguan, perminggu, per pekan, dalam seminggu, " +
         "tiap pekan, setiap pekan",
     perMonth = "dalam satu bulan, sebulan itu, sebulan rata-rata, tiap bulannya, setiap bulannya, per bulannya, per bulan, sebulan, setiap bulan, tiap bulan, " +
         "bulanan, perbulan, dalam sebulan, sebulannya",
     perYear = "per tahun, setahun, setiap tahun, tiap tahun, tahunan, pertahun, dalam setahun",
-    perEntry = "harga rata-rata, sekali jalan, sekali jajan, sekali isi, tiap kali, sekali pesan, setiap beli, tiap beli, sekali bayar, setiap belanja, tiap belanja, " +
-        "sekali order, satu kali belanja, sekali naik, per transaksi, per pembelian, sekali beli, setiap kali, per kunjungan, sekali belanja, " +
-        "sekali transaksi, per kali, setiap transaksi, tiap transaksi, sekali makan, setiap pembelian, tiap pembelian, per pembayaran",
+    perEntry = "rata-rata harga, rata rata harga, harga rata-rata, sekali jalan, sekali jajan, sekali isi, tiap kali, sekali pesan, setiap beli, tiap beli, " +
+        "sekali bayar, setiap belanja, tiap belanja, sekali order, satu kali belanja, sekali naik, per transaksi, per pembelian, sekali beli, setiap kali, " +
+        "per kunjungan, sekali belanja, sekali transaksi, per kali, setiap transaksi, tiap transaksi, sekali makan, setiap pembelian, tiap pembelian, " +
+        "per pembayaran",
     biggest = "paling gede, terbesar yang pernah, termahal yang pernah saya beli, termahal yang pernah, paling banyak sekali bayar, tergede, paling gede itu, " +
         "yang paling mahal, yang paling besar, terbesar, paling besar, tertinggi, paling tinggi, termahal, paling mahal, maksimal, terbanyak dalam sekali, " +
         "barang termahal, barang termahal yang saya beli",
@@ -142,6 +143,7 @@ internal val indonesianQuestions = QuestionWords(
     afterLastMonth = "lalu, kemarin, yang lalu, tahun lalu",
     sameWords = "sekolah=sekolahan, makan=makanan, minum=minuman, belanja=belanjaan",
     partsOfDay = "pagi, siang, sore, malam, pagi hari, malam hari",
+    otherNames = "isi bensin=bensin, beli bensin=bensin",
     fillers = "bnyk, byk, banyaknya, tau, eh, nah, lho, loh, kok, deh, tuh, kan, wkwk, wkwkwk, hehe, selamat pagi, selamat siang, selamat sore, selamat malam, " +
         "makasih, terima kasih banyak, minta tolong, boleh tahu, boleh tau, mau tau, pengen tau, pengen tahu, penasaran, mohon info, info, infonya, " +
         "kira kira ya, apa ya, nggak ya, gak ya, nggak sih, enggak ya, semuanya, total semua, seluruhnya, duitnya, uangnya, abis itu, pun, lagi, juga, itu ya, " +
