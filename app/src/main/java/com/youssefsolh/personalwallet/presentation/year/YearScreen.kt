@@ -174,15 +174,16 @@ fun YearContent(state: YearUiState, actions: YearActions, onNavigateBack: () -> 
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 words.untilOf(review, state.now)?.let { Note(it) }
-                words.cardsOf(review).forEach { YearCardView(it) }
-                if (review.hasConvertedAmounts && withAmounts) Note(stringResource(R.string.reports_converted_note, review.currencyCode))
-                WithoutRateNote(review.withoutRate)
+                // Before the cards, so that nobody shares amounts without having seen the choice
                 SwitchRow(
                     title = stringResource(R.string.year_with_amounts),
                     subtitle = stringResource(if (areAmountsHidden) R.string.year_amounts_hidden else R.string.year_with_amounts_hint),
                     checked = withAmounts,
                     onCheckedChange = { if (!areAmountsHidden) actions.onWithAmountsChanged(it) }
                 )
+                words.cardsOf(review).forEach { YearCardView(it) }
+                if (review.hasConvertedAmounts && withAmounts) Note(stringResource(R.string.reports_converted_note, review.currencyCode))
+                WithoutRateNote(review.withoutRate)
             }
         }
     }

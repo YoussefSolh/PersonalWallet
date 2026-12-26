@@ -139,7 +139,8 @@ class AnswerQuestionUseCaseTest {
 
         val perDay = ask(Question(QuestionKind.AVERAGE, categoryId = "food", period = march, per = AverageStep.DAY)) as QuestionAnswer.Average
         assertThat(perDay.amount).isEqualTo(BigDecimal("5.00"))
-        assertThat(perDay.period).isEqualTo(march.copy(last = day("2026-03-18")))
+        // No whole month any more
+        assertThat(perDay.period).isEqualTo(QuestionPeriod(march.first, day("2026-03-18")))
         // Half of February and 18 of 31 days of March
         val perMonth = ask(Question(QuestionKind.AVERAGE, categoryId = "food", per = AverageStep.MONTH)) as QuestionAnswer.Average
         assertThat(perMonth.amount).isEqualTo(BigDecimal("83.27"))
