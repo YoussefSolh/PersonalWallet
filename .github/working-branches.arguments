@@ -1,0 +1,8 @@
+testDebugUnitTest
+--tests
+*domain.shortfall*
+--tests
+*ReminderNotifierTest
+--tests
+*RestoreViewModel*
+--continue

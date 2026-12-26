@@ -354,6 +354,26 @@ class ShortfallCalculatorTest {
     }
 
     @Test
+    fun `a second time for the same account is not told of as something else`() = runTest {
+        account("bank", "300")
+        cash("cash", "100")
+        home.rule("car", "320", on = "2026-03-25", every = RecurrenceFrequency.YEARLY)
+        home.income("salary", "500", on = "2026-03-28")
+        home.rule("rent", "900", on = "2026-04-05")
+        assertThat(told()).containsExactly("bank ZERO 2026-03-25 -20")
+        // The bill of a card in the same weeks is something else
+        home.card("visa", statement = 1, due = 10)
+        home.rule("flight", "700", on = "2026-03-30", from = "visa")
+        assertThat(told()).containsExactly("bank ZERO 2026-03-25 -20", "USD ZERO 2026-04-05 -320").inOrder()
+        home.store.recurring.remove("flight")
+        // An account that is below zero already falls no further, but all money together does
+        home.store.recurring.remove("car")
+        home.change("bank") { it.copy(balance = BigDecimal(-50)) }
+        home.store.recurring.remove("salary")
+        assertThat(told()).containsExactly("USD ZERO 2026-04-05 -850")
+    }
+
+    @Test
     fun `a card that is paid by a recurring transfer is paid once`() = runTest {
         account("bank", "1000")
         visa("800")
@@ -545,8 +565,11 @@ class ShortfallCalculatorTest {
                 addDue(moment(day)).getOrThrow()
                 for (rule in home.store.recurring.values.toList().filter { it.asksFirst }) {
                     val open = rule.openDates(until = moment(day))
-                    open.forEachIndexed { position, date ->
-                        val isCounted = position == open.lastIndex && LocalDays.number(date.value) >= day - ShortfallCalculator.WAITS
+                    // Of what has passed, the last one is paid when it is not long ago. What is due today is paid as well
+                    val passed = open.lastOrNull { LocalDays.number(it.value) < day }
+                    open.forEach { date ->
+                        val due = LocalDays.number(date.value)
+                        val isCounted = due == day || date == passed && due >= day - ShortfallCalculator.WAITS
                         if (isCounted) answer.add(rule.id, date.index, moment(day)).getOrThrow() else answer.skip(rule.id, date.index, moment(day)).getOrThrow()
                     }
                 }

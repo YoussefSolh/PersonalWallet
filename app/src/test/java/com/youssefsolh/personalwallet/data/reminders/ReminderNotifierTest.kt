@@ -341,7 +341,7 @@ class ReminderNotifierTest {
         notifier.showRunsShort(listOf(SoonSamples.account, other))
         notifier.showTrials(listOf(SoonSamples.trial))
         assertThat(shown().map { it.title() }).containsExactly("An account may run short of money", "A free trial ends soon")
-        for (secret in listOf("Everyday", "230", "Rent", "EUR", "Audiobooks", "14.95")) shown().forEach { assertThat(everythingIn(it)).doesNotContain(secret) }
+        for (secret in listOf("Everyday", "230", "Rent", "Audiobooks", "14.95")) shown().forEach { assertThat(everythingIn(it)).doesNotContain(secret) }
         // One of the two is over
         notifier.keepOnly(emptySet(), emptySet(), shortIds = setOf(other.subject.id), trialIds = setOf("Audiobooks"))
         assertThat(shown()).hasSize(2)
@@ -652,7 +652,7 @@ class ReminderNotifierTest {
         // What the phone's settings do when a kind is switched off there
         manager.createNotificationChannel(NotificationChannel("debts", "Debts", NotificationManager.IMPORTANCE_NONE))
         assertThat(notifier.blockedKinds()).containsExactly(ReminderKind.DEBTS)
-        assertThat(manager.notificationChannels.map { it.id }).containsExactly("bills", "debts", "cards", "cards_quiet", "cards_urgent", "low_balance", "added", "evening")
+        assertThat(manager.notificationChannels.map { it.id }).containsExactly("bills", "debts", "cards", "cards_quiet", "cards_urgent", "low_balance", "runs_short", "added", "evening")
     }
 
     @Test

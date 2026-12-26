@@ -25,6 +25,7 @@ import com.youssefsolh.personalwallet.domain.util.isGoal
 import com.youssefsolh.personalwallet.domain.util.withoutThoseOf
 import java.math.BigDecimal
 import java.util.Calendar
+import java.util.SortedMap
 import java.util.TimeZone
 
 /** Everything a warning is worked out from, as it is at one moment. */
@@ -101,15 +102,25 @@ class ShortfallCalculator(private val sources: ShortfallSources) {
         val accounts = watchedAccounts().mapNotNull { find(Shortfall.Subject.Account(it), listOf(it), happening) }
         val together = everyday.filter { it.value.size > 1 }.mapNotNull { (currency, wallets) ->
             val unit = currencies[currency]?.unit ?: wallets.first().unit
-            find(Shortfall.Subject.Everyday(currency, unit, wallets), wallets, happening)?.takeUnless { it.isSaidBy(accounts) }
+            find(Shortfall.Subject.Everyday(currency, unit, wallets), wallets, happening) { !it.isSaidBy(accounts) }
         }
-        return (accounts + together).sortedWith(compareBy<Shortfall> { it.day }.thenBy { it.subject.id })
+        return (accounts + together).map { it.shortfall }.sortedWith(compareBy<Shortfall> { it.day }.thenBy { it.subject.id })
     }
 
-    /** The accounts of this currency say so already, not later and with no less. */
-    private fun Shortfall.isSaidBy(accounts: List<Shortfall>): Boolean {
-        val same = accounts.filter { it.subject.currency == subject.currency && it.level == Shortfall.Level.ZERO }
-        return same.any { it.day <= day } && same.fold(BigDecimal.ZERO) { sum, it -> sum + it.mostMissing } >= mostMissing
+    /** A shortfall with what is there at the end of each day on which something happens. */
+    private class Found(val shortfall: Shortfall, private val atEnd: SortedMap<Long, BigDecimal>) {
+        fun balanceOn(day: Long): BigDecimal = atEnd.headMap(day + 1).let { if (it.isEmpty()) shortfall.balance else it.getValue(it.lastKey()) }
+    }
+
+    /**
+     * Whether what is missing altogether is missing in accounts that are told of anyway, on the same days. It can be the second time
+     * for one of them: that is told of after the first.
+     */
+    private fun Found.isSaidBy(accounts: List<Found>): Boolean = with(shortfall) {
+        val same = accounts.filter { it.shortfall.subject.currency == subject.currency }
+        (listOf(Shortfall.Missing(day, missing)) + listOfNotNull(worst)).all { (day, amount) ->
+            same.fold(BigDecimal.ZERO) { sum, account -> sum + account.balanceOn(day).negate().max(BigDecimal.ZERO) } >= amount
+        }
     }
 
     /**
@@ -123,7 +134,8 @@ class ShortfallCalculator(private val sources: ShortfallSources) {
 
     // Day by day
 
-    private fun find(subject: Shortfall.Subject, of: List<Wallet>, movements: List<Movement>): Shortfall? {
+    /** The first time that [isNews], and one below zero before any other. */
+    private fun find(subject: Shortfall.Subject, of: List<Wallet>, movements: List<Movement>, isNews: (Found) -> Boolean = { true }): Found? {
         val ids = of.mapTo(mutableSetOf()) { it.id }
         val start = of.fold(BigDecimal.ZERO) { sum, wallet -> sum + startOf(wallet) }
         // Nobody has said yet what is in it
@@ -140,18 +152,32 @@ class ShortfallCalculator(private val sources: ShortfallSources) {
             balance = ofDay.fold(balance) { sum, (_, change) -> sum + change }
             atEnd[day] = balance
         }
-        // What is below zero is worse, also when the account is low some days before
-        val (level, limit) = listOfNotNull(
+        val limits = listOfNotNull(
+            // What is below zero is worse, also when the account is low some days before
             Shortfall.Level.ZERO to BigDecimal.ZERO,
             of.singleOrNull()?.lowBalance?.let { Shortfall.Level.LOW to it }
-        ).firstOrNull { (_, limit) -> firstBelow(limit, start, atEnd) != null } ?: return null
-        val day = firstBelow(limit, start, atEnd) ?: return null
+        )
+        return limits.firstNotNullOfOrNull { (level, limit) ->
+            daysBelow(limit, start, atEnd).map { shortfall(subject, ids, level, limit, it, start, atEnd, changes) }.firstOrNull(isNews)
+        }
+    }
+
+    private fun shortfall(
+        subject: Shortfall.Subject,
+        ids: Set<String>,
+        level: Shortfall.Level,
+        limit: BigDecimal,
+        day: Long,
+        start: BigDecimal,
+        atEnd: SortedMap<Long, BigDecimal>,
+        changes: List<Pair<Movement, BigDecimal>>
+    ): Found {
         val missing = limit - atEnd.getValue(day)
         val worst = atEnd.tailMap(day).entries.takeWhile { it.value < limit }.minBy { it.value }
         val steps = changes.filter { it.first.day <= worst.key }.map { (movement, change) ->
             Shortfall.Step(movement.planned, movement.day, change, atEnd.getValue(movement.day), movement.isConverted)
         }
-        return Shortfall(
+        val shortfall = Shortfall(
             subject = subject,
             level = level,
             day = day,
@@ -162,16 +188,13 @@ class ShortfallCalculator(private val sources: ShortfallSources) {
             notCounted = owedToUser(subject.currency, until = day),
             isDoubtful = hasUsualIncome(ids, until = day, atLeast = limit - worst.value)
         )
+        return Found(shortfall, atEnd)
     }
 
-    /** The first day at whose end there is less than [limit], after there was enough. */
-    private fun firstBelow(limit: BigDecimal, start: BigDecimal, atEnd: Map<Long, BigDecimal>): Long? {
-        var before = start
-        for ((day, balance) in atEnd) {
-            if (before >= limit && balance < limit) return day
-            before = balance
-        }
-        return null
+    /** The days at whose end there is less than [limit], each after there was enough. */
+    private fun daysBelow(limit: BigDecimal, start: BigDecimal, atEnd: SortedMap<Long, BigDecimal>): Sequence<Long> {
+        val before = sequenceOf(start) + atEnd.values.asSequence()
+        return atEnd.entries.asSequence().zip(before).filter { (end, before) -> before >= limit && end.value < limit }.map { (end, _) -> end.key }
     }
 
     /** What is there without what is still to come, and without what the app has added by itself today: that is to be told as well. */

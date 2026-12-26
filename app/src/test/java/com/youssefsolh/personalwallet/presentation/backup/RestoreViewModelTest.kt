@@ -569,7 +569,7 @@ class RestoreViewModelTest {
     @Test
     fun `without a reminder nobody has to allow notifications, and one for a single card is enough`() = runTest(testDispatcher) {
         isAllowed = false
-        val nothing = ReminderSettings(bills = false, debts = false, card = CardReminderPlan(isOn = false), added = false, lowBalance = false)
+        val nothing = ReminderSettings(bills = false, debts = false, card = CardReminderPlan(isOn = false), added = false, lowBalance = false, runsShort = false)
         reminders.settings.value = nothing
         viewModel.restoreFile(file)
         advanceUntilIdle()
