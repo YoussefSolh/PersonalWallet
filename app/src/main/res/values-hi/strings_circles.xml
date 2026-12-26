@@ -153,4 +153,8 @@
     <string name="notify_circle_got">%1$s: आपकी %2$s पाने की बारी है</string>
     <string name="notify_circle_list">%1$s: %2$s अभी बाकी</string>
     <string name="notify_locked_circle">बचत समूह में कुछ देय है</string>
+
+    <!-- On other pages, only for somebody who saves in a group -->
+    <string name="reminders_bills_and_circles">जिस दिन बिल या बचत समूह की रकम देय हो, और जब आपकी बारी आए</string>
+    <string name="circles_count_too">बचत समूहों में आप जो जमा करते हैं और उनसे जो पाते हैं, वह भी गिना जाता है।</string>
 </resources>

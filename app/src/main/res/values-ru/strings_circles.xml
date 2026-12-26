@@ -153,4 +153,8 @@
     <string name="notify_circle_got">%1$s: ваша очередь получить %2$s</string>
     <string name="notify_circle_list">%1$s: ещё не оплачено %2$s</string>
     <string name="notify_locked_circle">В группе накоплений подошёл срок</string>
+
+    <!-- On other pages, only for somebody who saves in a group -->
+    <string name="reminders_bills_and_circles">В день, когда подходит срок счёта или взноса в группу накоплений, и когда наступает ваша очередь</string>
+    <string name="circles_count_too">Взносы в группы накоплений и деньги, которые вы из них получаете, тоже учитываются.</string>
 </resources>
