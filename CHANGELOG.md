@@ -5,6 +5,43 @@ What each version means for the people who use the app. The form follows
 
 ## [Unreleased]
 
+### Added
+
+- Split an expense with friends, equally, by shares or by amounts. Your wallet loses all that you paid, reports and budgets count
+  only your part, and each friend's part becomes a debt. If someone else paid, your part is an expense and a debt to them, and no
+  wallet changes. In the lists such an expense is one line with your part next to it, and its details say who has paid back what.
+  If a friend never pays, you can take over what is open: it then counts as your own part.
+- The app says when planned payments may take an account below zero, or below what you want to keep in it, within the next five
+  weeks: what is missing, by when, and what is planned that day. You see it on Home and behind the bell, and are told once by a
+  quiet notification that you can turn off.
+- Subscriptions: mark recurring expenses and see what they cost per month and per year. New prices are noted, and you are told some
+  days before a free trial ends.
+- Match a wallet with a file from your bank, as CSV, OFX or QIF. The app finds what is in the wallet, also when the bank has booked it
+  some days later, and lists what is missing on either side. Where more than one answer is possible, it asks. The missing ones are added
+  after you have seen them, nothing is ever deleted, and "Undo" takes all of it back. The wallet remembers until which day it was checked.
+- The import reads OFX and QIF files as well.
+- Loans: enter what is left today, and two of the payment, the number of payments and the interest rate. The app works out about when
+  the loan is paid off, how much of each payment is interest, and what paying more would change. You can enter the figures of your
+  bank at any time. Only the interest counts as spending.
+- "Everything you own" in Planning: money, things such as a car or gold, what others owe you and what is in savings groups, less what you
+  owe, with a line that shows how it has changed. You enter what things are worth, and the app marks a value that is old. It looks up
+  no prices.
+- Saving in a group: everybody pays in the same amount each week, every two weeks or each month, and each time one person gets all of
+  it. You see when it is your turn and how much you get, and are reminded with your bills. Half shares, several shares, exchanged turns
+  and an order that is decided later are possible. Whoever keeps the list for everybody sees who has not paid yet and can send that as a
+  message. In reports this is neither spending nor income.
+- Look back at a year in Reports, for every year that is over and from December on for the one that ends: income and expenses, the
+  month with the most spending, the largest categories and how they changed, the largest expense, savings, subscriptions, and days
+  without spending. It can be shared as a picture, with or without amounts.
+- Backups and exports hold all of this, too.
+
+### Changed
+
+- When you compare a wallet with the bank, an expense that is split with friends is ticked with all that was paid, and an import
+  recognizes it by that amount.
+- "Left until pay day" and the next twelve months count the payments of loans and savings groups.
+- The manual has a chapter about savings groups and explains the other new pages. The privacy texts name what is new.
+
 ## [0.7.0] - 2026-12-26
 
 ### Added
