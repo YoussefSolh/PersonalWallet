@@ -1,0 +1,94 @@
+// Practice, not an exam: written by the author of the rules. See questions/FORM.txt for how this is written.
+@language fr
+@zone Europe/Paris
+@now 2026-03-18T10:00
+@week monday
+@currency EUR
+@wallet cash EUR Espèces
+@wallet bank EUR Compte courant
+@wallet visa EUR Visa
+@category +salary Salaire
+@category food Alimentation et repas
+@category groceries Courses
+@category transport Transports
+@category coffee Cafés et en-cas
+@category restaurants Restaurants et bars
+@category fuel Essence
+@category rent Loyer/Prêt immobilier
+@tag Voyage à Rome
+@person Omar
+@person Sophie
+
+Combien ai-je dépensé en café en mars ? | sum category=coffee when=2026-03
+Combien j'ai payé avec ma Visa la semaine dernière ? | sum wallet=visa when=2026-03-09..2026-03-15
+Quelle est ma plus grosse dépense cette année ? | biggest when=2026
+Combien il me reste pour les courses ? | budget-left category=groceries
+combien j'ai dépensé ce mois-ci | sum when=2026-03
+combien ai je depense hier | sum when=2026-03-17
+Combien ai-je dépensé chez Carrefour le mois dernier ? | sum words="Carrefour" when=2026-02
+Combien ai-je gagné en février ? | sum income when=2026-02
+mes revenus de 2025 | sum income when=2025
+dépenses de restaurants du mois dernier | sum category=restaurants when=2026-02
+Combien de fois suis-je allé chez Starbucks ce mois-ci ? | number words="Starbucks" when=2026-03
+Combien d'achats ai-je faits la semaine dernière ? | number when=2026-03-09..2026-03-15
+Combien de transactions en janvier ? | number any when=2026-01
+Combien je dépense par mois en transports ? | average per=month category=transport
+dépense moyenne par jour cette année | average per=day when=2026
+Combien est-ce que je dépense en moyenne par semaine ? | average per=week
+Combien d'argent ai-je ? | balance
+Combien y a-t-il sur mon compte courant ? | balance wallet=bank
+Quel est mon solde ? | balance
+Combien ai-je en espèces ? | balance wallet=cash
+Combien Omar me doit-il ? | balance person="Omar"
+Combien je dois à Sophie ? | balance person="Sophie"
+Que reste-t-il de mon budget courses ? | budget-left category=groceries
+Combien puis-je encore dépenser ce mois-ci ? | budget-left
+Ai-je dépensé plus ce mois-ci que le mois dernier ? | compare when=2026-03 with=2026-02
+compare les dépenses de transports de janvier et février | compare category=transport when=2026-02 with=2026-01
+Ai-je moins dépensé en courses en février qu'en janvier ? | compare category=groceries when=2026-02 with=2026-01
+Combien ai-je dépensé entre le 1er mars et le 10 mars ? | sum when=2026-03-01..2026-03-10
+Combien ai-je dépensé du 1 au 10 mars ? | sum when=2026-03-01..2026-03-10
+Combien ai-je dépensé depuis janvier ? | sum when=2026-01-01..2026-03-18
+Combien ai-je dépensé ces 30 derniers jours ? | sum when=2026-02-17..2026-03-18
+dépenses des trois derniers mois | sum when=2025-12-19..2026-03-18
+Combien ai-je dépensé en mars de l'année dernière ? | sum when=2025-03
+Combien ai-je dépensé en novembre 2025 ? | sum when=2025-11
+Combien a coûté le voyage à Rome ? | sum tag="Voyage à Rome"
+Combien ai-je dépensé en essence le mois dernier ? | sum category=fuel when=2026-02
+Combien d'essence le mois dernier | none | sum category=fuel when=2026-02
+Combien ai-je dépensé pour l'essence ? | sum category=fuel
+Combien ai-je dépensé lundi ? | sum when=2026-03-16
+combien j'ai dépensé en taxi | sum words="taxi"
+Combien vais-je dépenser le mois prochain ? | none
+Combien coûte une voiture ? | none
+Pour quoi ai-je le plus dépensé ? | none
+Combien ai-je dépensé le week-end ? | none
+Combien ai-je dépensé sans le loyer ? | none
+Combien ai-je dépensé en courses et en transports ? | none
+Combien ai-je économisé le mois dernier ? | none
+café 3,50 hier | none
+supprime ma dernière dépense | none
+Quel temps fait-il aujourd'hui ? | none
+Combien n'ai-je pas dépensé ? | none
+Combien Karim me doit-il ? | none
+
+Qu'est-ce que j'ai dépensé hier ? | sum when=2026-03-17
+Combien m'a coûté Netflix cette année ? | sum words="Netflix" when=2026
+Quelle est la différence entre mes dépenses de janvier et de février ? | compare when=2026-02 with=2026-01
+Combien ai-je payé de loyer en janvier ? | sum category=rent when=2026-01
+Combien de fois ai-je commandé chez Deliveroo en février ? | number words="Deliveroo" when=2026-02
+Combien d'argent me reste-t-il ? | balance | budget-left
+Combien ai-je dépensé le 5 mars ? | sum when=2026-03-05
+Combien ai-je dépensé vendredi dernier ? | sum when=2026-03-13
+Quel a été mon plus gros revenu en 2025 ? | biggest income when=2025
+total des dépenses de cette semaine | sum when=2026-03-16..2026-03-22
+Combien ai-je dépensé au restaurant ce mois-ci ? | sum category=restaurants when=2026-03
+Quel salaire ai-je reçu en février ? | sum income category=salary when=2026-02 | none
+Qui me doit de l'argent ? | none
+Combien ai-je dépensé avant mars ? | none
+Combien ai-je prêté à Omar ? | none
+Combien a dépensé mon frère ? | none
+bonjour | none
+Dans quelle catégorie je dépense le plus ? | none
+Combien ai-je dépensé à Noël ? | none
+Combien ai-je dépensé depuis lundi ? | sum when=2026-03-16..2026-03-18

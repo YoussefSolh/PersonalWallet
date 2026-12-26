@@ -1,0 +1,83 @@
+// Practice, not an exam: written by the author of the rules. See questions/FORM.txt for how this is written.
+@language bn
+@zone Asia/Dhaka
+@now 2026-03-18T10:00
+@week sunday
+@currency BDT
+@wallet cash BDT নগদ
+@wallet bkash BDT বিকাশ
+@wallet bank BDT ডাচ বাংলা
+@category +salary বেতন
+@category food খাবার ও খাওয়াদাওয়া
+@category groceries মুদি ও বাজার
+@category transport যাতায়াত
+@category coffee কফি ও নাশতা
+@category restaurants রেস্তোরাঁ ও বার
+@category rent বাড়ি ভাড়া/হোম লোন
+@category taxes কর
+@tag কক্সবাজার ভ্রমণ
+@person উমর
+@person সারা
+
+মার্চে কফিতে কত খরচ করেছি? | sum category=coffee when=2026-03
+গত সপ্তাহে বিকাশ দিয়ে কত দিয়েছি? | sum wallet=bkash when=2026-03-08..2026-03-14
+এই বছরের সবচেয়ে বড় খরচ কোনটি? | biggest when=2026
+খাবারের জন্য কত বাকি আছে? | budget-left category=food
+এই মাসে আমি কত খরচ করেছি | sum when=2026-03
+গতকাল কত খরচ হয়েছে | sum when=2026-03-17
+গত মাসে স্বপ্নতে কত খরচ করেছি? | sum words="স্বপ্ন" when=2026-02
+ফেব্রুয়ারিতে কত আয় করেছি? | sum income when=2026-02
+২০২৫ সালের আয় | sum income when=2025
+গত মাসে যাতায়াতের খরচ | sum category=transport when=2026-02
+এই মাসে কতবার রেস্তোরাঁয় গিয়েছি? | number category=restaurants when=2026-03
+জানুয়ারিতে কতগুলো লেনদেন হয়েছে? | number any when=2026-01
+যাতায়াতে প্রতি মাসে কত খরচ হয়? | average per=month category=transport
+এই বছরের গড় দৈনিক খরচ | average per=day when=2026
+আমার কাছে কত টাকা আছে? | balance
+ডাচ বাংলা অ্যাকাউন্টে কত টাকা আছে? | balance wallet=bank
+আমার ব্যালেন্স কত? | balance
+উমরের কাছে আমি কত টাকা পাই? | balance person="উমর"
+সারা আমার কাছে কত টাকা পায়? | balance person="সারা"
+বাজারের বাজেটে কত বাকি আছে? | budget-left category=groceries
+এই মাসে আর কত খরচ করতে পারি? | budget-left
+এই মাসে কি গত মাসের চেয়ে বেশি খরচ করেছি? | compare when=2026-03 with=2026-02
+জানুয়ারি ও ফেব্রুয়ারির যাতায়াত খরচ তুলনা করো | compare category=transport when=2026-02 with=2026-01
+১ মার্চ থেকে ১০ মার্চ পর্যন্ত কত খরচ হয়েছে? | sum when=2026-03-01..2026-03-10
+জানুয়ারি থেকে এখন পর্যন্ত কত খরচ হয়েছে? | sum when=2026-01-01..2026-03-18
+গত ৩০ দিনে কত খরচ করেছি? | sum when=2026-02-17..2026-03-18
+গত তিন মাসের খরচ | sum when=2025-12-19..2026-03-18
+গত বছর মার্চে কত খরচ করেছি? | sum when=2025-03
+নভেম্বর ২০২৫ এ কত খরচ হয়েছে? | sum when=2025-11
+কক্সবাজার ভ্রমণে কত খরচ হয়েছে? | sum tag="কক্সবাজার ভ্রমণ"
+সোমবার কত খরচ করেছি? | sum when=2026-03-16
+উবারে কত খরচ করেছি | sum words="উবার"
+আগামী মাসে কত খরচ হবে? | none
+গাড়ির দাম কত? | none
+সবচেয়ে বেশি খরচ কীসে হয়েছে? | none
+ভাড়া ছাড়া কত খরচ হয়েছে? | none
+খাবার ও যাতায়াতে কত খরচ হয়েছে? | none
+গত মাসে কত সঞ্চয় করেছি? | none
+কফি ৫০ গতকাল | none
+শেষ খরচ মুছুন | none
+আজ আবহাওয়া কেমন? | none
+ঈদে কত খরচ হয়েছে? | none
+রহিমের কাছে আমি কত টাকা পাই? | none
+
+গতকাল কী খরচ করেছি? | sum when=2026-03-17 | none
+এই বছর নেটফ্লিক্সে কত খরচ হয়েছে? | sum words="নেটফ্লিক্স" when=2026
+জানুয়ারি ও ফেব্রুয়ারির খরচের পার্থক্য কত? | compare when=2026-02 with=2026-01
+জানুয়ারিতে কত বাড়ি ভাড়া দিয়েছি? | sum category=rent when=2026-01
+ফেব্রুয়ারিতে ফুডপান্ডায় কতবার অর্ডার করেছি? | number words="ফুডপান্ডা" when=2026-02
+৫ মার্চ কত খরচ করেছি? | sum when=2026-03-05
+গত শুক্রবার কত খরচ করেছি? | sum when=2026-03-13
+২০২৫ সালের সবচেয়ে বড় আয় | biggest income when=2025
+এই সপ্তাহের মোট খরচ | sum when=2026-03-15..2026-03-21
+ফেব্রুয়ারিতে কত বেতন পেয়েছি? | sum income category=salary when=2026-02
+কে আমার কাছে ঋণী? | none
+মার্চের আগে কত খরচ হয়েছে? | none
+উমরকে কত ধার দিয়েছি? | none
+আমার ভাই কত খরচ করেছে? | none
+হ্যালো | none
+কোন ক্যাটাগরিতে সবচেয়ে বেশি খরচ হয়? | none
+সোমবার থেকে কত খরচ করেছি? | sum when=2026-03-16..2026-03-18
+ফেব্রুয়ারিতে প্রতিদিন কত খরচ হয়েছে? | average per=day when=2026-02
