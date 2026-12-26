@@ -116,6 +116,16 @@
     <string name="manual_planning_2">El alquiler, el sueldo, una suscripción: anota una sola vez lo que se repite, y la app lo agrega en su fecha o te pregunta antes.</string>
     <string name="manual_planning_3">Para unas vacaciones o un teléfono nuevo, agrega una meta de ahorro y aparta dinero cuando puedas.</string>
     <string name="manual_planning_4">“%1$s”, en el inicio, muestra lo que aún puedes gastar después de facturas y presupuestos.</string>
+    <string name="manual_planning_5">“%2$s”, en “%1$s”, muestra cómo podría evolucionar tu saldo. Ahí, “%3$s” te dice si alcanza para lo previsto, sin los gastos del día a día. Anota tu sueldo como ingreso recurrente para que cuente.</string>
+    <string name="manual_planning_6">Si un gasto recurrente es una suscripción, activa “%1$s” en su formulario. “%2$s”, en “%3$s”, muestra entonces cuánto cuestan todas al mes y al año.</string>
+
+    <string name="manual_group_summary">Aportar juntos y recibir todo por turnos</string>
+    <string name="manual_group_1">En “%1$s”, toca “%2$s”. Escribe la cantidad de cada ronda, cada cuánto se paga, el día de la primera ronda y el número de rondas.</string>
+    <string name="manual_group_2">Elige el turno de tu parte. Puedes tener varias partes, o media parte. Si el orden aún no está decidido, deja el turno sin decidir y elígelo después.</string>
+    <string name="manual_group_3">Cuando venza un aporte, abre el grupo y toca “%1$s”. Cuando te toque, toca “%2$s”. Si de ese dinero te descontaron tu propio aporte, activa “%3$s” y se anotan los dos.</string>
+    <string name="manual_group_4">Si eres tú quien lleva la lista, activa “%1$s” en el formulario y agrega a los demás. Así puedes anotar quién ha pagado, y “%2$s” prepara un mensaje para el grupo.</string>
+    <string name="manual_group_5">Para cambiar un turno, tócalo en la página del grupo. Se puede hasta que se haya entregado el dinero de ese turno.</string>
+    <string name="manual_group_6">Lo que aportas no es un gasto, y lo que recibes no es un ingreso. La página del grupo muestra cuánto dinero vuelve a ti, o cuánto te falta aportar.</string>
 
     <string name="manual_reminders_title">Recordatorios</string>
     <string name="manual_reminders_summary">Enterarte de los pagos antes de que venzan</string>
@@ -151,4 +161,14 @@
     <!-- Questions that belong to the manual, like those in strings_help.xml. %1$s and %2$s are names of buttons -->
     <string name="help_held_question">Mi banco solo me entrega una parte de mi dinero. ¿Cómo lo muestro?</string>
     <string name="help_held_answer">Pon ese dinero en una billetera aparte, para no confundirlo con el que puedes gastar. Si allí desactivas “%1$s”, sigue en tu total, pero no cuenta en lo que te queda hasta el día de pago. Si en efectivo recibes menos de lo que dice el banco, usa “%2$s”: tú eliges el nombre de la moneda y cuánto vale de verdad, y la billetera usa esa moneda.</string>
+    <string name="help_shared_question">Pagué por varias personas. ¿Cómo lo anoto?</string>
+    <string name="help_shared_answer">Escribe todo lo que pagaste y toca “%1$s” debajo de la descripción. Agrega a las personas y elige cómo dividirlo. De tu billetera sale el importe completo, solo tu parte cuenta como gasto, y lo que te debe cada uno está en Deudas. Si ahí tocas “%2$s”, no cambia ninguna billetera y ves lo que debes. Para cambiarlo o eliminarlo después, abre el gasto. Las deudas cambian con él.</string>
+    <string name="help_match_question">¿Cómo comparo una billetera con el extracto de mi banco?</string>
+    <string name="help_match_answer">Descarga tus transacciones del sitio web de tu banco como CSV, OFX o QIF. Abre la billetera, elige “%1$s” en su menú y toca “%2$s”. La app encuentra lo que está en ambos lados, aunque el banco lo haya registrado unos días después, y muestra lo que falta. Si no está segura, pregunta. Solo agrega lo que está marcado y nunca elimina nada. Justo después, “%3$s” lo revierte todo.</string>
+    <string name="help_loans_question">¿Qué sabe la app de mi préstamo?</string>
+    <string name="help_loans_answer">Solo lo que tú escribes en “%2$s”, en “%1$s”: lo que queda hoy y dos de estos tres datos: el pago, el número de pagos y la tasa de interés. Con eso calcula más o menos cuánto tardará y a cuánto ascienden los intereses. Tu banco puede calcularlo de forma algo distinta, así que puedes escribir sus cifras con cada pago y corregir lo que queda cuando quieras. Al registrar un pago, solo los intereses cuentan como gasto. El resto reduce tu deuda.</string>
+    <string name="help_worth_question">¿Qué incluye “Todo lo que tienes”?</string>
+    <string name="help_worth_answer">Esta página, en “%1$s”, suma tus billeteras y metas de ahorro, bienes como un coche u oro, lo que te deben y tu dinero en grupos de ahorro, menos las tarjetas, los préstamos y el dinero que te prestaron. De los bienes escribes tú cuánto valen y desde cuándo. La app nunca consulta precios y marca los valores antiguos. Si vendes algo, elige “%2$s” en su menú y el pasado queda como estaba. Las billeteras que dejas fuera del total tampoco cuentan aquí.</string>
+    <string name="help_year_question">¿Cómo repaso un año?</string>
+    <string name="help_year_answer">En “%1$s”, ve a un año que ya terminó y toca el botón de arriba para repasarlo. En diciembre también lo tiene el año en curso. Para quitar todos los importes de la página y de la imagen que puedes compartir, desactiva “%2$s”. La imagen también incluye la descripción de tu gasto más grande, así que mírala antes de compartirla.</string>
 </resources>

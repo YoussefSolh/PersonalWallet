@@ -7,7 +7,7 @@
     <string name="import_reading">جارٍ قراءة الملف</string>
     <string name="import_steps_title">كيف يتم ذلك</string>
     <string name="import_step_export">ابحث في إعدادات التطبيق الآخر عن «تصدير» أو «Export». وفي موقع البنك ابحث عن «تنزيل» بجانب معاملاتك.</string>
-    <string name="import_step_format">إذا أمكنك اختيار الصيغة فاختر «CSV». هذا جدول بسيط تستطيع معظم البرامج كتابته.</string>
+    <string name="import_step_format">إذا أمكنك اختيار الصيغة فاختر «CSV». هذا جدول بسيط تستطيع معظم البرامج كتابته. وتصلح أيضًا ملفات OFX وQIF التي تقدّمها بعض البنوك.</string>
     <string name="import_step_choose">احفظ الملف على هذا الهاتف، ثم اختره هنا.</string>
     <string name="import_apps_title">الملفات التي يعرفها التطبيق</string>
     <string name="import_apps_message">يتعرّف التطبيق على ملفات %1$s. ومع أي ملف آخر تخبره أنت بما في كل عمود.</string>

@@ -45,6 +45,16 @@
 
     <!-- What's new. One list for each version, the newest first. WhatsNew.kt says which versions there are -->
     <string name="about_version">Version %1$s</string>
+    <string-array name="whats_new_0_8_0">
+        <item>Split an expense with friends. Only your part counts as spent, and what the others owe you is in Debts. It also works when someone else paid.</item>
+        <item>The app tells you when planned payments may take an account below zero in the next five weeks.</item>
+        <item>Mark recurring expenses as subscriptions, and see what they cost per month and per year.</item>
+        <item>Match a wallet with a CSV, OFX or QIF file from your bank. You see what is missing on either side before anything is added.</item>
+        <item>Loans: see about when one is paid off, how much the interest comes to, and what paying more would change.</item>
+        <item>Everything you own on one page: money, things such as a car or gold, and what others owe you, less what you owe. You enter the values yourself.</item>
+        <item>Saving in a group: everybody pays in the same amount, and each time one person gets all of it. The app knows when it is your turn.</item>
+        <item>Look back at a whole year in Reports, and share it as a picture, with or without amounts.</item>
+    </string-array>
     <string-array name="whats_new_0_7_0">
         <item>A recurring transaction can name the debit card it is paid with, like any other transaction.</item>
         <item>Filter your transactions by debit card.</item>

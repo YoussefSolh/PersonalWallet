@@ -169,15 +169,15 @@ class GuidePicturesTest : ScreenPictures() {
     )
 
     @Test
-    @Config(qualifiers = "+h1100dp")
+    @Config(qualifiers = "+h1200dp")
     fun manual() = capture("manual") { Manual() }
 
     @Test
-    @Config(qualifiers = "+h1100dp")
+    @Config(qualifiers = "+h1200dp")
     fun manualInArabic() = captureArabic("manual") { Manual() }
 
     @Test
-    @Config(qualifiers = "+h1700dp")
+    @Config(qualifiers = "+h1950dp")
     fun manualWithLargeText() = captureLargeText("manual") { Manual() }
 
     @Test
@@ -188,7 +188,7 @@ class GuidePicturesTest : ScreenPictures() {
 
     @Composable
     private fun Chapter(chapter: ManualChapter) = ManualChapterContent(
-        chapter = chapter, open = setOf(HelpTopic.DEBIT_CARD), onToggle = {}, onShowTour = {}, onNavigateBack = {}
+        chapter = chapter, open = setOf(HelpTopic.DEBIT_CARD, HelpTopic.WORTH), onToggle = {}, onShowTour = {}, onNavigateBack = {}
     )
 
     @Test
@@ -203,9 +203,21 @@ class GuidePicturesTest : ScreenPictures() {
     @Config(qualifiers = "+h1700dp")
     fun chapterWithLargeText() = captureLargeText("manual_chapter") { Chapter(ManualChapter.BACKUP) }
 
+    @Test
+    @Config(qualifiers = "+h1100dp")
+    fun chapterAboutGroups() = capture("manual_chapter_groups") { Chapter(ManualChapter.GROUPS) }
+
+    @Test
+    @Config(qualifiers = "+h1100dp")
+    fun chapterAboutGroupsInArabic() = captureArabic("manual_chapter_groups") { Chapter(ManualChapter.GROUPS) }
+
+    @Test
+    @Config(qualifiers = "+h1500dp")
+    fun chapterAboutPlanning() = capture("manual_chapter_planning") { Chapter(ManualChapter.PLANNING) }
+
     /** The small drawings side by side. */
     @Test
-    @Config(qualifiers = "+w900dp-h500dp")
+    @Config(qualifiers = "+w900dp-h750dp")
     fun drawings() = capture("manual_drawings") {
         Column {
             ManualChapter.entries.chunked(5).forEach { row ->

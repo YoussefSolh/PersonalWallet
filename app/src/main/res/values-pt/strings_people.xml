@@ -110,6 +110,6 @@
     </plurals>
 
     <!-- Privacy: one more section for the texts in strings.xml. A short version of docs/PRIVACY.md. -->
-    <string name="privacy_statement_title">Resumos de dívidas</string>
-    <string name="privacy_statement_text">O resumo que você envia a alguém vai somente para o app que você escolher. Se for uma imagem, este app guarda uma cópia por um dia, fora do alcance de outros apps. Os nomes são os que você digitou: o app não lê seus contatos.</string>
+    <string name="privacy_statement_title">O que você envia a outras pessoas</string>
+    <string name="privacy_statement_text">O resumo de dívidas, a lista de um grupo de poupança ou a imagem de um ano vai somente para o app que você escolher. Se for uma imagem, este app guarda uma cópia por um dia, fora do alcance de outros apps. Os nomes de outras pessoas são os que você digitou: o app não lê seus contatos.</string>
 </resources>

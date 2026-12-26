@@ -12,7 +12,9 @@ enum class HelpTopic(@StringRes val question: Int, @StringRes val answer: Int, @
     MISTAKE(R.string.help_mistake_question, R.string.help_mistake_answer, R.string.action_undo),
     SENTENCE(R.string.help_sentence_question, R.string.help_sentence_answer, R.string.sentence_open, R.string.sentence_example, R.string.sentence_fill_in),
     SPLIT(R.string.help_split_question, R.string.help_split_answer, R.string.split_action),
+    SHARED(R.string.help_shared_question, R.string.help_shared_answer, R.string.share_action, R.string.share_other_paid),
     BALANCE(R.string.help_balance_question, R.string.help_balance_answer, R.string.wallet_menu_edit),
+    MATCH(R.string.help_match_question, R.string.help_match_answer, R.string.compare_title, R.string.match_use_file, R.string.action_undo),
     BUDGET(R.string.help_budget_question, R.string.help_budget_answer, R.string.planning_title),
     BILL(R.string.help_bill_question, R.string.help_bill_answer, R.string.planning_title, R.string.recurring_asks_title),
     LEFT(R.string.help_left_question, R.string.help_left_answer, R.string.settings_title, R.string.left_title),
@@ -21,6 +23,8 @@ enum class HelpTopic(@StringRes val question: Int, @StringRes val answer: Int, @
     DEBIT_CARD(R.string.help_debit_card_question, R.string.help_debit_card_answer, R.string.debit_card_add, R.string.debit_card_belongs),
     SAVINGS_ACCOUNT(R.string.help_savings_question, R.string.help_savings_answer, R.string.account_savings),
     INSTALMENTS(R.string.help_instalments_question, R.string.help_instalments_answer, R.string.card_instalments_title),
+    LOANS(R.string.help_loans_question, R.string.help_loans_answer, R.string.planning_title, R.string.loans_title),
+    WORTH(R.string.help_worth_question, R.string.help_worth_answer, R.string.planning_title, R.string.worth_gone),
     BACKUP(R.string.help_backup_question, R.string.help_backup_answer, R.string.settings_title, R.string.settings_backup),
     NEW_PHONE(R.string.help_phone_question, R.string.help_phone_answer, R.string.settings_title, R.string.settings_backup),
     BACKUP_PASSWORD(
@@ -43,6 +47,7 @@ enum class HelpTopic(@StringRes val question: Int, @StringRes val answer: Int, @
         R.string.help_pdf_question, R.string.help_pdf_answer,
         R.string.reports_title, R.string.pdf_title, R.string.pdf_transactions_title
     ),
+    YEAR(R.string.help_year_question, R.string.help_year_answer, R.string.reports_title, R.string.year_with_amounts),
     DELETE(R.string.help_delete_question, R.string.help_delete_answer, R.string.settings_title, R.string.settings_delete_data),
     WHERE(R.string.help_where_question, R.string.help_where_answer);
 

@@ -30,6 +30,11 @@ months, more widgets and a layout for tablets. The database gets new columns, an
 of a transaction. It is understood on the phone, in all ten languages. Russian came with 0.7,
 after a fourth exam.
 
+**0.8: money shared with others, loans and belongings.** A bill split with friends, savings groups, loans, and everything
+somebody owns on one page. The app looks five weeks ahead and says when money may run short, shows what subscriptions
+cost, matches a wallet with a file from the bank, and looks back at a year. Everything is still worked out on the phone.
+The database gets new tables and columns, and nothing in it changes.
+
 **0.9: closed test.** At least twelve people use the app for fourteen days. Large text, a
 screen reader and every language are checked by people, not only by tests.
 

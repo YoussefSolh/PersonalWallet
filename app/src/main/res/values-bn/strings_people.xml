@@ -105,6 +105,6 @@
     </plurals>
 
     <!-- Privacy: one more section for the texts in strings.xml. A short version of docs/PRIVACY.md. -->
-    <string name="privacy_statement_title">ধারের হিসাব পাঠানো</string>
-    <string name="privacy_statement_text">কাউকে পাঠানো হিসাব শুধু আপনার বেছে নেওয়া অ্যাপেই যায়। সেটি ছবি হলে এই অ্যাপ তার একটি কপি এক দিন রাখে, যেখানে অন্য অ্যাপ পৌঁছাতে পারে না। নামগুলো আপনি নিজেই লিখেছেন; অ্যাপটি আপনার ফোনের পরিচিতি পড়ে না।</string>
+    <string name="privacy_statement_title">অন্যদের যা পাঠান</string>
+    <string name="privacy_statement_text">ধারের হিসাব, সঞ্চয় দলের তালিকা বা বছরের ছবি শুধু আপনার বেছে নেওয়া অ্যাপেই যায়। ছবি হলে এই অ্যাপ তার একটি কপি এক দিন রাখে, যেখানে অন্য অ্যাপ পৌঁছাতে পারে না। অন্যদের নামগুলো আপনি নিজেই লিখেছেন; অ্যাপটি আপনার ফোনের পরিচিতি পড়ে না।</string>
 </resources>

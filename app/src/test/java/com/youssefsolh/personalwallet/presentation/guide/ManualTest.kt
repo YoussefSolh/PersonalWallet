@@ -59,6 +59,8 @@ class ManualTest {
         assertThat(index.find("fingerprint").chapters).containsExactly(ManualChapter.PRIVACY)
         assertThat(index.find("DEBIT card").questions).contains(HelpTopic.DEBIT_CARD)
         assertThat(index.find("new phone").questions).contains(HelpTopic.NEW_PHONE)
+        assertThat(index.find("half a share").chapters).containsExactly(ManualChapter.GROUPS)
+        assertThat(index.find("interest rate loan").questions).contains(HelpTopic.LOANS)
         assertThat(index.find("zebra").isEmpty).isTrue()
     }
 

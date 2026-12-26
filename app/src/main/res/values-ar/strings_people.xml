@@ -125,6 +125,6 @@
     </plurals>
 
     <!-- Privacy: one more section for the texts in strings.xml. A short version of docs/PRIVACY.md. -->
-    <string name="privacy_statement_title">ملخصات الديون</string>
-    <string name="privacy_statement_text">الملخص الذي ترسله إلى شخص لا يذهب إلا إلى التطبيق الذي تختاره. وإذا كان صورة، يحتفظ هذا التطبيق بنسخة منها ليوم واحد حيث لا تصل إليها التطبيقات الأخرى. الأسماء هي التي كتبتها أنت، فالتطبيق لا يقرأ جهات اتصالك.</string>
+    <string name="privacy_statement_title">ما ترسله إلى الآخرين</string>
+    <string name="privacy_statement_text">ملخص الديون أو قائمة الجمعية أو صورة السنة لا تذهب إلا إلى التطبيق الذي تختاره. وإذا كانت صورة، يحتفظ هذا التطبيق بنسخة منها ليوم واحد حيث لا تصل إليها التطبيقات الأخرى. أسماء الآخرين هي التي كتبتها أنت، فالتطبيق لا يقرأ جهات اتصالك.</string>
 </resources>
