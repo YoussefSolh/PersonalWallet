@@ -929,6 +929,12 @@ fine, but it should be made on purpose.
   switch adds it anyway.
 - **What the app can't be sure of, it asks**: which wallet a nameless file is about, whether
   03/04 is in March or in April, whether 1,500 is a lot or a little.
+- **Which way the money went is never guessed.** "Cr" and "Dr" next to an amount count more than its sign. Then come a word for
+  the type, a minus or a plus, and the balance from line to line. If a file has none of these, the app asks once what amounts without
+  a minus are, and the statements of that wallet remember the answer. "Transfer" says nothing about the direction.
+- **What the bank has declined is not added**, and is named among the lines that were left out.
+- **A fee in a column of its own is part of what left the wallet**, unless the balances show that the amount has it already. The
+  description names it. Next to a transfer it is an expense of its own.
 - **A category of another app becomes a built-in one only if it means the same thing.** A
   narrower one, "Taxi" for example, stays a category of its own.
 - **Half a transfer changes the balance** and is neither income nor spending, when the other

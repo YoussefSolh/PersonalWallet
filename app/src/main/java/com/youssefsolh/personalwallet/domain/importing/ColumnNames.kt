@@ -34,6 +34,9 @@ enum class ImportField {
     /** What was in the wallet after the row. */
     BALANCE,
 
+    /** What the bank has taken on top of the amount. */
+    FEE,
+
     // Only in the files of some apps, see KnownFormats
     TRANSFER_AMOUNT,
     IS_TRANSFER,
@@ -80,7 +83,8 @@ internal object ColumnNames {
             "montant, somme, montant de l'opération",
             "পরিমাণ, টাকার পরিমাণ, টাকা, মূল্য",
             "valor, quantia, montante, valor da transação",
-            "сумма, сумма операции, сумма платежа, сумма транзакции",
+            // The operation can be in another currency, the payment is in that of the account
+            "сумма, сумма платежа, сумма операции, сумма транзакции",
             "jumlah, nominal, nilai, mutasi"
         ),
         ImportField.MONEY_IN to foldAll(
@@ -93,10 +97,12 @@ internal object ColumnNames {
             "আয়, জমা, ক্রেডিট",
             "receita, receitas",
             "доход, доходы, приход, поступление, поступления, зачисление, кредит, прибыль",
-            "pemasukan, kredit, masuk, uang masuk, pendapatan"
+            "pemasukan, kredit, masuk, uang masuk, pendapatan",
+            // German, Dutch, Italian and Turkish
+            "gutschrift, gutschriften, haben, bijschrijving, accrediti, avere, entrate, alacak"
         ),
         ImportField.MONEY_OUT to foldAll(
-            "expense, expenses, debit, debits, debit amount, money out, paid out, withdrawal, withdrawals, outflow, spent, outgoing",
+            "expense, expenses, debit, debits, debit amount, money out, paid out, withdrawal, withdrawals, withdraw, outflow, spent, outgoing",
             "支出, 支出金额, 取出, 借方, 借方金额",
             "व्यय, खर्च, खर्चा, निकासी, डेबिट",
             "gasto, gastos, cargo, cargos, debe, débito, débitos, salida, salidas, egreso, egresos",
@@ -105,11 +111,13 @@ internal object ColumnNames {
             "ব্যয়, খরচ, ডেবিট, উত্তোলন",
             "despesa, despesas, saída, saídas",
             "расход, расходы, списание, списания, дебет",
-            "pengeluaran, debet, keluar, uang keluar"
+            "pengeluaran, debet, keluar, uang keluar",
+            "belastung, belastungen, lastschrift, soll, afschrijving, addebiti, dare, uscite, borç"
         ),
         ImportField.TYPE to foldAll(
             "type, transaction type, income/expense, income or expense, kind, direction, debit/credit, credit/debit, dr/cr, cr/dr",
-            "类型, 交易类型, 收/支, 收支, 收支类型",
+            // The kind of business comes last: it says nothing about in or out
+            "收/支, 收支, 收支类型, 类型, 交易类型",
             "प्रकार, लेनदेन का प्रकार",
             "tipo, tipo de transacción, tipo de movimiento, tipo de operación",
             "النوع, نوع, نوع العملية, نوع المعاملة, نوع الحركة",
@@ -117,7 +125,8 @@ internal object ColumnNames {
             "ধরন, প্রকার, লেনদেনের ধরন",
             "tipo de transação, tipo de lançamento",
             "тип, тип операции, вид операции, тип транзакции",
-            "tipe, jenis, jenis transaksi, tipe transaksi"
+            "tipe, jenis, jenis transaksi, tipe transaksi",
+            "soll/haben, af bij, dare/avere, d/c, c/d, deb_cred"
         ),
         ImportField.CATEGORY to foldAll(
             "category, category name, categories",
@@ -178,26 +187,53 @@ internal object ColumnNames {
             "বিবরণ, বর্ণনা, শিরোনাম, প্রাপক, পাল্টা পক্ষ, নোট, মন্তব্য",
             "descrição, histórico, detalhe, detalhes, beneficiário, estabelecimento, título, observação, observações, comentário",
             "описание, название, получатель, контрагент, назначение платежа, детали операции, комментарий, заметка, заметки, примечание",
-            "deskripsi, keterangan, uraian, rincian, judul, penerima, pihak lawan, catatan, berita"
+            "deskripsi, keterangan, uraian, rincian, judul, penerima, pihak lawan, catatan, berita",
+            "verwendungszweck, beschreibung, naam omschrijving, omschrijving, mededelingen, descrizione, causale, açıklama"
         ),
         ImportField.CURRENCY to foldAll(
             "currency, currency code, ccy, 币种, 货币, मुद्रा, करेंसी, moneda, divisa, العملة, عملة, رمز العملة, devise, monnaie, মুদ্রা, " +
-                "কারেন্সি, moeda, валюта, валюта операции, mata uang, valuta"
+                "কারেন্সি, moeda, валюта, валюта платежа, валюта операции, mata uang, valuta"
         ),
         // Without "label": in the files of banks that is what the transaction was
         ImportField.TAGS to foldAll(
             "tags, tag, labels, hashtags, 标签, 标记, टैग, टैग्स, लेबल, etiquetas, etiqueta, الوسوم, وسوم, وسم, étiquettes, étiquette, " +
                 "mots-clés, mot-clé, ট্যাগ, ট্যাগসমূহ, লেবেল, marcadores, rótulos, метки, метка, теги, тег, ярлыки, penanda"
         ),
+        ImportField.FEE to foldAll(
+            "fee, fees, fee amount, transaction fee, bank fee, commission, 手续费, 服务费, शुल्क, फीस, comisión, comisiones, الرسوم, رسوم, العمولة, عمولة, " +
+                "frais, commissions, ফি, tarifa, comissão, комиссия, biaya, biaya admin, gebühr, gebühren, kosten"
+        ),
         ImportField.BALANCE to foldAll(
-            "balance, running balance, account balance, available balance, closing balance, balance after, 余额, 账户余额, शेष, " +
+            "balance, running balance, running bal, account balance, available balance, closing balance, balance after, 余额, 账户余额, शेष, " +
                 "शेष राशि, बैलेंस, saldo, الرصيد, رصيد, الرصيد المتبقي, الرصيد بعد العملية, solde, ব্যালেন্স, স্থিতি, остаток, баланс"
         )
     )
 
     /** In a longer name these say that the column holds something about the word next to them, not the thing itself. */
-    private val strangers = setOf("rate", "type", "id", "number", "no", "code", "color", "colour", "icon", "status", "balance", "fee", "foreign")
+    private val strangers = setOf("rate", "type", "id", "number", "no", "code", "color", "colour", "icon", "status", "balance", "fee", "foreign", "original", "local")
+
+    /** The account of somebody else, who was paid or has paid. */
+    private val others = foldAll(
+        "counterparty, payee, beneficiary, recipient, sender, 对方, 对手, प्राप्तकर्ता, contraparte, beneficiario, ordenante, المستفيد, الطرف الآخر, " +
+            "bénéficiaire, tiers, émetteur, প্রাপক, beneficiário, favorecido, получателя, отправителя, контрагента, корреспондента, penerima, pengirim, lawan"
+    )
+
+    /** Whether the column tells about another currency than that of the account. */
+    fun isForeign(name: String): Boolean = fold(name).split(' ').any { it == "foreign" || it == "original" || it == "local" }
+
     private val inBrackets = Regex("[(（\\[][^)）\\]]*[)）\\]]")
+
+    private val spentNames = foldAll("price, cost, spent, spending").toSet()
+    private val wholeNames = foldAll(
+        "net amount, net, total, total amount, 总额, neto, importe neto, importe total, الصافي, المبلغ الصافي, المجموع, montant net, total ttc, " +
+            "valor líquido, valor total, итого, total bersih, jumlah bersih"
+    ).toSet()
+
+    /** Whether amounts in a column of this name can only have been spent. */
+    fun isSpent(name: String): Boolean = fold(name) in spentNames
+
+    /** Whether amounts in a column of this name have the fee in them already. */
+    fun isWhole(name: String): Boolean = fold(name) in wholeNames
 
     private fun foldAll(vararg languages: String): List<String> =
         languages.flatMap { it.split(", ") }.map { it.fold() }.distinct()
@@ -217,9 +253,17 @@ internal object ColumnNames {
         if (field == ImportField.SUBCATEGORY && folded.endsWith(" 2")) return rank(ImportField.CATEGORY, folded.dropLast(2))
         val words = names[field] ?: return null
         words.indexOf(folded).let { if (it >= 0) return it }
-        // "Account type" and "payment type" are something else
-        if (field == ImportField.TYPE) return null
+        // "Account type" and "payment type" are something else, and so is "fee currency"
+        if (field == ImportField.TYPE || field == ImportField.FEE) return null
         val parts = folded.split(' ')
+        if (field == ImportField.WALLET && others.any { if (it.any { char -> Character.isIdeographic(char.code) }) it in folded else it in parts }) return null
+        // "Withdrawal (Dr) / Deposit (Cr)" is one column for both
+        val isBoth = listOf(ImportField.MONEY_IN, ImportField.MONEY_OUT).all { side -> names.getValue(side).any { contains(folded, parts, it) } }
+        if (isBoth) when (field) {
+            ImportField.AMOUNT -> return CONTAINED
+            ImportField.MONEY_IN, ImportField.MONEY_OUT -> return null
+            else -> Unit
+        }
         val best = words.indices.filter { contains(folded, parts, words[it]) }.maxByOrNull { words[it].length } ?: return null
         return CONTAINED + (100 - words[best].length) * 1_000 + best
     }
