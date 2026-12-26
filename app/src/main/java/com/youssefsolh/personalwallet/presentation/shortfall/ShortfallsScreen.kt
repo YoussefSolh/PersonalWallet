@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -28,11 +31,14 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.shortfall.Shortfall
+import com.youssefsolh.personalwallet.domain.shortfall.ShortfallOutlook
 import com.youssefsolh.personalwallet.presentation.left.PlannedIcon
 import com.youssefsolh.personalwallet.presentation.left.dayText
 import com.youssefsolh.personalwallet.presentation.left.name
 import com.youssefsolh.personalwallet.presentation.left.route
+import com.youssefsolh.personalwallet.presentation.navigation.RecurringRoute
 import com.youssefsolh.personalwallet.presentation.planning.LabelsAndAmount
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
@@ -41,6 +47,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.PageList
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 
@@ -59,31 +66,63 @@ fun ShortfallsContent(state: ShortfallsUiState, onNavigateBack: () -> Unit, onOp
     }
 ) { padding ->
     Box(modifier = Modifier.padding(padding)) {
-        val shortfalls = state.shortfalls
+        val outlook = state.outlook
+        val notes = outlook?.let { accountNotes(it) }.orEmpty()
         val explained = listOfNotNull(
             stringResource(R.string.short_explained), if (state.hasCircles) stringResource(R.string.circles_count_too) else null
         ).joinToString(" ")
         when {
             state.loadError != null -> ErrorState(message = state.loadError.asString(), onRetry = onRetry)
 
-            shortfalls == null -> LoadingState()
+            outlook == null -> LoadingState()
 
-            shortfalls.isEmpty() -> EmptyState(
+            outlook.isUnknown -> UnknownState(onOpen, Modifier.verticalScroll(rememberScrollState()))
+
+            outlook.isAllClear -> EmptyState(
                 icon = R.drawable.symbol_task_alt,
                 title = stringResource(R.string.short_none),
-                message = explained
+                message = explained,
+                modifier = Modifier.verticalScroll(rememberScrollState())
+            )
+
+            outlook.shortfalls.isEmpty() -> EmptyState(
+                icon = R.drawable.symbol_account_balance_wallet,
+                title = notes.joinToString("\n"),
+                message = stringResource(R.string.short_none_else) + "\n\n" + explained,
+                modifier = Modifier.verticalScroll(rememberScrollState())
             )
 
             else -> PageList(
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                items(shortfalls, key = { it.subject.id }) { ShortfallCard(it, state.today, onOpen) }
+                items(notes) { Text(text = it, style = MaterialTheme.typography.bodyLarge) }
+                items(outlook.shortfalls, key = { it.subject.id }) { ShortfallCard(it, state.today, onOpen) }
                 item(key = "explained") { Quiet(explained) }
             }
         }
     }
 }
+
+/** After months without the app: what has to be done before it can say anything. */
+@Composable
+internal fun UnknownState(onOpen: (route: Any) -> Unit, modifier: Modifier = Modifier) = EmptyState(
+    icon = R.drawable.symbol_event_repeat,
+    title = stringResource(R.string.short_unknown_title),
+    message = stringResource(R.string.short_unknown),
+    modifier = modifier,
+    action = { Button(onClick = { onOpen(RecurringRoute) }) { Text(stringResource(R.string.bills_title)) } }
+)
+
+/** The accounts about which "nothing is missing" would not be true. */
+@Composable
+private fun accountNotes(outlook: ShortfallOutlook): List<String> = listOfNotNull(
+    if (outlook.belowZero.isEmpty()) null else belowZeroText(outlook.belowZero),
+    if (outlook.withoutBalance.isEmpty()) null else stringResource(R.string.short_no_balance, formatList(outlook.withoutBalance.map { it.displayName() }))
+)
+
+@Composable
+internal fun belowZeroText(wallets: List<Wallet>): String = stringResource(R.string.short_below_zero, formatList(wallets.map { it.displayName() }))
 
 /** What is missing, and day by day how it comes to that. */
 @Composable

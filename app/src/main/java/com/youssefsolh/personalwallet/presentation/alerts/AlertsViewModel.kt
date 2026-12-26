@@ -6,6 +6,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.reminders.ReminderNotifier
+import com.youssefsolh.personalwallet.domain.shortfall.ObserveShortfallsUseCase
+import com.youssefsolh.personalwallet.domain.shortfall.ShortfallOutlook
 import com.youssefsolh.personalwallet.domain.util.Background
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.AlertStore
@@ -45,6 +47,7 @@ class AlertsViewModel @Inject constructor(
     private val store: AlertStore,
     private val walletRepository: WalletRepository,
     private val notifier: ReminderNotifier,
+    private val observeShortfalls: ObserveShortfallsUseCase,
     private val savedEntries: SavedEntries,
     @Background private val background: CoroutineDispatcher,
     private val firstContent: FirstContent,
@@ -64,7 +67,7 @@ class AlertsViewModel @Inject constructor(
     private fun observe(isUrgent: Boolean) {
         viewModelScope.launch {
             if (!isUrgent) firstContent.await()
-            asked.flatMapLatest { loaded() }.flowOn(background).collect { (loaded, alerts) ->
+            asked.flatMapLatest { loaded(isPage = isUrgent) }.flowOn(background).collect { (loaded, alerts) ->
                 // While it looks again, what is on the screen stays there
                 if (loaded.isLoading && !_uiState.value.isLoading) return@collect
                 _uiState.update { loaded.copy(isAllowed = it.isAllowed, newHere = it.newHere) }
@@ -90,16 +93,19 @@ class AlertsViewModel @Inject constructor(
         )
     }
 
-    private fun loaded(): Flow<Pair<AlertsUiState, Alerts?>> = combine(
+    /** The bell says nothing about an empty list, so only the page has to know whether that is good news. */
+    private fun loaded(isPage: Boolean): Flow<Pair<AlertsUiState, Alerts?>> = combine(
         observeAlerts(now) { e -> Log.w(TAG, "A part of the notifications failed", e) },
         flow { emitAll(walletRepository.getAllWallets()) }
     ) { alerts, wallets ->
+        val isEmpty = alerts.list.isEmpty() && !alerts.isLoading
         val shown = AlertsUiState(
             alerts = alerts.list,
             cardsWithoutDays = wallets.filter { it.isCard && (it.statementDay == null || it.dueDay == null) },
             today = now(),
             isLoading = alerts.isLoading,
-            hasFailed = !alerts.isLoading && !alerts.isComplete
+            hasFailed = !alerts.isLoading && !alerts.isComplete,
+            outlook = if (isPage && isEmpty) observeShortfalls.outlook(now).first() else null
         )
         Pair<AlertsUiState, Alerts?>(shown, alerts)
     }.catch { e ->
@@ -186,7 +192,9 @@ data class AlertsUiState(
     val isAllowed: Boolean = true,
     val isLoading: Boolean = true,
     /** Some of it, or all, could not be read: an empty list does not mean that there is nothing. */
-    val hasFailed: Boolean = false
+    val hasFailed: Boolean = false,
+    /** For an empty list: whether there is nothing to look at, or something that no notification says. */
+    val outlook: ShortfallOutlook? = null
 ) {
     val newCount: Int get() = alerts.count { it.isNew }
 }
