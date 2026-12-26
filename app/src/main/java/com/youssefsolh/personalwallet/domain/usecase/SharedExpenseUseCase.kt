@@ -52,7 +52,9 @@ data class SavedSharing(
     /** As they were stored before. Null and empty for a new one. */
     val previous: Transaction? = null,
     val previousDebts: List<PersonDebtWithPayments> = emptyList(),
-    val previousLent: List<Transaction> = emptyList()
+    val previousLent: List<Transaction> = emptyList(),
+    /** What it had cost, when it was a transfer. */
+    val previousFee: Transaction? = null
 )
 
 /**
@@ -73,6 +75,8 @@ class SharedExpenseUseCase @Inject constructor(
     private val undoDeleteTransaction: UndoDeleteTransactionUseCase,
     private val transactionRunner: TransactionRunner
 ) {
+    private val fees = TransferFees(transactionRepository, balanceUpdater)
+
     /** The debts that came from an expense. */
     suspend fun debtsOf(expenseId: String): List<PersonDebtWithPayments> = debtRepository.getOfExpense(expenseId)
 
@@ -88,9 +92,15 @@ class SharedExpenseUseCase @Inject constructor(
 
     /**
      * Saves [expense], whose amount is the user's part, in place of [existing] or as a new one. Without a [sharing] it is an
-     * expense like any other from now on. Fails when somebody has paid back more than their new part.
+     * expense like any other from now on, or a transfer, which can have a [fee] and an amount that was [received]. Fails when somebody has paid back more than their new part.
      */
-    suspend fun save(existing: Transaction?, expense: Transaction, sharing: Sharing?): Result<SavedSharing> = resultOf {
+    suspend fun save(
+        existing: Transaction?,
+        expense: Transaction,
+        sharing: Sharing?,
+        fee: BigDecimal? = null,
+        received: BigDecimal? = null
+    ): Result<SavedSharing> = resultOf {
         transactionRunner.runInTransaction {
             expense.requireSound(sharing)
             // Undoing the import it came with would delete it without its debts. From now on it is the user's own entry
@@ -100,16 +110,17 @@ class SharedExpenseUseCase @Inject constructor(
                     ?: throw DomainException(DomainError.TRANSACTION_NOT_FOUND, "It was deleted in the meantime")
             }
             val had = previous?.let { debtsOf(it.id) }.orEmpty()
+            val feeBefore = previous?.let { fees.of(it) }
             val lentBefore = had.mapNotNull { it.lentWith() }
             if (previous == null) {
                 addTransaction(entered).getOrThrow()
             } else {
-                updateTransaction(previous, entered, isShared = true).getOrThrow()
+                updateTransaction(previous, entered, fee, received, isShared = true).getOrThrow()
             }
             val stored = current(entered.id)
             changeDebts(had, stored, sharing, descriptionBefore = previous?.description)
             if (previous != null) keepTick(previous, stored)
-            SavedSharing(current(stored.id), debtsOf(stored.id), previous, had, lentBefore)
+            SavedSharing(current(stored.id), debtsOf(stored.id), previous, had, lentBefore, feeBefore)
         }
     }
 
@@ -241,7 +252,9 @@ class SharedExpenseUseCase @Inject constructor(
             }
             val before = saved.previousDebts.map { it.debt.id }.toSet()
             debts.filter { it.debt.id !in before }.forEach { remove(it) }
+            fees.of(stored)?.let { fees.delete(it) }
             (saved.previousLent + saved.previous).forEach { putBack(it) }
+            saved.previousFee?.let { fees.putBack(it) }
             saved.previousDebts.forEach {
                 debtRepository.updateDebt(it.debt)
                 // Cleared away in the meantime

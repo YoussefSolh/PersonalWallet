@@ -86,6 +86,17 @@ class PhotosOfBillsTest {
     }
 
     @Test
+    fun `a bill that moves to a wallet in another currency and back has its photos again`() = runBlocking<Unit> {
+        room.addWallet("trip", "500.00", "EUR")
+        val photo = dinnerWithPhoto()
+        val saved = room.shared.save(room.stored("dinner"), dinner("15.00").copy(fromWalletId = "trip"), friends("Anna", "Ben")).getOrThrow()
+        room.assertBalances("cash" to "100.00", "trip" to "455.00")
+        room.shared.undo(saved).getOrThrow()
+        requirePhoto(photo)
+        room.assertBalances("cash" to "55.00", "trip" to "500.00")
+    }
+
+    @Test
     fun `whoever was taken out does not come back with the expense`() = runBlocking<Unit> {
         dinnerWithPhoto()
         takeOutAnna()

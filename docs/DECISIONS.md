@@ -71,6 +71,9 @@ fine, but it should be made on purpose.
 - **Settling up** sets off what both owe each other, only when the user asks for it and only within
   one currency. That part is recorded as paid without a wallet. Only the difference goes through
   one, because only that money has changed hands.
+- **What is set off is recorded in pairs**, as much on each side, and both halves know each other. Deleting one of them, or its debt, opens as much
+  on the other side, and undoing closes it again. An expense that was deleted doesn't come back once the other debt was paid in another way.
+  What was set off before 0.8.0 has no such link, so the question before deleting says that the other debt stays paid.
 - **The summary for the other person** says neither "you" nor "I", so it is right for whoever reads it,
   and no language has to choose between a polite and a familiar "you". Amounts stay in their own
   currency: which one the user counts in, and at which rates, is nobody else's business. It is short
@@ -184,13 +187,15 @@ fine, but it should be made on purpose.
   the other turn, half a share only with a half. A turn may be open, because groups often draw the order later. Whoever
   keeps only their own payments knows nothing of the others, so there only the turns before today are gone.
 - **Once something was paid the amount, the currency and how often it is paid stay.** Otherwise what is paid would no longer
-  fit. Rounds and people can still be added.
+  fit. Rounds and people can still be added. There can't be fewer rounds than somebody has got the money for. A circle is only over
+  when nothing is open between the user and the group.
 - **A circle that began earlier can start up to date**: earlier rounds count as paid without a wallet, because its balance
   has them in it already.
 - **"My payment was taken off"** writes down both the whole pot and the payment, so that the list is right and the wallet
   gets what really arrived.
 - **A group that stops early leaves open what is open.** It keeps its worth, what is paid later is written down, and only
-  "Nothing more will be paid" makes it zero. That is not recorded as spending: the app can't know what the user thinks of it.
+  "Nothing more will be paid" makes it zero. Such a payment is written down for the rounds that are still missing, in their
+  order, so that it counts for them if the group goes on after all. That is not recorded as spending: the app can't know what the user thinks of it.
 - **Reminders go with the bills**, with their switch and their days in advance: a payment on its day and once more on the day
   after, the turn on its day, and for whoever keeps the list, on the day after, that somebody has not paid. A notification
   books nothing, because the form asks for the wallet.
@@ -443,7 +448,9 @@ fine, but it should be made on purpose.
   get low falls below zero, or when it comes back after more than a week. Somebody who has cleared it in the app is not told on the phone.
 - **What the app has added this morning still counts as to come**, so that the rent that empties the account is told of on that day at the latest.
 - **After three months without the app nothing is said**, as nothing is booked then either.
-- **Its switch begins like the one for low balances**: whoever has turned that off wants to hear of neither. It is for the phone; the app shows it anyway.
+- **Good news is only given when it is true.** The page names accounts that are below zero already and those without a balance that something planned would
+  empty. After three months without the app it says that it can't tell, and leads to what is open. An empty list of notifications does the same.
+- **Its switch begins like the one for low balances**: whoever has turned that off wants to hear of neither. So does a backup from before the warning. It is for the phone; the app shows it anyway.
 - **It never says what to do.**
 - **One place for all plans:** a part of the app that plans payments of its own adds a `PlannedSource`. From then on they count in
   the twelve months, in what is left until pay day and here. What a recurring transaction books must not be named there again.
@@ -601,12 +608,22 @@ fine, but it should be made on purpose.
 - **The rules are the same for all languages, and the words are data** (`domain/question/words`), as for sentences. Days, months,
   numbers and currencies come from the reader of sentences. Its rules for amounts are not touched.
 - **An exam decides about each language**: at least 90 percent right, at most 2 percent wrong, the rest not understood. The
-  questions are written by others who have not seen the rules. `QuestionWords.offered` is the list, and it is empty until then:
+  questions are written by others who have not seen the rules. `QuestionWords.offered` is the list:
   in any other language there is no way to the page. `resources/questions/FORM.txt` says how an exam is written. What lies in
   `resources/questions/practice` was written by the author of the rules and is no exam.
 - **No language passed the first exam.** Between 62 and 87 of 100 questions were read rightly, and up to 20 wrongly. The worst were words
   that nobody had listed ("um", "finally"): the app looked for them in the descriptions and answered 0. The questions are practice
-  now (`resources/questions/first`), and a second exam decides for this version.
+  now (`resources/questions/first`).
+- **Six languages passed the second exam** (`resources/questions/second`) and offer the page in 0.8.0. Of 100 questions, right / not
+  understood / wrong: English 90/9/1, Portuguese 96/3/1, Indonesian 92/6/2, Bengali 93/6/1, Chinese 91/8/1, Russian 92/8/0. Not yet:
+  Spanish 89/10/1, French 88/9/3, Arabic 87/10/3, Hindi 86/9/5. The mark was set before, so 89 is not enough either. There the page
+  has no way in, and neither What's new nor the manual nor the privacy page speaks of it. A language needs a new exam, with new
+  questions by others, before it is offered.
+- **What these four lack**, as the second exam shows. *Spanish*: words of Argentina and Uruguay ("nafta", "guita", "decime", "sale" for costs),
+  "de los chicos" behind a category, "how many dollars do I have". *French*: "j'avais" (it must not become a word to look for), "touché
+  combien de salaire", the largest sum received, "depuis que". *Arabic*: the Gulf's "شريته" and "ورني" as verbs, the weekend, "كم باقي
+  علي", feminine and possessive forms beside a category. *Hindi*: English words ("total", "Paytm" in Hindi letters), "कैसा रहा",
+  "entries" as एंट्री, "का कितना उधार", "सब्जी कितने की आई".
 - **A word that is no name is looked for in the descriptions only where a thing can stand**: behind "on", "for" or "at", beside
   "expenses", as the object of "bought" or "paid", or when a description has it. Anywhere else the question is not understood. The
   names of categories are not searched for such a word: "car" would find "Personal care". Next to the name of a category it leaves the
@@ -861,6 +878,9 @@ fine, but it should be made on purpose.
   The rows have the same code and stand together; the import joins those that still do. The short table
   of a wallet has no code, so there each part comes back as a transaction, and is known when the app
   has it already.
+- **An expense without a wallet in the app's own table was paid by somebody else**, and comes back without one. What the user has paid for friends
+  comes back as the own part and corrections of the balance, so every wallet has the balance it had. The debts are not in that table,
+  and the app says so after the import.
 - **The import knows the names of the columns in all ten languages** and reads the transactions back
   as they were. A new name goes into `OwnTables.kt` next to the old one: there are files with that.
 - **What was deleted is not in the file.** Only the names of deleted wallets and categories are, where
@@ -932,19 +952,30 @@ fine, but it should be made on purpose.
   friends, a loan payment with its interest, a transfer with its fee. The fee can also have a line of its own.
 - **Another exchange rate is always asked about**, never assumed, and only where another currency is involved and the amounts are
   within five percent. "The same" takes over the amount of the bank.
-- **What is missing is marked to be added, unless there is a doubt**: another wallet has the amount that day, it is here in the
+- **What is planned is answered where it is planned.** A line with the amount of an open date of a recurring transaction, a bill, a loan or a savings
+  group, up to five days before that date or ten after it, is offered as that payment. Saying yes, or only marking the line, answers the
+  date as the app does elsewhere, so nothing is booked again on its day. An unanswered date before it is answered first,
+  because a bill only knows how many were paid. "Undo" opens the dates again.
+- **What was found on an earlier statement is no later line.** That goes for what is dated up to the day until which the wallet was checked, and
+  not for transfers, whose mark may come from the other wallet. If the wallet was never called checked, the app asks.
+- **What another wallet has in the other direction becomes one transfer**, if the user says so. The entry there is changed
+  and no second one added, so the other wallet keeps its balance and nothing counts as income or spending.
+- **What is missing is marked to be added, unless there is a doubt**: it is planned, another wallet has the amount around that day, it is here in the
   other direction, it is still pending, it names another wallet of the user, or it is from the day the wallet began. Then the user
   marks it.
-- **Lines from before the wallet began are not offered.** They are in the balance it began with, and would count twice.
+- **Lines from before the wallet began are not offered.** They are in the balance it began with, and would count twice. No answer
+  to a question changes that.
 - **What only the app has is shown and never touched.** Only what lies within the days of the file is listed, and close to
   its first and last day the app says that it may be on another statement.
-- **The file is not kept**, and neither are its lines. Which column is which is remembered for each wallet, without anything that was in them. The account in a file with several is known by a checksum.
+- **The file is not kept**, and neither are its lines. How the columns are to be read is remembered for each wallet, encrypted like the
+  note about the last import, because the words that the user has explained and a checksum of the account belong to it.
 - **"Checked up to" only moves forward**, and only with every question answered. The app suggests it when the
   balances agree, or differ by just what the bank doesn't have. Otherwise the user can still say so.
 - **A category is never added by a statement.** It is the one of the file if the app has it, else the one that was used for
   that name before.
 - **One "Undo" takes back all of it**: what was added, the marks, the amounts and the day. It is not among the imports, so the last
   import can still be undone.
+- **In OFX and QIF a minus is money that went out**, always. A file with nothing but deposits is one of income.
 - **OFX and QIF are read as tables.** The app looks for the marks it knows, one after the other, without a reader for XML. A file with
   definitions of its own is refused. Of the number of an account only the last four characters are read, to tell two apart.
 

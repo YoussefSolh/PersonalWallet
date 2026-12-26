@@ -136,6 +136,7 @@ internal val portugueseQuestions = QuestionWords(
     sameWords = "mercado=supermercado=supermercados=mercados, farmácia=farmácias, animal=animais, aluguel=aluguéis, presente=presentes, criança=crianças, " +
         "viagem=viagens, celular=celulares, restaurante=restaurantes, bar=bares, academia=academias, fatura=faturas, roupa=roupas, internet=net, " +
         "cartão=cartões, lanche=lanches, pão=pães, refeição=refeições",
+    otherNames = "escola das crianças=escola, escola dos filhos=escola, escola dos meninos=escola, escola do filho=escola, escola da filha=escola",
     fillers = "c/, p/, deu, então, bom, olha, escuta, ei, hum, eh, ah, kkk, kkkk, kk, rs, rsrs, haha, bom dia, boa tarde, boa noite, obrigado, obrigada, valeu, " +
         "por gentileza, poderia me dizer, você poderia me dizer, pode me falar, me ajuda, me ajuda a saber, será que, queria, gostaria, tipo, assim, no fim, " +
         "no fim das contas, no final das contas, ao final, ao total, somando, tudo junto, no geral, aí, registrei, registrados, registradas, registrado, " +

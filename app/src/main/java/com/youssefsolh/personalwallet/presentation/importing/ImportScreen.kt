@@ -387,6 +387,9 @@ private fun DoneStep(state: ImportUiState, actions: ImportActions, modifier: Mod
             modifier = Modifier.semantics { heading() }
         )
         Text(stringResource(R.string.import_done_message), textAlign = TextAlign.Center)
+        if (state.lacksDebts) {
+            Text(stringResource(R.string.share_import_debts, stringResource(R.string.debt_no_wallet)), textAlign = TextAlign.Center)
+        }
         if (state.work == ImportWork.UNDOING) {
             ProgressRow(stringResource(R.string.import_undoing))
         } else {

@@ -5,6 +5,20 @@ import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import java.math.BigDecimal
 
+/** What can be said about the next weeks. Only [isAllClear] means that nothing is missing. */
+data class ShortfallOutlook(
+    /** The first one first. */
+    val shortfalls: List<Shortfall> = emptyList(),
+    /** Below zero before anything planned. They fall no further than that, so they are no shortfall. */
+    val belowZero: List<Wallet> = emptyList(),
+    /** Something planned would take them below zero, and nobody has entered yet what is in them. */
+    val withoutBalance: List<Wallet> = emptyList(),
+    /** The app was not used for so long that its clock may be wrong and much is not entered. Then all the rest is empty. */
+    val isUnknown: Boolean = false
+) {
+    val isAllClear: Boolean get() = this == ShortfallOutlook()
+}
+
 /**
  * On [day] there will be too little money for what is planned. It is worked out from plans alone, so it says what is
  * missing and by when, and neither what may be spent until then nor what to do about it. Days are numbers, see LocalDays.

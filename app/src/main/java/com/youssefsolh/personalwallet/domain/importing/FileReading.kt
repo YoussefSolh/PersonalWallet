@@ -30,7 +30,9 @@ data class FileReading(
     /** Whether an amount without a minus was spent. Only where no word or column tells it. */
     val plainIsExpense: Boolean = false,
     /** What the words in the type column mean where the app does not know them. */
-    val typeWords: Map<String, RowKind> = emptyMap()
+    val typeWords: Map<String, RowKind> = emptyMap(),
+    /** The format itself says that what was spent has a minus. A file with nothing but deposits has none all the same. */
+    val isSignKnown: Boolean = false
 ) {
     /** Enough to read a file at all. */
     val isComplete: Boolean
@@ -41,7 +43,7 @@ data class FileReading(
 
     /** Whether it is the minus alone that says which way the money went, so that it can be the other way round. */
     val dependsOnMinus: Boolean
-        get() = app == null && ImportField.TYPE !in columns && ImportField.MONEY_IN !in columns && ImportField.MONEY_OUT !in columns
+        get() = app == null && !isSignKnown && ImportField.TYPE !in columns && ImportField.MONEY_IN !in columns && ImportField.MONEY_OUT !in columns
 
     companion object {
         val AMOUNTS = setOf(ImportField.AMOUNT, ImportField.MONEY_IN, ImportField.MONEY_OUT)
@@ -65,8 +67,11 @@ class ReadingFinder(
         val names = headerRow?.let { table.cells(it) }.orEmpty()
         val folded = names.map { ColumnNames.fold(it) }
         val format = KnownFormats.find(folded)
-        val start = FileReading(app = format?.app, headerRow = headerRow, firstRow = headerRow?.plus(1) ?: firstDataRow() ?: 0)
-        val columns = format?.columns(folded)?.let { completeKnown(it, names) } ?: StatementFiles.columns(names) ?: guessColumns(folded, Sample(start.firstRow))
+        val ofStatement = StatementFiles.columns(names).takeIf { format == null }
+        val start = FileReading(
+            app = format?.app, headerRow = headerRow, firstRow = headerRow?.plus(1) ?: firstDataRow() ?: 0, isSignKnown = ofStatement != null
+        )
+        val columns = format?.columns(folded)?.let { completeKnown(it, names) } ?: ofStatement ?: guessColumns(folded, Sample(start.firstRow))
         return settle(start.copy(typeWords = format?.typeWords.orEmpty()), columns)
     }
 
@@ -116,7 +121,7 @@ class ReadingFinder(
             unclearAmount = decimals.example.takeIf { !decimals.isSure },
             currency = currency,
             isCurrencyKnown = stated != null || ImportField.CURRENCY in columns,
-            plainIsExpense = reading.app == null && ImportField.TYPE !in columns && ImportField.AMOUNT in columns && !hasMinus
+            plainIsExpense = reading.app == null && !reading.isSignKnown && ImportField.TYPE !in columns && ImportField.AMOUNT in columns && !hasMinus
         )
     }
 

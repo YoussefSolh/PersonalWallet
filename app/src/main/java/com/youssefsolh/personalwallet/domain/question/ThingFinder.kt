@@ -38,7 +38,7 @@ internal class ThingFinder(private val vocabulary: QuestionVocabulary, private v
     }
     private val wholeKeys: List<Pair<String, Thing>> = whole.flatMap { (name, thing) -> spellings(cut(name)).map { it to thing } }
 
-    private val names: List<Pair<String, Thing>> = wholeKeys + partsOfCategories(context.categories) + partsOfWallets() + tagsWithoutYear() + onlyOfKind(context)
+    private val names: List<Pair<String, Thing>> = wholeKeys + partsOfCategories(context.categories) + partsOfWallets() + tagsWithoutYear() + otherNames() + onlyOfKind(context)
 
     private val exact = grouped(names)
     private val stems = grouped(names.flatMap { (name, thing) -> formsOf(name).map { it to thing } })
@@ -120,6 +120,17 @@ internal class ThingFinder(private val vocabulary: QuestionVocabulary, private v
             val parts = words.indices.flatMap { from -> (from + 1..words.size).map { to -> words.subList(from, to) } }.filter { it.size < words.size }
             parts.filterNot { part -> saysNothing(part) }.flatMap(::spellings).distinct().map { it to thing }
         }.groupBy { it.first }.values.mapNotNull { it.singleOrNull() }.filter { (part, _) -> part !in taken }
+    }
+
+    /** "Eat out" for "Eating out" */
+    private fun otherNames(): List<Pair<String, Thing>> {
+        val taken = wholeKeys.map { it.first }.toSet()
+        val categories = whole.filter { it.second is Thing.Category }
+        val named = categories.flatMap { (name, thing) -> (listOf(cut(name)) + partsOf(cut(name))).flatMap(::spellings).distinct().map { it to thing } }
+        return vocabulary.words.otherNames.pieces().flatMap { pair ->
+            val (other, name) = pair.split('=').map { spellings(cut(it.trim())).first() }
+            if (other in taken) emptyList() else named.filter { it.first == name }.map { other to it.second }
+        }
     }
 
     /** "Rome" for "Rome 2026" */

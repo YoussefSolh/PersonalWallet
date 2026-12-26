@@ -5,9 +5,9 @@ import com.google.common.truth.Truth.assertWithMessage
 import org.junit.Test
 
 /**
- * Practice, not an exam. The questions in `resources/questions/practice` were written by the author of the rules, and those in
- * `resources/questions/first` by others for the first exam, but the rules have been improved with them since. They keep what
- * has been reached. An exam by others decides which languages are offered, see [QuestionWords.offered].
+ * The questions in `resources/questions/practice` were written by the author of the rules, and those in `first` and `second` by
+ * others for the two exams. The second one decided which languages are offered, see [QuestionWords.offered] and docs/DECISIONS.md.
+ * The rules have been improved with all of them since, so they prove nothing any more, but keep what has been reached.
  */
 class QuestionPracticeTest {
 
@@ -29,6 +29,16 @@ class QuestionPracticeTest {
     @Test
     fun `the first exam gets no worse`() {
         for (language in LANGUAGES) assertMistakes("first/$language.txt", notUnderstood = if (language in listOf("pt", "hi", "ru")) 1 else 0, wrong = 0)
+    }
+
+    /** Not understood, and wrong. In the languages that are offered nothing is wrong any more. */
+    @Test
+    fun `the second exam gets no worse`() {
+        val missed = mapOf(
+            "en" to (9 to 0), "pt" to (3 to 0), "id" to (6 to 0), "bn" to (6 to 0), "zh" to (8 to 0), "ru" to (8 to 0),
+            "ar" to (10 to 3), "es" to (10 to 1), "fr" to (9 to 3), "hi" to (9 to 5)
+        )
+        for ((language, mistakes) in missed) assertMistakes("second/$language.txt", notUnderstood = mistakes.first, wrong = mistakes.second)
     }
 
     @Test

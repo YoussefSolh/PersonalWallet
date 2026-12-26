@@ -255,4 +255,63 @@ class SavingsCircleUseCaseTest {
         useCase.getPot("c", setOf("me"), cash).getOrThrow()
         assertThat(useCase.edit(circle(), listOf(me(3))).isFailure).isTrue()
     }
+
+    @Test
+    fun `what was paid after the stop counts for the missing rounds when the group goes on`() = runTest {
+        useCase.create(circle(rounds = 10), listOf(me(1)), upToDate = false, today = today).getOrThrow()
+        useCase.getPot("c", setOf("me"), cash).getOrThrow()
+        for (round in 1..3) useCase.payIn("c", round, setOf("me"), cash).getOrThrow()
+        useCase.stop("c", today).getOrThrow()
+        val paid = useCase.payOpen("c", BigDecimal("450"), cash).getOrThrow()
+        assertThat(paid.map { it.round to it.amount.toInt() }).containsExactly(4 to 100, 5 to 100, 6 to 100, 7 to 100, 8 to 50).inOrder()
+        assertThat(paid.map { it.transactionId }.distinct()).hasSize(1)
+        assertCash("1250")
+
+        useCase.goOn("c").getOrThrow()
+        assertAmount(book().worth, "-250")
+        assertAmount(book().planned(Long.MAX_VALUE).fold(BigDecimal.ZERO) { sum, plan -> sum + plan.amount }, "250")
+
+        // One payment, whichever round of it is taken back
+        val removed = useCase.undo("c", setOf(paid[2].id)).getOrThrow()!!
+        assertThat(removed.payments).hasSize(5)
+        assertAmount(book().worth, "-700")
+        assertCash("1700")
+        useCase.putBack(removed).getOrThrow()
+        assertAmount(book().worth, "-250")
+        assertCash("1250")
+    }
+
+    @Test
+    fun `what came back after the stop is taken off the pots when the group goes on`() = runTest {
+        useCase.create(circle(rounds = 4), listOf(me(4), me(3, id = "half", half = true)), upToDate = false, today = today).getOrThrow()
+        for (round in 1..3) useCase.payIn("c", round, setOf("me", "half"), cash).getOrThrow()
+        useCase.stop("c", today).getOrThrow()
+        val back = useCase.payOpen("c", BigDecimal("350"), cash).getOrThrow()
+        assertThat(back.map { Triple(it.memberId, it.round, it.amount.toInt()) })
+            .containsExactly(Triple("half", 3, 200), Triple("me", 4, 150)).inOrder()
+        useCase.goOn("c").getOrThrow()
+        val pots = book().planned(Long.MAX_VALUE).filter { it.direction == CirclePaymentDirection.GOT_POT }
+        assertThat(pots.map { it.round to it.amount.toInt() }).containsExactly(4 to 250)
+    }
+
+    @Test
+    fun `there can't be fewer rounds than the money was handed over for`() = runTest {
+        useCase.create(circle(rounds = 4), listOf(me(1)), upToDate = false, today = today).getOrThrow()
+        useCase.getPot("c", setOf("me"), cash).getOrThrow()
+        assertThat(useCase.edit(circle(rounds = 3), listOf(me(1))).isFailure).isTrue()
+        useCase.edit(circle(rounds = 5), listOf(me(1))).getOrThrow()
+        assertThat(book().circle.rounds).isEqualTo(5)
+    }
+
+    @Test
+    fun `a payment is not put back when something else was paid for it after the stop`() = runTest {
+        add(me(1))
+        useCase.getPot("c", setOf("me"), cash).getOrThrow()
+        val paid = useCase.payIn("c", 1, setOf("me"), cash).getOrThrow()
+        val removed = useCase.undo("c", setOf(paid.single().id)).getOrThrow()!!
+        useCase.stop("c", today).getOrThrow()
+        useCase.payOpen("c", BigDecimal("500"), cash).getOrThrow()
+        assertThat(errorOf(useCase.putBack(removed))).isEqualTo(DomainError.UNDO_NOT_POSSIBLE)
+        assertAmount(book().worth, "0")
+    }
 }

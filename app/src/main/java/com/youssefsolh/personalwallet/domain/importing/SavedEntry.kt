@@ -17,7 +17,9 @@ class SavedEntry(
     val fromWalletId: String?,
     val toWalletId: String?,
     val description: String,
-    val parts: List<TransactionPart> = emptyList()
+    val parts: List<TransactionPart> = emptyList(),
+    /** Of a bill that was paid for friends as well: the user's own part. The [amount] is the whole then, as at the bank. */
+    val ownPart: BigDecimal? = null
 ) {
     /** What it changed in the balances, by wallet id. */
     inline fun forEachChange(action: (walletId: String, change: BigDecimal) -> Unit) {
@@ -50,6 +52,8 @@ internal class KnownEntries(saved: List<SavedEntry>, private val zone: TimeZone)
         for (entry in saved) {
             entry.forEachChange { walletId, change ->
                 all.getOrPut(key(walletId, entry.time, change)) { HashMap(2) }.merge(entry.description.fold())
+                // In the tables of this app the own part stands by itself
+                entry.ownPart?.let { all.getOrPut(key(walletId, entry.time, it.negate())) { HashMap(2) }.merge(entry.description.fold()) }
                 // The short table of a wallet has only its parts, and nothing that says which of them belong together
                 for (part in entry.parts) {
                     val changeOfPart = if (change.signum() < 0) part.amount.negate() else part.amount

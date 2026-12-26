@@ -144,10 +144,20 @@ class LoanPicturesTest : ScreenPictures() {
     fun worthOnATablet() = capture("worth_tablet", worth(samples.worth))
 
     @Test
-    fun worthHidden() {
+    fun worthHidden() = hidden { capture("worth_hidden", worth(samples.worth)) }
+
+    /** HiddenAmountsTest walks through the pages. A dialog with a field in it never comes to rest there, so these two are drawn. */
+    @Test
+    fun correctionHidden() = hidden { capture("loan_correction_hidden", loan(samples.page.copy(correction = Correction("")))) }
+
+    @Test
+    fun newValueHidden() =
+        hidden { capture("belonging_value_hidden", thing(samples.belonging.copy(newValue = NewValue(text = "1310", day = samples.belonging.today)))) }
+
+    private fun hidden(draw: () -> Unit) {
         areAmountsHidden = true
         try {
-            capture("worth_hidden", worth(samples.worth))
+            draw()
         } finally {
             areAmountsHidden = false
         }

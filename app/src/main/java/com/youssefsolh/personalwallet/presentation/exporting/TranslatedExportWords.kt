@@ -155,6 +155,7 @@ private fun ExportColumn.nameRes(): Int = when (this) {
     ExportColumn.PRICE_IN_ALL -> R.string.export_column_price
     ExportColumn.PERSON -> R.string.debt_person_label
     ExportColumn.PAID_BACK -> R.string.export_column_paid_back
+    ExportColumn.SET_OFF -> R.string.export_column_set_off
     ExportColumn.STILL_OPEN -> R.string.export_column_still_open
     ExportColumn.DUE_DATE -> R.string.export_column_due_date
     ExportColumn.SHARED_TOTAL -> R.string.export_column_paid_for_all

@@ -1,0 +1,142 @@
+// The second exam, written by others who had not seen the rules, after the first one. See docs/DECISIONS.md for its result.
+@language pt
+@zone America/Sao_Paulo
+@now 2026-05-21T21:05
+@week sunday
+@currency BRL
+@dates day-first
+@wallet nu BRL Nubank
+@wallet itau BRL Itaú
+@wallet carteira BRL Carteira
+@wallet vr BRL Vale-refeição
+@card elo Elo
+@card inter Cartão Inter
+@category mercado Mercado
+@category aluguel Aluguel e condomínio
+@category casa Casa e manutenção
+@category transporte Transporte
+@category carro Carro e combustível
+@category restaurante Restaurantes e lanches
+@category saude Saúde
+@category farmacia Farmácia
+@category escola Escola
+@category lazer Lazer
+@category roupas Roupas e sapatos
+@category beleza Beleza
+@category pets Pets
+@category presentes Presentes
+@category assinaturas Assinaturas
+@category +salario Salário
+@category +bicos Bicos
+@category +bolos Vendas de bolos
+@tag Reforma da cozinha
+@tag Férias em Maceió
+@tag Chá de bebê
+@person Juliana
+@person Rafa
+@person Seu Antônio
+@description pão de queijo
+@description ração do Thor
+@description aula de violão
+@description marmita
+
+Quanto eu gastei no mercado esse mês? | sum category=mercado when=2026-05
+quanto gastei hoje | sum when=2026-05-21
+me fala quanto foi de uber na semana passada | sum words="uber" when=2026-05-10..2026-05-16
+Qual o saldo do Nubank? | balance wallet=nu
+quanto a Juliana tá me devendo? | balance person="Juliana"
+gasolina em abril, quanto deu? | sum words="gasolina" when=2026-04
+Onde é que eu tô gastando mais? | none
+Quanto recebi de salário este ano? | sum income category=salario when=2026
+Quantas vezes pedi ifood mês passado? | number words="ifood" when=2026-04
+quanto do orçamento ainda posso gastar com lazer esse mês? | budget-left category=lazer
+gastei mais com restaurante esse mes ou no mes passado? | compare category=restaurante when=2026-05 with=2026-04
+Quanto gastei nos últimos 30 dias? | sum when=2026-04-22..2026-05-21
+pão na padaria 12,50 | none
+Qual foi a compra mais cara que eu fiz em março? | biggest when=2026-03
+ontem gastei quanto com transporte? | sum category=transporte when=2026-05-20
+Quanto custou a reforma da cozinha no total? | sum tag="Reforma da cozinha"
+quanto eu gasto em média por mês com farmácia | average per=month category=farmacia
+Quanto gastei em roupas em dezembro? | sum category=roupas when=2025-12
+to querendo saber quanto paguei de aluguel desde janeiro | sum category=aluguel when=2026-01-01..2026-05-21
+Quanto vou gastar de luz mês que vem? | none
+quanto tem na carteira? | balance wallet=carteira
+Quanto caiu na conta do Itaú em abril? | sum income wallet=itau when=2026-04
+quanto gastei com a ração do Thor esse ano | sum words="ração do Thor" when=2026
+sábado gastei quanto? | sum when=2026-05-16
+Quantas compras fiz no mercado nos últimos 3 meses? | number category=mercado when=2026-02-22..2026-05-21
+Quanto ganhei com bicos em abril? | sum income category=bicos when=2026-04
+quanto gastei com mercado e farmácia em abril? | none
+Por favor, qual foi o total das despesas em 2025? | sum when=2025
+quanto gastei no cartão inter na semana passada | sum card=inter when=2026-05-10..2026-05-16
+Gasto médio por dia em abril | average per=day when=2026-04
+no dia 10/05 quanto eu gastei | sum when=2026-05-10
+quanto devo pro Rafa | balance person="Rafa"
+quanto gastei com pets no ano passado | sum category=pets when=2025
+Quanto sobrou do orçamento de mercado? | budget-left category=mercado
+me mostra tudo que comprei essa semana | none
+Qual foi o maior gasto das férias em Maceió? | biggest tag="Férias em Maceió"
+quanto já gastei com pão de queijo na vida? | sum words="pão de queijo"
+De 1 a 15 de abril gastei quanto com o vale-refeição? | sum wallet=vr when=2026-04-01..2026-04-15
+gastei mais em abril do que em março? | compare when=2026-04 with=2026-03
+Quanto paguei de academia nos últimos 6 meses? | sum words="academia" when=2025-11-22..2026-05-21
+qual a cotação do dólar? | none
+quantas transações eu fiz ontem? | number any when=2026-05-20
+Quanto gastei essa semana com lanches? | sum category=restaurante when=2026-05-17..2026-05-23
+segunda-feira quanto foi no mercado? | sum category=mercado when=2026-05-18
+escola das crianças, total desde fevereiro | sum category=escola when=2026-02-01..2026-05-21
+quanto gastei com presentes em maio do ano passado | sum category=presentes when=2025-05
+Qual o valor médio das minhas compras no mercado? | average per=entry category=mercado
+Quanto gastei nos fins de semana de abril? | none
+quanto dinheiro eu tenho somando todas as contas? | balance
+quantas vezes paguei estacionamento esse ano | number words="estacionamento" when=2026
+Quanto entrou de dinheiro no mês passado? | sum income when=2026-04
+vc sabe quanto eu gastei de cerveja em fevereiro? | sum words="cerveja" when=2026-02
+Quanto gastei com beleza do dia 1º de maio até hoje? | sum category=beleza when=2026-05-01..2026-05-21
+Quanto gastei fora o aluguel esse mês? | none
+Recebi mais em abril do que em março? | compare income when=2026-04 with=2026-03
+quanto gastei de remédio anteontem | sum words="remédio" when=2026-05-19
+assinaturas mes passado, quanto foi | sum category=assinaturas when=2026-04
+Qual foi o maior valor que eu recebi este ano? | biggest income when=2026
+Quanto o Seu Antônio me deve? | balance person="Seu Antônio"
+gastos com o carro nos últimos 15 dias, me diz o total | sum category=carro when=2026-05-07..2026-05-21
+quanto a Bia me deve? | none
+Quanto gastei no chá de bebê? | sum tag="Chá de bebê"
+quanto foi de condominio em março | sum category=aluguel when=2026-03
+Quanto gasto por semana com Uber? | average per=week words="Uber"
+Quanto gastei com dentista desde novembro? | sum words="dentista" when=2025-11-01..2026-05-21
+quanto eu tinha no Itaú no fim de março? | none
+total gasto entre 20/04 e 30/04 | sum when=2026-04-20..2026-04-30
+quantas vezes fui no cinema em 2025 | number words="cinema" when=2025
+Quanto ainda tenho de orçamento pro mês? | budget-left
+quanto paguei de internet em abril | sum words="internet" when=2026-04
+Quanto gastei com aula de violão em março? | sum words="aula de violão" when=2026-03
+Gastei mais com roupas esse ano do que no ano passado? | compare category=roupas when=2026 with=2025
+quais foram as compras acima de 200 reais? | none
+quanto gastei com sapato em janeiro | sum category=roupas when=2026-01
+oi, boa noite, queria saber quanto gastei com saúde este ano | sum category=saude when=2026
+Quanto entrou das vendas de bolos nos últimos 2 meses? | sum income category=bolos when=2026-03-22..2026-05-21
+quanto gastei no elo em abril? | sum card=elo when=2026-04
+Qual é o limite do meu cartão? | none
+Qual foi o presente mais caro que eu já comprei? | biggest category=presentes
+Quanto gastei na sexta com restaurante | sum category=restaurante when=2026-05-15
+padaria essa semana quanto foi | sum words="padaria" when=2026-05-17..2026-05-23
+Quanto gastei com marmita no Nubank em abril? | sum wallet=nu words="marmita" when=2026-04
+quanto eu economizei esse ano? | none
+Quanto gastei no dia 25 de dezembro? | sum when=2025-12-25
+quanto eu gasto por ano com assinatura? | average per=year category=assinaturas
+quantas vezes recebi dos bicos esse ano? | number income category=bicos when=2026
+quando foi que paguei o IPVA? | none
+Quanto gastei de tinta na reforma da cozinha? | sum words="tinta" tag="Reforma da cozinha"
+compara meus gastos dessa semana com os da semana passada | compare when=2026-05-17..2026-05-23 with=2026-05-10..2026-05-16
+Quanto foi de pedágio em abril? | sum words="pedágio" when=2026-04
+E no ano passado, qual foi minha média mensal de gastos? | average per=month when=2025
+Quanto gastei com presente pra Juliana? | sum category=presentes words="Juliana"
+quinta passada gastei quanto? | sum when=2026-05-14
+em média quanto gasto com lazer? | average per=month category=lazer
+quanto gastei da carteira nos últimos 10 dias | sum wallet=carteira when=2026-05-12..2026-05-21
+Quanto transferi do Itaú pro Nubank em abril? | none
+Quanto gastei de janeiro a março? | sum when=2026-01-01..2026-03-31
+qual o número de despesas em abril | number when=2026-04
+quanto tem de saldo no vale-refeição? | balance wallet=vr
+quanto gastei com manutenção da casa em 2026? | sum category=casa when=2026

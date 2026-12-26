@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.model.DebtPayment
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.usecase.DeletedTransaction
 import com.youssefsolh.personalwallet.domain.usecase.SharedExpenseUseCase
@@ -34,16 +35,16 @@ class TransactionActionsViewModel @Inject constructor(
     /** Asks before it deletes a shared expense of which something was paid back, because those payments go too. */
     fun delete(transaction: Transaction) {
         viewModelScope.launch {
-            val paidBack = transaction.sharedTotal != null &&
-                resultOf { sharedExpense.debtsOf(transaction.id) }.getOrDefault(emptyList()).any { it.payments.isNotEmpty() }
-            if (paidBack) _uiState.update { it.copy(asksAbout = transaction) } else deleteNow(transaction)
+            val paidBack = if (transaction.sharedTotal == null) emptyList() else
+                resultOf { sharedExpense.debtsOf(transaction.id) }.getOrDefault(emptyList()).flatMap { it.payments }
+            if (paidBack.isEmpty()) deleteNow(transaction) else _uiState.update { it.copy(asksAbout = transaction, paidBack = paidBack) }
         }
     }
 
     /** The answer to the question that [delete] has asked. */
     fun onAnswer(isConfirmed: Boolean) {
         val transaction = _uiState.value.asksAbout ?: return
-        _uiState.update { it.copy(asksAbout = null) }
+        _uiState.update { it.copy(asksAbout = null, paidBack = emptyList()) }
         if (isConfirmed) deleteNow(transaction)
     }
 
@@ -84,5 +85,6 @@ data class TransactionActionsState(
     /** Comes with the message that a transaction was deleted, for its Undo button. */
     val undoable: DeletedTransaction? = null,
     /** Something was paid back of this one, so the user is asked before it is deleted. */
-    val asksAbout: Transaction? = null
+    val asksAbout: Transaction? = null,
+    val paidBack: List<DebtPayment> = emptyList()
 )

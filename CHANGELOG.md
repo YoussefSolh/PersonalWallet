@@ -34,6 +34,10 @@ What each version means for the people who use the app. The form follows
   month with the most spending, the largest categories and how they changed, the largest expense, savings, subscriptions, and days
   without spending. It can be shared as a picture, with or without amounts.
 - Backups and exports hold all of this, too.
+- Ask a question about your money, in Reports and in the search of the transactions: what you spent or received, how often, on average, your
+  largest expense, what is in a wallet, what is left of a budget, or two periods compared. The app shows what it has understood, every part can
+  be changed, and the answer leads to the transactions behind it. If it does not understand, it says so. Languages: English, Portuguese,
+  Indonesian, Bengali, Chinese and Russian.
 
 ### Changed
 

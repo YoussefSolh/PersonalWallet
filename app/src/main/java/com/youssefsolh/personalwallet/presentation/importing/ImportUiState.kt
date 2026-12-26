@@ -46,7 +46,9 @@ data class ImportUiState(
     /** The user has said something about the file: what is in a column, or which wallet it means. */
     val hasAnswers: Boolean = false,
     /** How many transactions were added. */
-    val addedCount: Int = 0
+    val addedCount: Int = 0,
+    /** Some of them were shared with friends. What is still owed for them is not in the file. */
+    val lacksDebts: Boolean = false
 ) {
     /** Whether going back means one step back, and not out of the screen. */
     val isUnderway: Boolean

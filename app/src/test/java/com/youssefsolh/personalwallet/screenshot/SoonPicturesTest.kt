@@ -35,6 +35,26 @@ class SoonPicturesTest : ScreenPictures() {
     @Test
     fun noShortfalls() = capture("shortfalls_none") { Shortfalls(SoonSamples.noShortfalls) }
 
+    @Test
+    fun belowZeroAlready() = capture("shortfalls_below_zero") { Shortfalls(SoonSamples.belowZero) }
+
+    @Test
+    fun belowZeroAlreadyInArabic() = captureArabic("shortfalls_below_zero") { Shortfalls(SoonSamples.belowZero) }
+
+    @Test
+    @Config(qualifiers = "+h1500dp")
+    fun belowZeroAlreadyInLargeText() = captureLargeText("shortfalls_below_zero") { Shortfalls(SoonSamples.belowZero) }
+
+    @Test
+    fun afterLongTime() = capture("shortfalls_unknown") { Shortfalls(SoonSamples.unknown) }
+
+    @Test
+    fun afterLongTimeInArabic() = captureArabic("shortfalls_unknown") { Shortfalls(SoonSamples.unknown) }
+
+    @Test
+    @Config(qualifiers = "+h1500dp")
+    fun afterLongTimeInLargeText() = captureLargeText("shortfalls_unknown") { Shortfalls(SoonSamples.unknown) }
+
     @Composable
     private fun Subscriptions(state: SubscriptionsUiState = SoonSamples.subscriptions) =
         SubscriptionsContent(state, SubscriptionsActions(), onNavigateBack = {})

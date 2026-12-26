@@ -1,5 +1,9 @@
 package com.youssefsolh.personalwallet.data.exporting
 
+import com.youssefsolh.personalwallet.domain.sharing.FriendPart
+import com.youssefsolh.personalwallet.domain.usecase.SharedExpenseUseCase
+import com.youssefsolh.personalwallet.domain.usecase.Sharing
+import com.youssefsolh.personalwallet.domain.usecase.UpdateTransactionUseCase
 import android.app.Application
 import androidx.room.Room
 import com.youssefsolh.personalwallet.data.local.DataOwner
@@ -245,6 +249,25 @@ class ExportExample(context: Application, private val time: FixedTime) {
 
         addDataOfOthers()
         check(CheckBalancesUseCase(wallets, transactions, runner)().getOrThrow().isEmpty()) { "The example does not add up" }
+    }
+
+    /** Two bills shared with friends: one that the user has paid, and one that somebody else has paid. */
+    suspend fun addBills() {
+        val shared = SharedExpenseUseCase(
+            debts, transactions, currencies, categories, balances, add, UpdateTransactionUseCase(transactions, balances, runner), delete,
+            UndoDeleteTransactionUseCase(transactions, balances, runner), runner
+        )
+        fun dinner(id: String, day: String, amount: String, total: String) = Transaction(
+            id = id, amount = BigDecimal(amount), type = TransactionType.EXPENSE, description = "Dinner $id", categoryId = "expense_food",
+            fromWalletId = "bank", toWalletId = null, timestamp = time.at(day), sharedTotal = BigDecimal(total)
+        )
+        shared.save(
+            null, dinner("t21", "2026-05-07T20:00", "20.02", "60.00"),
+            Sharing.PaidByMe(listOf(FriendPart("Lena", BigDecimal("19.99")), FriendPart("Omar", BigDecimal("19.99"))))
+        ).getOrThrow()
+        shared.save(
+            null, dinner("t22", "2026-05-08T20:00", "15.00", "45.00").copy(fromWalletId = null, originalCurrency = "USD"), Sharing.PaidBy("Maya")
+        ).getOrThrow()
     }
 
     private fun rule(id: String, description: String, amount: String, category: String, from: String? = null, to: String? = null) = RecurringTransaction(

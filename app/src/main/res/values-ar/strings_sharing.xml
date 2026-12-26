@@ -47,5 +47,9 @@
     <string name="share_give_up_borrowed_message">يُخصم %2$s، وهو ما بقي عليك لصالح %1$s، من مصروفك لأنك لن تدفعه. ويبقى ما سدّدته.</string>
     <string name="share_give_up_borrowed">خصم</string>
     <string name="share_given_up">تغيّر المصروف</string>
+    <string name="share_set_off_linked">ما خُصم مقابل دين آخر يعود مستحقًا هناك.</string>
+    <string name="share_set_off_unknown">قد تكون دفعة بلا محفظة قد خُصمت مقابل دين آخر. يبقى ذلك الدين مسددًا، فتحقق منه بعد ذلك من فضلك.</string>
+    <string name="share_import_debts">لا يحتوي هذا الملف على الديون. إن بقي شيء مستحق من مصاريف تقاسمتها مع الأصدقاء، فأضِفه في «الديون» مع اختيار «%1$s».</string>
+    <string name="export_column_set_off">مقاصّة (رمز)</string>
     <string name="share_wallet_delete">ما زال على الأصدقاء من مصاريف تقاسمتموها يبقى في «الديون».</string>
 </resources>

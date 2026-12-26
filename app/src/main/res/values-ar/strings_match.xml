@@ -28,6 +28,13 @@
     <string name="match_at_bank_day">البنك: %1$s</string>
     <string name="match_pending">ما زالت معلّقة</string>
     <string name="match_question_rate">المبلغ متقارب جدًا. هل هي نفسها بسعر صرف البنك؟</string>
+    <string name="match_doubt_planned">الدفعة «%1$s» مخططة بتاريخ %2$s بالمبلغ نفسه.</string>
+    <string name="match_planned_yes">هذه هي تلك الدفعة</string>
+    <string name="match_target_planned">الدفعة المخططة «%1$s»</string>
+    <string name="match_doubt_half">في «%1$s» المبلغ نفسه بالاتجاه المعاكس بتاريخ %2$s. غالبًا هذا تحويل واحد.</string>
+    <string name="match_half_yes">جعلهما تحويلًا واحدًا</string>
+    <string name="match_target_half">تحويل واحد مع «%1$s»</string>
+    <string name="match_question_before">عُثر على هذه المعاملة لدى البنك من قبل. هل هو السطر نفسه؟</string>
     <string name="match_question_far">المبلغ نفسه، لكن بفارق عدة أيام. هل هي نفسها؟</string>
     <string name="match_question_several">المبلغ نفسه عدة مرات. ضع علامة على ما ينتمي بعضه إلى بعض، بالعدد نفسه في كل جانب.</string>
     <string name="match_twice">ربما أُدخلت إحداها مرتين.</string>

@@ -287,6 +287,7 @@ class CircleFormViewModel @Inject constructor(
             )
         }
         val problem = CircleBook(circle, members).problem(decimals)
+        val fewest = before?.fewestRounds ?: 0
         val lastPaid = before?.payments?.maxOfOrNull { it.round } ?: 0
         val checked = state.copy(
             nameError = uiText(R.string.error_circle_name).takeIf { problem == Problem.NO_NAME },
@@ -296,6 +297,7 @@ class CircleFormViewModel @Inject constructor(
             roundsError = when {
                 problem == Problem.WRONG_ROUNDS ->
                     uiText(R.string.error_circle_rounds, CircleBook.ROUNDS.first.toString(), CircleBook.ROUNDS.last.toString())
+                rounds < fewest -> uiText(R.string.error_circle_rounds_handed, fewest.toString())
                 rounds < lastPaid -> uiText(R.string.error_circle_rounds_paid, lastPaid.toString())
                 else -> null
             },

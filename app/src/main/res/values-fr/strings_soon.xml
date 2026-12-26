@@ -9,7 +9,12 @@
     <string name="short_cause">Prévu ce jour-là : %1$s</string>
     <string name="short_doubtful">Ces deux derniers mois, de l\'argent est arrivé avant ce jour. Il n\'est pas prévu, donc pas compté. Un revenu récurrent est compté.</string>
     <string name="short_together">Aucun compte n\'est indiqué pour certains de ces paiements, donc tout l\'argent du quotidien en %1$s est compté ensemble.</string>
-    <string name="short_none">Avec ce qui est prévu, aucun compte ne passe sous zéro dans les cinq prochaines semaines.</string>
+    <string name="short_none">Avec ce qui est prévu, aucun compte du quotidien ne passe sous zéro dans les cinq prochaines semaines.</string>
+    <string name="short_none_else">Pour le reste, avec ce qui est prévu, aucun compte du quotidien ne passe sous zéro dans les cinq prochaines semaines.</string>
+    <string name="short_below_zero">Déjà sous zéro : %1$s</string>
+    <string name="short_no_balance">Solde pas encore indiqué : %1$s</string>
+    <string name="short_unknown_title">L\'application ne peut pas le dire pour l\'instant</string>
+    <string name="short_unknown">L\'application n\'a pas été utilisée depuis plus de trois mois. Passez d\'abord en revue les factures et transactions récurrentes en attente. Ensuite, elle pourra de nouveau regarder les prochaines semaines.</string>
     <string name="short_explained">Seul compte ce qui est prévu pour les cinq prochaines semaines : les transactions récurrentes, les factures de carte avec une échéance, les dettes que vous devez rembourser et les transactions à une date ultérieure. Les dépenses du quotidien ne sont pas incluses.</string>
     <string name="forecast_weeks">Les cinq prochaines semaines</string>
     <string name="forecast_weeks_line">Y a-t-il assez pour ce qui est prévu</string>

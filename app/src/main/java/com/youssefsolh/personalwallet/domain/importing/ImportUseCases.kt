@@ -38,7 +38,7 @@ class GetImportSurroundingsUseCase @Inject constructor(
             categories = categoryRepository.getAllCategoriesIncludingDeleted().first(),
             currencies = currencyRepository.getAllCurrencies().first(),
             // A day more on both ends: the same day may have been saved with another time
-            saved = if (times.isEmpty() || wallets.isEmpty()) {
+            saved = if (times.isEmpty()) {
                 emptyList()
             } else {
                 importRepository.getEntriesBetween(times.min() - DAY_MILLIS, times.max() + DAY_MILLIS)
@@ -210,10 +210,12 @@ class SaveImportUseCase @Inject constructor(
         private val default = currencies.firstOrNull { it.isDefault }
 
         fun transactionOf(entry: FileEntry): Transaction {
-            val wallet = wallets.getValue(entry.wallet)
+            // Null when somebody else has paid. The debt to them is not in the file
+            val wallet = if (entry.isPaidByOthers) null else wallets.getValue(entry.wallet)
+            val code = wallet?.currency ?: entry.wallet.currency
             val isIn = entry.kind == EntryKind.INCOME || entry.kind == EntryKind.BALANCE_UP
             val toWallet = if (entry.kind == EntryKind.TRANSFER) wallets.getValue(entry.toWallet!!) else wallet.takeIf { isIn }
-            val currency = byCode[wallet.currency]
+            val currency = byCode[code]
             val inDefault = default?.let { currency?.convert(entry.amount, it) }
             return Transaction(
                 id = UUID.randomUUID().toString(),
@@ -224,20 +226,22 @@ class SaveImportUseCase @Inject constructor(
                 },
                 description = entry.description,
                 categoryId = categoryOf(entry),
-                fromWalletId = wallet.id.takeUnless { isIn },
+                fromWalletId = wallet?.id.takeUnless { isIn },
                 toWalletId = toWallet?.id,
                 timestamp = entry.time,
                 createdAt = now,
                 updatedAt = now,
-                originalCurrency = wallet.currency,
-                defaultCurrency = default?.code ?: wallet.currency,
+                originalCurrency = code,
+                defaultCurrency = default?.code ?: code,
                 amountInDefaultCurrency = inDefault ?: BigDecimal.ZERO,
                 // Zero when there is no rate, so that nobody takes the amount for one in the default currency
                 exchangeRate = if (inDefault == null || currency == null) BigDecimal.ZERO else currency.rateInUse,
                 destinationAmount = if (entry.kind == EntryKind.TRANSFER) entry.receivedAmount ?: entry.amount else null,
                 importId = importId,
                 tags = tagSpelling.of(entry.tags),
-                parts = entry.parts.map { TransactionPart(categoryOf(entry.copy(category = it.category)), it.amount, it.note) }
+                parts = entry.parts.map { TransactionPart(categoryOf(entry.copy(category = it.category)), it.amount, it.note) },
+                // In a wallet it is an ordinary expense without the debts of the friends. What was lent is a correction of the balance
+                sharedTotal = entry.sharedTotal.takeIf { entry.isPaidByOthers }
             ).requireStorable()
         }
 

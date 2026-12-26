@@ -38,8 +38,9 @@ explains what the app does with your data.
   copied, and why the last one did not work, if so. After an import from a file: when it was,
   from which app, how many transactions it had, which wallets, categories and currencies came
   with it, and by how much it changed the start of a wallet, so that you can undo it. That
-  note is encrypted. After you have matched a wallet with a file from your bank: which column of the file is which, and
-  checksums to know the same kind of file and the same account again, but nothing of what was in the file. At the first start, and when you choose a currency,
+  note is encrypted. After you have matched a wallet with a file from your bank: how the columns of the file are to be read,
+  with the words of its column for the kind of transaction that you have explained, and checksums to know the same kind of file and
+  the same account again. That is encrypted too, and holds no lines and no amounts. At the first start, and when you choose a currency,
   the app looks at the country of your SIM card, or of your device's language, to suggest one.
   It does not keep it.
 - **The key for locked backups** (only if you set a password for backups): the app does not store
@@ -167,6 +168,14 @@ that it is there again after a break. The sentence is written into no log and se
 If you speak instead, you use the microphone of your keyboard. The keyboard app hears your voice and turns
 it into text, under its own privacy policy, and may use the internet for that; its settings say so. This
 app gets the text only. It never hears your voice and has no permission for the microphone.
+
+## A question about your money
+
+In English, Portuguese, Indonesian, Bengali, Chinese and Russian you can also ask a question, such as "How much did I spend on
+groceries last month?". The app reads it on your device, looks for the answer in your own records and does not keep it. While the
+page is open, Android may hold the question, as it does with every form, so that it is there again after a break. It is written
+into no log and sent nowhere. If you speak it, the same holds as for a sentence: the keyboard app hears your voice, and this app
+gets the text only.
 
 ## Sharing a photo
 
