@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import com.youssefsolh.personalwallet.domain.util.toNearestDate
 
 /** What the form of a loan is about. */
 data class LoanDetails(
@@ -409,7 +410,7 @@ class LoanUseCase @Inject constructor(
                 // The day before the date that would have come next
                 standing.isPaidOff -> momentOf(LoanPlanner.dueDay(loan.firstDueDay, index) - 1)
                 else -> standing.plan?.lastDay?.let { momentOf(it) }
-            },
+            }?.toNearestDate(),
             asksFirst = true
         )
         if (rule == null) {

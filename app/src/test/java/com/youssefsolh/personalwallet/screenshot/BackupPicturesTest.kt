@@ -71,6 +71,12 @@ class BackupPicturesTest : ScreenPictures() {
     fun nothingYetLargeText() = captureLargeText("backup_none") { Backup(BackupSampleData.nothing) }
 
     @Test
+    fun flaws() = capture("backup_flaws") { Backup(BackupSampleData.withFlaws) }
+
+    @Test
+    fun flawsArabic() = captureArabic("backup_flaws") { Backup(BackupSampleData.withFlaws) }
+
+    @Test
     fun onlyOnThisPhone() = capture("backup_only_here") { Backup(BackupSampleData.onlyOnThisPhone) }
 
     @Test

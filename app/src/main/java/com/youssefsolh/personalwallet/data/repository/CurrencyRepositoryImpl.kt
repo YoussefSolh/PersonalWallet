@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
+import com.youssefsolh.personalwallet.domain.util.requireWithinLimits
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.domain.util.withShownSymbols
 import kotlinx.coroutines.flow.Flow
@@ -38,10 +39,12 @@ class CurrencyRepositoryImpl @Inject constructor(
         currencyDao.getAllCurrenciesSync().map { it.toDomain() }.withShownSymbols()
 
     override suspend fun insertCurrency(currency: Currency) {
+        currency.requireWithinLimits()
         currencyDao.insertCurrency(currency.toEntity())
     }
 
     override suspend fun updateCurrency(currency: Currency) {
+        currency.requireWithinLimits()
         currencyDao.updateCurrency(currency.toEntity())
     }
 

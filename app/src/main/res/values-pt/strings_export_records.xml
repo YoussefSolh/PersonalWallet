@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="export_table_circles">Grupos de poupança</string>
     <string name="export_table_circle_shares">Cotas em grupos de poupança</string>
     <string name="export_table_circle_payments">Pagamentos em grupos de poupança</string>
-    <string name="export_table_loans">Empréstimos</string>
     <string name="export_table_loan_payments">Pagamentos de empréstimos</string>
     <string name="export_table_belongings">Bens</string>
     <string name="export_table_belonging_values">Valores dos bens</string>

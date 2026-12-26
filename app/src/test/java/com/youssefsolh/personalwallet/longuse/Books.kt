@@ -27,7 +27,7 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
         val isGoal: Boolean get() = text("kind") in setOf("SAVINGS", "FINISHED_GOAL")
 
         /** Two rows say the same when only the time of their last change differs, or the zeros at the end of a number. */
-        val meaning: String = columns.filterKeys { it !in CHANGED }.entries.joinToString { (column, value) ->
+        val meaning: String = columns.filterKeys { it !in CHANGED && (columns["categoryId"] != "loan_repaid" || it !in WORKED_OUT) }.entries.joinToString { (column, value) ->
             "$column=" + if (column in NUMBERS && value != null) BigDecimal(value).stripTrailingZeros().toPlainString() else value
         }
     }
@@ -337,6 +337,9 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
             "belonging_values" to "belongingId"
         )
         private val CHANGED = setOf("updatedAt", "updated_at")
+
+        /** What a loan says about the recurring transaction that asks for its payments. It follows from the loan, for the time zone of the moment. */
+        private val WORKED_OUT = setOf("startDate", "endDate", "frequency")
         private val NUMBERS = setOf(
             "balance", "openingBalance", "goalAmount", "creditLimit", "interestRate", "lowBalance", "openingOnBill", "instalmentTotal", "amount", "destination_amount", "amount_in_default_currency", "exchange_rate",
             "exchange_rate_to_default", "sharedTotal", "previousAmount", "contribution", "borrowed", "owedAtStart", "ratePerYear", "payment", "principal",

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_flaws_title">Tout n\'a pas pu être enregistré tel quel :</string>
+    <string name="backup_flaws_changed">%1$s : le montant ou le jour le plus proche a été enregistré</string>
+    <string name="backup_flaws_left_out">%1$s : absent de la sauvegarde</string>
+    <string name="backup_flaws_place">%1$s – %2$s</string>
+    <string name="backup_flaws_more">Et %1$s de plus</string>
+    <string name="backup_flaws_text">Un montant est trop grand ou un jour est trop éloigné. Tout le reste est dans la sauvegarde. Une fois corrigé, cela sera aussi dans la prochaine sauvegarde.</string>
+</resources>

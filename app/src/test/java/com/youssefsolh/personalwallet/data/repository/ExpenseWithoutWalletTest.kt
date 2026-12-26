@@ -11,6 +11,7 @@ import com.youssefsolh.personalwallet.domain.exporting.ExportColumn
 import com.youssefsolh.personalwallet.domain.exporting.ExportTable
 import com.youssefsolh.personalwallet.domain.exporting.ExportTarget
 import com.youssefsolh.personalwallet.domain.exporting.PlainWords
+import com.youssefsolh.personalwallet.domain.left.PayDay
 import com.youssefsolh.personalwallet.domain.model.Budget
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
@@ -24,6 +25,7 @@ import com.youssefsolh.personalwallet.domain.pdf.PdfSummary
 import com.youssefsolh.personalwallet.domain.pdf.PdfTransaction
 import com.youssefsolh.personalwallet.domain.usecase.Sharing
 import com.youssefsolh.personalwallet.domain.util.BackupFormat
+import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
 import com.youssefsolh.personalwallet.testutil.AppWithoutScreens
 import java.math.BigDecimal
@@ -88,6 +90,39 @@ class ExpenseWithoutWalletTest {
         assertWorth("Budget", app.budgetStatus(now).getOrThrow().budgets.single().spent, "30")
         assertThat(app.checkBalances().getOrThrow()).isEmpty()
         assertThat(app.compare.observe("w", now).first()!!.openCount).isEqualTo(0)
+    }
+
+    /** What somebody else has paid is spent, and no money has left. Only a budget knows of it. */
+    @Test
+    fun `until pay day it takes from a budget and from no wallet`() = runBlocking<Unit> {
+        app.payDaySettings.setPayDay(PayDay.EveryWeeks(weeks = 1, countedFrom = LocalDays.number(now)))
+        app.saveBudget(Budget("b", "expense_food", BigDecimal("100"), "USD"), now).getOrThrow()
+        val with = app.observeLeft { now }.first().left!!
+        assertWorth("Money", with.money, "100")
+        assertThat(with.planned).isEmpty()
+
+        app.sql("UPDATE transactions SET categoryId = 'expense_health'")
+        val without = app.observeLeft { now }.first().left!!
+        assertWorth("Money", without.money, "100")
+        assertWorth("Kept for the budget", without.reserved - with.reserved, "30")
+
+        // Dated after today it is not a payment to come either
+        app.sql("UPDATE transactions SET timestamp = ?", now + 24L * 60 * 60 * 1000)
+        assertThat(app.observeLeft { now }.first().left!!.planned).isEmpty()
+        assertWorth("Money", app.observeLeft { now }.first().left!!.money, "100")
+    }
+
+    @Test
+    fun `the average of the forecast has it, and the money of today does not`() = runBlocking<Unit> {
+        val day = 24L * 60 * 60 * 1000
+        app.sql("UPDATE transactions SET timestamp = ?", now - 40 * day)
+        // The month in which somebody began does not count, so there has to be one before
+        app.transactions.insertTransaction(dinner.copy(id = "first", timestamp = now - 100 * day))
+        val forecast = app.observeForecast { now }.first()
+        assertWorth("Money", forecast.balance, "100")
+        val estimate = forecast.estimate!!
+        val months = Math.round((estimate.end - estimate.start).toDouble() / (30.4 * day))
+        assertThat((estimate.perMonth * BigDecimal(months) - BigDecimal("30")).abs()).isLessThan(BigDecimal("0.05"))
     }
 
     @Test

@@ -137,6 +137,9 @@ fine, but it should be made on purpose.
   is not in the backup is left out. A recurring payment for a loan that is not there goes on as an ordinary expense.
 - **Bills with friends and payments may be 200,000 in a backup**, not 10,000 as other records: a few every week come to that many
   in some years, and a backup must never fail because somebody uses the app a lot.
+- **One value never keeps a backup from being made.** The app stores no amount with more than 18 digits before the point, no day outside
+  1900 to 2200 and nothing else that a backup has no room for. If something like that is there all the same, from an early version for example, it
+  is brought to the nearest value there is room for, or its record is left out. The backup screen names what it was. The balances stay what they are.
 - **In the export they are tables of their own**, only for those who have any. In the table of transactions their money counts as
   "Debt", because that is neither income nor spending either, and the category says what it was.
 - **An export of some wallets has no belongings**, because they are in none.

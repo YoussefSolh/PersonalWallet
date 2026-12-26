@@ -228,6 +228,7 @@ fun BackupContent(
                 Box(Modifier.guideTarget(GuideTarget.BACKUP_STATE)) {
                     HealthCard(
                         health = health,
+                        flaws = state.flaws,
                         folderName = state.chosenFolder?.name,
                         isOnlyOnThisPhone = isOnlyOnThisPhone,
                         isAutomatic = state.chosenFolder != null && state.folder.isAutomatic || state.driveAccount != null && state.drive.isAutomatic,

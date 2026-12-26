@@ -33,7 +33,7 @@ fun BigDecimal.requireStorable(): BigDecimal {
 }
 
 fun Transaction.requireStorable(): Transaction {
-    listOfNotNull(amount, destinationAmount, amountInDefaultCurrency, exchangeRate).forEach { it.requireStorable() }
+    listOfNotNull(amount, destinationAmount, amountInDefaultCurrency, exchangeRate, sharedTotal).forEach { it.requireStorable() }
     // The form sees to that. Without it a report would show another sum than the wallets
     check(hasSoundParts) { "The parts do not make up the transaction" }
     return this

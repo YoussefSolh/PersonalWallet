@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="export_table_circles">बचत समूह</string>
     <string name="export_table_circle_shares">बचत समूहों के हिस्से</string>
     <string name="export_table_circle_payments">बचत समूहों के भुगतान</string>
-    <string name="export_table_loans">लोन</string>
     <string name="export_table_loan_payments">लोन के भुगतान</string>
     <string name="export_table_belongings">संपत्ति</string>
     <string name="export_table_belonging_values">संपत्ति का मूल्य</string>

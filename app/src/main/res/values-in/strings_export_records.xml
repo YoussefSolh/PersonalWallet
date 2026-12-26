@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="export_table_circles">Arisan</string>
     <string name="export_table_circle_shares">Bagian arisan</string>
     <string name="export_table_circle_payments">Pembayaran arisan</string>
-    <string name="export_table_loans">Pinjaman</string>
     <string name="export_table_loan_payments">Pembayaran pinjaman</string>
     <string name="export_table_belongings">Harta benda</string>
     <string name="export_table_belonging_values">Nilai harta benda</string>

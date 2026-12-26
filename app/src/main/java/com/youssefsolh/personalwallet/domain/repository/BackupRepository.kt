@@ -1,11 +1,19 @@
 package com.youssefsolh.personalwallet.domain.repository
 
 import com.youssefsolh.personalwallet.domain.model.BackupData
+import com.youssefsolh.personalwallet.domain.model.BackupFlaw
 import com.youssefsolh.personalwallet.domain.model.OtherAccount
 import kotlinx.coroutines.flow.Flow
 
 interface BackupRepository {
+    /**
+     * Everything that is shown on this phone. It never fails because of a single record: what a backup has no room for is brought to the
+     * nearest value or left out, see [BackupData.flaws].
+     */
     suspend fun createBackup(): Result<BackupData>
+
+    /** What is not in the last backup as it is stored. Usually nothing. */
+    fun observeFlaws(): Flow<List<BackupFlaw>>
 
     suspend fun restoreBackup(backupData: BackupData): Result<Unit>
 
