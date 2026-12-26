@@ -1,0 +1,6 @@
+testDebugUnitTest
+--tests
+*TempSlow*
+--tests
+*GuideHostTest
+--continue

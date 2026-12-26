@@ -6,11 +6,14 @@ import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -97,6 +100,7 @@ class GuideHostTest {
     private var hasEntries by mutableStateOf(false)
     private var linesBefore by mutableStateOf(0)
     private var direction by mutableStateOf(LayoutDirection.Ltr)
+    private var above by mutableStateOf(0.dp)
     private var isLoading by mutableStateOf(false)
     private var isRefused by mutableStateOf(false)
     private var fontScale by mutableStateOf(1f)
@@ -185,8 +189,10 @@ class GuideHostTest {
         }
         GuideReady(remember(save) { GuidePlace.entries.filter { it.save == save } })
         val leave = askBeforeLeaving(text.isNotEmpty() && !isSaved) { navigation.popBackStack() }
-        Column {
+        Column(Modifier.verticalScroll(rememberScrollState())) {
             Button(onClick = leave) { Text("Arrow") }
+            // Such as the answer to a question for the exchange rate
+            Spacer(Modifier.height(above))
             if (field == GuideTarget.AMOUNT) Categories()
             TextField(text, { text = it }, Modifier.fillMaxWidth().testTag("field").guideTarget(field, done = text.ifEmpty { null }))
             val targets = LocalGuideTargets.current
@@ -399,6 +405,21 @@ class GuideHostTest {
         text(R.string.guide_expense_category).assertDoesNotExist()
         tap("Books")
         assertThat(target).isEqualTo(GuideTarget.SAVE_ENTRY)
+    }
+
+    @Test
+    fun `the button that saves stays in sight when the page grows above it`() {
+        above = 700.dp
+        open()
+        begin()
+        tap("Purse")
+        tap(R.string.guide_next)
+        rule.onNodeWithText("Save").assertIsDisplayed()
+
+        onScreen { above = 1000.dp }
+        rule.onNodeWithText("Save").assertIsDisplayed()
+        tap("Save")
+        text(R.string.guide_elsewhere).assertIsDisplayed()
     }
 
     @Test
