@@ -432,4 +432,12 @@ class FolderStorageTest {
             assertThat(storage.backups().maxBy { it.time }.isLocked).isEqualTo(isLocked)
         }
     }
+
+    @Test
+    fun `the beginning of a backup can be read without the rest`() = runBlocking<Unit> {
+        val documents = folder()
+        val backup = add(storage(documents)).getOrThrow()
+        assertThat(storage(documents).readBeginning(backup, 4)).isEqualTo(content.copyOf(4))
+        assertThat(storage(documents).readBeginning(backup, content.size + 10)).isEqualTo(content)
+    }
 }

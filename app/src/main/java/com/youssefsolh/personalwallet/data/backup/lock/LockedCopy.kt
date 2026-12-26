@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.data.backup.lock
 
 import com.google.crypto.tink.subtle.AesGcmHkdfStreaming
+import com.youssefsolh.personalwallet.data.util.readBeginning
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.util.LOCKED_BACKUP_MARK
@@ -65,7 +66,7 @@ object LockedCopy {
     /** Whether the stream starts like a locked backup. Leaves it where it was. */
     fun isLocked(stream: BufferedInputStream): Boolean {
         stream.mark(MARK.size)
-        val beginning = stream.readUpTo(MARK.size)
+        val beginning = stream.readBeginning(MARK.size)
         stream.reset()
         return beginning.contentEquals(MARK)
     }
@@ -133,7 +134,7 @@ object LockedCopy {
              * looked at before anything is done with it, because a file can come from anywhere.
              */
             fun read(stream: InputStream): Header {
-                val bytes = stream.readUpTo(HEADER_BYTES)
+                val bytes = stream.readBeginning(HEADER_BYTES)
                 if (!bytes.copyOf(MARK.size).contentEquals(MARK)) {
                     throw DomainException(DomainError.NOT_A_BACKUP_FILE, "Not a locked backup")
                 }
@@ -175,16 +176,4 @@ object LockedCopy {
             }
         }
     }
-}
-
-/** The next [count] bytes, or fewer when the stream ends before. */
-private fun InputStream.readUpTo(count: Int): ByteArray {
-    val bytes = ByteArray(count)
-    var length = 0
-    while (length < count) {
-        val more = read(bytes, length, count - length)
-        if (more < 0) break
-        length += more
-    }
-    return bytes.copyOf(length)
 }

@@ -7,6 +7,18 @@ import java.io.InputStream
 fun InputStream.readTextUpTo(maxBytes: Int, beforeEachPiece: () -> Unit = {}): String? =
     readUpTo(maxBytes, beforeEachPiece)?.toString(Charsets.UTF_8.name())
 
+/** The first [count] bytes, or all there are when the stream ends before. */
+fun InputStream.readBeginning(count: Int): ByteArray {
+    val bytes = ByteArray(count)
+    var length = 0
+    while (length < count) {
+        val more = read(bytes, length, count - length)
+        if (more < 0) break
+        length += more
+    }
+    return bytes.copyOf(length)
+}
+
 /**
  * Reads the stream to its end, or returns null as soon as there turn out to be more than
  * [maxBytes] bytes. [beforeEachPiece] can end the reading earlier, by failing.

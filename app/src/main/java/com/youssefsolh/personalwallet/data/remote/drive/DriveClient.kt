@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.data.remote.drive
 import com.youssefsolh.personalwallet.BuildConfig
 import com.youssefsolh.personalwallet.data.backup.BackupFiles
 import com.youssefsolh.personalwallet.data.backup.StoredPhoto
+import com.youssefsolh.personalwallet.data.util.readBeginning
 import com.youssefsolh.personalwallet.data.util.readTextUpTo
 import com.youssefsolh.personalwallet.data.util.readUpTo
 import com.youssefsolh.personalwallet.domain.error.DomainError
@@ -100,6 +101,13 @@ class DriveClient(
         connection.answer {
             inputStream.use { it.readUpTo(maxBytes) }?.toByteArray() ?: throw tooLarge()
         }
+    }
+
+    override suspend fun downloadBeginning(token: String, fileId: String, count: Int): ByteArray = request {
+        val connection = open("GET", "$server$FILES/${encoded(fileId)}?alt=media", token)
+        connection.setRequestProperty("Range", "bytes=0-${count - 1}")
+        // Should all of the file come, the rest is not read: the connection is closed right after
+        connection.answer { inputStream.readBeginning(count) }
     }
 
     override suspend fun delete(token: String, fileId: String) = request {

@@ -296,4 +296,19 @@ class DriveClientTest {
             secrets.forEach { assertThat(text).doesNotContain(it) }
         }
     }
+
+    @Test
+    fun `of the beginning of a file only that much is asked for and read`() = runBlocking {
+        server.answer(206, "locked")
+        assertThat(client.downloadBeginning("t", "a", 6).decodeToString()).isEqualTo("locked")
+        assertThat(server.requests.single().header("Range")).isEqualTo("bytes=0-5")
+
+        // Also when all of a file comes that is larger than a backup may be
+        server.answer(200, "x".repeat(5_000))
+        assertThat(client.downloadBeginning("t", "b", 6).decodeToString()).isEqualTo("xxxxxx")
+        server.answer(200, "abc")
+        assertThat(client.downloadBeginning("t", "c", 6).decodeToString()).isEqualTo("abc")
+        server.answer(404, refusal("notFound"))
+        assertThat(errorOf { client.downloadBeginning("t", "gone", 6) }).isEqualTo(DomainError.BACKUP_GONE)
+    }
 }

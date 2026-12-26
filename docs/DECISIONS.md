@@ -581,7 +581,8 @@ fine, but it should be made on purpose.
   keyboard, are the same password (Unicode NFKC). Spaces at both ends don't count.
 - **A backup without a lock is not restored without a question** when this phone has a password, or when other backups in
   the same place are locked. It can be from before the password, so the user decides. In Google Drive the names don't tell,
-  so the app looks into the three backups that are nearest in time.
+  so the app reads the first few bytes of the three backups that are nearest in time. One that can't be looked at
+  doesn't count as locked, because a restore must not depend on it.
 - **Automatic backups don't ask for it.** The app keeps a random key, protected by Android's key
   store, and puts it into each backup, locked with the password. When the key store loses it, the
   app makes no backup at all rather than a readable one. It says so on Home and asks for the password.

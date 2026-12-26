@@ -97,6 +97,8 @@ class FolderStorage(private val folder: DocumentFolder, private val deviceId: St
         read(Uri.parse(backup.key), MAX_BYTES) ?: throw DomainException(DomainError.BACKUP_TOO_LARGE, "More than $MAX_BYTES bytes")
     }
 
+    override suspend fun readBeginning(backup: StoredBackup, count: Int): ByteArray = folder.use { readBeginning(Uri.parse(backup.key), count) }
+
     override suspend fun delete(backup: StoredBackup) = folder.use { delete(Uri.parse(backup.key)) }
 
     /** Where new photos go. Known since [photos] has looked. */

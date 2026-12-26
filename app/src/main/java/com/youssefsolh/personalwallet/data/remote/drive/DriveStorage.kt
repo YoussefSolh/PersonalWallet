@@ -40,6 +40,8 @@ class DriveStorage @Inject constructor(
 
     override suspend fun read(backup: StoredBackup): ByteArray = connection.use { files.download(it, backup.key) }
 
+    override suspend fun readBeginning(backup: StoredBackup, count: Int): ByteArray = connection.use { files.downloadBeginning(it, backup.key, count) }
+
     override suspend fun delete(backup: StoredBackup) = connection.use { files.delete(it, backup.key) }
 
     /** Where new photos go. Known since [photos] has looked. */
