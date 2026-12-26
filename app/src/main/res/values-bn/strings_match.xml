@@ -28,6 +28,13 @@
     <string name="match_at_bank_day">ব্যাংক: %1$s</string>
     <string name="match_pending">এখনও অপেক্ষমাণ</string>
     <string name="match_question_rate">পরিমাণ প্রায় সমান। ব্যাংকের বিনিময় হারে এটি কি একই লেনদেন?</string>
+    <string name="match_doubt_planned">“%1$s” একই পরিমাণে %2$s তারিখে নির্ধারিত আছে।</string>
+    <string name="match_planned_yes">এটিই সেই পেমেন্ট</string>
+    <string name="match_target_planned">নির্ধারিত পেমেন্ট “%1$s”</string>
+    <string name="match_doubt_half">“%1$s” ওয়ালেটে %2$s তারিখে একই পরিমাণ উল্টো দিকে আছে। সম্ভবত এটি একটিই ট্রান্সফার।</string>
+    <string name="match_half_yes">একটি ট্রান্সফার করুন</string>
+    <string name="match_target_half">“%1$s”-এর সঙ্গে একটি ট্রান্সফার</string>
+    <string name="match_question_before">এই লেনদেনটি আগে ব্যাংকে পাওয়া গিয়েছিল। এটি কি একই লাইন?</string>
     <string name="match_question_far">পরিমাণ একই, কিন্তু কয়েক দিনের ব্যবধান। এটি কি একই লেনদেন?</string>
     <string name="match_question_several">একই পরিমাণ কয়েকবার আছে। যেগুলো একসঙ্গে যায় সেগুলোতে টিক দিন, দুই দিকে সমান সংখ্যায়।</string>
     <string name="match_twice">হয়তো এর একটি দুবার লেখা হয়েছে।</string>

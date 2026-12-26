@@ -43,6 +43,18 @@ class MatchPicturesTest : ScreenPictures() {
     fun `result on a tablet`() = capture("match_tablet") { Match(MatchSamples.result) }
 
     @Test
+    @Config(qualifiers = "+h1900dp")
+    fun `planned payments`() = capture("match_planned") { Match(MatchSamples.planned) }
+
+    @Test
+    @Config(qualifiers = "+h1900dp")
+    fun `planned payments in Arabic`() = captureArabic("match_planned") { Match(MatchSamples.planned) }
+
+    @Test
+    @Config(qualifiers = "+h3000dp")
+    fun `planned payments in large text`() = captureLargeText("match_planned") { Match(MatchSamples.planned) }
+
+    @Test
     fun `everything found`() = capture("match_all_found") { Match(MatchSamples.allFound) }
 
     @Test

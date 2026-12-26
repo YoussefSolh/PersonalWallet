@@ -64,6 +64,8 @@ class StartupChores @Inject constructor(
         }
         resultOf { withContext(Dispatchers.IO) { databaseOpener.replacePassword() } }
             .onFailure { Log.w(TAG, "Making the next start quicker failed", it) }
+        resultOf { userPreferences.forgetOldNotes() }
+            .onFailure { Log.w(TAG, "Removing old notes failed", it) }
         // With a clock that has jumped ahead everything would seem to be old
         if (resultOf { dailyWork.times.first().mayClearAway(now) }.getOrDefault(false)) clearAway(now)
 

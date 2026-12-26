@@ -35,6 +35,19 @@
     <string name="match_at_bank_day">Bank: %1$s</string>
     <string name="match_pending">still pending</string>
     <string name="match_question_rate">Nearly the same amount. Is it the same at the exchange rate of the bank?</string>
+    <!-- %1$s: the name of a payment, %2$s: a date -->
+    <string name="match_doubt_planned">“%1$s” is planned for %2$s with the same amount.</string>
+    <!-- A button. The planned payment then counts as paid -->
+    <string name="match_planned_yes">This is that payment</string>
+    <!-- %1$s: the name of a payment -->
+    <string name="match_target_planned">Planned payment “%1$s”</string>
+    <!-- %1$s: a wallet, %2$s: a date -->
+    <string name="match_doubt_half">“%1$s” has the same amount in the other direction on %2$s. Probably this is one transfer.</string>
+    <!-- A button. The two entries become one transfer -->
+    <string name="match_half_yes">Make it one transfer</string>
+    <!-- %1$s: a wallet -->
+    <string name="match_target_half">One transfer with “%1$s”</string>
+    <string name="match_question_before">This transaction was found at the bank before. Is it the same line?</string>
     <string name="match_question_far">The same amount, but some days apart. Is it the same?</string>
     <string name="match_question_several">The same amount several times. Mark what belongs together, as many on one side as on the other.</string>
     <string name="match_twice">Maybe one of them was entered twice.</string>

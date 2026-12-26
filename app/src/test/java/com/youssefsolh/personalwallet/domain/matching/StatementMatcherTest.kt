@@ -327,15 +327,64 @@ class StatementMatcherTest {
         assertThat(match(lines("1 -5.00"), emptyList()).missingOnes()).containsExactly(0)
     }
 
+    // What is planned, and what was found before
+
+    private fun planned(vararg texts: String) = texts.mapIndexed { index, text ->
+        val (day, change) = text.split(' ')
+        OpenPayment(LineTarget.RuleDate("rule", index), day.toLong(), BigDecimal(change), "Rent")
+    }
+
+    private fun StatementMatch.plannedOnes() = doubts.mapNotNull { (line, doubt) -> (doubt as? Doubt.Planned)?.let { line to it.payment.day } }.toMap()
+
+    @Test
+    fun `a planned payment goes with one line only, and only around its day`() {
+        fun match(vararg lines: String, planned: List<OpenPayment>) = StatementMatcher(lines(*lines), emptyList(), planned = planned).match().plannedOnes()
+        assertThat(match("14 -600.00", planned = planned("16 -600.00"))).containsExactly(0, 16L)
+        assertThat(match("14 -600.01", planned = planned("16 -600.00"))).isEmpty()
+        assertThat(match("14 600.00", planned = planned("16 -600.00"))).isEmpty()
+        assertThat(match("10 -600.00", "27 -600.00", planned = planned("16 -600.00"))).isEmpty()
+        // As many as possible find theirs
+        assertThat(match("14 -600.00", "15 -600.00", "18 -600.00", planned = planned("9 -600.00", "20 -600.00"))).containsExactly(0, 9L, 1, 20L)
+    }
+
+    @Test
+    fun `what was found before a day that was checked is no later line, whatever else there is`() {
+        fun ticked(vararg texts: String) = own(*texts).map { OwnEntry(it.id, it.day, it.change, it.text, isTicked = true) }
+        fun match(lines: List<BankLine>, own: List<OwnEntry>, until: Long?) = StatementMatcher(lines, own, checkedUntil = until).match()
+        val next = match(lines("11 -1.00", "12 -2.90"), ticked("bus 9 -2.90") + own("x 11 -1.00"), until = 10)
+        assertThat(next.missingOnes()).containsExactly(1)
+        assertThat(next.here()).isEmpty()
+        assertThat(match(lines("10 -2.90", "12 -2.90"), ticked("bus 9 -2.90"), until = 10).pairs()).containsExactly(0, "bus")
+        assertThat(match(lines("10 -2.90", "12 -2.90"), ticked("bus 9 -2.90") + own("new 11 -2.90"), until = 10).pairs()).containsExactly(0, "bus", 1, "new")
+        // Found after that day: the same file once more
+        assertThat(match(lines("9 -1.00", "12 -2.90"), ticked("bus 11 -2.90"), until = 5).pairs()).containsExactly(1, "bus")
+        // Nobody has said until when it was checked, and the line may be the next one
+        val unsure = match(lines("11 -2.90"), ticked("bus 9 -2.90"), until = null)
+        assertThat(unsure.unclear.single().reason).isEqualTo(UnclearGroup.Reason.FOUND_BEFORE)
+    }
+
+    @Test
+    fun `the other half of a transfer is named once`() {
+        val halves = own("a 14 200.00", "b 14 200.00").map { OwnEntry(it.id, it.day, it.change, canBeHalf = true) }
+        val match = match(lines("15 -200.00", "15 -200.00", "15 -200.00"), emptyList(), elsewhere = halves)
+        assertThat(match.missing.map { it.doubt }).containsExactly(Doubt.OtherHalf("a"), Doubt.OtherHalf("b"), null)
+    }
+
     // Whatever comes
 
     @Test
     fun `everything ends up in one place, and what is certain is certain in every order`() {
         val random = Random(7)
-        repeat(3_000) { round ->
-            val own = List(random.nextInt(0, 9)) { OwnEntry("o$it", random.nextLong(1, 20), BigDecimal(-random.nextInt(1, 4))) }
+        repeat(6_000) { round ->
+            // In every second one some were found before
+            val until = random.nextLong(1, 20).takeIf { round % 2 == 1 }
+            val own = List(random.nextInt(0, 9)) {
+                OwnEntry("o$it", random.nextLong(1, 20), BigDecimal(-random.nextInt(1, 4)), isTicked = until != null && random.nextBoolean())
+            }
+            fun canBe(line: BankLine, entry: OwnEntry) =
+                line.day - entry.day in -2L..5L && !(entry.isTicked && until != null && entry.day <= until && line.day > until)
             val lines = List(random.nextInt(1, 9)) { BankLine(it, random.nextLong(1, 20), BigDecimal(-random.nextInt(1, 4))) }
-            val match = match(lines, own)
+            val match = StatementMatcher(lines, own, checkedUntil = until).match()
             val places = match.found.map { it.line.index } + match.missingOnes() + match.unclear.flatMap { group -> group.lines.map { it.index } }
             assertWithMessage("round $round").that(places).containsExactlyElementsIn(lines.indices)
             val ids = match.found.flatMap { it.unit.ids } + match.here() + match.unclear.flatMap { group -> group.units.flatMap { it.ids } }
@@ -347,19 +396,19 @@ class StatementMatcherTest {
                 val change = BigDecimal(-amount)
                 val someLines = lines.filter { it.change == change }
                 val someOwn = own.filter { it.change == change }
-                val always = alwaysFound(someLines, someOwn)
+                val always = alwaysFound(someLines, someOwn, ::canBe)
                 val sure = match.found.filter { it.line.change == change }
                 assertWithMessage("round $round").that(always.first).containsAtLeastElementsIn(sure.map { it.line.index })
                 assertWithMessage("round $round").that(always.second).containsAtLeastElementsIn(sure.map { it.unit.ids.single() })
                 // And what is called missing is left over in all of them
-                val possible = someLines.filter { line -> someOwn.any { line.day - it.day in -2L..5L } }.map { it.index }
+                val possible = someLines.filter { line -> someOwn.any { canBe(line, it) } }.map { it.index }
                 assertThat(match.missingOnes().filter { it in possible }).isEmpty()
             }
         }
     }
 
     /** The lines and the transactions that every largest set of pairs has. */
-    private fun alwaysFound(lines: List<BankLine>, own: List<OwnEntry>): Pair<Set<Int>, Set<String>> {
+    private fun alwaysFound(lines: List<BankLine>, own: List<OwnEntry>, canBe: (BankLine, OwnEntry) -> Boolean): Pair<Set<Int>, Set<String>> {
         var most = -1
         var always: Pair<Set<Int>, Set<String>> = emptySet<Int>() to emptySet()
         fun go(index: Int, pairs: List<Pair<Int, String>>) {
@@ -375,11 +424,22 @@ class StatementMatcherTest {
             }
             go(index + 1, pairs)
             for (entry in own) {
-                if (lines[index].day - entry.day in -2L..5L && pairs.none { it.second == entry.id }) go(index + 1, pairs + (lines[index].index to entry.id))
+                if (canBe(lines[index], entry) && pairs.none { it.second == entry.id }) go(index + 1, pairs + (lines[index].index to entry.id))
             }
         }
         go(0, emptyList())
         return always
+    }
+
+    @Test(timeout = 20_000)
+    fun `many amounts that are nearly or just turned the same, with long texts, do not either`() {
+        val text = "EUR " + "long text ".repeat(400)
+        val lines = List(2_000) { BankLine(it, 1, BigDecimal("1.00") + BigDecimal(it).movePointLeft(5), text) }
+        val own = List(2_000) { OwnEntry("o$it", 1, BigDecimal("1.01") + BigDecimal(it).movePointLeft(6), text) }
+        match(lines, own, foreign = setOf("EUR"))
+        val turned = List(50_000) { BankLine(it, 1, BigDecimal("1.00")) }
+        val other = List(20_000) { OwnEntry("o$it", 1, BigDecimal("-1.00")) }
+        assertThat(match(turned, other, elsewhere = other).missing).hasSize(50_000)
     }
 
     @Test(timeout = 20_000)

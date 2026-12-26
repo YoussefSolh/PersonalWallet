@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.youssefsolh.personalwallet.data.backup.AutoBackupInterval
 import com.youssefsolh.personalwallet.data.backup.AutoBackupSettings
+import com.youssefsolh.personalwallet.data.importing.ReadingMemoryStore
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.model.SkippedRate
 import java.io.File
@@ -154,6 +155,11 @@ class UserPreferences @Inject constructor(
         withContext(Dispatchers.IO) { HiddenAmountsStore.noteIn(context).delete() }
         val staying = setOf<Preferences.Key<*>>(THEME_MODE_KEY, LookSettings.WALLPAPER_COLORS, LookSettings.DRAWN_ICONS, APP_LOCK_KEY)
         store.edit { settings -> (settings.asMap().keys - staying).forEach { settings.remove(it) } }
+    }
+
+    /** Removes notes that no version writes any more. */
+    suspend fun forgetOldNotes() {
+        if (ReadingMemoryStore.OPEN_NOTE in store.data.first()) store.edit { it.remove(ReadingMemoryStore.OPEN_NOTE) }
     }
 
     /** Time of the last successful backup, or null. */

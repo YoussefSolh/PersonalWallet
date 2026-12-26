@@ -23,7 +23,21 @@ class OwnEntry(
     /** The app has worked the amount out with its own rate, and the bank has another one. */
     val isConverted: Boolean = false,
     /** Its amount can't simply be changed to that of the bank, because it has parts or belongs to something else. */
-    val isFixed: Boolean = false
+    val isFixed: Boolean = false,
+    /** Found at the bank before, by the user or on an earlier statement. Of a transfer nobody knows in which of its wallets. */
+    val isTicked: Boolean = false,
+    /** For one of another wallet: income or an expense that could just as well be half of a transfer. */
+    val canBeHalf: Boolean = false
+)
+
+/** A payment that is planned in this wallet and was not dealt with yet. */
+class OpenPayment(
+    val target: LineTarget.Planned,
+    val day: Long,
+    val change: BigDecimal,
+    /** As the user has named it, which can be nothing. */
+    val name: String,
+    val categoryId: String? = null
 )
 
 /**
@@ -37,6 +51,7 @@ class OwnUnit(val entries: List<OwnEntry>) {
     val day: Long = entries.first().day
     val change: BigDecimal = entries.fold(BigDecimal.ZERO) { sum, entry -> sum + entry.change }
     val ids: List<String> = entries.map { it.id }
+    val isTicked: Boolean = entries.all { it.isTicked }
     val isConverted: Boolean = entries.size == 1 && entries.single().isConverted
 }
 
@@ -48,8 +63,13 @@ class StatementMatch(
     /** More than one answer is possible, so the user is asked. */
     val unclear: List<UnclearGroup>,
     /** From before the wallet began. The balance it began with has them already. */
-    val beforeStart: List<BankLine>
-)
+    val beforeStart: List<BankLine>,
+    /** For every line that is missing or unclear, by its place: why it may be here, or come here, all the same. */
+    val doubts: Map<Int, Doubt> = emptyMap(),
+    private val startDay: Long? = null
+) {
+    fun isBeforeStart(line: BankLine): Boolean = startDay != null && line.day < startDay
+}
 
 class FoundLine(val line: BankLine, val unit: OwnUnit)
 
@@ -58,6 +78,12 @@ class MissingLine(val line: BankLine, val doubt: Doubt? = null)
 
 /** Why a line that was not found may be here all the same. */
 sealed interface Doubt {
+    /** It is planned, and the app would add it by itself or ask for it. */
+    data class Planned(val payment: OpenPayment) : Doubt
+
+    /** Another wallet has the amount in the other direction: probably the other half of a transfer. */
+    data class OtherHalf(val entryId: String) : Doubt
+
     /** Another wallet has just this amount around that day. */
     data class OtherWallet(val entryId: String) : Doubt
 
@@ -90,7 +116,10 @@ class UnclearGroup(val reason: Reason, val lines: List<BankLine>, val units: Lis
         FAR_APART,
 
         /** Nearly the same amount: probably the exchange rate of the bank. */
-        OTHER_RATE
+        OTHER_RATE,
+
+        /** The transaction was found before, and maybe with a line of another statement. */
+        FOUND_BEFORE
     }
 
     /** One line and one transaction, so there is only yes or no. */

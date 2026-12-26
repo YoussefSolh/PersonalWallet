@@ -5,22 +5,21 @@ import androidx.lifecycle.SavedStateHandle
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.importing.ImportFiles
-import com.youssefsolh.personalwallet.data.importing.ImportRepositoryImpl
 import com.youssefsolh.personalwallet.data.importing.PickedFile
 import com.youssefsolh.personalwallet.data.importing.ReadingMemoryStore
-import com.youssefsolh.personalwallet.data.repository.EntryHistoryImpl
-import com.youssefsolh.personalwallet.data.repository.LoanRepositoryImpl
 import com.youssefsolh.personalwallet.domain.importing.FileWallet
 import com.youssefsolh.personalwallet.domain.importing.ImportField
-import com.youssefsolh.personalwallet.domain.importing.ImportSamples
-import com.youssefsolh.personalwallet.domain.matching.BankGroups
 import com.youssefsolh.personalwallet.domain.matching.Doubt
 import com.youssefsolh.personalwallet.domain.matching.GroupAnswer
 import com.youssefsolh.personalwallet.domain.matching.LineTarget
-import com.youssefsolh.personalwallet.domain.matching.MatchStatementUseCase
-import com.youssefsolh.personalwallet.domain.matching.SaveStatementUseCase
-import com.youssefsolh.personalwallet.domain.matching.UndoStatementUseCase
 import com.youssefsolh.personalwallet.domain.matching.UnclearGroup
+import com.youssefsolh.personalwallet.domain.loans.LoanDetails
+import com.youssefsolh.personalwallet.domain.loans.LoanTerms
+import com.youssefsolh.personalwallet.domain.model.CircleMember
+import com.youssefsolh.personalwallet.domain.model.CirclePaymentDirection
+import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
+import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
+import com.youssefsolh.personalwallet.domain.model.SavingsCircle
 import com.youssefsolh.personalwallet.domain.model.Loan
 import com.youssefsolh.personalwallet.domain.model.LoanKind
 import com.youssefsolh.personalwallet.domain.model.LoanPayment
@@ -34,12 +33,14 @@ import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.presentation.viewmodel.ChoreSignal
+import com.youssefsolh.personalwallet.testutil.FakeKeyVault
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.MemorySettings
 import com.youssefsolh.personalwallet.testutil.RoomWallet
 import com.youssefsolh.personalwallet.testutil.RoomWallet.Companion.expense
 import com.youssefsolh.personalwallet.testutil.RoomWallet.Companion.income
 import com.youssefsolh.personalwallet.testutil.RoomWallet.Companion.transfer
+import com.youssefsolh.personalwallet.testutil.Statements
 import com.youssefsolh.personalwallet.testutil.afterProcessDeath
 import com.youssefsolh.personalwallet.testutil.finish
 import io.mockk.coEvery
@@ -72,8 +73,10 @@ class MatchViewModelTest {
     private val files: ImportFiles = mockk()
     private val savedEntries = SavedEntries()
     private val settings = MemorySettings()
+    private val vault = FakeKeyVault()
     private val debts = room.debts
-    private val loans = LoanRepositoryImpl(room.database.loanDao(), room.owner, room.runner)
+    private val statements = Statements(room)
+    private val loans = statements.loans
     private val opened = mutableListOf<MatchViewModel>()
     private val uri = Uri.parse("content://files/statement.csv")
 
@@ -98,13 +101,8 @@ class MatchViewModelTest {
 
     private fun open(saved: SavedStateHandle = SavedStateHandle(), walletId: String = "bank") = MatchViewModel(
         files, room.currencies, room.wallets,
-        MatchStatementUseCase(
-            room.wallets, room.categories, room.currencies, room.transactions, ImportRepositoryImpl(room.database.importDao(), room.owner),
-            EntryHistoryImpl(room.database.entryHistoryDao(), room.owner), room.list, { ImportSamples.builtInNames }, BankGroups(debts, loans)
-        ),
-        SaveStatementUseCase(room.transactions, room.wallets, room.add, room.update, room.runner),
-        UndoStatementUseCase(room.transactions, room.wallets, room.delete, room.undoSaved, room.runner),
-        ReadingMemoryStore(settings), savedEntries, ChoreSignal(), saved
+        statements.match, statements.save, statements.undo,
+        ReadingMemoryStore(settings, vault), savedEntries, ChoreSignal(), saved
     ).apply {
         opened += this
         start(walletId)
@@ -421,5 +419,221 @@ class MatchViewModelTest {
         assertThat(added.type).isEqualTo(TransactionType.INCOME)
         assertThat(added.categoryId).isEqualTo("income_other")
         room.assertBalances("bank" to "864.50", "cash" to "100.00")
+    }
+
+    // What is planned
+
+    private fun rule(id: String, amount: String, day: Int, asksFirst: Boolean = false) = RecurringTransaction(
+        id = id, amount = BigDecimal(amount), type = TransactionType.EXPENSE, description = "Rent", categoryId = "expense_rent",
+        fromWalletId = "bank", toWalletId = null, frequency = RecurrenceFrequency.MONTHLY, startDate = at(day), asksFirst = asksFirst
+    )
+
+    private fun MatchUiState.added() = result!!.settled.additions.map { it.line.text }
+    private fun MatchUiState.doubtOf(text: String) = result!!.settled.missing.first { it.line.text == text }.doubt
+
+    /** The likely answer to a line, which is what its button does. */
+    private fun MatchViewModel.sayYes(text: String) {
+        val state = uiState.value
+        val line = lineOf(state, text)
+        chooseTarget(line, state.result!!.statement.suggestions.getValue(line))
+    }
+
+    private fun MatchViewModel.saveAll() {
+        save()
+        waitFor { it.isSaved }
+    }
+
+    @Test
+    fun `rent that the bank takes before its day is there once`() = runBlocking<Unit> {
+        for (asksFirst in listOf(false, true)) {
+            val id = "rent $asksFirst"
+            val amount = if (asksFirst) "650.00" else "600.00"
+            room.recurring.insert(rule(id, amount, day = 16, asksFirst))
+            val viewModel = open()
+            val state = viewModel.read("Date,Description,Amount\n2026-01-05,OLD,-10.00\n2026-03-14,FLAT 4,-$amount\n")
+            val payment = (state.doubtOf("FLAT 4") as Doubt.Planned).payment
+            assertThat(payment.day).isEqualTo(LocalDays.number(at(16)))
+            assertThat(state.added()).isEmpty()
+            // Without an answer nobody has checked everything
+            assertThat(state.result!!.isChecked).isFalse()
+
+            viewModel.sayYes("FLAT 4")
+            viewModel.saveAll()
+            statements.addDue(at(17)).getOrThrow()
+            val booked = all().single { it.amount.compareTo(BigDecimal(amount)) == 0 }
+            assertThat(booked.description).isEqualTo("Rent")
+            assertThat(booked.isChecked).isTrue()
+            assertThat(LocalDays.number(booked.timestamp)).isEqualTo(LocalDays.number(at(14)))
+            assertThat(room.recurring.getById(id)!!.nextIndex).isEqualTo(1)
+
+            viewModel.undo()
+            assertThat(all().none { it.amount.compareTo(BigDecimal(amount)) == 0 }).isTrue()
+            assertThat(room.recurring.getById(id)!!.nextIndex).isEqualTo(0)
+            room.recurring.delete(id)
+        }
+        room.assertBalances("bank" to "990.00")
+    }
+
+    @Test
+    fun `it is also there once when the line is only marked`() = runBlocking<Unit> {
+        room.recurring.insert(rule("rent", "600.00", day = 16))
+        val viewModel = open()
+        val state = viewModel.read("Date,Description,Amount\n2026-01-05,OLD,-10.00\n2026-03-14,FLAT 4,-600.00\n")
+        viewModel.chooseLine(lineOf(state, "FLAT 4"), isAdded = true)
+        viewModel.saveAll()
+        statements.addDue(at(17)).getOrThrow()
+        room.assertBalances("bank" to "390.00")
+    }
+
+    @Test
+    fun `whoever says that it is something else gets both`() = runBlocking<Unit> {
+        room.recurring.insert(rule("rent", "600.00", day = 16))
+        val viewModel = open()
+        val state = viewModel.read("Date,Description,Amount\n2026-01-05,OLD,-10.00\n2026-03-14,SOFA,-600.00\n")
+        viewModel.chooseTarget(lineOf(state, "SOFA"), LineTarget.Category("expense_shopping"))
+        viewModel.saveAll()
+        statements.addDue(at(17)).getOrThrow()
+        assertThat(all().filter { it.amount.compareTo(BigDecimal(600)) == 0 }.map { it.categoryId }).containsExactly("expense_shopping", "expense_rent")
+    }
+
+    @Test
+    fun `two dates of one bill are answered one after the other, and taken back together`() = runBlocking<Unit> {
+        room.recurring.insert(rule("rent", "600.00", day = 1, asksFirst = true).copy(frequency = RecurrenceFrequency.EVERY_TWO_WEEKS))
+        val viewModel = open()
+        viewModel.read("Date,Description,Amount\n2026-01-05,OLD,-10.00\n2026-03-17,SECOND,-600.00\n2026-03-02,FIRST,-600.00\n")
+        viewModel.sayYes("SECOND")
+        viewModel.sayYes("FIRST")
+        viewModel.saveAll()
+        assertThat(room.recurring.getById("rent")!!.nextIndex).isEqualTo(2)
+        assertThat(all().filter { it.description == "Rent" }.map { LocalDays.number(it.timestamp) }).containsExactly(LocalDays.number(at(17)), LocalDays.number(at(2)))
+        viewModel.undo()
+        assertThat(room.recurring.getById("rent")!!.nextIndex).isEqualTo(0)
+        room.assertBalances("bank" to "990.00")
+    }
+
+    @Test
+    fun `the payment of a loan makes the loan smaller, and undoing it larger again`() = runBlocking<Unit> {
+        val terms = LoanTerms(LoanKind.EQUAL_PAYMENTS, ratePerYear = BigDecimal("12"), payment = BigDecimal("220.00"), paymentsLeft = null)
+        val loan = statements.loanUseCase.create(
+            LoanDetails(name = "Car", currency = "USD", owed = BigDecimal("2000.00"), terms = terms, nextDueDay = LocalDays.number(at(16)), walletId = "bank"),
+            now = at(1)
+        ).getOrThrow().loanId
+        val viewModel = open()
+        val state = viewModel.read("Date,Description,Amount\n2026-01-05,OLD,-10.00\n2026-03-14,BANK LOAN,-220.00\n")
+        assertThat(state.doubtOf("BANK LOAN")).isInstanceOf(Doubt.Planned::class.java)
+        viewModel.sayYes("BANK LOAN")
+        viewModel.saveAll()
+        val payment = loans.getById(loan)!!.payments.single()
+        assertThat(payment.principal + payment.interest).isEqualTo(BigDecimal("220.00"))
+        assertThat(all().filter { it.isChecked }.map { it.id }).containsAtLeast(payment.transactionId, payment.interestTransactionId)
+        room.assertBalances("bank" to "770.00")
+
+        viewModel.undo()
+        assertThat(loans.getById(loan)!!.payments).isEmpty()
+        room.assertBalances("bank" to "990.00")
+    }
+
+    @Test
+    fun `what is paid into a savings group, and the pot`() = runBlocking<Unit> {
+        val circle = SavingsCircle(
+            id = "c", name = "Friday group", currency = "USD", contribution = BigDecimal("50.00"), frequency = RecurrenceFrequency.WEEKLY,
+            startDay = LocalDays.number(at(9)), rounds = 4, walletId = "bank"
+        )
+        statements.circleUseCase.create(circle, listOf(CircleMember(id = "me", circleId = "c", name = "", isMe = true, place = 2)), upToDate = false, today = LocalDays.number(at(1)))
+            .getOrThrow()
+        val viewModel = open()
+        viewModel.read("Date,Description,Amount\n2026-01-05,OLD,-10.00\n2026-03-10,TO MONA,-50.00\n2026-03-17,FROM ALI,200.00\n2026-03-16,TO MONA 2,-50.00\n")
+        listOf("TO MONA", "FROM ALI", "TO MONA 2").forEach { viewModel.sayYes(it) }
+        viewModel.saveAll()
+        room.assertBalances("bank" to "1090.00")
+        val payments = statements.circles.getById("c")!!.payments
+        assertThat(payments.map { it.round to it.direction }).containsExactly(
+            1 to CirclePaymentDirection.PAID_IN, 2 to CirclePaymentDirection.PAID_IN, 2 to CirclePaymentDirection.GOT_POT
+        )
+        viewModel.undo()
+        assertThat(statements.circles.getById("c")!!.payments).isEmpty()
+        room.assertBalances("bank" to "990.00")
+    }
+
+    // Earlier statements and other wallets
+
+    @Test
+    fun `what an earlier statement had is not on the next one again`() = runBlocking<Unit> {
+        save(expense("bus9", "2.90", from = "bank", time = at(9)).copy(isChecked = true))
+        save(expense("shop", "7.00", from = "bank", time = at(13)))
+        room.wallets.updateWallet(room.wallets.getWalletById("bank")!!.copy(checkedUntil = LocalDays.number(at(10))))
+        val next = open().read("Date,Description,Amount\n13/03/2026,SHOP,-7.00\n12/03/2026,BUS,-2.90\n16/03/2026,OTHER,-1.00\n")
+        assertThat(next.found()).containsExactly("shop")
+        assertThat(next.added()).containsExactly("OTHER", "BUS")
+        // A file that reaches back finds it, and nothing twice
+        val overlapping = open().read("Date,Description,Amount\n10/03/2026,BUS,-2.90\n13/03/2026,SHOP,-7.00\n12/03/2026,BUS,-2.90\n16/03/2026,OTHER,-1.00\n")
+        assertThat(overlapping.found()).containsExactly("bus9", "shop")
+        assertThat(overlapping.result!!.settled.additions.map { it.line.day }).containsExactly(LocalDays.number(at(12)), LocalDays.number(at(16)))
+    }
+
+    @Test
+    fun `the same file twice adds nothing the second time`() = runBlocking<Unit> {
+        wallet()
+        // One question stays open, so the wallet is not called checked
+        save(expense("Tea", "3.50", from = "bank", time = at(2)))
+        val text = statement + "        16/03/2026,CAFE,-3.50,852.00\n        16/03/2026,CAFE,-3.50,848.50\n"
+        val first = open()
+        first.read(text)
+        first.saveAll()
+        val again = open().read(text)
+        assertThat(again.added()).isEqualTo(emptyList<String>())
+    }
+
+    @Test
+    fun `no answer adds what is from before the wallet`() = runBlocking<Unit> {
+        room.addWallet("new", "100.00")
+        save(expense("shoes", "50.00", from = "new", time = at(18)))
+        save(expense("tea", "7.00", from = "new", time = at(19)))
+        val viewModel = open(walletId = "new")
+        val state = viewModel.read("Date,Description,Amount\n14/03/2026,EARLIER,-50.00\n13/03/2026,EARLY,-3.00\n19/03/2026,TEA,-7.00\n")
+        viewModel.answerGroup(state.result!!.settled.open.single().key, GroupAnswer())
+        val settled = viewModel.uiState.value.result!!.settled
+        assertThat(settled.missing).isEmpty()
+        assertThat(settled.beforeStart.map { it.text }).containsExactly("EARLY", "EARLIER")
+    }
+
+    @Test
+    fun `an answer keeps the hint about the other wallet`() = runBlocking<Unit> {
+        save(expense("shoes", "50.00", from = "bank", time = at(3)))
+        save(expense("tea", "7.00", from = "bank", time = at(1)))
+        save(expense("dinner", "50.00", from = "cash", time = at(12)))
+        val viewModel = open()
+        val state = viewModel.read("Date,Description,Amount\n01/03/2026,TEA,-7.00\n12/03/2026,PLACE,-50.00\n13/03/2026,Z,-1.00\n")
+        viewModel.answerGroup(state.result!!.settled.open.single().key, GroupAnswer())
+        assertThat(viewModel.uiState.value.doubtOf("PLACE")).isEqualTo(Doubt.OtherWallet("dinner"))
+        assertThat(viewModel.uiState.value.added()).containsExactly("Z")
+    }
+
+    @Test
+    fun `what the other wallet has as income becomes one transfer`() = runBlocking<Unit> {
+        save(income("From bank", "200.00", to = "cash", time = at(15)))
+        val viewModel = open()
+        val state = viewModel.read("Date,Description,Amount\n2026-01-05,OLD,-10.00\n2026-03-14,STANDING ORDER,-200.00\n")
+        assertThat(state.doubtOf("STANDING ORDER")).isEqualTo(Doubt.OtherHalf("From bank"))
+        assertThat(state.added()).isEmpty()
+        viewModel.sayYes("STANDING ORDER")
+        viewModel.saveAll()
+        val transfer = room.stored("From bank")
+        assertThat(transfer.type).isEqualTo(TransactionType.TRANSFER)
+        assertThat(transfer.isChecked).isTrue()
+        room.assertBalances("bank" to "790.00", "cash" to "300.00")
+
+        viewModel.undo()
+        assertThat(room.stored("From bank").type).isEqualTo(TransactionType.INCOME)
+        room.assertBalances("bank" to "990.00", "cash" to "300.00")
+    }
+
+    @Test
+    fun `an OFX file with nothing but deposits`() = runBlocking<Unit> {
+        val state = open().read(
+            "<OFX><STMTRS><CURDEF>USD<STMTTRN><DTPOSTED>20260302<TRNAMT>200.00<NAME>FROM CHECKING</STMTTRN>" +
+                "<STMTTRN><DTPOSTED>20260331<TRNAMT>3.20<NAME>INTEREST</STMTTRN></STMTRS></OFX>"
+        )
+        assertThat(state.result!!.settled.additions.map { it.line.change }).containsExactly(BigDecimal("3.20"), BigDecimal("200.00"))
     }
 }
