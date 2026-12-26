@@ -56,7 +56,7 @@ class StatementMonthsTest {
 
     @Test
     fun `random months end with the balance of the bank`() {
-        for (seed in 1..60) RoomWallet().use { room -> runBlocking { Month(room, Random(seed), "seed $seed").live() } }
+        for (seed in (1..150) + listOf(193, 273, 279, 288)) RoomWallet().use { room -> runBlocking { Month(room, Random(seed), "seed $seed").live() } }
     }
 
     private inner class Month(private val room: RoomWallet, private val random: Random, private val name: String) {

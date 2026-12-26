@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -34,6 +35,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.matching.BankLine
@@ -49,6 +51,7 @@ import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.isCard
+import com.youssefsolh.personalwallet.domain.util.withMarksForIsolates
 import com.youssefsolh.personalwallet.presentation.home.OpenTransaction
 import com.youssefsolh.personalwallet.presentation.home.TransactionRow
 import com.youssefsolh.personalwallet.presentation.home.amountText
@@ -393,6 +396,8 @@ private fun doubtText(missing: MissingLine, statement: Statement): String? {
                 stringResource(R.string.match_doubt_planned, name, date)
             } else {
                 stringResource(R.string.match_doubt_planned_other, name, date, formatMoney(doubt.payment.change.abs(), statement.wallet.unit))
+                    // The amount stands behind a date
+                    .withMarksForIsolates(LocalLayoutDirection.current == LayoutDirection.Rtl)
             }
         }
         is Doubt.CardBill -> doubt.bill.dueDay?.let { stringResource(R.string.match_doubt_card_due, doubt.bill.cardName, formatDate(noonOf(it))) }

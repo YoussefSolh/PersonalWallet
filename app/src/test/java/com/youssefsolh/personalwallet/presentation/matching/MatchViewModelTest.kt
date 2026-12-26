@@ -736,6 +736,25 @@ class MatchViewModelTest {
         assertThat(all().filter { it.amount.compareTo(BigDecimal.TEN) == 0 && it.id != "old" }).hasSize(2)
     }
 
+    @Test
+    fun `purchases without a sign are asked about where too little is found to tell`() = runBlocking<Unit> {
+        room.addWallet("new", "100.00")
+        save(expense("Tea", "7.00", from = "new", time = at(10)))
+        val rows = "2026-03-14,BOOKS,12.00\n2026-03-15,SHOES,40.00\n2026-03-16,PAYMENT,-50.00\n"
+        val viewModel = open(walletId = "new")
+        assertThat(viewModel.read("Date,Description,Amount\n$rows").step).isEqualTo(MatchStep.COLUMNS)
+        viewModel.choosePlainIsExpense(true)
+        viewModel.finishColumns()
+        val state = viewModel.waitFor { it.step == MatchStep.RESULT && it.work == null }
+        assertThat(state.result!!.settled.missing.associate { it.line.text to it.line.change.signum() }).containsExactly("BOOKS", -1, "SHOES", -1, "PAYMENT", 1)
+
+        // The balance beside it says it as well, and so does a minus on most of them
+        val withBalance = "Date,Description,Amount,Balance\n2026-03-14,PAY,500.00,1500.00\n2026-03-15,GIFT,20.00,1520.00\n2026-03-16,TEA,-3.00,1517.00\n"
+        assertThat(open(walletId = "new").read(withBalance).step).isEqualTo(MatchStep.RESULT)
+        assertThat(open(walletId = "new").read("Date,Description,Amount\n2026-03-14,PAY,500.00\n2026-03-15,TEA,-3.00\n2026-03-16,TEA,-4.00\n").step)
+            .isEqualTo(MatchStep.RESULT)
+    }
+
     // Earlier statements and other wallets
 
     @Test
