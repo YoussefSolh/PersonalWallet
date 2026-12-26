@@ -71,6 +71,7 @@ private fun RunningTour(
 ) {
     val facts by viewModel.facts.collectAsStateWithLifecycle()
     val move = progress.move
+    com.youssefsolh.personalwallet.Diag.tour = { "${viewModel.progress.value?.asText()} bounds=${targets.bounds}" }
     val moveKey = Triple(progress.tour, progress.stepIndex, progress.moveIndex)
     val isHere = place == move.place
 
@@ -106,6 +107,7 @@ private fun RunningTour(
             return@LaunchedEffect
         }
         isReady = true
+        com.youssefsolh.personalwallet.Diag.log("READY $moveKey")
         viewModel.onShown()
         if (move.target != null) {
             // What is there can go, for example when all transactions are deleted on another page
@@ -127,12 +129,14 @@ private fun RunningTour(
         snapshotFlow { targets.triesToSave }.drop(1).first()
         delay(PATIENCE_MS)
         isStuck = true
+        com.youssefsolh.personalwallet.Diag.log("STUCK")
     }
 
     if (isHere) {
         if (!isReady || isStuck) return
         val bounds = targets.bounds
         if (move.target != null && bounds == null) return
+        androidx.compose.runtime.SideEffect { com.youssefsolh.personalwallet.Diag.log("OVERLAY $moveKey hole=$bounds") }
         GuideOverlay(
             bubble = GuideBubble(
                 text = stringResource(move.text, *move.names.map { stringResource(it) }.toTypedArray()),

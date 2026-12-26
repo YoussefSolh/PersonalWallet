@@ -274,7 +274,7 @@ private fun Cover(part: IntRect) {
 
 private fun Modifier.catchTaps(): Modifier = pointerInput(Unit) {
     awaitPointerEventScope {
-        while (true) awaitPointerEvent().changes.forEach { it.consume() }
+        while (true) awaitPointerEvent().changes.forEach { com.youssefsolh.personalwallet.Diag.log("CAUGHT at ${it.position} pressed=${it.pressed}"); it.consume() }
     }
 }
 

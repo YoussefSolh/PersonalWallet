@@ -92,6 +92,8 @@ class AddWalletViewModel @Inject constructor(
         if (started) return
         started = true
         this.walletId = walletId
+        com.youssefsolh.personalwallet.Diag.wallet = { _uiState.value.toString().take(1500) }
+        com.youssefsolh.personalwallet.Diag.log("VM start $walletId")
         form.filledIn { _uiState.update { it.copy(isEditMode = walletId != null, isLoading = walletId != null, isChoosingKind = walletId == null) } }
 
         viewModelScope.launch {
@@ -240,6 +242,7 @@ class AddWalletViewModel @Inject constructor(
     /** Checks the form and saves it. Problems are reported next to the field they belong to. */
     fun save() {
         val state = _uiState.value
+        com.youssefsolh.personalwallet.Diag.log("SAVE called currency=${state.currencyCode} new=${state.newCurrency != null} saving=${state.isSaving} saved=${state.isSaved} name=${state.name} balance=${state.balance}")
         // Once saved the screen is on its way out; a tap that still lands must not save again
         if (state.isSaving || state.isSaved || state.isLoading) return
 
@@ -312,6 +315,7 @@ class AddWalletViewModel @Inject constructor(
                     )
                 }
             }
+            com.youssefsolh.personalwallet.Diag.log("SAVE result $result")
             result.fold(
                 onSuccess = { _uiState.update { it.copy(isSaving = false, isSaved = true) } },
                 onFailure = { e ->

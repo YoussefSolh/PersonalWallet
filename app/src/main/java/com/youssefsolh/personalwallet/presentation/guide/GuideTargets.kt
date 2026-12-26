@@ -56,6 +56,7 @@ class GuideTargets {
 
     fun onTriedToSave() {
         triesToSave++
+        com.youssefsolh.personalwallet.Diag.log("TRIED TO SAVE")
     }
 
     /** Pages that lie over the marked one for a moment, such as the one with all categories. */
@@ -87,6 +88,7 @@ class GuideTargets {
     fun want(target: GuideTarget?) {
         wanted = target
         bounds = places[target]?.boundsNow()
+        com.youssefsolh.personalwallet.Diag.log("WANT $target $bounds")
     }
 
     /** Looks for the target, also further down in the list of the page. False when it is nowhere. */
@@ -128,7 +130,7 @@ class GuideTargets {
     }
 
     internal fun onPlaced(node: GuideTargetNode, coordinates: LayoutCoordinates) {
-        if (wanted == node.target && places[node.target] === node) bounds = coordinates.boundsInRoot()
+        if (wanted == node.target && places[node.target] === node) { bounds = coordinates.boundsInRoot(); com.youssefsolh.personalwallet.Diag.log("PLACED ${node.target} $bounds") }
     }
 
     internal fun onLeft(node: GuideTargetNode) {
