@@ -58,6 +58,7 @@ import com.youssefsolh.personalwallet.presentation.navigation.SettingsRoute
 import com.youssefsolh.personalwallet.presentation.planning.RemindersRoute
 import com.youssefsolh.personalwallet.presentation.start.FirstStartRoute
 import com.youssefsolh.personalwallet.presentation.ui.common.askBeforeLeaving
+import com.youssefsolh.personalwallet.testutil.FakeAlertStore
 import com.youssefsolh.personalwallet.testutil.MemorySettings
 import com.youssefsolh.personalwallet.testutil.afterProcessDeath
 import io.mockk.coEvery
@@ -96,10 +97,11 @@ class GuideHostTest {
     private var hasEntries by mutableStateOf(false)
     private var linesBefore by mutableStateOf(0)
     private var direction by mutableStateOf(LayoutDirection.Ltr)
+    private var isLoading by mutableStateOf(false)
     private var isRefused by mutableStateOf(false)
     private var fontScale by mutableStateOf(1f)
 
-    private fun viewModel() = GuideViewModel(GuideMemory(MemorySettings()), useCase, savedState)
+    private fun viewModel() = GuideViewModel(GuideMemory(MemorySettings()), useCase, FakeAlertStore(), savedState)
 
     @Composable
     private fun App(start: Any = HomeRoute) {
@@ -116,7 +118,10 @@ class GuideHostTest {
                     composable<AddWalletRoute> { NewWallet() }
                     composable<AddTransactionRoute> { Form(GuideTarget.AMOUNT, GuideTarget.SAVE_ENTRY) { hasEntries = true } }
                     composable<SettingsRoute> { Text("The settings") }
-                    composable<RemindersRoute> { Text("The reminders", Modifier.guideTarget(GuideTarget.REMINDER_KINDS)) }
+                    composable<RemindersRoute> {
+                        GuideReady(GuidePlace.REMINDERS)
+                        Text("The reminders", Modifier.guideTarget(GuideTarget.REMINDER_KINDS))
+                    }
                 }
                 GuideHost(guide, targets, navigation, entry?.destination)
             }
@@ -127,6 +132,7 @@ class GuideHostTest {
     private fun Home() {
         val list = rememberLazyListState()
         GuideList(list)
+        GuideReady(GuidePlace.HOME)
         Column {
             Button(onClick = { navigation.navigate(SettingsRoute) }, Modifier.guideTarget(GuideTarget.SETTINGS)) { Text("Settings") }
             LazyColumn(state = list) {
@@ -148,6 +154,7 @@ class GuideHostTest {
     @Composable
     private fun NewWallet() {
         var kind by rememberSaveable { mutableStateOf<String?>(null) }
+        GuideReady(GuidePlace.NEW_WALLET)
         if (kind == null) {
             Button(onClick = { kind = "Bank" }, Modifier.guideTarget(GuideTarget.WALLET_KIND)) { Text("Bank") }
         } else {
@@ -172,6 +179,11 @@ class GuideHostTest {
     private fun Form(field: GuideTarget, save: GuideTarget, onSaved: () -> Unit) {
         var text by rememberSaveable { mutableStateOf("") }
         var isSaved by remember { mutableStateOf(false) }
+        if (isLoading) {
+            Text("Loading")
+            return
+        }
+        GuideReady(remember(save) { GuidePlace.entries.filter { it.save == save } })
         val leave = askBeforeLeaving(text.isNotEmpty() && !isSaved) { navigation.popBackStack() }
         Column {
             Button(onClick = leave) { Text("Arrow") }
@@ -387,6 +399,47 @@ class GuideHostTest {
         text(R.string.guide_expense_category).assertDoesNotExist()
         tap("Books")
         assertThat(target).isEqualTo(GuideTarget.SAVE_ENTRY)
+    }
+
+    @Test
+    fun `a page that takes long to load loses no step`() {
+        isLoading = true
+        open()
+        begin()
+        tap("Purse")
+        repeat(2) { onScreen { } }
+        // Nothing dark lies over it meanwhile
+        assertThat(target).isEqualTo(GuideTarget.WALLET_BALANCE)
+        text(R.string.guide_purse_amount).assertDoesNotExist()
+        rule.onNodeWithText("Loading").assertIsDisplayed()
+
+        rule.runOnUiThread { isLoading = false }
+        rule.waitUntil(PATIENCE) { text(R.string.guide_purse_amount).isDisplayed() }
+    }
+
+    @Test
+    fun `a page that never loads does not hold the tour for ever`() {
+        isLoading = true
+        open()
+        begin()
+        tap("Purse")
+        rule.mainClock.advanceTimeBy(60_000)
+        rule.waitForIdle()
+        assertThat(target).isNotEqualTo(GuideTarget.WALLET_BALANCE)
+    }
+
+    @Test
+    fun `a form that was saved in one step does not count in the next`() {
+        open()
+        begin()
+        tap("Purse")
+        tap(R.string.guide_next)
+        tap("Save")
+        // Only looked at, on the page where the kind is chosen. It has no button that saves
+        tap("Add wallet")
+        text(R.string.guide_wallet_kind).assertIsDisplayed()
+        onScreen { navigation.popBackStack() }
+        text(R.string.guide_elsewhere).assertIsDisplayed()
     }
 
     @Test

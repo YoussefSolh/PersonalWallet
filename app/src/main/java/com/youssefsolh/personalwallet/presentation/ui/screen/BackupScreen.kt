@@ -61,6 +61,8 @@ import com.youssefsolh.personalwallet.presentation.backup.GoogleScreenEffect
 import com.youssefsolh.personalwallet.presentation.backup.HealthAction
 import com.youssefsolh.personalwallet.presentation.backup.HealthCard
 import com.youssefsolh.personalwallet.presentation.backup.rememberFolderPicker
+import com.youssefsolh.personalwallet.presentation.guide.GuidePlace
+import com.youssefsolh.personalwallet.presentation.guide.GuideReady
 import com.youssefsolh.personalwallet.presentation.guide.GuideTarget
 import com.youssefsolh.personalwallet.presentation.guide.GuideTip
 import com.youssefsolh.personalwallet.presentation.guide.GuideTipCard
@@ -198,6 +200,7 @@ fun BackupContent(
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
     val enabled = state.job == null
+    if (state.health != null) GuideReady(GuidePlace.BACKUP)
 
     Scaffold(
         topBar = {

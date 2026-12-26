@@ -58,7 +58,11 @@ class AlertMarksStoreTest {
     @Test
     fun `it asks for the permission once`() = runTest {
         assertThat(store.wasAsked()).isFalse()
+        store.setToAsk()
+        assertThat(store.wasAsked()).isFalse()
+        assertThat(store.isToAsk.first()).isTrue()
         store.setAsked()
         assertThat(store.wasAsked()).isTrue()
+        assertThat(store.isToAsk.first()).isFalse()
     }
 }

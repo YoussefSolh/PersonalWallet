@@ -38,34 +38,34 @@
     <string name="guide_expense_amount">كم كان المبلغ؟</string>
     <string name="guide_expense_category">على ماذا كان؟ اضغط على الأنسب.</string>
     <string name="guide_expense_save">هذا كل شيء. اضغط على «%1$s».</string>
-    <string name="guide_latest">هذا آخر ما سجّلته. اضغط عليه متى أردت تعديله أو حذفه.</string>
+    <string name="guide_latest">هذا آخر ما سجّلته. يمكن تصحيحه أو حذفه في أي وقت.</string>
     <string name="guide_total">هذا مجموع ما لديك.</string>
     <string name="guide_remind">بعض ما سجّلته يجب دفعه في يوم محدد. هل تريد أن يذكّرك التطبيق قبل الموعد؟</string>
-    <string name="guide_remind_kinds">هنا تختار بماذا يذكّرك التطبيق ومتى.</string>
+    <string name="guide_remind_kinds">هذه الصفحة عمّا يذكّرك به التطبيق ومتى.</string>
     <!-- %1$s is the name of the manual -->
-    <string name="guide_manual">هذا كل ما تحتاجه للبداية. إذا كان لديك سؤال لاحقًا، فافتح الإعدادات من هنا وابحث عن «%1$s».</string>
+    <string name="guide_manual">هذا كل ما تحتاجه للبداية. إذا كان لديك سؤال لاحقًا، فالجواب في «%1$s». تجده في الإعدادات، خلف هذا الزر.</string>
 
     <!-- The other tours, which start from the manual -->
-    <string name="guide_wallets_list">هذه كل محافظك. اضغط على واحدة لترى ما دخل إليها وما خرج منها.</string>
-    <string name="guide_wallets_transfer">عندما تسحب نقودًا من الصرّاف، ينتقل المال من مكان إلى آخر فقط. اضغط على «%1$s» واختر «%2$s» في الأعلى حتى لا يُحسب مصروفًا.</string>
+    <string name="guide_wallets_list">هذه كل محافظك. لكل واحدة صفحة فيها ما دخل إليها وما خرج منها.</string>
+    <string name="guide_wallets_transfer">عندما تسحب نقودًا من الصرّاف، ينتقل المال من مكان إلى آخر فقط. لذلك يوجد خلف «%1$s» خيار «%2$s» في العنوان في الأعلى. وهكذا لا يُحسب مصروفًا.</string>
     <string name="guide_reminders_open">التذكيرات موجودة في الإعدادات. اضغط هنا.</string>
     <string name="guide_cards_open">لبطاقات الائتمان صفحة خاصة بذلك. اضغط هنا.</string>
     <string name="guide_cards_when">اختر قبل كم من يوم الاستحقاق تريد أن تعرف بالفاتورة. يمكنك اختيار أكثر من موعد.</string>
-    <string name="guide_cards_how">وهنا تختار كيف: في التطبيق فقط، أو بلا صوت، أو كالمعتاد، أو كتذكير عاجل.</string>
+    <string name="guide_cards_how">وهذا عن طريقة إخبارك: في التطبيق فقط، أو بلا صوت، أو كالمعتاد، أو كتذكير عاجل.</string>
     <string name="guide_bell">كل ما يحتاج إلى انتباهك تجده خلف هذا الجرس، حتى عندما لا يعرض هاتفك إشعارات.</string>
     <string name="guide_backup_open">كل ما تسجّله موجود على هذا الجهاز فقط. النسخة الاحتياطية تعيده إذا تعطّل الجهاز أو ضاع. البداية من الإعدادات: اضغط هنا.</string>
     <string name="guide_backup_state">هنا ترى بنظرة واحدة هل بياناتك في أمان.</string>
     <string name="guide_backup_folder">اختر مجلدًا، ويحفظ التطبيق النسخ فيه بنفسه.</string>
-    <string name="guide_backup_drive">أو دعه يحفظ النسخ على Google Drive الخاص بك. تبقى هناك في أمان حتى لو لم يعد هذا الجهاز معك.</string>
+    <string name="guide_backup_drive">يمكن للتطبيق أيضًا أن يحفظ النسخ على Google Drive الخاص بك. تبقى هناك في أمان حتى لو لم يعد هذا الجهاز معك.</string>
     <string name="guide_backup_password">بكلمة مرور لا يستطيع أحد غيرك قراءة نسخك. اكتبها في مكان آمن، فبدونها لن تستطيع أنت أيضًا فتحها.</string>
     <string name="guide_budget_open">الميزانية سقف تضعه لنفسك، مثلًا للأكل خارج البيت. اضغط هنا لإضافة واحدة.</string>
     <string name="guide_budget_purpose">لأي شيء هذا السقف؟ اختر فئة واحدة أو كل مصروفاتك.</string>
     <string name="guide_budget_amount">كم تريد أن تنفق كحد أقصى؟</string>
     <string name="guide_budget_save">احفظها. بعد ذلك يعرض التطبيق كم تبقّى، ولا يمنع شيئًا أبدًا.</string>
-    <string name="guide_budget_list">هنا ترى كم تبقّى من كل ميزانية. اضغط على واحدة لترى على ماذا أُنفقت.</string>
+    <string name="guide_budget_list">هنا ترى كم تبقّى من كل ميزانية.</string>
     <string name="guide_entry_open">هناك طرق أسرع للتسجيل. اضغط هنا أولًا.</string>
     <!-- %1$s is an example of a sentence: coffee 3.50 yesterday cash -->
-    <string name="guide_entry_sentence">اضغط هنا لتكتب كما تتكلم، مثل «%1$s». ويملأ التطبيق النموذج نيابةً عنك.</string>
+    <string name="guide_entry_sentence">بهذا الزر تكتب كما تتكلم، مثل «%1$s». ويملأ التطبيق النموذج نيابةً عنك.</string>
     <string name="guide_entry_split">طعام وصابون في إيصال واحد؟ من «%1$s» تحدد كم كان لكل شيء.</string>
 
     <!-- Once on a page, for someone who sees it for the first time -->
