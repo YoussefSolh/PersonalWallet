@@ -1,0 +1,8 @@
+testDebugUnitTest
+--tests
+*LongUseTest
+--tests
+*BackupNeverFailsTest
+-PlongUse=60x120
+-PlongUse.first=2000
+--continue
