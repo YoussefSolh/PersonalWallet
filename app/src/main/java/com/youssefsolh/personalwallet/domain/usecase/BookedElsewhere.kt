@@ -14,6 +14,11 @@ val Transaction.belongsElsewhere: DomainError?
         else -> null
     }
 
+/** The debts of a shared expense have to change with it, which only [SharedExpenseUseCase] does. */
+internal fun Transaction.requireNotShared() {
+    if (sharedTotal != null) throw DomainException(DomainError.EXPENSE_IS_SHARED, "Its debts have to change with it")
+}
+
 internal fun Transaction.requireNotElsewhere() {
     belongsElsewhere?.let { throw DomainException(it, "Change it where it was made") }
 }

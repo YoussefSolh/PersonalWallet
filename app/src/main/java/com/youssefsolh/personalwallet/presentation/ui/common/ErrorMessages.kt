@@ -55,6 +55,8 @@ fun DomainError.messageRes(): Int = when (this) {
     DomainError.DEBT_NOT_OPEN -> R.string.error_debt_not_open
     DomainError.PAYMENT_TOO_LARGE -> R.string.error_payment_too_large
     DomainError.WALLET_CURRENCY_DIFFERS -> R.string.error_wallet_currency_differs
+    DomainError.EXPENSE_IS_SHARED -> R.string.error_expense_is_shared
+    DomainError.SHARED_PART_PAID_BACK -> R.string.error_shared_part_paid_back
     DomainError.TRANSACTION_BELONGS_TO_DEBT -> R.string.error_transaction_belongs_to_debt
     DomainError.TRANSACTION_BELONGS_TO_CIRCLE -> R.string.error_transaction_belongs_to_circle
     DomainError.TRANSACTION_BELONGS_TO_LOAN -> R.string.error_transaction_belongs_to_loan

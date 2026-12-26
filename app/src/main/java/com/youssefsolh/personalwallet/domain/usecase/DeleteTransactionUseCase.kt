@@ -29,8 +29,9 @@ class DeleteTransactionUseCase @Inject constructor(
     /**
      * Returns what was deleted, or null when it already was. [fromDebt] is for a debt with a
      * person, a savings circle and a loan, which delete their own transactions; nobody else may.
+     * [isShared] is for [SharedExpenseUseCase], which deletes the debts of a shared expense with it.
      */
-    suspend operator fun invoke(transaction: Transaction, fromDebt: Boolean = false): Result<DeletedTransaction?> = resultOf {
+    suspend operator fun invoke(transaction: Transaction, fromDebt: Boolean = false, isShared: Boolean = false): Result<DeletedTransaction?> = resultOf {
         transactionRunner.runInTransaction {
             // Reverse what is actually stored. Deleted rows are not returned, so a
             // repeated delete is a no-op instead of reversing the balance twice.
@@ -45,6 +46,7 @@ class DeleteTransactionUseCase @Inject constructor(
             }
 
             if (!fromDebt) stored.requireNotElsewhere()
+            if (!isShared) stored.requireNotShared()
 
             balanceUpdater.withoutOverdrawingGoals(stored) { balanceUpdater.reverse(stored) }
 

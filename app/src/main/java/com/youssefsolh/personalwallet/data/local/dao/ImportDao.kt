@@ -31,8 +31,10 @@ data class ImportCounts(
 /** Importing files, and undoing it. Why some queries name their index is said in [TransactionDao]. */
 @Dao
 interface ImportDao {
+    /** What was paid for friends as well is one line in the file of a bank, so such an expense counts with its whole amount here. */
     @Query("""
-        SELECT id, timestamp, type, amount, destination_amount, fromWalletId, toWalletId, description, parts FROM transactions
+        SELECT id, timestamp, type, CASE WHEN fromWalletId IS NULL THEN amount ELSE COALESCE(sharedTotal, amount) END AS amount,
+            destination_amount, fromWalletId, toWalletId, description, parts FROM transactions
         WHERE userId = :userId AND isDeleted = 0 AND timestamp BETWEEN :start AND :end
     """)
     suspend fun getEntriesBetween(userId: String, start: Long, end: Long): List<SavedEntryRow>

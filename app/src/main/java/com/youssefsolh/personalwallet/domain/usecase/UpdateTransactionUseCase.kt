@@ -5,6 +5,7 @@ import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.debitCardWalletId
+import com.youssefsolh.personalwallet.domain.model.isPaidByOthers
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.util.LocalDays
@@ -27,12 +28,15 @@ class UpdateTransactionUseCase @Inject constructor(
      * [received] is what has arrived in a wallet with another currency. When it is null nobody has
      * said that, and it is worked out: at the rate the transfer was recorded at while its wallets
      * stay the same, otherwise at the current one.
+     *
+     * [isShared] is for [SharedExpenseUseCase], which changes the debts of a shared expense with it.
      */
     suspend operator fun invoke(
         oldTransaction: Transaction,
         newTransaction: Transaction,
         fee: BigDecimal? = null,
-        received: BigDecimal? = null
+        received: BigDecimal? = null,
+        isShared: Boolean = false
     ): Result<Unit> = resultOf {
         transactionRunner.runInTransaction {
             // Reverse what is actually stored, not what the UI last saw
@@ -43,6 +47,7 @@ class UpdateTransactionUseCase @Inject constructor(
                 )
 
             stored.requireNotElsewhere()
+            if (!isShared) listOf(stored, newTransaction).forEach { it.requireNotShared() }
             val storedFee = fees.of(stored)
             balanceUpdater.withoutOverdrawingGoals(stored, newTransaction) {
                 changeFee(storedFee, change(stored, newTransaction, received), fee ?: storedFee?.amount ?: BigDecimal.ZERO)
@@ -67,7 +72,9 @@ class UpdateTransactionUseCase @Inject constructor(
 
     /** Returns what is stored now. */
     private suspend fun change(stored: Transaction, newTransaction: Transaction, received: BigDecimal? = null): Transaction {
-        val walletsUnchanged = stored.type == newTransaction.type &&
+        // Without a wallet only the user knows the currency
+        val currency = if (newTransaction.isPaidByOthers) newTransaction.originalCurrency else stored.originalCurrency
+        val walletsUnchanged = stored.type == newTransaction.type && currency == stored.originalCurrency &&
             stored.fromWalletId == newTransaction.fromWalletId &&
             stored.toWalletId == newTransaction.toWalletId
         // Within one currency nothing else can arrive than what has left
@@ -99,7 +106,7 @@ class UpdateTransactionUseCase @Inject constructor(
         } else {
             // Other wallets, other currencies: convert again at current rates, unless the user knows what arrived
             balanceUpdater.prepare(
-                newTransaction.copy(destinationAmount = arrived, originalCurrency = stored.originalCurrency)
+                newTransaction.copy(destinationAmount = arrived, originalCurrency = currency)
             )
         }
 
