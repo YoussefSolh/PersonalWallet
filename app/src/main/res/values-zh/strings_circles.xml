@@ -57,6 +57,7 @@
 
     <!-- The list of the one who keeps it for all -->
     <string name="circle_list_title">付款情况</string>
+    <string name="circle_list_note">其他人支付的钱不属于你，即使暂时由你保管，也不会计入你的钱包。</string>
     <string name="circle_gets">本轮领取人：%1$s</string>
     <string name="circle_gets_nobody">这一轮还没有人领取。</string>
     <string name="circle_hand_over">标记为已交付</string>

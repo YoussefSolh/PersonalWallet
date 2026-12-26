@@ -42,7 +42,7 @@ class LoanUseCaseTest {
         UndoDeleteTransactionUseCase(store.transactionRepository, updater, store.runner), store.runner
     )
     private val answer = AnswerBillUseCase(store.recurringRepository, store.walletRepository, add, store.runner, useCase)
-    private val undoAnswer = UndoAddedBillUseCase(answer, UndoSavedEntryUseCase(store.transactionRepository, delete, updater, store.runner), store.runner, useCase)
+    private val undoAnswer = UndoAddedBillUseCase(answer, UndoSavedEntryUseCase(store.transactionRepository, delete, updater, store.runner), store.runner, store.recurringRepository, useCase)
     private val addDue = AddDueTransactionsUseCase(store.recurringRepository, store.walletRepository, add, store.runner, FakeDailyWork())
 
     private val now = at("2026-01-15")

@@ -57,6 +57,7 @@
 
     <!-- The list of the one who keeps it for all -->
     <string name="circle_list_title">Кто заплатил</string>
+    <string name="circle_list_note">Взносы других — не ваши деньги, даже пока они у вас. В ваших кошельках они не учитываются.</string>
     <string name="circle_gets">Деньги получает: %1$s</string>
     <string name="circle_gets_nobody">Эта очередь пока ничья.</string>
     <string name="circle_hand_over">Отметить как переданные</string>

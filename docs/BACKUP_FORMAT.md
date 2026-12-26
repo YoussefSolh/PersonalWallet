@@ -183,7 +183,7 @@ has nothing to do with that of the lock, and `timestamp` the time of the backup.
   what was paid for all. The debts that came from it name it in `expenseId`. One without a wallet was paid by somebody else, and its
   currency is in `originalCurrency`.
 - In `recurring`, `isSubscription` marks what the user calls a subscription, `trialEndsOn` is the last day that costs nothing, and
-  `previousAmount` what it cost before the day `amountChangedOn`.
+  `previousAmount` what it cost before `amountChangedOn`, the first day on which it costs its `amount`.
 - `circles` are groups in which everybody pays `contribution` in each round, and one place gets all of it. `circleMembers` has one
   record for each share, with the round in which it gets the money as its `place`, and `isMe` for the user's own. `circlePayments`
   says what a share has paid or got.

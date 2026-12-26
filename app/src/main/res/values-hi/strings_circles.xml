@@ -57,6 +57,7 @@
 
     <!-- The list of the one who keeps it for all -->
     <string name="circle_list_title">किसने दिया</string>
+    <string name="circle_list_note">बाकी लोग जो देते हैं, वह आपका पैसा नहीं है, भले ही वह आपके पास रखा हो। इसे आपके वॉलेट में नहीं गिना जाता।</string>
     <string name="circle_gets">रकम मिलेगी: %1$s</string>
     <string name="circle_gets_nobody">यह बारी अभी किसी की नहीं है।</string>
     <string name="circle_hand_over">दे दिया गया, ऐसा दर्ज करें</string>

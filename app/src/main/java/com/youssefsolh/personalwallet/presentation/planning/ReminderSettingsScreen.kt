@@ -183,6 +183,7 @@ fun ReminderSettingsContent(state: ReminderSettingsUiState, actions: ReminderSet
             ChoiceRow(R.string.reminders_time, timeText(settings.morningTime)) { dialog = ReminderDialog.MORNING_TIME }
             HorizontalDivider()
             KindSwitch(ReminderKind.LOW_BALANCE, R.string.reminders_low_balance, R.string.reminders_low_balance_message, state, actions)
+            KindSwitch(ReminderKind.RUNS_SHORT, R.string.short_title, R.string.reminders_short_message, state, actions)
             HorizontalDivider()
             KindSwitch(ReminderKind.ADDED, R.string.reminders_added, R.string.reminders_added_message, state, actions)
             HorizontalDivider()

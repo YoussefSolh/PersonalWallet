@@ -68,6 +68,7 @@ class ReminderSettingsViewModel @Inject constructor(
             ReminderKind.DEBTS -> it.copy(debts = isOn)
             ReminderKind.CARDS, ReminderKind.CARDS_QUIET, ReminderKind.CARDS_URGENT -> it.copy(card = it.card.copy(isOn = isOn))
             ReminderKind.LOW_BALANCE -> it.copy(lowBalance = isOn)
+            ReminderKind.RUNS_SHORT -> it.copy(runsShort = isOn)
             ReminderKind.ADDED -> it.copy(added = isOn)
             ReminderKind.EVENING -> it.copy(evening = isOn)
         }
@@ -118,6 +119,7 @@ fun ReminderSettings.isOn(kind: ReminderKind): Boolean = when (kind) {
     ReminderKind.DEBTS -> debts
     ReminderKind.CARDS, ReminderKind.CARDS_QUIET, ReminderKind.CARDS_URGENT -> card.isOn
     ReminderKind.LOW_BALANCE -> lowBalance
+    ReminderKind.RUNS_SHORT -> runsShort
     ReminderKind.ADDED -> added
     ReminderKind.EVENING -> evening
 }

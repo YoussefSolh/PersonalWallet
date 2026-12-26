@@ -57,6 +57,7 @@
 
     <!-- The list of the one who keeps it for all -->
     <string name="circle_list_title">Qui a payé</string>
+    <string name="circle_list_note">Ce que versent les autres n\'est pas votre argent, même tant que vous le gardez. Vos portefeuilles n\'en tiennent pas compte.</string>
     <string name="circle_gets">Reçoit l\'argent : %1$s</string>
     <string name="circle_gets_nobody">Personne n\'a encore ce tour.</string>
     <string name="circle_hand_over">Marquer comme remis</string>

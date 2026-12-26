@@ -120,5 +120,9 @@ object CircleSampleData {
         book = own.book, money = CircleMoney.PAY_IN, round = 4, unit = unit, wallets = SampleData.wallets.filter { it.currency == "USD" },
         wallet = SampleData.wallets.first(), amount = "100", day = today, isLoading = false
     )
-    val getPot = payIn.copy(book = own("Colleagues", 4).paid("me", 1, 2, 3), money = CircleMoney.GET_POT, amount = "600", isKeptBack = true)
+
+    /** A week later, on the day of the turn. */
+    val getPot = payIn.copy(
+        book = own.book!!.paid("me", 4), money = CircleMoney.GET_POT, round = 5, amount = "600", day = today + 7, isKeptBack = true
+    )
 }

@@ -57,6 +57,7 @@
 
     <!-- The list of the one who keeps it for all -->
     <string name="circle_list_title">Siapa yang sudah membayar</string>
+    <string name="circle_list_note">Setoran orang lain bukan uang Anda, meskipun sedang Anda pegang. Uang itu tidak dihitung di dompet Anda.</string>
     <string name="circle_gets">Penerima uang: %1$s</string>
     <string name="circle_gets_nobody">Belum ada yang mendapat giliran ini.</string>
     <string name="circle_hand_over">Tandai sudah diserahkan</string>

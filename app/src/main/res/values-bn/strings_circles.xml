@@ -57,6 +57,7 @@
 
     <!-- The list of the one who keeps it for all -->
     <string name="circle_list_title">কে জমা দিয়েছেন</string>
+    <string name="circle_list_note">অন্যরা যা জমা দেন তা আপনার টাকা নয়, আপনার কাছে থাকলেও নয়। এটি আপনার ওয়ালেটে ধরা হয় না।</string>
     <string name="circle_gets">টাকা পাবেন: %1$s</string>
     <string name="circle_gets_nobody">এই পালা এখনও কারও নয়।</string>
     <string name="circle_hand_over">হস্তান্তর হয়েছে বলে চিহ্নিত করুন</string>
