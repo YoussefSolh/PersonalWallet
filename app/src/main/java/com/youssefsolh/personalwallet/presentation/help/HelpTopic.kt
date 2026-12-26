@@ -10,7 +10,6 @@ import com.youssefsolh.personalwallet.R
 enum class HelpTopic(@StringRes val question: Int, @StringRes val answer: Int, @StringRes vararg val names: Int) {
     MISTAKE(R.string.help_mistake_question, R.string.help_mistake_answer, R.string.action_undo),
     SENTENCE(R.string.help_sentence_question, R.string.help_sentence_answer, R.string.sentence_open, R.string.sentence_example, R.string.sentence_fill_in),
-    RECEIPT(R.string.help_receipt_question, R.string.help_receipt_answer),
     SPLIT(R.string.help_split_question, R.string.help_split_answer, R.string.split_action),
     SHARED(R.string.help_shared_question, R.string.help_shared_answer, R.string.share_action, R.string.share_other_paid),
     BALANCE(R.string.help_balance_question, R.string.help_balance_answer, R.string.wallet_menu_edit),
@@ -57,7 +56,6 @@ enum class HelpTopic(@StringRes val question: Int, @StringRes val answer: Int, @
         get() = when (this) {
             SENTENCE -> Feature.SENTENCES
             ASK -> Feature.QUESTIONS
-            RECEIPT -> Feature.RECEIPTS
             else -> null
         }
 

@@ -51,7 +51,6 @@
         <item>Revoyez une année entière dans Rapports et partagez-la en image, avec ou sans montants.</item>
     </string-array>
     <string name="whats_new_ask">Posez une question sur votre argent, par exemple\u00a0: «\u00a0Combien ai-je dépensé en courses le mois dernier ?\u00a0» L\'application montre ce qu\'elle a compris, et vous pouvez le modifier.</string>
-    <string name="whats_new_receipt">Ajoutez la photo d\'un reçu à une dépense, et l\'application propose le montant et le jour qu\'elle y trouve. Elle ne remplit rien d\'elle-même.</string>
     <string-array name="whats_new_0_7_0">
         <item>Une transaction récurrente peut indiquer la carte de débit avec laquelle elle est payée, comme toute autre transaction.</item>
         <item>Filtrez vos transactions par carte de débit.</item>
