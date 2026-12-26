@@ -14,7 +14,7 @@ name: Release build
 #            (docs/play/publishing.md). There is no key for it: Google believes GitHub's word.
 #   release  drafts the GitHub release. This is the only job that may write to the repository.
 #
-# The key is in four secrets of the environment "release":
+# The key is in four repository secrets (the repository is private on the Free plan, which has no environments):
 #   RELEASE_KEYSTORE_BASE64  the upload keystore, base64-encoded
 #   RELEASE_STORE_PASSWORD   keystore password
 #   RELEASE_KEY_ALIAS        key alias
@@ -192,11 +192,10 @@ jobs:
 
   sign:
     needs: build
-    if: github.event_name == 'push' || inputs.publish != 'none'
+    if: (github.event_name == 'push' || inputs.publish != 'none') && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # Its rules are in the repository's settings: only main and v* tags, and only after the owner's approval
-    environment: release
+    # No environment: the Free plan has none for private repositories. Only main and v* tags get the key, by the if above
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -228,7 +227,7 @@ jobs:
             [ -n "${!name}" ] || missing="$missing $name"
           done
           if [ -n "$missing" ]; then
-            echo "::error::Missing in the environment 'release':$missing"
+            echo "::error::Missing repository secrets:$missing"
             exit 1
           fi
 
