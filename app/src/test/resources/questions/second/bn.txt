@@ -1,0 +1,142 @@
+// The second exam, written by others who had not seen the rules, after the first one. See docs/DECISIONS.md for its result.
+@language bn
+@zone Asia/Dhaka
+@now 2026-11-11T08:40
+@week saturday
+@currency BDT
+@dates day-first
+@wallet cash BDT ক্যাশ
+@wallet bkash BDT বিকাশ
+@wallet brac BDT ব্র্যাক ব্যাংক
+@wallet payoneer USD পেওনিয়ার
+@card visa ভিসা কার্ড
+@category bazar বাজার
+@category restaurant রেস্টুরেন্ট ও ক্যাফে
+@category transport রিকশা ও সিএনজি
+@category rent বাসা ভাড়া
+@category utility বিদ্যুৎ ও গ্যাস
+@category internet ইন্টারনেট বিল
+@category flexi ফ্লেক্সিলোড
+@category medicine ওষুধ ও ডাক্তার
+@category study পড়াশোনা
+@category clothes জামাকাপড়
+@category cosmetics প্রসাধনী
+@category fun ঘোরাঘুরি ও বিনোদন
+@category charity দান ও যাকাত
+@category gift উপহার
+@category maid কাজের বুয়া
+@category +salary বেতন
+@category +tuition টিউশনি
+@category +remittance রেমিট্যান্স
+@tag কক্সবাজার ট্যুর
+@tag ছোট বোনের বিয়ে
+@tag নতুন ফ্ল্যাট
+@person করিম ভাই
+@person নাসরিন
+@person তানভীর
+@description ফুডপান্ডা
+@description চা
+@description উবার
+@description কোচিং
+@description দুধ
+
+এই মাসে বাজারে কত খরচ হলো? | sum category=bazar when=2026-11
+আজকে কত টাকা খরচ করলাম | sum when=2026-11-11
+গতকাল রিকশায় কত গেছে | sum category=transport when=2026-11-10
+গত মাসে মোট কত খরচ হয়েছে? | sum when=2026-10
+গত সপ্তাহে বাজার খরচ কত ছিল | sum category=bazar when=2026-10-31..2026-11-06
+এই সপ্তায় রেস্টুরেন্টে কত টাকা উড়ালাম | sum category=restaurant when=2026-11-07..2026-11-13
+সেপ্টেম্বরে বিদ্যুৎ বাবদ কত দিয়েছি? | sum category=utility when=2026-09
+গ্যাসের পেছনে এ বছর কত গেল | sum category=utility when=2026
+ওষুধ কিনতে গত ৩ মাসে কত লাগলো | sum category=medicine when=2026-08-12..2026-11-11
+আম্মার ওষুধের জন্য অক্টোবরে কত খরচ হয়েছে? | sum category=medicine words="আম্মা" when=2026-10
+বাসা ভাড়া বাবদ জানুয়ারি থেকে কত দিলাম | sum category=rent when=2026-01-01..2026-11-11
+ফ্লেক্সিলোডে এই মাসে কত গেল ভাই | sum category=flexi when=2026-11
+গত বছর ইন্টারনেট বিল মোট কত দিয়েছি? | sum category=internet when=2025
+পড়াশোনার পেছনে জুলাই মাসে কত টাকা খরচ হয়েছিল | sum category=study when=2026-07
+জামাকাপড়ে এ বছর এখন পর্যন্ত কত খরচ করেছি? | sum category=clothes when=2026-01-01..2026-11-11
+প্রসাধনীতে গত ছয় মাসে কত গেল | sum category=cosmetics when=2026-05-12..2026-11-11
+১৬ ডিসেম্বর কত টাকা খরচ করেছিলাম? | sum when=2025-12-16
+৩/১১ তারিখে কত খরচ হইছে | sum when=2026-11-03
+শুক্রবারে বাজারে কত লাগছিল | sum category=bazar when=2026-11-06
+১ থেকে ৭ নভেম্বর পর্যন্ত মোট খরচ কত | sum when=2026-11-01..2026-11-07
+গত ১০ দিনে চায়ের পেছনে কত গেছে | sum words="চা" when=2026-11-02..2026-11-11
+ফুডপান্ডায় গত মাসে কত টাকা খরচ করছি | sum words="ফুডপান্ডা" when=2026-10
+উবারে কত খরছ হয়েছে এই মাসে | sum words="উবার" when=2026-11
+দারাজে ২০২৫ সালে মোট কত টাকা খরচ করেছি? | sum words="দারাজ" when=2025
+কক্সবাজার ট্যুরে সব মিলিয়ে কত খরচ হলো? | sum tag="কক্সবাজার ট্যুর"
+ছোট বোনের বিয়েতে জামাকাপড়ে কত গেছে | sum tag="ছোট বোনের বিয়ে" category=clothes
+নতুন ফ্ল্যাটের জন্য এ বছর কত টাকা গেল | sum tag="নতুন ফ্ল্যাট" when=2026
+বিকাশ থেকে এই সপ্তাহে কত খরচ করলাম? | sum wallet=bkash when=2026-11-07..2026-11-13
+ভিসা কার্ডে গত মাসে কত টাকা খরচ হইছে | sum card=visa when=2026-10
+ক্যাশ থেকে আজ কত খরচ করেছি | sum wallet=cash when=2026-11-11
+ব্র্যাক ব্যাংক থেকে আগস্টে কত খরচ হয়েছে | sum wallet=brac when=2026-08
+গত মাসে বেতন কত পেয়েছি? | sum income category=salary when=2026-10
+টিউশনি থেকে এ বছর কত টাকা পেলাম | sum income category=tuition when=2026
+এই মাসে মোট আয় কত? | sum income when=2026-11
+রেমিট্যান্স গত এক বছরে কত এসেছে | sum income category=remittance when=2025-11-12..2026-11-11
+২০২৪ সালে আমার আয় কত ছিল | sum income when=2024
+বিকাশে এখন কত টাকা আছে? | balance wallet=bkash
+আমার সব অ্যাকাউন্ট মিলিয়ে কত টাকা আছে | balance
+ব্র্যাক ব্যাংকের ব্যালেন্স কত | balance wallet=brac
+পেওনিয়ারে কত ডলার আছে | balance wallet=payoneer
+করিম ভাইয়ের কাছে আমি কত টাকা পাই? | balance person="করিম ভাই"
+নাসরিন আমার কাছে কত পাবে | balance person="নাসরিন"
+তানভীরের সাথে কত টাকার হিসাব বাকি | balance person="তানভীর"
+এই মাসের বাজেটে আর কত টাকা আছে? | budget-left
+বাজারের বাজেট কত বাকি আছে | budget-left category=bazar
+ঘোরাঘুরির বাজেট থেকে আর কত খরচ করতে পারবো? | budget-left category=fun
+আজকে রেস্টুরেন্টের বাজেটের কত টাকা বাকি আছে | budget-left category=restaurant
+গত মাসের চেয়ে এই মাসে কি বেশি খরচ করেছি? | compare when=2026-11 with=2026-10
+অক্টোবরে বাজার খরচ কি সেপ্টেম্বরের চেয়ে কম ছিল | compare category=bazar when=2026-10 with=2026-09
+গত বছরের তুলনায় এ বছর আয় কেমন? | compare income when=2026 with=2025
+বিদ্যুতের খরচ এ মাসে আগের মাসের তুলনায় কত বাড়লো | compare category=utility when=2026-11 with=2026-10
+এই সপ্তাহের খরচ আগের সপ্তাহের সাথে তুলনা করো | compare when=2026-11-07..2026-11-13 with=2026-10-31..2026-11-06
+গড়ে প্রতিদিন কত টাকা খরচ হয় আমার | average per=day
+প্রতি মাসে গড়ে বাজারে কত লাগে? | average category=bazar per=month
+গড়ে রিক্সায় কত খরচ করি আমি | average category=transport per=month
+এ বছর মাসে গড়ে কত আয় করেছি | average income per=month when=2026
+রেস্টুরেন্টে প্রতিবার গড়ে কত খরচ হয়? | average category=restaurant per=entry
+গত মাসে সপ্তাহে গড়ে কত খরচ ছিল | average per=week when=2026-10
+গত ৩০ দিনে দৈনিক গড় খরচ কত | average per=day when=2026-10-13..2026-11-11
+সবচেয়ে বড় খরচ কত টাকার ছিল এই মাসে? | biggest when=2026-11
+গত বছর উপহারে সবচেয়ে বড় খরচ কত ছিল | biggest category=gift when=2025
+আমার সবচেয়ে বড় লেনদেন কত টাকার? | biggest any
+এ বছর একবারে সবচেয়ে বেশি কত টাকা আয় হয়েছে | biggest income when=2026
+বাজারে একবারে সবচেয়ে বেশি কত খরচ করেছি | biggest category=bazar
+এই মাসে কয়টা লেনদেন হয়েছে? | number any when=2026-11
+সিএনজিতে কয়বার চড়ছি গত মাসে | number category=transport when=2026-10
+ফুডপান্ডায় কতবার অর্ডার দিলাম এ বছর | number words="ফুডপান্ডা" when=2026
+ডাক্তার বাবদ এই বছর কয়বার খরচ হয়েছে | number category=medicine when=2026
+গতকাল কয়টা খরচ ছিল | number when=2026-11-10
+ভিসা কার্ড দিয়ে অক্টোবরে কতবার খরচ করেছি? | number card=visa when=2026-10
+দান করেছি কত টাকা এই বছর | sum category=charity when=2026
+যাকাত বাবদ গত বছর কত দিয়েছি? | sum category=charity when=2025
+কাজের বুয়াকে অক্টোবর মাসে কত দিলাম | sum category=maid when=2026-10
+উপহার কিনতে গত ডিসেম্বরে কত লেগেছিল | sum category=gift when=2025-12
+বিনোদনে গত ১৫ দিনে কত গেছে | sum category=fun when=2026-10-28..2026-11-11
+সিগারেটে গত মাসে কত টাকা নষ্ট করলাম? | sum words="সিগারেট" when=2026-10
+দুধের জন্য এই মাসে কত টাকা দিয়েছি | sum words="দুধ" when=2026-11
+আসসালামু আলাইকুম, একটু বলবেন গত মাসে ক্যাফেতে আমার কত খরচ হয়েছে? | sum category=restaurant when=2026-10
+রবিবার কত টাকা খরচ হয়েছিল | sum when=2026-11-08
+আগস্ট থেকে কোচিংয়ে কত দিলাম | sum words="কোচিং" when=2026-08-01..2026-11-11
+বাজার খরচ জুন ২০২৫ | sum category=bazar when=2025-06
+মাসের শুরু থেকে আজ পর্যন্ত কত খরচ হয়েছে | sum when=2026-11-01..2026-11-11
+১৫ অক্টোবর থেকে ৩১ অক্টোবর কত খরচ হয়েছে? | sum when=2026-10-15..2026-10-31
+গত পরশু ওষুধে কত গেল | sum category=medicine when=2026-11-09
+বিকাশ দিয়ে এ মাসে কত টাকার বাজার করলাম | sum wallet=bkash category=bazar when=2026-11
+রিকশা ভাড়া ৬০ টাকা | none
+আগামী মাসে বেতন কত পাবো? | none
+গত মাসের শেষে বিকাশে কত টাকা ছিল | none
+কোন খাতে আমার সবচেয়ে বেশি টাকা যায়? | none
+এই সপ্তাহের সব খরচের তালিকা দাও | none
+বাজার আর বাসা ভাড়া মিলে গত মাসে কত গেল | none
+বাসা ভাড়া বাদে এই মাসে কত খরচ হলো | none
+গত শীতে জামাকাপড়ে কত খরচ হয়েছিল? | none
+১০০০ টাকার বেশি খরচ কয়টা আছে | none
+সবচেয়ে ছোট খরচ কত টাকার | none
+এক ডলারে এখন কত টাকা? | none
+কার কাছে আমি টাকা পাই | none
+এত টাকা খরচ হয় কেন আমার | none
+ইসলামী ব্যাংকে আমার কত টাকা আছে | none
+২০ অক্টোবরের আগে কত খরচ করেছি | none

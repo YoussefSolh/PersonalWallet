@@ -82,7 +82,8 @@ fun rememberAskWording(): SentenceWording? {
 fun AskScreen(text: String, onNavigateBack: () -> Unit, onOpen: (Any) -> Unit, viewModel: AskViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val wording = rememberAskWording()
-    LaunchedEffect(Unit) { viewModel.start(text, wording) }
+    // The language of the app can change while the page is open, to one in which it can't be asked
+    LaunchedEffect(wording == null) { if (wording == null) onNavigateBack() else viewModel.start(text, wording) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onShown() }
     AskContent(
         state = state,
