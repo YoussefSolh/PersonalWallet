@@ -4,7 +4,10 @@ import com.youssefsolh.personalwallet.data.local.dao.AttachmentDao
 import com.youssefsolh.personalwallet.data.local.dao.BudgetDao
 import com.youssefsolh.personalwallet.data.local.dao.CategoryDao
 import com.youssefsolh.personalwallet.data.local.dao.CurrencyDao
+import com.youssefsolh.personalwallet.data.local.dao.BelongingDao
 import com.youssefsolh.personalwallet.data.local.dao.DebitCardDao
+import com.youssefsolh.personalwallet.data.local.dao.LoanDao
+import com.youssefsolh.personalwallet.data.local.dao.SavingsCircleDao
 import com.youssefsolh.personalwallet.data.local.dao.OwnerDao
 import com.youssefsolh.personalwallet.data.local.dao.PersonDebtDao
 import com.youssefsolh.personalwallet.data.local.dao.RecurringTransactionDao
@@ -28,13 +31,16 @@ class UserDataRepositoryImpl @Inject constructor(
     private val personDebtDao: PersonDebtDao,
     private val attachmentDao: AttachmentDao,
     private val debitCardDao: DebitCardDao,
+    private val savingsCircleDao: SavingsCircleDao,
+    private val loanDao: LoanDao,
+    private val belongingDao: BelongingDao,
     private val ownerDao: OwnerDao
 ) : UserDataRepository {
 
     override suspend fun countWallets(owner: String): Int = walletDao.countWallets(owner)
 
     override suspend fun hasRecords(owner: String): Boolean =
-        countWallets(owner) > 0 || personDebtDao.countDebts(owner) > 0
+        countWallets(owner) > 0 || ownerDao.hasRecordsWithoutWallet(owner)
 
     override suspend fun lastChanges(): Map<String, Long> = ownerDao.lastChanges().associate { it.owner to it.lastChange }
 
@@ -56,6 +62,13 @@ class UserDataRepositoryImpl @Inject constructor(
         personDebtDao.reassignPayments(fromOwners, toOwner)
         attachmentDao.reassignUser(fromOwners, toOwner)
         debitCardDao.reassignUser(fromOwners, toOwner)
+        savingsCircleDao.reassignCircles(fromOwners, toOwner)
+        savingsCircleDao.reassignMembers(fromOwners, toOwner)
+        savingsCircleDao.reassignPayments(fromOwners, toOwner)
+        loanDao.reassignLoans(fromOwners, toOwner)
+        loanDao.reassignPayments(fromOwners, toOwner)
+        belongingDao.reassignBelongings(fromOwners, toOwner)
+        belongingDao.reassignValues(fromOwners, toOwner)
     }
 
     override suspend fun deleteAllData(owner: String) {
@@ -68,6 +81,13 @@ class UserDataRepositoryImpl @Inject constructor(
         personDebtDao.deleteAllPaymentsForUser(owner)
         attachmentDao.deleteAllForUser(owner)
         debitCardDao.deleteAllForUser(owner)
+        savingsCircleDao.deleteAllCirclesForUser(owner)
+        savingsCircleDao.deleteAllMembersForUser(owner)
+        savingsCircleDao.deleteAllPaymentsForUser(owner)
+        loanDao.deleteAllLoansForUser(owner)
+        loanDao.deleteAllPaymentsForUser(owner)
+        belongingDao.deleteAllBelongingsForUser(owner)
+        belongingDao.deleteAllValuesForUser(owner)
     }
 
     override suspend fun deleteEverything() {

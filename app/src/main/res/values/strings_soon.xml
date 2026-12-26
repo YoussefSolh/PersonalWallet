@@ -1,0 +1,73 @@
+<!-- The warning before money runs short, and subscriptions -->
+<resources>
+    <!-- A page, a switch in the settings and a group of notifications. Not certain, so "may" -->
+    <string name="short_title">Money may run short</string>
+    <!-- %1$s: the name of an account -->
+    <string name="short_zero">%1$s may fall below zero</string>
+    <!-- %1$s: the name of an account in which there will be less than the user wants to keep -->
+    <string name="short_low">%1$s may get low</string>
+    <!-- All accounts for everyday spending in one currency. %1$s: its code, such as EUR -->
+    <string name="short_everyday">Your everyday money in %1$s may fall below zero</string>
+    <!-- %1$s: a date, %2$s: an amount -->
+    <string name="short_missing">Missing on %1$s: %2$s</string>
+    <!-- %1$s: a date, %2$s: an amount -->
+    <string name="short_missing_low">Below what you want to keep, on %1$s: %2$s</string>
+    <!-- More is missing some days later. %1$s: a date, %2$s: an amount -->
+    <string name="short_worst">Largest gap on %1$s: %2$s</string>
+    <!-- %1$s: names of payments -->
+    <string name="short_cause">Planned that day: %1$s</string>
+    <string name="short_doubtful">In the last two months, money came in before that day. It is not planned, so it is not counted. A recurring income is counted.</string>
+    <!-- %1$s: the code of a currency -->
+    <string name="short_together">No account is set for some of these payments, so all everyday money in %1$s counts together.</string>
+    <!-- On the page when all is well -->
+    <string name="short_none">With what is planned, no account falls below zero in the next five weeks.</string>
+    <string name="short_explained">Only what is planned for the next five weeks counts: recurring transactions, card bills with a due day, debts you have to pay back and transactions with a later date. Everyday spending is not included.</string>
+    <string name="forecast_weeks">The next five weeks, day by day</string>
+    <string name="short_load_failed">Couldn\'t look at what is planned.</string>
+    <string name="reminders_short_message">Tells you quietly, once, when planned payments may take an account below zero or below what you want to keep there</string>
+    <string name="notify_locked_short">An account may run short of money</string>
+    <string name="notify_locked_trial">A free trial ends soon</string>
+    <!-- %1$s: an amount -->
+    <string name="subs_per_month">%1$s per month</string>
+    <!-- %1$s: an amount -->
+    <string name="subs_per_year">%1$s per year</string>
+    <!-- %1$s and %2$s: the old and the new price, %3$s: a date -->
+    <string name="subs_price_changed">From %1$s to %2$s since %3$s</string>
+    <!-- %1$s: a date -->
+    <string name="subs_trial_until">Free until %1$s</string>
+    <!-- A notification. %1$s: the name of a subscription -->
+    <string name="subs_trial_ends">Free trial ends: %1$s</string>
+    <!-- %1$s: a date, %2$s: the price -->
+    <string name="subs_trial_then">Last free day: %1$s. After that it costs %2$s.</string>
+    <string name="subs_suggested">Could be subscriptions</string>
+    <!-- Two buttons below a recurring expense that may be a subscription -->
+    <string name="subs_yes">Subscription</string>
+    <string name="subs_no">Not a subscription</string>
+    <!-- The user has paid something else than the usual price. %1$s: an amount -->
+    <string name="subs_other_price">Paid last: %1$s</string>
+    <string name="subs_use_price">Use as the new price</string>
+    <!-- A button: the user has cancelled the subscription -->
+    <string name="subs_end">Mark as cancelled</string>
+    <string name="cd_subs_end">Mark as cancelled: %1$s</string>
+    <!-- After the button. %1$s: the name of a subscription -->
+    <string name="subs_ended">Ended: %1$s</string>
+    <string name="subs_ended_title">Ended</string>
+    <string name="subs_marked">Now a subscription: %1$s</string>
+    <string name="subs_declined">No longer suggested: %1$s</string>
+    <!-- %1$s: an amount -->
+    <string name="subs_new_price">New price: %1$s</string>
+    <string name="subs_empty_title">No subscriptions yet</string>
+    <string name="subs_empty_message">Mark a recurring expense as a subscription, and you see here what all of them cost.</string>
+    <string name="subs_add">Add a subscription</string>
+    <string name="subs_explained">A year has 52 weeks here. Subscriptions in a free trial are counted at the price that follows. Paused and ended ones are not counted.</string>
+    <string name="subs_load_failed">Couldn\'t load your subscriptions.</string>
+    <string name="subs_change_failed">Couldn\'t save this.</string>
+    <!-- Below a switch in the form of a recurring expense -->
+    <string name="subs_switch_message">Shows it with your other subscriptions, with what they cost in a year</string>
+    <string name="subs_trial_label">Last day of the free trial (optional)</string>
+    <string name="subs_trial_none">No free trial</string>
+    <string name="subs_trial_remove">Remove free trial</string>
+    <string name="subs_trial_error">The next payment has to come after the free trial.</string>
+    <!-- In the form of a bill that is a subscription -->
+    <string name="subs_bill_price">With another amount, the subscription has a new price from now on.</string>
+</resources>

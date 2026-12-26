@@ -53,6 +53,15 @@ interface TransactionDao {
     """)
     fun getDebtTransactions(userId: String): Flow<List<TransactionEntity>>
 
+    /** Whether a loan that is still there names it as the interest of a payment. */
+    @Query("""
+        SELECT EXISTS (
+            SELECT 1 FROM loan_payments JOIN loans ON loans.id = loan_payments.loanId
+            WHERE interestTransactionId = :id AND loan_payments.userId = :userId AND loans.isDeleted = 0
+        )
+    """)
+    suspend fun isInterestOfLoan(userId: String, id: String): Boolean
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertTransaction(transaction: TransactionEntity)
 

@@ -8,7 +8,7 @@ class BackedUpRemindersTest {
 
     private val chosen = ReminderSettings(
         bills = false, debts = false, card = CardReminderPlan(untilPaid = true, daysBefore = setOf(14, 0), kind = AlertKind.QUIET), daysBefore = 7,
-        added = false, lowBalance = false, evening = true, morningTime = 0, eveningTime = 1439
+        added = false, lowBalance = false, runsShort = false, evening = true, morningTime = 0, eveningTime = 1439
     )
     private val backup = BackupData(emptyList(), emptyList(), emptyList(), reminders = BackedUpReminders.of(chosen), timestamp = 1L)
 

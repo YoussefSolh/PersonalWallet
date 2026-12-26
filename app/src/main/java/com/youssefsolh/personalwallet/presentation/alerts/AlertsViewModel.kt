@@ -83,7 +83,9 @@ class AlertsViewModel @Inject constructor(
         val subjects = alerts.list.map { it.subject }
         notifier.keepOnly(
             cardIds = subjects.filterIsInstance<Alert.Subject.CardBill>().map { it.bill.card.id }.toSet(),
-            lowAccountIds = subjects.filterIsInstance<Alert.Subject.LowBalance>().map { it.account.id }.toSet()
+            lowAccountIds = subjects.filterIsInstance<Alert.Subject.LowBalance>().map { it.account.id }.toSet(),
+            shortIds = subjects.filterIsInstance<Alert.Subject.RunsShort>().map { it.shortfall.subject.id }.toSet(),
+            trialIds = subjects.filterIsInstance<Alert.Subject.Trial>().map { it.rule.id }.toSet()
         )
     }
 

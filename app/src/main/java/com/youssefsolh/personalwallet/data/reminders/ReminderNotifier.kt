@@ -23,6 +23,7 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
+import com.youssefsolh.personalwallet.domain.shortfall.Shortfall
 import com.youssefsolh.personalwallet.presentation.cards.PayCardRoute
 import com.youssefsolh.personalwallet.presentation.planning.entryName
 import com.youssefsolh.personalwallet.presentation.planning.ruleName
@@ -156,9 +157,14 @@ class ReminderNotifier @Inject constructor(
      * Shows the one that speaks of several things without naming them. What it spoke of before and was not dealt with
      * belongs to it still.
      */
-    private fun renewShared(tag: String, new: List<String>, build: (ids: List<String>) -> NotificationCompat.Builder) {
+    private fun renewShared(
+        tag: String,
+        new: List<String>,
         // Another bill of the same card takes the place of the older one
-        val ids = (new + shared(tag)?.let { ReminderNotifications.idsIn(it.notification) }.orEmpty()).distinctBy { it.substringBeforeLast('/') }
+        isSame: (id: String) -> String = { it.substringBeforeLast('/') },
+        build: (ids: List<String>) -> NotificationCompat.Builder
+    ) {
+        val ids = (new + shared(tag)?.let { ReminderNotifications.idsIn(it.notification) }.orEmpty()).distinctBy(isSame)
         renew(tag, build(ids))
     }
 
@@ -176,6 +182,8 @@ class ReminderNotifier @Inject constructor(
             tag == ALL_CARDS -> post(tag, notifications.lockedCards(rest, groupOf(shown)))
             tag == ALL_BILLS -> post(tag, notifications.lockedBills(rest))
             tag == ALL_LOW -> post(tag, notifications.lockedLowBalance(rest))
+            tag == ALL_SHORT -> post(tag, notifications.lockedRunsShort(rest))
+            tag == ALL_TRIALS -> post(tag, notifications.lockedTrials(rest))
         }
     }
 
@@ -205,6 +213,32 @@ class ReminderNotifier @Inject constructor(
             val limit = account.lowBalance ?: continue
             renew(LOW + account.id, notifications.lowBalance(account, names.money(account.balance, account.unit), names.money(limit, account.unit)))
         }
+        return true
+    }
+
+    /** Tells where money will run short. False when the phone does not let it through. */
+    suspend fun showRunsShort(shortfalls: List<Shortfall>): Boolean {
+        if (!isAllowed() || ReminderKind.RUNS_SHORT in blockedKinds()) return false
+        val notifications = ReminderNotifications(context, hasDrawnIcons())
+        if (isLocked()) {
+            renewShared(ALL_SHORT, shortfalls.map { it.subject.id }, isSame = { it }) { notifications.lockedRunsShort(it) }
+            return true
+        }
+        val names = loadNames()
+        shortfalls.forEach { renew(SHORT + it.subject.id, notifications.runsShort(it, names::money)) }
+        return true
+    }
+
+    /** Tells of free trials that end. False when the phone does not let it through. */
+    suspend fun showTrials(rules: List<RecurringTransaction>): Boolean {
+        if (!isAllowed() || ReminderKind.BILLS in blockedKinds()) return false
+        val notifications = ReminderNotifications(context, hasDrawnIcons())
+        if (isLocked()) {
+            renewShared(ALL_TRIALS, rules.map { it.id }) { notifications.lockedTrials(it) }
+            return true
+        }
+        val names = loadNames()
+        rules.forEach { renew(TRIAL + it.id, notifications.trial(it, names.of(it), names.amountOf(it))) }
         return true
     }
 
@@ -238,15 +272,21 @@ class ReminderNotifier @Inject constructor(
     fun removeCard(cardId: String) = removeCards { it == cardId }
 
     /**
-     * Takes away what is shown about cards and about low balances, but for these: the other bills are paid by now, there is
-     * enough in the other accounts again, or both were cleared in the app.
+     * Takes away what is shown about cards, low balances, money that runs short and free trials, but for these: the other
+     * bills are paid by now, there is enough in the other accounts again, or all that was cleared in the app.
      */
-    fun keepOnly(cardIds: Set<String>, lowAccountIds: Set<String>) {
+    fun keepOnly(cardIds: Set<String>, lowAccountIds: Set<String>, shortIds: Set<String> = emptySet(), trialIds: Set<String> = emptySet()) {
         removeCards { it !in cardIds }
+        keepOnly(lowAccountIds, LOW, ALL_LOW)
+        keepOnly(shortIds, SHORT, ALL_SHORT)
+        keepOnly(trialIds, TRIAL, ALL_TRIALS)
+    }
+
+    private fun keepOnly(ids: Set<String>, prefix: String, shared: String) {
         manager.activeNotifications.mapNotNull { it.tag }
-            .filter { it.startsWith(LOW) && it.removePrefix(LOW) !in lowAccountIds }
+            .filter { it.startsWith(prefix) && it.removePrefix(prefix) !in ids }
             .forEach { manager.cancel(it, ID) }
-        dropFromShared(ALL_LOW) { it !in lowAccountIds }
+        dropFromShared(shared) { it !in ids }
     }
 
     private fun removeCards(isOver: (cardId: String) -> Boolean) {
@@ -299,6 +339,10 @@ class ReminderNotifier @Inject constructor(
         if (about(DEBT, ALL_DEBTS).isNotEmpty()) cover(ALL_DEBTS, notifications.lockedDebts())
         val low = about(LOW, ALL_LOW).ids()
         if (low.isNotEmpty()) cover(ALL_LOW, notifications.lockedLowBalance(low))
+        val short = about(SHORT, ALL_SHORT).ids()
+        if (short.isNotEmpty()) cover(ALL_SHORT, notifications.lockedRunsShort(short))
+        val trials = about(TRIAL, ALL_TRIALS).ids()
+        if (trials.isNotEmpty()) cover(ALL_TRIALS, notifications.lockedTrials(trials))
         if (shown.any { it.tag == ADDED }) cover(ADDED, notifications.lockedAdded())
     }
 
@@ -355,6 +399,10 @@ class ReminderNotifier @Inject constructor(
         const val CARD = "card:"
         const val LOW = "low:"
         const val ALL_LOW = "low_balances"
+        const val SHORT = "short:"
+        const val ALL_SHORT = "runs_short"
+        const val TRIAL = "trial:"
+        const val ALL_TRIALS = "trials"
         const val ALL_BILLS = "bills"
         const val ALL_DEBTS = "debts"
         const val ALL_CARDS = "cards"

@@ -7,6 +7,8 @@ import com.youssefsolh.personalwallet.domain.model.Reminder
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.ReminderStore
+import com.youssefsolh.personalwallet.domain.shortfall.TellShortfallsUseCase
+import com.youssefsolh.personalwallet.domain.subscriptions.TellTrialsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetRemindersUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ObserveAlertsUseCase
@@ -34,6 +36,8 @@ class ReminderRuns @Inject constructor(
     private val wasAnythingEntered: WasAnythingEnteredUseCase,
     private val observeAlerts: ObserveAlertsUseCase,
     private val tellLowBalances: TellLowBalancesUseCase,
+    private val tellShortfalls: TellShortfallsUseCase,
+    private val tellTrials: TellTrialsUseCase,
     private val notifier: ReminderNotifier,
     private val choreSignal: ChoreSignal,
     private val widgetUpdater: BalanceWidgetUpdater
@@ -74,6 +78,10 @@ class ReminderRuns @Inject constructor(
                     .onFailure { Log.w("ReminderRuns", "What was told could not be noted down", it) }
                 resultOf { tellLowBalances(settings.lowBalance) { notifier.showLowBalances(it) } }
                     .onFailure { Log.w("ReminderRuns", "Looking for low balances failed", it) }
+                resultOf { tellShortfalls(now, settings.runsShort) { notifier.showRunsShort(it) } }
+                    .onFailure { Log.w("ReminderRuns", "Looking for what runs short failed", it) }
+                resultOf { tellTrials(now, settings.bills) { notifier.showTrials(it) } }
+                    .onFailure { Log.w("ReminderRuns", "Looking for free trials failed", it) }
             } else if (store.lastTold() == null) {
                 // From here on the days that nobody was told of count
                 store.setLastTold(lastRun?.takeIf { it < today } ?: (today - 1))

@@ -44,7 +44,7 @@ class DeleteTransactionUseCase @Inject constructor(
                 )
             }
 
-            if (!fromDebt) stored.requireNotElsewhere()
+            if (!fromDebt) stored.requireNotElsewhere(transactionRepository)
 
             balanceUpdater.withoutOverdrawingGoals(stored) { balanceUpdater.reverse(stored) }
 

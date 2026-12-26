@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.domain.model.toTransaction
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
+import com.youssefsolh.personalwallet.domain.subscriptions.SubscriptionRules
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import java.math.BigDecimal
 import javax.inject.Inject
@@ -28,7 +29,7 @@ class AnswerBillUseCase @Inject constructor(
     /**
      * Adds the transaction, with the usual amount unless another [amount] is given, on the day the
      * bill was due unless another [date] is given. One that is paid early counts from today.
-     * [onAdded] is told the transaction.
+     * [onAdded] is told the transaction. A subscription costs the same each time, so another amount is its new price.
      */
     suspend fun add(
         ruleId: String,
@@ -44,9 +45,10 @@ class AnswerBillUseCase @Inject constructor(
         val transaction =
             addTransactionUseCase.next(rule, rule.toTransaction(now, amount ?: rule.nextAmount, date ?: minOf(rule.nextDate, now)))
         onAdded(transaction)
+        if (amount != null && rule.isSubscription) SubscriptionRules.withPrice(rule, amount, index) else rule
     }
 
-    suspend fun skip(ruleId: String, index: Int, now: Long): Result<Boolean> = answer(ruleId, index, now) { }
+    suspend fun skip(ruleId: String, index: Int, now: Long): Result<Boolean> = answer(ruleId, index, now) { it }
 
     /** Takes back [skip], unless the bill has been answered again since. */
     suspend fun undoSkip(ruleId: String, index: Int, now: Long): Result<Boolean> = resultOf {
@@ -58,18 +60,17 @@ class AnswerBillUseCase @Inject constructor(
         }
     }
 
-    /** What an answer does and counting it on the rule happen together or not at all. */
+    /** What an answer does, which returns the rule as it is from then on, and counting it on the rule happen together or not at all. */
     private suspend fun answer(
         ruleId: String,
         index: Int,
         now: Long,
-        act: suspend (RecurringTransaction) -> Unit
+        act: suspend (RecurringTransaction) -> RecurringTransaction
     ): Result<Boolean> = resultOf {
         transactionRunner.runInTransaction {
             val rule = recurringRepository.getById(ruleId)
             if (rule == null || rule.nextIndex != index || rule.isPaused || rule.hasEnded) return@runInTransaction false
-            act(rule)
-            recurringRepository.update(rule.copy(nextIndex = index + 1, updatedAt = now))
+            recurringRepository.update(act(rule).copy(nextIndex = index + 1, updatedAt = now))
             true
         }
     }
