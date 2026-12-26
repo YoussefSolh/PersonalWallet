@@ -13,6 +13,7 @@
     <string name="short_none_else">Fora isso, com o que está previsto, nenhuma conta do dia a dia fica abaixo de zero nas próximas cinco semanas.</string>
     <string name="short_below_zero">Já abaixo de zero: %1$s</string>
     <string name="short_no_balance">Saldo ainda não informado: %1$s</string>
+    <string name="short_not_enough">Com menos do que está previsto pagar: %1$s</string>
     <string name="short_unknown_title">O app não consegue dizer agora</string>
     <string name="short_unknown">O app não foi usado por mais de três meses. Primeiro revise as contas e transações recorrentes em aberto. Depois ele poderá olhar para as próximas semanas de novo.</string>
     <string name="short_explained">Só conta o que está previsto para as próximas cinco semanas: transações recorrentes, faturas de cartão com dia de vencimento, dívidas que você precisa pagar e transações com data futura. Os gastos do dia a dia não estão incluídos.</string>

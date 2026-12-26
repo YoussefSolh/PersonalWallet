@@ -13,6 +13,7 @@
     <string name="short_none_else">Selain itu, dengan yang direncanakan, tidak ada rekening harian yang turun di bawah nol dalam lima minggu ke depan.</string>
     <string name="short_below_zero">Sudah di bawah nol: %1$s</string>
     <string name="short_no_balance">Saldo belum dimasukkan: %1$s</string>
+    <string name="short_not_enough">Isinya kurang dari yang direncanakan untuk dibayar: %1$s</string>
     <string name="short_unknown_title">Aplikasi belum bisa memastikannya sekarang</string>
     <string name="short_unknown">Aplikasi tidak dipakai lebih dari tiga bulan. Periksa dulu tagihan dan transaksi berulang yang belum dijawab. Setelah itu aplikasi bisa melihat ke depan lagi.</string>
     <string name="short_explained">Hanya yang direncanakan untuk lima minggu ke depan yang dihitung: transaksi berulang, tagihan kartu yang punya jatuh tempo, utang yang harus Anda bayar, dan transaksi bertanggal kemudian. Pengeluaran harian tidak termasuk.</string>
