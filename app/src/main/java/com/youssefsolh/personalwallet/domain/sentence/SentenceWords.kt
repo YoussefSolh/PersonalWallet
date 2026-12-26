@@ -42,6 +42,8 @@ class SentenceWords(
     val afterDayNumber: String = "",
     /** Days of the month as words: "fifth=5". They need [beforeDayNumber]. */
     val dayNumbers: String = "",
+    /** Before one of [dayNumbers] that is an hour then: "в половине шестого" is half past five. */
+    val beforeHour: String = "",
     /** Whether [beforeDayNumber] is enough to make a number a day, as in "el 5". In "the 5 guys" it is not. */
     val plainDayNumbers: Boolean = true,
     val betweenDayAndMonth: String = "",
@@ -120,12 +122,16 @@ class SentenceWords(
     val notCounted: String = "",
     /** What has a unit that is a short weekday as well: the "вт" in "лампа 60 вт" is a watt, and in "обед 60 вт" a Tuesday. */
     val measuredThings: String = "",
+    /** Between two numbers that are the size of something: "кровать 160 на 200". Signs such as "x" do so in every language. */
+    val sizeJoins: String = "",
     /** Numbers that are a name together: "3 in 1". */
     val numberNames: String = "",
     /** Words whose number is a name: "bus 42". */
     val numberedThings: String,
     /** The same, for words whose number may also be the price. It is a name only beside another amount: "bus 42 3.50". */
     val sometimesNumbered: String = "",
+    /** Those of them that may cost thousands. Of "заказ 2 340" nobody says that the order had the number 2. */
+    val numberedOrBought: String = "",
     /** The same, for places. Beside a much larger amount their number is a name wherever it stands: "квартира 9 уборка 2600". */
     val places: String = "",
     /** The last letters of a word for several things. A small number before it may be how many there are. */
@@ -169,6 +175,8 @@ class SentenceWords(
     val beforeForOne: String = "",
     /** The same, but only behind something that was counted: "2 nights at 95". */
     val beforePrice: String = "",
+    /** "Each", when it can have the name of the thing behind it: "каждый билет 700". */
+    val each: String = "",
     /** Before what was handed over: "gave 20". It is not the price when a smaller amount is there. */
     val handedOver: String = "",
     /** Behind the value of a banknote. */
@@ -226,7 +234,7 @@ class SentenceWords(
         internal const val MODELS =
             "iphone, ipad, galaxy, pixel, airpods, macbook, playstation, ps, xbox, gta, fifa, windows, rtx, gtx, ryzen, levis, levi's, boeing, airbus, " +
                 "redmi, redmi note, poco, xiaomi, huawei, oppo, realme, kindle, air max, " +
-                "ايفون, آيفون, ويندوز, جالاكسي, आईफोन, आइफोन, আইফোন, айфон, 苹果, 华为, 小米"
+                "плейстейшн, плейстейшен, пс, макбук, галакси, редми, ايفون, آيفون, ويندوز, جالاكسي, आईफोन, आइफोन, আইফোন, айфон, 苹果, 华为, 小米"
 
         /**
          * The languages in which the app offers to read a sentence, by their two-letter codes. There are words for Russian as

@@ -53,6 +53,9 @@ internal object CurrencyFamilies {
         "zloty" to "PLN", "zlotys" to "PLN", "zlotych" to "PLN", "baht" to "THB", "naira" to "NGN", "forint" to "HUF", "forints" to "HUF"
     )
 
+    /** Of these 4 buy nothing. A number up to that is how many beside a price, whatever stands behind it: "в пекарне 2 слойки 285". */
+    val withoutSmallPrices = setOf("RUB", "KZT", "AMD", "UZS", "KGS")
+
     /** The codes that [name] can stand for: those of a family, or the code itself. */
     fun codesOf(name: String): List<String> = families[name] ?: listOf(name)
 }

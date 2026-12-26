@@ -64,12 +64,14 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
         val categories = names.categories(tokens, isFree)
         val isInName = { place: Int -> categories.any { it.isWhole && place in it.first until it.end } }
 
-        val decimals = decimalsOf(spokenCurrency() ?: currencyOf(wallet?.id ?: context.defaultWalletId))
+        val currency = spokenCurrency() ?: currencyOf(wallet?.id ?: context.defaultWalletId)
+        val decimals = decimalsOf(currency)
         val style = MoneyStyle(decimalSeparator = context.decimalSeparator, groupingSeparator = context.groupingSeparator)
         val numbers = NumberFinder(vocabulary) { readDigits(it, decimals, style) }.find(tokens, isFree)
         val amount = AmountFinder(vocabulary, tokens, currencies, decimals, isFree,
             isInName = { place -> isInName(place) || future.any { place in it } },
-            spacesInThousands = isSpaceUsual
+            spacesInThousands = isSpaceUsual,
+            hasSmallPrices = currency !in CurrencyFamilies.withoutSmallPrices
         ).find(numbers)
         // Money that went over the counter and back is no transfer, no debt and no income
         val isSettling = numbers.count { it.value != null } > 1 &&
@@ -106,7 +108,7 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
             val last = joined.lastOrNull()
             val isNext = last != null && last.isNumber && token.isNumber && !token.isGlued && THOUSANDS_BEGIN.matches(last.text) && THOUSANDS_GO_ON.matches(token.text) &&
                 !(last.isGlued && joined.getOrNull(joined.lastIndex - 1)?.kind == TokenKind.SIGN && joined[joined.lastIndex - 1].text !in OPENING)
-            if (isNext && areThousands(joined, token, hasCurrency = currency.at(tokens, place + 1) != null || currency.before(joined, joined.lastIndex) != null)) {
+            if (isNext && areThousands(joined, token, hasCurrency = currency.at(tokens, place + 1) != null || currency.before(joined, joined.lastIndex) != null, isEverything = tokens.size == 2)) {
                 val text = last!!.text + " " + token.text
                 joined[joined.lastIndex] = Token(last.start, token.end, text, TokenKind.NUMBER, last.isGlued, listOf(text))
             } else {
@@ -117,7 +119,7 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
     }
 
     /** Whether [next] goes on with the number at the end of [before]. */
-    private fun areThousands(before: List<Token>, next: Token, hasCurrency: Boolean): Boolean {
+    private fun areThousands(before: List<Token>, next: Token, hasCurrency: Boolean, isEverything: Boolean): Boolean {
         val place = before.lastIndex
         val first = before[place].text
         if (first.any { !it.isDigit() }) return true
@@ -125,18 +127,28 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
         // Nothing but thousands looks like this
         val isRound = next.text.startsWith("000") || next.text.all { it.isDigit() } && next.text.length > 3
         if (vocabulary.numberNames.before(before, place + 1) != null) return false
-        if (vocabulary.numberedThings.before(before, place) != null || before.getOrNull(place - 1)?.isCode() == true) return false
+        // In "42 размер 2 300" the size has its number already
+        fun hasItsNumber(length: Int) = before.getOrNull(place - length - 1)?.isNumber == true && vocabulary.countedThings.at(before, place - length) != null
+        if (vocabulary.numberedThings.before(before, place)?.let { !hasItsNumber(it.length) } == true) return false
+        if (before.getOrNull(place - 1)?.isCode() == true) return false
+        // The road "м4"
+        if (before[place].isGlued && before[place - 1].let { it.kind == TokenKind.WORD && it.text.length <= SHORT_CODE } && !hasCurrencyBefore(before, place)) return false
         if (isRound) return true
         val mayBeTime = value <= 24 && with(vocabulary) { listOf(beforeTime, unclearBeforeTime) }.any { it.before(before, place) != null }
         val mayBeDay = value <= 31 && (vocabulary.beforeDayNumber.before(before, place) != null || vocabulary.words.dayAfterMonth && vocabulary.months.before(before, place) != null)
         // "пирожков 5 300": five of them, for 300
         if (place > 0 && vocabulary.isSeveral(before[place - 1]) && (0 until place - 1).all { vocabulary.spending.at(before, it) != null }) return false
         // No phone is called "89 990"
-        if (isSpaceUsual && value in MOST_MODELS..199 && next.text.endsWith("90") && vocabulary.models.before(before, place) != null) return true
-        if (mayBeTime || mayBeDay || vocabulary.sometimesNumbered.before(before, place) != null) return false
+        if (isSpaceUsual && value in MOST_MODELS..199 && next.text.endsWith("0") && vocabulary.models.before(before, place) != null) return true
+        val mayBeName = vocabulary.sometimesNumbered.before(before, place)?.let { !hasItsNumber(it.length) } == true
+        if (mayBeTime || mayBeDay || mayBeName && vocabulary.numberedOrBought.before(before, place) == null) return false
+        // "500 300" and nothing else
+        if (first.length == 3 && isEverything) return false
         // "245 350" may as well be a flight and its price
         return first.length < 3 || isSpaceUsual && (hasCurrency || next.text.take(3).endsWith("00"))
     }
+
+    private fun hasCurrencyBefore(tokens: List<Token>, place: Int) = CurrencyFinder(tokens, vocabulary, context.currencies).before(place) != null
 
     private fun take(first: Int, end: Int) = (first until end).forEach { taken[it] = true }
 
@@ -375,6 +387,9 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
 
         /** Groups of three, and maybe decimals. */
         val THOUSANDS_GO_ON = Regex("\\d{3}(\\s\\d{3})*([.,٫]\\d{1,2})?")
+
+        /** Letters in front of the number of a road, a flight or a place to park. */
+        const val SHORT_CODE = 3
 
         /** Phones and tablets have smaller numbers. */
         const val MOST_MODELS = 30

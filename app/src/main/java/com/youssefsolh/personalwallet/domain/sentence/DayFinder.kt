@@ -242,6 +242,7 @@ internal class DayFinder(private val vocabulary: Vocabulary, context: SentenceCo
     private fun dayNumberAt(tokens: List<Token>, place: Int): DayNumber? {
         val token = tokens.getOrNull(place) ?: return null
         val word = vocabulary.dayNumbers.at(tokens, place)
+        if (word != null && vocabulary.beforeHour.before(tokens, place) != null) return null
         if (word != null) return DayNumber(word.value, place + word.length, isClear = true)
         if (!token.isNumber || token.text.length > 2) return null
         val number = token.toSmallNumber()?.takeIf { it in 1..31 } ?: return null

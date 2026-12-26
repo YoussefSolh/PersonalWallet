@@ -352,9 +352,16 @@ fine, but it should be made on purpose.
     to 56 are right (56 to 59 before), and of the third 55 for Indonesian (56 before). None is wrong. The limits for right
     amounts in the tests went down with that, those for wrong ones and for ordinary sentences did not.
   - About 40 fresh sentences in each of five languages came from a review of commit 19edb9d. They are in the tests too.
-- **Russian is not offered yet.** Its words and exams stay, and a new exam decides. What still goes wrong: two purchases
-  joined by "and", the price of one piece when "each" follows the number of pieces, the abbreviation for watt, which
-  is also the one for Tuesday, and a space between thousands in some places.
+- **Russian is not offered yet.** Its words and exams stay, and a new exam by somebody else decides. Since the third one:
+  - The form of a Russian word says how many there are. "Свечи" goes with 2, 3 and 4, so in "цветы 500 свечи 200" the 500
+    counts nothing and there are two prices, while "пирожков" can only be counted. Words that merely end like that are listed.
+  - "Вт" is a watt behind something electrical, right behind the digits, or with another number behind it. Else it is a Tuesday.
+  - A space separates thousands wherever a Russian speaker lives. "Каждый" in front of a number makes it the price of one.
+  - Nothing costs up to 4 roubles, so beside a price fifty times as large such a number is how many (`withoutSmallPrices`).
+  - Left empty on purpose: "полторы" and "две с половиной" without "тысячи", "пару тысяч", "больше 500", old and new prices,
+    and what was handed over. Still empty or wrong now and then: two numbers side by side that belong to two purchases, and
+    names with a number that no list has.
+  - `sentences/practice/ru.txt` is practice by the author of the rules (`RussianPracticeTest`). It is no exam.
 - **The sentence fills in the form and saves nothing.** The app says what it has understood, and one tap brings
   back the form and the sentence, until something else is changed.
 - **A transfer or a debt is named, not guessed.** Both need two sides, and a form of their own asks for them.

@@ -77,8 +77,11 @@ internal class NumberFinder(
             }
             val word = vocabulary.numbers.at(tokens, place)
             // "5 k": thousands, or something else. Only not five
-            if (word != null && !sum.isEmpty && word.value.value >= THOUSAND && !canStandAt(tokens, place, word.length)) {
-                return FoundNumber(first, place + word.length, null, hasDecimals = false, isWord = !hasDigits)
+            val isScaleApart = word != null && !sum.isEmpty && word.value.value >= THOUSAND && !canStandAt(tokens, place, word.length)
+            // "Такси 510 к 9 утра": there it is "to"
+            if (isScaleApart && tokens.getOrNull(place + 1)?.isNumber == true) break
+            if (isScaleApart) {
+                return FoundNumber(first, place + word!!.length, null, hasDecimals = false, isWord = !hasDigits)
             }
             // "3 thousand 500"
             val digits = tokens[place].takeIf { it.isNumber && sum.hasScale && end == place }?.let { readDigits(it.text) }
@@ -243,6 +246,8 @@ internal class NumberFinder(
             val isPlainScale = value.stripTrailingZeros().unscaledValue().toInt() == 1
             val last = smallestScale
             if (!isPlainScale && group.signum() != 0) return false
+            // "Стол 11 500 тысяча двести замок"
+            if (isDigits && group >= THOUSAND) return false
             // "Two thousand", but not "thousand million"
             if (last != null && value >= last) return false
             done += (if (group.signum() == 0) value else group * value) + more

@@ -258,9 +258,9 @@ class SentenceExamTest {
         )
         val SECOND_LEAST_RIGHT = mapOf(
             "en" to 53, "ar" to 50, "es" to 54, "fr" to 53, "pt" to 53,
-            "ru" to 52, "id" to 55, "hi" to 54, "bn" to 54, "zh" to 55
+            "ru" to 56, "id" to 55, "hi" to 54, "bn" to 54, "zh" to 55
         )
-        val THIRD_LEAST_RIGHT = mapOf("ru" to 45, "id" to 54)
+        val THIRD_LEAST_RIGHT = mapOf("ru" to 58, "id" to 54)
         const val ORDINARY = "ordinary"
         const val ANY_EXPENSE = "*"
 
