@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Matching a wallet with a file from the bank. Counts and dates in parameters are written in the language already. -->
+<resources>
+    <string name="match_title">बैंक की फ़ाइल से मिलान करें</string>
+    <string name="match_use_file">बैंक की फ़ाइल इस्तेमाल करें</string>
+    <string name="match_intro">ऐप आपके बैंक स्टेटमेंट की हर पंक्ति इस वॉलेट में ढूँढता है और दिखाता है कि किस तरफ़ क्या नहीं है। आपके देखने से पहले कुछ नहीं बदलता, और फ़ाइल इसी फ़ोन में रहती है।</string>
+    <string name="match_file_hint">बैंक की वेबसाइट से आम तौर पर लेन-देन डाउनलोड किए जा सकते हैं। CSV, OFX या QIF फ़ाइल चलेगी।</string>
+    <string name="match_account_title">फ़ाइल का कौन सा खाता “%1$s” है?</string>
+    <string name="match_account_unnamed">बिना नाम का खाता</string>
+    <string name="match_other_currency">इस फ़ाइल की रकम %1$s में है और यह वॉलेट %2$s में है। नीचे मुद्रा देखें या दूसरी फ़ाइल चुनें।</string>
+    <string name="match_outdated">इस बीच कुछ बदल गया है। कृपया एक बार फिर देख लें।</string>
+    <string name="match_saving">सेव हो रहा है</string>
+    <string name="match_save_failed">सेव नहीं हो सका। कुछ नहीं बदला गया।</string>
+    <string name="match_saved">स्टेटमेंट का मिलान हो गया।</string>
+    <string name="match_finish">पूरा करें</string>
+    <string name="match_unclear_title">कृपया देख लें</string>
+    <string name="match_unclear_message">यहाँ एक से ज़्यादा जवाब हो सकते हैं। जिसका जवाब नहीं देंगे, वह वैसा ही रहेगा।</string>
+    <string name="match_missing_title">यहाँ नहीं हैं</string>
+    <string name="match_missing_message">ये बैंक में हैं। जिन पर टिक है, वे जोड़े जाएँगे।</string>
+    <string name="match_here_title">सिर्फ़ यहाँ</string>
+    <string name="match_here_message">ये स्टेटमेंट में नहीं हैं। इनके साथ कुछ नहीं होगा। बदलने या हटाने के लिए टैप करें।</string>
+    <string name="match_here_edge">दूसरे स्टेटमेंट में हो सकता है</string>
+    <string name="match_found_title">दोनों तरफ़ मिले: %1$s</string>
+    <string name="match_count_found">मिले</string>
+    <string name="match_all_found">सब कुछ मिल गया</string>
+    <string name="match_ask_again">मेरे जवाब बदलें</string>
+    <string name="match_at_bank">बैंक: %1$s, %2$s</string>
+    <string name="match_at_bank_day">बैंक: %1$s</string>
+    <string name="match_pending">अभी लंबित</string>
+    <string name="match_question_rate">रकम लगभग बराबर है। क्या यह बैंक की विनिमय दर पर वही लेन-देन है?</string>
+    <string name="match_question_far">रकम वही है, पर कुछ दिनों का अंतर है। क्या यह वही है?</string>
+    <string name="match_question_several">वही रकम कई बार है। जो आपस में मेल खाते हैं उन पर टिक लगाएँ, दोनों तरफ़ बराबर संख्या में।</string>
+    <string name="match_twice">शायद इनमें से एक दो बार लिखा गया है।</string>
+    <string name="match_side_bank">बैंक में</string>
+    <string name="match_side_here">इस वॉलेट में</string>
+    <string name="match_no_text">बिना विवरण</string>
+    <string name="match_same">वही है</string>
+    <string name="match_same_rate">वही है, रकम %1$s करें</string>
+    <string name="match_not_same">वही नहीं है</string>
+    <string name="match_open">खोलें</string>
+    <string name="cd_match_open">खोलें: %1$s</string>
+    <string name="cd_match_add">जोड़ें: %1$s, %2$s</string>
+    <string name="match_doubt_wallet">“%1$s” में %2$s को यही रकम है। शायद यह वहाँ पहले से है।</string>
+    <string name="match_doubt_direction">%1$s की यही रकम यहाँ उल्टी दिशा में है। शायद आय और खर्च आपस में बदल गए।</string>
+    <string name="match_doubt_similar">यहाँ %1$s को लगभग यही रकम है। शायद सिर्फ़ विनिमय दर अलग है।</string>
+    <string name="match_doubt_first_day">यह उसी दिन का है जब वॉलेट जोड़ा गया था। शायद यह शुरुआती बैलेंस में पहले से है।</string>
+    <string name="match_doubt_pending">अभी लंबित है। रकम बदल सकती है या यह हट सकता है।</string>
+    <string name="match_doubt_transfer">यह “%1$s” के साथ ट्रांसफ़र हो सकता है।</string>
+    <string name="match_transfer_from">%1$s से ट्रांसफ़र</string>
+    <string name="match_target_title">यह क्या है?</string>
+    <string name="match_balance_title">%1$s का बैलेंस</string>
+    <string name="match_bank_label">उस दिन बैंक का बैलेंस</string>
+    <string name="match_balance_explained">अंतर %1$s है। यह ठीक वही है जो बैंक में नहीं है।</string>
+    <string name="match_balance_differs">अंतर %1$s है।</string>
+    <string name="match_before_message">इस वॉलेट के शुरुआती बैलेंस में ये पहले से हैं, इसलिए इन्हें जोड़ा नहीं जाता।</string>
+    <string name="match_checked_title">%1$s तक जाँचा गया</string>
+    <string name="match_checked_hint">वॉलेट यह दिन याद रखता है, ताकि अगली बार पता रहे कि कहाँ से आगे बढ़ना है।</string>
+    <plurals name="match_saved_added">
+        <item quantity="one">स्टेटमेंट का मिलान हो गया, %1$d लेन-देन जोड़ा गया</item>
+        <item quantity="other">स्टेटमेंट का मिलान हो गया, %1$d लेन-देन जोड़े गए</item>
+    </plurals>
+    <plurals name="match_finish_adding">
+        <item quantity="one">%1$s लेन-देन जोड़कर पूरा करें</item>
+        <item quantity="other">%1$s लेन-देन जोड़कर पूरा करें</item>
+    </plurals>
+    <plurals name="match_before_title">
+        <item quantity="one">%1$s पंक्ति इस वॉलेट से पहले की है</item>
+        <item quantity="other">%1$s पंक्तियाँ इस वॉलेट से पहले की हैं</item>
+    </plurals>
+    <plurals name="match_unreadable_title">
+        <item quantity="one">%1$s पंक्ति पढ़ी नहीं जा सकी</item>
+        <item quantity="other">%1$s पंक्तियाँ पढ़ी नहीं जा सकीं</item>
+    </plurals>
+</resources>

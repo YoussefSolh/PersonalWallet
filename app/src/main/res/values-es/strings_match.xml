@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Matching a wallet with a file from the bank. Counts and dates in parameters are written in the language already. -->
+<resources>
+    <string name="match_title">Comparar con un archivo del banco</string>
+    <string name="match_use_file">Usar un archivo de tu banco</string>
+    <string name="match_intro">La app busca cada línea del extracto de tu banco en esta billetera y muestra lo que falta en cada lado. Nada cambia antes de que lo veas, y el archivo no sale de este teléfono.</string>
+    <string name="match_file_hint">En el sitio web de tu banco casi siempre puedes descargar tus transacciones. Sirve un archivo CSV, OFX o QIF.</string>
+    <string name="match_account_title">¿Qué cuenta del archivo es “%1$s”?</string>
+    <string name="match_account_unnamed">Cuenta sin nombre</string>
+    <string name="match_other_currency">Los importes de este archivo están en %1$s y esta billetera está en %2$s. Revisa la moneda más abajo o elige otro archivo.</string>
+    <string name="match_outdated">Algo cambió mientras tanto. Échale otro vistazo, por favor.</string>
+    <string name="match_saving">Guardando</string>
+    <string name="match_save_failed">No se pudo guardar. No cambió nada.</string>
+    <string name="match_saved">El extracto está comparado.</string>
+    <string name="match_finish">Terminar</string>
+    <string name="match_unclear_title">Échale un vistazo</string>
+    <string name="match_unclear_message">Aquí hay más de una respuesta posible. Lo que dejes sin responder se queda como está.</string>
+    <string name="match_missing_title">Faltan aquí</string>
+    <string name="match_missing_message">El banco las tiene. Se agregarán las que estén marcadas.</string>
+    <string name="match_here_title">Solo aquí</string>
+    <string name="match_here_message">El extracto no las tiene. No les pasa nada. Toca una para cambiarla o eliminarla.</string>
+    <string name="match_here_edge">Puede estar en otro extracto</string>
+    <string name="match_found_title">Encontradas en ambos lados: %1$s</string>
+    <string name="match_count_found">Encontradas</string>
+    <string name="match_all_found">Se encontró todo</string>
+    <string name="match_ask_again">Cambiar mis respuestas</string>
+    <string name="match_at_bank">Banco: %1$s, %2$s</string>
+    <string name="match_at_bank_day">Banco: %1$s</string>
+    <string name="match_pending">aún pendiente</string>
+    <string name="match_question_rate">El importe es casi el mismo. ¿Es la misma con el tipo de cambio del banco?</string>
+    <string name="match_question_far">El mismo importe, pero con varios días de diferencia. ¿Es la misma?</string>
+    <string name="match_question_several">El mismo importe varias veces. Marca lo que corresponde entre sí, la misma cantidad en cada lado.</string>
+    <string name="match_twice">Quizás una se anotó dos veces.</string>
+    <string name="match_side_bank">En el banco</string>
+    <string name="match_side_here">En esta billetera</string>
+    <string name="match_no_text">Sin descripción</string>
+    <string name="match_same">Es la misma</string>
+    <string name="match_same_rate">Es la misma, cambiar a %1$s</string>
+    <string name="match_not_same">No es la misma</string>
+    <string name="match_open">Abrir</string>
+    <string name="cd_match_open">Abrir: %1$s</string>
+    <string name="cd_match_add">Agregar: %1$s, %2$s</string>
+    <string name="match_doubt_wallet">“%1$s” tiene el mismo importe el %2$s. Quizás ya está allí.</string>
+    <string name="match_doubt_direction">El mismo importe del %1$s está aquí en sentido contrario. Quizás se confundieron ingreso y gasto.</string>
+    <string name="match_doubt_similar">Aquí hay casi el mismo importe el %1$s. Quizás solo cambia el tipo de cambio.</string>
+    <string name="match_doubt_first_day">Es del día en que se agregó la billetera. Puede que ya esté en el saldo inicial.</string>
+    <string name="match_doubt_pending">Aún está pendiente. El importe puede cambiar o puede desaparecer.</string>
+    <string name="match_doubt_transfer">Puede ser una transferencia con “%1$s”.</string>
+    <string name="match_transfer_from">Transferencia desde %1$s</string>
+    <string name="match_target_title">¿Qué es?</string>
+    <string name="match_balance_title">Saldo el %1$s</string>
+    <string name="match_bank_label">Saldo del banco ese día</string>
+    <string name="match_balance_explained">Se diferencian en %1$s. Es justo lo que el banco no tiene.</string>
+    <string name="match_balance_differs">Se diferencian en %1$s.</string>
+    <string name="match_before_message">El saldo inicial de esta billetera ya las incluye, por eso no se agregan.</string>
+    <string name="match_checked_title">Revisado hasta el %1$s</string>
+    <string name="match_checked_hint">La billetera recuerda este día, para que sepas por dónde seguir la próxima vez.</string>
+    <plurals name="match_saved_added">
+        <item quantity="one">Extracto comparado, %1$d transacción agregada</item>
+        <item quantity="many">Extracto comparado, %1$d de transacciones agregadas</item>
+        <item quantity="other">Extracto comparado, %1$d transacciones agregadas</item>
+    </plurals>
+    <plurals name="match_finish_adding">
+        <item quantity="one">Agregar %1$s transacción y terminar</item>
+        <item quantity="many">Agregar %1$s de transacciones y terminar</item>
+        <item quantity="other">Agregar %1$s transacciones y terminar</item>
+    </plurals>
+    <plurals name="match_before_title">
+        <item quantity="one">%1$s línea es anterior a esta billetera</item>
+        <item quantity="many">%1$s de líneas son anteriores a esta billetera</item>
+        <item quantity="other">%1$s líneas son anteriores a esta billetera</item>
+    </plurals>
+    <plurals name="match_unreadable_title">
+        <item quantity="one">No se puede leer %1$s línea</item>
+        <item quantity="many">No se pueden leer %1$s de líneas</item>
+        <item quantity="other">No se pueden leer %1$s líneas</item>
+    </plurals>
+</resources>
