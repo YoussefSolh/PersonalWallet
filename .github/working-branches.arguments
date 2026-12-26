@@ -1,0 +1,13 @@
+testDebugUnitTest
+--tests
+*Alert*
+--tests
+*Shortfall*
+--tests
+*Circle*
+--tests
+*Loan*
+--tests
+*Reminder*
+--tests
+*SharedExpense*
