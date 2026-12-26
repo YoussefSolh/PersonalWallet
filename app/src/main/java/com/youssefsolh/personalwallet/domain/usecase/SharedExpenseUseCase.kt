@@ -260,7 +260,20 @@ class SharedExpenseUseCase @Inject constructor(
                 // Cleared away in the meantime
                 if (debtRepository.getById(it.debt.id) == null) debtRepository.insertDebt(it.debt)
             }
+            if (saved.previousDebts.any { isOverpaid(it.debt.id) }) {
+                throw DomainException(DomainError.UNDO_NOT_POSSIBLE, "What was set off with it was paid in another way since")
+            }
         }
+    }
+
+    /**
+     * Whether more was paid back than there was, of this debt or of one it was set off against. While one of the two debts is
+     * gone, what was set off does not count, and the other one can be paid.
+     */
+    private suspend fun isOverpaid(debtId: String): Boolean {
+        val item = debtRepository.getById(debtId) ?: return false
+        val others = item.payments.mapNotNull { debtRepository.getOtherHalf(it) }.mapNotNull { debtRepository.getById(it.debtId) }
+        return (others + item).any { it.remaining.signum() < 0 }
     }
 
     /** Puts back a transaction the way it was stored, whether it was changed or deleted since. */

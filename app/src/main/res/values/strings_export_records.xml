@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Export: tables, columns and words for savings circles, loans, belongings, subscriptions and shared bills.
-     No comma, semicolon or quotation mark in them. Of a circle: a member has one share or half of one, and a place in the order. -->
+<!-- Export: tables, columns and words for savings groups, loans, belongings, subscriptions and shared bills.
+     No comma, semicolon or quotation mark in them. Of a group: a member has one share or half of one, and a place in the order. -->
 <resources>
-    <string name="export_table_circles">Savings groups</string>
     <string name="export_table_circle_shares">Shares in savings groups</string>
     <string name="export_table_circle_payments">Payments in savings groups</string>
-    <string name="export_table_loans">Loans</string>
     <string name="export_table_loan_payments">Loan payments</string>
     <string name="export_table_belongings">Belongings</string>
     <string name="export_table_belonging_values">Values of belongings</string>

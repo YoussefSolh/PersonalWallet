@@ -276,6 +276,44 @@ class ShortfallCalculatorTest {
     }
 
     @Test
+    fun `a card and a debt that no balance is known for are no good news`() = runTest {
+        account("bank", "0")
+        account("joint", "0")
+        visa("740")
+        home.debt("ana", "60", due = "2026-03-30")
+        with(home.outlook(now)) {
+            assertThat(shortfalls).isEmpty()
+            assertThat(withoutBalance.map { it.id }).containsExactly("bank", "joint")
+            assertThat(isAllClear).isFalse()
+        }
+    }
+
+    @Test
+    fun `what does not count is named`() = runTest {
+        account("bank", "1000")
+        cash("cash", "20")
+        home.rule("cleaner", "50", on = "2026-03-25", from = "cash")
+        home.rule("power", "10", on = "2026-01-10", asksFirst = true)
+        home.debt("late", "5", due = "2026-02-01")
+        home.debt("abroad", "5", due = "2026-03-30", currency = "XXX")
+        home.debt("some day", "5", due = null)
+        home.card("undated", statement = null, due = null)
+        home.change("undated") { it.copy(balance = BigDecimal(-5)) }
+        with(home.outlook(now)) {
+            assertThat(shortfalls).isEmpty()
+            assertThat(notEnough.map { it.id }).containsExactly("cash")
+            assertThat(notCounted.map { planned ->
+                when (val source = planned.source) {
+                    is PlannedMoney.Source.Rule -> source.rule.id
+                    is PlannedMoney.Source.Debt -> source.debt.person
+                    is PlannedMoney.Source.Card -> source.card.id
+                    else -> "else"
+                }
+            }).containsExactly("power", "late", "abroad", "undated")
+        }
+    }
+
+    @Test
     fun `an account that only a later entry takes below zero is not below zero already`() = runTest {
         account("bank", "10")
         home.spend("20", "2026-03-25")
@@ -613,5 +651,122 @@ class ShortfallCalculatorTest {
         }
         assertThat(warned).isAtLeast(50)
         assertThat(calm).isAtLeast(50)
+    }
+
+    /**
+     * Good news is only given when a calculation of its own, as somebody would do it with a calendar and a pencil, finds nothing below zero and
+     * nothing that can't be counted. It knows nothing of the rules by which the app warns.
+     */
+    @Test
+    fun `an all-clear is only given when nothing is below zero and nothing is unknown`() = runTest {
+        var clear = 0
+        var notClear = 0
+        val reasons = mutableMapOf<String, Int>()
+        for (seed in 0 until 1500) {
+            val random = Random(seed)
+            val home = Household(time)
+            val today = LocalDate.of(2026, 3, 20).plusDays(random.nextLong(400))
+            val end = today.plusDays(ShortfallCalculator.DAYS_AHEAD)
+            fun text(day: LocalDate) = "${day}T08:00"
+            fun any(from: Int, to: Int) = today.plusDays(random.nextLong(from.toLong(), to + 1L))
+            fun amount() = BigDecimal(random.nextInt(1, 400))
+            val problems = mutableSetOf<String>()
+
+            // The money. A payment without an account comes out of all that is for every day in its currency
+            val start = mutableMapOf<String, BigDecimal>()
+            val currencyOf = mutableMapOf<String, String>()
+            val forEveryDay = mutableSetOf<String>()
+            repeat(random.nextInt(1, 5)) { number ->
+                val id = "w$number"
+                val balance = listOf(0, 0, random.nextInt(1, 3000), random.nextInt(1, 6000), if (random.nextInt(12) == 0) -20 else 500).random(random)
+                val currency = listOf("USD", "USD", "EUR", "XXX").random(random)
+                home.wallet(id, "$balance", currency, isInTotal = random.nextInt(8) > 0)
+                home.change(id) {
+                    it.copy(
+                        openingBalance = it.balance, isEveryday = random.nextInt(6) > 0, lowBalance = BigDecimal(10).takeIf { random.nextInt(8) == 0 },
+                        accountType = listOf(AccountType.BANK, AccountType.CASH, AccountType.SAVINGS_ACCOUNT, null).random(random)
+                    )
+                }
+                val wallet = home.store.wallets.getValue(id)
+                start[id] = wallet.balance
+                currencyOf[id] = currency
+                if (wallet.isEveryday && wallet.isInTotal) forEveryDay += id
+                if (balance < 0) problems += "below zero"
+            }
+            val ids = start.keys.toList()
+            val changes = mutableListOf<Triple<LocalDate, String, BigDecimal>>()
+
+            /** What is due and has no account. One dollar is half a euro, and nobody knows the worth of XXX. */
+            fun payFromAny(due: LocalDate, amount: BigDecimal, currency: String) {
+                if (due > end) return
+                if (due < today.minusDays(ShortfallCalculator.WAITS)) { problems += "long overdue"; return }
+                val pots = forEveryDay.map { currencyOf.getValue(it) }
+                val pot = currency.takeIf { it in pots } ?: "USD".takeIf { it in pots }
+                val inPot = when {
+                    pot == currency -> amount
+                    pot == null || currency == "XXX" -> { problems += "no money for it"; return }
+                    else -> amount * BigDecimal(2)
+                }
+                changes += Triple(maxOf(due, today), "any $pot", inPot.negate())
+            }
+
+            repeat(random.nextInt(0, 4)) { number ->
+                val wallet = ids.random(random)
+                val (first, amount) = any(0, 40) to amount()
+                val isLoan = random.nextInt(3) == 0
+                val isIncome = !isLoan && random.nextInt(3) == 0
+                val steps = listOf(RecurrenceFrequency.WEEKLY to 7L, RecurrenceFrequency.DAILY to 1L, RecurrenceFrequency.MONTHLY to 0L)
+                val (every, days) = if (isLoan) steps.last() else steps.random(random)
+                home.rule(
+                    "r$number", "$amount", text(first), if (isIncome) TransactionType.INCOME else TransactionType.EXPENSE, from = wallet, to = wallet.takeIf { isIncome },
+                    every = every, category = if (isLoan) "loan_repaid" else "rent", asksFirst = isLoan || random.nextBoolean()
+                )
+                generateSequence(0L) { it + 1 }.map { if (days == 0L) first.plusMonths(it) else first.plusDays(it * days) }.takeWhile { it <= end }
+                    .forEach { changes += Triple(it, wallet, if (isIncome) amount else amount.negate()) }
+            }
+            repeat(random.nextInt(0, 3)) { number ->
+                val (due, amount, currency) = Triple(any(-20, 45), amount(), listOf("USD", "USD", "EUR", "XXX").random(random))
+                home.debt("d$number", "$amount", due = text(due), currency = currency)
+                payFromAny(due, amount, currency)
+            }
+            // The groups of friends who save together
+            repeat(random.nextInt(0, 2)) { number ->
+                val (day, amount, wallet) = Triple(any(-20, 45), amount(), ids.random(random).takeIf { random.nextBoolean() })
+                val currency = currencyOf[wallet] ?: "USD"
+                home.items += PlannedItem("c$number", LocalDays.number(time.at(text(day))), amount, false, currency, wallet, "c$number", destination = "circle")
+                if (wallet == null) payFromAny(day, amount, currency)
+                else if (day < today.minusDays(ShortfallCalculator.WAITS)) problems += "long overdue"
+                else if (day <= end) changes += Triple(maxOf(day, today), wallet, amount.negate())
+            }
+            if (random.nextInt(3) == 0) {
+                val (owed, added) = amount() to today.minusDays(random.nextLong(0, 25))
+                val (statement, dueDay) = random.nextInt(1, 29) to random.nextInt(1, 29)
+                val currency = listOf("USD", "EUR").random(random)
+                val isDated = random.nextInt(5) > 0
+                home.card("visa", statement, dueDay.takeIf { isDated }, currency)
+                home.change("visa") { it.copy(balance = owed.negate(), openingBalance = owed.negate(), createdAt = time.at(text(added))) }
+                val closing = generateSequence(added) { it.plusDays(1) }.first { it.dayOfMonth == statement }
+                val due = generateSequence(closing.plusDays(1)) { it.plusDays(1) }.first { it.dayOfMonth == dueDay }
+                if (isDated) payFromAny(due, owed, currency) else problems += "a card without a day"
+            }
+
+            for (day in generateSequence(today) { it.plusDays(1) }.takeWhile { it <= end }) {
+                fun changed(where: (String) -> Boolean) = changes.filter { it.first <= day && where(it.second) }.sumOf { it.third }
+                if (ids.any { id -> (start.getValue(id) + changed { it == id }).signum() < 0 }) problems += "an account"
+                forEveryDay.groupBy { currencyOf.getValue(it) }.forEach { (currency, together) ->
+                    if ((together.sumOf { start.getValue(it) } + changed { it in together || it == "any $currency" }).signum() < 0) problems += "all together"
+                }
+            }
+            val outlook = home.outlook(text(today).replace("T08", "T10"))
+            if (outlook.isAllClear) clear++ else notClear++
+            problems.forEach { reasons.merge(it, 1, Int::plus) }
+            assertWithMessage("seed $seed, $today: an all-clear although $problems, with $start, $changes").that(outlook.isAllClear && problems.isNotEmpty()).isFalse()
+            // Without a reason it is one, but for an account that only gets low
+            if (problems.isEmpty() && outlook.shortfalls.none { it.level == Level.LOW }) assertWithMessage("seed $seed, $today: $outlook").that(outlook.isAllClear).isTrue()
+        }
+        assertThat(clear).isAtLeast(100)
+        assertThat(notClear).isAtLeast(100)
+        assertThat(reasons.keys).containsExactly("below zero", "long overdue", "no money for it", "a card without a day", "an account", "all together")
+        assertThat(reasons.values.min()).isAtLeast(10)
     }
 }

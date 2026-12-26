@@ -137,6 +137,9 @@ fine, but it should be made on purpose.
   is not in the backup is left out. A recurring payment for a loan that is not there goes on as an ordinary expense.
 - **Bills with friends and payments may be 200,000 in a backup**, not 10,000 as other records: a few every week come to that many
   in some years, and a backup must never fail because somebody uses the app a lot.
+- **One value never keeps a backup from being made.** The app stores no amount with more than 18 digits before the point, no day outside
+  1900 to 2200 and nothing else that a backup has no room for. If something like that is there all the same, from an early version for example, it
+  is brought to the nearest value there is room for, or its record is left out. The backup screen names what it was. The balances stay what they are.
 - **In the export they are tables of their own**, only for those who have any. In the table of transactions their money counts as
   "Debt", because that is neither income nor spending either, and the category says what it was.
 - **An export of some wallets has no belongings**, because they are in none.
@@ -448,8 +451,10 @@ fine, but it should be made on purpose.
   get low falls below zero, or when it comes back after more than a week. Somebody who has cleared it in the app is not told on the phone.
 - **What the app has added this morning still counts as to come**, so that the rent that empties the account is told of on that day at the latest.
 - **After three months without the app nothing is said**, as nothing is booked then either.
-- **Good news is only given when it is true.** The page names accounts that are below zero already and those without a balance that something planned would
-  empty. After three months without the app it says that it can't tell, and leads to what is open. An empty list of notifications does the same.
+- **Good news is only given when it is true.** The page names accounts that are below zero already, those without a balance that something planned would
+  empty, alone or together, cash and savings with less in them than is planned to come out, and what is not counted: what is long overdue, a card without a due
+  day, a currency without a rate. A debt without a day is not planned and is not named. After three months without the app it says that it can't tell, and
+  leads to what is open. An empty list of notifications names these accounts, too.
 - **Its switch begins like the one for low balances**: whoever has turned that off wants to hear of neither. So does a backup from before the warning. It is for the phone; the app shows it anyway.
 - **It never says what to do.**
 - **One place for all plans:** a part of the app that plans payments of its own adds a `PlannedSource`. From then on they count in
@@ -929,6 +934,12 @@ fine, but it should be made on purpose.
   switch adds it anyway.
 - **What the app can't be sure of, it asks**: which wallet a nameless file is about, whether
   03/04 is in March or in April, whether 1,500 is a lot or a little.
+- **Where nothing in a file says which way the money went, the app asks.** "Cr" and "Dr" next to an amount count more than its sign. Then come a word for
+  the type, a minus or a plus, and the balance from line to line. If there is none of these, it asks once what amounts without
+  a minus are, and the statements of that wallet remember the answer. "Transfer" says nothing about the direction.
+- **What the bank has declined is not added**, and is named among the lines that were left out.
+- **A fee in a column of its own is part of what left the wallet**, unless the balances show that the amount has it already. The
+  description names it. Next to a transfer it is an expense of its own.
 - **A category of another app becomes a built-in one only if it means the same thing.** A
   narrower one, "Taxi" for example, stays a category of its own.
 - **Half a transfer changes the balance** and is neither income nor spending, when the other

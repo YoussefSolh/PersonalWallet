@@ -149,7 +149,9 @@ class ExportCheck(private val app: AppWithoutScreens, private val clock: PhoneCl
 
         fun isShown(id: String?) = id != null && (chosen == null || id in chosen)
         val expected = books.entries.filter {
-            it.time("timestamp") in period.start..period.end && (isShown(it["fromWalletId"]) || isShown(it["toWalletId"]))
+            it.time("timestamp") in period.start..period.end &&
+                // What somebody else has paid is in no wallet, and only in a report about everything
+                (chosen == null || isShown(it["fromWalletId"]) || isShown(it["toWalletId"]))
         }
         assertThat(paper.rows).hasSize(expected.size)
         assertThat(paper.summary.transactionCount).isEqualTo(expected.size)
@@ -175,7 +177,7 @@ class ExportCheck(private val app: AppWithoutScreens, private val clock: PhoneCl
         val report = paper.summary.report
         for ((type, total) in listOf("INCOME" to report.totalIncome, "EXPENSE" to report.totalExpense)) {
             val counted = books.reported(type, period.start, period.end)
-                .filter { isShown(it[if (type == "INCOME") "toWalletId" else "fromWalletId"]) }
+                .filter { chosen == null || isShown(it[if (type == "INCOME") "toWalletId" else "fromWalletId"]) }
             assertWithMessage("$type of $chosen").that(total).isEquivalentAccordingToCompareTo(books.sum(counted).first)
             val list = if (type == "INCOME") report.incomeCategories else report.categories
             assertWithMessage("$type by category of $chosen").that(list.map { it.totalAmount }.sum()).isEquivalentAccordingToCompareTo(total)

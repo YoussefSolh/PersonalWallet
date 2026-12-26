@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.youssefsolh.personalwallet.domain.util.requireWithinLimits
 
 @Singleton
 class PersonDebtRepositoryImpl @Inject constructor(
@@ -44,11 +45,15 @@ class PersonDebtRepositoryImpl @Inject constructor(
     override suspend fun markOfExpense(expenseId: String, isDeleted: Boolean, time: Long) =
         dao.markDebtsOfExpense(expenseId, owner.id(), isDeleted, time)
 
-    override suspend fun insertDebt(debt: PersonDebt) =
+    override suspend fun insertDebt(debt: PersonDebt) {
+        debt.requireWithinLimits()
         dao.insertDebt(debt.toEntity(owner.id()))
+    }
 
-    override suspend fun updateDebt(debt: PersonDebt) =
+    override suspend fun updateDebt(debt: PersonDebt) {
+        debt.requireWithinLimits()
         dao.updateDebt(debt.toEntity(owner.id()))
+    }
 
     override suspend fun deleteDebt(id: String) {
         val userId = owner.id()
@@ -60,8 +65,10 @@ class PersonDebtRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun insertPayment(payment: DebtPayment) =
+    override suspend fun insertPayment(payment: DebtPayment) {
+        payment.requireWithinLimits()
         dao.insertPayment(payment.toEntity(owner.id()))
+    }
 
     override suspend fun getOtherHalf(payment: DebtPayment): DebtPayment? =
         payment.setOffId?.let { dao.getOtherHalf(it, payment.id, owner.id()) }?.toDomain()

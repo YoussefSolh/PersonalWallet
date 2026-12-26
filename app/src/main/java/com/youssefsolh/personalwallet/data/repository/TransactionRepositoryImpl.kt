@@ -27,6 +27,8 @@ import java.math.BigDecimal
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.youssefsolh.personalwallet.domain.util.requireMoments
+import com.youssefsolh.personalwallet.domain.util.requireWithinLimits
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @Singleton
@@ -78,11 +80,14 @@ class TransactionRepositoryImpl @Inject constructor(
     override suspend fun isInterestOfLoan(id: String): Boolean = transactionDao.isInterestOfLoan(owner.id(), id)
 
     override suspend fun insertTransaction(transaction: Transaction) {
+        transaction.requireWithinLimits()
         val userId = owner.id()
         transactionDao.insertTransaction(transaction.toEntity(userId))
     }
 
     override suspend fun updateTransaction(transaction: Transaction) {
+        // Its amounts are up to the use cases: one from before there was a limit can still be deleted
+        if (!transaction.isDeleted) transaction.requireMoments()
         val userId = owner.id()
         transactionDao.updateTransaction(transaction.toEntity(userId))
     }
