@@ -11,7 +11,8 @@
     <string name="short_together">इनमें से कुछ भुगतानों के लिए कोई खाता तय नहीं है, इसलिए रोज़मर्रा का सारा %1$s का पैसा एक साथ गिना गया है।</string>
     <string name="short_none">जो तय है, उसके हिसाब से अगले पाँच हफ़्तों में कोई खाता शून्य से नीचे नहीं जाएगा।</string>
     <string name="short_explained">सिर्फ़ वही गिना जाता है जो अगले पाँच हफ़्तों के लिए तय है: नियमित लेन-देन, देय दिन वाले कार्ड के बिल, जो उधार आपको चुकाने हैं और बाद की तारीख के लेन-देन। रोज़मर्रा का खर्च शामिल नहीं है।</string>
-    <string name="forecast_weeks">अगले पाँच हफ़्ते, दिन के हिसाब से</string>
+    <string name="forecast_weeks">अगले पाँच हफ़्ते</string>
+    <string name="forecast_weeks_line">जो तय है, उसके लिए पैसे काफ़ी हैं या नहीं</string>
     <string name="short_load_failed">जो तय है, उसे देखा नहीं जा सका।</string>
     <string name="reminders_short_message">जब तय भुगतानों से कोई खाता शून्य से या आपकी तय रकम से नीचे जा सकता है, तो एक बार, बिना आवाज़ बताता है</string>
     <string name="notify_locked_short">एक खाते में पैसे कम पड़ सकते हैं</string>
