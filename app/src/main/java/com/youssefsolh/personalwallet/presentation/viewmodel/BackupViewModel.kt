@@ -31,6 +31,7 @@ import com.youssefsolh.personalwallet.data.remote.drive.DriveStorage
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.BackupData
+import com.youssefsolh.personalwallet.domain.model.BackupFlaw
 import com.youssefsolh.personalwallet.domain.model.BackupHealth
 import com.youssefsolh.personalwallet.domain.model.OtherAccount
 import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
@@ -86,6 +87,7 @@ class BackupViewModel @Inject constructor(
 
     init {
         observe(watch.health()) { copy(health = it) }
+        observe(backupRepository.observeFlaws()) { copy(flaws = it) }
         observe(records.times(BackupRecords.FILE)) { copy(lastFile = it.madeAt) }
         observe(lock.isOn) { copy(isLocked = it) }
         observe(attachmentRepository.observeRecordsWithPhotos()) { copy(hasPhotos = it.isNotEmpty()) }
@@ -351,6 +353,8 @@ data class PlaceUiState(
 data class BackupUiState(
     /** Null until it is known. */
     val health: BackupHealth? = null,
+    /** What the last backup does not have as it is stored. */
+    val flaws: List<BackupFlaw> = emptyList(),
     /** The folder that backups go to, or null while none is chosen. */
     val chosenFolder: ChosenFolder? = null,
     val folder: PlaceUiState = PlaceUiState(),

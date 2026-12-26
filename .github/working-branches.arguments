@@ -1,0 +1,16 @@
+testDebugUnitTest
+--tests
+*BackupNeverFailsTest
+--tests
+*LongUseTest
+--tests
+*SoundRecordsTest
+--tests
+*BackupLimitsTest
+--tests
+*Backup*
+--tests
+*OldVersionsTest
+--tests
+*Export*
+--continue

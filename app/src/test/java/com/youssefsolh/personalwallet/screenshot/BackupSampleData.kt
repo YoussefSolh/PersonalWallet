@@ -9,7 +9,9 @@ import com.youssefsolh.personalwallet.data.backup.PhotoReturn
 import com.youssefsolh.personalwallet.data.backup.StoredBackup
 import com.youssefsolh.personalwallet.data.backup.folder.ChosenFolder
 import com.youssefsolh.personalwallet.domain.error.DomainError
+import com.youssefsolh.personalwallet.domain.model.BackupFlaw
 import com.youssefsolh.personalwallet.domain.model.BackupHealth
+import com.youssefsolh.personalwallet.domain.model.RecordKind
 import com.youssefsolh.personalwallet.domain.model.BackupPlace
 import com.youssefsolh.personalwallet.domain.model.BackupRecord
 import com.youssefsolh.personalwallet.domain.model.BackupWarning
@@ -55,6 +57,14 @@ object BackupSampleData {
         driveAccount = ACCOUNT,
         drive = place(madeAt = NOW - 5 * DAY, interval = AutoBackupInterval.WEEKLY),
         lastFile = NOW - 80 * DAY
+    )
+
+    /** A backup that could not take everything as it is stored. */
+    val withFlaws = allWell.copy(
+        flaws = listOf(
+            BackupFlaw(RecordKind.TRANSACTION, "Rent", isLeftOut = true), BackupFlaw(RecordKind.LOAN, "Car", isLeftOut = false),
+            BackupFlaw(RecordKind.BUDGET, "", isLeftOut = true)
+        )
     )
 
     /** The folder is on the phone itself, and there is nothing else. */

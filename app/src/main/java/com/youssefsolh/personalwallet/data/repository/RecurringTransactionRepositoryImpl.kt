@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.youssefsolh.personalwallet.domain.util.sound
 
 @Singleton
 class RecurringTransactionRepositoryImpl @Inject constructor(
@@ -24,10 +25,10 @@ class RecurringTransactionRepositoryImpl @Inject constructor(
         dao.getById(id, owner.id())?.toDomain()
 
     override suspend fun insert(rule: RecurringTransaction) =
-        dao.insert(rule.toEntity(owner.id()))
+        dao.insert(rule.sound().toEntity(owner.id()))
 
     override suspend fun update(rule: RecurringTransaction) =
-        dao.update(rule.toEntity(owner.id()))
+        dao.update(rule.sound().toEntity(owner.id()))
 
     override suspend fun delete(id: String) = dao.delete(id, owner.id())
 }

@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
+import com.youssefsolh.personalwallet.domain.util.requireWithinLimits
+import com.youssefsolh.personalwallet.domain.util.sound
 
 @Singleton
 class BelongingRepositoryImpl @Inject constructor(
@@ -36,11 +38,14 @@ class BelongingRepositoryImpl @Inject constructor(
         return BelongingWithValues(belonging.toDomain(), dao.getValuesOf(id, userId).map { it.toDomain() })
     }
 
-    override suspend fun insert(belonging: Belonging) = dao.insertBelonging(belonging.toEntity(owner.id()))
+    override suspend fun insert(belonging: Belonging) = dao.insertBelonging(belonging.sound().toEntity(owner.id()))
 
-    override suspend fun update(belonging: Belonging) = dao.updateBelonging(belonging.toEntity(owner.id()))
+    override suspend fun update(belonging: Belonging) = dao.updateBelonging(belonging.sound().toEntity(owner.id()))
 
-    override suspend fun putValue(value: BelongingValue) = change(value.belongingId) { dao.putValues(listOf(value.toEntity(it))) }
+    override suspend fun putValue(value: BelongingValue) = change(value.belongingId) {
+        value.requireWithinLimits()
+        dao.putValues(listOf(value.toEntity(it)))
+    }
 
     override suspend fun deleteValue(value: BelongingValue) = change(value.belongingId) { dao.deleteValue(value.id, it) }
 

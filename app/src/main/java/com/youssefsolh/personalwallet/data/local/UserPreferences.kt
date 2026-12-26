@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -59,6 +60,7 @@ class UserPreferences @Inject constructor(
         private fun autoBackupWifiKey(userId: String) = booleanPreferencesKey("auto_backup_wifi_only_$userId")
         private fun autoBackupFailedKey(userId: String) = booleanPreferencesKey("auto_backup_failed_$userId")
         private fun autoBackupProblemKey(userId: String) = stringPreferencesKey("auto_backup_problem_$userId")
+        private fun flawsKey(userId: String) = intPreferencesKey("backup_flaws_$userId")
         private fun autoBackupSinceKey(userId: String) = longPreferencesKey("auto_backup_since_$userId")
         private val AUTO_RATES_KEY = booleanPreferencesKey("auto_exchange_rates")
         private val RATES_UPDATED_KEY = longPreferencesKey("exchange_rates_updated_at")
@@ -145,6 +147,14 @@ class UserPreferences @Inject constructor(
 
     /** See [DatabaseRecovery.isAutoBackupHeld]. */
     fun isAutoBackupHeld(): Boolean = DatabaseRecovery.isAutoBackupHeld(context)
+
+    override fun flaws(userId: String): Flow<Int> = store.data.map { it[flawsKey(userId)] ?: 0 }
+
+    override suspend fun setFlaws(userId: String, count: Int) {
+        // Nearly always there are none, and then nothing is written
+        if (flaws(userId).first() == count) return
+        store.edit { if (count == 0) it.remove(flawsKey(userId)) else it[flawsKey(userId)] = count }
+    }
 
     override suspend fun releaseAutoBackup() = DatabaseRecovery.releaseAutoBackup(context)
 

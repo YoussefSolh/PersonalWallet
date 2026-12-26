@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="export_table_circles">جمعيات الادخار</string>
     <string name="export_table_circle_shares">الأسهم في الجمعيات</string>
     <string name="export_table_circle_payments">دفعات الجمعيات</string>
-    <string name="export_table_loans">القروض</string>
     <string name="export_table_loan_payments">دفعات القروض</string>
     <string name="export_table_belongings">الممتلكات</string>
     <string name="export_table_belonging_values">قيم الممتلكات</string>

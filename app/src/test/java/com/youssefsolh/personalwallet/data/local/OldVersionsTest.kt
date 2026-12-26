@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import com.youssefsolh.personalwallet.domain.model.DefaultCategories
+import com.youssefsolh.personalwallet.domain.model.RecordKind
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
@@ -387,7 +388,7 @@ class OldVersionsTest {
 
     private fun Books.requireSameSums(other: Books) = assertThat(sum(entries)).isEqualTo(other.sum(other.entries))
 
-    /** There was no limit for what could be typed. Such an amount has to be put right before a backup can be made. */
+    /** There was no limit for what could be typed. A backup is made all the same, and says what is not in it. */
     @Test
     fun `amounts beyond every limit arrive, and can be put right`() = runBlocking {
         val old = OldDatabase(10).apply {
@@ -402,12 +403,19 @@ class OldVersionsTest {
         update(old).use { app ->
             app.owner.id()
             assertThat(app.checkBalances().getOrThrow()).isEmpty()
+            val first = app.backups.createBackup().getOrThrow()
+            assertThat(BackupFormat.decode(BackupFormat.encode(first)).run { transactions.size to wallets.size }).isEqualTo(0 to 1)
+            assertThat(first.flaws.filter { it.kind == RecordKind.TRANSACTION }.map { it.name to it.isLeftOut })
+                .containsExactly("slip" to true, "another slip" to true)
+            assertThat(app.backups.observeFlaws().first()).isEqualTo(first.flaws)
+
             val (slip, another) = app.transactions.getAllTransactions().first()
             app.updateTransaction(slip, slip.copy(amount = BigDecimal("100.00"))).getOrThrow()
             app.deleteTransaction(another).getOrThrow()
 
             assertThat(app.wallets.getWalletById("bank")!!.balance.plain()).isEqualTo("99900")
             assertThat(BackupFormat.decode(BackupFormat.encode(app.backups.createBackup().getOrThrow())).transactions).hasSize(1)
+            assertThat(app.backups.observeFlaws().first()).isEmpty()
         }
         Unit
     }

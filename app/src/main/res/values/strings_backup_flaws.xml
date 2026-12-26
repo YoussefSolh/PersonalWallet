@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- On the backup screen, in the very rare case that something is stored that no backup has room for. %1$s in the second and third text:
+         where it is and what it is called, "Loans – Car". In the last but one it is a number -->
+    <string name="backup_flaws_title">Not everything could be saved the way it is stored:</string>
+    <string name="backup_flaws_changed">%1$s: the nearest amount or day was saved</string>
+    <string name="backup_flaws_left_out">%1$s: not in the backup</string>
+    <string name="backup_flaws_place">%1$s – %2$s</string>
+    <string name="backup_flaws_more">And %1$s more</string>
+    <string name="backup_flaws_text">An amount is too large, or a day is too far away. Everything else is in the backup. Once you have put it right, the next backup has this as well.</string>
+</resources>

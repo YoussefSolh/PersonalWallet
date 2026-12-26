@@ -487,7 +487,7 @@ suspend fun Person.paySeveral() {
     mayTakeBack(books) { app.personDebts.undoPayments(payments) }
 }
 
-private fun Books.paid(debt: Books.Row): BigDecimal =
+internal fun Books.paid(debt: Books.Row): BigDecimal =
     mine("debt_payments").filter { it["debtId"] == debt["id"] }.fold(BigDecimal.ZERO) { sum, it -> sum + it.number("amount") }
 
 suspend fun Person.rename() {
@@ -505,6 +505,15 @@ suspend fun Person.changeDebt() {
     expect { app.personDebts.edit(debt.text("id"), next("Alex"), anyText(), dueDate = anyMoment()) }
 }
 
+/** Somebody else has paid the bill, and does not want the rest. That was no expense then. */
+private suspend fun Person.giveUpOwing(debt: Books.Row, bill: Books.Row) {
+    val paid = books().paid(debt)
+    val refusal = DomainError.DEBT_NOT_OPEN.takeIf { paid.compareTo(debt.number("amount")) == 0 }
+    expect(refusal) { app.sharedExpense.giveUp(debt.text("id")) } ?: return
+    val left = books().entries.firstOrNull { it["id"] == bill["id"] }
+    if (paid.signum() == 0) assertThat(left).isNull() else assertThat(left!!.number("amount")).isEquivalentAccordingToCompareTo(paid)
+}
+
 suspend fun Person.deleteDebt() {
     val debt = anyDebt() ?: return
     val books = books()
@@ -512,6 +521,7 @@ suspend fun Person.deleteDebt() {
     note("${debt["person"]} with ${payments.size} payments")
     val bill = debt["expenseId"]?.let(books::entry)
     if (bill != null) {
+        if (debt["direction"] == "BORROWED") return giveUpOwing(debt, bill)
         // The money for a bill was spent, so no wallet changes, and what is still open is the user's own part from now on
         val open = debt.number("amount") - books.paid(debt)
         val refusal = if (open.signum() == 0) DomainError.DEBT_NOT_OPEN else books.refusesAmount(bill.number("amount") + open, books.coinOf(bill), emptyMap())

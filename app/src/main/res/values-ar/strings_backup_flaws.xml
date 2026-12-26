@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_flaws_title">تعذّر حفظ بعض البيانات كما هي:</string>
+    <string name="backup_flaws_changed">%1$s: حُفظ أقرب مبلغ أو يوم ممكن</string>
+    <string name="backup_flaws_left_out">%1$s: غير موجود في النسخة الاحتياطية</string>
+    <string name="backup_flaws_place">%1$s – %2$s</string>
+    <string name="backup_flaws_more">و%1$s غيرها</string>
+    <string name="backup_flaws_text">هناك مبلغ كبير جدًا أو يوم بعيد جدًا. كل ما عدا ذلك موجود في النسخة الاحتياطية. بعد أن تصحّحه، ستشمله النسخة التالية أيضًا.</string>
+</resources>

@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.data.local
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 
 /** Remembers, for each owner of data, when it was last backed up and when a restore replaced it. */
 interface BackupTimeStore {
@@ -22,6 +23,10 @@ interface BackupTimeStore {
 
     /** How the reminders were set before the restore. Null when it has left them alone. */
     suspend fun remindersBefore(userId: String): String? = null
+
+    /** How many records the last backup did not have as they are stored. Their names are in no settings, because they are private. */
+    fun flaws(userId: String): Flow<Int> = flowOf(0)
+    suspend fun setFlaws(userId: String, count: Int) = Unit
 
     /** Lets automatic backups run again after [DatabaseRecovery] had stopped them. */
     suspend fun releaseAutoBackup()

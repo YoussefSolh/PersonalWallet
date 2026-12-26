@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.domain.model
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 
 @Serializable
 data class BackupData(
@@ -30,7 +31,10 @@ data class BackupData(
     /** Added in format 7. Missing (null) in older backups, and in one of data that is not shown on the phone. */
     val reminders: @Serializable(with = LenientReminders::class) BackedUpReminders? = null,
     val timestamp: Long = System.currentTimeMillis(),
-    val version: String = CURRENT_VERSION
+    val version: String = CURRENT_VERSION,
+    /** What is not in it as it is stored. Only for telling the user, and not a part of the file. */
+    @Transient
+    val flaws: List<BackupFlaw> = emptyList()
 ) {
     companion object {
         /**
