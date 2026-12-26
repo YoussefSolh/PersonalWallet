@@ -305,12 +305,13 @@ Each line is a sentence in the policy. The code has to keep it. Before a release
 | The request for rates is the same for everyone | `OpenExchangeRateSource`: one fixed address, no name of the phone or its Android version |
 | Google Drive: only the hidden folder, and only the address of the account | One permission, `drive.appdata`. The question about the account asks for the address and nothing else |
 | Replaced data 7 days, what was deleted 30 days, exports one day, five backups in Drive | `KEEP_REPLACED_DATA_DAYS`, `KEEP_DELETED_DAYS`, `KEEP_EXPORTS_MILLIS`, `KEEP_BACKUPS`. The app clears away what is due each time it starts |
+| Of what was deleted, only names stay that a transaction still uses | `deleteForGood` in `CategoryDao` and `DebitCardDao`. `WalletDao.emptyDeleted` empties a wallet; `RoomDataTest` goes by the columns of the table, so a new one can't be forgotten |
 | Photos of receipts are encrypted on the phone | the files next to the database, not only the database |
 | Exports are not encrypted; backups only with a password | Everything that writes a backup does it through `BackupLock.seal`. The texts on the screens say the same |
 | The app does not store that password | `BackupLockFile` keeps a random key that the password opens, and nothing of the password |
 | The crash note holds the time, the versions of the app and of Android, the phone and the place in the code | No error text: it can quote names and amounts |
 | Crash notes are deleted after 30 days | Cleared each time the app starts, not only when somebody opens the note |
-| "Delete all my data" leaves nothing on the phone | `DeviceDataCleaner` also removes photos, crash notes, exports and data that could not be opened |
+| "Delete all my data" leaves only the look of the app, its language and the app lock | `DeviceDataCleaner` also removes photos, crash notes, exports and data that could not be opened. `UserPreferences.forgetEverything` lists the settings that stay. A step that fails keeps no other from being done |
 | Google may delete the backups when its permission is taken back | The app keeps the permission after "Disconnect", says what may happen when it is taken back, and gives it back itself only after deleting the backups. [The list of tests](google-cloud.md) covers it |
 | The widgets show no amount while the app lock is on | `BalanceWidgetState.Locked`, and `WidgetGuard` for the other two |
 | The app reads no contacts and no other photos | No such permission in the finished manifest |

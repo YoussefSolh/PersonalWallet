@@ -1,6 +1,9 @@
 # Privacy policy
 
-_Draft for the owner to review before publishing. Last updated: 25 December 2026._
+_Last updated: 26 December 2026._
+
+The privacy policy that counts is the one on the website: <https://webhostlb.net/pennyjot/privacy.html>. This page
+says the same in more detail, for those who also read the source code.
 
 This is a personal finance app for Android. It keeps track of your wallets,
 transactions, transfers and debts. It has no accounts and no server: you don't sign in, and
@@ -25,7 +28,8 @@ explains what the app does with your data.
   which account holds your backups, and to ask Google for the same one again. It is kept on
   your device only, and forgotten when you disconnect Google Drive. The app does not ask
   for your name, your photo or anything else about you.
-- **App settings**: theme, language, app lock on or off, amounts hidden or not, whether the look at the
+- **App settings**, in a file of the app next to the database, which other apps can't open: theme, wallpaper colors,
+  icons, language, the day your month starts on, the pay day you chose, app lock on or off, amounts hidden or not, whether the look at the
   next twelve months counts everyday spending, automatic backup choices, daily exchange rates on or off, when rates, backups and restores last
   happened, and a random id for this installation. If you choose a folder for backups: its
   address and its name. About the backups in each place: the name of the newest and a checksum
@@ -47,7 +51,9 @@ explains what the app does with your data.
   deletes them too.
 - **What you deleted**: a transaction with its photos, a wallet or a category stays in the same
   encrypted database for 30 days. After that it is gone from your device for good the next time
-  the app is opened. Only the name of a category stays as long as one of your records has it.
+  the app is opened. What stays is the name of a category, or of a debit card with the month it
+  expires, as long as one of your records uses it, and of a wallet an entry without a name, amounts, dates of bills or any
+  other detail, so that an import can still be undone.
   Until then you can put a transaction back under "Recently deleted", or delete it for good right
   away. A debt is gone at once.
 - **Data replaced by a restore**: when you restore a backup, the records it replaced stay in
@@ -205,7 +211,8 @@ Google Drive or in a file.
   wallets, credit cards, debit cards, savings goals, transactions with their tags, debts, photos, budgets, recurring
   transactions, custom categories, currencies, data replaced by a restore, data of other accounts, exported files and
   pictures of summaries, databases that could not be opened, the key for locked backups, and the
-  settings except for theme, language and app lock.
+  settings. Only these stay: theme, wallpaper colors, icons, language and app lock. If something can't be deleted, all
+  the rest is deleted nevertheless, and the app tells you.
   If you tick the option, it first deletes your Google Drive backups and the photos there, those of
   your other devices included, and then gives the app's permission back to Google.
 - **Backups in a folder stay**, because only you can tell what else needs them. The app forgets the
@@ -231,4 +238,4 @@ Changes to this policy will be published at the same address with a new date.
 
 ## Contact
 
-_Owner to add a contact email address before publishing._
+<support@webhostlb.net>

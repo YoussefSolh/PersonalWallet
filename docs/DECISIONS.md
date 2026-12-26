@@ -500,7 +500,12 @@ fine, but it should be made on purpose.
   app that has none. Only "Delete all my data" gives it back, and only after deleting the copies.
 - **"Delete all my data"** keeps the look of the app, its language and the app lock, and ends on the
   first screen, as if the app had just been installed. Backups in a folder stay, and the question before
-  it says so.
+  it says so. Each step is done on its own: what can't be deleted keeps nothing else from going, and the first
+  failure is told at the end. If the records themselves are what is left, the app goes on showing them.
+- **A deletion that the app was closed in** is finished at the next start. If that fails too, the app says so and
+  asks to do it again. It doesn't try by itself a third time, because there may be new entries by then.
+- **An upload goes only to Google**: the address that Drive names for the content has to be one of
+  `googleapis.com`, over https.
 
 ## Backups
 
@@ -610,7 +615,7 @@ fine, but it should be made on purpose.
 - **The import knows the names of the columns in all ten languages** and reads the transactions back
   as they were. A new name goes into `OwnTables.kt` next to the old one: there are files with that.
 - **What was deleted is not in the file.** Only the names of deleted wallets and categories are, where
-  the history has them. The app forgets the name of a wallet 30 days after it was deleted. Then
+  the history has them. The app forgets the name of a wallet, and all else about it, 30 days after it was deleted. Then
   "Deleted wallet" stands there.
 - **Two wallets with the same name** are told apart by their currency or a number, "Cash (EUR)".
 - **A choice of wallets makes a file about them and nothing else**: their transactions and recurring
@@ -687,6 +692,11 @@ fine, but it should be made on purpose.
 - **App lock is a curtain, not a safe.** It uses the phone's own lock, is off until switched on,
   and closes as soon as the app is left. It does not protect against someone who knows the
   phone's PIN.
+- **Taps count only where nothing of another app lies over the place.** Android looks at each window separately, so
+  the screens, the dialogs, the sheets and the menus all ask for it (`presentation/ui/window`), and `WindowsTest`
+  fails for a window from anywhere else. Menus are part of it because they hold "Delete". The screens say why a tap did not
+  count. Something that lies only next to the finger does not matter: bubbles and small videos do so all the time,
+  and what is tapped can be seen.
 - **Hidden amounts** read "•••", also in the widget and in notifications, and without a sign: a
   minus would tell of a debt. Percentages, bars and exchange rates stay, because they don't say how
   much there is, and so does what is being typed. It is meant against looks from the side, not as a
