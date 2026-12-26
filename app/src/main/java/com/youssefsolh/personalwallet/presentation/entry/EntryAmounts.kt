@@ -4,6 +4,7 @@ import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.isPaidByOthers
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
@@ -25,7 +26,7 @@ import java.math.BigDecimal
 internal val Wallet?.decimals: Int get() = this?.unit?.decimals ?: CurrencyDecimals.DEFAULT
 
 internal fun AddTransactionUiState.readAmount(): MoneyParser.Result =
-    readAmount(amount, sourceWallet.decimals, stored?.let(::amountHere))
+    readAmount(amount, decimals, stored?.let(::amountHere))
 
 /** Only a transfer costs something. */
 internal fun AddTransactionUiState.readFee(): MoneyParser.Result =
@@ -35,10 +36,14 @@ internal fun AddTransactionUiState.readFee(): MoneyParser.Result =
         MoneyParser.Result.Ok(BigDecimal.ZERO)
     }
 
-/** The amount of a [transaction] that is stored. Null when the wallet on the form has another currency: there the same number is another amount. */
+/**
+ * The amount of a [transaction] that is stored, of a shared one what was paid for everybody. Null when the form has another
+ * currency: there the same number is another amount.
+ */
 internal fun AddTransactionUiState.amountHere(transaction: Transaction): BigDecimal? {
     val storedIn = if (transaction.type == TransactionType.INCOME) transaction.toWalletId else transaction.fromWalletId
-    return transaction.amount.takeIf { allWallets.find { it.id == storedIn }?.currency == sourceWallet?.currency }
+    val storedCode = if (transaction.isPaidByOthers) transaction.originalCurrency else allWallets.find { it.id == storedIn }?.currency
+    return (transaction.sharedTotal ?: transaction.amount).takeIf { storedCode == currencyCode }
 }
 
 // What arrives

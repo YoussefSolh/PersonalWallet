@@ -16,25 +16,32 @@ import com.youssefsolh.personalwallet.presentation.goals.GoalRoute
 import com.youssefsolh.personalwallet.presentation.goals.GoalsRoute
 import com.youssefsolh.personalwallet.presentation.goals.GoalsSummary
 import com.youssefsolh.personalwallet.presentation.goals.GoalsViewModel
+import com.youssefsolh.personalwallet.presentation.loans.LoansViewModel
 import com.youssefsolh.personalwallet.presentation.planning.PlanningScreen
 import com.youssefsolh.personalwallet.presentation.subscriptions.SubscriptionsLine
 import com.youssefsolh.personalwallet.presentation.subscriptions.SubscriptionsRoute
 import com.youssefsolh.personalwallet.presentation.subscriptions.SubscriptionsViewModel
 
-/** The Planning tab with the savings goals, the savings circles and the subscriptions on it. The parts of the app don't know each other. */
+import com.youssefsolh.personalwallet.presentation.worth.LoansPart
+import com.youssefsolh.personalwallet.presentation.worth.WorthLine
+
+/** The Planning tab with everything on it that belongs to other parts of the app. They don't know each other. */
 @Composable
 fun PlanningTab(
     onOpen: (route: Any) -> Unit,
     goalsViewModel: GoalsViewModel = hiltViewModel(),
     circlesViewModel: CirclesViewModel = hiltViewModel(),
+    loansViewModel: LoansViewModel = hiltViewModel(),
     subscriptionsViewModel: SubscriptionsViewModel = hiltViewModel()
 ) {
     val subscriptions by subscriptionsViewModel.uiState.collectAsStateWithLifecycle()
     val goals by goalsViewModel.uiState.collectAsStateWithLifecycle()
     val circles by circlesViewModel.uiState.collectAsStateWithLifecycle()
+    val loans by loansViewModel.uiState.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         goalsViewModel.refresh()
         circlesViewModel.refresh()
+        loansViewModel.refresh()
     }
     PlanningScreen(
         onOpen = onOpen,
@@ -54,6 +61,10 @@ fun PlanningTab(
                 onOpenAll = { onOpen(CirclesRoute) },
                 onAdd = { onOpen(AddCircleRoute) }
             )
+        },
+        more = {
+            LoansPart(loans, onOpen)
+            WorthLine(onOpen)
         },
         subscriptions = { subscriptions.subscriptions?.let { SubscriptionsLine(it, onOpen = { onOpen(SubscriptionsRoute) }) } }
     )

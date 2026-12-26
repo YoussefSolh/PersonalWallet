@@ -43,7 +43,7 @@ data class TransactionEntity(
 
     // Multi-currency fields
     @ColumnInfo(name = "original_currency")
-    val originalCurrency: String = "USD",  // ISO code (USD, EUR, etc.) - currency of the wallet
+    val originalCurrency: String = "USD",  // ISO code (USD, EUR, etc.) - currency of the wallet, or of the expense when it is in none
 
     @ColumnInfo(name = "default_currency")
     val defaultCurrency: String = "USD",  // ISO code of default currency at time of transaction

@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.domain.model.isPaidByOthers
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.Transaction
@@ -94,14 +95,14 @@ class WalletBalanceUpdater @Inject constructor(
      * credited amount and the currency record (wallet currency, default currency, rate,
      * and the amount in the default currency). Fails for income and spending in a savings goal:
      * what is saved would count as earned or spent. And without a wallet they would count in the
-     * reports and in no balance.
+     * reports and in no balance. That is right only when somebody else has paid.
      */
     suspend fun prepare(transaction: Transaction): Transaction {
         if (transaction.type != TransactionType.TRANSFER) {
             if (listOfNotNull(transaction.fromWalletId, transaction.toWalletId).any { isSavingsGoal(it) }) {
                 throw DomainException(DomainError.GOAL_TAKES_ONLY_TRANSFERS, "Not a transfer")
             }
-            if (!hasWallet(transaction)) throw DomainException(DomainError.WALLET_NOT_FOUND, "This wallet no longer exists")
+            if (!transaction.isPaidByOthers && !hasWallet(transaction)) throw DomainException(DomainError.WALLET_NOT_FOUND, "This wallet no longer exists")
         }
         return withCurrencyStamp(withDestinationAmount(transaction))
     }

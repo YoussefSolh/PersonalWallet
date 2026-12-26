@@ -45,6 +45,7 @@ import com.youssefsolh.personalwallet.testutil.FakeDebitCards
 import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
 import com.youssefsolh.personalwallet.testutil.FakeReminderStore
 import com.youssefsolh.personalwallet.testutil.afterProcessDeath
+import com.youssefsolh.personalwallet.testutil.noSharing
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -695,6 +696,7 @@ class UnsavedChangesTest {
         savedEntries = SavedEntries(),
         instalmentsUseCase = mockk(),
         debitCardRepository = FakeDebitCards(),
+        sharedExpense = noSharing(),
         savedState = handle
     ).apply(open)
 
@@ -842,6 +844,7 @@ class UnsavedChangesTest {
                 currencyRepository = currencies,
                 getAllWalletsUseCase = getWallets,
                 personDebtUseCase = mockk { coEvery { addPayment(any(), any(), any(), any()) } returns Result.success(DebtPayment("p", "d", BigDecimal.TEN, date = 1)) },
+                sharedExpense = noSharing(),
                 savedEntries = SavedEntries(),
                 savedState = handle
             ).apply {

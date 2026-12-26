@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_action">Dividir con amigos</string>
+    <string name="share_stop">No dividir</string>
+    <string name="share_i_paid">Pagué yo</string>
+    <string name="share_other_paid">Pagó otra persona</string>
+    <string name="share_add_person">Agregar una persona</string>
+    <string name="share_equally">A partes iguales</string>
+    <string name="share_by_shares">Por partes</string>
+    <string name="share_by_amounts">Por importes</string>
+    <string name="share_me">Tú</string>
+    <string name="share_fewer">Menos: %1$s</string>
+    <string name="share_more">Más: %1$s</string>
+    <string name="share_payer">¿Quién pagó?</string>
+    <string name="share_people">Personas, contándote a ti</string>
+    <string name="share_my_part_label">Tu parte</string>
+    <string name="share_my_part">Tu parte: %1$s</string>
+    <string name="share_saved">Guardado: %1$s · %2$s, tu parte %3$s</string>
+    <plurals name="share_with">
+        <item quantity="one">Dividido con %1$d persona</item>
+        <item quantity="many">Dividido con %1$d personas</item>
+        <item quantity="other">Dividido con %1$d personas</item>
+    </plurals>
+    <string name="share_paid_by">Pagó: %1$s</string>
+    <string name="share_total">Pagado por todos</string>
+    <string name="share_paid_back">Devuelto: %1$s</string>
+    <string name="share_error_nobody">Agrega al menos una persona.</string>
+    <string name="share_error_payer">Indica quién pagó.</string>
+    <string name="share_error_too_small">Este importe es demasiado pequeño para dividirlo así.</string>
+    <string name="share_error_too_much">Las partes suman más que el total.</string>
+    <string name="share_error_nothing_for_me">No queda nada para ti. Si pagaste solo por otros, agrégalo en Deudas.</string>
+    <string name="share_error_paid_back">%1$s ya devolvió %2$s. Su parte no puede ser menor.</string>
+    <string name="error_shared_part_paid_back">Ya se devolvió más que la nueva parte. Elimina primero el pago en Deudas.</string>
+    <string name="error_expense_is_shared">Este gasto está dividido con amigos. Ábrelo para cambiarlo.</string>
+    <string name="share_delete_title">¿Eliminar este gasto?</string>
+    <string name="share_delete_message">Ya se devolvió una parte. Las deudas y esos pagos se eliminan con el gasto, y tus billeteras quedan como si nada de esto hubiera ocurrido.</string>
+    <string name="share_debt_from">De un gasto dividido: %1$s</string>
+    <string name="share_debt_open">Abrir gasto</string>
+    <string name="share_debt_correct_hint">El importe y la fecha se cambian en el gasto del que viene esta deuda.</string>
+    <string name="share_give_up_lent_title">¿Asumir lo pendiente?</string>
+    <string name="share_give_up_lent_message">%1$s ya no te deberá %2$s. Desde ahora contará como tu parte del gasto. Tus billeteras no cambian.</string>
+    <string name="share_give_up_lent">Asumir</string>
+    <string name="share_give_up_borrowed_title">¿Ya no debes esto?</string>
+    <string name="share_give_up_borrowed_message">Los %2$s que aún debes a %1$s se quitan de tu gasto, porque no los pagas. Lo que ya devolviste se queda.</string>
+    <string name="share_give_up_borrowed">Quitar</string>
+    <string name="share_given_up">Gasto modificado</string>
+    <string name="share_wallet_delete">Lo que tus amigos aún te deben por gastos divididos se queda en Deudas.</string>
+</resources>

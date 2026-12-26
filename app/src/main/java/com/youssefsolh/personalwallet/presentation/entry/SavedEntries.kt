@@ -64,7 +64,9 @@ fun savedEntryText(
     source: Wallet?,
     destination: Wallet?,
     /** Of a transaction in several categories: those of its parts, in the same order. */
-    partCategories: List<Category?> = emptyList()
+    partCategories: List<Category?> = emptyList(),
+    /** Of a shared expense, which may have no wallet to tell the currency. */
+    unit: MoneyUnit? = source?.unit
 ): UiText {
     val what = when {
         transaction.description.isNotEmpty() -> UiText.Plain(transaction.description.shortened())
@@ -73,10 +75,14 @@ fun savedEntryText(
         transaction.isSplit -> UiText.Listed(transaction.parts.zip(partCategories) { part, of -> nameOf(part.categoryId, of) }.distinct())
         else -> nameOf(transaction.categoryId, category)
     }
+    val written = unit ?: MoneyUnit.ofCode(transaction.originalCurrency)
+    transaction.sharedTotal?.let { total ->
+        return uiText(R.string.share_saved, what, UiText.Money(total, written), UiText.Money(transaction.amount, written))
+    }
     return uiText(
         R.string.entry_saved,
         what,
-        UiText.Money(transaction.amount, source?.unit ?: MoneyUnit.ofCode(transaction.originalCurrency)),
+        UiText.Money(transaction.amount, written),
         source?.nameText ?: uiText(R.string.wallet_deleted_name)
     )
 }

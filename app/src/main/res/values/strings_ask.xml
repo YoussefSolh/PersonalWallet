@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Asking a question about one's own money. "the user" asks the app -->
+    <string name="ask_title">Ask a question</string>
+    <string name="ask_label">Your question</string>
+    <string name="ask_button">Ask</string>
+    <string name="ask_examples">You can ask, for example</string>
+    <!-- Questions that the app has to understand. A test reads each of them -->
+    <string name="ask_example_sum">How much did I spend on groceries last month?</string>
+    <string name="ask_example_biggest">What was my biggest expense this year?</string>
+    <string name="ask_example_average">How much do I spend per week?</string>
+    <string name="ask_example_compare">Did I spend more this month than last month?</string>
+    <string name="ask_example_balance">How much money do I have?</string>
+    <string name="ask_not_understood">This question wasn\'t understood</string>
+    <string name="ask_not_understood_message">Questions can be about what you spent, received or have, and about what is left of a budget. Please try other words.</string>
+    <string name="ask_understood">What was understood</string>
+    <string name="ask_change_hint">Tap a part to change it.</string>
+    <!-- For screen readers. %1$s is a part of the question, such as "This month" -->
+    <string name="ask_change">Change: %1$s</string>
+    <!-- What is asked for -->
+    <string name="ask_kind_sum">Total</string>
+    <string name="ask_kind_count">How many</string>
+    <string name="ask_kind_average">Average</string>
+    <string name="ask_kind_biggest">Largest</string>
+    <string name="ask_kind_balance">Balance</string>
+    <string name="ask_kind_budget">Left in the budget</string>
+    <string name="ask_kind_compare">Compare</string>
+    <string name="ask_type_any">Income, expenses and transfers</string>
+    <string name="ask_per_day">Per day</string>
+    <string name="ask_per_week">Per week</string>
+    <string name="ask_per_month">Per month</string>
+    <string name="ask_per_year">Per year</string>
+    <string name="ask_per_entry">Per transaction</string>
+    <!-- %1$s is what the user looks for in the descriptions -->
+    <string name="ask_words">Description: “%1$s”</string>
+    <string name="ask_any_words">Any description</string>
+    <string name="ask_words_label">Words in the description</string>
+    <string name="ask_period_this_week">This week</string>
+    <string name="ask_period_last_week">Last week</string>
+    <string name="ask_period_last_year">Last year</string>
+    <!-- %1$s is a period, such as "February 2026" -->
+    <string name="ask_compared_with">Compared with: %1$s</string>
+    <!-- An amount that is not exact -->
+    <string name="ask_about">about %1$s</string>
+    <!-- An amount and the days it was spent in -->
+    <string name="ask_average_from">%1$s in total, %2$s</string>
+    <string name="ask_nothing">Nothing was found for this</string>
+    <string name="ask_open_entry">Show details</string>
+    <string name="ask_show_period">Show transactions: %1$s</string>
+    <!-- %1$s are the names of wallets -->
+    <string name="ask_not_counted">Not included, as you have set it: %1$s</string>
+    <!-- Above an amount -->
+    <string name="ask_owed_to_you">Still to be paid back to you</string>
+    <string name="ask_owed_by_you">Still to be paid back by you</string>
+    <string name="ask_no_budget">There is no budget for this</string>
+    <!-- Two amounts, of the same number of days in two periods -->
+    <string name="ask_same_days">Up to the same day: %1$s and %2$s</string>
+    <string name="ask_failed">Couldn\'t find the answer.</string>
+</resources>

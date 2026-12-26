@@ -62,7 +62,7 @@ class TransactionSearchTest {
     private var now = at(Calendar.MARCH, 15)
 
     private fun search() = TransactionSearch(
-        ListTransactionsUseCase(transactions, categories, store.walletRepository, store.currencyRepository, photosOf()),
+        ListTransactionsUseCase(transactions, categories, store.walletRepository, store.currencyRepository, photosOf(), store.personDebtRepository),
         SumTransactionsUseCase(transactions, store.walletRepository, store.currencyRepository),
         categories, store.walletRepository, store.tagRepository, store.debitCards, periods, names, dispatcher
     ).apply { now = { this@TransactionSearchTest.now } }

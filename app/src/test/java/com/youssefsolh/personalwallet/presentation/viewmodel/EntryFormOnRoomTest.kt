@@ -60,6 +60,9 @@ import com.youssefsolh.personalwallet.presentation.entry.isSplit
 import com.youssefsolh.personalwallet.presentation.entry.offersSplit
 import com.youssefsolh.personalwallet.presentation.entry.overdraws
 import com.youssefsolh.personalwallet.presentation.entry.received
+import com.youssefsolh.personalwallet.presentation.entry.SharingWay
+import com.youssefsolh.personalwallet.presentation.entry.myPartText
+import com.youssefsolh.personalwallet.presentation.entry.unit
 import com.youssefsolh.personalwallet.presentation.exporting.TranslatedExportWords
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
@@ -137,6 +140,7 @@ class EntryFormOnRoomTest {
         savedEntries,
         room.instalments,
         room.debitCards,
+        room.shared,
         saved
     ).apply {
         opened += this
@@ -1057,5 +1061,143 @@ class EntryFormOnRoomTest {
             onAmountChanged("1000.01")
             assertThat(uiState.value.overdraws).isTrue()
         }
+    }
+
+    // Shared with friends
+
+    private suspend fun open() = room.debts.getAll().first().associate { it.debt.person to it.remaining.toPlainString() }
+
+    private suspend fun undoShared() = assertThat(savedEntries.notice.value!!.undo!!.act()).isTrue()
+
+    @Test
+    fun `a dinner for three is entered, changed, paid by somebody else, repeated and undone`() = runBlocking<Unit> {
+        form { start("cash", TransactionType.EXPENSE) }.apply {
+            onAmountChanged("10")
+            sharing.onShare()
+            sharing.onAdd("Anna")
+            // Nobody has tapped "Add" for this one
+            sharing.onNameTyped(" Ben ")
+            saveIt()
+        }
+        room.assertBalances("cash" to "90.00")
+        assertThat(open()).containsExactly("Anna", "3.33", "Ben", "3.33")
+        val id = all().single { it.sharedTotal != null }.id
+        assertThat(room.stored(id).amount.toPlainString()).isEqualTo("3.34")
+
+        form { start(transactionId = id) }.apply {
+            assertThat(uiState.value.amount).isEqualTo("10.00")
+            assertThat(uiState.value.sharing!!.way).isEqualTo(SharingWay.EQUALLY)
+            assertThat(uiState.value.sharing!!.friends.map { it.name }).containsExactly("Anna", "Ben").inOrder()
+            onAmountChanged("30")
+            saveIt()
+        }
+        room.assertBalances("cash" to "70.00")
+        assertThat(open()).containsExactly("Anna", "10.00", "Ben", "10.00")
+
+        form { start(transactionId = id) }.apply {
+            sharing.onPaidByOther(true)
+            save()
+            assertThat(uiState.value.sharingError).isNotNull()
+            sharing.onPayerChanged("Ben")
+            sharing.onPeople(3)
+            saveIt()
+        }
+        room.assertBalances("cash" to "100.00")
+        assertThat(open()).containsExactly("Ben", "10.00")
+        undoShared()
+        room.assertBalances("cash" to "70.00")
+        assertThat(open()).containsExactly("Anna", "10.00", "Ben", "10.00")
+
+        form { start(repeatId = id) }.saveIt()
+        room.assertBalances("cash" to "40.00")
+        undoShared()
+        room.assertBalances("cash" to "70.00")
+        assertThat(all().count { it.sharedTotal != null }).isEqualTo(1)
+    }
+
+    @Test
+    fun `what somebody else has paid can be opened again, and be paid by the user after all`() = runBlocking<Unit> {
+        form { start("cash", TransactionType.EXPENSE) }.apply {
+            onAmountChanged("40")
+            sharing.onShare()
+            sharing.onPaidByOther(true)
+            sharing.onPayerChanged("Ben")
+            sharing.onCurrency(uiState.value.currencies.first { it.code == "EUR" })
+            sharing.onMyPartChanged("12.50")
+            saveIt()
+        }
+        val id = all().single().id
+        assertThat(room.stored(id).originalCurrency).isEqualTo("EUR")
+        room.assertBalances("cash" to "100.00", "bank" to "1000.00")
+
+        form { start(transactionId = id) }.apply {
+            assertThat(uiState.value.myPartText).isEqualTo("12.50")
+            assertThat(uiState.value.unit!!.symbol).isEqualTo("€")
+            sharing.onPaidByOther(false)
+            assertThat(uiState.value.sourceWallet).isNotNull()
+            onWalletSelected(wallets.getValue("bank"))
+            sharing.onAdd("Ben")
+            saveIt()
+        }
+        room.assertBalances("bank" to "960.00", "cash" to "100.00")
+        assertThat(open()).containsExactly("Ben", "20.00")
+    }
+
+    @Test
+    fun `categories that made up the whole make up the own part, and shares and amounts are kept`() = runBlocking<Unit> {
+        form { start("bank", TransactionType.EXPENSE) }.apply {
+            onAmountChanged("60")
+            onCategorySelected(category("expense_food"))
+            split.onSplit()
+            split.onCategorySelected(1, category("expense_transport"))
+            split.onAmountChanged(0, "40")
+            sharing.onShare()
+            sharing.onAdd("Anna")
+            sharing.onWay(SharingWay.BY_SHARES)
+            sharing.onShares(0, 2)
+            saveIt()
+        }
+        val saved = all().single { it.sharedTotal != null }
+        assertThat(saved.amount.toPlainString()).isEqualTo("20.00")
+        assertThat(saved.parts.map { it.amount.toPlainString() }).containsExactly("13.33", "6.67").inOrder()
+        assertThat(open()).containsExactly("Anna", "40.00")
+        form { start(transactionId = saved.id) }.apply {
+            assertThat(uiState.value.sharing!!.way).isEqualTo(SharingWay.BY_AMOUNTS)
+            assertThat(uiState.value.sharing!!.friends.single().amount).isEqualTo("40.00")
+        }
+        room.assertBalances("bank" to "940.00")
+    }
+
+    @Test
+    fun `a part smaller than what was paid back is refused on the form`() = runBlocking<Unit> {
+        form { start("cash", TransactionType.EXPENSE) }.apply {
+            onAmountChanged("30")
+            sharing.onShare()
+            sharing.onAdd("Anna")
+            saveIt()
+        }
+        val debt = room.debts.getAll().first().single().debt
+        room.people.addPayment(debt.id, BigDecimal("10.00"), 1L, null).getOrThrow()
+        form { start(transactionId = debt.expenseId) }.apply {
+            onAmountChanged("18")
+            save()
+            assertThat(uiState.value.sharingError).isEqualTo(UiText.Resource(com.youssefsolh.personalwallet.R.string.share_error_paid_back, listOf("Anna", UiText.Plain("$10.00"))))
+            sharing.onStop()
+            save()
+            waitFor { it.message != null }
+        }
+        room.assertBalances("cash" to "70.00")
+    }
+
+    @Test
+    fun `sharing survives that Android closes the app`() = runBlocking<Unit> {
+        val handle = SavedStateHandle()
+        form(handle) { start("cash", TransactionType.EXPENSE) }.apply {
+            onAmountChanged("30")
+            sharing.onShare()
+            sharing.onAdd("Anna")
+        }
+        val again = form(handle.afterProcessDeath()) { start("cash", TransactionType.EXPENSE) }
+        assertThat(again.uiState.value.sharing!!.friends.map { it.name }).containsExactly("Anna")
     }
 }

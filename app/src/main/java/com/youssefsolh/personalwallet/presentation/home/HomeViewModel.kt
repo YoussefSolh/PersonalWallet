@@ -115,7 +115,8 @@ class HomeViewModel @Inject constructor(
             combine(
                 getAllWallets(),
                 currencyRepository.getAllCurrencies(),
-                listTransactions(TransactionFilter(), limit = LATEST),
+                // More than are shown, because a shared expense takes several of them into one row
+                listTransactions(TransactionFilter(), limit = LATEST * 4),
                 getUpcoming.observe(now = { now }).catch { e ->
                     // One part that can't be told is no reason to show none of the others
                     Log.w(TAG, "Loading what is due failed", e)
@@ -129,7 +130,7 @@ class HomeViewModel @Inject constructor(
                     currencyCode = default?.code.orEmpty(),
                     isTotalConverted = wallets.any { it.isInTotal && it.currency != default?.code },
                     upcoming = upcoming,
-                    latest = latest.rows,
+                    latest = latest.rows.take(LATEST),
                     wallets = wallets.everyday(),
                     today = now,
                     isLoading = false

@@ -20,6 +20,7 @@ import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.testutil.LocaleRule
+import com.youssefsolh.personalwallet.testutil.noSharing
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -127,7 +128,7 @@ class PersonDebtViewModelsTest {
     }
 
     private val savedEntries = SavedEntries()
-    private fun payingViewModel() = PersonDebtViewModel(repository, currencyRepository, getWallets, useCase, savedEntries)
+    private fun payingViewModel() = PersonDebtViewModel(repository, currencyRepository, getWallets, useCase, savedEntries, noSharing())
 
     private val payment = DebtPayment(id = "new", debtId = "sam", amount = BigDecimal("60.00"), date = 3_000L)
 

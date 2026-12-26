@@ -96,16 +96,25 @@ import com.youssefsolh.personalwallet.presentation.home.TransactionListRoute
 import com.youssefsolh.personalwallet.presentation.home.homeScreens
 import com.youssefsolh.personalwallet.presentation.importing.ImportRoute
 import com.youssefsolh.personalwallet.presentation.importing.importScreens
+import com.youssefsolh.personalwallet.presentation.matching.matchScreens
 import com.youssefsolh.personalwallet.presentation.left.LeftRoute
 import com.youssefsolh.personalwallet.presentation.left.leftScreens
 import com.youssefsolh.personalwallet.presentation.lockedcopy.backupLockScreens
+import com.youssefsolh.personalwallet.presentation.ask.AskRoute
+import com.youssefsolh.personalwallet.presentation.ask.askScreens
 import com.youssefsolh.personalwallet.presentation.pdf.pdfScreens
+import com.youssefsolh.personalwallet.presentation.year.YearRoute
+import com.youssefsolh.personalwallet.presentation.year.yearScreens
 import com.youssefsolh.personalwallet.presentation.people.people
 import com.youssefsolh.personalwallet.presentation.planning.BillRoute
 import com.youssefsolh.personalwallet.presentation.planning.BillsLaterRoute
 import com.youssefsolh.personalwallet.presentation.planning.RemindersRoute
+import com.youssefsolh.personalwallet.presentation.loans.LoansRoute
+import com.youssefsolh.personalwallet.presentation.loans.LocalOpenLoans
+import com.youssefsolh.personalwallet.presentation.loans.loanScreens
 import com.youssefsolh.personalwallet.presentation.planning.planningScreens
 import com.youssefsolh.personalwallet.presentation.shortfall.shortfallScreens
+import com.youssefsolh.personalwallet.presentation.worth.worthScreens
 import com.youssefsolh.personalwallet.presentation.start.FirstStartRoute
 import com.youssefsolh.personalwallet.presentation.start.isBeforeHome
 import com.youssefsolh.personalwallet.presentation.start.startScreens
@@ -264,9 +273,11 @@ fun WalletApp(
     val openTag: (String) -> Unit = { tag ->
         navController.currentBackStackEntry?.let { entry -> navController.from(entry) { navigate(transactionsWith(tag)) } }
     }
+    val openLoans = { navController.currentBackStackEntry?.let { entry -> navController.from(entry) { navigate(LoansRoute) } } ?: Unit }
     CompositionLocalProvider(
         LocalFrameMessages provides messages,
         LocalOpenTag provides openTag,
+        LocalOpenLoans provides openLoans,
         LocalPaneState provides remember(isWide) { PaneState(isWide) },
         LocalGuideTargets provides guideTargets,
         LocalGuideTips provides remember(openTips) { GuideTips(openTips, guide::onTipRead) }
@@ -472,7 +483,9 @@ private fun NavHostController.walletGraph(
         composable<ReportsRoute> { entry ->
             ReportsScreen(
                 onOpenTransactions = { route -> navController.from(entry) { navigate(route) } },
-                onOpenPdf = { route -> navController.from(entry) { navigate(route) } }
+                onOpenPdf = { route -> navController.from(entry) { navigate(route) } },
+                onAsk = { navController.from(entry) { navigate(AskRoute()) } },
+                onOpenYear = { moment -> navController.from(entry) { navigate(YearRoute(moment)) } }
             )
         }
 
@@ -501,6 +514,8 @@ private fun NavHostController.walletGraph(
         importScreens(navController)
         exportScreens(navController)
         pdfScreens(navController)
+        askScreens(navController)
+        yearScreens(navController)
 
         backupScreens(navController)
 
@@ -511,6 +526,10 @@ private fun NavHostController.walletGraph(
         leftScreens(navController)
 
         forecastScreens(navController)
+
+        loanScreens(navController)
+
+        worthScreens(navController)
 
         shortfallScreens(navController)
 
@@ -579,6 +598,7 @@ private fun NavHostController.walletGraph(
         }
 
         compareScreens(navController)
+        matchScreens(navController)
 
         deletedScreens(navController)
         tagScreens(navController)

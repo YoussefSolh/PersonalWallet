@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.home
 
+import com.youssefsolh.personalwallet.domain.model.transactionCount
 import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import com.youssefsolh.personalwallet.R
@@ -204,7 +205,7 @@ class TransactionSearch @Inject constructor(
     fun loadMore() {
         val state = _state.value
         // The list on screen may still be the one for the previous limit
-        if (state.hasMore && state.rows.count() >= query.value.limit) {
+        if (state.hasMore && state.rows.transactionCount() >= query.value.limit) {
             change { it.copy(limit = it.limit + PAGE_SIZE, isTyping = false) }
         }
     }

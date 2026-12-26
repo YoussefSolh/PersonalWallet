@@ -17,9 +17,33 @@ data class ListedTransaction(
     val isInOrOut: Boolean = true,
     val hasPhoto: Boolean = false,
     /** In a list of some categories: what counts of a transaction that is only partly in them, in the currency of its wallet. */
-    val countedAmount: BigDecimal? = null
+    val countedAmount: BigDecimal? = null,
+    /** For an expense that is shared with friends. */
+    val sharing: ListedSharing? = null
 ) {
     val id: String get() = item.transaction.id
+
+    /** What has left the wallet with this row: the transaction, and what was lent to friends with it. */
+    val amount: BigDecimal get() = item.amountInWallet + (sharing?.lentHere ?: BigDecimal.ZERO)
+}
+
+/** How many transactions these rows stand for: a shared expense is one row, but what was lent with it are transactions as well. */
+fun Sequence<ListedTransaction>.transactionCount(): Int = sumOf { 1 + (it.sharing?.lentRows?.size ?: 0) }
+
+/** What a row says about a shared expense. */
+data class ListedSharing(
+    /** The debts that came from it. None for an expense that was deleted. */
+    val debts: List<PersonDebtWithPayments>,
+    /**
+     * What was lent with it, as far as it has no rows of its own: in a list of everything a bill is one row, as at the
+     * bank. In a list of one category only the user's own part belongs there, and this is zero.
+     */
+    val lentHere: BigDecimal = BigDecimal.ZERO,
+    /** The transactions behind [lentHere], for whoever needs every single one. */
+    val lentRows: List<ListedTransaction> = emptyList()
+) {
+    /** Who has paid instead of the user. */
+    val payer: String? get() = debts.firstOrNull { it.debt.direction == DebtDirection.BORROWED }?.debt?.person
 }
 
 /** The transactions of one calendar day, the newest first. */

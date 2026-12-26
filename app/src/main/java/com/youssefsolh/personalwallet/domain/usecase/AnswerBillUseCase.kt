@@ -24,12 +24,14 @@ class AnswerBillUseCase @Inject constructor(
     private val recurringRepository: RecurringTransactionRepository,
     private val walletRepository: WalletRepository,
     private val addTransactionUseCase: AddTransactionUseCase,
-    private val transactionRunner: TransactionRunner
+    private val transactionRunner: TransactionRunner,
+    private val owner: RuleOwner = RuleOwner.None
 ) {
     /**
      * Adds the transaction, with the usual amount unless another [amount] is given, on the day the
      * bill was due unless another [date] is given. One that is paid early counts from today.
-     * [onAdded] is told the transaction. A subscription costs the same each time, so another amount is its new price.
+     * [onAdded] is told the transaction. A payment that belongs to a loan is booked there. A subscription costs the same
+     * each time, so another amount is its new price.
      */
     suspend fun add(
         ruleId: String,
@@ -42,8 +44,9 @@ class AnswerBillUseCase @Inject constructor(
         if (listOfNotNull(rule.fromWalletId, rule.toWalletId).any { walletRepository.getWalletById(it) == null }) {
             throw DomainException(DomainError.WALLET_NOT_FOUND, "A wallet of this bill no longer exists")
         }
-        val transaction =
-            addTransactionUseCase.next(rule, rule.toTransaction(now, amount ?: rule.nextAmount, date ?: minOf(rule.nextDate, now)))
+        val paid = amount ?: rule.nextAmount
+        val day = date ?: minOf(rule.nextDate, now)
+        val transaction = if (owner.owns(rule)) owner.book(rule, paid, day, now) else addTransactionUseCase.next(rule, rule.toTransaction(now, paid, day))
         onAdded(transaction)
         if (amount != null && rule.isSubscription) SubscriptionRules.withPrice(rule, amount, index) else rule
     }
@@ -55,7 +58,7 @@ class AnswerBillUseCase @Inject constructor(
         transactionRunner.runInTransaction {
             val rule = recurringRepository.getById(ruleId)
             if (rule == null || rule.nextIndex != index + 1) return@runInTransaction false
-            recurringRepository.update(rule.copy(nextIndex = index, updatedAt = now))
+            move(rule.copy(nextIndex = index, updatedAt = now))
             true
         }
     }
@@ -70,8 +73,13 @@ class AnswerBillUseCase @Inject constructor(
         transactionRunner.runInTransaction {
             val rule = recurringRepository.getById(ruleId)
             if (rule == null || rule.nextIndex != index || rule.isPaused || rule.hasEnded) return@runInTransaction false
-            recurringRepository.update(act(rule).copy(nextIndex = index + 1, updatedAt = now))
+            move(act(rule).copy(nextIndex = index + 1, updatedAt = now))
             true
         }
+    }
+
+    private suspend fun move(rule: RecurringTransaction) {
+        recurringRepository.update(rule)
+        if (owner.owns(rule)) owner.onMoved(rule, rule.updatedAt)
     }
 }

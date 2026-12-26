@@ -48,6 +48,8 @@ data class ListFilters(
     val tag: String? = null,
     /** What was paid with this debit card. */
     val debitCardId: String? = null,
+    /** Words that have to be in the description. Unlike the search they don't find the names of categories. */
+    val words: String? = null,
     /** Set when the list explains a number in a report: it then shows just what the report counts. */
     val onlyInReports: Boolean = false,
     /** Only what the user has not found at the bank yet. */
@@ -55,7 +57,7 @@ data class ListFilters(
 ) {
     /** How many of them the user sees and can take away. */
     val count: Int
-        get() = listOf(type != null, period != TransactionPeriod.ALL, walletId != null, categoryId != null, tag != null, debitCardId != null, onlyUnchecked)
+        get() = listOf(type != null, period != TransactionPeriod.ALL, walletId != null, categoryId != null, tag != null, debitCardId != null, words != null, onlyUnchecked)
             .count { it }
 
     /** Only what is in this wallet, or in any. A debit card pays from one wallet, so another one takes it away. */
@@ -79,7 +81,7 @@ data class ListFilters(
         val range = if (period == TransactionPeriod.CUSTOM) days else period.range(periods, now)
         val wanted = text.forSearch()
         return TransactionFilter(
-            text = text,
+            text = text.ifEmpty { words.orEmpty() },
             textCategoryIds = if (wanted.isEmpty()) {
                 emptySet()
             } else {
@@ -114,6 +116,7 @@ data class ListFilters(
         "categoryOnly" to withoutSubcategories.toString(),
         "tag" to tag,
         "debitCard" to debitCardId,
+        "words" to words,
         "inReports" to onlyInReports.toString(),
         "unchecked" to onlyUnchecked.toString()
     )
@@ -131,6 +134,7 @@ data class ListFilters(
                 withoutSubcategories = form["categoryOnly"].toBoolean(),
                 tag = form["tag"],
                 debitCardId = form["debitCard"],
+                words = form["words"],
                 onlyInReports = form["inReports"].toBoolean(),
                 onlyUnchecked = form["unchecked"].toBoolean()
             )

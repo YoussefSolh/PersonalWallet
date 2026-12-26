@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Expenses that are split with friends -->
+<resources>
+    <!-- A button on the form of an expense, and the heading of what it opens -->
+    <string name="share_action">Split with friends</string>
+    <string name="share_stop">Don\'t split</string>
+    <!-- Two choices next to each other: who has paid the bill -->
+    <string name="share_i_paid">I paid</string>
+    <string name="share_other_paid">Someone else paid</string>
+    <!-- A field for the name of one more person -->
+    <string name="share_add_person">Add a person</string>
+    <!-- Three choices next to each other: how the bill is divided -->
+    <string name="share_equally">Equally</string>
+    <string name="share_by_shares">By shares</string>
+    <string name="share_by_amounts">By amounts</string>
+    <!-- The user, in a list of names -->
+    <string name="share_me">You</string>
+    <!-- Read out by a screen reader: buttons for the number of shares. %1$s is a name, or the text of share_people -->
+    <string name="share_fewer">Fewer: %1$s</string>
+    <string name="share_more">More: %1$s</string>
+    <string name="share_payer">Who paid?</string>
+    <!-- The label of a number, such as 4 -->
+    <string name="share_people">People, including you</string>
+    <string name="share_my_part_label">Your part</string>
+    <!-- %1$s is an amount -->
+    <string name="share_my_part">Your part: %1$s</string>
+    <!-- What, how much was paid for all, and the part of the user. Example: Saved: Dinner · $60.00, your part $15.00 -->
+    <string name="share_saved">Saved: %1$s · %2$s, your part %3$s</string>
+    <!-- In a list, below an expense -->
+    <plurals name="share_with">
+        <item quantity="one">Split with %1$d person</item>
+        <item quantity="other">Split with %1$d people</item>
+    </plurals>
+    <!-- In a list, below an expense. %1$s is a name -->
+    <string name="share_paid_by">Paid by %1$s</string>
+    <!-- In the details of an expense, above an amount -->
+    <string name="share_total">Paid for everyone</string>
+    <!-- %1$s is an amount -->
+    <string name="share_paid_back">%1$s paid back</string>
+    <string name="share_error_nobody">Add at least one person.</string>
+    <string name="share_error_payer">Enter who paid.</string>
+    <string name="share_error_too_small">This amount is too small to split like this.</string>
+    <string name="share_error_too_much">The parts are more than the total.</string>
+    <string name="share_error_nothing_for_me">Nothing is left for you. If you paid only for others, add it in Debts.</string>
+    <!-- %1$s is a name, %2$s an amount -->
+    <string name="share_error_paid_back">%1$s has already paid back %2$s. The part can\'t be less than that.</string>
+    <string name="error_shared_part_paid_back">More has already been paid back than the new part. Delete the payment in Debts first.</string>
+    <string name="error_expense_is_shared">This expense is split with friends. Open it to change it.</string>
+    <string name="share_delete_title">Delete this expense?</string>
+    <string name="share_delete_message">Some of it has been paid back already. The debts and these payments are deleted with the expense, and your wallets are set back as if none of it had happened.</string>
+    <!-- On the page of a debt. %1$s is the description of the expense -->
+    <string name="share_debt_from">From an expense you split: %1$s</string>
+    <string name="share_debt_open">Open expense</string>
+    <string name="share_debt_correct_hint">The amount and the date are changed in the expense this debt came from.</string>
+    <string name="share_give_up_lent_title">Take over what is still open?</string>
+    <!-- %1$s is a name, %2$s an amount -->
+    <string name="share_give_up_lent_message">%1$s no longer owes you %2$s. It counts as your own part of the expense from now on. Your wallets stay as they are.</string>
+    <string name="share_give_up_lent">Take over</string>
+    <string name="share_give_up_borrowed_title">No longer owe this?</string>
+    <string name="share_give_up_borrowed_message">The %2$s you still owe to %1$s is taken off your expense, because you don\'t pay it. What you have paid back stays.</string>
+    <string name="share_give_up_borrowed">Take off</string>
+    <string name="share_given_up">Expense changed</string>
+    <string name="share_wallet_delete">What friends still owe you from split expenses stays in Debts.</string>
+</resources>

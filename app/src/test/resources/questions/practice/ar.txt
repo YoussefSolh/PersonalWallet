@@ -1,0 +1,143 @@
+// Practice, not an exam: written by the author of the rules. See questions/FORM.txt for how this is written.
+@language ar
+@zone Africa/Cairo
+@now 2026-03-18T10:00
+@week saturday
+@currency EGP
+@wallet cash EGP كاش
+@wallet bank EGP البنك الأهلي
+@wallet visa EGP فيزا
+@category +salary راتب
+@category food الطعام
+@category groceries البقالة
+@category transport المواصلات
+@category coffee القهوة والوجبات الخفيفة
+@category restaurants المطاعم والمقاهي
+@category rent الإيجار أو القرض العقاري
+@category fuel الوقود
+@tag رحلة دهب
+@person عمر
+@person سارة
+
+كم أنفقت على القهوة في مارس؟ | sum category=coffee when=2026-03
+كم دفعت بالفيزا الأسبوع الماضي؟ | sum wallet=visa when=2026-03-07..2026-03-13
+ما هو أكبر مصروف هذه السنة؟ | biggest when=2026
+كم تبقى للطعام؟ | budget-left category=food
+صرفت كام الشهر ده | sum when=2026-03
+كم صرفت أمس | sum when=2026-03-17
+صرفت كام في كارفور الشهر اللي فات؟ | sum words="كارفور" when=2026-02
+كم كسبت في فبراير؟ | sum income when=2026-02
+دخلي في 2025 | sum income when=2025
+مصاريف المطاعم الشهر الماضي | sum category=restaurants when=2026-02
+كم مرة ذهبت إلى المطاعم هذا الشهر؟ | number category=restaurants when=2026-03
+كم عملية شراء الأسبوع الماضي؟ | number when=2026-03-07..2026-03-13
+كم معاملة في يناير؟ | number any when=2026-01
+كم أصرف على المواصلات في الشهر؟ | average per=month category=transport
+متوسط المصاريف اليومية هذه السنة | average per=day when=2026
+بصرف كام في الأسبوع؟ | average per=week
+كم معي من المال؟ | balance
+كم في البنك الأهلي؟ | balance wallet=bank
+ما هو رصيدي؟ | balance
+معايا كام كاش؟ | balance wallet=cash
+كم لي عند عمر؟ | balance person="عمر"
+كم أدين لسارة؟ | balance person="سارة"
+كم المتبقي من ميزانية البقالة؟ | budget-left category=groceries
+كم يمكنني أن أنفق هذا الشهر؟ | budget-left
+هل صرفت أكثر هذا الشهر من الشهر الماضي؟ | compare when=2026-03 with=2026-02
+قارن مصاريف المواصلات بين يناير وفبراير | compare category=transport when=2026-02 with=2026-01
+كم أنفقت من 1 مارس إلى 10 مارس؟ | sum when=2026-03-01..2026-03-10
+كم أنفقت من يناير لفبراير؟ | sum when=2026-01-01..2026-02-28
+كم أنفقت منذ يناير؟ | sum when=2026-01-01..2026-03-18
+كم أنفقت في آخر 30 يوم؟ | sum when=2026-02-17..2026-03-18
+مصاريف آخر ثلاثة أشهر | sum when=2025-12-19..2026-03-18
+كم أنفقت في مارس من العام الماضي؟ | sum when=2025-03
+كم أنفقت في نوفمبر 2025؟ | sum when=2025-11
+كم كلفتني رحلة دهب؟ | sum tag="رحلة دهب"
+كم صرفت يوم الاثنين؟ | sum when=2026-03-16
+صرفت كام على أوبر | sum words="أوبر"
+كم سأنفق الشهر القادم؟ | none
+كم سعر السيارة؟ | none
+على ماذا صرفت أكثر؟ | none
+كم أنفقت في نهاية الأسبوع؟ | none
+كم أنفقت بدون الإيجار؟ | none
+كم أنفقت على الطعام والمواصلات؟ | none
+كم وفرت الشهر الماضي؟ | none
+قهوة 35 أمس | none
+احذف آخر مصروف | none
+كيف الطقس اليوم؟ | none
+كم صرفت في رمضان؟ | none
+كم لي عند خالد؟ | none
+
+ماذا صرفت أمس؟ | sum when=2026-03-17
+كم كلفتني نتفليكس هذه السنة؟ | sum words="نتفليكس" when=2026
+ما الفرق بين مصاريف يناير وفبراير؟ | compare when=2026-02 with=2026-01
+كم دفعت إيجار في يناير؟ | sum category=rent when=2026-01
+طلبت كام مرة من طلبات في فبراير؟ | number words="طلبات" when=2026-02 | none
+كم أنفقت يوم 5 مارس؟ | sum when=2026-03-05
+كم أنفقت يوم الجمعة الماضي؟ | sum when=2026-03-13
+ما هو أعلى دخل في 2025؟ | biggest income when=2025
+إجمالي مصاريف هذا الأسبوع | sum when=2026-03-14..2026-03-20
+كم راتب استلمت في فبراير؟ | sum income category=salary when=2026-02
+مين عليه فلوس ليا؟ | none
+كم أنفقت قبل مارس؟ | none
+كم سلفت عمر؟ | none
+كم صرف أخي؟ | none
+مرحبا | none
+أي فئة أصرف عليها أكثر؟ | none
+كم صرفت منذ الاثنين؟ | sum when=2026-03-16..2026-03-18
+كم صرفت في اليوم في فبراير؟ | average per=day when=2026-02
+فاضل كام من ميزانية الطعام؟ | budget-left category=food
+كم صرفت على القهوة والوقود؟ | none
+
+كم صرفنا على البقالة هذا الأسبوع؟ | sum category=groceries when=2026-03-14..2026-03-20
+كم أنفقت على الملابس في آخر 6 أشهر؟ | sum words="الملابس" when=2025-09-19..2026-03-18
+ما متوسط مصاريف الطعام الشهرية؟ | average per=month category=food
+ما أكبر مبلغ دفعته في فبراير؟ | biggest when=2026-02
+كم عدد المصاريف في يناير؟ | number when=2026-01
+كم رصيد البنك الأهلي؟ | balance wallet=bank
+كم معي في المجموع؟ | balance
+هل باقي شيء من ميزانية المطاعم؟ | budget-left category=restaurants | none
+هل أنفقت على القهوة هذه السنة أكثر من السنة الماضية؟ | compare category=coffee when=2026 with=2025
+قارن يناير بفبراير | compare when=2026-02 with=2026-01
+كم دخل لي الشهر الماضي؟ | sum income when=2026-02
+كم صرفت أول أمس؟ | sum when=2026-03-16
+كم دفعت كاش أمس؟ | sum wallet=cash when=2026-03-17
+كم صرفت في اليوم الأسبوع الماضي؟ | average per=day when=2026-03-07..2026-03-13
+وين تروح فلوسي؟ | none
+كم صرفت اليوم؟ | sum when=2026-03-18
+مجموع مصاريف مارس | sum when=2026-03
+كم صرفت هذا الشهر مقارنة بالشهر الماضي؟ | compare when=2026-03 with=2026-02
+كم دفعت في الصيدلية في يناير؟ | sum words="الصيدلية" when=2026-01
+عمر عليه كام ليا؟ | balance person="عمر"
+أنا مدين لسارة بكم؟ | balance person="سارة"
+كم أنفقت من بداية السنة؟ | sum when=2026-01-01..2026-03-18
+
+البقالة هذا الشهر | sum category=groceries when=2026-03
+ممكن تقولي صرفت كام في المطاعم الأسبوع اللي فات؟ | sum category=restaurants when=2026-03-07..2026-03-13
+أريد أن أعرف كم دفعت في ايكيا في 2025 | sum words="ايكيا" when=2025
+كم أنفقت قبل ثلاثة أيام؟ | sum when=2026-03-15
+كم أكسب في الشهر في المتوسط؟ | average income per=month
+هل كسبت في فبراير أكثر من يناير؟ | compare income when=2026-02 with=2026-01
+كم مرة دفعت بالفيزا الشهر الماضي؟ | number wallet=visa when=2026-02
+أقدر أصرف كام كمان على البقالة الشهر ده؟ | budget-left category=groceries
+مصاريف التاكسي هذه السنة مقارنة بالسنة الماضية | compare words="التاكسي" when=2026 with=2025
+كم صرفت على الطعام يوم الاثنين؟ | sum category=food when=2026-03-16
+كم أنفقت في أول أسبوع من مارس؟ | none
+كم نسبة ما صرفته على الطعام؟ | none
+كم كلفني الدكتور؟ | sum words="الدكتور"
+متى دفعت الإيجار آخر مرة؟ | none
+أنا صرفت كام النهارده؟ | sum when=2026-03-18
+الشهر اللي فات صرفت كام على الوقود؟ | sum category=fuel when=2026-02
+ما أغلى شيء اشتريته السنة الماضية؟ | biggest when=2025
+كم رصيدي في الفيزا؟ | balance wallet=visa
+قديش صرفت مبارح؟ | sum when=2026-03-17
+وش أكبر مصروف هالشهر؟ | biggest when=2026-03
+
+هل دفعت الإيجار هذا الشهر؟ | none
+أي شهر كان الأغلى؟ | none
+كم أنفقت في الصيف؟ | none
+كم يجب أن أدفع يوم الجمعة؟ | none
+كم كان رصيدي في يناير؟ | none
+كم عدد سكان القاهرة؟ | none
+كم صرفت زوجتي؟ | none
+شكرا | none

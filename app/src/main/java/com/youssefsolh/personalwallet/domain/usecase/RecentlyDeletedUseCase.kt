@@ -51,7 +51,7 @@ class RecentlyDeletedUseCase @Inject constructor(
     private val walletRepository: WalletRepository,
     private val attachmentRepository: AttachmentRepository,
     private val listTransactions: ListTransactionsUseCase,
-    private val undoDelete: UndoDeleteTransactionUseCase,
+    private val sharedExpense: SharedExpenseUseCase,
     private val transactionRunner: TransactionRunner
 ) {
     /** Follows every change. */
@@ -60,8 +60,12 @@ class RecentlyDeletedUseCase @Inject constructor(
             listTransactions(TransactionFilter(deletedSince = now - KEPT_MILLIS)), walletRepository.getAllWallets()
         ) { list, wallets ->
             val (possible, lost) = list.rows.toList().partition { it.item.transaction.belongsInto(wallets) }
-            RecentlyDeleted(entries = entries(possible, now), lostIds = lost.map { it.id })
+            // What was lent and paid back with a shared expense comes back with it, or goes with it
+            val withExpense = possible.map { it.item.transaction }.filter { it.sharedTotal != null }.flatMap { idsOfDebts(it) }.toSet()
+            RecentlyDeleted(entries = entries(possible, now), lostIds = lost.map { it.id } - withExpense)
         }
+
+    private suspend fun idsOfDebts(expense: Transaction): List<String> = sharedExpense.deletedDebtsOf(expense.id).transactionIds()
 
     private fun Transaction.belongsInto(wallets: List<Wallet>): Boolean =
         categoryId !in SystemCategories.bookedElsewhereIds &&
@@ -108,7 +112,7 @@ class RecentlyDeletedUseCase @Inject constructor(
             val debt = transactionRepository.getTransactionById(settledDebtId)
             if (debt == null || !debt.isDebt || debt.debtSettled) return false
         }
-        undoDelete(
+        sharedExpense.undoDelete(
             DeletedTransaction(
                 transaction = transaction,
                 reopenedDebtId = settledDebtId,
@@ -124,8 +128,11 @@ class RecentlyDeletedUseCase @Inject constructor(
             val deleted = findDeleted()
             val chosen = deleted.filter { it.id in ids }
             val withFees = (chosen + deleted.filter { fee -> chosen.any { fee.wentWith(it) } }).map { it.id }.distinct()
-            transactionRepository.removeDeleted(withFees)
-            withFees
+            val shared = chosen.filter { it.sharedTotal != null }
+            val all = withFees + shared.flatMap { idsOfDebts(it) }
+            shared.forEach { sharedExpense.forgetDebtsOf(it.id) }
+            transactionRepository.removeDeleted(all)
+            all
         }
         // What this leaves behind is cleared away when the app is opened next time
         resultOf { attachmentRepository.discardUnsaved(removed) }

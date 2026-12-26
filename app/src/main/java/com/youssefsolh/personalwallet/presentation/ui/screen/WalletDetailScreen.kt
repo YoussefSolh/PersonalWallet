@@ -1,6 +1,8 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
 import android.content.Intent
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -382,7 +384,11 @@ fun WalletDetailContent(
         WalletDialog.DELETE_WALLET -> AlertDialog(
             onDismissRequest = { dialog = WalletDialog.NONE },
             title = { Text(stringResource(R.string.wallet_delete_title)) },
-            text = { Text(stringResource(R.string.wallet_delete_message, wallet?.name.orEmpty())) },
+            text = {
+                val message = stringResource(R.string.wallet_delete_message, wallet?.name.orEmpty())
+                val more = if (state.leavesDebts) "\n\n" + stringResource(R.string.share_wallet_delete) else ""
+                Text(message + more, modifier = Modifier.verticalScroll(rememberScrollState()))
+            },
             confirmButton = {
                 TextButton(
                     onClick = {

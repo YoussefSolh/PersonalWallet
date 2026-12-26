@@ -11,7 +11,8 @@
     <string name="short_together">Algunos de estos pagos no tienen cuenta asignada, así que todo el dinero del día a día en %1$s cuenta junto.</string>
     <string name="short_none">Con lo previsto, ninguna cuenta queda por debajo de cero en las próximas cinco semanas.</string>
     <string name="short_explained">Solo cuenta lo previsto para las próximas cinco semanas: transacciones recurrentes, facturas de tarjetas con día de vencimiento, deudas que tienes que devolver y transacciones con fecha posterior. Los gastos del día a día no están incluidos.</string>
-    <string name="forecast_weeks">Las próximas cinco semanas, día a día</string>
+    <string name="forecast_weeks">Las próximas cinco semanas</string>
+    <string name="forecast_weeks_line">Si alcanza para lo previsto</string>
     <string name="short_load_failed">No se pudo consultar lo previsto.</string>
     <string name="reminders_short_message">Te avisa una vez, sin sonido, cuando los pagos previstos pueden dejar una cuenta por debajo de cero o de lo que quieres mantener</string>
     <string name="notify_locked_short">Puede faltar dinero en una cuenta</string>
