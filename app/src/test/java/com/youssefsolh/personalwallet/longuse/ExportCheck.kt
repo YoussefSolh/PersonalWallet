@@ -43,7 +43,7 @@ class ExportCheck(private val app: AppWithoutScreens, private val clock: PhoneCl
 
     private class Tables : ExportTarget {
         private val rows = HashMap<String, List<Cells>>()
-        operator fun get(table: ExportTable): List<Cells> = rows.getValue(table.name)
+        operator fun get(table: ExportTable): List<Cells> = rows[table.name].orEmpty()
 
         override suspend fun addTable(name: String, headings: List<String>, write: suspend (addRow: (List<ExportCell>) -> Unit) -> Unit) {
             val rows = ArrayList<Cells>()
@@ -120,6 +120,16 @@ class ExportCheck(private val app: AppWithoutScreens, private val clock: PhoneCl
         assertThat(tables[ExportTable.DEBTS]).hasSize(books.mine("person_debts").size)
         assertThat(tables[ExportTable.DEBT_PAYMENTS]).hasSize(books.mine("debt_payments").size)
         assertThat(tables[ExportTable.CURRENCIES]).hasSize(books.coins.size)
+        for ((table, parent) in listOf(ExportTable.CIRCLES to "savings_circles", ExportTable.LOANS to "loans", ExportTable.BELONGINGS to "belongings")) {
+            assertThat(tables[table]).hasSize(books.living(parent).size)
+        }
+        for (loan in books.living("loans")) {
+            val payments = tables[ExportTable.LOAN_PAYMENTS].filter { it.text(ExportColumn.LOAN) == loan["name"] }
+            val paid = payments.map { it.number(ExportColumn.PRINCIPAL) + it.number(ExportColumn.PAID_EXTRA) }.sum()
+            val row = tables[ExportTable.LOANS].single { it.text(ExportColumn.LOAN) == loan["name"] }
+            assertWithMessage("Left of ${loan["name"]}").that(row.number(ExportColumn.OWED_AT_START) - paid)
+                .isEquivalentAccordingToCompareTo(row.number(ExportColumn.STILL_OPEN))
+        }
     }
 
     /** The report on paper says the same, and in it every wallet can be followed from its first balance to its last. */

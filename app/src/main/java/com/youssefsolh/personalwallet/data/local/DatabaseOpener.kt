@@ -137,7 +137,8 @@ class DatabaseOpener(
         private const val HOLDS_DATA =
             "SELECT (SELECT COUNT(*) FROM wallets WHERE isDeleted = 0) > 1 " +
                 "OR EXISTS (SELECT 1 FROM wallets WHERE isDeleted = 0 AND CAST(balance AS REAL) <> 0) " +
-                "OR EXISTS (SELECT 1 FROM transactions) OR EXISTS (SELECT 1 FROM person_debts)"
+                "OR EXISTS (SELECT 1 FROM transactions) OR EXISTS (SELECT 1 FROM person_debts) " +
+                "OR EXISTS (SELECT 1 FROM savings_circles) OR EXISTS (SELECT 1 FROM loans) OR EXISTS (SELECT 1 FROM belongings)"
 
         /** With the phone's Keystore and SQLCipher. */
         fun create(context: Context, files: DatabaseFiles = DatabaseFiles(context)): DatabaseOpener {

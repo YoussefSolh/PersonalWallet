@@ -6,15 +6,26 @@ import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.Attachment
 import com.youssefsolh.personalwallet.domain.model.BackupData
+import com.youssefsolh.personalwallet.domain.model.Belonging
+import com.youssefsolh.personalwallet.domain.model.BelongingKind
+import com.youssefsolh.personalwallet.domain.model.BelongingValue
 import com.youssefsolh.personalwallet.domain.model.Budget
 import com.youssefsolh.personalwallet.domain.model.BudgetPeriod
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.CircleMember
+import com.youssefsolh.personalwallet.domain.model.CirclePayment
+import com.youssefsolh.personalwallet.domain.model.CirclePaymentDirection
+import com.youssefsolh.personalwallet.domain.model.CirclePaymentMethod
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.DebtPayment
+import com.youssefsolh.personalwallet.domain.model.Loan
+import com.youssefsolh.personalwallet.domain.model.LoanKind
+import com.youssefsolh.personalwallet.domain.model.LoanPayment
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
+import com.youssefsolh.personalwallet.domain.model.SavingsCircle
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
@@ -39,7 +50,7 @@ class BackupLimitsTest {
         wallets = listOf(
             Wallet(
                 id = "w", name = "Pocket", balance = BigDecimal("10.00"), createdAt = 1, updatedAt = 2,
-                openingBalance = BigDecimal("3.00"), kind = WalletKind.SAVINGS, goalAmount = BigDecimal("900.00"), goalDate = 3
+                openingBalance = BigDecimal("3.00"), kind = WalletKind.SAVINGS, goalAmount = BigDecimal("900.00"), goalDate = 3, checkedUntil = 4
             )
         ),
         transactions = listOf(
@@ -47,7 +58,7 @@ class BackupLimitsTest {
                 id = "t", amount = BigDecimal("5.00"), type = TransactionType.TRANSFER, description = "Lunch", categoryId = "c",
                 fromWalletId = "w", toWalletId = "x", relatedTransactionId = "u", timestamp = 1, createdAt = 2, updatedAt = 3,
                 amountInDefaultCurrency = BigDecimal("5.10"), exchangeRate = BigDecimal("0.98"), destinationAmount = BigDecimal("4.90"),
-                importId = "i"
+                importId = "i", sharedTotal = BigDecimal("20.00")
             )
         ),
         categories = listOf(
@@ -63,16 +74,44 @@ class BackupLimitsTest {
             RecurringTransaction(
                 id = "r", amount = BigDecimal("7.00"), type = TransactionType.EXPENSE, description = "Bus", categoryId = "c",
                 fromWalletId = "w", toWalletId = "x", frequency = RecurrenceFrequency.DAILY, startDate = 1, nextIndex = 4,
-                createdAt = 2, updatedAt = 3, endDate = 5
+                createdAt = 2, updatedAt = 3, endDate = 5, isSubscription = true, trialEndsOn = 6, previousAmount = BigDecimal("6.00"), amountChangedOn = 7
             )
         ),
         personDebts = listOf(
             PersonDebt(
                 id = "d", person = "Sam", direction = DebtDirection.LENT, amount = BigDecimal("20.00"), currency = "EUR",
-                description = "Concert", date = 1, dueDate = 2, transactionId = "t", createdAt = 3, updatedAt = 4
+                description = "Concert", date = 1, dueDate = 2, transactionId = "t", createdAt = 3, updatedAt = 4, expenseId = "t"
             )
         ),
         debtPayments = listOf(DebtPayment("p", "d", BigDecimal("8.00"), date = 1, transactionId = "t", createdAt = 2)),
+        circles = listOf(
+            SavingsCircle(
+                "o", "Family", "EUR", BigDecimal("50.00"), RecurrenceFrequency.MONTHLY, startDay = 1, rounds = 4, isOrganiser = true, walletId = "w",
+                note = "Cash", closedDay = 2, settledDay = 3, createdAt = 4, updatedAt = 5
+            )
+        ),
+        circleMembers = listOf(CircleMember("m", "o", "Kim", isMe = true, place = 2, isHalf = true, createdAt = 1)),
+        circlePayments = listOf(
+            CirclePayment(
+                "q", "o", "m", round = 1, direction = CirclePaymentDirection.PAID_IN, amount = BigDecimal("25.00"), day = 1, transactionId = "t",
+                method = CirclePaymentMethod.CASH, createdAt = 2
+            )
+        ),
+        loans = listOf(
+            Loan(
+                "l", "Car", "Bank", "EUR", "Blue", borrowed = BigDecimal("9000.00"), owedAtStart = BigDecimal("8000.00"), startedOn = 1, firstDueDay = 2,
+                kind = LoanKind.EQUAL_PAYMENTS, ratePerYear = BigDecimal("4.50"), payment = BigDecimal("300.00"), numberOfPayments = 30, walletId = "w",
+                recurringId = "r", receivedTransactionId = "t", createdAt = 3, updatedAt = 4
+            )
+        ),
+        loanPayments = listOf(
+            LoanPayment(
+                "n", "l", day = 1, dueDay = 2, principal = BigDecimal("270.00"), interest = BigDecimal("30.00"), extra = BigDecimal("5.00"),
+                transactionId = "t", interestTransactionId = "t", createdAt = 3
+            )
+        ),
+        belongings = listOf(Belonging("g", "Ring", BelongingKind.GOLD, "EUR", "Old", BigDecimal("7.50"), "g", createdAt = 1, updatedAt = 2)),
+        belongingValues = listOf(BelongingValue("v", "g", day = 1, value = BigDecimal("400.00"), createdAt = 2)),
         attachments = listOf(Attachment("a", "t", "photo.enc", "key", "sum", size = 7, createdAt = 1)),
         timestamp = 1
     )
@@ -215,6 +254,19 @@ class BackupLimitsTest {
         assertRefused(textOf(full.copy(debtPayments = listOf(full.debtPayments.single().copy(amount = zero)))))
     }
 
+    @Test
+    fun `amounts that no plan can be made with are refused`() {
+        val (zero, less) = BigDecimal("0.00") to BigDecimal("-0.01")
+        assertRefused(textOf(full.copy(circles = listOf(full.circles.single().copy(contribution = zero)))))
+        assertRefused(textOf(full.copy(circlePayments = listOf(full.circlePayments.single().copy(amount = less)))))
+        assertRefused(textOf(full.copy(loans = listOf(full.loans.single().copy(owedAtStart = less)))))
+        assertRefused(textOf(full.copy(loans = listOf(full.loans.single().copy(payment = less)))))
+        assertRefused(textOf(full.copy(belongingValues = listOf(full.belongingValues.single().copy(value = less)))))
+        // What was sold is worth nothing, and a correction can go either way
+        BackupFormat.decode(textOf(full.copy(belongingValues = listOf(full.belongingValues.single().copy(value = zero)))))
+        BackupFormat.decode(textOf(full.copy(loanPayments = listOf(full.loanPayments.single().copy(principal = less, isCorrection = true)))))
+    }
+
     // ---- Texts
 
     @Test
@@ -266,6 +318,10 @@ class BackupLimitsTest {
         val wallets = List(10_001) { Wallet(id = "w$it", name = "", balance = BigDecimal.ZERO, createdAt = 1, updatedAt = 1) }
         assertRefused(textOf(full.copy(wallets = wallets)), "10,001 wallets")
         assertThat(BackupFormat.decode(textOf(full.copy(wallets = wallets.drop(1)))).wallets).hasSize(10_000)
+
+        // A few bills with friends every week come to that in some years, and then a backup must not fail
+        val debts = List(12_000) { full.personDebts.single().copy(id = "d$it") }
+        assertThat(BackupFormat.decode(BackupFormat.encode(full.copy(personDebts = debts))).personDebts).hasSize(12_000)
 
         val transactions = List(12_000) { full.transactions.single().copy(id = "t$it") }
         assertThat(BackupFormat.decode(textOf(full.copy(transactions = transactions))).transactions).hasSize(12_000)
