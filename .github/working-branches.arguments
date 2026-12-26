@@ -1,0 +1,11 @@
+testDebugUnitTest
+--tests
+*ExpenseWithoutWalletTest
+--tests
+*Pdf*
+--tests
+*LongUseTest
+-PlongUse=60x120
+-PlongUse.first=500
+lintDebug
+--continue
