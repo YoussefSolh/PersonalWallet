@@ -1,0 +1,144 @@
+@language fr
+@zone Africa/Dakar
+@now 2026-08-12T19:40
+@week monday
+@currency XOF
+@dates day-first
+@wallet cash XOF Espèces
+@wallet wave XOF Wave
+@wallet om XOF Orange Money
+@wallet bank XOF Compte CBAO
+@card visa Visa Gold
+@category groceries Courses & marché
+@category restaurant Restos & cafés
+@category transport Transport
+@category fuel Carburant
+@category rent Loyer
+@category utilities Eau & électricité
+@category internet Téléphone & internet
+@category health Santé
+@category school Scolarité
+@category clothes Vêtements
+@category beauty Coiffure & beauté
+@category family Famille
+@category gifts Cadeaux & cérémonies
+@category leisure Loisirs
+@category sport Sport
+@category house Maison
+@category +salary Salaire
+@category +freelance Missions freelance
+@category +shop Ventes
+@tag Tabaski
+@tag Voyage Saly
+@tag Chantier Thiès
+@person Moussa
+@person Fatou
+@person Tonton Ibou
+@person Cheikh
+@description couches
+@description thiof
+@description taxi
+@description Canal+
+@description Auchan
+@description lait
+
+Depuis que j'utilise l'appli, j'ai dépensé combien en tout ? | sum
+Combien je vais dépenser le mois prochain ? | none
+Pour la maison, j'ai dépensé combien dimanche dernier ? | sum category=house when=2026-08-09
+dépenses du 1er au 15 juillet | sum when=2026-07-01..2026-07-15
+j'ai dépensé combien aujourd'hui | sum when=2026-08-12
+combien de transactions j'ai faites la semaine dernière ? | number any when=2026-08-03..2026-08-09
+Est-ce que j'ai plus dépensé ce mois-ci que le mois dernier ? | compare when=2026-08 with=2026-07
+Les ventes m'ont rapporté combien en mai ? | sum income category=shop when=2026-05
+Les courses chez Auchan, ça fait combien cette année ? | sum category=groceries words="Auchan" when=2026
+J'ai acheté pour combien de vêtements en juin ? | sum category=clothes when=2026-06
+combien j'ai dépensé le 5/7 | sum when=2026-07-05
+c'est quoi ma deuxième plus grosse dépense du mois de juillet ? | none
+transport cette semaine | sum category=transport when=2026-08-10..2026-08-16
+Combien de rentrées d'argent j'ai eues en juin ? | number income when=2026-06
+Dans quelle catégorie je dépense le plus ? | none
+Depuis mars j'ai touché combien de salaire ? | sum income category=salary when=2026-03-01..2026-08-12
+Dis-moi combien j'ai dépensé les 7 derniers jours stp | sum when=2026-08-06..2026-08-12
+Combien d'achats de plus de 10 000 francs cette année ? | none
+Internet, ça me coûte combien par mois ? | average per=month category=internet
+Quel pourcentage de mon salaire part dans le loyer ? | none
+Combien de fois j'ai acheté du lait ce mois-ci ? | number words="lait" when=2026-08
+Combien j'avais dépensé en août de l'année dernière ? | sum when=2025-08
+combien m'a couté le loyer cette année | sum category=rent when=2026
+combien j'ai depensé en mars 2025 ? | sum when=2025-03
+Et hier, j'ai claqué combien ? | sum when=2026-08-11
+combien d'argent j'ai mis dans l'essence cette semaine | sum words="essence" when=2026-08-10..2026-08-16
+j'ai laissé combien au marché avant-hier | sum category=groceries when=2026-08-10
+Compare le transport de cette semaine avec la semaine dernière stp | compare category=transport when=2026-08-10..2026-08-16 with=2026-08-03..2026-08-09
+combien j'ai déjà mis dans le chantier de Thiès depuis le début de l'année ? | sum tag="Chantier Thiès" when=2026-01-01..2026-08-12
+Combien j'ai donné à la famille en juillet ? | sum category=family when=2026-07
+combien j'ai dépensé en resto et en transport ce mois-ci | none
+Je dépense plus que l'année dernière ? | compare when=2026 with=2025
+la plus grosse dépense de l'année dernière | biggest when=2025
+Reste-t-il quelque chose dans mon budget loisirs ? | budget-left category=leisure
+Carburant : juillet 2026 par rapport à juillet 2025 ? | compare category=fuel when=2026-07 with=2025-07
+Mes dépenses de juillet sans le loyer, ça fait combien ? | none
+Combien j'ai dépensé avec Orange Money depuis lundi ? | sum wallet=om when=2026-08-10..2026-08-12
+combien j'ai dépensé entre le 1er et le 10 août sur Orange Money | sum wallet=om when=2026-08-01..2026-08-10
+Vendredi j'ai dépensé combien ? | sum when=2026-08-07
+Bonjour, pourriez-vous me dire combien j'ai dépensé pour la santé depuis janvier ? | sum category=health when=2026-01-01..2026-08-12
+Combien j'ai dépensé le week-end dernier ? | none
+J'ai fait combien d'achats aujourd'hui ? | number when=2026-08-12
+compare mes courses de juin et de juillet | compare category=groceries when=2026-07 with=2026-06
+Combien me doit Abdou ? | none
+les loisirs payés avec ma Visa Gold en mai ça fait combien | sum category=leisure card=visa when=2026-05
+Le 31 décembre, j'avais dépensé combien ? | sum when=2025-12-31
+Combien de fois je suis allé au resto en mai ? | number category=restaurant when=2026-05
+En moyenne je dépense combien par jour ce mois-ci ? | average per=day when=2026-08
+Il y a combien sur mon compte CBAO en ce moment ? | balance wallet=bank
+budget courses restant | budget-left category=groceries
+Combien il me reste sur Wave ? | balance wallet=wave
+Je gagne combien par mois en moyenne ? | average income per=month
+sur Wave j'ai dépensé combien en juin | sum wallet=wave when=2026-06
+Combien j'ai dépensé ce mois-ci ? | sum when=2026-08
+J'avais combien sur Wave le 1er juillet ? | none
+Il me reste combien dans le budget restos ce mois-ci ? | budget-left category=restaurant
+En moyenne, un achat chez Auchan me coûte combien ? | average per=entry words="Auchan"
+Combien je peux encore dépenser ce mois-ci sans dépasser mon budget ? | budget-left
+On en est où avec Tonton Ibou niveau dettes ? | balance person="Tonton Ibou"
+Quel est le montant total de mes courses depuis le début du mois ? | sum category=groceries when=2026-08-01..2026-08-12
+Combien j'ai payé en espèces hier ? | sum wallet=cash when=2026-08-11
+Il va pleuvoir demain à Dakar ? | none
+total dépensé avec la Visa Gold en juillet | sum card=visa when=2026-07
+C'est quoi la plus grosse somme que j'ai reçue cette année ? | biggest income when=2026
+ma plus grosse dépense resto depuis juin ? | biggest category=restaurant when=2026-06-01..2026-08-12
+le thiof, j'en ai eu pour combien depuis le début de l'année ? | sum words="thiof" when=2026-01-01..2026-08-12
+j'ai combien en espèces là ? | balance wallet=cash
+Nombre d'opérations sur Wave en juillet | number any wallet=wave when=2026-07
+C'était quand la dernière fois que j'ai payé Canal+ ? | none
+J'ai combien en tout sur tous mes comptes ? | balance
+montre-moi toutes mes dépenses de juillet | none
+j'ai reçu combien en tout le mois dernier | sum income when=2026-07
+On a dépensé combien pour la Tabaski ? | sum tag="Tabaski"
+Combien pour le transport entre le 20 juillet et le 5 août ? | sum category=transport when=2026-07-20..2026-08-05
+moyenne par semaine en transport depuis avril | average per=week category=transport when=2026-04-01..2026-08-12
+Combien j'ai dépensé pour Fatou en mai ? | sum words="Fatou" when=2026-05
+dépenses resto de la semaine dernière | sum category=restaurant when=2026-08-03..2026-08-09
+Coiffure en novembre, ça a fait combien ? | sum category=beauty when=2025-11
+Combien je dépense en moyenne pour les courses ? | average per=month category=groceries
+Combien j'ai réussi à mettre de côté depuis janvier ? | none
+Combien j'ai dépensé en médicaments le mois passé ? | sum words="médicaments" when=2026-07
+Prix moyen d'un taxi cette année ? | average per=entry words="taxi" when=2026
+solde orange money | balance wallet=om
+combien j'ai payé pour Canal+ ces 6 derniers mois | sum words="Canal+" when=2026-02-13..2026-08-12
+Combien est parti dans les cadeaux et cérémonies l'an passé ? | sum category=gifts when=2025
+Quel est mon plus gros achat ce mois-ci ? | biggest when=2026-08
+Combien ai-je payé d'eau et d'électricité en juin ? | sum category=utilities when=2026-06
+Mon salaire de juillet, il était de combien ? | sum income category=salary when=2026-07
+mes dépenses de sport sur les 30 derniers jours | sum category=sport when=2026-07-14..2026-08-12
+Je dois encore combien à Fatou ? | balance person="Fatou"
+Combien j'ai mis dans le carburant en juillet ? | sum category=fuel when=2026-07
+combien de taxis j'ai pris le mois dernier | number words="taxi" when=2026-07
+la scolarité m'a coûté combien l'année dernière ? | sum category=school when=2025
+Le voyage à Saly, ça m'est revenu à combien au total ? | sum tag="Voyage Saly"
+Est-ce que j'ai gagné plus en juillet qu'en juin ? | compare income when=2026-07 with=2026-06
+Moussa me doit combien ? | balance person="Moussa"
+taxi 1500 | none
+combien j'ai dépensé en couches ces 3 derniers mois | sum words="couches" when=2026-05-13..2026-08-12
+Combien j'ai touché en freelance cette année ? | sum income category=freelance when=2026
+C'est quoi le plus gros montant que j'ai payé pour l'électricité ? | biggest category=utilities

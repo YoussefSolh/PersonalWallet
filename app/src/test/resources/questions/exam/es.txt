@@ -1,0 +1,140 @@
+@language es
+@zone America/Argentina/Buenos_Aires
+@now 2026-10-14T19:20
+@week monday
+@currency ARS
+@dates day-first
+@wallet bank ARS Banco Galicia
+@wallet mp ARS Mercado Pago
+@wallet cash ARS Efectivo
+@wallet usd USD Dólares
+@card visa Visa débito
+@category super Súper
+@category alquiler Alquiler y expensas
+@category servicios Servicios
+@category auto Auto y nafta
+@category transporte Transporte
+@category salud Salud y farmacia
+@category salidas Restaurantes y bares
+@category mascotas Mascotas
+@category ropa Ropa y calzado
+@category colegio Colegio
+@category regalos Regalos
+@category ocio Ocio
+@category subs Suscripciones
+@category casa Casa y arreglos
+@category pelu Peluquería
+@category +sueldo Sueldo
+@category +freelance Trabajos freelance
+@category +ventas Ventas
+@tag Viaje a Bariloche
+@tag Cumple de Sofi
+@tag Mudanza
+@person Fede
+@person Marina
+@person Tío Carlos
+@description verdulería
+@description clases de inglés
+@description flete
+@description kiosco
+
+¿Cuánto gasté en el súper este mes? | sum category=super when=2026-10
+cuanto gaste ayer | sum when=2026-10-13
+Che, ¿cuánto se me fue en nafta la semana pasada? | sum category=auto when=2026-10-05..2026-10-11
+cuánto me debe Fede | balance person="Fede"
+¿Cuánta plata tengo en Mercado Pago? | balance wallet=mp
+cuánto pagué de luz en agosto | sum words="luz" when=2026-08
+¿Cuál fue mi gasto más grande de septiembre? | biggest when=2026-09
+mascotas en julio, cuánto fue? | sum category=mascotas when=2026-07
+¿Cuántas veces pedí pizza este año? | number words="pizza" when=2026
+¿Cuánto me queda del presupuesto de ropa? | budget-left category=ropa
+¿En qué se me va la plata? | none
+¿Gasté más en restaurantes este mes que el mes pasado? | compare category=salidas when=2026-10 with=2026-09
+total de gastos de los últimos 7 dias | sum when=2026-10-08..2026-10-14
+cuánto cobré de sueldo en septiembre | sum income category=sueldo when=2026-09
+cuánto gasto por mes en transporte | average per=month category=transporte
+¿Cuánto salió en total la mudanza? | sum tag="Mudanza"
+café con medialunas 4800 | none
+cuánto gasté en uber el viernes | sum words="uber" when=2026-10-09
+Necesito saber cuánto gasté en farmacia desde marzo | sum category=salud when=2026-03-01..2026-10-14
+plata en efectivo que tengo ahora | balance wallet=cash
+hoy cuanto gaste | sum when=2026-10-14
+¿Cuánto gasté con la Visa débito en los últimos 30 días? | sum card=visa when=2026-09-15..2026-10-14
+cuántas compras hice en el super en septiembre | number category=super when=2026-09
+¿Me podrías decir cuánto pagué de alquiler en lo que va del año? | sum category=alquiler when=2026-01-01..2026-10-14
+cuanto gaste en el cine el año pasado | sum words="cine" when=2025
+¿Cuánto gasté en súper y farmacia este mes? | none
+gasto promedio por día en septiembre | average per=day when=2026-09
+¿Cuánto le debo a Marina? | balance person="Marina"
+¿Cuánto gastamos en el viaje a Bariloche? | sum tag="Viaje a Bariloche"
+entre el 1 y el 15 de agosto cuánto gasté | sum when=2026-08-01..2026-08-15
+la compra más cara que hice con Mercado Pago este año | biggest wallet=mp when=2026
+cuánto gasté en ropa en diciembre | sum category=ropa when=2025-12
+¿Cuánta plata me entró este mes? | sum income when=2026-10
+cuánto voy a gastar el mes que viene | none
+cuanto me gaste en delivery esta semana | sum words="delivery" when=2026-10-12..2026-10-18
+¿Cuántos movimientos tuve ayer? | number any when=2026-10-13
+decime cuánto gasté el sábado pasado | sum when=2026-10-10
+¿Gasté más en marzo o en abril? | compare when=2026-04 with=2026-03
+netflix cuánto pagué en total | sum words="netflix"
+¿Cuánto me queda de presupuesto para este mes? | budget-left
+cuántas veces fui a la peluquería en 2026 | number category=pelu when=2026
+¿cuánto gasté los fines de semana de septiembre? | none
+en regalos cuanto gaste en lo que va del año | sum category=regalos when=2026-01-01..2026-10-14
+El 5/9 cuánto gasté? | sum when=2026-09-05
+¿Cuánto hice con las ventas en los últimos 3 meses? | sum income category=ventas when=2026-07-15..2026-10-14
+cuánto sale en promedio cada compra del súper | average per=entry category=super
+¿Cuánto gasté en la verdulería los últimos 15 días? | sum words="verdulería" when=2026-09-30..2026-10-14
+¿Cuántos dólares tengo? | balance wallet=usd
+mostrame todos los gastos de ayer | none
+gaste mas este año que el anterior? | compare when=2026 with=2025
+quiero saber cuánto pagué de expensas en junio | sum category=alquiler when=2026-06
+¿Cuánto gasté en total el 9 de julio? | sum when=2026-07-09
+cuánto puse de nafta anteayer | sum category=auto when=2026-10-12
+suscripciones, total del mes pasado | sum category=subs when=2026-09
+¿Cuánto me salió el dentista este año? | sum words="dentista" when=2026
+a cuánto está el dólar hoy | none
+cuánto gasté por semana en promedio en bares el año pasado | average per=week category=salidas when=2025
+¿Cuánto hay en el Banco Galicia? | balance wallet=bank
+¿cuál fue el gasto más alto en ropa este año? | biggest category=ropa when=2026
+cuanta guita gasté en birra en enero | sum words="birra" when=2026-01
+cuánto gasté sin contar el alquiler | none
+cuánto pagué en efectivo la semana pasada | sum wallet=cash when=2026-10-05..2026-10-11
+Según el presupuesto, ¿cuánto puedo gastar todavía en restaurantes? | budget-left category=salidas
+¿Cuánto cobré por trabajos freelance desde principio de año? | sum income category=freelance when=2026-01-01..2026-10-14
+cuántas veces tomé taxi en los ultimos 6 meses | number words="taxi" when=2026-04-15..2026-10-14
+en calzado cuánto gasté en el 2025 | sum category=ropa when=2025
+¿Cuánto gasté en el cumple de Sofi? | sum tag="Cumple de Sofi"
+¿Cuánto me debe Nacho? | none
+colegio de los chicos, cuánto pagué desde agosto | sum category=colegio when=2026-08-01..2026-10-14
+¿cuánto llevo gastado desde el lunes? | sum when=2026-10-12..2026-10-14
+¿Cuánto tengo en total sumando todas las cuentas? | balance
+cuánto gasté en la veterinaria en abril | sum words="veterinaria" when=2026-04
+¿Cobré más en septiembre que en agosto? | compare income when=2026-09 with=2026-08
+¿Cuánta plata tenía en el banco el 1 de septiembre? | none
+cuánto gasté del 20 al 27 de septiembre en arreglos | sum category=casa when=2026-09-20..2026-09-27
+¿Cuál fue el ingreso más grande de este año? | biggest income when=2026
+¿Cuánto gasto en promedio en nafta? | average per=month category=auto
+buenas, quería consultar cuánto gasté en el gimnasio en mayo | sum words="gimnasio" when=2026-05
+cuanto gasté en el kiosco hoy | sum words="kiosco" when=2026-10-14
+¿qué compras hice de más de 50.000 pesos? | none
+cuánto le debo al tío Carlos | balance person="Tío Carlos"
+¿Cuántos gastos cargué la semana pasada? | number when=2026-10-05..2026-10-11
+¿Cuánto gasté en regalos para mamá? | sum category=regalos words="mamá"
+ocio: cuánto gasté este mes comparado con el mes pasado | compare category=ocio when=2026-10 with=2026-09
+el jueves cuánto gasté en el súper | sum category=super when=2026-10-08
+cuánto pagué con Mercado Pago en el kiosco en septiembre | sum wallet=mp words="kiosco" when=2026-09
+cuánto ahorré este año | none
+¿Cuánto me entró a Mercado Pago en agosto? | sum income wallet=mp when=2026-08
+cuánto gasto por año en el auto | average per=year category=auto
+¿Cuánto gasté en las clases de inglés desde abril? | sum words="clases de inglés" when=2026-04-01..2026-10-14
+¿Cuánto me costó el flete de la mudanza? | sum words="flete" tag="Mudanza"
+¿qué porcentaje del sueldo se me va en alquiler? | none
+cuánto gasté en remedios el mes pasado | sum words="remedios" when=2026-09
+¿Cuántas veces cobré en septiembre? | number income when=2026-09
+hola! en bares y restaurantes cuánto se me fue en los últimos 10 días? | sum category=salidas when=2026-10-05..2026-10-14
+¿cuánto gasté antes del 10 de este mes? | none
+cuánto pagué de servicios de julio a septiembre | sum category=servicios when=2026-07-01..2026-09-30
+promedio mensual de gastos del año pasado | average per=month when=2025
+¿Cuándo pagué por última vez el seguro del auto? | none
+cuál fue el gasto más grande del viaje a Bariloche | biggest tag="Viaje a Bariloche"

@@ -1,0 +1,141 @@
+@language zh
+@zone Asia/Shanghai
+@now 2026-05-21T21:15
+@week monday
+@currency CNY
+@dates month-first
+@wallet wechat CNY 微信
+@wallet alipay CNY 支付宝
+@wallet cmb CNY 招行
+@wallet cash CNY 现金
+@card icbc 工行卡
+@category food 餐饮
+@category groc 买菜
+@category transport 交通
+@category rent 房租
+@category utils 水电煤
+@category phone 话费/宽带
+@category clothes 衣服/鞋包
+@category home 日用品
+@category fun 娱乐
+@category medical 医疗
+@category edu 教育
+@category pet 宠物
+@category beauty 美容/护肤
+@category sport 运动/健身
+@category travel 旅行
+@category gifts 人情往来
+@category +salary 工资
+@category +bonus 奖金
+@category +side 兼职
+@tag 云南之行
+@tag 装修
+@tag 搬家
+@person 小李
+@person 王磊
+@person 妈妈
+@description 瑞幸
+@description 滴滴
+@description 猫粮
+@description 理发
+
+这个月餐饮花了多少钱？ | sum category=food when=2026-05
+上个月买菜花了多少 | sum category=groc when=2026-04
+今天一共花了多少钱 | sum when=2026-05-21
+昨天花了多少啊 | sum when=2026-05-20
+前天打车花了多少钱？ | sum words="打车" when=2026-05-19
+这周外卖花了多少钱 | sum words="外卖" when=2026-05-18..2026-05-24
+上周交通费一共多少？ | sum category=transport when=2026-05-11..2026-05-17
+今年到现在为止旅行总共花了多少 | sum category=travel when=2026-01-01..2026-05-21
+去年医疗支出是多少？ | sum category=medical when=2025
+麻烦帮我查一下三月份的水电煤费用，谢谢 | sum category=utils when=2026-03
+最近7天在瑞幸花了多少 | sum words="瑞幸" when=2026-05-15..2026-05-21
+猫粮今年买了多少钱的 | sum words="猫粮" when=2026
+过去三个月给宠物花了多少钱？ | sum category=pet when=2026-02-22..2026-05-21
+5月1号到5号总共花了多少 | sum when=2026-05-01..2026-05-05
+上个月用支付宝花了多少钱 | sum wallet=alipay when=2026-04
+工行卡这个月刷了多少 | sum card=icbc when=2026-05
+云南之行总共花了多少？ | sum tag="云南之行"
+装修一共砸进去多少钱了 | sum tag="装修"
+去年12月娱乐花了多少 | sum category=fun when=2025-12
+上周六花了多少钱 | sum when=2026-05-16
+从三月份到现在，教育上花了多少？ | sum category=edu when=2026-03-01..2026-05-21
+衣服今年花了我多少钱 | sum category=clothes when=2026
+近半年在美容上花了多少钱 | sum category=beauty when=2025-11-22..2026-05-21
+加油这个月用了多少钱？ | sum words="加油" when=2026-05
+上个月用现金买菜花了多少 | sum wallet=cash category=groc when=2026-04
+一月到三月房租一共交了多少 | sum category=rent when=2026-01-01..2026-03-31
+3月8号那天花了多少钱 | sum when=2026-03-08
+2024年旅行花了多少？ | sum category=travel when=2024
+本月至今支出多少 | sum when=2026-05-01..2026-05-21
+日用品上上周花了多少 | sum category=home when=2026-05-04..2026-05-10
+宽带去年一共交了多少钱 | sum category=phone when=2025
+我在滴滴上总共花过多少钱 | sum words="滴滴"
+周二花了多少？ | sum when=2026-05-19
+去年11月11号花了多少钱 | sum when=2025-11-11
+最近30天健身花了多少 | sum category=sport when=2026-04-22..2026-05-21
+昨天微信付了多少钱？ | sum wallet=wechat when=2026-05-20
+上个月给妈妈花了多少钱 | sum words="妈妈" when=2026-04
+奶茶钱这个礼拜多少了 | sum words="奶茶" when=2026-05-18..2026-05-24
+八月份旅行花了多少 | sum category=travel when=2025-08
+搬家的时候买日用品花了多少 | sum tag="搬家" category=home
+你好，请问我上星期一共消费了多少钱？ | sum when=2026-05-11..2026-05-17
+今年用招行交的水电煤有多少 | sum wallet=cmb category=utils when=2026
+停车费4月份多少钱 | sum words="停车费" when=2026-04
+今年人情往来出去多少钱 | sum category=gifts when=2026
+上个月工资发了多少？ | sum income category=salary when=2026-04
+今年一共收入多少 | sum income when=2026
+去年奖金拿了多少钱 | sum income category=bonus when=2025
+兼职从年初到现在赚了多少 | sum income category=side when=2026-01-01..2026-05-21
+昨天支付宝收到多少钱 | sum income wallet=alipay when=2026-05-20
+二月份收到多少红包钱 | sum income words="红包" when=2026-02
+这个月点了几次外卖？ | number words="外卖" when=2026-05
+上周有多少笔支出 | number when=2026-05-11..2026-05-17
+今年一共有多少笔交易 | number any when=2026
+四月份打车打了几次 | number words="打车" when=2026-04
+微信上个月有几笔交易？ | number any wallet=wechat when=2026-04
+最近两个星期买了几次奶茶 | number words="奶茶" when=2026-05-08..2026-05-21
+上个月有几笔进账 | number income when=2026-04
+理发今年去了几次 | number words="理发" when=2026
+平均每个月餐饮花多少 | average category=food per=month
+这个月平均每天花多少钱？ | average per=day when=2026-05
+去年水电煤平均每月多少 | average category=utils per=month when=2025
+今年买菜平均每周要多少钱 | average category=groc per=week when=2026
+买一次奶茶平均多少钱 | average words="奶茶" per=entry
+去年月均收入是多少？ | average income per=month when=2025
+上个月平均每笔消费多少 | average per=entry when=2026-04
+上个月最大的一笔支出是多少钱 | biggest when=2026-04
+今年买衣服最贵的一笔多少钱？ | biggest category=clothes when=2026
+我最大的一笔收入是多少 | biggest income
+去年用工行卡刷的最大一笔是多少 | biggest card=icbc when=2025
+这周最大的一笔交易是多少 | biggest any when=2026-05-18..2026-05-24
+支付宝里还有多少钱 | balance wallet=alipay
+招行余额多少？ | balance wallet=cmb
+我现在所有账户加起来有多少钱 | balance
+小李还欠我多少钱？ | balance person="小李"
+我还欠王磊多少 | balance person="王磊"
+现金还剩多少 | balance wallet=cash
+这个月餐饮预算还剩多少？ | budget-left category=food
+总预算还剩多少 | budget-left
+娱乐还能花多少才不超预算 | budget-left category=fun
+这个月比上个月多花了多少 | compare when=2026-05 with=2026-04
+今年旅行和去年比，花得多还是少？ | compare category=travel when=2026 with=2025
+比较一下三月和四月的支出 | compare when=2026-04 with=2026-03
+上周的外卖花得比上上周多吗 | compare words="外卖" when=2026-05-11..2026-05-17 with=2026-05-04..2026-05-10
+今年收入比去年多吗？ | compare income when=2026 with=2025
+交通费跟上个月比怎么样 | compare category=transport when=2026-05 with=2026-04
+瑞幸拿铁 18.5 | none
+下个月房租要交多少 | none
+上个月底招行里有多少钱？ | none
+我哪一类花钱最多 | none
+把上周的消费都列出来 | none
+餐饮和交通这个月一共花了多少 | none
+除了房租，上个月花了多少？ | none
+今年周末一共花了多少钱 | none
+第一季度花了多少 | none
+春节期间花了多少钱 | none
+超过500块的消费有几笔 | none
+餐饮占总支出的百分之几？ | none
+今天人民币兑港币汇率多少 | none
+老张还欠我多少钱 | none
+上次理发是什么时候？ | none

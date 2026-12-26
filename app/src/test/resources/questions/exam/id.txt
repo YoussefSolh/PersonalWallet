@@ -1,0 +1,139 @@
+@language id
+@zone Asia/Jakarta
+@now 2026-09-08T12:40
+@week sunday
+@currency IDR
+@dates day-first
+@wallet bca IDR BCA
+@wallet mandiri IDR Mandiri
+@wallet gopay IDR GoPay
+@wallet spay IDR ShopeePay
+@wallet tunai IDR Tunai
+@card jago Kartu Jago
+@category makan Makan & Jajan
+@category dapur Kebutuhan Dapur
+@category trans Transportasi
+@category bensin Bensin
+@category kos Kos
+@category listrik Listrik & Air
+@category pulsa Pulsa & Kuota
+@category baju Pakaian
+@category hiburan Hiburan
+@category sehat Kesehatan
+@category motor Servis Motor
+@category skincare Skincare
+@category sedekah Zakat & Sedekah
+@category +gaji Gaji
+@category +thr THR
+@category +jualan Jualan Online
+@tag Mudik 2026
+@tag Liburan Bali
+@tag Nikahan Rina
+@person Budi
+@person Mbak Sari
+@person Dimas
+@description kopi
+@description gofood
+@description nasi padang
+@description laundry
+
+bulan ini udah habis berapa buat makan? | sum category=makan when=2026-09
+Pengeluaran bulan lalu berapa | sum when=2026-08
+hari ini udah keluar duit berapa | sum when=2026-09-08
+kemarin jajan abis berapa ya? | sum category=makan when=2026-09-07
+minggu ini bensin habis berapa | sum category=bensin when=2026-09-06..2026-09-12
+gofood minggu lalu totalnya berapa | sum words="gofood" when=2026-08-30..2026-09-05
+Berapa total bayar kos tahun ini? | sum category=kos when=2026
+tolong cek pengeluaran kesehatan bulan Juli dong | sum category=sehat when=2026-07
+sejak Juni pulsa udah habis berapa? | sum category=pulsa when=2026-06-01..2026-09-08
+Liburan Bali total habisnya berapa | sum tag="Liburan Bali"
+dari tanggal 1 sampe 15 Agustus keluar uang berapa | sum when=2026-08-01..2026-08-15
+pengeluaran pake gopay bulan kemarin berapa | sum wallet=gopay when=2026-08
+kartu jago bulan ini udah kepake berapa? | sum card=jago when=2026-09
+Berapa yang saya habiskan untuk kopi dalam 7 hari terakhir? | sum words="kopi" when=2026-09-02..2026-09-08
+Berapa pengeluaran saya untuk transportasi tahun lalu? | sum category=trans when=2025
+tgl 17 agustus abis berapa | sum when=2026-08-17
+pengeluaranku 5/7 berapa? | sum when=2026-07-05
+listrik bulan mei bayar brp | sum category=listrik when=2026-05
+selama 2025 bayar air berapa ya | sum category=listrik when=2025
+hari Jumat kemarin habis berapa? | sum when=2026-09-04
+hiburan 3 bulan terakhir brp | sum category=hiburan when=2026-06-09..2026-09-08
+Sedekah saya dari awal tahun sampai sekarang berapa? | sum category=sedekah when=2026-01-01..2026-09-08
+kemarin lusa belanja di indomaret berapa | sum words="indomaret" when=2026-09-06
+servis motor desember lalu kena berapa? | sum category=motor when=2025-12
+Oktober tahun lalu skincare habis berapa | sum category=skincare when=2025-10
+nasi padang bulan ini totalnya brp | sum words="nasi padang" when=2026-09
+buat pakaian tahun ini udah berapa duit | sum category=baju when=2026
+minggu ini pengeluaran tunai berapa? | sum wallet=tunai when=2026-09-06..2026-09-12
+uang yg keluar buat Nikahan Rina berapa semuanya | sum tag="Nikahan Rina"
+laundry agustus habis berapa | sum words="laundry" when=2026-08
+total uang parkir tahun ini berapa ya? | sum words="parkir" when=2026
+kebutuhan dapur dua minggu terakhir berapa | sum category=dapur when=2026-08-26..2026-09-08
+Januari sampai Maret bayar kos berapa? | sum category=kos when=2026-01-01..2026-03-31
+selama ini udah habis brp buat rokok | sum words="rokok"
+tgl 25 Agustus belanja di tokopedia berapa | sum words="tokopedia" when=2026-08-25
+Mohon info total pengeluaran saya di bulan Juni 2026 | sum when=2026-06
+netflix tahun 2025 bayar berapa? | sum words="netflix" when=2025
+6 bulan terakhir beli obat habis berapa | sum words="obat" when=2026-03-09..2026-09-08
+makan pake shopeepay bulan lalu berapa? | sum category=makan wallet=spay when=2026-08
+pengeluaran total 2024 berapa | sum when=2024
+bulan ini sampai hari ini keluar berapa | sum when=2026-09-01..2026-09-08
+bensin pas Mudik 2026 habis berapa? | sum category=bensin tag="Mudik 2026"
+berapa duit yg keluar dari mandiri tahun ini | sum wallet=mandiri when=2026
+30 hari terakhir jajan berapa sih | sum category=makan when=2026-08-10..2026-09-08
+bulan lalu beliin Dimas habis berapa | sum words="Dimas" when=2026-08
+Sabtu kemarin total belanjaku berapa? | sum when=2026-09-05
+naik grab minggu lalu abis brp | sum words="grab" when=2026-08-30..2026-09-05
+gaji bulan lalu masuk berapa? | sum income category=gaji when=2026-08
+THR tahun ini dapet berapa | sum income category=thr when=2026
+jualan online bulan ini udah dapet berapa | sum income category=jualan when=2026-09
+Berapa total pemasukan saya di bulan Juli? | sum income when=2026-07
+uang masuk ke BCA minggu ini berapa | sum income wallet=bca when=2026-09-06..2026-09-12
+penghasilan saya tahun 2025 berapa ya | sum income when=2025
+berapa kali beli kopi bulan ini? | number words="kopi" when=2026-09
+minggu ini udah berapa kali pesen gofood | number words="gofood" when=2026-09-06..2026-09-12
+Ada berapa transaksi bulan ini? | number any when=2026-09
+isi bensin berapa kali bulan lalu | number category=bensin when=2026-08
+berapa transaksi pake GoPay di bulan Agustus? | number any wallet=gopay when=2026-08
+tahun ini udah berapa kali servis motor | number category=motor when=2026
+tahun lalu ke dokter berapa kali ya | number words="dokter" when=2025
+rata-rata sehari abis berapa bulan ini? | average per=day when=2026-09
+rata-rata makan sebulan berapa | average category=makan per=month
+rata2 bensin per minggu tahun ini brp | average category=bensin per=week when=2026
+Rata-rata harga nasi padang berapa? | average words="nasi padang" per=entry
+rata-rata pengeluaran bulanan tahun lalu berapa | average per=month when=2025
+rata-rata pemasukan per bulan tahun ini berapa? | average income per=month when=2026
+rata-rata buat hiburan berapa ya | average category=hiburan per=month
+pengeluaran terbesar bulan ini berapa? | biggest when=2026-09
+paling mahal beli pakaian tahun lalu berapa | biggest category=baju when=2025
+pemasukan paling gede tahun ini berapa | biggest income when=2026
+Transaksi terbesar minggu lalu nominalnya berapa? | biggest any when=2026-08-30..2026-09-05
+pengeluaran paling gede pake kartu jago berapa | biggest card=jago
+saldo BCA berapa? | balance wallet=bca
+gopay sisa berapa ya | balance wallet=gopay
+total saldo di semua rekening dan dompet berapa | balance
+Budi masih utang berapa ke aku? | balance person="Budi"
+utangku ke Mbak Sari tinggal berapa | balance person="Mbak Sari"
+sisa budget makan bulan ini berapa? | budget-left category=makan
+anggaran bulan ini masih sisa berapa | budget-left
+budget hiburan masih bisa dipake berapa lagi | budget-left category=hiburan
+bulan ini lebih boros dari bulan lalu gak? | compare when=2026-09 with=2026-08
+bensin bulan ini dibanding bulan lalu gimana | compare category=bensin when=2026-09 with=2026-08
+pengeluaran Juli sama Agustus gedean mana? | compare when=2026-08 with=2026-07
+pemasukan tahun ini naik gak dibanding tahun lalu | compare income when=2026 with=2025
+jajan minggu ini lebih banyak dari minggu lalu nggak ya | compare category=makan when=2026-09-06..2026-09-12 with=2026-08-30..2026-09-05
+kopi susu 18rb | none
+bulan depan harus bayar kos berapa? | none
+saldo BCA akhir bulan lalu berapa | none
+paling boros di kategori apa sih | none
+Tampilkan semua pengeluaran minggu lalu | none
+makan sama transportasi bulan ini berapa? | none
+pengeluaran bulan lalu di luar kos berapa | none
+tiap akhir pekan biasanya habis berapa | none
+pas lebaran kemarin abis berapa duit? | none
+pengeluaran di atas 500 ribu ada berapa | none
+berapa persen gaji yang kepake buat makan? | none
+terakhir servis motor kapan ya | none
+bunga tabungan saya bulan ini berapa? | none
+harga bensin pertamax sekarang berapa | none
+Joko masih utang berapa ke saya? | none
