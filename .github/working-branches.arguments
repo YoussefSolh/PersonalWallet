@@ -1,0 +1,8 @@
+testDebugUnitTest
+--tests
+*StatementEdgesTest
+--tests
+*OnlyDepositsTest
+--tests
+*WeeklyCircleTest
+--continue
