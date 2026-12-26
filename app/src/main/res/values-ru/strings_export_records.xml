@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="export_table_circles">Группы накоплений</string>
     <string name="export_table_circle_shares">Доли в группах накоплений</string>
     <string name="export_table_circle_payments">Платежи в группах накоплений</string>
-    <string name="export_table_loans">Кредиты</string>
     <string name="export_table_loan_payments">Платежи по кредитам</string>
     <string name="export_table_belongings">Имущество</string>
     <string name="export_table_belonging_values">Стоимость имущества</string>

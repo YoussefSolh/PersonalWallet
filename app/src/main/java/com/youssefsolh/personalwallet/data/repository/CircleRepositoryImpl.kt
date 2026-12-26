@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import com.youssefsolh.personalwallet.domain.util.sound
 
 @Singleton
 class CircleRepositoryImpl @Inject constructor(
@@ -54,23 +55,23 @@ class CircleRepositoryImpl @Inject constructor(
     override suspend fun insert(circle: SavingsCircle, members: List<CircleMember>) {
         val userId = owner.id()
         transactionRunner.runInTransaction {
-            dao.insertCircle(circle.toEntity(userId))
-            dao.insertMembers(members.map { it.toEntity(userId) })
+            dao.insertCircle(circle.sound().toEntity(userId))
+            dao.insertMembers(members.map { it.sound().toEntity(userId) })
         }
     }
 
-    override suspend fun update(circle: SavingsCircle) = dao.updateCircle(circle.toEntity(owner.id()))
+    override suspend fun update(circle: SavingsCircle) = dao.updateCircle(circle.sound().toEntity(owner.id()))
 
     override suspend fun insertMembers(members: List<CircleMember>) =
-        change(members.map { it.circleId }) { userId -> dao.insertMembers(members.map { it.toEntity(userId) }) }
+        change(members.map { it.circleId }) { userId -> dao.insertMembers(members.map { it.sound().toEntity(userId) }) }
 
     override suspend fun updateMembers(members: List<CircleMember>) =
-        change(members.map { it.circleId }) { userId -> dao.updateMembers(members.map { it.toEntity(userId) }) }
+        change(members.map { it.circleId }) { userId -> dao.updateMembers(members.map { it.sound().toEntity(userId) }) }
 
     override suspend fun deleteMember(member: CircleMember) = change(listOf(member.circleId)) { dao.deleteMember(member.id, it) }
 
     override suspend fun insertPayments(payments: List<CirclePayment>) =
-        change(payments.map { it.circleId }) { userId -> dao.insertPayments(payments.map { it.toEntity(userId) }) }
+        change(payments.map { it.circleId }) { userId -> dao.insertPayments(payments.map { it.sound().toEntity(userId) }) }
 
     override suspend fun deletePayment(payment: CirclePayment) = change(listOf(payment.circleId)) { dao.deletePayment(payment.id, it) }
 

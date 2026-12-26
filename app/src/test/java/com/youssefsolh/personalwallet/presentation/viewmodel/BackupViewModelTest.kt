@@ -114,6 +114,7 @@ class BackupViewModelTest {
     @Before
     fun setup() {
         Dispatchers.setMain(testDispatcher)
+        every { backupRepository.observeFlaws() } returns flowOf(emptyList())
         every { backupRepository.observeUndoableRestore() } returns flowOf(null)
         coEvery { backupRepository.otherAccounts() } returns emptyList()
         coEvery { backupRepository.createBackup() } returns Result.success(backup)

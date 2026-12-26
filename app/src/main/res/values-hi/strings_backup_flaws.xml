@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_flaws_title">सब कुछ वैसा ही सहेजा नहीं जा सका:</string>
+    <string name="backup_flaws_changed">%1$s: सबसे नज़दीकी रकम या दिन सहेजा गया</string>
+    <string name="backup_flaws_left_out">%1$s: बैकअप में नहीं है</string>
+    <string name="backup_flaws_place">%1$s – %2$s</string>
+    <string name="backup_flaws_more">और %1$s अन्य</string>
+    <string name="backup_flaws_text">कोई रकम बहुत बड़ी है या कोई दिन बहुत दूर है। बाकी सब कुछ बैकअप में है। इसे ठीक करने के बाद यह भी अगले बैकअप में होगा।</string>
+</resources>

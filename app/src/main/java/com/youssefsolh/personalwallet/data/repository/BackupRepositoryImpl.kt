@@ -24,8 +24,10 @@ import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.BackedUpReminders
 import com.youssefsolh.personalwallet.domain.model.BackupData
+import com.youssefsolh.personalwallet.domain.model.BackupFlaw
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.OtherAccount
+import com.youssefsolh.personalwallet.domain.model.RecordKind
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.repository.ReminderStore
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
@@ -35,6 +37,7 @@ import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.countedFrom
 import com.youssefsolh.personalwallet.domain.util.isStorable
+import com.youssefsolh.personalwallet.domain.util.mended
 import com.youssefsolh.personalwallet.domain.util.requireStorableRates
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.domain.util.resultWithinMemory
@@ -58,6 +61,8 @@ import kotlinx.serialization.json.Json
 import java.math.BigDecimal
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.mapLatest
 
 @Singleton
 class BackupRepositoryImpl @Inject constructor(
@@ -95,22 +100,44 @@ class BackupRepositoryImpl @Inject constructor(
 
     override suspend fun createBackup(): Result<BackupData> = resultWithinMemory {
         // Settings belong to the phone, so only the data that is shown there comes with them
-        backupOf(owner.id()).copy(reminders = BackedUpReminders.of(reminderStore.settings.first()))
+        val userId = owner.id()
+        val backup = backupOf(userId).copy(reminders = BackedUpReminders.of(reminderStore.settings.first()))
+        // Only for telling the user. A full phone is no reason to have no backup
+        resultOf { backupTimeStore.setFlaws(userId, backup.flaws.size) }.onFailure { Log.w(TAG, "The flaws of a backup could not be noted", it) }
+        backup
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override fun observeFlaws(): Flow<List<BackupFlaw>> = flow {
+        val userId = owner.id()
+        // Reading everything takes a while, so only when the last backup has said that there is something
+        emitAll(backupTimeStore.flaws(userId).mapLatest { count -> if (count == 0) emptyList() else backupOf(userId).flaws })
     }
 
     private suspend fun backupOf(userId: String): BackupData {
         // One look at the database: a transaction saved half way through would be in the history
         // but not in the balance
         return transactionRunner.runInTransaction {
-            val wallets = walletDao.getAllWalletsSync(userId).map { it.toDomain() }
-            val transactions = transactionDao.getAllTransactions(userId).first().map { it.toDomain() }
-            val categories = categoryDao.getAllCategoriesIncludingDeleted(userId).first().map { it.toDomain() }
-            val currencies = currencyDao.getAllCurrencies().first().map { it.toDomain() }
+            // A row that nobody can make sense of is no reason to save none of the others
+            val unreadable = ArrayList<BackupFlaw>()
+            fun <R, T> List<R>.read(kind: RecordKind, toDomain: (R) -> T): List<T> = mapNotNull { row ->
+                try {
+                    toDomain(row)
+                } catch (e: RuntimeException) {
+                    Log.w(TAG, "A row could not be read: ${e.javaClass.simpleName}")
+                    unreadable += BackupFlaw(kind, name = "", isLeftOut = true)
+                    null
+                }
+            }
+            val wallets = walletDao.getAllWalletsSync(userId).read(RecordKind.WALLET) { it.toDomain() }
+            val transactions = transactionDao.getAllTransactions(userId).first().read(RecordKind.TRANSACTION) { it.toDomain() }
+            val categories = categoryDao.getAllCategoriesIncludingDeleted(userId).first().read(RecordKind.CATEGORY) { it.toDomain() }
+            val currencies = currencyDao.getAllCurrencies().first().read(RecordKind.CURRENCY) { it.toDomain() }
 
-            val debts = personDebtDao.getDebts(userId).first().map { it.toDomain() }
-            val circles = savingsCircleDao.getCircles(userId).first().map { it.toDomain() }
-            val loans = loanDao.getLoans(userId).first().map { it.toDomain() }
-            val belongings = belongingDao.getBelongings(userId).first().map { it.toDomain() }
+            val debts = personDebtDao.getDebts(userId).first().read(RecordKind.DEBT) { it.toDomain() }
+            val circles = savingsCircleDao.getCircles(userId).first().read(RecordKind.CIRCLE) { it.toDomain() }
+            val loans = loanDao.getLoans(userId).first().read(RecordKind.LOAN) { it.toDomain() }
+            val belongings = belongingDao.getBelongings(userId).first().read(RecordKind.BELONGING) { it.toDomain() }
             // Of what was deleted the parts are still there, for bringing it back
             val debtIds = debts.mapTo(HashSet()) { it.id }
             val circleIds = circles.mapTo(HashSet()) { it.id }
@@ -122,20 +149,20 @@ class BackupRepositoryImpl @Inject constructor(
                 transactions = transactions,
                 categories = categories,
                 currencies = currencies,
-                budgets = budgetDao.getBudgets(userId).first().map { it.toDomain() },
-                recurring = recurringTransactionDao.getAll(userId).first().map { it.toDomain() },
+                budgets = budgetDao.getBudgets(userId).first().read(RecordKind.BUDGET) { it.toDomain() },
+                recurring = recurringTransactionDao.getAll(userId).first().read(RecordKind.RECURRING) { it.toDomain() },
                 personDebts = debts,
-                debtPayments = personDebtDao.getPayments(userId).first().filter { it.debtId in debtIds }.map { it.toDomain() },
-                attachments = attachmentDao.getAll(userId).first().map { it.toDomain() },
-                debitCards = debitCardDao.getAllIncludingDeleted(userId).first().map { it.toDomain() },
+                debtPayments = personDebtDao.getPayments(userId).first().filter { it.debtId in debtIds }.read(RecordKind.DEBT) { it.toDomain() },
+                attachments = attachmentDao.getAll(userId).first().read(RecordKind.PHOTO) { it.toDomain() },
+                debitCards = debitCardDao.getAllIncludingDeleted(userId).first().read(RecordKind.DEBIT_CARD) { it.toDomain() },
                 circles = circles,
-                circleMembers = savingsCircleDao.getMembers(userId).first().filter { it.circleId in circleIds }.map { it.toDomain() },
-                circlePayments = savingsCircleDao.getPayments(userId).first().filter { it.circleId in circleIds }.map { it.toDomain() },
+                circleMembers = savingsCircleDao.getMembers(userId).first().filter { it.circleId in circleIds }.read(RecordKind.CIRCLE) { it.toDomain() },
+                circlePayments = savingsCircleDao.getPayments(userId).first().filter { it.circleId in circleIds }.read(RecordKind.CIRCLE) { it.toDomain() },
                 loans = loans,
-                loanPayments = loanDao.getPayments(userId).first().filter { it.loanId in loanIds }.map { it.toDomain() },
+                loanPayments = loanDao.getPayments(userId).first().filter { it.loanId in loanIds }.read(RecordKind.LOAN) { it.toDomain() },
                 belongings = belongings,
-                belongingValues = belongingDao.getValues(userId).first().filter { it.belongingId in belongingIds }.map { it.toDomain() }
-            )
+                belongingValues = belongingDao.getValues(userId).first().filter { it.belongingId in belongingIds }.read(RecordKind.BELONGING) { it.toDomain() }
+            ).let { it.copy(flaws = unreadable) }.mended()
         }
     }
 

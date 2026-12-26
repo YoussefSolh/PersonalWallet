@@ -44,6 +44,8 @@ import com.youssefsolh.personalwallet.domain.loans.ObserveLoansUseCase
 import com.youssefsolh.personalwallet.domain.pdf.WritePdfReportUseCase
 import com.youssefsolh.personalwallet.domain.repository.ExchangeRateSource
 import com.youssefsolh.personalwallet.domain.shortfall.ObserveShortfallsUseCase
+import com.youssefsolh.personalwallet.domain.circles.SavingsCircleUseCase
+import com.youssefsolh.personalwallet.domain.subscriptions.ChangeSubscriptionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AddCurrencyUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
@@ -191,6 +193,8 @@ class AppWithoutScreens(private val folder: File, val name: String = "app") : Cl
     val loanUseCase = LoanUseCase(loans, recurring, wallets, currencies, transactions, addTransaction, deleteTransaction, undoDelete, runner)
     val observeLoans = ObserveLoansUseCase(loans, recurring, currencies, wallets)
     val belongingUseCase = BelongingUseCase(belongings, runner)
+    val circleUseCase = SavingsCircleUseCase(circles, transactions, wallets, addTransaction, deleteTransaction, undoDelete, runner)
+    val changeSubscription = ChangeSubscriptionUseCase(recurring, runner)
     val observeWorth = ObserveWorthUseCase(wallets, currencies, transactions, debts, loans, belongings, circles)
     val answerBill = AnswerBillUseCase(recurring, wallets, addTransaction, runner, loanUseCase)
     val undoAddedBill = UndoAddedBillUseCase(answerBill, undoSaved, runner, recurring, loanUseCase)

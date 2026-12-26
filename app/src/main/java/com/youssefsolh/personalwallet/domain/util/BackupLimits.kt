@@ -1,7 +1,24 @@
 package com.youssefsolh.personalwallet.domain.util
 
+import com.youssefsolh.personalwallet.domain.model.Attachment
 import com.youssefsolh.personalwallet.domain.model.BackupData
 import java.math.BigDecimal
+import com.youssefsolh.personalwallet.domain.model.Belonging
+import com.youssefsolh.personalwallet.domain.model.BelongingValue
+import com.youssefsolh.personalwallet.domain.model.Budget
+import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.CircleMember
+import com.youssefsolh.personalwallet.domain.model.CirclePayment
+import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.model.DebitCard
+import com.youssefsolh.personalwallet.domain.model.DebtPayment
+import com.youssefsolh.personalwallet.domain.model.Loan
+import com.youssefsolh.personalwallet.domain.model.LoanPayment
+import com.youssefsolh.personalwallet.domain.model.PersonDebt
+import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
+import com.youssefsolh.personalwallet.domain.model.SavingsCircle
+import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.Wallet
 
 /**
  * The years 1900 to 2200, in milliseconds. A day more at both ends, because a date is stored
@@ -34,7 +51,8 @@ private const val MAX_COLOR_LENGTH = 32
 /**
  * Fails with an IllegalArgumentException when the backup holds something the app cannot work
  * with and cannot put right either. It is asked when a backup is read and when one is written,
- * so the app never makes a backup that it would refuse later.
+ * so the app never makes a backup that it would refuse later. What it writes has been through [mended] before, so this never keeps a
+ * backup from being made.
  *
  * Numbers have been looked at before, when they were read; see [parseOutsideNumber].
  */
@@ -46,91 +64,141 @@ fun BackupData.requireWithinLimits() {
         require(it.size <= MAX_FREQUENT_RECORDS) { "Too many records of one kind" }
     }
     requireDates(timestamp)
-    wallets.forEach {
-        requireIds(it.id, it.currency)
-        requireDates(it.createdAt, it.updatedAt, it.goalDate)
-        requireDays(it.checkedUntil)
-        requireDecimals(it.currencyDecimals)
-    }
-    transactions.forEach {
-        requireIds(it.id, it.categoryId, it.fromWalletId, it.toWalletId, it.relatedTransactionId, it.importId, it.debitCardId)
-        requireIds(it.originalCurrency, it.defaultCurrency)
-        requireDates(it.timestamp, it.createdAt, it.updatedAt)
-    }
-    categories.forEach {
-        requireIds(it.id, it.parentId)
-        requireDates(it.createdAt, it.updatedAt)
-    }
-    currencies.forEach {
-        requireIds(it.code)
-        requireDates(it.createdAt, it.updatedAt, it.lastRateUpdate)
-        requireDecimals(it.decimals)
-    }
-    budgets.forEach {
-        requireIds(it.id, it.categoryId, it.currency)
-        requireDates(it.startDate, it.createdAt, it.updatedAt)
-    }
-    recurring.forEach {
-        requireIds(it.id, it.categoryId, it.fromWalletId, it.toWalletId, it.debitCardId)
-        requireDates(it.startDate, it.endDate, it.createdAt, it.updatedAt)
-        requireDays(it.trialEndsOn, it.amountChangedOn)
-        require(it.nextIndex in 0..MAX_RECURRENCES) { "A counter is out of range" }
-    }
-    personDebts.forEach {
-        requireIds(it.id, it.currency, it.transactionId, it.expenseId)
-        requireDates(it.date, it.dueDate, it.createdAt, it.updatedAt)
-        requirePositive(it.amount)
-    }
-    debtPayments.forEach {
-        requireIds(it.id, it.debtId, it.transactionId)
-        requireDates(it.date, it.createdAt)
-        requirePositive(it.amount)
-    }
-    debitCards.forEach {
-        requireIds(it.id, it.walletId)
-        requireDates(it.createdAt, it.updatedAt)
-    }
-    circles.forEach {
-        requireIds(it.id, it.currency, it.walletId)
-        requireDates(it.createdAt, it.updatedAt)
-        requireDays(it.startDay, it.closedDay, it.settledDay)
-        requirePositive(it.contribution)
-    }
-    circleMembers.forEach {
-        requireIds(it.id, it.circleId)
-        requireDates(it.createdAt)
-    }
-    circlePayments.forEach {
-        requireIds(it.id, it.circleId, it.memberId, it.transactionId)
-        requireDates(it.createdAt)
-        requireDays(it.day)
-        requirePositive(it.amount)
-    }
-    loans.forEach {
-        requireIds(it.id, it.currency, it.walletId, it.recurringId, it.receivedTransactionId)
-        requireDates(it.createdAt, it.updatedAt)
-        requireDays(it.startedOn, it.firstDueDay)
-        requireNotNegative(it.owedAtStart, it.payment)
-    }
-    loanPayments.forEach {
-        requireIds(it.id, it.loanId, it.transactionId, it.interestTransactionId)
-        requireDates(it.createdAt)
-        requireDays(it.day, it.dueDay)
-    }
-    belongings.forEach {
-        requireIds(it.id, it.currency)
-        requireDates(it.createdAt, it.updatedAt)
-    }
-    belongingValues.forEach {
-        requireIds(it.id, it.belongingId)
-        requireDates(it.createdAt)
-        requireDays(it.day)
-        requireNotNegative(it.value)
-    }
-    attachments.forEach {
-        requireIds(it.id, it.recordId, it.fileName, it.fileKey, it.checksum)
-        requireDates(it.createdAt)
-    }
+    wallets.forEach { it.requireWithinLimits() }
+    transactions.forEach { it.requireWithinLimits() }
+    categories.forEach { it.requireWithinLimits() }
+    currencies.forEach { it.requireWithinLimits() }
+    budgets.forEach { it.requireWithinLimits() }
+    recurring.forEach { it.requireWithinLimits() }
+    personDebts.forEach { it.requireWithinLimits() }
+    debtPayments.forEach { it.requireWithinLimits() }
+    debitCards.forEach { it.requireWithinLimits() }
+    circles.forEach { it.requireWithinLimits() }
+    circleMembers.forEach { it.requireWithinLimits() }
+    circlePayments.forEach { it.requireWithinLimits() }
+    loans.forEach { it.requireWithinLimits() }
+    loanPayments.forEach { it.requireWithinLimits() }
+    belongings.forEach { it.requireWithinLimits() }
+    belongingValues.forEach { it.requireWithinLimits() }
+    attachments.forEach { it.requireWithinLimits() }
+}
+
+/*
+ * The same for one record of each kind. The repositories ask it before they store one, so that nothing gets in that a backup
+ * would have to change or leave out, see [mended].
+ */
+
+internal fun Wallet.requireWithinLimits() {
+    requireIds(id, currency)
+    requireDates(createdAt, updatedAt, goalDate)
+    requireDays(checkedUntil)
+    requireDecimals(currencyDecimals)
+    requireStorable(balance, openingBalance, goalAmount, creditLimit, interestRate, lowBalance, openingOnBill)
+}
+
+internal fun Transaction.requireWithinLimits() {
+    requireMoments()
+    requireIds(id, categoryId, fromWalletId, toWalletId, relatedTransactionId, importId, debitCardId)
+    requireIds(originalCurrency, defaultCurrency)
+    requireStorable(amount, amountInDefaultCurrency, exchangeRate, destinationAmount, sharedTotal)
+    parts.forEach { requireStorable(it.amount) }
+}
+
+internal fun Transaction.requireMoments() = requireDates(timestamp, createdAt, updatedAt)
+
+internal fun Category.requireWithinLimits() {
+    requireIds(id, parentId)
+    requireDates(createdAt, updatedAt)
+}
+
+internal fun Currency.requireWithinLimits() {
+    requireIds(code)
+    requireDates(createdAt, updatedAt, lastRateUpdate)
+    requireDecimals(decimals)
+    requireStorable(exchangeRateToDefault, secondRate)
+}
+
+internal fun Budget.requireWithinLimits() {
+    requireIds(id, categoryId, currency)
+    requireDates(startDate, createdAt, updatedAt)
+    requireStorable(amount)
+}
+
+internal fun RecurringTransaction.requireWithinLimits() {
+    requireIds(id, categoryId, fromWalletId, toWalletId, debitCardId)
+    requireDates(startDate, endDate, createdAt, updatedAt)
+    requireDays(trialEndsOn, amountChangedOn)
+    require(nextIndex in 0..MAX_RECURRENCES) { "A counter is out of range" }
+    requireStorable(amount, instalmentTotal, previousAmount)
+}
+
+internal fun PersonDebt.requireWithinLimits() {
+    requireIds(id, currency, transactionId, expenseId)
+    requireDates(date, dueDate, createdAt, updatedAt)
+    requirePositive(amount)
+}
+
+internal fun DebtPayment.requireWithinLimits() {
+    requireIds(id, debtId, transactionId)
+    requireDates(date, createdAt)
+    requirePositive(amount)
+}
+
+internal fun DebitCard.requireWithinLimits() {
+    requireIds(id, walletId)
+    requireDates(createdAt, updatedAt)
+}
+
+internal fun SavingsCircle.requireWithinLimits() {
+    requireIds(id, currency, walletId)
+    requireDates(createdAt, updatedAt)
+    requireDays(startDay, closedDay, settledDay)
+    requirePositive(contribution)
+}
+
+internal fun CircleMember.requireWithinLimits() {
+    requireIds(id, circleId)
+    requireDates(createdAt)
+}
+
+internal fun CirclePayment.requireWithinLimits() {
+    requireIds(id, circleId, memberId, transactionId)
+    requireDates(createdAt)
+    requireDays(day)
+    requirePositive(amount)
+}
+
+internal fun Loan.requireWithinLimits() {
+    requireIds(id, currency, walletId, recurringId, receivedTransactionId)
+    requireDates(createdAt, updatedAt)
+    requireDays(startedOn, firstDueDay)
+    requireNotNegative(owedAtStart, payment)
+    requireStorable(borrowed, ratePerYear)
+}
+
+internal fun LoanPayment.requireWithinLimits() {
+    requireIds(id, loanId, transactionId, interestTransactionId)
+    requireDates(createdAt)
+    requireDays(day, dueDay)
+    requireStorable(principal, interest, extra)
+}
+
+internal fun Belonging.requireWithinLimits() {
+    requireIds(id, currency)
+    requireDates(createdAt, updatedAt)
+    requireStorable(quantity)
+}
+
+internal fun BelongingValue.requireWithinLimits() {
+    requireIds(id, belongingId)
+    requireDates(createdAt)
+    requireDays(day)
+    requireNotNegative(value)
+}
+
+internal fun Attachment.requireWithinLimits() {
+    requireIds(id, recordId, fileName, fileKey, checksum)
+    requireDates(createdAt)
 }
 
 /** Ids and currency codes tie the records together, so they cannot be shortened like other texts. */
@@ -145,10 +213,32 @@ private fun requireDays(vararg days: Long?) =
 
 private fun requireDecimals(decimals: Int) = require(decimals in DECIMALS) { "A currency has too many decimals" }
 
-private fun requirePositive(amount: BigDecimal) = require(amount.signum() > 0) { "An amount is not above zero" }
+/** Fails with AMOUNT_TOO_LARGE, which the forms have words for. */
+private fun requireStorable(vararg numbers: BigDecimal?) = numbers.forEach { it?.requireStorable() }
 
-private fun requireNotNegative(vararg amounts: BigDecimal) =
+private fun requirePositive(amount: BigDecimal) {
+    requireStorable(amount)
+    require(amount.signum() > 0) { "An amount is not above zero" }
+}
+
+private fun requireNotNegative(vararg amounts: BigDecimal) {
+    requireStorable(*amounts)
     amounts.forEach { require(it.signum() >= 0) { "An amount is below zero" } }
+}
+
+/** The nearest moment, day, number of dates and number of decimals that there is room for. */
+internal fun Long.toNearestDate(): Long = coerceIn(DATES)
+internal fun Long.toNearestDay(): Long = coerceIn(DAYS)
+internal fun Int.toNearestCounter(): Int = coerceIn(0, MAX_RECURRENCES)
+internal fun Int.toNearestDecimals(): Int = coerceIn(DECIMALS)
+
+/** The newest of these, as many as there is room for. */
+internal fun <T> List<T>.newest(isFrequent: Boolean = false, changedAt: (T) -> Long): List<T> {
+    val most = if (isFrequent) MAX_FREQUENT_RECORDS else MAX_RECORDS
+    if (size <= most) return this
+    val kept = indices.sortedByDescending { changedAt(this[it]) }.take(most).toHashSet()
+    return filterIndexed { index, _ -> index in kept }
+}
 
 /** The backup with every text cut to the length there is room for. */
 fun BackupData.withTextsCut(): BackupData = copy(
@@ -180,20 +270,20 @@ fun BackupData.withTextsCut(): BackupData = copy(
         it.copy(name = it.name.cutTo(Limits.NAME_LENGTH), symbol = it.symbol.cutTo(Limits.SYMBOL_LENGTH))
     },
     debitCards = debitCards.map { it.copy(name = it.name.cutTo(Limits.NAME_LENGTH)) },
-    recurring = recurring.map { it.copy(description = it.description.cutTo(Limits.DESCRIPTION_LENGTH)) },
+    recurring = recurring.map { it.withTextsCut() },
     personDebts = personDebts.map {
         it.copy(person = it.person.cutTo(Limits.NAME_LENGTH), description = it.description.cutTo(Limits.DESCRIPTION_LENGTH))
     },
-    circles = circles.map { it.copy(name = it.name.cutTo(Limits.NAME_LENGTH), note = it.note.cutTo(Limits.DESCRIPTION_LENGTH)) },
-    circleMembers = circleMembers.map { it.copy(name = it.name.cutTo(Limits.NAME_LENGTH)) },
-    loans = loans.map {
-        it.copy(
-            name = it.name.cutTo(Limits.NAME_LENGTH), lender = it.lender.cutTo(Limits.NAME_LENGTH), note = it.note.cutTo(Limits.DESCRIPTION_LENGTH)
-        )
-    },
-    belongings = belongings.map {
-        it.copy(
-            name = it.name.cutTo(Limits.NAME_LENGTH), note = it.note.cutTo(Limits.DESCRIPTION_LENGTH), unit = it.unit?.cutTo(Limits.NAME_LENGTH)
-        )
-    }
+    circles = circles.map { it.withTextsCut() },
+    circleMembers = circleMembers.map { it.withTextsCut() },
+    loans = loans.map { it.withTextsCut() },
+    belongings = belongings.map { it.withTextsCut() }
 )
+
+internal fun RecurringTransaction.withTextsCut() = copy(description = description.cutTo(Limits.DESCRIPTION_LENGTH))
+internal fun SavingsCircle.withTextsCut() = copy(name = name.cutTo(Limits.NAME_LENGTH), note = note.cutTo(Limits.DESCRIPTION_LENGTH))
+internal fun CircleMember.withTextsCut() = copy(name = name.cutTo(Limits.NAME_LENGTH))
+internal fun Loan.withTextsCut() =
+    copy(name = name.cutTo(Limits.NAME_LENGTH), lender = lender.cutTo(Limits.NAME_LENGTH), note = note.cutTo(Limits.DESCRIPTION_LENGTH))
+internal fun Belonging.withTextsCut() =
+    copy(name = name.cutTo(Limits.NAME_LENGTH), note = note.cutTo(Limits.DESCRIPTION_LENGTH), unit = unit?.cutTo(Limits.NAME_LENGTH))

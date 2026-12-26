@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.youssefsolh.personalwallet.domain.util.requireWithinLimits
 
 @Singleton
 class BudgetRepositoryImpl @Inject constructor(
@@ -28,6 +29,7 @@ class BudgetRepositoryImpl @Inject constructor(
             // By id as well, for a budget that was moved to another category
             budgetDao.deleteBudget(budget.id, userId)
             budgetDao.deleteBudgetsForCategory(userId, budget.categoryId)
+            budget.requireWithinLimits()
             budgetDao.insertBudget(budget.toEntity(userId))
         }
     }
