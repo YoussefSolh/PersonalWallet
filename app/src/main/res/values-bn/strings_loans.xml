@@ -98,6 +98,8 @@
     <string name="error_loan_day">আজ বা তার আগের কোনো দিন বাছুন।</string>
     <string name="loan_thing_message">এটি দিয়ে কেনা কিছু যদি এখনো আপনার থাকে, সেটিও যোগ করুন। নইলে “%1$s” পাতায় শুধু আপনার দেনা দেখা যাবে।</string>
     <string name="loan_thing_add">যা কিনেছেন তা যোগ করুন</string>
+    <string name="owner_open_loan">ঋণটি খুলুন</string>
+    <string name="owner_open_circle">দলটি খুলুন</string>
     <plurals name="loan_preview_count">
         <item quantity="one">প্রায় %1$dটি কিস্তি বাকি</item>
         <item quantity="other">প্রায় %1$dটি কিস্তি বাকি</item>

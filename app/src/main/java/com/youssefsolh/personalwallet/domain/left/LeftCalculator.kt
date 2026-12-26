@@ -4,6 +4,7 @@ import com.youssefsolh.personalwallet.domain.model.BudgetStatus
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
+import com.youssefsolh.personalwallet.domain.model.DefaultCategories
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
@@ -163,7 +164,11 @@ class LeftCalculator(private val finances: Finances) {
 
     /** The days of the rule up to [until], with what each of them costs. */
     private fun amountsOf(rule: RecurringTransaction, until: Long): List<Pair<Long, BigDecimal>> =
-        rule.openDates(until = LocalDays.start(until), limit = BacklogRule.MAX_DATES).map { LocalDays.number(it.value) to rule.amountOf(it.index) }
+        datesOf(rule, until).map { (index, day) -> day to rule.amountOf(index) }
+
+    /** The numbers of its dates up to [until], with their days. */
+    private fun datesOf(rule: RecurringTransaction, until: Long): List<Pair<Int, Long>> =
+        rule.openDates(until = LocalDays.start(until), limit = BacklogRule.MAX_DATES).map { it.index to LocalDays.number(it.value) }
 
     private fun ofEntries(direction: Direction, until: Long): List<PlannedMoney> = finances.later
         .filter { LocalDays.number(it.timestamp) <= until && directionOf(it.type, it.fromWalletId, it.toWalletId) == direction }
@@ -259,10 +264,14 @@ class LeftCalculator(private val finances: Finances) {
     // What budgets count: spending from any wallet, also from one that is not in the money here
 
     private fun plannedSpending(until: Long): List<Spending> = rules
-        .filter { it.type == TransactionType.EXPENSE && it.categoryId !in SystemCategories.notInReports }
+        .filter { it.type == TransactionType.EXPENSE && (it.categoryId !in SystemCategories.notInReports || it.plan != null) }
         .flatMap { rule ->
             val currency = wallets[rule.fromWalletId]?.currency ?: return@flatMap emptyList()
-            amountsOf(rule, until).mapNotNull { (day, amount) -> inDefault(amount, currency)?.let { Spending(day, rule.categoryId, it) } }
+            // Of the payment of a loan only the interest is spent, and it is booked in another category than the rest
+            val category = if (rule.plan != null) DefaultCategories.LOANS else rule.categoryId
+            datesOf(rule, until).mapNotNull { (index, day) ->
+                inDefault(rule.spentOf(index), currency)?.takeIf { it.signum() != 0 }?.let { Spending(day, category, it) }
+            }
         }
 
     private fun laterSpending(): List<Spending> = finances.later

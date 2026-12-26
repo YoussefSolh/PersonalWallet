@@ -98,6 +98,8 @@
     <string name="error_loan_day">اختر اليوم أو يومًا سابقًا.</string>
     <string name="loan_thing_message">إذا اشتريت به شيئًا ما زال لديك، فأضفه أيضًا. وإلا فلن يُظهر «%1$s» إلا ما عليك.</string>
     <string name="loan_thing_add">إضافة ما اشتريته</string>
+    <string name="owner_open_loan">فتح القرض</string>
+    <string name="owner_open_circle">فتح الجمعية</string>
     <plurals name="loan_preview_count">
         <item quantity="zero">لم تبقَ دفعات</item>
         <item quantity="one">بقيت دفعة واحدة تقريبًا</item>

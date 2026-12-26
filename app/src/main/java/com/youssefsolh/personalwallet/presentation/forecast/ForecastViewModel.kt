@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.circles.HasCirclesUseCase
 import com.youssefsolh.personalwallet.domain.model.Forecast
 import com.youssefsolh.personalwallet.domain.repository.ForecastSettings
 import com.youssefsolh.personalwallet.domain.usecase.ObserveForecastUseCase
@@ -23,7 +24,6 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -33,6 +33,7 @@ import kotlinx.coroutines.launch
 class ForecastViewModel @Inject constructor(
     observeForecast: ObserveForecastUseCase,
     private val settings: ForecastSettings,
+    hasCircles: HasCirclesUseCase,
     @Background background: CoroutineDispatcher
 ) : ViewModel() {
 
@@ -44,8 +45,7 @@ class ForecastViewModel @Inject constructor(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val loaded = tries.flatMapLatest {
-        observeForecast { now() }
-            .map { ForecastUiState(forecast = it) }
+        combine(observeForecast { now() }, hasCircles()) { forecast, hasCircles -> ForecastUiState(forecast, hasCircles) }
             .catch { e ->
                 Log.w(TAG, "Working out the forecast failed", e)
                 emit(ForecastUiState(loadError = e.toUiText(R.string.forecast_load_failed)))
@@ -79,6 +79,8 @@ class ForecastViewModel @Inject constructor(
 data class ForecastUiState(
     /** Null until it has been worked out, and when that failed. */
     val forecast: Forecast? = null,
+    /** Payments of savings groups are among what counts. */
+    val hasCircles: Boolean = false,
     val loadError: UiText? = null,
     val message: UiText? = null
 )

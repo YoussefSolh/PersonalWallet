@@ -2,6 +2,10 @@ package com.youssefsolh.personalwallet.screenshot
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import com.youssefsolh.personalwallet.presentation.home.LocalOpenOwner
+import com.youssefsolh.personalwallet.domain.model.RecordOwner
+import com.youssefsolh.personalwallet.domain.model.DefaultCategories
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.ListedTransaction
 import com.youssefsolh.personalwallet.presentation.alerts.AlertCount
@@ -219,6 +223,23 @@ class HomePicturesTest : ScreenPictures() {
         onTransfer = {},
         onEditWallet = {}
     )
+
+    /** Its interest looks like any other expense, but can only be changed from the loan. */
+    @Test
+    fun detailsOfALoan() = capture("details_loan") { InterestOfLoan() }
+
+    @Test
+    fun detailsOfALoanInArabic() = captureArabic("details_loan") { InterestOfLoan() }
+
+    @Composable
+    private fun InterestOfLoan() {
+        val row = HomeSamples.listed("shop")
+        val interest = row.copy(
+            item = row.item.copy(transaction = row.item.transaction.copy(categoryId = DefaultCategories.LOANS, description = "Visa"), category = null),
+            owner = RecordOwner.Loan("car")
+        )
+        CompositionLocalProvider(LocalOpenOwner provides {}) { Details(interest) }
+    }
 
     @Composable
     private fun Details(id: String) = Details(HomeSamples.listed(id))

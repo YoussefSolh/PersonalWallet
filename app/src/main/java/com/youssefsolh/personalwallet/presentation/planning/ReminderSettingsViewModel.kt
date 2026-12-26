@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.reminders.ReminderKind
 import com.youssefsolh.personalwallet.data.reminders.ReminderNotifier
 import com.youssefsolh.personalwallet.data.reminders.ReminderPlanner
+import com.youssefsolh.personalwallet.domain.circles.HasCirclesUseCase
 import com.youssefsolh.personalwallet.domain.model.ReminderSettings
 import com.youssefsolh.personalwallet.domain.repository.ReminderStore
 import com.youssefsolh.personalwallet.domain.util.resultOf
@@ -28,7 +29,8 @@ class ReminderSettingsViewModel @Inject constructor(
     private val store: ReminderStore,
     private val planner: ReminderPlanner,
     private val notifier: ReminderNotifier,
-    userPreferences: UserPreferences
+    userPreferences: UserPreferences,
+    hasCircles: HasCirclesUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ReminderSettingsUiState())
@@ -38,6 +40,11 @@ class ReminderSettingsViewModel @Inject constructor(
         viewModelScope.launch { store.settings.collect { settings -> _uiState.update { it.copy(settings = settings) } } }
         viewModelScope.launch {
             userPreferences.appLockEnabled.collect { isOn -> _uiState.update { it.copy(isAppLockOn = isOn) } }
+        }
+        viewModelScope.launch {
+            // Only a word in the text of a switch
+            resultOf { hasCircles().collect { has -> _uiState.update { it.copy(hasCircles = has) } } }
+                .onFailure { Log.w("ReminderSettings", "Looking for savings circles failed", it) }
         }
     }
 
@@ -110,6 +117,8 @@ data class ReminderSettingsUiState(
     /** The user has just said no, so it is explained what that means. */
     val wasRefused: Boolean = false,
     val isAppLockOn: Boolean = false,
+    /** The switch for bills is for savings groups too. */
+    val hasCircles: Boolean = false,
     val message: UiText? = null
 )
 

@@ -116,7 +116,7 @@ fun ForecastContent(state: ForecastUiState, actions: ForecastActions, onNavigate
                     }
                     item(key = "months") { MonthsCard(forecast, startsWithTable) }
                     item(key = "estimate") { Estimate(forecast, actions.onEstimateCounted) }
-                    item(key = "explained") { Explained(forecast) }
+                    item(key = "explained") { Explained(forecast, state.hasCircles) }
                 }
             }
         }
@@ -252,10 +252,11 @@ private fun Estimate(forecast: Forecast, onCounted: (Boolean) -> Unit) {
 
 /** What the numbers are made of, and what is missing in them. */
 @Composable
-private fun Explained(forecast: Forecast) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun Explained(forecast: Forecast, hasCircles: Boolean) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
     SectionHeading(stringResource(R.string.forecast_explained_title))
     Note(stringResource(R.string.forecast_uncertain))
     Note(stringResource(R.string.forecast_explained))
+    if (hasCircles) Note(stringResource(R.string.circles_count_too))
     if (!forecast.hasIncome) Note(stringResource(R.string.forecast_no_income))
     if (forecast.notCounted.isNotEmpty()) {
         Note(stringResource(R.string.left_not_counted, formatList(forecast.notCounted.map { it.displayName() })))
