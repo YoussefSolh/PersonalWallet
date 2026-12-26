@@ -56,6 +56,8 @@ fun DomainError.messageRes(): Int = when (this) {
     DomainError.PAYMENT_TOO_LARGE -> R.string.error_payment_too_large
     DomainError.WALLET_CURRENCY_DIFFERS -> R.string.error_wallet_currency_differs
     DomainError.TRANSACTION_BELONGS_TO_DEBT -> R.string.error_transaction_belongs_to_debt
+    DomainError.TRANSACTION_BELONGS_TO_CIRCLE -> R.string.error_transaction_belongs_to_circle
+    DomainError.TRANSACTION_BELONGS_TO_LOAN -> R.string.error_transaction_belongs_to_loan
     DomainError.AMOUNT_TOO_LARGE -> R.string.error_amount_too_large
     DomainError.RATES_OUT_OF_RANGE -> R.string.error_rates_out_of_range
     DomainError.BACKUP_TOO_LARGE -> R.string.error_backup_too_large

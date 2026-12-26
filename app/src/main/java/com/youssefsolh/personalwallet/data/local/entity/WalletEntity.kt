@@ -39,7 +39,8 @@ data class WalletEntity(
     val isEveryday: Boolean = true,
     val lowBalance: String? = null,
     val cardReminders: String? = null,
-    val openingOnBill: String? = null
+    val openingOnBill: String? = null,
+    val checkedUntil: Long? = null
 )
 
 /**
@@ -75,7 +76,8 @@ data class WalletWithCurrencySymbol(
     val isEveryday: Boolean = true,
     val lowBalance: String? = null,
     val cardReminders: String? = null,
-    val openingOnBill: String? = null
+    val openingOnBill: String? = null,
+    val checkedUntil: Long? = null
 )
 
 fun WalletWithCurrencySymbol.toDomain(): Wallet {
@@ -107,7 +109,8 @@ fun WalletWithCurrencySymbol.toDomain(): Wallet {
         isEveryday = isEveryday,
         lowBalance = lowBalance?.let { BigDecimal(it) },
         cardReminders = cardReminders,
-        openingOnBill = openingOnBill?.let { BigDecimal(it) }
+        openingOnBill = openingOnBill?.let { BigDecimal(it) },
+        checkedUntil = checkedUntil
     )
 }
 
@@ -138,6 +141,7 @@ fun Wallet.toEntity(userId: String): WalletEntity {
         isEveryday = isEveryday,
         lowBalance = lowBalance?.toPlainString(),
         cardReminders = cardReminders,
-        openingOnBill = openingOnBill?.toPlainString()
+        openingOnBill = openingOnBill?.toPlainString(),
+        checkedUntil = checkedUntil
     )
 }

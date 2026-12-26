@@ -27,6 +27,7 @@ import com.youssefsolh.personalwallet.domain.repository.DebitCardRepository
 import com.youssefsolh.personalwallet.domain.sentence.SentenceReader
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AnsweredInterest
+import com.youssefsolh.personalwallet.domain.usecase.belongsElsewhere
 import com.youssefsolh.personalwallet.domain.usecase.FindDescriptionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
@@ -348,9 +349,7 @@ class AddTransactionViewModel @Inject constructor(
                 val wallets = getAllWalletsUseCase().first()
                 val transaction = getTransactionByIdUseCase(transactionId)?.orItsTransfer()
                     ?: throw DomainException(DomainError.TRANSACTION_NOT_FOUND)
-                if (transaction.categoryId in SystemCategories.personDebtIds) {
-                    throw DomainException(DomainError.TRANSACTION_BELONGS_TO_DEBT)
-                }
+                transaction.belongsElsewhere?.let { throw DomainException(it) }
                 val category = getCategoryByIdUseCase.evenIfDeleted(transaction.categoryId)
                 val partCategories = transaction.parts.mapNotNull { getCategoryByIdUseCase.evenIfDeleted(it.categoryId) }
                 val fee = findFeeOf(transaction)

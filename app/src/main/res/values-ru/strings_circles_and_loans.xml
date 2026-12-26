@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="category_circle_paid_in">Взнос в группу накоплений</string>
+    <string name="category_circle_pot">Выплата из группы накоплений</string>
+    <string name="category_loan_received">Получен кредит</string>
+    <string name="category_loan_repaid">Погашение кредита</string>
+    <string name="error_transaction_belongs_to_circle">Эта операция относится к группе накоплений. Измените её там.</string>
+    <string name="error_transaction_belongs_to_loan">Эта операция относится к кредиту. Измените её там.</string>
+</resources>
