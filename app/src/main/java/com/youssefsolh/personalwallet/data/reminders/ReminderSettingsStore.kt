@@ -116,6 +116,9 @@ class ReminderSettingsStore(private val store: DataStore<Preferences>, vault: Ke
         if (isOver) withContext(Dispatchers.IO) { note.forgetKey() }
     }
 
+    /** When all data is deleted. The note itself goes with the settings, on whatever day it is from, so a key that stays opens nothing. */
+    suspend fun forgetNoteKey() = withContext(Dispatchers.IO) { note.forgetKey() }
+
     override suspend fun lastEvening(): Long? = store.data.first()[LAST_EVENING]
 
     override suspend fun setLastEvening(day: Long) {

@@ -195,8 +195,10 @@ as well. While app lock is on, no notification holds a name or an amount. Remind
 your device, without a server. Android 13 and later ask for your permission when you turn one on, enter
 the first due day of a credit card or open the list of notifications in the app. Each kind can be turned
 off. Which reminders you want, at what time, and the day your month starts on are kept with the app's
-settings. So is what you have seen, cleared, put off or answered in that list, without names and amounts,
-and for one day checksums of what you were reminded of.
+settings. So is what you have seen, cleared, put off or answered in that list, without names and amounts.
+What you were reminded of on a day is noted as checksums, encrypted with a key in the Android Keystore, and
+removed when the app next plans its reminders on another day, usually the next morning. The note is only
+there so that a restore on the same day does not make the same sounds again.
 Your backups hold which reminders you want, for all credit cards and for single ones, and at what time.
 
 ## Device backups

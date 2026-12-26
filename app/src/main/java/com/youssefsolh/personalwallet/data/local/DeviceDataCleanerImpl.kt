@@ -9,6 +9,7 @@ import com.youssefsolh.personalwallet.data.crash.CrashNotes
 import com.youssefsolh.personalwallet.data.photos.PictureInbox
 import com.youssefsolh.personalwallet.data.reminders.ReminderNotifier
 import com.youssefsolh.personalwallet.data.reminders.ReminderPlanner
+import com.youssefsolh.personalwallet.data.reminders.ReminderSettingsStore
 import com.youssefsolh.personalwallet.data.util.CsvExporter
 import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.BackupLockControl
@@ -32,6 +33,7 @@ class DeviceDataCleanerImpl @Inject constructor(
     private val csvExporter: CsvExporter,
     private val reminderNotifier: ReminderNotifier,
     private val reminderPlanner: ReminderPlanner,
+    private val reminderSettings: ReminderSettingsStore,
     private val pictureInbox: PictureInbox,
     private val attachmentRepository: AttachmentRepository,
     private val backupLock: BackupLockControl,
@@ -55,6 +57,7 @@ class DeviceDataCleanerImpl @Inject constructor(
             { DatabaseKeyStore.deleteUnreadableCopies(context) },
             { backupLock.turnOff() },
             { userPreferences.forgetEverything() },
+            { reminderSettings.forgetNoteKey() },
             { if (areRecordsGone) owner.startOver() }
         )
         val failures = steps.mapNotNull { step -> resultOf { step() }.exceptionOrNull() }

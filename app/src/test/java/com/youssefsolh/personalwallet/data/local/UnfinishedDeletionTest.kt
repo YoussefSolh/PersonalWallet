@@ -20,6 +20,7 @@ import com.youssefsolh.personalwallet.data.local.entity.toEntity
 import com.youssefsolh.personalwallet.data.photos.PhotoFilesImpl
 import com.youssefsolh.personalwallet.data.photos.PhotoStore
 import com.youssefsolh.personalwallet.data.photos.PictureInbox
+import com.youssefsolh.personalwallet.data.reminders.ReminderSettingsStore
 import com.youssefsolh.personalwallet.data.repository.AttachmentRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.UserDataRepositoryImpl
 import com.youssefsolh.personalwallet.domain.model.Currency
@@ -54,6 +55,7 @@ import org.robolectric.RobolectricTestRunner
 import java.io.File
 import java.io.IOException
 import java.math.BigDecimal
+import java.time.LocalDate
 
 /**
  * "Delete all my data", when the app is closed in the middle of it: by the user, by Android, or because the phone was
@@ -121,6 +123,7 @@ class UnfinishedDeletionTest {
         private val photoReturn =
             PhotoReturn(context, settings, database.attachmentDao(), owner, PhotoFilesImpl(photoStore), mockk(), folder, preferences, traffic)
         private val note = DeletionNoteFile(context)
+        private val reminders = ReminderSettingsStore(settings, phone.vault)
 
         // The real parts do the work. Only calling them through a mock lets the app end in between
         private val cleaner = DeviceDataCleanerImpl(
@@ -134,6 +137,7 @@ class UnfinishedDeletionTest {
             csvExporter = mockk { every { deleteAll() } answers { step(); ExportFolder(context).deleteAll() } },
             reminderNotifier = mockk { every { removeAll() } answers { step() } },
             reminderPlanner = mockk { every { forgetLater() } answers { step() } },
+            reminderSettings = mockk { coEvery { forgetNoteKey() } coAnswers { step(); reminders.forgetNoteKey() } },
             pictureInbox = spyk(inbox) { every { clear(any()) } answers { step(); callOriginal() } },
             attachmentRepository = object : AttachmentRepository by photos {
                 override suspend fun clearAway(now: Long) = step().also { photos.clearAway(now) }
@@ -188,6 +192,8 @@ class UnfinishedDeletionTest {
             CrashNotes.of(context).record(IllegalStateException())
             ExportFolder(context).create("Everything.csv") { it.write(1) }
             inbox.prepareShot()
+            reminders.setToldOn(LocalDate.now().toEpochDay(), setOf("a checksum"))
+            assertThat(phone.vault.keys).containsKey("told_reminders")
         }
 
         suspend fun addWallet(name: String) {
