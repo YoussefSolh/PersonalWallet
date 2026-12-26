@@ -55,6 +55,13 @@ class ReminderAnswers @Inject constructor(
         }
     }
 
+    /** For "Add" on a phone that stays locked: a notification that says so and opens the bill takes the place of the one that was tapped. */
+    suspend fun addInTheApp(ruleId: String, index: Int) {
+        if (isFromBeforeAppLock()) return
+        val rule = recurringRepository.get().getById(ruleId)
+        if (rule != null && rule.nextIndex == index) notifier.showBillFailed(rule) else notifier.removeBill(ruleId)
+    }
+
     /**
      * While app lock is on nothing may be changed without unlocking the app, and its notifications have no button that does.
      * So this one is older, and ones that open the app take the place of all.

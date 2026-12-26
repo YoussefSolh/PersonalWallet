@@ -9,6 +9,13 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.work.ListenableWorker
 import androidx.work.WorkerParameters
 import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
+import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
+import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
+import com.youssefsolh.personalwallet.domain.usecase.AnswerBillUseCase
+import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
+import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import com.youssefsolh.personalwallet.testutil.eventually
 import com.youssefsolh.personalwallet.widget.BalanceWidgetUpdater
 import com.youssefsolh.personalwallet.widget.WidgetProvider
@@ -17,7 +24,11 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import java.math.BigDecimal
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -125,19 +136,61 @@ class ReminderReceiversTest {
         coVerify(exactly = 1) { app.planner.plan(any(), any()) }
     }
 
-    @Test
-    fun `nothing is booked while the phone is locked`() {
-        val keyguard = shadowOf(app.getSystemService(KeyguardManager::class.java))
-        fun tapBoth() = ReminderAction.entries.forEach { ReminderActionReceiver.pendingIntent(app, it, "power", 3).send() }
-        keyguard.setIsDeviceLocked(true)
-        tapBoth()
+    private val keyguard = shadowOf(app.getSystemService(KeyguardManager::class.java))
+
+    private fun tap(action: ReminderAction) {
+        ReminderActionReceiver.pendingIntent(app, action, "power", 0).send()
         shadowOf(Looper.getMainLooper()).idle()
-        eventually { coVerify(exactly = 1) { app.answers.answer(ReminderAction.LATER, "power", 3, any()) } }
+    }
+
+    @Test
+    fun `on a phone that stays locked nothing is booked, and a notification that leads to the bill says so`() {
+        keyguard.setIsDeviceLocked(true)
+        ReminderAction.entries.forEach(::tap)
+        eventually { coVerify(exactly = 1) { app.answers.answer(ReminderAction.LATER, "power", 0, any()) } }
+        eventually(timeoutMillis = 10_000) { coVerify(exactly = 1) { app.answers.addInTheApp("power", 0) } }
         coVerify(exactly = 0) { app.answers.answer(ReminderAction.ADD, any(), any(), any()) }
 
         keyguard.setIsDeviceLocked(false)
-        tapBoth()
-        shadowOf(Looper.getMainLooper()).idle()
-        eventually { coVerify(exactly = 1) { app.answers.answer(ReminderAction.ADD, "power", 3, any()) } }
+        tap(ReminderAction.ADD)
+        eventually { coVerify(exactly = 1) { app.answers.answer(ReminderAction.ADD, "power", 0, any()) } }
+        coVerify(exactly = 1) { app.answers.addInTheApp(any(), any()) }
+    }
+
+    @Test
+    fun `a tap that comes just before the phone counts as unlocked books the bill, and two taps book it once`() {
+        val store = InMemoryWalletStore().apply {
+            addCurrency("USD", "1", isDefault = true)
+            addWallet("bank", "1000")
+            recurring["power"] = RecurringTransaction(
+                id = "power", amount = BigDecimal("84.20"), type = TransactionType.EXPENSE, description = "Electricity",
+                categoryId = "home", fromWalletId = "bank", toWalletId = null, frequency = RecurrenceFrequency.MONTHLY,
+                startDate = System.currentTimeMillis(), asksFirst = true
+            )
+        }
+        val bill = AnswerBillUseCase(
+            store.recurringRepository,
+            store.walletRepository,
+            AddTransactionUseCase(
+                store.transactionRepository, WalletBalanceUpdater(store.walletRepository, store.currencyRepository), store.runner, store.debitCards
+            ),
+            store.runner
+        )
+        // The database, too, does one after the other
+        val oneByOne = Mutex()
+        val outcomes = CopyOnWriteArrayList<Boolean>()
+        coEvery { app.answers.answer(ReminderAction.ADD, any(), any(), any()) } coAnswers {
+            oneByOne.withLock { outcomes += bill.add(secondArg(), thirdArg(), System.currentTimeMillis()).getOrThrow() }
+        }
+
+        keyguard.setIsDeviceLocked(true)
+        repeat(2) { tap(ReminderAction.ADD) }
+        Thread.sleep(300)
+        assertThat(outcomes).isEmpty()
+
+        keyguard.setIsDeviceLocked(false)
+        eventually { assertThat(outcomes).containsExactly(true, false) }
+        assertThat(store.transactions).hasSize(1)
+        coVerify(exactly = 0) { app.answers.addInTheApp(any(), any()) }
     }
 }

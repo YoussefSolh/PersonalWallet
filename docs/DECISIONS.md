@@ -197,7 +197,9 @@ fine, but it should be made on purpose.
   after it was written down. All that holds as long as the transfer is there. If it is deleted or undone, the bill is as
   open as before.
 - **"Add" in the notification of a bill needs an unlocked phone.** From Android 12 on the button asks for that, before that
-  it opens the bill in the app. The app itself looks as well, before it books anything.
+  it opens the bill in the app. The app itself looks as well, before it books anything. Android passes the tap on a moment
+  before the phone counts as unlocked, so the app waits up to five seconds for that. If the phone stays locked, the
+  notification gives way to one that says that nothing was added and opens the bill.
 - **What names something doesn't stay when it must not.** At every start the app replaces notifications that app lock would
   not let through, and those with amounts while these are hidden.
 - **Nothing is booked from the notification of a card.** The app can't know when and from where it was paid.
