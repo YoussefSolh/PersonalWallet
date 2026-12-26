@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import javax.inject.Inject
 
@@ -37,14 +38,17 @@ class ObserveShortfallsUseCase @Inject constructor(
     private val plannedItems: PlannedItems = PlannedItems.NONE,
     private val ruleOwner: RuleOwner = RuleOwner.None
 ) {
+    operator fun invoke(now: () -> Long = System::currentTimeMillis): Flow<List<Shortfall>> = outlook(now).map { it.shortfalls }.distinctUntilChanged()
+
+    /** For whoever says that nothing is missing: an empty list can also mean that nobody knows. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    operator fun invoke(now: () -> Long = System::currentTimeMillis): Flow<List<Shortfall>> = everyDay(now)
+    fun outlook(now: () -> Long = System::currentTimeMillis): Flow<ShortfallOutlook> = everyDay(now)
         .flatMapLatest { moment -> flow { emitAll(sources(moment)) } }
         .mapLatest(::withCards)
         // Categories only give names to what is found, and mostly nothing is
         .mapLatest { sources ->
-            val found = ShortfallCalculator(sources).shortfalls()
-            if (found.isEmpty()) found else ShortfallCalculator(withCategories(sources)).shortfalls()
+            val found = ShortfallCalculator(sources).outlook()
+            if (found.shortfalls.isEmpty()) found else ShortfallCalculator(withCategories(sources)).outlook()
         }
         .distinctUntilChanged()
 

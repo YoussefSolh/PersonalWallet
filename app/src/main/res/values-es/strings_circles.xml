@@ -143,6 +143,7 @@
     <string name="error_circle_half">Esta cantidad no se puede dividir en dos mitades.</string>
     <string name="error_circle_rounds">Ingresa un número del %1$s al %2$s.</string>
     <string name="error_circle_rounds_paid">La ronda %1$s ya tiene pagos.</string>
+    <string name="error_circle_rounds_handed">Alguien ya recibió el dinero de %1$s rondas.</string>
     <string name="error_circle_no_share">Agrega al menos una parte.</string>
     <string name="error_circle_unnamed">Falta el nombre de alguien en la lista.</string>
     <string name="error_circle_too_many">Hay más partes que rondas.</string>

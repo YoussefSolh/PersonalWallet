@@ -107,6 +107,8 @@ fine, but it should be made on purpose.
 - **A friend pays back** as with any debt: less leaves the rest open, and more than is open is refused.
 - **Changing the expense changes the debts**, also when somebody has paid back already, as long as the new part is not less than that.
   Otherwise the payment has to be deleted first: the app can't know what became of that money, and never changes a payment.
+- **Whoever is taken out of a bill leaves a deleted debt behind** for 30 days, which nobody sees. The photos of the debt hang on it, so that
+  undoing brings them back too. After that they go, and their files.
 - **Deleting the expense deletes its debts**, and undoing brings all of it back, for 30 days. There is a question before it only when something was paid back,
   because those payments go too.
 - **Deleting such a debt doesn't delete money that was spent.** What is still open goes to whoever has paid: a friend's
@@ -182,13 +184,15 @@ fine, but it should be made on purpose.
   the other turn, half a share only with a half. A turn may be open, because groups often draw the order later. Whoever
   keeps only their own payments knows nothing of the others, so there only the turns before today are gone.
 - **Once something was paid the amount, the currency and how often it is paid stay.** Otherwise what is paid would no longer
-  fit. Rounds and people can still be added.
+  fit. Rounds and people can still be added. There can't be fewer rounds than somebody has got the money for. A circle is only over
+  when nothing is open between the user and the group.
 - **A circle that began earlier can start up to date**: earlier rounds count as paid without a wallet, because its balance
   has them in it already.
 - **"My payment was taken off"** writes down both the whole pot and the payment, so that the list is right and the wallet
   gets what really arrived.
 - **A group that stops early leaves open what is open.** It keeps its worth, what is paid later is written down, and only
-  "Nothing more will be paid" makes it zero. That is not recorded as spending: the app can't know what the user thinks of it.
+  "Nothing more will be paid" makes it zero. Such a payment is written down for the rounds that are still missing, in their
+  order, so that it counts for them if the group goes on after all. That is not recorded as spending: the app can't know what the user thinks of it.
 - **Reminders go with the bills**, with their switch and their days in advance: a payment on its day and once more on the day
   after, the turn on its day, and for whoever keeps the list, on the day after, that somebody has not paid. A notification
   books nothing, because the form asks for the wallet.
@@ -441,7 +445,9 @@ fine, but it should be made on purpose.
   get low falls below zero, or when it comes back after more than a week. Somebody who has cleared it in the app is not told on the phone.
 - **What the app has added this morning still counts as to come**, so that the rent that empties the account is told of on that day at the latest.
 - **After three months without the app nothing is said**, as nothing is booked then either.
-- **Its switch begins like the one for low balances**: whoever has turned that off wants to hear of neither. It is for the phone; the app shows it anyway.
+- **Good news is only given when it is true.** The page names accounts that are below zero already and those without a balance that something planned would
+  empty. After three months without the app it says that it can't tell, and leads to what is open. An empty list of notifications does the same.
+- **Its switch begins like the one for low balances**: whoever has turned that off wants to hear of neither. So does a backup from before the warning. It is for the phone; the app shows it anyway.
 - **It never says what to do.**
 - **One place for all plans:** a part of the app that plans payments of its own adds a `PlannedSource`. From then on they count in
   the twelve months, in what is left until pay day and here. What a recurring transaction books must not be named there again.

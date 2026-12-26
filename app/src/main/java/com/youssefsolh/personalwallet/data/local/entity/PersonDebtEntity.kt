@@ -27,7 +27,7 @@ data class PersonDebtEntity(
     val isDeleted: Boolean = false
 )
 
-@Entity(tableName = "debt_payments", indices = [Index("userId"), Index("debtId")])
+@Entity(tableName = "debt_payments", indices = [Index("userId"), Index("debtId"), Index("setOffId")])
 data class DebtPaymentEntity(
     @PrimaryKey
     val id: String,
@@ -36,7 +36,9 @@ data class DebtPaymentEntity(
     val amount: String,
     val date: Long,
     val transactionId: String?,
-    val createdAt: Long
+    val createdAt: Long,
+    /** The same in both halves of what was set off. */
+    val setOffId: String? = null
 )
 
 fun PersonDebtEntity.toDomain() = PersonDebt(
@@ -78,7 +80,8 @@ fun DebtPaymentEntity.toDomain() = DebtPayment(
     amount = BigDecimal(amount),
     date = date,
     transactionId = transactionId,
-    createdAt = createdAt
+    createdAt = createdAt,
+    setOffId = setOffId
 )
 
 fun DebtPayment.toEntity(userId: String) = DebtPaymentEntity(
@@ -88,5 +91,6 @@ fun DebtPayment.toEntity(userId: String) = DebtPaymentEntity(
     amount = amount.toPlainString(),
     date = date,
     transactionId = transactionId,
-    createdAt = createdAt
+    createdAt = createdAt,
+    setOffId = setOffId
 )

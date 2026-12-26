@@ -9,7 +9,12 @@
     <string name="short_cause">Previsto ese día: %1$s</string>
     <string name="short_doubtful">En los dos últimos meses entró dinero antes de ese día. No está previsto, así que no se cuenta. Un ingreso recurrente sí se cuenta.</string>
     <string name="short_together">Algunos de estos pagos no tienen cuenta asignada, así que todo el dinero del día a día en %1$s cuenta junto.</string>
-    <string name="short_none">Con lo previsto, ninguna cuenta queda por debajo de cero en las próximas cinco semanas.</string>
+    <string name="short_none">Con lo previsto, ninguna cuenta del día a día queda por debajo de cero en las próximas cinco semanas.</string>
+    <string name="short_none_else">Por lo demás, con lo previsto, ninguna cuenta del día a día queda por debajo de cero en las próximas cinco semanas.</string>
+    <string name="short_below_zero">Ya por debajo de cero: %1$s</string>
+    <string name="short_no_balance">Aún sin saldo indicado: %1$s</string>
+    <string name="short_unknown_title">La app no puede saberlo ahora</string>
+    <string name="short_unknown">La app no se ha usado en más de tres meses. Revisa primero las facturas y transacciones recurrentes pendientes. Después podrá volver a mirar las próximas semanas.</string>
     <string name="short_explained">Solo cuenta lo previsto para las próximas cinco semanas: transacciones recurrentes, facturas de tarjetas con día de vencimiento, deudas que tienes que devolver y transacciones con fecha posterior. Los gastos del día a día no están incluidos.</string>
     <string name="forecast_weeks">Las próximas cinco semanas</string>
     <string name="forecast_weeks_line">Si alcanza para lo previsto</string>

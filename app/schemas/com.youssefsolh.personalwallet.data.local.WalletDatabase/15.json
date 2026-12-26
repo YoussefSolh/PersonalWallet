@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 15,
-    "identityHash": "35bcb9829f3e3ba10c358927fb59531c",
+    "identityHash": "ebdc76ff5ef5eb583fde68dcca917520",
     "entities": [
       {
         "tableName": "wallets",
@@ -932,7 +932,7 @@
       },
       {
         "tableName": "debt_payments",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `userId` TEXT NOT NULL, `debtId` TEXT NOT NULL, `amount` TEXT NOT NULL, `date` INTEGER NOT NULL, `transactionId` TEXT, `createdAt` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `userId` TEXT NOT NULL, `debtId` TEXT NOT NULL, `amount` TEXT NOT NULL, `date` INTEGER NOT NULL, `transactionId` TEXT, `createdAt` INTEGER NOT NULL, `setOffId` TEXT, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -974,6 +974,11 @@
             "columnName": "createdAt",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "setOffId",
+            "columnName": "setOffId",
+            "affinity": "TEXT"
           }
         ],
         "primaryKey": {
@@ -1000,6 +1005,15 @@
             ],
             "orders": [],
             "createSql": "CREATE INDEX IF NOT EXISTS `index_debt_payments_debtId` ON `${TABLE_NAME}` (`debtId`)"
+          },
+          {
+            "name": "index_debt_payments_setOffId",
+            "unique": false,
+            "columnNames": [
+              "setOffId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_debt_payments_setOffId` ON `${TABLE_NAME}` (`setOffId`)"
           }
         ]
       },
@@ -1881,7 +1895,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '35bcb9829f3e3ba10c358927fb59531c')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'ebdc76ff5ef5eb583fde68dcca917520')"
     ]
   }
 }

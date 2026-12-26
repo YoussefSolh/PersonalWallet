@@ -150,7 +150,7 @@ class SharedExpenseUseCase @Inject constructor(
         if (changes.paidMore.isNotEmpty() || others.any { it.payments.isNotEmpty() }) {
             throw DomainException(DomainError.SHARED_PART_PAID_BACK, "More was paid back than the new part")
         }
-        (changes.removed + others).forEach { remove(it) }
+        (changes.removed + others).forEach { takeOut(it) }
         changes.kept.forEach { (debt, amount) -> change(debt, amount, expense, descriptionBefore) }
         // One after the other, so that they stay in the order in which they were entered
         val now = System.currentTimeMillis()
@@ -198,6 +198,16 @@ class SharedExpenseUseCase @Inject constructor(
         }
     }
 
+    /**
+     * The friend is not on the bill any more. The debt is only marked as deleted, so that its photos are kept as long as
+     * those of a deleted transaction and [undo] finds them. It names no expense, or it would come back with that.
+     */
+    private suspend fun takeOut(item: PersonDebtWithPayments) {
+        item.lentWith()?.let { deleteTransaction(it, fromDebt = true).getOrThrow() }
+        debtRepository.updateDebt(item.debt.copy(expenseId = null, isDeleted = true, updatedAt = System.currentTimeMillis()))
+    }
+
+    /** For good, with its photos. */
     private suspend fun remove(item: PersonDebtWithPayments) {
         item.lentWith()?.let { deleteTransaction(it, fromDebt = true).getOrThrow() }
         debtRepository.deleteDebt(item.debt.id)
@@ -232,8 +242,11 @@ class SharedExpenseUseCase @Inject constructor(
             val before = saved.previousDebts.map { it.debt.id }.toSet()
             debts.filter { it.debt.id !in before }.forEach { remove(it) }
             (saved.previousLent + saved.previous).forEach { putBack(it) }
-            val now = debts.map { it.debt.id }.toSet()
-            saved.previousDebts.forEach { if (it.debt.id in now) debtRepository.updateDebt(it.debt) else debtRepository.insertDebt(it.debt) }
+            saved.previousDebts.forEach {
+                debtRepository.updateDebt(it.debt)
+                // Cleared away in the meantime
+                if (debtRepository.getById(it.debt.id) == null) debtRepository.insertDebt(it.debt)
+            }
         }
     }
 
@@ -271,6 +284,7 @@ class SharedExpenseUseCase @Inject constructor(
             val expense = deletion.transaction
             // Already back: undoing twice must not count it twice
             if (transactionRepository.getTransactionById(expense.id) != null) return@runInTransaction
+            if (!canComeBack(expense)) throw DomainException(DomainError.UNDO_NOT_POSSIBLE, "Something else was paid in the meantime")
             undoDeleteTransaction(deletion).getOrThrow()
             if (expense.sharedTotal == null) return@runInTransaction
             deletedDebtsOf(expense.id).transactionIds().forEach { id ->
@@ -279,6 +293,19 @@ class SharedExpenseUseCase @Inject constructor(
                     ?.let { undoDeleteTransaction(DeletedTransaction(it)).getOrThrow() }
             }
             debtRepository.markOfExpense(expense.id, isDeleted = false, System.currentTimeMillis())
+        }
+    }
+
+    /**
+     * Whether the debts of a deleted expense still fit. What was set off against another debt was open there while the expense
+     * was gone. If that was paid in another way since, it would be paid twice.
+     */
+    suspend fun canComeBack(expense: Transaction): Boolean {
+        if (expense.sharedTotal == null) return true
+        val halves = deletedDebtsOf(expense.id).flatMap { it.payments }.mapNotNull { debtRepository.getOtherHalf(it) }
+        return halves.groupBy { it.debtId }.all { (debtId, own) ->
+            val open = debtRepository.getById(debtId)?.remaining
+            open == null || own.fold(BigDecimal.ZERO) { sum, half -> sum + half.amount } <= open
         }
     }
 

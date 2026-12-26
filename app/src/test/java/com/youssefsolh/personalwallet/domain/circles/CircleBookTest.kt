@@ -159,6 +159,22 @@ class CircleBookTest {
         assertThat(allBack.isOver).isTrue()
     }
 
+    @Test
+    fun `a circle is not over while something is open between the user and the group`() {
+        // From data that was put together elsewhere: the pot is that of four rounds
+        val book = CircleBook(
+            circle(rounds = 3), listOf(member("me", 1, me = true)), listOf(got("me", 1, "4000"), paid("me", 1), paid("me", 2), paid("me", 3))
+        )
+        assertAmount(book.worth, "-1000")
+        assertThat(book.isOver).isFalse()
+        assertThat(book.fewestRounds).isEqualTo(4)
+        val stopped = book.copy(circle = book.circle.copy(closedDay = day("2026-04-01")))
+        val part = stopped.divideOpen(BigDecimal("1000")).single()
+        assertAmount(part.amount, "1000")
+        assertThat(stopped.copy(payments = stopped.payments + paid("me", part.round)).isOver).isTrue()
+        assertThat(stopped.copy(circle = stopped.circle.copy(settledDay = day("2026-04-02"))).isOver).isTrue()
+    }
+
     // Changing turns
 
     @Test

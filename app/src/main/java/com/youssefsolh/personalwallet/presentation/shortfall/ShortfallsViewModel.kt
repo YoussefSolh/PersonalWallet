@@ -6,7 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.circles.HasCirclesUseCase
 import com.youssefsolh.personalwallet.domain.shortfall.ObserveShortfallsUseCase
-import com.youssefsolh.personalwallet.domain.shortfall.Shortfall
+import com.youssefsolh.personalwallet.domain.shortfall.ShortfallOutlook
 import com.youssefsolh.personalwallet.domain.util.Background
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
@@ -40,8 +40,8 @@ class ShortfallsViewModel @Inject constructor(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<ShortfallsUiState> = tries.flatMapLatest {
-        combine(observeShortfalls { now() }, hasCircles()) { shortfalls, hasCircles ->
-            ShortfallsUiState(shortfalls = shortfalls, today = LocalDays.number(now()), hasCircles = hasCircles)
+        combine(observeShortfalls.outlook { now() }, hasCircles()) { outlook, hasCircles ->
+            ShortfallsUiState(outlook = outlook, today = LocalDays.number(now()), hasCircles = hasCircles)
         }
             .catch { e ->
                 Log.w("ShortfallsViewModel", "Looking for shortfalls failed", e)
@@ -58,7 +58,7 @@ class ShortfallsViewModel @Inject constructor(
 
 data class ShortfallsUiState(
     /** Null until it has been worked out, and when that failed. */
-    val shortfalls: List<Shortfall>? = null,
+    val outlook: ShortfallOutlook? = null,
     /** The number of the day, see LocalDays. */
     val today: Long = 0L,
     /** Payments of savings groups are among what counts. */

@@ -92,6 +92,13 @@ class AlertPicturesTest : ScreenPictures() {
     @Test
     fun alertsNone() = capture("alerts_none") { Alerts(Samples.none) }
 
+    /** Without a notification, and still no good news. */
+    @Test
+    fun alertsNoneBelowZero() = capture("alerts_none_below_zero") { Alerts(Samples.none.copy(outlook = SoonSamples.belowZero.outlook)) }
+
+    @Test
+    fun alertsNoneAfterLongTime() = capture("alerts_none_unknown") { Alerts(Samples.none.copy(outlook = SoonSamples.unknown.outlook)) }
+
     @Composable
     private fun Plan(state: CardPlanUiState) = CardPlanContent(state, CardPlanActions(), onNavigateBack = {})
 

@@ -41,7 +41,12 @@ data class DebtPayment(
     val amount: @Serializable(with = BigDecimalSerializer::class) BigDecimal,
     val date: Long,
     val transactionId: String? = null,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    /**
+     * Nobody has paid this: it was set off against as much that is owed the other way round. The payment of that debt has the
+     * same id here, and one of them is worth nothing without the other. Null also for what was set off before version 0.8.0.
+     */
+    val setOffId: String? = null
 )
 
 data class PersonDebtWithPayments(
