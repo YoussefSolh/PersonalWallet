@@ -79,6 +79,14 @@ class LoanSamples(private val isArabic: Boolean = false) {
     val page = LoanUiState(loan = car, today = today)
     val pageWithMore = page.copy(extraEach = "50", extraOnce = "1000", effect = car.standing.effect(BigDecimal(50), BigDecimal(1000)))
     val new = LoanUiState(loan = overview(carLoan.copy(firstDueDay = today + 16)), today = today, offersThing = true)
+    val withoutWallet = LoanUiState(
+        loan = overview(
+            carLoan.copy(walletId = null),
+            listOf(regular("6", today - 62, emptyList()), payment("7", LoanPlanner.dueDay(carLoan.firstDueDay, 1), LoanPlanner.dueDay(carLoan.firstDueDay, 1), "0", isCorrection = true)),
+            isPaidFromWallet = false
+        ),
+        today = today
+    )
     val paidOff = LoanUiState(loan = laptop, today = today)
 
     private val currency = CurrencyChoice(currencies = listOf(SampleData.usd, SampleData.eur), code = "USD")
@@ -94,7 +102,8 @@ class LoanSamples(private val isArabic: Boolean = false) {
 
     val payment = checkNotNull(car.standing.next).let { next ->
         LoanPaymentUiState(
-            loan = car, wallets = listOf(bank), walletId = bank.id, amount = next.total.toPlainString(), interest = next.interest.toPlainString(), day = today
+            loan = car, wallets = listOf(bank), walletId = bank.id, amount = next.total.toPlainString(), interest = next.interest.toPlainString(), day = today,
+            dueDay = next.day, daysLeft = (next.day - today).toInt()
         )
     }
 

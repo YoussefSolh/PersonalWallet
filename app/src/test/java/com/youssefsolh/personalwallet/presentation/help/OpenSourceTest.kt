@@ -40,6 +40,15 @@ class OpenSourceTest {
         assertThat(textsOf("SQLCipher for Android")).contains("the following disclaimer.\n* Redistributions in binary form")
     }
 
+    /** The paragraphs of all licences lie in one list, and each text is put together from it. */
+    @Test
+    fun `a licence is whole and in order`() {
+        val apache = textsOf("Kotlin Stdlib")
+        val places = (1..9).map { apache.indexOf("\n$it. ") } + apache.indexOf("END OF TERMS AND CONDITIONS")
+        assertThat(places).doesNotContain(-1)
+        assertThat(places).isInStrictOrder()
+    }
+
     @Test
     fun `every entry has a licence and its text, and can be told apart from the others`() {
         assertThat(list.software.size).isAtLeast(50)

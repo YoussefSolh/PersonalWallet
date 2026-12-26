@@ -21,8 +21,10 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.presentation.planning.dueText
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.DayPickerDialog
+import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
 import com.youssefsolh.personalwallet.presentation.ui.common.FormButton
 import com.youssefsolh.personalwallet.presentation.ui.common.FormPage
 import com.youssefsolh.personalwallet.presentation.ui.common.GoOnWhenSaved
@@ -30,6 +32,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.PickerField
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown
+import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.askBeforeLeaving
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.formatOpenly
@@ -63,7 +66,7 @@ fun LoanPaymentScreen(loanId: String, isExtra: Boolean, onNavigateBack: () -> Un
             onMessageShown = viewModel::clearMessage
         )
     }
-    LoanPaymentContent(state.copy(isExtra = isExtra), actions, askBeforeLeaving(hasChanges, onNavigateBack))
+    LoanPaymentContent(state.copy(isExtra = isExtra), actions, askBeforeLeaving(hasChanges && !state.isAnswered, onNavigateBack))
 }
 
 /** The form, drawn from state alone so it can be previewed and screenshot-tested. */
@@ -79,10 +82,23 @@ fun LoanPaymentContent(state: LoanPaymentUiState, actions: LoanPaymentActions, o
         button = FormButton(text = stringResource(R.string.action_save), onClick = actions.onSave, isBusy = state.isSaving || state.isSaved),
         messages = snackbarHostState,
         isLoading = loan == null,
-        loadError = state.loadError
+        loadError = state.loadError,
+        insteadOfForm = if (state.isAnswered) {
+            { modifier ->
+                EmptyState(
+                    icon = R.drawable.symbol_task_alt,
+                    title = stringResource(R.string.bill_answered_title),
+                    message = stringResource(R.string.bill_answered_already),
+                    modifier = modifier
+                )
+            }
+        } else {
+            null
+        }
     ) {
         if (loan == null) return@FormPage
         SectionHeading(loan.standing.loan.name)
+        state.dueDay?.let { Text(text = dueText(momentOf(it), state.daysLeft).asString(), style = MaterialTheme.typography.bodyMedium) }
         Text(
             text = stringResource(R.string.loan_left, formatMoney(loan.standing.owed, loan.unit)),
             style = MaterialTheme.typography.bodyMedium,

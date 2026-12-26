@@ -60,7 +60,7 @@ data class LoanPayment(
     val loanId: String,
     /** When it was paid, a number as in LocalDays. */
     val day: Long,
-    /** The date of the plan that it answers. Null for an extra payment and for a correction. */
+    /** The date of the plan that it answers. Null for an extra payment. A correction has one only when it says that the date was left out. */
     val dueDay: Long? = null,
     /** Below zero only in a correction, when more is owed than the app had thought. */
     val principal: @Serializable(with = BigDecimalSerializer::class) BigDecimal,
@@ -71,7 +71,7 @@ data class LoanPayment(
     val transactionId: String? = null,
     /** The transaction with [interest]. */
     val interestTransactionId: String? = null,
-    /** True when no money was paid, and only what is owed was put right after a look at the bank's figures. */
+    /** True when no money was paid: what is owed was put right after a look at the bank's figures, or [dueDay] was left out. */
     val isCorrection: Boolean = false,
     val createdAt: Long = System.currentTimeMillis()
 ) {

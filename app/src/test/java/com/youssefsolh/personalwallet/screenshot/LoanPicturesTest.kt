@@ -121,7 +121,14 @@ class LoanPicturesTest : ScreenPictures() {
     fun paymentInLargeText() = captureLargeText("loan_payment", payment(samples.payment))
 
     @Test
-    fun extraPayment() = capture("loan_payment_extra", payment(samples.payment.copy(isExtra = true, amount = "500")))
+    fun extraPayment() = capture("loan_payment_extra", payment(samples.payment.copy(isExtra = true, amount = "500", dueDay = null)))
+
+    @Test
+    fun answeredPayment() = capture("loan_payment_answered", payment(samples.payment.copy(dueDay = 1)))
+
+    @Test
+    @Config(qualifiers = "+h1300dp")
+    fun loanWithoutAWallet() = capture("loan_left_out", loan(samples.withoutWallet))
 
     @Test
     @Config(qualifiers = "+h1500dp")

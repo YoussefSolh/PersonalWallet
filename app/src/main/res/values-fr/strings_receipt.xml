@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="privacy_receipt_title">Textes et codes des reçus</string>
-    <string name="privacy_receipt_text">L\'application cherche le montant et le jour sur une photo que vous ajoutez à une dépense, et dans le texte d\'un reçu que vous partagez ou collez. Elle le fait sur cet appareil. Elle ne garde pas le texte, n\'ouvre aucune adresse d\'un code et n\'envoie rien nulle part.</string>
-</resources>

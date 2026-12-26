@@ -174,6 +174,4 @@
     <string name="help_year_answer">In “%1$s”, go to a year that is over and tap the button at the top that looks back at it. In December the current year has one too. To leave all amounts out of the page and of the picture you can share, turn off “%2$s”. The picture also has the description of your largest expense in it, so have a look before you share it.</string>
     <string name="help_ask_question">Can I ask the app how much I spent?</string>
     <string name="help_ask_answer">Yes. Tap “%1$s” in %2$s, or below the search of the transactions. Below the answer you see what was understood. Tap a part to change it. Debts, transfers and corrections are not spending, as in the reports. The app reads the question on this device, does not keep it and sends it nowhere.</string>
-    <string name="help_receipt_question">Can the app read a receipt?</string>
-    <string name="help_receipt_answer">Yes, for a new expense. Add a photo of the receipt, and the app looks for the amount and the day on it. What it finds is offered below the photo, and is only taken over when you tap the button. Compare it with the receipt before you save. If nothing is clear enough, fill in the form yourself. All of this happens on this device, and the text of the receipt is not kept.</string>
 </resources>

@@ -15,6 +15,7 @@ import com.youssefsolh.personalwallet.domain.loans.LoanProblem
 import com.youssefsolh.personalwallet.domain.loans.LoanStanding
 import com.youssefsolh.personalwallet.domain.loans.LoanTerms
 import com.youssefsolh.personalwallet.domain.loans.LoanUseCase
+import com.youssefsolh.personalwallet.domain.loans.numberDone
 import com.youssefsolh.personalwallet.domain.loans.ObserveLoansUseCase
 import com.youssefsolh.personalwallet.domain.model.DefaultCategories
 import com.youssefsolh.personalwallet.domain.model.LoanKind
@@ -69,12 +70,12 @@ class LoanFormViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(LoanFormUiState())
     val uiState: StateFlow<LoanFormUiState> = _uiState.asStateFlow()
 
-    private val form = FormMemory(savedState, _uiState) { state ->
+    private val form = FormMemory(savedState, _uiState, notes = setOf(PAYMENTS_DONE)) { state ->
         state.takeUnless { it.isLoading || it.savedId != null }?.let {
             mapOf(
                 "name" to it.name, "lender" to it.lender, "note" to it.note, "kind" to it.kind.name, "owed" to it.owed, "borrowed" to it.borrowed,
                 "rate_year" to it.rate, "payment" to it.payment, "count" to it.count, "due" to it.nextDue?.toString(), "wallet" to it.walletId,
-                "received" to it.isReceived.toString()
+                "received" to it.isReceived.toString(), PAYMENTS_DONE to stored?.item?.numberDone?.toString()
             ) + it.currency.kept()
         }
     }
@@ -145,9 +146,18 @@ class LoanFormViewModel @Inject constructor(
         name = kept["name"].orEmpty(), lender = kept["lender"].orEmpty(), note = kept["note"].orEmpty(),
         kind = kept["kind"]?.let { LoanKind.valueOf(it) } ?: kind,
         owed = kept["owed"].orEmpty(), borrowed = kept["borrowed"].orEmpty(), rate = kept["rate_year"].orEmpty(), payment = kept["payment"].orEmpty(),
-        count = kept["count"].orEmpty(), nextDue = kept["due"]?.toLongOrNull(), walletId = kept["wallet"], isReceived = kept["received"].toBoolean(),
+        count = kept.countNow(), nextDue = kept["due"]?.toLongOrNull(), walletId = kept["wallet"], isReceived = kept["received"].toBoolean(),
         currency = currency.restored(kept)
     )
+
+    /** How many payments are left. The user counted them when the form was opened, and some may have been answered since. */
+    private fun Map<String, String?>.countNow(): String {
+        val typed = get("count").orEmpty()
+        val count = typed.toIntOrNull()?.takeIf { form.hadChanged("count") } ?: return typed
+        val doneThen = get(PAYMENTS_DONE)?.toIntOrNull() ?: return typed
+        val doneNow = stored?.item?.numberDone ?: return typed
+        return if (doneNow == doneThen) typed else (count + doneThen - doneNow).coerceAtLeast(1).toString()
+    }
 
     /** Every change of the form also changes what it says about the plan. */
     private fun change(change: (LoanFormUiState) -> LoanFormUiState) = _uiState.update { state -> change(state).let { it.copy(preview = previewOf(it)) } }
@@ -283,6 +293,7 @@ class LoanFormViewModel @Inject constructor(
 
     private companion object {
         const val TAG = "LoanFormViewModel"
+        const val PAYMENTS_DONE = "payments_done"
     }
 }
 

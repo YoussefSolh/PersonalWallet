@@ -64,7 +64,6 @@ private val SECTIONS = listOf(
     R.string.privacy_drive_title to R.string.privacy_drive_text,
     R.string.privacy_files_title to R.string.privacy_files_text,
     R.string.privacy_photos_title to R.string.privacy_photos_text,
-    R.string.privacy_receipt_title to R.string.privacy_receipt_text,
     R.string.privacy_sentence_title to R.string.privacy_sentence_text,
     R.string.ask_title to R.string.privacy_ask_text,
     R.string.privacy_statement_title to R.string.privacy_statement_text,
@@ -78,8 +77,7 @@ private val SECTIONS = listOf(
 /** The parts that are only there where the app offers what they are about, by their titles. */
 internal val SECTIONS_OF_FEATURES = mapOf(
     R.string.privacy_sentence_title to Feature.SENTENCES,
-    R.string.ask_title to Feature.QUESTIONS,
-    R.string.privacy_receipt_title to Feature.RECEIPTS
+    R.string.ask_title to Feature.QUESTIONS
 )
 
 internal fun sectionsIn(language: String, offers: (Feature, String) -> Boolean = Feature::isOffered): List<Pair<Int, Int>> =

@@ -140,12 +140,26 @@ class LoanUseCase @Inject constructor(
         )
         val withTerms = if (details.terms.isSameAs(form.terms)) named else named.with(details.terms, form.item.numberDone)
         val nextDay = changed(details.nextDueDay, form.nextDueDay, standing.nextDueDay)
-        // Without a recurring transaction only the payments count the dates, and they know nothing of one that was left out
-        val index = if (withTerms.walletId == null) LoanStanding.of(before.copy(loan = withTerms), null, decimals).nextIndex else standing.nextIndex
-        val goesOn = LoanPlanner.dueDay(loan.firstDueDay, index) == nextDay
+        // Without a recurring transaction only the payments count the dates
+        val counted = if (withTerms.walletId == null) LoanStanding.of(before, null, decimals).nextIndex else standing.nextIndex
+        val goesOn = nextDay == standing.nextDueDay && counted <= standing.nextIndex
+        if (goesOn) {
+            (counted until standing.nextIndex).forEach { leaveOut(LoanPlanner.dueDay(loan.firstDueDay, it), loanId, now) }
+        } else {
+            // A date that was left out can be asked for after all
+            before.payments.filter { it.isCorrection && it.dueDay != null && it.dueDay >= nextDay }.forEach { loans.deletePayment(it) }
+        }
         loans.update(if (goesOn) withTerms else withTerms.copy(firstDueDay = nextDay))
-        Step(nextIndex = if (goesOn) index else 0)
+        Step(nextIndex = if (goesOn) standing.nextIndex else 0)
     }
+
+    /**
+     * Writes down that no payment came for [dueDay], so that the dates go on after it. A new first date would do that too,
+     * but it forgets the day of the month: a loan due on the 31st would stay on the 28th for good.
+     */
+    private suspend fun leaveOut(dueDay: Long, loanId: String, now: Long) = loans.insertPayment(
+        LoanPayment(UUID.randomUUID().toString(), loanId, dueDay, dueDay, principal = BigDecimal.ZERO, isCorrection = true, createdAt = now)
+    )
 
     /** [numberDone] payments were made when somebody counted how many are left. */
     private fun Loan.with(terms: LoanTerms, numberDone: Int) = copy(

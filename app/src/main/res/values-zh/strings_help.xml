@@ -51,7 +51,6 @@
         <item>在“报表”中回顾一整年，并分享为图片，可以显示金额，也可以不显示。</item>
     </string-array>
     <string name="whats_new_ask">询问你的收支，例如“上个月交通花了多少钱？”。应用会显示它理解的内容，你可以更改。</string>
-    <string name="whats_new_receipt">给支出添加收据照片，应用会提供它在上面找到的金额和日期。它不会自动填写任何内容。</string>
     <string-array name="whats_new_0_7_0">
         <item>定期交易可以像其他交易一样，注明用哪张借记卡付款。</item>
         <item>可以按借记卡筛选交易。</item>

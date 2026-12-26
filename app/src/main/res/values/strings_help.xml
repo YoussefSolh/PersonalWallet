@@ -57,7 +57,6 @@
     </string-array>
     <!-- Two more points of 0.8.0, each only where its feature is offered. The example is that of ask_example_sum -->
     <string name="whats_new_ask">Ask about your money, for example “How much did I spend on groceries last month?” The app shows what it understood, and you can change it.</string>
-    <string name="whats_new_receipt">Add a photo of a receipt to an expense, and the app offers the amount and the day it finds on it. It fills in nothing by itself.</string>
     <string-array name="whats_new_0_7_0">
         <item>A recurring transaction can name the debit card it is paid with, like any other transaction.</item>
         <item>Filter your transactions by debit card.</item>

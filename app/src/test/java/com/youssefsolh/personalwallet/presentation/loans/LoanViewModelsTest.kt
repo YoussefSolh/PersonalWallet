@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.loans
 
+import androidx.lifecycle.SavedStateHandle
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.reminders.ReminderNotifier
@@ -31,6 +32,7 @@ import com.youssefsolh.personalwallet.testutil.FakeLoanRepository
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import com.youssefsolh.personalwallet.testutil.ShownAmounts
+import com.youssefsolh.personalwallet.testutil.afterProcessDeath
 import io.mockk.mockk
 import io.mockk.verify
 import java.math.BigDecimal
@@ -46,9 +48,12 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /** The form of a loan, its page, and the form for a payment. */
 @OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class)
 class LoanViewModelsTest {
 
     @get:Rule
@@ -73,14 +78,14 @@ class LoanViewModelsTest {
     private val observe = ObserveLoansUseCase(loans, store.recurringRepository, store.currencyRepository, store.walletRepository)
     private val moment get() = time.at("2026-01-15T10:00")
 
-    private fun formViewModel() = LoanFormViewModel(
+    private fun formViewModel(handle: SavedStateHandle = SavedStateHandle()) = LoanFormViewModel(
         useCase, observe, store.walletRepository, store.currencyRepository, store.recurringRepository,
-        CurrencyChooser(AddCurrencyUseCase(store.currencyRepository, store.runner), mockk()), savedEntries
+        CurrencyChooser(AddCurrencyUseCase(store.currencyRepository, store.runner), mockk()), savedEntries, handle
     ).apply { now = { moment } }
 
     private fun pageViewModel() = LoanViewModel(useCase, observe, things, savedEntries).apply { now = { moment } }
-    private fun paymentViewModel(at: String = "2026-01-31T10:00") =
-        LoanPaymentViewModel(useCase, observe, store.walletRepository, notifier, savedEntries).apply { now = { time.at(at) } }
+    private fun paymentViewModel(at: String = "2026-01-31T10:00", handle: SavedStateHandle = SavedStateHandle()) =
+        LoanPaymentViewModel(useCase, observe, store.walletRepository, notifier, savedEntries, handle).apply { now = { time.at(at) } }
 
     @Before
     fun setUp() {
@@ -251,6 +256,69 @@ class LoanViewModelsTest {
         verify { notifier.removeBill(store.recurring.keys.single()) }
         assertThat(undoLast()).isTrue()
         assertThat(store.balanceOf("bank").toPlainString()).isEqualTo("5000.00")
+    }
+
+    @Test
+    fun `a payment form that comes back after its date was answered pays nothing`() = runTest(dispatcher) {
+        val id = loan()
+        val handle = SavedStateHandle()
+        val opened = paymentViewModel(handle = handle)
+        opened.start(id, isExtra = false)
+        advanceUntilIdle()
+        assertThat(opened.uiState.value.dueDay).isEqualTo(loans.getById(id)!!.loan.firstDueDay)
+        opened.onAmountChanged("180")
+        val untouched = SavedStateHandle()
+        paymentViewModel(handle = untouched).start(id, isExtra = false)
+        advanceUntilIdle()
+        val extra = SavedStateHandle()
+        paymentViewModel(handle = extra).apply { start(id, isExtra = true) }.also { advanceUntilIdle() }.onAmountChanged("50")
+
+        // Without an answer in between, the form goes on where it was
+        val same = paymentViewModel(handle = handle.afterProcessDeath())
+        same.start(id, isExtra = false)
+        advanceUntilIdle()
+        assertThat(same.uiState.value.isAnswered).isFalse()
+        assertThat(same.uiState.value.amount).isEqualTo("180")
+
+        useCase.pay(id, PaymentSplit(BigDecimal("162.55"), BigDecimal("10.00")), 20_484, "bank", time.at("2026-01-31T10:00")).getOrThrow()
+        // It is the same when Android closes the app once more
+        for (last in listOf(handle.afterProcessDeath(), untouched.afterProcessDeath(), handle.afterProcessDeath().also { paymentViewModel(handle = it).start(id, isExtra = false) }.afterProcessDeath())) {
+            val restored = paymentViewModel(handle = last)
+            restored.start(id, isExtra = false)
+            advanceUntilIdle()
+            assertThat(restored.uiState.value.isAnswered).isTrue()
+            restored.save()
+            advanceUntilIdle()
+        }
+        assertThat(loans.getById(id)!!.payments).hasSize(1)
+
+        val more = paymentViewModel(handle = extra.afterProcessDeath())
+        more.start(id, isExtra = true)
+        advanceUntilIdle()
+        more.save()
+        advanceUntilIdle()
+        assertThat(loans.getById(id)!!.payments.map { it.extra.toInt() }).containsExactly(0, 50)
+    }
+
+    @Test
+    fun `a number of payments that was typed before one was answered is one less when the form comes back`() = runTest(dispatcher) {
+        val id = loan()
+        val handle = SavedStateHandle()
+        val opened = formViewModel(handle)
+        opened.start(id)
+        advanceUntilIdle()
+        opened.onCountChanged("5")
+        opened.onPaymentChanged("")
+        useCase.pay(id, PaymentSplit(BigDecimal("162.55"), BigDecimal("10.00")), 20_484, "bank", time.at("2026-01-31T10:00")).getOrThrow()
+
+        val restored = formViewModel(handle.afterProcessDeath())
+        restored.start(id)
+        advanceUntilIdle()
+        assertThat(restored.uiState.value.count).isEqualTo("4")
+        restored.save()
+        advanceUntilIdle()
+        assertThat(loans.getById(id)!!.loan.numberOfPayments).isEqualTo(5)
+        assertThat(loans.getById(id)!!.terms.paymentsLeft).isEqualTo(4)
     }
 
     @Test

@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="privacy_receipt_title">收据上的文字和二维码</string>
-    <string name="privacy_receipt_text">应用会在你添加到支出的照片中，以及你分享或粘贴的收据文字中查找金额和日期。这在本设备上进行。应用不保存这些文字，不打开二维码中的任何网址，也不向任何地方发送内容。</string>
-</resources>
