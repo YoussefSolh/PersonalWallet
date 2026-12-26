@@ -42,5 +42,9 @@
     <string name="share_give_up_borrowed_message">你还欠 %1$s 的 %2$s 会从你的支出中扣除，因为你不用付这笔钱。已还的部分保留。</string>
     <string name="share_give_up_borrowed">扣除</string>
     <string name="share_given_up">支出已更改</string>
+    <string name="share_set_off_linked">与另一笔债务相互抵消的金额，在那笔债务中会重新变为未还。</string>
+    <string name="share_set_off_unknown">未使用钱包的还款可能是与另一笔债务相互抵消的。那笔债务仍会显示为已还，请之后检查一下。</string>
+    <string name="share_import_debts">此文件不包含债务。如果与朋友分摊的支出还有未还的部分，请在“债务”中添加，并选择“%1$s”。</string>
+    <string name="export_column_set_off">抵消（代码）</string>
     <string name="share_wallet_delete">朋友在分摊支出中还欠你的钱会保留在“债务”中。</string>
 </resources>

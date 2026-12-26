@@ -45,7 +45,11 @@ data class FileEntry(
     /** What it is made of when it is in several categories. The first one has the same category as the whole. */
     val parts: List<FilePart> = emptyList(),
     /** The bank has not booked it yet. */
-    val isPending: Boolean = false
+    val isPending: Boolean = false,
+    /** What was paid for everybody, when it was shared with friends. Only an export of this app says so. */
+    val sharedTotal: BigDecimal? = null,
+    /** Somebody else has paid, so it is in no wallet. The [wallet] has no name then, and only tells the currency. */
+    val isPaidByOthers: Boolean = false
 )
 
 /** One row of a transaction in several categories. */

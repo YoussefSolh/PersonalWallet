@@ -777,7 +777,7 @@ class AddTransactionViewModel @Inject constructor(
             return
         }
         if (entered.sharedTotal != null || existing?.sharedTotal != null) {
-            saveShared(existing, entered, checked)
+            saveShared(existing, entered, checked, fee.value.takeIf { it.signum() > 0 }, arrived)
             return
         }
         val answers = interest.takeIf { existing == null }
@@ -812,14 +812,14 @@ class AddTransactionViewModel @Inject constructor(
     }
 
     /** An expense that is shared, or was until now. Its debts are saved with it. */
-    private fun saveShared(existing: Transaction?, entered: Transaction, state: AddTransactionUiState) {
+    private fun saveShared(existing: Transaction?, entered: Transaction, state: AddTransactionUiState, fee: BigDecimal?, received: BigDecimal?) {
         // The message that offers to undo it outlives this form
         val useCase = sharedExpense
         viewModelScope.launch {
-            useCase.save(existing, entered, state.readSharing()).fold(
+            useCase.save(existing, entered, state.readSharing(), fee, received).fold(
                 onSuccess = { saved ->
                     val text = savedEntryText(
-                        entered, state.findCategory(entered.categoryId), state.sourceWallet, destination = null,
+                        entered, state.findCategory(entered.categoryId), state.sourceWallet, state.destinationWallet.takeIf { entered.type == TransactionType.TRANSFER },
                         partCategories = entered.parts.map { state.findCategory(it.categoryId) }, unit = state.unit
                     )
                     savedEntries.announce(text, Undo(R.string.entry_undo_failed) { useCase.undo(saved).isSuccess })

@@ -44,5 +44,9 @@
     <string name="share_give_up_borrowed_message">Los %2$s que aún debes a %1$s se quitan de tu gasto, porque no los pagas. Lo que ya devolviste se queda.</string>
     <string name="share_give_up_borrowed">Quitar</string>
     <string name="share_given_up">Gasto modificado</string>
+    <string name="share_set_off_linked">Lo que se compensó con otra deuda vuelve a quedar pendiente allí.</string>
+    <string name="share_set_off_unknown">Un pago sin billetera puede haberse compensado con otra deuda. Esa deuda sigue pagada, así que revísala después.</string>
+    <string name="share_import_debts">Este archivo no contiene las deudas. Si queda algo pendiente de gastos divididos con amigos, agrégalo en Deudas con “%1$s”.</string>
+    <string name="export_column_set_off">Compensado (código)</string>
     <string name="share_wallet_delete">Lo que tus amigos aún te deben por gastos divididos se queda en Deudas.</string>
 </resources>

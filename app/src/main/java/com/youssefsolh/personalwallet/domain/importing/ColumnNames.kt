@@ -43,7 +43,10 @@ enum class ImportField {
     ENTRY_ID,
 
     /** What was written about one part of a transaction in several categories. */
-    PART_NOTE
+    PART_NOTE,
+
+    /** What was paid for friends as well. The amount is only the user's own part. */
+    PAID_FOR_ALL
 }
 
 /** Recognises columns by their names in the ten languages of the app. */

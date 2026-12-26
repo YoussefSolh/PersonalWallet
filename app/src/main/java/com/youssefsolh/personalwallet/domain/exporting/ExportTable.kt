@@ -100,6 +100,9 @@ enum class ExportColumn {
     PERSON,
     PAID_BACK,
     STILL_OPEN,
+
+    /** Only when something was set off: the same code in both halves. */
+    SET_OFF,
     DUE_DATE,
 
     // Savings circles

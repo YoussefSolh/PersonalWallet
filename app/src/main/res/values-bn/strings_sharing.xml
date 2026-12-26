@@ -43,5 +43,9 @@
     <string name="share_give_up_borrowed_message">%1$s-কে আপনার যে %2$s দেওয়া বাকি, তা আপনার খরচ থেকে বাদ যাবে, কারণ আপনি তা দিচ্ছেন না। যা শোধ করেছেন, তা থাকবে।</string>
     <string name="share_give_up_borrowed">বাদ দিন</string>
     <string name="share_given_up">খরচ বদলানো হয়েছে</string>
+    <string name="share_set_off_linked">অন্য ধারের সঙ্গে যা কাটাকাটি হয়েছিল, তা সেখানে আবার বাকি হবে।</string>
+    <string name="share_set_off_unknown">ওয়ালেট ছাড়া কোনো পরিশোধ হয়তো অন্য ধারের সঙ্গে কাটাকাটি হয়েছিল। সেই ধারটি শোধ হিসেবেই থাকবে, তাই পরে একবার দেখে নিন।</string>
+    <string name="share_import_debts">এই ফাইলে ধার-দেনা নেই। বন্ধুদের সঙ্গে ভাগ করা খরচ থেকে কিছু বাকি থাকলে তা “ধার-দেনা”-তে “%1$s” বেছে নিয়ে যোগ করুন।</string>
+    <string name="export_column_set_off">কাটাকাটি (কোড)</string>
     <string name="share_wallet_delete">ভাগ করা খরচ থেকে বন্ধুদের কাছে যা পাওনা, তা “ধার-দেনা”-তে থেকে যাবে।</string>
 </resources>

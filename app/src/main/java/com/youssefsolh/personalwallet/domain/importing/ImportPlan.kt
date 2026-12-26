@@ -82,6 +82,9 @@ class ImportPlan(
     val expenseCount: Int = entries.count { it.kind == EntryKind.EXPENSE }
     val transferCount: Int = entries.count { it.kind == EntryKind.TRANSFER }
     val balanceCount: Int = entries.size - incomeCount - expenseCount - transferCount
+
+    /** Shared with friends in the app that wrote the file. The debts that go with that are not in it. */
+    val sharedCount: Int = entries.count { it.sharedTotal != null }
     val firstTime: Long? = entries.minOfOrNull { it.time }
     val lastTime: Long? = entries.maxOfOrNull { it.time }
 

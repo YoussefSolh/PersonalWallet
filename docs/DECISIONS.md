@@ -71,6 +71,9 @@ fine, but it should be made on purpose.
 - **Settling up** sets off what both owe each other, only when the user asks for it and only within
   one currency. That part is recorded as paid without a wallet. Only the difference goes through
   one, because only that money has changed hands.
+- **What is set off is recorded in pairs**, as much on each side, and both halves know each other. Deleting one of them, or its debt, opens as much
+  on the other side, and undoing closes it again. An expense that was deleted doesn't come back once the other debt was paid in another way.
+  What was set off before 0.8.0 has no such link, so the question before deleting says that the other debt stays paid.
 - **The summary for the other person** says neither "you" nor "I", so it is right for whoever reads it,
   and no language has to choose between a polite and a familiar "you". Amounts stay in their own
   currency: which one the user counts in, and at which rates, is nobody else's business. It is short
@@ -875,6 +878,9 @@ fine, but it should be made on purpose.
   The rows have the same code and stand together; the import joins those that still do. The short table
   of a wallet has no code, so there each part comes back as a transaction, and is known when the app
   has it already.
+- **An expense without a wallet in the app's own table was paid by somebody else**, and comes back without one. What the user has paid for friends
+  comes back as the own part and corrections of the balance, so every wallet has the balance it had. The debts are not in that table,
+  and the app says so after the import.
 - **The import knows the names of the columns in all ten languages** and reads the transactions back
   as they were. A new name goes into `OwnTables.kt` next to the old one: there are files with that.
 - **What was deleted is not in the file.** Only the names of deleted wallets and categories are, where
