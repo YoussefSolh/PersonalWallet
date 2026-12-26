@@ -1,0 +1,6 @@
+testDebugUnitTest
+--tests
+*StatementEdgesTest
+--tests
+*OnlyDepositsTest
+--continue
