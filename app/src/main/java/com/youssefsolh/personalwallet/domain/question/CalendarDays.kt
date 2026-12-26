@@ -64,6 +64,18 @@ class CalendarDays(now: Long, private val zone: TimeZone, private val periods: P
         return found.takeIf { dateOf(it).get(Calendar.MONTH) == date.get(Calendar.MONTH) }
     }
 
+    /** The last Monday before today, for 0, and so on. */
+    fun lastWeekday(weekday: Int): Long {
+        // The first day of 1970 was a Thursday
+        val back = Math.floorMod(Math.floorMod(today + 3, DAYS_IN_WEEK.toLong()).toInt() - weekday, DAYS_IN_WEEK)
+        return today - if (back == 0) DAYS_IN_WEEK else back
+    }
+
+    /** The last time that day came round, or null when there is no such day. */
+    fun lastTime(month: Int, dayOfMonth: Int): Long? = if (month !in 1..MONTHS_IN_YEAR) null else sameMonth(month(month).first, dayOfMonth)?.let { day ->
+        if (day <= today) day else sameMonth(month(month, thisYear - 1).first, dayOfMonth)
+    }
+
     fun yearBefore(period: QuestionPeriod): QuestionPeriod = QuestionPeriod(monthsBefore(period.first, MONTHS_IN_YEAR), monthsBefore(period.last, MONTHS_IN_YEAR), period.unit)
 
     private fun containing(day: Long, unit: ReportGranularity): QuestionPeriod {

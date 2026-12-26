@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.presentation.circles
 
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.data.reminders.ReminderNotifier
 import com.youssefsolh.personalwallet.domain.circles.HowPaid
 import com.youssefsolh.personalwallet.domain.circles.SavingsCircleUseCase
 import com.youssefsolh.personalwallet.domain.circles.book
@@ -19,6 +20,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.testutil.FakeCircles
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -49,6 +51,8 @@ class CircleViewModelsTest {
         UndoDeleteTransactionUseCase(store.transactionRepository, updater, store.runner),
         store.runner
     )
+    private val notifier: ReminderNotifier = mockk(relaxed = true)
+    private val notifications = CircleNotifications(circles, notifier)
     private val wallets = GetAllWalletsUseCase(store.walletRepository)
     private val today = LocalDays.number(System.currentTimeMillis())
 
@@ -82,7 +86,7 @@ class CircleViewModelsTest {
     }
 
     private fun TestScope.payment(money: CircleMoney, round: Int = 1) =
-        CirclePaymentViewModel(circles, store.currencyRepository, wallets, useCase, savedEntries).also {
+        CirclePaymentViewModel(circles, store.currencyRepository, wallets, useCase, savedEntries, notifications).also {
             it.start("c", money, round)
             advanceUntilIdle()
         }
@@ -201,7 +205,7 @@ class CircleViewModelsTest {
     @Test
     fun `the page marks payments of others, changes turns and deletes, all with a way back`() = runTest(dispatcher) {
         add(organiser = true)
-        val page = CircleViewModel(circles, store.currencyRepository, useCase, savedEntries)
+        val page = CircleViewModel(circles, store.currencyRepository, useCase, savedEntries, notifications)
         page.refresh("c")
         advanceUntilIdle()
         assertThat(page.uiState.value.shownRound).isEqualTo(1)
@@ -222,5 +226,25 @@ class CircleViewModelsTest {
         assertThat(page.uiState.value.loadError).isNull()
         assertThat(savedEntries.notice.value!!.undo!!.act()).isTrue()
         assertThat(book().members).hasSize(2)
+    }
+
+    @Test
+    fun `paying a round takes away its notification and leaves the others`() = runTest(dispatcher) {
+        add(organiser = true, start = today - 7)
+        payment(CircleMoney.PAY_IN, round = 1).save()
+        advanceUntilIdle()
+        // The turn, the second round and the list of the first one are still open, and the third round is a week away
+        verify(exactly = 1) { notifier.keepOfCircle("c", setOf("c/GET_POT/1", "c/PAY_IN/2", "c/PAY_IN/3", "c/LIST/1")) }
+
+        val page = CircleViewModel(circles, store.currencyRepository, useCase, savedEntries, notifications)
+        page.refresh("c")
+        advanceUntilIdle()
+        page.onRoundShown(1)
+        page.markPaid(setOf("Ali"))
+        advanceUntilIdle()
+        verify(exactly = 1) { notifier.keepOfCircle("c", setOf("c/GET_POT/1", "c/PAY_IN/2", "c/PAY_IN/3")) }
+        page.delete()
+        advanceUntilIdle()
+        verify(exactly = 1) { notifier.keepOfCircle("c", emptySet()) }
     }
 }

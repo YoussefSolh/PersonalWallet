@@ -1,0 +1,64 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language es
+@zone America/Mexico_City
+@now 2026-10-15T18:00
+@week monday
+@currency MXN
+@dates day-first
+@wallet nom MXN Cuenta de nómina BBVA
+@wallet cash MXN Efectivo
+@wallet mp MXN Mercado Pago
+@card nu Tarjeta Nu
+@category super Despensa y súper
+@category com Comidas fuera
+@category gas Gasolina y casetas
+@category luz Luz, agua y gas
+@category esc Colegiaturas
+@category med Doctores y farmacia
+@category ropa Ropa
+@category casa Arreglos de la casa
+@category div Diversión
+@category +sue Sueldo
+@category +ven Ventas por internet
+@tag Boda de Lupita
+@tag Viaje Oaxaca 2026
+@person Lupita
+@person Don Chuy
+@description Oxxo
+@description estética
+@description Uber
+oye cuánto llevo gastado en gasolina este mes | sum category=gas when=2026-10
+cuánto se nos fue en comidas fuera la semana pasada | sum category=com when=2026-10-05..2026-10-11
+a ver, cuánto pagué de luz en septiembre | sum category=luz when=2026-09
+y cuanto gaste en el oxxo ayer | sum words="Oxxo" when=2026-10-14
+cuánto fue de la boda de Lupita en total | sum tag="Boda de Lupita"
+Lo que gasté en ropa en lo que va del año | sum category=ropa when=2026-01-01..2026-10-15
+cuánto gasté del 1 al 15 de agosto | sum when=2026-08-01..2026-08-15
+cuánto le metí a los arreglos de la casa el año pasado | sum category=casa when=2025
+kuanto gaste en despensa esta semana | sum category=super when=2026-10-12..2026-10-18
+¿Me ayudas a saber cuánto gasté con la tarjeta Nu en septiembre? | sum card=nu when=2026-09
+cuánto salió de Mercado Pago el lunes | sum wallet=mp when=2026-10-12
+cuánto me cayó de sueldo en septiembre | sum income category=sue when=2026-09
+¿Cuánto he sacado de ventas por internet este año? | sum income category=ven when=2026
+cuántas veces fui a la estética este año | number words="estética" when=2026
+cuántos gastos registré ayer | number when=2026-10-14
+¿Cuántos pagos hice con Mercado Pago el mes pasado? | number wallet=mp when=2026-09
+más o menos cuánto gasto al mes en doctores | average per=month category=med
+cuánto gasto en Uber por semana normalmente | average per=week words="Uber"
+de cuánto es mi gasto promedio en cada ida al súper | average per=entry category=super | none
+lo más caro que he pagado este año | biggest when=2026
+cuál ha sido mi gasto más fuerte en colegiaturas | biggest category=esc
+cuánto dinero traigo en efectivo | balance wallet=cash
+cuánto hay en la cuenta de nómina | balance wallet=nom
+¿Don Chuy todavía me debe? | balance person="Don Chuy"
+cuánto le quedé a deber a Lupita | balance person="Lupita"
+cuánto me falta para llegar al tope de comidas fuera | budget-left category=com | none
+¿Todavía tengo presupuesto para diversión este mes? | budget-left category=div
+he gastado más en gasolina este mes que el pasado? | compare category=gas when=2026-10 with=2026-09
+agosto contra septiembre en despensa | compare category=super when=2026-09 with=2026-08
+enséñame los gastos de septiembre | none
+lista de compras de ayer | none
+cuánto gastó Lupita en el súper | none
+cuánto cuesta el litro de gasolina | none
+qué compré en el Oxxo | none
+cuánto debería ahorrar al mes | none

@@ -110,8 +110,60 @@ class QuestionWords(
     /** What the form has no place for. A question with one of these is not understood, whatever else it says. */
     val unsupported: String,
 
+    /**
+     * Where something stands that the user looks for in the descriptions: "on", "at" in front of it, or in other languages
+     * behind it. A word that nobody knows in any other place makes the question unclear.
+     */
+    val beforeThing: String,
+    val afterThing: String = "",
+    /** What can stand between such a word and the thing: "the", "my". */
+    val articles: String = "",
+    /** Verbs whose object is such a thing: "paid Netflix", "bought shoes". */
+    val takesThing: String,
+    /** Whether the object stands in front of the verb. */
+    val thingBeforeVerb: Boolean = false,
+    /** Whether it can stand right behind "expenses", as in "pengeluaran baju". */
+    val thingBehindSpending: Boolean = false,
+    /** Said of the thing itself, wherever it stands: "how much did Netflix cost". */
+    val itCosts: String = "",
+    /** Several words that are one thing, which other rules would take apart: "corte de pelo". Behind "=" stands what to look for. */
+    val oneThing: String = "",
+    /** Small words inside a thing that is not in such a list: "food for the cat". */
+    val insideThing: String = "",
+    /** Behind these comes a verb, and not a thing: "how much did I ...". */
+    val beforeVerb: String = "",
+    /** Only asks when it stands at the end: "or not". */
+    val atEnd: String = "",
+    /** "In a week=week": a step when an average is asked for, and nothing otherwise. */
+    val stepsOfAverage: String = "",
+    /** "Morning" by itself, which the sentences take for the one of today. */
+    val partsOfDay: String = "",
+    /** Endings of words such as "finally", which are never a thing. */
+    val adverbEndings: String = "",
+    /** Languages without endings and small words, where the place says nothing. */
+    val thingsStandAnywhere: Boolean = false,
+    /** Asks to see entries, and not what they come to. */
+    val showing: String,
+    /** "The 5th" in a range, when it has no month of its own: what stands in front of the number. */
+    val beforeMonthNumber: String = "",
+    /** "Last December": in front of the month or behind it. */
+    val beforeLastMonth: String = "",
+    val afterLastMonth: String = "",
+    /** A verb and its object with other words between them: "打=车", so that "打了几次车" is about "打车". */
+    val splitVerbs: String = "",
+
+    /**
+     * Forms and spellings of one word that no ending explains, as people name their categories with them: "مطعم=مطاعم".
+     * Not words that only mean nearly the same.
+     */
+    val sameWords: String = "",
+
+    /** Which word of a name says what it is: the last one of "car insurance", and the first one of "seguro de coche". */
+    val headIsLast: Boolean = false,
     /** Endings that a name can lose or change, so that "продуктам" finds "Продукты". */
     val nameEndings: String = "",
+    /** Whether a word is looked for without its ending, because it has many: "пицц" finds "пицца" and "пиццу". */
+    val searchesStems: Boolean = false,
     /** The shortest beginning of a word that has to be left. */
     val shortestStem: Int = 3,
     /** Names and things that must not be taken apart, in a language without spaces. */

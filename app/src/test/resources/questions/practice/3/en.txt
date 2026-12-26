@@ -1,0 +1,73 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language en
+@zone Europe/London
+@now 2026-10-15T19:40
+@week monday
+@currency GBP
+@dates day-first
+@wallet joint GBP Joint account
+@wallet monzo GBP Monzo
+@wallet cash GBP Cash
+@wallet euro EUR Euro pot
+@card starling Starling card
+@category groceries Groceries
+@category eating Eating out & takeaways
+@category rent Rent & council tax
+@category energy Energy & water
+@category phone Phone & broadband
+@category trains Trains & buses
+@category car Car & petrol
+@category kids Kids
+@category clothes Clothes & shoes
+@category health Dentist & pharmacy
+@category ent Entertainment
+@category pets Pets
+@category gifts Gifts
+@category gym Gym
+@category house House & garden
+@category +salary Salary
+@category +freelance Freelance
+@category +benefit Child benefit
+@category +refunds Refunds
+@tag Cornwall 2026
+@tag Kitchen refit
+@tag Ellie's party
+@person Priya
+@person Tom
+@person Dad
+@description Costa
+@description Greggs
+@description haircut
+@description parking
+@description cat litter
+Right, how much have I sunk into the kitchen refit so far | sum tag="Kitchen refit"
+how much did we fork out for petrol in August | sum category=car when=2026-08-01..2026-08-31 | sum words="petrol" when=2026-08-01..2026-08-31
+Am I spending less on clothes this month than last? | compare category=clothes when=2026-10-01..2026-10-31 with=2026-09-01..2026-09-30
+How much is Dad owing me | balance person="Dad"
+what's in the joint account | balance wallet=joint
+how much have the kids cost me this year | sum category=kids when=2026-01-01..2026-12-31
+what was the damage at Costa last week | sum words="Costa" when=2026-10-05..2026-10-11
+average I spend per haircut | average per=entry words="haircut"
+how many times have we had a takeaway since July | number category=eating when=2026-07-01..2026-10-15 | number words="takeaway" when=2026-07-01..2026-10-15
+spending on pets in the first half of the year | none
+Any money left in the gifts budget? | budget-left category=gifts
+How much rent did I pay between January and June? | sum category=rent when=2026-01-01..2026-06-30
+How much did I get from freelance work in September | sum income category=freelance when=2026-09-01..2026-09-30
+how much was that dinner | none
+is my spending normal | none
+How much did Tom pay | none
+how much did I spend at Greggs on the 3rd of October | sum words="Greggs" when=2026-10-03
+Total for parking since the start of the year please | sum words="parking" when=2026-01-01..2026-10-15
+What's the largest amount I've ever paid for trains | biggest category=trains
+How much have I spent with my Starling card in the last fortnight? | none | sum card=starling when=2026-10-02..2026-10-15
+When did I last pay the gym | none
+How much do I spend a year on the dentist? | average per=year category=health
+how many cash payments did I make yesterday | number wallet=cash when=2026-10-14
+How much child benefit did I receive in 2025 | sum income category=benefit when=2025-01-01..2025-12-31
+What's my net worth | none
+how much did i spned last night | none | sum when=2026-10-14
+spent on eating out in 2024 | sum category=eating when=2024-01-01..2024-12-31
+can we afford a holiday | none
+how much did Ellie's party set us back | sum tag="Ellie's party"
+What did last weekend cost me? | none
+how much was the gas bill in March | sum category=energy when=2026-03-01..2026-03-31 | sum words="gas" when=2026-03-01..2026-03-31

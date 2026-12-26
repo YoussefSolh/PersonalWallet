@@ -11,6 +11,8 @@ import com.youssefsolh.personalwallet.domain.model.InterestPeriod
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
+import com.youssefsolh.personalwallet.domain.shortfall.ObserveShortfallsUseCase
+import com.youssefsolh.personalwallet.domain.shortfall.ShortfallOutlook
 import com.youssefsolh.personalwallet.domain.usecase.CardBillAlerts
 import com.youssefsolh.personalwallet.domain.usecase.CardRemindersUseCase
 import com.youssefsolh.personalwallet.domain.usecase.InterestAlerts
@@ -31,6 +33,7 @@ import com.youssefsolh.personalwallet.testutil.FakeAlertStore
 import com.youssefsolh.personalwallet.testutil.FakeReminderStore
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
+import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -41,6 +44,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -82,9 +86,11 @@ class AlertViewModelsTest {
         ObserveCardUseCase(walletRepository, store.transactionRepository, store.recurringRepository, mockk()),
         store.transactionRepository, settings, alerts
     )
+    private var outlook = ShortfallOutlook()
+    private val shortfalls: ObserveShortfallsUseCase = mockk { every { outlook(any()) } answers { flowOf(this@AlertViewModelsTest.outlook) } }
     private val list by lazy {
         AlertsViewModel(
-            ObserveAlertsUseCase(setOf(CardBillAlerts(cardReminders)), alerts), alerts, walletRepository, notifier, savedEntries, dispatcher, FirstContent(longestWait = 0, pause = 0)
+            ObserveAlertsUseCase(setOf(CardBillAlerts(cardReminders)), alerts), alerts, walletRepository, notifier, shortfalls, savedEntries, dispatcher, FirstContent(longestWait = 0, pause = 0)
         ).apply {
             now = { this@AlertViewModelsTest.now }
             onShown()
@@ -139,6 +145,26 @@ class AlertViewModelsTest {
         advanceUntilIdle()
         verify(exactly = 1) { notifier.keepOnly(emptySet(), emptySet()) }
         verify(atLeast = 1) { notifier.keepOnly(setOf("visa"), emptySet()) }
+    }
+
+    @Test
+    fun `an empty list knows whether that is good news, and the bell does not ask`() = runTest(dispatcher) {
+        outlook = ShortfallOutlook(isUnknown = true)
+        list
+        advanceUntilIdle()
+        // Something is in it, and speaks for itself
+        assertThat(list.uiState.value.outlook).isNull()
+        list.clear(list.uiState.value.alerts)
+        advanceUntilIdle()
+        assertThat(list.uiState.value.outlook?.isUnknown).isTrue()
+
+        clearMocks(shortfalls, answers = false)
+        val bell = AlertsViewModel(
+            ObserveAlertsUseCase(emptySet(), alerts), alerts, walletRepository, notifier, shortfalls, savedEntries, dispatcher, FirstContent(longestWait = 0, pause = 0)
+        ).apply { onShown(isUrgent = false) }
+        advanceUntilIdle()
+        assertThat(bell.uiState.value.isLoading).isFalse()
+        verify(exactly = 0) { shortfalls.outlook(any()) }
     }
 
     @Test

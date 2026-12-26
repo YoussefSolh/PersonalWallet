@@ -34,6 +34,14 @@ class BackedUpRemindersTest {
     }
 
     @Test
+    fun `a backup from before the warning says with the low balance whether it is wanted`() {
+        assertThat(BackedUpReminders(lowBalance = false).over(ReminderSettings()).runsShort).isFalse()
+        assertThat(BackedUpReminders(lowBalance = true).over(chosen).runsShort).isTrue()
+        assertThat(BackedUpReminders(lowBalance = false, runsShort = true).over(chosen).runsShort).isTrue()
+        assertThat(BackedUpReminders().over(chosen).runsShort).isFalse()
+    }
+
+    @Test
     fun `one odd setting costs nothing but itself`() {
         fun read(reminders: String) = BackupFormat.decode(
             """{"wallets":[],"transactions":[],"categories":[],"version":"7","timestamp":1,"reminders":$reminders}"""
@@ -42,7 +50,7 @@ class BackedUpRemindersTest {
         for (odd in listOf("{}", "[]", "7", "\"off\"", "null")) assertThat(read(odd) ?: chosen).isEqualTo(chosen)
         val fields = listOf("bills" to "\"off\"", "bills" to "1", "morningTime" to "540.5", "morningTime" to "9e99", "daysBefore" to "[3]", "cardReminders" to "{}", "evening" to "null")
         for ((name, value) in fields) {
-            assertThat(read("""{"$name":$value,"lowBalance":true}""")).isEqualTo(chosen.copy(lowBalance = true))
+            assertThat(read("""{"$name":$value,"lowBalance":true}""")).isEqualTo(chosen.copy(lowBalance = true, runsShort = true))
         }
     }
 }

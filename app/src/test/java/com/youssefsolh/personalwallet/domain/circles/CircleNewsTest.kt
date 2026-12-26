@@ -76,4 +76,16 @@ class CircleNewsTest {
         assertThat(own.newsOn(day("2026-02-01")).map { it.kind }).containsExactly(CircleNews.Kind.PAY_IN)
         assertThat(book.copy(circle = circle.copy(closedDay = day("2026-01-15"))).newsOn(day("2026-02-01"))).isEmpty()
     }
+
+    @Test
+    fun `of a weekly group with a week in advance it is about the round that is due`() {
+        val weekly = CircleBook(
+            circle.copy(frequency = RecurrenceFrequency.WEEKLY, rounds = 6, isOrganiser = false), listOf(CircleMember("me", "c", "", isMe = true, place = 5))
+        )
+        assertThat(weekly.told("2026-01-10", "2026-01-09", daysBefore = 7)).containsExactly("PAY_IN 1 100")
+        assertThat(weekly.paid("me", 1).told("2026-01-10", "2026-01-09", daysBefore = 7)).containsExactly("PAY_IN 2 100")
+        // After three weeks without the phone, the oldest one that is open
+        assertThat(weekly.told("2026-01-31", "2026-01-08", daysBefore = 7)).containsExactly("PAY_IN 1 100")
+        assertThat(weekly.paid("me", 1).paid("me", 3).told("2026-01-31", "2026-01-08")).containsExactly("PAY_IN 2 100")
+    }
 }

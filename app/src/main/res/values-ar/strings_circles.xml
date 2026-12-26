@@ -143,6 +143,7 @@
     <string name="error_circle_half">لا يمكن قسمة هذا المبلغ إلى نصفين.</string>
     <string name="error_circle_rounds">أدخل عددًا من %1$s إلى %2$s.</string>
     <string name="error_circle_rounds_paid">سُجّلت دفعات للدور %1$s.</string>
+    <string name="error_circle_rounds_handed">قبض أحد المشاركين مبلغ %1$s من الأدوار بالفعل.</string>
     <string name="error_circle_no_share">أضف سهمًا واحدًا على الأقل.</string>
     <string name="error_circle_unnamed">يوجد في القائمة شخص بلا اسم.</string>
     <string name="error_circle_too_many">عدد الأسهم أكبر من عدد الأدوار.</string>

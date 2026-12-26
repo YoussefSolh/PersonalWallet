@@ -1,0 +1,64 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language id
+@zone Asia/Makassar
+@now 2026-10-15T18:00
+@week monday
+@currency IDR
+@dates day-first
+@wallet bri IDR Rekening BRI
+@wallet dana IDR DANA
+@wallet cash IDR Uang tunai
+@card bri2 Kartu debit BRI
+@category warung Warung & pasar
+@category jajan Jajan
+@category motor Bensin & parkir
+@category lis Listrik & PDAM
+@category kos Kontrakan
+@category sek Sekolah anak
+@category obat Obat & dokter
+@category baju Baju & sepatu
+@category hib Nonton & hiburan
+@category +gaji Gaji
+@category +warung2 Untung warung
+@tag Mudik 2026
+@tag Khitanan Rafi
+@person Pak Joko
+@person Wati
+@description Shopee
+@description potong rambut
+@description galon
+eh bulan ini udah habis berapa buat jajan | sum category=jajan when=2026-10
+minggu lalu beli bensin total berapa | sum category=motor when=2026-10-05..2026-10-11
+brp sih bayar listrik bulan september | sum category=lis when=2026-09
+mudik 2026 habis berapa | sum tag="Mudik 2026"
+pengeluaran di shopee bulan kemarin berapa ya | sum words="Shopee" when=2026-09
+dari tanggal 1 sampai 20 Agustus keluar berapa | sum when=2026-08-01..2026-08-20
+sekolah anak tahun ini totalnya berapa | sum category=sek when=2026
+bepara pengeluaran kemarin | sum when=2026-10-14
+kemarin saya bayar pakai DANA berapa | sum wallet=dana when=2026-10-14
+uang keluar dari rekening BRI bulan september | sum wallet=bri when=2026-09
+beli galon sejak Agustus berapa | sum words="galon" when=2026-08-01..2026-10-15
+gaji masuk berapa bulan lalu | sum income category=gaji when=2026-09
+untung warung tahun ini berapa | sum income category=warung2 when=2026
+sudah berapa kali potong rambut tahun ini | number words="potong rambut" when=2026
+ada berapa transaksi kemarin | number any when=2026-10-14
+berapa kali belanja di shopee bulan lalu | number words="Shopee" when=2026-09
+biasanya sebulan habis berapa buat obat | average per=month category=obat
+rata rata jajan per hari berapa | average per=day category=jajan
+sekali belanja di warung rata-rata berapa | average per=entry category=warung
+pengeluaran paling gede tahun ini apa | biggest when=2026
+baju termahal yang pernah saya beli | biggest category=baju
+uang di DANA tinggal berapa | balance wallet=dana
+saldo rekening BRI berapa sekarang | balance wallet=bri
+Pak Joko masih punya utang ke saya nggak | balance person="Pak Joko"
+utangku ke Wati berapa ya | balance person="Wati"
+jatah jajan bulan ini sisa berapa | budget-left category=jajan
+masih bisa belanja baju berapa lagi biar nggak lewat anggaran | budget-left category=baju
+bensin bulan ini lebih banyak dari bulan lalu gak | compare category=motor when=2026-10 with=2026-09
+bandingin jajan agosto sama september | none | compare category=jajan when=2026-09 with=2026-08
+lihat daftar pengeluaran kemarin | none
+tunjukkan semua transaksi DANA | none
+Wati habis berapa di pasar | none
+harga bensin sekarang berapa | none
+kemarin saya beli apa aja | none
+bulan depan gaji berapa | none

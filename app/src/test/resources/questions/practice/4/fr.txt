@@ -1,0 +1,55 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language fr
+@zone Europe/Paris
+@now 2026-05-12T19:40
+@week monday
+@currency EUR
+@dates day-first
+@wallet current EUR Compte courant
+@wallet cash EUR Espèces
+@wallet livret EUR Livret A
+@wallet joint EUR Compte joint
+@card visa Carte Visa
+@card resto Carte Swile
+@category groceries Courses
+@category eatout Restaurants & bars
+@category rent Loyer
+@category energy Électricité et gaz
+@category transport Transports
+@category car Voiture
+@category health Santé
+@category kids Enfants
+@category clothes Vêtements
+@category leisure Loisirs & culture
+@category pets Animaux
+@category phone Téléphone & internet
+@category gifts Cadeaux
+@category home Maison & jardin
+@category taxes Impôts
+@category +salary Salaire
+@category +benefits Allocations
+@category +refunds Remboursements
+@tag Mariage de Julie
+@tag Travaux cuisine
+@tag Séjour à Annecy
+@person Thomas
+@person Inès
+@person Karim
+@description boulangerie
+@description essence
+@description coiffeur
+@description croquettes
+combien je dépense le week-end | none
+combien j'ai prêté à Thomas | none
+quel mois j'ai le plus dépensé | none
+combien j'ai viré sur le livret A | none
+quel pourcentage de mon salaire part en loyer | none
+combien j'ai dépensé en plus par rapport à Karim | none
+combien d'achats de plus de 100 euros | none
+combien va me coûter l'été | none
+combien gagne Thomas | none
+combien j'ai dépensé en courses et en restos | none
+combien m'a remboursé Inès | none | sum income words="Inès"
+combien je dépense chaque samedi | none
+combien j'ai dépensé la veille de Noël | none
+combien on me doit | none

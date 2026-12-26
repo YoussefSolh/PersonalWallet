@@ -86,6 +86,7 @@ class SavingsCircleUseCase @Inject constructor(
                         before.contribution.compareTo(circle.contribution) == 0
                 ) { "Something was paid already" }
                 require(current.payments.none { payment -> payment.memberId in removedIds || payment.round > circle.rounds }) { "It has payments" }
+                require(current.fewestRounds <= circle.rounds) { "The money for more rounds was handed over" }
                 members.forEach { member ->
                     val old = current.members.firstOrNull { it.id == member.id } ?: return@forEach
                     val hasPayments = current.payments.any { it.memberId == member.id }
@@ -228,10 +229,13 @@ class SavingsCircleUseCase @Inject constructor(
             val book = find(removed.payments.first().circleId)
             val missing = removed.payments.filter { payment -> book.payments.none { it.id == payment.id } }
             if (missing.isEmpty()) return@runInTransaction
-            val fits = book.isClosed || missing.all { payment ->
-                val member = book.members.firstOrNull { it.id == payment.memberId } ?: return@all false
-                payment.amount <= if (payment.direction == CirclePaymentDirection.PAID_IN) book.missing(member, payment.round) else book.potLeft(member)
-            }
+            // The pot of a share can have come in several parts, whatever the round
+            val fits = missing.groupBy { Triple(it.memberId, it.direction, it.round.takeIf { _ -> it.direction == CirclePaymentDirection.PAID_IN }) }
+                .all { (of, parts) ->
+                    val (memberId, _, round) = of
+                    val member = book.members.firstOrNull { it.id == memberId } ?: return@all false
+                    parts.map { it.amount }.total() <= if (round != null) book.missing(member, round) else book.potLeft(member)
+                }
             if (!fits) throw DomainException(DomainError.UNDO_NOT_POSSIBLE, "Something else was paid in the meantime")
             removed.transactions.forEach { undoDeleteTransaction(it).getOrThrow() }
             circles.insertPayments(missing)
@@ -277,9 +281,7 @@ class SavingsCircleUseCase @Inject constructor(
             val book = find(circleId)
             check(book.isClosed) { "The group goes on" }
             if (amount > book.worth.abs()) throw DomainException(DomainError.PAYMENT_TOO_LARGE, "More than what is open")
-            val direction = if (book.worth.signum() > 0) CirclePaymentDirection.GOT_POT else CirclePaymentDirection.PAID_IN
-            val round = book.roundOn(book.circle.closedDay ?: how.day).coerceAtLeast(1)
-            book.book(listOf(book.payment(book.mine.first(), round, direction, amount, how)), how)
+            book.book(book.divideOpen(amount).map { book.payment(it.member, it.round, it.direction, it.amount, how) }, how)
         }
     }
 

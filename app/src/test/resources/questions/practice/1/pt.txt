@@ -1,0 +1,65 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language pt
+@zone America/Bahia
+@now 2026-10-15T18:00
+@week monday
+@currency BRL
+@dates day-first
+@wallet cx BRL Conta Caixa
+@wallet pic BRL PicPay
+@wallet din BRL Dinheiro vivo
+@card elo Cartão Elo
+@category feira Feira e mercado
+@category lanche Lanches e delivery
+@category gas Gasolina
+@category casa Água e luz
+@category alu Aluguel
+@category esc Escola das crianças
+@category sau Remédios e médico
+@category roup Roupa e sapato
+@category laz Lazer
+@category pet Cachorro
+@category +sal Salário
+@category +bico Bicos
+@tag São João 2026
+@tag Mudança de casa
+@person Tainá
+@person Seu Raimundo
+@description Shopee
+@description barbeiro
+@description Uber
+oi, quanto já gastei de gasolina esse mês | sum category=gas when=2026-10
+quanto foi embora em lanche semana passada | sum category=lanche when=2026-10-05..2026-10-11
+qto paguei de luz em setembro | sum category=casa when=2026-09
+e com o cachorro esse ano, quanto deu? | sum category=pet when=2026
+quanto custou o São João 2026 | sum tag="São João 2026"
+quanto a mudança me custou no fim das contas | sum tag="Mudança de casa" | none
+quanto eu torrei na Shopee mês passado kkk | sum words="Shopee" when=2026-09
+gastos de 1 a 20 de agosto | sum when=2026-08-01..2026-08-20
+desde segunda gastei quanto com feira | sum category=feira when=2026-10-12..2026-10-15
+quanto passei no cartão Elo ontem | sum card=elo when=2026-10-14
+quanto saiu do PicPay em setembro | sum wallet=pic when=2026-09
+quanto entrou de bico esse ano | sum income category=bico when=2026
+quanto recebi de salário nos últimos 3 meses | sum income category=sal when=2026-07-16..2026-10-15
+quantas vezes fui no barbeiro esse ano | number words="barbeiro" when=2026
+quantas compras fiz ontem | number when=2026-10-14
+quantos lançamentos tem em setembro | number any when=2026-09
+em média quanto gasto com remédio por mês | average per=month category=sau
+quanto dá por dia o que gasto com lanche | average per=day category=lanche | none
+quanto costumo gastar em cada compra na Shopee | average per=entry words="Shopee"
+qual foi a coisa mais cara que paguei esse ano | biggest when=2026
+maior gasto com roupa | biggest category=roup
+quanto tenho na conta Caixa | balance wallet=cx
+tem quanto de dinheiro vivo | balance wallet=din
+Seu Raimundo ainda me deve? | balance person="Seu Raimundo"
+quanto tô devendo pra Tainá | balance person="Tainá"
+quanto ainda dá pra gastar com lazer esse mês sem estourar o orçamento | budget-left category=laz
+sobrou alguma coisa do orçamento da feira? | budget-left category=feira
+gastei menos com gasolina esse mês que mês passado? | compare category=gas when=2026-10 with=2026-09
+compara agosto com setembro na feira | compare category=feira when=2026-09 with=2026-08
+mostra as despesas de ontem | none
+lista tudo que gastei na Shopee | none
+quanto a Tainá gastou na festa | none
+quanto tá a gasolina | none
+o que eu comprei segunda | none
+quanto devo guardar por mês | none

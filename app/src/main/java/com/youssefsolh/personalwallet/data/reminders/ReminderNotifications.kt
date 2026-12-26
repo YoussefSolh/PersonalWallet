@@ -91,11 +91,17 @@ class ReminderNotifications(
         val id = reminder.book.circle.id
         val title = titleOf(reminder.book, reminder.news, amount).asString(localized, drawnIcons)
         return builder(ReminderKind.BILLS, title, due(reminder.date, reminder.daysLeft), hidden = R.string.notify_locked_circle)
+            .about(listOf(reminder.news.idIn(id)))
             .setContentIntent(open(OutsideScreen.CIRCLE, id))
     }
 
-    fun lockedCircles(): NotificationCompat.Builder =
-        locked(ReminderKind.BILLS, R.string.notify_locked_circle).setContentIntent(open(OutsideScreen.CIRCLES))
+    /** [newsIds] are those of CircleNews.idIn. */
+    fun lockedCircles(newsIds: List<String>): NotificationCompat.Builder {
+        val single = newsIds.map { it.substringBefore('/') }.distinct().singleOrNull()
+        return locked(ReminderKind.BILLS, R.string.notify_locked_circle)
+            .about(newsIds)
+            .setContentIntent(if (single != null) open(OutsideScreen.CIRCLE, single) else open(OutsideScreen.CIRCLES))
+    }
 
     fun card(reminder: Reminder.CardBill, amount: String): NotificationCompat.Builder {
         val due = cardDueText(reminder, locale).asString(localized, drawnIcons)

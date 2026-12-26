@@ -1,0 +1,71 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language bn
+@zone Asia/Dhaka
+@now 2026-02-11T13:15
+@week sunday
+@currency BDT
+@dates day-first
+@wallet cash BDT ক্যাশ
+@wallet bkash BDT বিকাশ
+@wallet dbbl BDT ডাচ্-বাংলা ব্যাংক
+@wallet city BDT সিটি ব্যাংক
+@wallet usd USD ডলার অ্যাকাউন্ট
+@card visa ভিসা কার্ড
+@card nexus নেক্সাস কার্ড
+@category bazar বাজার
+@category rent বাসা ভাড়া
+@category utility গ্যাস ও বিদ্যুৎ
+@category net ইন্টারনেট ও মোবাইল
+@category transport যাতায়াত
+@category restaurant রেস্টুরেন্ট
+@category snacks চা-নাস্তা
+@category health ওষুধ ও চিকিৎসা
+@category study লেখাপড়া
+@category clothes জামাকাপড়
+@category parents বাবা-মা
+@category fun বিনোদন
+@category charity দান-সদকা
+@category maid কাজের বুয়া
+@category gift উপহার
+@category +salary বেতন
+@category +freelance ফ্রিল্যান্সিং
+@category +bonus বোনাস
+@tag কক্সবাজার ট্যুর
+@tag নতুন বাসা
+@person সোহেল
+@person রিনা আপা
+@person মামুন ভাই
+@person করিম চাচা
+@description রিকশা
+@description পাঠাও
+@description ফুচকা
+গতকাল মোট কত খরচ হলো | sum when=2026-02-10
+পাঠাওতে এই মাসে কত গেছে | sum words="পাঠাও" when=2026-02-01..2026-02-28
+সিটি ব্যাংকে কত টাকা আছে | balance wallet=city
+সোহেল আমার কাছ থেকে কত টাকা নিয়েছে | none | balance person="সোহেল"
+সোহেলের কাছে কত পাব | balance person="সোহেল"
+করিম চাচাকে কত টাকা দিতে হবে | balance person="করিম চাচা"
+নতুন বাসায় কত টাকা খরচ হয়েছে | sum tag="নতুন বাসা"
+মাসে গড়ে বাজারে কত খরচ করি | average per=month category=bazar
+গত মাসে কয়বার ফুচকা খেয়েছি | number words="ফুচকা" when=2026-01-01..2026-01-31
+জানুয়ারির সবচেয়ে বড় খরচ কী | biggest when=2026-01-01..2026-01-31
+এই মাসে বাজার খরচ কি গত মাসের চেয়ে কম | compare category=bazar when=2026-02-01..2026-02-28 with=2026-01-01..2026-01-31
+বিনোদনের বাজেট কত বাকি আছে | budget-left category=fun
+জানুয়ারিতে কত বেতন পেলাম | sum income category=salary when=2026-01-01..2026-01-31
+ফ্রিল্যান্সিং করে গত বছর কত আয় করেছি | sum income category=freelance when=2025-01-01..2025-12-31
+ভিসা কার্ড দিয়ে রবিবার কত খরচ করেছি | sum card=visa when=2026-02-08
+আজকের লেনদেনের তালিকা | none
+চালের দাম কত | none
+রিনা আপা কত খরচ করেছেন | none
+কেন এত খরচ হচ্ছে | none
+মাসে কত জমানো উচিত | none
+১ জানুয়ারি থেকে ২০ জানুয়ারি পর্যন্ত যাতায়াতে কত গেছে | sum category=transport when=2026-01-01..2026-01-20
+গত ৩০ দিনে রেস্টুরেন্টে কত খরচ | sum category=restaurant when=2026-01-13..2026-02-11
+ডলার অ্যাকাউন্টে কত আছে | balance wallet=usd
+সব মিলিয়ে আমার কত টাকা আছে | balance
+উপহারে গত বছর কত খরচ করেছিলাম | sum category=gift when=2025-01-01..2025-12-31
+ডিসেম্বর থেকে ইন্টারনেট ও মোবাইলে কত দিয়েছি | sum category=net when=2025-12-01..2026-02-11
+আজ কত টাকা খরচ করেছি | sum when=2026-02-11
+কক্সবাজার ট্যুরে কত পড়েছে | sum tag="কক্সবাজার ট্যুর"
+প্রতিদিন গড়ে কত খরচ হয় | average per=day
+বিকাশ থেকে এই সপ্তাহে কত খরচ করেছি | sum wallet=bkash when=2026-02-08..2026-02-14

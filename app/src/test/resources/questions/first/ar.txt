@@ -1,0 +1,140 @@
+// The first exam, written by others before they or the rules had seen each other. No language passed. It is practice since then.
+@language ar
+@zone Africa/Cairo
+@now 2026-05-20T21:15
+@week saturday
+@currency EGP
+@dates day-first
+@wallet cash EGP كاش
+@wallet ahly EGP البنك الأهلي
+@wallet home EGP فلوس البيت
+@wallet jordan JOD حساب الأردن
+@card meeza كارت ميزة
+@category grocery بقالة وخضار
+@category eat مطاعم وكافيهات
+@category rent إيجار
+@category bills كهرباء ومياه وغاز
+@category net موبايل وإنترنت
+@category trans مواصلات
+@category car بنزين وصيانة
+@category school مدارس ودروس
+@category health دكاترة وأدوية
+@category clothes ملابس
+@category gifts هدايا
+@category outings خروجات
+@category smoke سجاير
+@category charity صدقات
+@category +salary مرتب
+@category +free شغل حر
+@category +bonus مكافآت
+@tag رحلة العقبة
+@tag فرح سارة
+@person أحمد
+@person أم يوسف
+@person خالد
+@description كارفور
+@description أوبر
+@description طلبات
+@description قهوة
+@description حلاق
+
+صرفت كام النهارده؟ | sum when=2026-05-20
+صرفت كام امبارح | sum when=2026-05-19
+قديش صرفت هالشهر؟ | sum when=2026-05
+صرفت كام على المواصلات الشهر ده | sum category=trans when=2026-05
+قديش دفعت بنزين الشهر الماضي | sum category=car when=2026-04
+كام صرفنا على الخضار الاسبوع ده؟ | sum category=grocery when=2026-05-16..2026-05-22
+عايز اعرف صرفت كام في المطاعم الأسبوع اللي فات | sum category=eat when=2026-05-09..2026-05-15
+لو سمحت، كم أنفقت على الملابس في شهر مارس؟ | sum category=clothes when=2026-03
+مصاريف شهر 4 كام | sum when=2026-04
+قديش صرفت بشباط على الدروس | sum category=school when=2026-02
+السجاير خدت مني كام السنة دي؟ | sum category=smoke when=2026
+كهربا الشهر اللي فات | sum category=bills when=2026-04
+دفعت كام ايجار السنة اللي فاتت | sum category=rent when=2025
+صرفت كام في كارفور الشهر اللي فات؟ | sum words="كارفور" when=2026-04
+قديش صرفت على اوبر من اول السنة | sum words="أوبر" when=2026-01-01..2026-05-20
+كام دفعت لطلبات الاسبوع اللي فات | sum words="طلبات" when=2026-05-09..2026-05-15
+رحلة العقبة كلفتنا قديش؟ | sum tag="رحلة العقبة"
+فرح سارة اتصرف عليه كام لحد دلوقتي | sum tag="فرح سارة"
+صرفت كام يوم الجمعة؟ | sum when=2026-05-15
+قديش صرفت يوم الاثنين على الخضار | sum category=grocery when=2026-05-18
+صرفت كام أول امبارح | sum when=2026-05-18
+إجمالي المصروفات خلال آخر ٧ أيام | sum when=2026-05-14..2026-05-20
+كم صرفت بآخر 30 يوم؟ | sum when=2026-04-21..2026-05-20
+الأدوية في اخر 3 شهور كام | sum category=health when=2026-02-21..2026-05-20
+صرفت كام من يوم ٥ لحد يوم ١٢ مايو | sum when=2026-05-05..2026-05-12
+كم صرفت من 20/4 إلى 3/5 | sum when=2026-04-20..2026-05-03
+صرفت كام يوم 7/5؟ | sum when=2026-05-07
+يا ترى صرفت كام على الهدايا في ديسمبر | sum category=gifts when=2025-12
+قديش صرفنا بشهر ٩ على المدارس؟ | sum category=school when=2025-09
+صدقات سنة 2025 | sum category=charity when=2025
+ممكن تقولي دفعت كام للنت الشهر ده؟ | sum category=net when=2026-05
+صرفت كام من شهر مارس لحد النهارده | sum when=2026-03-01..2026-05-20
+من اول الشهر صرفت كام على القهوة | sum words="قهوة" when=2026-05-01..2026-05-20
+دفعت كام بكارت ميزة الشهر اللي فات؟ | sum card=meeza when=2026-04
+قديش صرفت كاش هالاسبوع | sum wallet=cash when=2026-05-16..2026-05-22
+اتصرف كام من فلوس البيت في ابريل | sum wallet=home when=2026-04
+كم صرفت من حساب الأردن هاي السنة؟ | sum wallet=jordan when=2026
+صرفت كام من البنك الاهلي امبارح | sum wallet=ahly when=2026-05-19
+الحلاق كلفني كام السنه دي | sum words="حلاق" when=2026
+خروجات الشهر ده وصلت كام؟ | sum category=outings when=2026-05
+كام صرفت على الخروجات من يناير لمارس | sum category=outings when=2026-01-01..2026-03-31
+قديش دفعنا مي بنيسان؟ | sum category=bills when=2026-04
+صرفت كام على الدكاترة في 2025 | sum category=health when=2025
+بدي أعرف قديش صرفت على الدخان هالشهر | sum words="دخان" when=2026-05
+صرفت كام على البيتزا السنة دي | sum words="بيتزا" when=2026
+مجموع اللي صرفته في نوفمبر ٢٠٢٥ | sum when=2025-11
+الصيانة كلفت كام السنة اللي فاتت؟ | sum category=car when=2025
+كم صرفت على المطاعم بآخر أسبوعين | sum category=eat when=2026-05-07..2026-05-20
+المواصلات السنة دي اكتر ولا السنة اللي فاتت؟ | compare category=trans when=2026 with=2025
+مصروفي من يوم السبت لليوم قديش | sum when=2026-05-16..2026-05-20
+صرفت كام على البقاله بكارت ميزة الشهر ده | sum category=grocery card=meeza when=2026-05
+كام دفعت لنتفلكس لحد دلوقتي | sum words="نتفلكس"
+قبضت كام الشهر اللي فات؟ | sum income when=2026-04
+قديش دخلي هالسنة | sum income when=2026
+كام جالي من الشغل الحر في مارس | sum income category=free when=2026-03
+مجموع المرتب اللي أخدته في 2025 كام؟ | sum income category=salary when=2025
+المكافآت اللي وصلتني السنة دي كام | sum income category=bonus when=2026
+دخل كام على البنك الأهلي الشهر ده؟ | sum income wallet=ahly when=2026-05
+كام مرة ركبت اوبر الشهر اللي فات؟ | number words="أوبر" when=2026-04
+كم مرة رحت على مطعم بآذار | number category=eat when=2026-03
+طلبت من طلبات كام مرة الشهر ده | number words="طلبات" when=2026-05
+عدد العمليات الأسبوع الماضي | number any when=2026-05-09..2026-05-15
+عندي كام معاملة في شهر ٤ على البنك الاهلي؟ | number any wallet=ahly when=2026-04
+كام مرة اشتريت سجاير الاسبوع ده | number category=smoke when=2026-05-16..2026-05-22
+بصرف كام في اليوم في المتوسط الشهر ده؟ | average per=day when=2026-05
+معدل صرفي الشهري على البقالة قديش | average per=month category=grocery
+في المتوسط بصرف كام على البنزين | average per=month category=car
+متوسط المصروف الأسبوعي في 2025 | average per=week when=2025
+متوسط الطلب الواحد من طلبات كام؟ | average per=entry words="طلبات"
+متوسط دخلي في الشهر السنة اللي فاتت | average income per=month when=2025
+ايه اكبر مبلغ صرفته مرة واحدة الشهر ده؟ | biggest when=2026-05
+أعلى مصروف بشهر 3 قديش كان | biggest when=2026-03
+اكبر مبلغ دفعته كهربا السنة اللي فاتت كام | biggest category=bills when=2025
+أكبر مبلغ دخلي السنة دي كام | biggest income when=2026
+معايا كام كاش دلوقتي؟ | balance wallet=cash
+كم رصيدي في البنك الأهلي | balance wallet=ahly
+قديش ضايل بحساب الاردن؟ | balance wallet=jordan
+معايا كام في كل الحسابات مع بعض | balance
+أحمد عليه ليا كام؟ | balance person="أحمد"
+انا مديون لخالد بكام | balance person="خالد"
+قديش إلي عند أم يوسف | balance person="أم يوسف"
+فاضل كام في ميزانية الخروجات؟ | budget-left category=outings
+قديش ضايل من ميزانية هالشهر | budget-left
+صرفت الشهر ده اكتر من الشهر اللي فات؟ | compare when=2026-05 with=2026-04
+قارن مصاريف المطاعم بين مارس وأبريل | compare category=eat when=2026-04 with=2026-03
+هيفضل معايا كام آخر الشهر الجاي؟ | none
+كان معايا كام في البنك الاهلي أول السنة | none
+اكتر حاجة بصرف عليها فلوس ايه؟ | none
+قديش صرفت على الأكل والبنزين الشهر الماضي | none
+صرفت كام الشهر ده من غير الايجار | none
+قهوة ٤٥ جنيه | none
+صرفنا كام في رمضان | none
+الدينار الأردني بكام النهارده؟ | none
+وريني كل مصاريف امبارح | none
+امتى آخر مرة دفعت فاتورة النت | none
+كم نسبة الإيجار من مرتبي؟ | none
+كم مرة صرفت أكثر من 500 جنيه هالشهر | none
+حولت كام من البنك الأهلي لفلوس البيت الشهر اللي فات | none
+مين اللي دفعتله اكبر مبلغ الشهر اللي فات | none
+سعر جرام الدهب كام دلوقتي | none

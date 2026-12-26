@@ -51,6 +51,7 @@ class CirclePaymentViewModel @Inject constructor(
     private val getAllWallets: GetAllWalletsUseCase,
     private val useCase: SavingsCircleUseCase,
     private val savedEntries: SavedEntries,
+    private val notifications: CircleNotifications,
     savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
@@ -144,6 +145,7 @@ class CirclePaymentViewModel @Inject constructor(
                 CircleMoney.OPEN -> useCase.payOpen(id, parsed.value, how)
             }.fold(
                 onSuccess = { payments ->
+                    notifications.tidyUp(id)
                     val ids = payments.mapTo(HashSet()) { it.id }
                     val text = if (state.isIncoming) R.string.circle_got_notice else R.string.circle_paid_notice
                     if (ids.isNotEmpty()) savedEntries.announce(uiText(text), Undo { useCase.undo(id, ids).isSuccess })

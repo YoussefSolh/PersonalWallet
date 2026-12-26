@@ -255,6 +255,34 @@ class ShortfallCalculatorTest {
         assertThat(told()).hasSize(1)
     }
 
+    @Test
+    fun `nothing found is only good news when something could be said about every account`() = runTest {
+        account("bank", "1000")
+        assertThat(home.outlook(now).isAllClear).isTrue()
+        account("overdrawn", "-5")
+        cash("cash", "-1")
+        account("new", "0")
+        account("quiet", "0")
+        home.rule("rent", "400", on = "2026-04-01", from = "new")
+        with(home.outlook(now)) {
+            assertThat(shortfalls).isEmpty()
+            assertThat(belowZero.map { it.id }).containsExactly("overdrawn", "cash")
+            assertThat(withoutBalance.map { it.id }).containsExactly("new")
+            assertThat(isAllClear).isFalse()
+        }
+        home.dailyWork.save(DailyWorkTimes(last = time.at("2025-12-01")))
+        assertThat(home.outlook(now)).isEqualTo(ShortfallOutlook(isUnknown = true))
+        assertThat(home.outlook(now).isAllClear).isFalse()
+    }
+
+    @Test
+    fun `an account that only a later entry takes below zero is not below zero already`() = runTest {
+        account("bank", "10")
+        home.spend("20", "2026-03-25")
+        assertThat(home.outlook(now).belowZero).isEmpty()
+        assertThat(told()).hasSize(1)
+    }
+
     // Several accounts
 
     @Test

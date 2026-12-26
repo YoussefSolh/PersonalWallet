@@ -1,0 +1,64 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language fr
+@zone Europe/Brussels
+@now 2026-10-15T18:00
+@week monday
+@currency EUR
+@dates day-first
+@wallet cc EUR Compte à vue Belfius
+@wallet cash EUR Liquide
+@wallet liv EUR Livret
+@card bc Carte Bancontact
+@category cour Courses alimentaires
+@category rest Restos et cafés
+@category voit Voiture
+@category ener Gaz et électricité
+@category sante Médecin et pharmacie
+@category enf Enfants
+@category hab Habits
+@category sort Sorties et loisirs
+@category trav Travaux
+@category +sal Paie
+@category +alloc Allocations familiales
+@tag Vacances Corse
+@tag Anniversaire de Léa
+@person Léa
+@person Tante Monique
+@description Delhaize
+@description coiffeur
+@description SNCB
+dis, combien j'ai dépensé en restos depuis le début du mois | sum category=rest when=2026-10-01..2026-10-15
+combien ça m'a coûté les vacances en Corse | sum tag="Vacances Corse"
+on a dépensé combien chez Delhaize la semaine passée | sum words="Delhaize" when=2026-10-05..2026-10-11
+et pour la voiture en septembre ? | sum category=voit when=2026-09
+conbien j'ai dépensé hier | sum when=2026-10-14
+les courses alimentaires du 1er au 20 septembre ça fait combien | sum category=cour when=2026-09-01..2026-09-20
+combien m'ont coûté les enfants cette année | sum category=enf when=2026
+combien j'ai mis dans les travaux l'an passé | sum category=trav when=2025
+montant payé au médecin en août | sum category=sante when=2026-08
+combien j'ai payé avec la Bancontact lundi | sum card=bc when=2026-10-12
+combien est sorti du livret en septembre | sum wallet=liv when=2026-09
+ma paie de septembre c'était combien | sum income category=sal when=2026-09
+combien j'ai touché d'allocations familiales cette année | sum income category=alloc when=2026
+combien de fois je suis allé chez le coiffeur cette année | number words="coiffeur" when=2026
+nombre d'achats faits avec la Bancontact le mois dernier | number card=bc when=2026-09
+combien de transactions la semaine dernière | number any when=2026-10-05..2026-10-11
+je dépense combien en moyenne en courses par semaine | average per=week category=cour
+ça me coûte combien la voiture tous les mois | average per=month category=voit
+prix moyen d'une sortie | average per=entry category=sort | none
+le plus gros montant que j'ai payé chez Delhaize | biggest words="Delhaize"
+ma dépense la plus chère de l'année | biggest when=2026
+il y a combien sur le compte à vue | balance wallet=cc
+j'ai combien en liquide là | balance wallet=cash
+Est-ce que Léa me doit encore quelque chose ? | balance person="Léa"
+je dois encore combien à tante Monique | balance person="Tante Monique"
+je peux encore dépenser combien en habits ce mois-ci | budget-left category=hab
+reste-t-il quelque chose dans le budget sorties | budget-left category=sort
+est-ce que j'ai dépensé moins en gaz et électricité cette année que l'année passée | compare category=ener when=2026 with=2025
+compare août et septembre pour les restos | compare category=rest when=2026-09 with=2026-08
+montre-moi toutes les dépenses d'hier | none
+donne la liste des achats chez Delhaize | none
+combien Léa a dépensé pour son anniversaire | none
+combien coûte le gaz en Belgique | none
+qu'est-ce que j'ai acheté lundi | none
+combien vais-je toucher en novembre | none

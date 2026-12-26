@@ -258,10 +258,16 @@ class LoanFormViewModel @Inject constructor(
                 _uiState.update { it.copy(currency = currency) }
                 val details = LoanDetails(
                     name = state.name.trim(), lender = state.lender.trim(), note = state.note.trim(), currency = checkNotNull(currency.code), owed = owed,
-                    borrowed = (borrowed as? MoneyParser.Result.Ok)?.value, terms = terms, nextDueDay = state.nextDue, walletId = state.walletId
+                    borrowed = (borrowed as? MoneyParser.Result.Ok)?.value, terms = terms, nextDueDay = state.nextDue,
+                    // One that was deleted is not on the form any more
+                    walletId = state.wallet?.id
                 )
-                val id = stored?.loan?.id
-                if (id == null) loans.create(details, now(), state.isReceived && !state.isEditMode).getOrThrow() else loans.edit(id, details, now()).getOrThrow()
+                val opened = stored
+                if (opened == null) {
+                    loans.create(details, now(), state.isReceived && details.walletId != null).getOrThrow()
+                } else {
+                    loans.edit(opened.loan.id, details, now(), opened).getOrThrow()
+                }
             }.fold(
                 onSuccess = { change ->
                     savedEntries.announce(uiText(R.string.loan_saved, state.name.trim()), Undo { loans.undo(change, now()).isSuccess })

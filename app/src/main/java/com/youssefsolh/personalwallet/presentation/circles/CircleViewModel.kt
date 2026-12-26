@@ -43,7 +43,8 @@ class CircleViewModel @Inject constructor(
     private val circles: CircleRepository,
     private val currencyRepository: CurrencyRepository,
     private val useCase: SavingsCircleUseCase,
-    private val savedEntries: SavedEntries
+    private val savedEntries: SavedEntries,
+    private val notifications: CircleNotifications
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CircleUiState())
@@ -152,6 +153,7 @@ class CircleViewModel @Inject constructor(
         viewModelScope.launch {
             val result = resultOf { what(id) }
             result.onFailure { Log.w(TAG, "Changing a circle failed", it) }
+            notifications.tidyUp(id)
             _uiState.update { it.copy(isBusy = false, message = result.exceptionOrNull()?.toUiText(failure) ?: it.message) }
         }
     }

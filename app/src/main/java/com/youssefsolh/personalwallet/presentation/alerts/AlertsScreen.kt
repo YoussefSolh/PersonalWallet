@@ -51,6 +51,8 @@ import com.youssefsolh.personalwallet.presentation.navigation.EditWalletRoute
 import com.youssefsolh.personalwallet.presentation.planning.RemindersRoute
 import com.youssefsolh.personalwallet.presentation.planning.openNotificationSettings
 import com.youssefsolh.personalwallet.presentation.planning.rememberNotificationPermission
+import com.youssefsolh.personalwallet.presentation.shortfall.UnknownState
+import com.youssefsolh.personalwallet.presentation.shortfall.belowZeroText
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
@@ -140,11 +142,16 @@ fun AlertsContent(state: AlertsUiState, actions: AlertsActions, onNavigateBack: 
             }
             if (state.alerts.isEmpty() && !state.hasFailed) {
                 item(key = "none") {
-                    EmptyState(
-                        icon = R.drawable.symbol_notifications,
-                        title = stringResource(R.string.alerts_none_title),
-                        message = stringResource(R.string.alerts_none_message)
-                    )
+                    val belowZero = state.outlook?.belowZero.orEmpty()
+                    if (state.outlook?.isUnknown == true) {
+                        UnknownState(actions.onOpen)
+                    } else {
+                        EmptyState(
+                            icon = R.drawable.symbol_notifications,
+                            title = if (belowZero.isEmpty()) stringResource(R.string.alerts_none_title) else belowZeroText(belowZero),
+                            message = stringResource(R.string.alerts_none_message)
+                        )
+                    }
                 }
             }
             if (state.cardsWithoutDays.isNotEmpty()) {

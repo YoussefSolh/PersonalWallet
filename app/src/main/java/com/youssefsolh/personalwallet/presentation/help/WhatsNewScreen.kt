@@ -70,10 +70,12 @@ fun WhatsNewContent(onNavigateBack: () -> Unit) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            WhatsNew.shownIn(LocalConfiguration.current.locales[0].language).forEach { entry ->
+            val language = LocalConfiguration.current.locales[0].language
+            WhatsNew.shownIn(language).forEach { entry ->
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SectionHeading(stringResource(R.string.about_version, entry.version))
                     stringArrayResource(entry.points).forEach { Point(it) }
+                    entry.morePointsIn(language).forEach { Point(stringResource(it)) }
                 }
             }
         }

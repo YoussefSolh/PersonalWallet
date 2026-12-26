@@ -143,6 +143,7 @@
     <string name="error_circle_half">This amount can\'t be divided into two halves.</string>
     <string name="error_circle_rounds">Enter a number from %1$s to %2$s.</string>
     <string name="error_circle_rounds_paid">Round %1$s has payments already.</string>
+    <string name="error_circle_rounds_handed">Somebody has already got the money for %1$s rounds.</string>
     <string name="error_circle_no_share">Add at least one share.</string>
     <string name="error_circle_unnamed">Somebody in the list has no name yet.</string>
     <string name="error_circle_too_many">There are more shares than rounds.</string>

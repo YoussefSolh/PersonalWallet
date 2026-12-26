@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.shortfall.Shortfall
+import com.youssefsolh.personalwallet.domain.shortfall.ShortfallOutlook
 import com.youssefsolh.personalwallet.domain.subscriptions.Subscription
 import com.youssefsolh.personalwallet.domain.subscriptions.SubscriptionList
 import com.youssefsolh.personalwallet.domain.util.LocalDays
@@ -57,8 +58,11 @@ object SoonSamples {
         subject = Shortfall.Subject.Everyday("USD", usd, listOf(bank)), worst = null, steps = account.steps.take(2), notCounted = emptyList(), isDoubtful = true
     )
     val low = account.copy(level = Shortfall.Level.LOW, worst = null, steps = account.steps.take(2))
-    val shortfalls = ShortfallsUiState(listOf(account, together), today)
-    val noShortfalls = ShortfallsUiState(emptyList(), today)
+    val shortfalls = ShortfallsUiState(ShortfallOutlook(listOf(account, together)), today)
+    val noShortfalls = ShortfallsUiState(ShortfallOutlook(), today)
+    private val overdrawn = ShortfallOutlook(belowZero = listOf(bank), withoutBalance = listOf(bank.copy(id = "new", name = "New account")))
+    val belowZero = ShortfallsUiState(overdrawn, today)
+    val unknown = ShortfallsUiState(ShortfallOutlook(isUnknown = true), today)
 
     val trial = rule("Audiobooks", "14.95", inDays = 3).copy(isSubscription = true, trialEndsOn = today + 2)
 

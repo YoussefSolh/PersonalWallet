@@ -577,9 +577,9 @@ class ReminderNotifierTest {
         assertThat(shown().map { it.contentIntent.opens() }).containsExactly("DEBT d1", "DEBT d2")
     }
 
-    private fun circle(kind: CircleNews.Kind, amount: String) = Reminder.Circle(
-        CircleBook(SavingsCircle("c1", "Family", "EUR", BigDecimal("100"), RecurrenceFrequency.MONTHLY, startDay = 20_527, rounds = 10)),
-        CircleNews(kind, round = 1, day = 20_527, amount = BigDecimal(amount)),
+    private fun circle(kind: CircleNews.Kind, amount: String, round: Int = 1, id: String = "c1") = Reminder.Circle(
+        CircleBook(SavingsCircle(id, "Family", "EUR", BigDecimal("100"), RecurrenceFrequency.MONTHLY, startDay = 20_527, rounds = 10)),
+        CircleNews(kind, round, day = 20_527, amount = BigDecimal(amount)),
         daysLeft = 0
     )
 
@@ -595,8 +595,37 @@ class ReminderNotifierTest {
         notifier.coverNames()
         val covered = shown().single()
         assertThat(covered.title()).isEqualTo("Something is due in a savings group")
-        assertThat(covered.contentIntent.opens()).isEqualTo("CIRCLES")
+        assertThat(covered.contentIntent.opens()).isEqualTo("CIRCLE c1")
         assertThat(everythingIn(covered)).doesNotContain("Family")
+    }
+
+    @Test
+    fun `a round that was dealt with takes away its own notification, and the next one takes its place`() = runBlocking<Unit> {
+        val pot = circle(CircleNews.Kind.GET_POT, "1000")
+        notifier.show(listOf(circle(CircleNews.Kind.PAY_IN, "100"), pot, circle(CircleNews.Kind.PAY_IN, "300", id = "c2")))
+        notifier.keepOfCircle("c1", setOf("c1/GET_POT/1", "c1/PAY_IN/2"))
+        assertThat(shown().map { it.title() })
+            .containsExactly("Family: it is your turn to get €1,000.00", "Family: pay in €300.00")
+
+        notifier.show(listOf(circle(CircleNews.Kind.PAY_IN, "100", round = 2)))
+        notifier.show(listOf(circle(CircleNews.Kind.PAY_IN, "200", round = 3)))
+        assertThat(shown().map { it.title() })
+            .containsExactly("Family: it is your turn to get €1,000.00", "Family: pay in €300.00", "Family: pay in €200.00")
+
+        // As the list behind the bell has it
+        notifier.keepOnly(emptySet(), emptySet(), circleNewsIds = setOf("c1/PAY_IN/3"))
+        assertThat(shown().single().title()).isEqualTo("Family: pay in €200.00")
+    }
+
+    @Test
+    fun `without names a notification stays until the last round it is about was dealt with`() = runBlocking<Unit> {
+        notifier.show(listOf(circle(CircleNews.Kind.PAY_IN, "100"), circle(CircleNews.Kind.PAY_IN, "300", id = "c2")))
+        notifier.coverNames()
+        assertThat(shown().single().contentIntent.opens()).isEqualTo("CIRCLES")
+        notifier.keepOfCircle("c1", emptySet())
+        assertThat(shown().single().contentIntent.opens()).isEqualTo("CIRCLE c2")
+        notifier.keepOfCircle("c2", emptySet())
+        assertThat(shown()).isEmpty()
     }
 
     @Test

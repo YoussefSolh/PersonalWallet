@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_receipt_title">النصوص والرموز على الإيصالات</string>
+    <string name="privacy_receipt_text">يبحث التطبيق عن المبلغ واليوم في صورة تضيفها إلى مصروف، وفي نص إيصال تشاركه أو تلصقه. يتم ذلك على هذا الجهاز. لا يحتفظ التطبيق بالنص، ولا يفتح أي عنوان من الرمز، ولا يرسل شيئًا إلى أي مكان.</string>
+</resources>
