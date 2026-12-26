@@ -226,6 +226,22 @@ class AlertViewModelsTest {
     }
 
     @Test
+    fun `a question that waits for the end of a tour is not lost`() = runTest(dispatcher) {
+        every { notifier.isAllowed() } returns false
+        setCard(dueDay = null)
+        val first = question()
+        advanceUntilIdle()
+        setCard(dueDay = 20)
+        advanceUntilIdle()
+        assertThat(first.isToAsk.value).isTrue()
+        // The app is closed before the tour was over
+        first.viewModelScope.cancel()
+        val second = question()
+        advanceUntilIdle()
+        assertThat(second.isToAsk.value || !alerts.wasAsked()).isTrue()
+    }
+
+    @Test
     fun `whoever wants to be told only in the app is not asked`() = runTest(dispatcher) {
         every { notifier.isAllowed() } returns false
         settings.update { it.copy(card = CardReminderPlan(kind = AlertKind.IN_APP)) }

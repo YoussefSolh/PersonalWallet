@@ -1,0 +1,8 @@
+testDebugUnitTest
+--continue
+--tests
+*MoreToursTest
+--tests
+*AlertViewModelsTest
+--tests
+*GuideHostTest
