@@ -20,24 +20,24 @@
     <string name="circle_ended">Terminé</string>
     <string name="circle_stopped">Arrêté le %1$s</string>
     <string name="circle_each">%1$s pour une part entière</string>
-    <string name="circle_my_turn">Votre tour : n° %1$s, le %2$s</string>
+    <string name="circle_my_turn">Votre tour\u00a0: n° %1$s, le %2$s</string>
     <string name="circle_turn_not_decided">Votre tour n\'est pas encore décidé.</string>
     <string name="circle_you_get">Vous recevrez %1$s</string>
     <string name="circle_comes_back">Vous avez versé %1$s de plus que ce que vous avez reçu. Cette somme vous reviendra.</string>
     <string name="circle_still_owed">Vous avez reçu %1$s de plus que ce que vous avez versé. Il vous reste à verser cette somme.</string>
     <string name="circle_even">Vous avez versé autant que vous avez reçu.</string>
-    <string name="circle_open_back">Reste à régler : vous avez versé %1$s de plus que ce que vous avez reçu.</string>
-    <string name="circle_open_owed">Reste à régler : vous avez reçu %1$s de plus que ce que vous avez versé.</string>
+    <string name="circle_open_back">Reste à régler\u00a0: vous avez versé %1$s de plus que ce que vous avez reçu.</string>
+    <string name="circle_open_owed">Reste à régler\u00a0: vous avez reçu %1$s de plus que ce que vous avez versé.</string>
     <string name="circle_given_up_back">Réglé. Vous n\'avez pas récupéré %1$s.</string>
     <string name="circle_given_up_owed">Réglé. Vous n\'avez pas versé %1$s.</string>
 
     <!-- What is due, and the buttons for it -->
-    <string name="circle_to_pay">À verser : %1$s</string>
-    <string name="circle_to_get">Vous recevez : %1$s</string>
-    <string name="circle_list_open">Tous n\'ont pas encore payé : il manque %1$s</string>
+    <string name="circle_to_pay">À verser\u00a0: %1$s</string>
+    <string name="circle_to_get">Vous recevez\u00a0: %1$s</string>
+    <string name="circle_list_open">Tous n\'ont pas encore payé\u00a0: il manque %1$s</string>
     <string name="circle_paid">J\'ai versé</string>
     <string name="circle_got">J\'ai reçu l\'argent</string>
-    <string name="circle_payment_hint">Reste : %1$s</string>
+    <string name="circle_payment_hint">Reste\u00a0: %1$s</string>
     <string name="circle_too_much">Il ne reste pas plus de %1$s.</string>
     <string name="circle_nothing_open">Il n\'y a plus rien à noter ici.</string>
     <string name="circle_kept_back_title">Mon versement de ce tour a été déduit</string>
@@ -50,7 +50,7 @@
     <string name="circle_history_got">Reçu</string>
     <string name="circle_my_payments">Vos paiements</string>
     <string name="circle_take_back">Retirer</string>
-    <string name="circle_take_back_title">Retirer ce paiement ?</string>
+    <string name="circle_take_back_title">Retirer ce paiement\u00a0?</string>
     <string name="circle_take_back_message">Il comptera de nouveau comme à régler.</string>
     <string name="circle_take_back_wallet">Il comptera de nouveau comme à régler, et votre portefeuille retrouvera le solde qu\'il aurait sans lui.</string>
     <string name="circle_taken_back">Paiement retiré</string>
@@ -58,16 +58,16 @@
     <!-- The list of the one who keeps it for all -->
     <string name="circle_list_title">Qui a payé</string>
     <string name="circle_list_note">Ce que versent les autres n\'est pas votre argent, même tant que vous le gardez. Vos portefeuilles n\'en tiennent pas compte.</string>
-    <string name="circle_gets">Reçoit l\'argent : %1$s</string>
+    <string name="circle_gets">Reçoit l\'argent\u00a0: %1$s</string>
     <string name="circle_gets_nobody">Personne n\'a encore ce tour.</string>
     <string name="circle_hand_over">Marquer comme remis</string>
     <string name="circle_handed_over">Remis le %1$s</string>
     <string name="circle_handed_over_notice">Remise enregistrée</string>
     <string name="circle_has_paid">Noter payé</string>
-    <string name="cd_circle_mark_paid">Noter payé : %1$s</string>
+    <string name="cd_circle_mark_paid">Noter payé\u00a0: %1$s</string>
     <string name="circle_all_others_paid">Noter tous les autres comme payés</string>
     <string name="circle_paid_on">Payé le %1$s</string>
-    <string name="circle_not_paid">Pas encore payé : %1$s</string>
+    <string name="circle_not_paid">Pas encore payé\u00a0: %1$s</string>
     <string name="circle_correct_title">Mode de paiement</string>
     <string name="circle_method_none">Non noté</string>
     <string name="circle_method_cash">Espèces</string>
@@ -80,9 +80,9 @@
 
     <!-- The message of the organiser. It speaks of nobody as "you" or "I", because the whole group reads it -->
     <string name="circle_message_organiser">Organisation</string>
-    <string name="circle_message_share">Part entière : %1$s</string>
-    <string name="circle_message_open">Pas encore payé :</string>
-    <string name="circle_message_paid">Payé :</string>
+    <string name="circle_message_share">Part entière\u00a0: %1$s</string>
+    <string name="circle_message_open">Pas encore payé\u00a0:</string>
+    <string name="circle_message_paid">Payé\u00a0:</string>
     <string name="circle_all_paid">Tout le monde a payé.</string>
 
     <!-- Turns -->
@@ -92,14 +92,14 @@
     <string name="circle_turn_on">Tour %1$s · %2$s</string>
     <string name="circle_turn_open">Pas encore décidé</string>
     <string name="circle_change_turn">Changer de tour</string>
-    <string name="circle_change_title">Nouveau tour pour : %1$s</string>
-    <string name="circle_exchange_with">En échange avec : %1$s</string>
+    <string name="circle_change_title">Nouveau tour pour\u00a0: %1$s</string>
+    <string name="circle_exchange_with">En échange avec\u00a0: %1$s</string>
     <string name="circle_turn_changed">Tour modifié</string>
     <string name="circle_move_failed">Impossible de changer le tour.</string>
 
     <!-- When a group stops early, and deleting it -->
     <string name="circle_stop">Le groupe s\'est arrêté</string>
-    <string name="circle_stop_title">Le groupe s\'est-il arrêté ?</string>
+    <string name="circle_stop_title">Le groupe s\'est-il arrêté\u00a0?</string>
     <string name="circle_stop_message">L\'application ne demandera plus de versements. Ce qui reste dû le demeure jusqu\'à ce que vous le notiez comme payé ou que vous le clôturiez.</string>
     <string name="circle_stop_confirm">Il s\'est arrêté</string>
     <string name="circle_stopped_notice">Groupe arrêté</string>
@@ -111,7 +111,7 @@
     <string name="circle_settled_notice">Clôturé</string>
     <string name="circle_unsettle">Le compter de nouveau</string>
     <string name="circle_delete">Supprimer le groupe</string>
-    <string name="circle_delete_title">Supprimer ce groupe ?</string>
+    <string name="circle_delete_title">Supprimer ce groupe\u00a0?</string>
     <string name="circle_delete_message">Le groupe et ses paiements sont supprimés, et les portefeuilles concernés retrouvent le solde qu\'ils auraient sans lui. Un groupe terminé peut très bien être conservé.</string>
     <string name="circle_delete_failed">Impossible de supprimer le groupe.</string>
 
@@ -137,7 +137,7 @@
     <string name="circle_add_me">Vous ajouter</string>
     <string name="circle_add_my_share">Une autre part pour vous</string>
     <string name="circle_my_name_label">Votre nom dans la liste</string>
-    <string name="cd_circle_remove_share">Retirer la part : %1$s</string>
+    <string name="cd_circle_remove_share">Retirer la part\u00a0: %1$s</string>
     <string name="circle_note_label">Note (facultatif)</string>
     <string name="error_circle_name">Donnez un nom au groupe.</string>
     <string name="error_circle_half">Ce montant ne se divise pas en deux moitiés.</string>
@@ -149,8 +149,8 @@
     <string name="error_circle_place">Un tour a plus d\'une part entière, ou un tour vient après le dernier.</string>
 
     <!-- Notifications and the bell. %1$s is the name of the group, %2$s an amount -->
-    <string name="notify_circle_pay">%1$s : verser %2$s</string>
-    <string name="notify_circle_got">%1$s : c\'est votre tour de recevoir %2$s</string>
-    <string name="notify_circle_list">%1$s : %2$s pas encore payés</string>
+    <string name="notify_circle_pay">%1$s\u00a0: verser %2$s</string>
+    <string name="notify_circle_got">%1$s\u00a0: c\'est votre tour de recevoir %2$s</string>
+    <string name="notify_circle_list">%1$s\u00a0: %2$s pas encore payés</string>
     <string name="notify_locked_circle">Une échéance dans un groupe d\'épargne</string>
 </resources>

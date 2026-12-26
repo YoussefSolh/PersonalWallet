@@ -12,10 +12,13 @@ import com.youssefsolh.personalwallet.domain.repository.CircleRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 
 @Singleton
 class CircleRepositoryImpl @Inject constructor(
@@ -23,12 +26,17 @@ class CircleRepositoryImpl @Inject constructor(
     private val owner: DataOwner,
     private val transactionRunner: TransactionRunner
 ) : CircleRepository {
+    @OptIn(ExperimentalCoroutinesApi::class)
     override fun observeAll(): Flow<List<CircleWithDetails>> = flow {
         val userId = owner.id()
-        emitAll(combine(dao.getCircles(userId), dao.getMembers(userId), dao.getPayments(userId)) { circles, members, payments ->
-            val membersByCircle = members.map { it.toDomain() }.groupBy { it.circleId }
-            val paymentsByCircle = payments.map { it.toDomain() }.groupBy { it.circleId }
-            circles.map { CircleWithDetails(it.toDomain(), membersByCircle[it.id].orEmpty(), paymentsByCircle[it.id].orEmpty()) }
+        emitAll(dao.getCircles(userId).flatMapLatest { circles ->
+            // Most people have none, and Home asks for them each time it is opened
+            if (circles.isEmpty()) return@flatMapLatest flowOf(emptyList())
+            combine(dao.getMembers(userId), dao.getPayments(userId)) { members, payments ->
+                val membersByCircle = members.map { it.toDomain() }.groupBy { it.circleId }
+                val paymentsByCircle = payments.map { it.toDomain() }.groupBy { it.circleId }
+                circles.map { CircleWithDetails(it.toDomain(), membersByCircle[it.id].orEmpty(), paymentsByCircle[it.id].orEmpty()) }
+            }
         })
     }
 
