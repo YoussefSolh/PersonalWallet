@@ -44,6 +44,7 @@ class ReminderSettingsStore(private val store: DataStore<Preferences>, vault: Ke
             stored[DAYS_BEFORE] = changed.daysBefore
             stored[ADDED] = changed.added
             stored[LOW_BALANCE] = changed.lowBalance
+            stored[RUNS_SHORT] = changed.runsShort
             stored[EVENING] = changed.evening
             stored[MORNING_TIME] = changed.morningTime
             stored[EVENING_TIME] = changed.eveningTime
@@ -59,6 +60,8 @@ class ReminderSettingsStore(private val store: DataStore<Preferences>, vault: Ke
             daysBefore = stored[DAYS_BEFORE]?.takeIf { it in ReminderSettings.DAYS_BEFORE } ?: default.daysBefore,
             added = stored[ADDED] ?: default.added,
             lowBalance = stored[LOW_BALANCE] ?: default.lowBalance,
+            // Who wants to hear of no low balance has said so before there was a warning
+            runsShort = stored[RUNS_SHORT] ?: stored[LOW_BALANCE] ?: default.runsShort,
             evening = stored[EVENING] ?: default.evening,
             morningTime = stored[MORNING_TIME]?.takeIf { it in ReminderSettings.MINUTES_OF_DAY } ?: default.morningTime,
             eveningTime = stored[EVENING_TIME]?.takeIf { it in ReminderSettings.MINUTES_OF_DAY } ?: default.eveningTime
@@ -133,6 +136,7 @@ class ReminderSettingsStore(private val store: DataStore<Preferences>, vault: Ke
         val DAYS_BEFORE = intPreferencesKey("reminders_days_before")
         val ADDED = booleanPreferencesKey("reminders_added")
         val LOW_BALANCE = booleanPreferencesKey("reminders_low_balance")
+        val RUNS_SHORT = booleanPreferencesKey("reminders_runs_short")
         val EVENING = booleanPreferencesKey("reminders_evening")
         val MORNING_TIME = intPreferencesKey("reminders_morning_time")
         val EVENING_TIME = intPreferencesKey("reminders_evening_time")

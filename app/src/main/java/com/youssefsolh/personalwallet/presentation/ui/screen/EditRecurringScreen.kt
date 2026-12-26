@@ -43,6 +43,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.presentation.cards.InstalmentFacts
 import com.youssefsolh.personalwallet.presentation.planning.rememberNotificationPermission
+import com.youssefsolh.personalwallet.presentation.subscriptions.SubscriptionFields
 import com.youssefsolh.personalwallet.presentation.times.TimesField
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryDialog
@@ -77,6 +78,8 @@ class EditRecurringActions(
     val onFrequencySelected: (RecurrenceFrequency) -> Unit = {},
     val onDatePicked: (pickerMillis: Long) -> Unit = {},
     val onAsksFirstChanged: (Boolean) -> Unit = {},
+    val onSubscriptionChanged: (Boolean) -> Unit = {},
+    val onTrialPicked: (pickerMillis: Long?) -> Unit = {},
     val onEndPicked: (pickerMillis: Long?) -> Unit = {},
     val onTimesChanged: (String) -> Unit = {},
     val onPausedChanged: (Boolean) -> Unit = {},
@@ -116,6 +119,8 @@ fun EditRecurringScreen(
                 // Who wants to be asked wants to be told when it is time
                 if (asksFirst) scope.launch { if (viewModel.remindsOfBills()) askPermission() }
             },
+            onSubscriptionChanged = viewModel::onSubscriptionChanged,
+            onTrialPicked = viewModel::onTrialPicked,
             onEndPicked = viewModel::onEndPicked,
             onTimesChanged = viewModel::onTimesChanged,
             onPausedChanged = viewModel::onPausedChanged,
@@ -253,6 +258,9 @@ fun EditRecurringContent(state: EditRecurringUiState, actions: EditRecurringActi
                 checked = state.asksFirst,
                 onCheckedChange = actions.onAsksFirstChanged
             )
+            if (state.canBeSubscription) {
+                SubscriptionFields(state.isSubscription, state.trialEndsOn, state.nextDate, actions.onSubscriptionChanged, actions.onTrialPicked)
+            }
         }
         if (state.isEditMode) {
             Row(

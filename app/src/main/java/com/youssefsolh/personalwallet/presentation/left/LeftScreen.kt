@@ -299,23 +299,27 @@ private fun PlannedLine(planned: PlannedMoney, left: LeftUntilPayDay, amount: St
     notes = plannedNotes(planned, left.today, left.currency),
     amount = amount,
     onClick = { onOpen(planned.route(left.today)) },
-    leading = {
-        val category = when (val source = planned.source) {
-            is PlannedMoney.Source.Rule -> source.category
-            is PlannedMoney.Source.Entry -> source.category
-            is PlannedMoney.Source.Debt, is PlannedMoney.Source.Card -> null
-        }
-        val icon = category?.icon ?: when (planned.source) {
-            is PlannedMoney.Source.Debt -> "🤝"
-            is PlannedMoney.Source.Card -> "💳"
-            else -> "💰"
-        }
-        CategoryAvatar(icon = icon, colorHex = category?.color, size = 36.dp)
-    }
+    leading = { PlannedIcon(planned) }
 )
 
+@Composable
+internal fun PlannedIcon(planned: PlannedMoney) {
+    val category = when (val source = planned.source) {
+        is PlannedMoney.Source.Rule -> source.category
+        is PlannedMoney.Source.Entry -> source.category
+        is PlannedMoney.Source.Debt, is PlannedMoney.Source.Card, is PlannedMoney.Source.Item -> null
+    }
+    val icon = category?.icon ?: when (val source = planned.source) {
+        is PlannedMoney.Source.Debt -> "🤝"
+        is PlannedMoney.Source.Card -> "💳"
+        is PlannedMoney.Source.Item -> source.item.icon
+        else -> "💰"
+    }
+    CategoryAvatar(icon = icon, colorHex = category?.color, size = 36.dp)
+}
+
 /** Where it can be changed. What was due and has not been added can be added or skipped. */
-private fun PlannedMoney.route(today: Long): Any = when (val source = source) {
+internal fun PlannedMoney.route(today: Long): Any = when (val source = source) {
     is PlannedMoney.Source.Rule ->
         if (days.first() <= today) BillRoute(source.rule.id) else EditRecurringRoute(source.rule.id)
     is PlannedMoney.Source.Entry -> with(source.transaction) {
@@ -327,6 +331,7 @@ private fun PlannedMoney.route(today: Long): Any = when (val source = source) {
     }
     is PlannedMoney.Source.Debt -> PersonDebtRoute(source.debt.id)
     is PlannedMoney.Source.Card -> WalletDetailRoute(source.card.id)
+    is PlannedMoney.Source.Item -> source.item.destination
 }
 
 private val PlannedMoney.key: String
@@ -335,6 +340,7 @@ private val PlannedMoney.key: String
         is PlannedMoney.Source.Entry -> "entry-" + source.transaction.id
         is PlannedMoney.Source.Debt -> "debt-" + source.debt.id
         is PlannedMoney.Source.Card -> "card-" + source.card.id + "-" + source.bill?.closingDay
+        is PlannedMoney.Source.Item -> "item-" + source.item.key
     }
 
 /** What is taken away, with a minus in front. */

@@ -4,6 +4,7 @@ import com.youssefsolh.personalwallet.domain.left.everyDay
 import com.youssefsolh.personalwallet.domain.model.Forecast
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.planned.PlannedItems
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.ForecastSettings
 import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
@@ -33,7 +34,8 @@ class ObserveForecastUseCase @Inject constructor(
     private val debtRepository: PersonDebtRepository,
     private val transactionRepository: TransactionRepository,
     private val getPeriods: GetPeriodsUseCase,
-    private val settings: ForecastSettings
+    private val settings: ForecastSettings,
+    private val plannedItems: PlannedItems = PlannedItems.NONE
 ) {
     @OptIn(ExperimentalCoroutinesApi::class)
     operator fun invoke(now: () -> Long = System::currentTimeMillis): Flow<Forecast> = everyDay(now)
@@ -51,8 +53,9 @@ class ObserveForecastUseCase @Inject constructor(
         ) { wallets, currencies, rules, debts -> ForecastSources(moment, Periods(), wallets, currencies, rules, debts) },
         transactionRepository.search(TransactionFilter(start = LocalDays.start(LocalDays.number(moment) + 1))),
         getPeriods.observe(),
-        settings.isEstimateCounted
-    ) { sources, later, periods, isCounted -> sources.copy(later = later, periods = periods, isEstimateCounted = isCounted) }
+        settings.isEstimateCounted,
+        plannedItems.observe({ moment }, until = LocalDays.number(moment) + LONGEST)
+    ) { sources, later, periods, isCounted, items -> sources.copy(later = later, periods = periods, isEstimateCounted = isCounted, items = items) }
 
     private suspend fun withPast(sources: ForecastSources): ForecastSources {
         val months = ForecastCalculator.pastMonths(sources.now, sources.periods)
@@ -64,5 +67,10 @@ class ObserveForecastUseCase @Inject constructor(
             spent = transactionRepository.search(spent).first(),
             hasEarlier = transactionRepository.search(earlier, limit = 1).first().isNotEmpty()
         )
+    }
+
+    private companion object {
+        /** The rest of a month and twelve more. */
+        const val LONGEST = 13 * 31L
     }
 }

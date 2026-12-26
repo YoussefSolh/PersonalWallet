@@ -147,7 +147,7 @@ class BillViewModel @Inject constructor(
 
     private fun announceAdded(row: RecurringRow, index: Int, added: Transaction) = savedEntries.announce(
         savedEntryText(added, row.category, row.ownWallet, row.toWallet),
-        Undo { undoAddedBill(row.rule.id, index, added, now()).getOrDefault(false) }
+        Undo { undoAddedBill(row.rule.id, index, added, now(), before = row.rule).getOrDefault(false) }
     )
 
     fun skip() {
