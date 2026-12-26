@@ -4,8 +4,8 @@
     <string name="worth_line">Argent et biens réunis, moins ce que vous devez</string>
     <string name="worth_load_failed">Impossible de tout additionner.</string>
     <string name="worth_total">En tout aujourd\'hui</string>
-    <string name="worth_own_sum">Vous avez : %1$s</string>
-    <string name="worth_owe_sum">Vous devez : %1$s</string>
+    <string name="worth_own_sum">Vous avez : %1$s</string>
+    <string name="worth_owe_sum">Vous devez : %1$s</string>
     <string name="worth_own">Ce que vous avez</string>
     <string name="worth_owe">Ce que vous devez</string>
     <string name="worth_line_title">Son évolution</string>
@@ -25,8 +25,8 @@
     <string name="worth_kind_loan">Prêt</string>
     <string name="worth_add">Ajouter un bien</string>
     <string name="worth_edit">Modifier</string>
-    <string name="worth_name_label">De quoi s\'agit-il ?</string>
-    <string name="worth_name_hint">Par exemple : Voiture, Collier</string>
+    <string name="worth_name_label">De quoi s\'agit-il ?</string>
+    <string name="worth_name_hint">Par exemple : Voiture, Collier</string>
     <string name="worth_thing_gold">Or</string>
     <string name="worth_thing_car">Véhicule</string>
     <string name="worth_thing_property">Immobilier</string>
@@ -36,7 +36,7 @@
     <string name="worth_value_hint">Ce que vous pensez en obtenir au total. Une estimation suffit.</string>
     <string name="worth_quantity_label">Quantité (facultatif)</string>
     <string name="worth_unit_label">Unité (facultatif)</string>
-    <string name="worth_unit_hint">Par exemple : grammes, actions</string>
+    <string name="worth_unit_hint">Par exemple : grammes, actions</string>
     <string name="worth_note_label">Note (facultatif)</string>
     <string name="worth_save_failed">Impossible d\'enregistrer. Rien n\'a été modifié.</string>
     <string name="worth_value_new">Saisir une nouvelle valeur</string>
