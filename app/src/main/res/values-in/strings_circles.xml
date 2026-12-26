@@ -143,6 +143,7 @@
     <string name="error_circle_half">Jumlah ini tidak dapat dibagi dua sama besar.</string>
     <string name="error_circle_rounds">Masukkan angka dari %1$s sampai %2$s.</string>
     <string name="error_circle_rounds_paid">Putaran %1$s sudah memiliki pembayaran.</string>
+    <string name="error_circle_rounds_handed">Seseorang sudah menerima uang untuk %1$s putaran.</string>
     <string name="error_circle_no_share">Tambahkan setidaknya satu bagian.</string>
     <string name="error_circle_unnamed">Ada orang dalam daftar yang belum diberi nama.</string>
     <string name="error_circle_too_many">Jumlah bagian lebih banyak daripada putaran.</string>
