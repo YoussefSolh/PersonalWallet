@@ -6,6 +6,8 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.asAccount
 import com.youssefsolh.personalwallet.domain.model.asCard
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
+import com.youssefsolh.personalwallet.domain.util.LocalDays
+import com.youssefsolh.personalwallet.domain.util.watchedSince
 import java.math.BigDecimal
 import java.util.UUID
 import javax.inject.Inject
@@ -35,7 +37,7 @@ class CreateWalletUseCase @Inject constructor(
         walletRepository.insertWallet(
             when {
                 card != null -> wallet.asCard(card)
-                account != null -> wallet.asAccount(account)
+                account != null -> wallet.asAccount(account).watchedSince(LocalDays.number(wallet.createdAt), before = null)
                 else -> wallet
             }
         )

@@ -37,6 +37,8 @@
     <string name="interest_next">अगला ब्याज, %1$s को</string>
     <string name="interest_about">लगभग %1$s</string>
     <string name="interest_enter">ब्याज दर्ज करें</string>
+    <string name="interest_is_there">पहले ही दर्ज है</string>
+    <string name="interest_settled">%1$s का ब्याज खाते में पहले से है</string>
     <string name="interest_explained">लगभग, टैक्स से पहले। आपका बैंक अलग तरह से गिन सकता है। ऐप हर दिन के अंत का बैलेंस लेकर दर से गुणा करता है और 365 से भाग देता है।</string>
     <string name="debit_card_title">डेबिट कार्ड</string>
     <string name="debit_cards_title">डेबिट कार्ड</string>

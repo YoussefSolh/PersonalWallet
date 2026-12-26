@@ -15,7 +15,9 @@ data class SavedEntry(
     /** As it was stored before; null when it is new. */
     val previous: Transaction? = null,
     /** The fee it had before. */
-    val previousFee: Transaction? = null
+    val previousFee: Transaction? = null,
+    /** The interest that was settled with it. */
+    val answered: AnsweredInterest? = null
 )
 
 /**
@@ -56,6 +58,7 @@ class UndoSavedEntryUseCase @Inject constructor(
                 // Deleted in the meantime: then there is nothing left to undo
                 stored != null -> deleteTransactionUseCase(stored).onFailure { throw it }
             }
+            saved.answered?.let { balanceUpdater.askForInterest(it) }
         }
     }
 }

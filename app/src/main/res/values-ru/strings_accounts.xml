@@ -37,6 +37,8 @@
     <string name="interest_next">Следующие проценты, %1$s</string>
     <string name="interest_about">Примерно %1$s</string>
     <string name="interest_enter">Внести проценты</string>
+    <string name="interest_is_there">Уже внесено</string>
+    <string name="interest_settled">Проценты за %1$s уже на счёте</string>
     <string name="interest_explained">Примерно, до вычета налогов. Банк может считать иначе. Приложение берёт остаток на конец каждого дня, умножает на ставку и делит на 365.</string>
     <string name="debit_card_title">Дебетовая карта</string>
     <string name="debit_cards_title">Дебетовые карты</string>

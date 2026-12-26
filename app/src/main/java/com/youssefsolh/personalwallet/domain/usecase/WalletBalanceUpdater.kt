@@ -153,6 +153,9 @@ class WalletBalanceUpdater @Inject constructor(
         return result
     }
 
+    suspend fun settleInterest(answered: AnsweredInterest) = walletRepository.settle(answered)
+    suspend fun askForInterest(answered: AnsweredInterest) = walletRepository.ask(answered)
+
     suspend fun apply(transaction: Transaction) = adjust(transaction, sign = BigDecimal.ONE)
 
     suspend fun reverse(transaction: Transaction) = adjust(transaction, sign = BigDecimal.ONE.negate())

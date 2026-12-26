@@ -17,6 +17,7 @@ internal object Migration12To13 : Migration(12, 13) {
             "ALTER TABLE wallets ADD COLUMN interestEvery TEXT",
             "ALTER TABLE wallets ADD COLUMN interestDay INTEGER",
             "ALTER TABLE wallets ADD COLUMN interestMonth INTEGER",
+            "ALTER TABLE wallets ADD COLUMN interestSettledUntil INTEGER",
             "ALTER TABLE wallets ADD COLUMN isEveryday INTEGER NOT NULL DEFAULT 1",
             "ALTER TABLE wallets ADD COLUMN lowBalance TEXT",
             "ALTER TABLE wallets ADD COLUMN cardReminders TEXT",

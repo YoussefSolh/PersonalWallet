@@ -10,6 +10,7 @@ import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionPart
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.usecase.AnsweredInterest
 import com.youssefsolh.personalwallet.domain.usecase.SavedEntry
 import com.youssefsolh.personalwallet.domain.util.PaymentPlanner
 import com.youssefsolh.personalwallet.domain.util.personKey
@@ -96,8 +97,8 @@ private fun Transaction.effectOn(walletId: String): BigDecimal {
     return arrives - leaves
 }
 
-suspend fun Person.offerUndo(entryId: String, before: Books, previous: Transaction?, previousFee: Transaction? = null) {
-    val saved = SavedEntry(app.transactions.getTransactionById(entryId)!!, previous, previousFee)
+suspend fun Person.offerUndo(entryId: String, before: Books, previous: Transaction?, previousFee: Transaction? = null, answered: AnsweredInterest? = null) {
+    val saved = SavedEntry(app.transactions.getTransactionById(entryId)!!, previous, previousFee, answered)
     fun refusal(books: Books): DomainError? {
         val row = books.entries.firstOrNull { it["id"] == entryId }
         val changes = when {

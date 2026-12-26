@@ -37,6 +37,8 @@
     <string name="interest_next">Bunga berikutnya, pada %1$s</string>
     <string name="interest_about">Sekitar %1$s</string>
     <string name="interest_enter">Catat bunganya</string>
+    <string name="interest_is_there">Sudah dicatat</string>
+    <string name="interest_settled">Bunga %1$s sudah ada di rekening</string>
     <string name="interest_explained">Perkiraan, sebelum pajak. Bank Anda mungkin menghitung dengan cara lain. Aplikasi mengambil saldo di akhir setiap hari, dikali suku bunga, dibagi 365.</string>
     <string name="debit_card_title">Kartu debit</string>
     <string name="debit_cards_title">Kartu debit</string>

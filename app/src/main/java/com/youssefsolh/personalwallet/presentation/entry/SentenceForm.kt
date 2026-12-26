@@ -20,6 +20,7 @@ import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.domain.util.cutTo
 import com.youssefsolh.personalwallet.domain.util.everyday
 import com.youssefsolh.personalwallet.domain.util.forSearch
+import com.youssefsolh.personalwallet.domain.util.isCard
 import com.youssefsolh.personalwallet.domain.util.tidyTags
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
@@ -121,16 +122,20 @@ private fun AddTransactionUiState.namedCards(): List<NamedWallet> = debitCards.m
 }
 
 /**
- * The account that was named, and the card if it was one. A card that pays from two accounts is there twice with the same
- * name: then it is the one in the currency that was said, or else that of the wallet on the form.
+ * The wallet that was named, or the account of a debit card with the card. A wallet and a card can have the same name,
+ * because some people had made a wallet for their card before there were any. Then it is the card. When a credit card is
+ * called that as well, nobody can tell, and the form keeps its wallet. A card that pays from two accounts is there twice:
+ * then it is the one in the currency that was said, or else that of the wallet on the form.
  */
 private fun AddTransactionUiState.paidWith(read: ReadSentence): Pair<String?, DebitCard?> {
-    val named = read.walletId?.removePrefix(CARD)?.takeIf { it != read.walletId }?.let { id -> debitCards.find { it.id == id } }
-        ?: return read.walletId to null
-    val same = debitCards.filter { it.name.forSearch() == named.name.forSearch() }
+    val id = read.walletId ?: return null to null
+    val named = debitCards.find { CARD + it.id == id }?.name ?: allWallets.find { it.id == id }?.name ?: return id to null
+    val same = debitCards.filter { it.name.forSearch() == named.forSearch() }
+    if (same.isEmpty()) return id to null
+    if (allWallets.any { it.isCard && it.name.forSearch() == named.forSearch() }) return null to null
     val card = same.firstOrNull { card -> read.currency != null && allWallets.any { it.id == card.walletId && it.currency == read.currency } }
         ?: same.firstOrNull { it.walletId == sourceWalletId }
-        ?: named
+        ?: same.first()
     return card.walletId to card
 }
 
@@ -138,7 +143,7 @@ private fun AddTransactionUiState.paidWith(read: ReadSentence): Pair<String?, De
 internal fun AddTransactionUiState.whatElse(read: ReadSentence): UiText? = when {
     read.otherKind == OtherKind.DEBT -> uiText(R.string.sentence_is_debt, uiText(R.string.debts_title))
     // Money only gets into savings, and out again, by a transfer
-    read.otherKind == OtherKind.TRANSFER || read.walletId != null && allWallets.everyday().none { it.id == paidWith(read).first } ->
+    read.otherKind == OtherKind.TRANSFER || paidWith(read).first?.let { id -> allWallets.everyday().none { it.id == id } } == true ->
         uiText(R.string.sentence_is_transfer, uiText(R.string.type_transfer))
     else -> null
 }
@@ -197,6 +202,7 @@ internal fun AddTransactionUiState.filledWith(read: ReadSentence, categoryId: St
             description = form.byHand.description || description.isNotEmpty(),
             category = form.byHand.category || category != null,
             wallet = form.byHand.wallet || SentencePart.WALLET in understood,
+            card = if (wallet?.id == walletId) card != null else form.byHand.card,
             date = byHand.date || read.day != null
         ),
         sentence = null,

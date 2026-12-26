@@ -44,6 +44,9 @@
     <string name="interest_next">Next interest, on %1$s</string>
     <string name="interest_about">About %1$s</string>
     <string name="interest_enter">Enter the interest</string>
+    <!-- The button for interest that needs no entry, and what the app says then. %1$s is a date -->
+    <string name="interest_is_there">Already entered</string>
+    <string name="interest_settled">Interest of %1$s: already in the account</string>
     <string name="interest_explained">About, before tax. Your bank may count differently. The app takes the balance at the end of each day, times the rate, divided by 365.</string>
 
     <!-- A debit card belongs to an account and has no money of its own. In debit_card_of_account, %1$s is the account and %2$s the card -->

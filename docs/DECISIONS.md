@@ -138,8 +138,12 @@ fine, but it should be made on purpose.
 - **Nothing before the day the account was added counts**, because the app does not know it. So the first time is often too little.
 - **Without a rate there is nothing**: no estimate and nothing to enter. How often and on which day is only asked once there is one.
 - **The app never books interest by itself.** It offers the form, filled in, and the bank knows the right amount.
-- **It counts as entered when there is income in the category "Interest"** in this account, from a week before its day until a week
-  before the next one. Only the last time is offered: somebody who was away for months corrects the balance.
+- **Only interest after the day the rate was entered is asked for.** What came before is in the account already, under whatever
+  category, and nobody should enter it twice. The app stores until which day interest is settled.
+- **Three things settle it**: saving the form that the app has filled in, whatever the user made of it; income in the category
+  "Interest" in this account, from a week before its day until a week before the next one; and "Already entered". Home, the
+  notifications and the page of the account all go by the same day, and undoing takes it back. Only the last time is offered:
+  somebody who was away for months corrects the balance.
 
 ## Credit cards and instalments
 

@@ -37,6 +37,8 @@
     <string name="interest_next">Próximos intereses, el %1$s</string>
     <string name="interest_about">Unos %1$s</string>
     <string name="interest_enter">Registrar los intereses</string>
+    <string name="interest_is_there">Ya está registrado</string>
+    <string name="interest_settled">Intereses del %1$s: ya están en la cuenta</string>
     <string name="interest_explained">Aproximado, antes de impuestos. Tu banco puede calcularlo de otra forma. La app toma el saldo al final de cada día, por la tasa, dividido entre 365.</string>
     <string name="debit_card_title">Tarjeta de débito</string>
     <string name="debit_cards_title">Tarjetas de débito</string>

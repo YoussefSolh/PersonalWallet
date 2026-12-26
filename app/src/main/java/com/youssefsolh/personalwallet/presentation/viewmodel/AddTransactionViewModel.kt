@@ -26,6 +26,7 @@ import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.DebitCardRepository
 import com.youssefsolh.personalwallet.domain.sentence.SentenceReader
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
+import com.youssefsolh.personalwallet.domain.usecase.AnsweredInterest
 import com.youssefsolh.personalwallet.domain.usecase.FindDescriptionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
@@ -190,6 +191,9 @@ class AddTransactionViewModel @Inject constructor(
     private val typedDescription = MutableStateFlow("")
     private var started = false
 
+    /** The account and the day of interest that the app has asked for with this form. */
+    private var interest: Pair<String, Long>? = null
+
     /**
      * Starts the form: empty, as a copy of [repeatId], or with [transactionId] to edit it. An
      * empty one is for [type], and for [walletId] when it was opened from a wallet. With a
@@ -213,6 +217,7 @@ class AddTransactionViewModel @Inject constructor(
         val isKeptCopy = last != null && editedId == null && (repeatId != null || transactionId != null)
         val firstType = type ?: TransactionType.EXPENSE
         val openedFrom = walletId.takeIf { repeatId == null && transactionId == null }
+        interest = prepared?.takeIf { it.isInterest }?.day?.let { day -> openedFrom?.let { it to day } }
         selectedType.value = firstType
         form.filledIn {
             _uiState.update {
@@ -230,7 +235,8 @@ class AddTransactionViewModel @Inject constructor(
                         amount = foundAmount != null || prepared?.amount != null,
                         category = prepared?.categoryId != null,
                         wallet = openedFrom != null,
-                        date = prepared?.day != null
+                        date = prepared?.day != null,
+                        card = prepared?.debitCardId != null
                     ),
                     isEditMode = editedId != null,
                     isLoading = editedId != null || repeatId != null || isKeptCopy
@@ -404,7 +410,7 @@ class AddTransactionViewModel @Inject constructor(
             debitCardId = transaction.debitCardId,
             destinationWalletId = transaction.toWalletId.takeIf { isTransfer },
             tags = transaction.tags,
-            byHand = ByHand(amount = true, description = true, category = true, wallet = true)
+            byHand = ByHand(amount = true, description = true, category = true, wallet = true, card = transaction.debitCardId != null)
         )
     }
 
@@ -582,7 +588,7 @@ class AddTransactionViewModel @Inject constructor(
             debitCardId = card?.id,
             // Choosing the destination as the source swaps the two
             destinationWalletId = if (wallet.id == it.destinationWallet?.id) it.sourceWalletId else it.destinationWalletId,
-            byHand = it.byHand.copy(wallet = true),
+            byHand = it.byHand.copy(wallet = true, card = card != null),
             destinationError = null,
             // It was an amount in another currency, or for another one
             receivedInput = it.receivedInput.takeIf { _ -> wallet.id == it.sourceWalletId },
@@ -721,6 +727,8 @@ class AddTransactionViewModel @Inject constructor(
             buyInInstalments(entered, months, decimals)
             return
         }
+        val answers = interest.takeIf { existing == null }
+            ?.let { (accountId, day) -> AnsweredInterest(accountId, day, state.allWallets.find { it.id == accountId }?.interestSettledUntil) }
         viewModelScope.launch {
             // For undoing it: what is stored now, not what was there when the form was opened
             val previous = existing?.let { storedNow(it) }
@@ -728,7 +736,7 @@ class AddTransactionViewModel @Inject constructor(
             // Zero takes one away, and is only said about a transfer that has one
             val cost = fee.value.takeIf { it.signum() > 0 || previousFee != null }
             val result = if (existing == null) {
-                addTransactionUseCase(entered, cost)
+                addTransactionUseCase(entered, cost, answers)
             } else {
                 updateTransactionUseCase(existing, entered, cost, arrived)
             }
@@ -739,7 +747,7 @@ class AddTransactionViewModel @Inject constructor(
                             entered, state.findCategory(entered.categoryId), state.sourceWallet, state.allWallets.find { it.id == destinationId },
                             entered.parts.map { state.findCategory(it.categoryId) }
                         ),
-                        entry = SavedEntry(storedNow(entered), previous, previousFee)
+                        entry = SavedEntry(storedNow(entered), previous, previousFee, answers)
                     )
                     _uiState.update { it.copy(isSaving = false, isSaved = true) }
                 },
@@ -814,14 +822,22 @@ internal fun AddTransactionUiState.withType(type: TransactionType): AddTransacti
         feeError = null
     )
     // Nor does a savings wallet, which only a transfer can take from
-    return if (changed.sourceWallet == null || changed.sourceWallet in changed.sourceWallets) changed else changed.withLastWallet()
+    val withWallet = if (changed.sourceWallet == null || changed.sourceWallet in changed.sourceWallets) changed else changed.withLastWallet()
+    // The usual card is for buying. Money that comes in or is moved seldom has to do with one
+    return if (byHand.card || isEditMode) withWallet else withWallet.copy(debitCardId = withWallet.usualDebitCardId)
 }
 
 internal fun AddTransactionUiState.withLastWallet(): AddTransactionUiState {
-    val wallet = sourceWallets.find { it.id == habits?.lastWalletId } ?: sourceWallets.firstOrNull()
-    val cardId = habits?.lastDebitCardId.takeIf { wallet != null && wallet.id == habits?.lastWalletId }
-    return copy(sourceWalletId = wallet?.id, debitCardId = cardId, receivedInput = null, receivedRate = null, byHand = byHand.copy(wallet = false))
+    // What went into savings last says nothing about where the next expense comes from
+    val last = habits?.lastIn(sourceWallets.filter { it.isEveryday }.map { it.id }.toSet())?.walletId ?: habits?.lastWalletId
+    val wallet = sourceWallets.find { it.id == last } ?: sourceWallets.firstOrNull()
+    val changed = copy(sourceWalletId = wallet?.id, receivedInput = null, receivedRate = null, byHand = byHand.copy(wallet = false, card = false))
+    return changed.copy(debitCardId = changed.usualDebitCardId)
 }
+
+/** The card that was used last for the wallet that the form has by itself. Only for an expense: nothing else is mostly paid with it. */
+private val AddTransactionUiState.usualDebitCardId: String?
+    get() = habits?.lastIn(setOfNotNull(sourceWalletId))?.debitCardId?.takeIf { type == TransactionType.EXPENSE && !byHand.wallet }
 
 /** With only what the user has set by hand. What a suggestion or an earlier entry has filled in is gone. */
 internal fun AddTransactionUiState.withoutSuggestion(): AddTransactionUiState {
@@ -844,14 +860,16 @@ data class ByHand(
     val category: Boolean = false,
     /** Chosen, or the wallet the form was opened from. */
     val wallet: Boolean = false,
-    val date: Boolean = false
+    val date: Boolean = false,
+    /** The debit card, also one that the app was told to begin with. */
+    val card: Boolean = false
 ) {
-    fun toText(): String = listOf(amount, description, category, wallet, date).joinToString("") { if (it) "1" else "0" }
+    fun toText(): String = listOf(amount, description, category, wallet, date, card).joinToString("") { if (it) "1" else "0" }
 
     companion object {
         fun fromText(text: String): ByHand {
             fun at(place: Int) = text.getOrNull(place) == '1'
-            return ByHand(amount = at(0), description = at(1), category = at(2), wallet = at(3), date = at(4))
+            return ByHand(amount = at(0), description = at(1), category = at(2), wallet = at(3), date = at(4), card = at(5))
         }
     }
 }

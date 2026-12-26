@@ -158,10 +158,13 @@ fun Books.cardHistory(card: Books.Row, today: LocalDate): List<Pair<LocalDate, B
 /** What was on the last bill already is a purchase of the day that was made, and the rest one of the first day. */
 private fun startOf(card: Books.Row, day: LocalDate): List<Pair<LocalDate, BigDecimal>> {
     val opening = card.number("openingBalance")
-    val onBill = (card.numberOrNull("openingOnBill") ?: BigDecimal.ZERO).min(opening.negate()).max(BigDecimal.ZERO)
-    val statementDay = card["statementDay"]?.toInt() ?: return listOf(day to opening)
+    val said = card.numberOrNull("openingOnBill")
+    val statementDay = card["statementDay"]?.toInt()
+    if (said == null || statementDay == null || opening.signum() >= 0) return listOf(day to opening)
+    val onBill = said.min(opening.negate())
     val made = generateSequence(day) { it.minusDays(1) }.first { it == dayIn(YearMonth.from(it), statementDay) }
-    return listOf(made to onBill.negate(), day to opening + onBill)
+    // On the day of a bill, what is not on it is on the next one
+    return listOf(made to onBill.negate(), maxOf(day, made.plusDays(1)) to opening + onBill)
 }
 
 private const val MOST_PURCHASES = 3

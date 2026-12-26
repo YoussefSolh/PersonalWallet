@@ -343,7 +343,7 @@ class OldVersionsTest {
         )
         val newest = mapOf(
             "wallets" to listOf(
-                "accountType", "interestRate", "interestEvery", "interestDay", "interestMonth", "isEveryday", "lowBalance", "cardReminders", "openingOnBill"
+                "accountType", "interestRate", "interestEvery", "interestDay", "interestMonth", "interestSettledUntil", "isEveryday", "lowBalance", "cardReminders", "openingOnBill"
             ),
             "transactions" to listOf("debitCardId")
         )
