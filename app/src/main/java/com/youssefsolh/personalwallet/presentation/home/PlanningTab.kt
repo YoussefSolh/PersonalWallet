@@ -12,10 +12,18 @@ import com.youssefsolh.personalwallet.presentation.goals.GoalsRoute
 import com.youssefsolh.personalwallet.presentation.goals.GoalsSummary
 import com.youssefsolh.personalwallet.presentation.goals.GoalsViewModel
 import com.youssefsolh.personalwallet.presentation.planning.PlanningScreen
+import com.youssefsolh.personalwallet.presentation.subscriptions.SubscriptionsLine
+import com.youssefsolh.personalwallet.presentation.subscriptions.SubscriptionsRoute
+import com.youssefsolh.personalwallet.presentation.subscriptions.SubscriptionsViewModel
 
-/** The Planning tab with the savings goals on it. The two parts of the app don't know each other. */
+/** The Planning tab with the savings goals and the subscriptions on it. The parts of the app don't know each other. */
 @Composable
-fun PlanningTab(onOpen: (route: Any) -> Unit, goalsViewModel: GoalsViewModel = hiltViewModel()) {
+fun PlanningTab(
+    onOpen: (route: Any) -> Unit,
+    goalsViewModel: GoalsViewModel = hiltViewModel(),
+    subscriptionsViewModel: SubscriptionsViewModel = hiltViewModel()
+) {
+    val subscriptions by subscriptionsViewModel.uiState.collectAsStateWithLifecycle()
     val goals by goalsViewModel.uiState.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { goalsViewModel.refresh() }
     PlanningScreen(
@@ -30,6 +38,7 @@ fun PlanningTab(onOpen: (route: Any) -> Unit, goalsViewModel: GoalsViewModel = h
                     onAddGoal = { onOpen(AddGoalRoute) }
                 )
             }
-        }
+        },
+        subscriptions = { subscriptions.subscriptions?.let { SubscriptionsLine(it, onOpen = { onOpen(SubscriptionsRoute) }) } }
     )
 }

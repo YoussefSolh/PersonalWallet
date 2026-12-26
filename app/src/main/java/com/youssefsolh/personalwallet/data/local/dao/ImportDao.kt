@@ -65,13 +65,15 @@ interface ImportDao {
     @Query("SELECT COUNT(*) FROM wallets WHERE userId = :userId AND id IN (:ids)")
     suspend fun countWallets(userId: String, ids: List<String>): Int
 
-    /** Wallets with a transaction or a debit card, and wallets that a recurring transaction goes to or comes from. */
+    /** Wallets with a transaction or a debit card, and wallets that a recurring transaction goes to or comes from, or a savings circle or a loan is paid from. */
     @Query("""
         SELECT fromWalletId FROM transactions WHERE userId = :userId AND isDeleted = 0 AND fromWalletId IS NOT NULL
         UNION SELECT toWalletId FROM transactions WHERE userId = :userId AND isDeleted = 0 AND toWalletId IS NOT NULL
         UNION SELECT fromWalletId FROM recurring_transactions WHERE userId = :userId AND fromWalletId IS NOT NULL
         UNION SELECT toWalletId FROM recurring_transactions WHERE userId = :userId AND toWalletId IS NOT NULL
         UNION SELECT walletId FROM debit_cards WHERE userId = :userId AND isDeleted = 0
+        UNION SELECT walletId FROM savings_circles WHERE userId = :userId AND walletId IS NOT NULL
+        UNION SELECT walletId FROM loans WHERE userId = :userId AND walletId IS NOT NULL
     """)
     suspend fun getUsedWalletIds(userId: String): List<String>
 
@@ -99,6 +101,9 @@ interface ImportDao {
         AND NOT EXISTS (SELECT 1 FROM wallets WHERE currency = :code AND isDeleted = 0)
         AND NOT EXISTS (SELECT 1 FROM budgets WHERE currency = :code)
         AND NOT EXISTS (SELECT 1 FROM person_debts WHERE currency = :code AND isDeleted = 0)
+        AND NOT EXISTS (SELECT 1 FROM savings_circles WHERE currency = :code AND isDeleted = 0)
+        AND NOT EXISTS (SELECT 1 FROM loans WHERE currency = :code AND isDeleted = 0)
+        AND NOT EXISTS (SELECT 1 FROM belongings WHERE currency = :code AND isDeleted = 0)
     """)
     suspend fun deleteUnusedCurrency(code: String)
 }

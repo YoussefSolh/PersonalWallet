@@ -24,6 +24,7 @@ data class BackedUpReminders(
     val daysBefore: Int? = null,
     val added: Boolean? = null,
     val lowBalance: Boolean? = null,
+    val runsShort: Boolean? = null,
     val evening: Boolean? = null,
     val morningTime: Int? = null,
     val eveningTime: Int? = null
@@ -35,6 +36,7 @@ data class BackedUpReminders(
         daysBefore = daysBefore?.takeIf { it in ReminderSettings.DAYS_BEFORE } ?: settings.daysBefore,
         added = added ?: settings.added,
         lowBalance = lowBalance ?: settings.lowBalance,
+        runsShort = runsShort ?: settings.runsShort,
         evening = evening ?: settings.evening,
         morningTime = morningTime?.takeIf { it in ReminderSettings.MINUTES_OF_DAY } ?: settings.morningTime,
         eveningTime = eveningTime?.takeIf { it in ReminderSettings.MINUTES_OF_DAY } ?: settings.eveningTime
@@ -48,6 +50,7 @@ data class BackedUpReminders(
             daysBefore = settings.daysBefore,
             added = settings.added,
             lowBalance = settings.lowBalance,
+            runsShort = settings.runsShort,
             evening = settings.evening,
             morningTime = settings.morningTime,
             eveningTime = settings.eveningTime

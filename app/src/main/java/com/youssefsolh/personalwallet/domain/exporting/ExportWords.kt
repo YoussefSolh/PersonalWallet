@@ -42,7 +42,20 @@ enum class ExportWord {
     EVERY_YEAR,
 
     I_LENT,
-    I_BORROWED
+    I_BORROWED,
+
+    PAID_INTO_CIRCLE,
+    POT_OF_CIRCLE,
+
+    EQUAL_PAYMENTS,
+    EQUAL_PRINCIPAL,
+    NO_INTEREST,
+
+    GOLD,
+    CAR,
+    PROPERTY,
+    INVESTMENT,
+    OTHER_BELONGING
 }
 
 /** Everything the export has to say, in the language of the app. */

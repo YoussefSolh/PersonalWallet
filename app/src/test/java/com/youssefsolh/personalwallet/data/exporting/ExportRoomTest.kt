@@ -287,8 +287,8 @@ class ExportRoomTest {
         val empty = ExportExample(context, time)
         try {
             val files = empty.exporter(words).export(ExportChoice()) {}.getOrThrow().unpack()
-            assertThat(files).hasSize(ExportTable.entries.size + 1)
-            for (table in ExportTable.entries) assertWithMessage(table.name).that(files.table(table).rows).isEmpty()
+            assertThat(files).hasSize(ExportTable.entries.filterNot { it.isOnlyForUsers }.size + 1)
+            for (table in ExportTable.entries.filterNot { it.isOnlyForUsers }) assertWithMessage(table.name).that(files.table(table).rows).isEmpty()
         } finally {
             empty.close()
         }

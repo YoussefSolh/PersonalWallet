@@ -11,6 +11,7 @@ import com.youssefsolh.personalwallet.domain.model.SpendingEstimate
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.planned.PlannedItem
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -24,6 +25,8 @@ data class ForecastSources(
     val debts: List<PersonDebtWithPayments> = emptyList(),
     /** The transactions that are written down for a day after today. */
     val later: List<Transaction> = emptyList(),
+    /** What other parts of the app have planned. */
+    val items: List<PlannedItem> = emptyList(),
     /** The expenses that reports count, in the time of [ForecastCalculator.pastMonths]. */
     val spent: List<Transaction> = emptyList(),
     /** Whether anything was entered for a day before that time. */
@@ -40,6 +43,7 @@ data class ForecastSources(
  *   instalments still to come are not in the balance of the card yet, so they count on their days, and only then.
  * - Transfers only when they lead into or out of the wallets that count.
  * - Debts with a due date. What somebody should have paid back to the user by now is not counted: nobody knows when it comes.
+ * - What other parts of the app have planned, see [PlannedItem].
  * - What is written down for a later day, in that month and not yet today.
  * - An estimate of all other spending: the average of the last three full months, without what recurring
  *   transactions have booked, because those count by themselves. It can be turned off.
@@ -57,7 +61,7 @@ class ForecastCalculator(private val sources: ForecastSources) {
     fun forecast(): Forecast {
         val months = generateSequence(sources.periods.month(sources.now)) { sources.periods.month(it.end + 1) }
             .take(MONTHS_AHEAD + 1).toList()
-        val changes = ofRules(until = LocalDays.number(months.last().end)) + ofDebts()
+        val changes = ofRules(until = LocalDays.number(months.last().end)) + ofDebts() + ofItems()
         val laterChanges = sources.later.changesByWallet()
         val balance = sources.wallets.filter { counts(it.id) }
             .map { inDefault(it.balance - (laterChanges[it.id] ?: BigDecimal.ZERO), it.currency) }.sum()
@@ -113,6 +117,11 @@ class ForecastCalculator(private val sources: ForecastSources) {
         val isMine = item.debt.direction == DebtDirection.BORROWED
         if (!isMine && due < today) return@mapNotNull null
         inDefault(item.remaining, item.debt.currency)?.let { Change(maxOf(due, today), if (isMine) it.negate() else it) }
+    }
+
+    /** Without a wallet it goes through one of those that count. */
+    private fun ofItems(): List<Change> = sources.items.filter { it.walletId !in wallets || counts(it.walletId) }.mapNotNull { item ->
+        inDefault(item.amount, item.currency)?.let { Change(maxOf(item.day, today), if (item.isIncome) it else it.negate()) }
     }
 
     /** One number for each transaction, except within the wallets that count. There only what the bank's own rate has changed is left. */

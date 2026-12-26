@@ -81,7 +81,7 @@
     <string name="export_column_account_type">वॉलेट का प्रकार</string>
     <string name="export_column_everyday">रोज़मर्रा का पैसा</string>
     <string name="export_column_low_balance">कम बैलेंस की सीमा</string>
-    <string name="export_column_interest_rate">सालाना ब्याज दर, प्रतिशत में</string>
+    <string name="export_column_interest_rate">सालाना ब्याज दर (प्रतिशत में)</string>
     <string name="help_debit_card_question">मैं अपना डेबिट कार्ड कहाँ रखूँ?</string>
     <string name="help_debit_card_answer">अपना बैंक खाता खोलें और मेन्यू में “%1$s” चुनें। कार्ड में अपना पैसा नहीं होता: इससे जो चुकाते हैं, वह तुरंत खाते से जाता है, और लेन-देन में कार्ड याद रहता है। खर्च लिखते समय कार्ड अपने खाते के नीचे मिलता है। नकद निकालना खाते से नकद में ट्रांसफ़र है। अगर आपने कभी कार्ड के लिए वॉलेट बनाया था, तो उस वॉलेट के मेन्यू में “%2$s” है।</string>
     <string name="help_savings_question">बचत खाते के लिए ऐप क्या करता है?</string>

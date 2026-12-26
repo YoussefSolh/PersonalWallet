@@ -14,12 +14,17 @@ import com.youssefsolh.personalwallet.presentation.accounts.DebitCardRoute
 import com.youssefsolh.personalwallet.presentation.accounts.enterInterest
 import com.youssefsolh.personalwallet.presentation.home.transactionsOf
 import com.youssefsolh.personalwallet.presentation.navigation.BackupRoute
+import com.youssefsolh.personalwallet.presentation.navigation.EditRecurringRoute
 import com.youssefsolh.personalwallet.presentation.navigation.PersonDebtRoute
 import com.youssefsolh.personalwallet.presentation.navigation.WalletDetailRoute
 import com.youssefsolh.personalwallet.presentation.planning.BillRoute
 import com.youssefsolh.personalwallet.presentation.planning.budgetName
 import com.youssefsolh.personalwallet.presentation.planning.dueText
 import com.youssefsolh.personalwallet.presentation.planning.ruleName
+import com.youssefsolh.personalwallet.presentation.shortfall.ShortfallsRoute
+import com.youssefsolh.personalwallet.presentation.shortfall.shortfallLines
+import com.youssefsolh.personalwallet.presentation.shortfall.shortfallTitle
+import com.youssefsolh.personalwallet.presentation.subscriptions.trialText
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
@@ -67,6 +72,8 @@ val Alert.title: UiText
             if (subject.status.isOver) R.string.alerts_budget_over else R.string.alerts_budget_close, budgetName(subject.status)
         )
         is Alert.Subject.LowBalance -> UiText.Plain(subject.account.name)
+        is Alert.Subject.RunsShort -> shortfallTitle(subject.shortfall)
+        is Alert.Subject.Trial -> uiText(R.string.subs_trial_ends, ruleName(subject.rule, null, null))
         is Alert.Subject.Interest -> UiText.Plain(subject.account.name)
         is Alert.Subject.CardExpiry -> UiText.Plain(subject.card.name)
         is Alert.Subject.Backup -> when (val warning = subject.warning) {
@@ -96,6 +103,8 @@ fun Alert.lines(today: Long): List<UiText> = when (val subject = subject) {
             uiText(R.string.low_balance_note, UiText.Money(lowBalance ?: balance, unit))
         )
     }
+    is Alert.Subject.RunsShort -> shortfallLines(subject.shortfall) + listOfNotNull(uiText(R.string.short_doubtful).takeIf { subject.shortfall.isDoubtful })
+    is Alert.Subject.Trial -> listOf(trialText(subject.lastDay, UiText.Money(subject.rule.nextAmount, subject.unit)))
     is Alert.Subject.Interest -> listOf(
         uiText(R.string.interest_due, formatDate(LocalDays.start(subject.toEnter.day))),
         uiText(R.string.interest_about, UiText.Money(subject.toEnter.amount, subject.account.unit))
@@ -125,6 +134,8 @@ val Alert.destination: Any
         is Alert.Subject.Debt -> PersonDebtRoute(subject.debt.debt.id)
         is Alert.Subject.Budget -> transactionsOf(subject.status)
         is Alert.Subject.LowBalance -> WalletDetailRoute(subject.account.id)
+        is Alert.Subject.RunsShort -> ShortfallsRoute
+        is Alert.Subject.Trial -> EditRecurringRoute(subject.rule.id)
         is Alert.Subject.Interest -> enterInterest(subject.account.id, subject.toEnter)
         is Alert.Subject.CardExpiry -> DebitCardRoute(subject.card.id)
         is Alert.Subject.Backup -> BackupRoute

@@ -15,6 +15,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.presentation.navigation.from
+import com.youssefsolh.personalwallet.presentation.shortfall.ShortfallsRoute
 import com.youssefsolh.personalwallet.presentation.ui.common.asButton
 import com.youssefsolh.personalwallet.presentation.ui.common.markedWhileOpen
 import com.youssefsolh.personalwallet.presentation.ui.common.opening
@@ -26,7 +27,7 @@ data object ForecastRoute
 
 fun NavGraphBuilder.forecastScreens(navController: NavHostController) {
     composable<ForecastRoute> { entry ->
-        ForecastScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
+        ForecastScreen(onNavigateBack = { navController.from(entry) { popBackStack() } }, onOpenShortfalls = { navController.from(entry) { navigate(ShortfallsRoute) } })
     }
 }
 

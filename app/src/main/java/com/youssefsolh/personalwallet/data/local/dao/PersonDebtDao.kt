@@ -18,9 +18,6 @@ interface PersonDebtDao {
     @Query("SELECT * FROM debt_payments WHERE userId = :userId ORDER BY date DESC, createdAt DESC")
     fun getPayments(userId: String): Flow<List<DebtPaymentEntity>>
 
-    @Query("SELECT COUNT(*) FROM person_debts WHERE userId = :userId AND isDeleted = 0")
-    suspend fun countDebts(userId: String): Int
-
     @Query("SELECT * FROM person_debts WHERE id = :id AND userId = :userId AND isDeleted = 0")
     suspend fun getDebt(id: String, userId: String): PersonDebtEntity?
 
@@ -30,8 +27,14 @@ interface PersonDebtDao {
     @Query("UPDATE person_debts SET isDeleted = :isDeleted, updatedAt = :time WHERE expenseId = :expenseId AND userId = :userId AND isDeleted <> :isDeleted")
     suspend fun markDebtsOfExpense(expenseId: String, userId: String, isDeleted: Boolean, time: Long)
 
-    /** Of every owner: those that were deleted before [deletedBefore]. Their payments are left to [deletePaymentsWithoutDebt]. */
-    @Query("DELETE FROM person_debts WHERE isDeleted = 1 AND updatedAt < :deletedBefore")
+    /**
+     * Of every owner: those that were deleted before [deletedBefore], and those that nothing can bring back, because their
+     * expense was deleted for good. Their payments are left to [deletePaymentsWithoutDebt].
+     */
+    @Query("""
+        DELETE FROM person_debts
+        WHERE isDeleted = 1 AND (updatedAt < :deletedBefore OR expenseId NOT IN (SELECT id FROM transactions))
+    """)
     suspend fun deleteForGood(deletedBefore: Long): Int
 
     @Query("DELETE FROM debt_payments WHERE debtId NOT IN (SELECT id FROM person_debts)")

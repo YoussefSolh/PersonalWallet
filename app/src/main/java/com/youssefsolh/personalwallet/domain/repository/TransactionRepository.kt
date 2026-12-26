@@ -22,6 +22,12 @@ interface TransactionRepository {
 
     /** A transaction that was deleted and is still kept, so that it can come back. */
     suspend fun getDeletedTransactionById(id: String): Transaction?
+
+    /**
+     * Whether this is the interest of a payment for a loan. It is spent like anything else and has an ordinary category, which does
+     * not tell that it belongs to a loan.
+     */
+    suspend fun isInterestOfLoan(id: String): Boolean
     suspend fun insertTransaction(transaction: Transaction)
     suspend fun updateTransaction(transaction: Transaction)
 

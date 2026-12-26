@@ -363,6 +363,7 @@ class OldVersionsTest {
             update(old).use { app ->
                 val backup = app.backups.createBackup().getOrThrow()
                 val file = JSONObject(BackupFormat.encode(backup)).put("version", format).apply {
+                    listOf("circles", "circleMembers", "circlePayments", "loans", "loanPayments", "belongings", "belongingValues").forEach(::remove)
                     if (format < "7") remove("reminders")
                     if (format < "6") remove("debitCards")
                     if (format < "4") remove("attachments")

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="export_table_circles">बचत समूह</string>
+    <string name="export_table_circle_shares">बचत समूहों के हिस्से</string>
+    <string name="export_table_circle_payments">बचत समूहों के भुगतान</string>
+    <string name="export_table_loans">लोन</string>
+    <string name="export_table_loan_payments">लोन के भुगतान</string>
+    <string name="export_table_belongings">संपत्ति</string>
+    <string name="export_table_belonging_values">संपत्ति का मूल्य</string>
+    <string name="export_column_circle">समूह</string>
+    <string name="export_column_contribution">हर दौर में एक हिस्सा</string>
+    <string name="export_column_rounds">दौर की संख्या</string>
+    <string name="export_column_paid_in">आपने जमा किया</string>
+    <string name="export_column_received">आपको मिला</string>
+    <string name="export_column_is_me">आपका अपना</string>
+    <string name="export_column_place">क्रम</string>
+    <string name="export_column_half">आधा हिस्सा</string>
+    <string name="export_column_round">दौर</string>
+    <string name="export_column_loan">लोन का नाम</string>
+    <string name="export_column_lender">लोन देने वाला</string>
+    <string name="export_column_borrowed">उधार ली गई रकम</string>
+    <string name="export_column_owed_at_start">शुरू में बाकी</string>
+    <string name="export_column_payment">किस्त</string>
+    <string name="export_column_payment_count">किस्तों की संख्या</string>
+    <string name="export_column_first_payment">पहली किस्त</string>
+    <string name="export_column_principal">चुकाया गया मूलधन</string>
+    <string name="export_column_interest">ब्याज</string>
+    <string name="export_column_extra">अतिरिक्त भुगतान</string>
+    <string name="export_column_correction">सुधार</string>
+    <string name="export_column_belonging">चीज़</string>
+    <string name="export_column_quantity">मात्रा</string>
+    <string name="export_column_unit">इकाई</string>
+    <string name="export_column_value">मूल्य</string>
+    <string name="export_column_subscription">सब्सक्रिप्शन</string>
+    <string name="export_column_trial_until">कब तक मुफ़्त</string>
+    <string name="export_column_previous_price">पहले की कीमत</string>
+    <string name="export_column_price_since">यह कीमत कब से</string>
+    <string name="export_column_paid_for_all">सबके लिए चुकाया गया</string>
+    <string name="export_column_checked_until">बैंक से मिलान कब तक हुआ</string>
+    <string name="export_loan_equal_payments">बराबर किस्तें</string>
+    <string name="export_loan_equal_principal">घटती किस्तें</string>
+    <string name="export_loan_no_interest">बिना ब्याज</string>
+    <string name="export_belonging_gold">सोना</string>
+    <string name="export_belonging_car">कार</string>
+    <string name="export_belonging_property">ज़मीन या मकान</string>
+    <string name="export_belonging_investment">निवेश</string>
+</resources>
