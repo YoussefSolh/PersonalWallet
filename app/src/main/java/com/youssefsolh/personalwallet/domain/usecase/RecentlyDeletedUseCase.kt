@@ -112,6 +112,7 @@ class RecentlyDeletedUseCase @Inject constructor(
             val debt = transactionRepository.getTransactionById(settledDebtId)
             if (debt == null || !debt.isDebt || debt.debtSettled) return false
         }
+        if (!sharedExpense.canComeBack(transaction)) return false
         sharedExpense.undoDelete(
             DeletedTransaction(
                 transaction = transaction,
