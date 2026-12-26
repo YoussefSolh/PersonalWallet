@@ -10,6 +10,7 @@ import com.google.common.truth.Truth.assertWithMessage
 import com.youssefsolh.personalwallet.BuildConfig
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.presentation.home.HomeNotice
+import com.youssefsolh.personalwallet.presentation.ui.screen.SECTIONS_OF_FEATURES
 import com.youssefsolh.personalwallet.presentation.ui.screen.sectionsIn
 import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -59,16 +60,34 @@ class WhatsNewTest {
         assertThat(shown()).isNull()
     }
 
+    private fun hidden(language: String) = Feature.entries.filterNot { it.isOffered(language) }
+
     @Test
-    fun `where sentences are not read, neither the news nor help nor the privacy page speak of them`() {
+    fun `where something is not offered, neither the news nor help nor the privacy page speak of it`() {
+        for (language in listOf("en", "ru", "in", "de")) {
+            val hidden = hidden(language)
+            assertThat(HelpTopic.shownIn(language)).isEqualTo(HelpTopic.entries.filter { it.feature !in hidden })
+            assertThat(sectionsIn(language).mapNotNull { SECTIONS_OF_FEATURES[it.first] }).containsExactlyElementsIn(Feature.entries - hidden.toSet())
+            assertThat(WhatsNew.V0_8_0.morePointsIn(language)).hasSize(WhatsNew.V0_8_0.pointsOfFeatures.keys.count { it !in hidden })
+        }
         assertThat(WhatsNew.shownIn("en")).isEqualTo(WhatsNew.entries)
         assertThat(WhatsNew.shownIn("de")).isEqualTo(WhatsNew.entries - WhatsNew.V0_5_0)
-        assertThat(HelpTopic.shownIn("de")).isEqualTo(HelpTopic.entries - HelpTopic.SENTENCE)
-        assertThat(sectionsIn("en") - sectionsIn("de").toSet()).containsExactly(R.string.privacy_sentence_title to R.string.privacy_sentence_text)
-        for (language in listOf("en", "ru", "in")) {
-            assertThat(HelpTopic.shownIn(language)).isEqualTo(HelpTopic.entries)
-            assertThat(sectionsIn(language)).isEqualTo(sectionsIn("en"))
-        }
+        assertThat(hidden("de")).contains(Feature.SENTENCES)
+    }
+
+    /** The lists of what is offered change. These rules hold for any of them. */
+    @Test
+    fun `a feature is spoken of only in its languages, and nowhere without any`() {
+        val nothing: Feature.(String) -> Boolean = { false }
+        assertThat(WhatsNew.V0_8_0.morePointsIn("fr", nothing)).isEmpty()
+        assertThat(HelpTopic.shownIn("fr", nothing)).containsNoneOf(HelpTopic.SENTENCE, HelpTopic.ASK, HelpTopic.RECEIPT)
+        assertThat(sectionsIn("fr", nothing).map { it.first }).containsNoneIn(SECTIONS_OF_FEATURES.keys)
+
+        val questionsInFrench: Feature.(String) -> Boolean = { this == Feature.QUESTIONS && it == "fr" }
+        assertThat(WhatsNew.V0_8_0.morePointsIn("fr", questionsInFrench)).containsExactly(R.string.whats_new_ask)
+        assertThat(HelpTopic.shownIn("fr", questionsInFrench) - HelpTopic.shownIn("en", questionsInFrench).toSet()).containsExactly(HelpTopic.ASK)
+        assertThat(sectionsIn("fr", questionsInFrench) - sectionsIn("en", questionsInFrench).toSet())
+            .containsExactly(R.string.ask_title to R.string.privacy_ask_text)
     }
 
     @Test

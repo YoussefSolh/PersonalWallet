@@ -2,7 +2,6 @@ package com.youssefsolh.personalwallet.presentation.help
 
 import androidx.annotation.StringRes
 import com.youssefsolh.personalwallet.R
-import com.youssefsolh.personalwallet.domain.sentence.SentenceWords
 
 /**
  * The questions people ask, in the order in which they usually come up. An answer that names a
@@ -11,6 +10,7 @@ import com.youssefsolh.personalwallet.domain.sentence.SentenceWords
 enum class HelpTopic(@StringRes val question: Int, @StringRes val answer: Int, @StringRes vararg val names: Int) {
     MISTAKE(R.string.help_mistake_question, R.string.help_mistake_answer, R.string.action_undo),
     SENTENCE(R.string.help_sentence_question, R.string.help_sentence_answer, R.string.sentence_open, R.string.sentence_example, R.string.sentence_fill_in),
+    RECEIPT(R.string.help_receipt_question, R.string.help_receipt_answer),
     SPLIT(R.string.help_split_question, R.string.help_split_answer, R.string.split_action),
     SHARED(R.string.help_shared_question, R.string.help_shared_answer, R.string.share_action, R.string.share_other_paid),
     BALANCE(R.string.help_balance_question, R.string.help_balance_answer, R.string.wallet_menu_edit),
@@ -43,6 +43,7 @@ enum class HelpTopic(@StringRes val question: Int, @StringRes val answer: Int, @
         R.string.help_export_question, R.string.help_export_answer,
         R.string.settings_title, R.string.settings_export, R.string.wallet_menu_export
     ),
+    ASK(R.string.help_ask_question, R.string.help_ask_answer, R.string.ask_title, R.string.nav_reports),
     PDF(
         R.string.help_pdf_question, R.string.help_pdf_answer,
         R.string.reports_title, R.string.pdf_title, R.string.pdf_transactions_title
@@ -51,8 +52,18 @@ enum class HelpTopic(@StringRes val question: Int, @StringRes val answer: Int, @
     DELETE(R.string.help_delete_question, R.string.help_delete_answer, R.string.settings_title, R.string.settings_delete_data),
     WHERE(R.string.help_where_question, R.string.help_where_answer);
 
+    /** What the question is about, if that is not offered everywhere. */
+    val feature: Feature?
+        get() = when (this) {
+            SENTENCE -> Feature.SENTENCES
+            ASK -> Feature.QUESTIONS
+            RECEIPT -> Feature.RECEIPTS
+            else -> null
+        }
+
     companion object {
         /** Without questions about what the app does not offer in this language. */
-        fun shownIn(language: String): List<HelpTopic> = entries.filter { it != SENTENCE || SentenceWords.isOffered(language) }
+        fun shownIn(language: String, isOffered: Feature.(String) -> Boolean = Feature::isOffered): List<HelpTopic> =
+            entries.filter { it.feature?.isOffered(language) ?: true }
     }
 }
