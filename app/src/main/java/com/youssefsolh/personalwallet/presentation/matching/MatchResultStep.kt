@@ -56,10 +56,10 @@ import com.youssefsolh.personalwallet.presentation.importing.Option
 import com.youssefsolh.personalwallet.presentation.importing.OptionDialog
 import com.youssefsolh.personalwallet.presentation.importing.ProblemRow
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
-import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.PageList
 import com.youssefsolh.personalwallet.presentation.ui.common.QuietButton
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
+import com.youssefsolh.personalwallet.presentation.ui.common.SwitchRow
 import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatCount
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
@@ -67,6 +67,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.formatPeriod
 import com.youssefsolh.personalwallet.presentation.ui.common.formatSignedMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.transactionTitle
+import com.youssefsolh.personalwallet.presentation.ui.icons.CategoryAvatar
 import com.youssefsolh.personalwallet.ui.theme.moneyColors
 
 private const val MOST_ROWS_IN_CARD = 20
@@ -98,6 +99,18 @@ internal fun ResultStep(result: MatchResult, fileName: String, actions: MatchAct
             }
         }
         item(key = "balance") { InPage { Balance(result, actions) } }
+        // As long as a question is open, nobody can say that it is checked
+        result.checkedDay?.takeIf { settled.isComplete }?.let { day ->
+            item(key = "checked") {
+                SwitchRow(
+                    title = stringResource(R.string.match_checked_title, formatDate(LocalDays.start(day))),
+                    subtitle = stringResource(R.string.match_checked_hint),
+                    checked = result.isChecked,
+                    onCheckedChange = actions.onChooseChecked,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+            }
+        }
         if (settled.found.isNotEmpty() || settled.corrections.isNotEmpty()) {
             item(key = "found") {
                 Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {

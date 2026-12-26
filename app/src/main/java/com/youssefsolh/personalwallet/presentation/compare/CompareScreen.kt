@@ -63,6 +63,7 @@ import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.usecase.Comparison
 import com.youssefsolh.personalwallet.domain.usecase.TickedBalance
+import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.isCard
 import com.youssefsolh.personalwallet.domain.util.isGoal
@@ -217,6 +218,9 @@ private fun Bank(ticked: TickedBalance, bank: String, actions: CompareActions) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         SectionHeading(ticked.wallet.displayName())
+        ticked.wallet.checkedUntil?.let {
+            Text(stringResource(R.string.match_checked_title, formatDate(LocalDays.start(it))), style = MaterialTheme.typography.bodyMedium)
+        }
         Text(stringResource(R.string.compare_message), style = MaterialTheme.typography.bodyMedium)
         AmountField(
             value = bank,

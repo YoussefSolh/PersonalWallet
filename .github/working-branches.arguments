@@ -1,0 +1,16 @@
+testDebugUnitTest
+--tests
+*.matching.*
+--tests
+*.importing.*
+--tests
+*.compare.*
+--tests
+*MatchPicturesTest
+--tests
+*ComparePicturesTest
+--tests
+*ImportPicturesTest
+--tests
+*WindowsTest
+--continue

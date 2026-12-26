@@ -324,7 +324,7 @@ class MatchViewModel @Inject constructor(
         val result = state.result ?: return
         if (state.work != null || state.isSaved) return
         work(MatchWork.SAVING) {
-            val saved = saveStatement(result.statement, result.settled, ::publish)
+            val saved = saveStatement(result.statement, result.settled, result.isChecked, ::publish)
             if ((saved.exceptionOrNull() as? ImportException)?.failure == ImportFailure.CHOICE_OUTDATED) {
                 showResult()
                 _uiState.update { it.copy(message = uiText(R.string.match_outdated)) }
