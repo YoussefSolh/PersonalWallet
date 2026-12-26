@@ -1,0 +1,313 @@
+package com.youssefsolh.personalwallet.domain.usecase
+
+import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.domain.error.DomainError
+import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.model.DebtDirection
+import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
+import com.youssefsolh.personalwallet.domain.model.SystemCategories
+import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.TransactionFilter
+import com.youssefsolh.personalwallet.domain.model.TransactionPart
+import com.youssefsolh.personalwallet.domain.sharing.FriendPart
+import com.youssefsolh.personalwallet.testutil.RoomWallet
+import com.youssefsolh.personalwallet.testutil.RoomWallet.Companion.expense
+import java.math.BigDecimal
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+/** Bills that are shared with friends, on a real database. After each step the balances have to be what the history says. */
+@RunWith(RobolectricTestRunner::class)
+class SharedExpenseTest {
+
+    private val room = RoomWallet()
+
+    /** Cash starts with 100.00 and the bank with 1000.00. */
+    @Before
+    fun setUp() = runBlocking { room.setUp() }
+
+    @After
+    fun close() = room.close()
+
+    private fun friends(vararg parts: Pair<String, String>) = Sharing.PaidByMe(parts.map { (name, amount) -> FriendPart(name, BigDecimal(amount)) })
+
+    private val threeFriends = friends("Anna" to "15.00", "Ben" to "15.00", "Cem" to "15.00")
+
+    private fun dinner(mine: String = "15.00", total: String = "60.00", from: String = "cash") =
+        expense("dinner", mine, from).copy(sharedTotal = BigDecimal(total))
+
+    private suspend fun pay(entered: Transaction = dinner(), sharing: Sharing? = threeFriends) =
+        room.shared.save(null, entered, sharing).getOrThrow()
+
+    private suspend fun change(entered: Transaction, sharing: Sharing?) = room.shared.save(room.stored("dinner"), entered, sharing)
+
+    private suspend fun debts(): Map<String, PersonDebtWithPayments> = room.debts.getAll().first().associateBy { it.debt.person }
+
+    private suspend fun open(): Map<String, String> = debts().mapValues { it.value.remaining.toPlainString() }
+
+    private suspend fun paysBack(name: String, amount: String, wallet: String? = "bank") =
+        room.people.addPayment(debts().getValue(name).debt.id, BigDecimal(amount), 2_000L, wallet).getOrThrow()
+
+    /** What reports and budgets add up. */
+    private suspend fun spent(): String = room.transactions.getIncomeAndExpensesBetween(0, Long.MAX_VALUE)
+        .filter { it.categoryId !in SystemCategories.notInReports }.fold(BigDecimal.ZERO) { sum, entry -> sum + entry.amount }.toPlainString()
+
+    private suspend fun history() = room.transactions.search(TransactionFilter()).first()
+
+    private fun errorOf(result: Result<*>) = (result.exceptionOrNull() as DomainException).error
+
+    @Test
+    fun `the wallet loses all of it, only the own part is spent, and everybody else owes theirs`() = runBlocking<Unit> {
+        pay()
+        room.assertBalances("cash" to "40.00")
+        assertThat(spent()).isEqualTo("15.00")
+        assertThat(open()).containsExactly("Anna", "15.00", "Ben", "15.00", "Cem", "15.00")
+        assertThat(debts().values.map { it.debt.expenseId }.toSet()).containsExactly("dinner")
+    }
+
+    @Test
+    fun `when somebody else has paid no wallet changes`() = runBlocking<Unit> {
+        pay(dinner().copy(fromWalletId = null, originalCurrency = "EUR"), Sharing.PaidBy("Ben"))
+        room.assertBalances("cash" to "100.00", "bank" to "1000.00")
+        assertThat(spent()).isEqualTo("15.00")
+        val debt = debts().getValue("Ben").debt
+        assertThat(debt.direction).isEqualTo(DebtDirection.BORROWED)
+        assertThat(debt.currency).isEqualTo("EUR")
+        assertThat(debt.transactionId).isNull()
+        assertThat(room.stored("dinner").originalCurrency).isEqualTo("EUR")
+    }
+
+    @Test
+    fun `paying back is no second expense`() = runBlocking<Unit> {
+        pay(dinner().copy(fromWalletId = null, originalCurrency = "USD"), Sharing.PaidBy("Ben"))
+        paysBack("Ben", "15.00")
+        room.assertBalances("bank" to "985.00")
+        assertThat(spent()).isEqualTo("15.00")
+        assertThat(debts().getValue("Ben").isSettled).isTrue()
+    }
+
+    @Test
+    fun `parts that are not the total are refused, and nothing is stored`() = runBlocking<Unit> {
+        assertThat(room.shared.save(null, dinner(mine = "15.01"), threeFriends).isFailure).isTrue()
+        assertThat(room.shared.save(null, dinner(), Sharing.PaidByMe(emptyList())).isFailure).isTrue()
+        assertThat(room.shared.save(null, dinner(), null).isFailure).isTrue()
+        assertThat(history()).isEmpty()
+        room.assertBalances("cash" to "100.00")
+    }
+
+    @Test
+    fun `an expense in no wallet is refused unless somebody else has paid`() = runBlocking<Unit> {
+        assertThat(errorOf(room.add(expense("lost", "5.00").copy(fromWalletId = null)))).isEqualTo(DomainError.WALLET_NOT_FOUND)
+    }
+
+    @Test
+    fun `another amount, another wallet and another friend change everything that belongs to it`() = runBlocking<Unit> {
+        pay()
+        val anna = debts().getValue("Anna").debt.id
+        change(dinner(mine = "30.00", total = "90.00", from = "bank").copy(timestamp = 5_000L), friends("Anna" to "30.00", "Dora" to "30.00")).getOrThrow()
+        room.assertBalances("cash" to "100.00", "bank" to "910.00")
+        assertThat(open()).containsExactly("Anna", "30.00", "Dora", "30.00")
+        assertThat(debts().getValue("Anna").debt.id).isEqualTo(anna)
+        assertThat(history().map { it.timestamp }.toSet()).containsExactly(5_000L)
+        assertThat(spent()).isEqualTo("30.00")
+    }
+
+    @Test
+    fun `a wallet in another currency makes other debts`() = runBlocking<Unit> {
+        room.addWallet("trip", "500.00", "EUR")
+        pay()
+        change(dinner(from = "trip"), threeFriends).getOrThrow()
+        room.assertBalances("cash" to "100.00", "trip" to "440.00")
+        assertThat(debts().values.map { it.debt.currency }.toSet()).containsExactly("EUR")
+    }
+
+    @Test
+    fun `what was paid back is kept when the part changes, and a smaller part is refused`() = runBlocking<Unit> {
+        pay()
+        paysBack("Anna", "10.00")
+        change(dinner(mine = "20.00"), friends("Anna" to "10.00", "Ben" to "15.00", "Cem" to "15.00")).getOrThrow()
+        assertThat(debts().getValue("Anna").isSettled).isTrue()
+        room.assertBalances("cash" to "40.00", "bank" to "1010.00")
+
+        for (sharing in listOf(friends("Anna" to "9.00", "Ben" to "36.00"), friends("Ben" to "45.00"))) {
+            assertThat(errorOf(change(dinner(), sharing))).isEqualTo(DomainError.SHARED_PART_PAID_BACK)
+        }
+        assertThat(errorOf(change(dinner().copy(fromWalletId = null, originalCurrency = "USD"), Sharing.PaidBy("Ben")))).isEqualTo(DomainError.SHARED_PART_PAID_BACK)
+        room.assertBalances("cash" to "40.00", "bank" to "1010.00")
+        assertThat(open()).containsExactly("Anna", "0.00", "Ben", "15.00", "Cem", "15.00")
+    }
+
+    @Test
+    fun `an ordinary expense becomes a shared one and an ordinary one again`() = runBlocking<Unit> {
+        room.add(expense("dinner", "60.00")).getOrThrow()
+        change(dinner(), threeFriends).getOrThrow()
+        room.assertBalances("cash" to "40.00")
+        assertThat(spent()).isEqualTo("15.00")
+        change(dinner(mine = "60.00").copy(sharedTotal = null), null).getOrThrow()
+        room.assertBalances("cash" to "40.00")
+        assertThat(spent()).isEqualTo("60.00")
+        assertThat(debts()).isEmpty()
+        assertThat(history().map { it.id }).containsExactly("dinner")
+    }
+
+    @Test
+    fun `undoing puts back what was there before`() = runBlocking<Unit> {
+        val first = pay()
+        val before = history().map { it.id }.toSet()
+        val changed = change(dinner(mine = "40.00", from = "bank"), friends("Anna" to "20.00")).getOrThrow()
+        room.assertBalances("cash" to "100.00", "bank" to "940.00")
+        room.shared.undo(changed).getOrThrow()
+        room.assertBalances("cash" to "40.00", "bank" to "1000.00")
+        assertThat(open()).containsExactly("Anna", "15.00", "Ben", "15.00", "Cem", "15.00")
+        assertThat(history().map { it.id }.toSet()).isEqualTo(before)
+
+        // The first message is still there, and nothing has changed since then
+        room.shared.undo(first).getOrThrow()
+        room.assertBalances("cash" to "100.00")
+        assertThat(history()).isEmpty()
+        assertThat(debts()).isEmpty()
+    }
+
+    @Test
+    fun `undoing gives way to what was paid back since`() = runBlocking<Unit> {
+        val saved = pay()
+        paysBack("Anna", "5.00")
+        assertThat(errorOf(room.shared.undo(saved))).isEqualTo(DomainError.UNDO_NOT_POSSIBLE)
+        room.assertBalances("cash" to "40.00", "bank" to "1005.00")
+    }
+
+    @Test
+    fun `deleting takes debts and payments along, and undoing brings all of it back once`() = runBlocking<Unit> {
+        pay()
+        paysBack("Anna", "15.00")
+        val deleted = room.shared.delete(room.stored("dinner")).getOrThrow()!!
+        room.assertBalances("cash" to "100.00", "bank" to "1000.00")
+        assertThat(history()).isEmpty()
+        assertThat(debts()).isEmpty()
+        repeat(2) { room.shared.undoDelete(deleted).getOrThrow() }
+        room.assertBalances("cash" to "40.00", "bank" to "1015.00")
+        assertThat(open()).containsExactly("Anna", "0.00", "Ben", "15.00", "Cem", "15.00")
+    }
+
+    @Test
+    fun `nobody else may delete or change a shared expense or its debts`() = runBlocking<Unit> {
+        pay()
+        val stored = room.stored("dinner")
+        assertThat(errorOf(room.delete(stored))).isEqualTo(DomainError.EXPENSE_IS_SHARED)
+        assertThat(errorOf(room.update(stored, stored.copy(amount = BigDecimal.ONE)))).isEqualTo(DomainError.EXPENSE_IS_SHARED)
+        assertThat(errorOf(room.people.delete(debts().getValue("Anna").debt.id))).isEqualTo(DomainError.EXPENSE_IS_SHARED)
+        room.assertBalances("cash" to "40.00")
+    }
+
+    @Test
+    fun `a friend's part that is never paid back becomes the user's own`() = runBlocking<Unit> {
+        pay()
+        paysBack("Anna", "5.00")
+        room.shared.giveUp(debts().getValue("Anna").debt.id).getOrThrow()
+        assertThat(spent()).isEqualTo("25.00")
+        assertThat(open().getValue("Anna")).isEqualTo("0.00")
+        room.shared.giveUp(debts().getValue("Ben").debt.id).getOrThrow()
+        room.shared.giveUp(debts().getValue("Cem").debt.id).getOrThrow()
+        assertThat(debts().keys).containsExactly("Anna")
+        assertThat(spent()).isEqualTo("55.00")
+        room.assertBalances("cash" to "40.00", "bank" to "1005.00")
+    }
+
+    @Test
+    fun `without anybody left it is an ordinary expense`() = runBlocking<Unit> {
+        pay(dinner(mine = "45.00"), friends("Anna" to "15.00"))
+        room.shared.giveUp(debts().getValue("Anna").debt.id).getOrThrow()
+        val stored = room.stored("dinner")
+        assertThat(stored.amount.toPlainString()).isEqualTo("60.00")
+        assertThat(stored.sharedTotal).isNull()
+        room.assertBalances("cash" to "40.00")
+    }
+
+    @Test
+    fun `what does not have to be paid back was no expense`() = runBlocking<Unit> {
+        pay(dinner().copy(fromWalletId = null, originalCurrency = "USD"), Sharing.PaidBy("Ben"))
+        paysBack("Ben", "5.00")
+        room.shared.giveUp(debts().getValue("Ben").debt.id).getOrThrow()
+        assertThat(spent()).isEqualTo("5.00")
+        assertThat(debts().getValue("Ben").isSettled).isTrue()
+        room.assertBalances("bank" to "995.00")
+    }
+
+    @Test
+    fun `categories stay in proportion when the part changes by itself`() = runBlocking<Unit> {
+        val parts = listOf(TransactionPart("expense_food", BigDecimal("10.00")), TransactionPart("expense_transport", BigDecimal("5.00")))
+        pay(dinner().copy(parts = parts))
+        room.shared.giveUp(debts().getValue("Anna").debt.id).getOrThrow()
+        assertThat(room.stored("dinner").parts.map { it.amount.toPlainString() }).containsExactly("20.00", "10.00").inOrder()
+    }
+
+    @Test
+    fun `deleting the wallet leaves the debts as ordinary ones`() = runBlocking<Unit> {
+        pay()
+        val deleteWallet = DeleteWalletUseCase(room.wallets, room.transactions, room.debitCards, room.runner, room.debts)
+        assertThat(deleteWallet.leavesDebts("cash")).isTrue()
+        assertThat(deleteWallet.leavesDebts("bank")).isFalse()
+        deleteWallet("cash").getOrThrow()
+        assertThat(open()).hasSize(3)
+        assertThat(debts().values.mapNotNull { it.debt.expenseId }).isEmpty()
+        room.people.delete(debts().getValue("Anna").debt.id).getOrThrow()
+        assertThat(open()).hasSize(2)
+        room.assertBalances("bank" to "1000.00")
+    }
+
+    @Test
+    fun `a list has one row for the bill, with all that has left the wallet`() = runBlocking<Unit> {
+        pay()
+        val list = room.list(TransactionFilter(walletId = "cash")).first()
+        val row = list.rows.single()
+        assertThat(row.id).isEqualTo("dinner")
+        assertThat(row.amount.toPlainString()).isEqualTo("60.00")
+        assertThat(row.sharing!!.debts).hasSize(3)
+        assertThat(list.days.single().total!!.toPlainString()).isEqualTo("-60.00")
+        assertThat(room.list.single("dinner").first()!!.amount.toPlainString()).isEqualTo("60.00")
+
+        // In its category only the own part counts
+        val inCategory = room.list(TransactionFilter(categoryIds = setOf("expense_food"))).first()
+        assertThat(inCategory.rows.single().amount.toPlainString()).isEqualTo("15.00")
+        assertThat(inCategory.days.single().total!!.toPlainString()).isEqualTo("-15.00")
+    }
+
+    @Test
+    fun `at the bank it is one line`() = runBlocking<Unit> {
+        pay()
+        val compare = CompareBalanceUseCase(room.wallets, room.transactions, room.list, room.sum, room.add, room.runner, room.debts)
+        compare.tick("dinner", isFound = true).getOrThrow()
+        assertThat(history().all { it.isChecked }).isTrue()
+        // Who has which part makes no difference to the bank, but what was paid does
+        change(dinner(mine = "30.00").copy(isChecked = true), friends("Anna" to "30.00")).getOrThrow()
+        assertThat(history().all { it.isChecked }).isTrue()
+        change(dinner(mine = "31.00", total = "61.00").copy(isChecked = true), friends("Anna" to "30.00")).getOrThrow()
+        assertThat(history().none { it.isChecked }).isTrue()
+    }
+
+    @Test
+    fun `it comes back from the recently deleted ones with its debts, and goes for good with them`() = runBlocking<Unit> {
+        pay()
+        paysBack("Anna", "5.00")
+        room.shared.delete(room.stored("dinner")).getOrThrow()
+        val recentlyDeleted = RecentlyDeletedUseCase(
+            room.transactions, room.wallets, com.youssefsolh.personalwallet.testutil.photosOf(), room.list, room.shared, room.runner
+        )
+        val page = recentlyDeleted.observe(System.currentTimeMillis()).first()
+        assertThat(page.entries.map { it.id }).containsExactly("dinner")
+        assertThat(page.lostIds).isEmpty()
+        assertThat(recentlyDeleted.putBack(setOf("dinner")).getOrThrow()).isEqualTo(0)
+        room.assertBalances("cash" to "40.00", "bank" to "1005.00")
+        assertThat(open().getValue("Anna")).isEqualTo("10.00")
+
+        room.shared.delete(room.stored("dinner")).getOrThrow()
+        recentlyDeleted.deleteForGood(setOf("dinner")).getOrThrow()
+        assertThat(room.transactions.search(TransactionFilter(deletedSince = 0L)).first()).isEmpty()
+        assertThat(room.debts.getOfExpense("dinner", deleted = true)).isEmpty()
+    }
+}

@@ -33,6 +33,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.testutil.FakeDebitCards
 import com.youssefsolh.personalwallet.testutil.LocaleRule
+import com.youssefsolh.personalwallet.testutil.noSharing
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -122,7 +123,8 @@ class AddTransactionViewModelTest {
         currencyRepository,
         savedEntries,
         mockk(),
-        FakeDebitCards()
+        FakeDebitCards(),
+        noSharing()
     )
 
     /** What was written down before, the latest first. */

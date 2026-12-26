@@ -145,7 +145,7 @@ class PersonDebtUseCase @Inject constructor(
         debtRepository.updateDebt(changed)
         transactionIds().forEach { id ->
             transactionRepository.getTransactionById(id)?.let {
-                transactionRepository.updateTransaction(it.copy(description = label(changed), updatedAt = changed.updatedAt))
+                transactionRepository.updateTransaction(it.copy(description = changed.label, updatedAt = changed.updatedAt))
             }
         }
     }
@@ -183,7 +183,10 @@ class PersonDebtUseCase @Inject constructor(
     /** Deletes the debt with its payments, as if it had never been there: the wallets go back too. */
     suspend fun delete(debtId: String): Result<Unit> = resultOf {
         transactionRunner.runInTransaction {
-            find(debtId).transactionIds().forEach { unbook(it) }
+            val current = find(debtId)
+            // The money for a bill was spent all the same: see SharedExpenseUseCase.giveUp
+            if (current.debt.expenseId != null) throw DomainException(DomainError.EXPENSE_IS_SHARED, "Its expense has to change with it")
+            current.transactionIds().forEach { unbook(it) }
             debtRepository.deleteDebt(debtId)
         }
     }
@@ -193,10 +196,6 @@ class PersonDebtUseCase @Inject constructor(
 
     private fun PersonDebtWithPayments.transactionIds() =
         (payments.map { it.transactionId } + debt.transactionId).filterNotNull()
-
-    private fun label(debt: PersonDebt): String =
-        (if (debt.description.isBlank()) debt.person else "${debt.person}: ${debt.description}")
-            .cutTo(Limits.DESCRIPTION_LENGTH)
 
     /** Records money moving through a wallet and returns the transaction's id. */
     private suspend fun book(
@@ -216,7 +215,7 @@ class PersonDebtUseCase @Inject constructor(
             id = UUID.randomUUID().toString(),
             amount = amount,
             type = if (comesIn) TransactionType.INCOME else TransactionType.EXPENSE,
-            description = label(debt),
+            description = debt.label,
             categoryId = category,
             fromWalletId = if (comesIn) null else walletId,
             toWalletId = if (comesIn) walletId else null,
@@ -232,3 +231,7 @@ class PersonDebtUseCase @Inject constructor(
         return deleteTransactionUseCase(transaction, fromDebt = true).getOrThrow()
     }
 }
+
+/** What the transactions of a debt are called. */
+internal val PersonDebt.label: String
+    get() = (if (description.isBlank()) person else "$person: $description").cutTo(Limits.DESCRIPTION_LENGTH)

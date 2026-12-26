@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.compare
 
+import com.youssefsolh.personalwallet.domain.model.transactionCount
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -257,7 +258,7 @@ private fun LazyListScope.entries(
         }
     }
     // Those that were ticked just now are in the list anyway
-    if (state.withEarlier || ticked.tickedCount > state.rows.count { it.item.transaction.isChecked }) {
+    if (state.withEarlier || ticked.tickedCount > state.rows.filter { it.item.transaction.isChecked }.transactionCount()) {
         item(key = "earlier") {
             TextButton(
                 onClick = { actions.onEarlierShown(!state.withEarlier) },

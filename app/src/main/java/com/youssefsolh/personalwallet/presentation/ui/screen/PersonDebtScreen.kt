@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
+import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -89,6 +90,7 @@ fun PersonDebtScreen(
     onNavigateBack: () -> Unit,
     onEdit: (debtId: String) -> Unit,
     onOpenPerson: (name: String) -> Unit,
+    onOpenExpense: (expenseId: String) -> Unit = {},
     viewModel: PersonDebtViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -115,6 +117,7 @@ fun PersonDebtScreen(
         onNavigateBack = onNavigateBack,
         onEdit = { onEdit(debtId) },
         onOpenPerson = onOpenPerson,
+        onOpenExpense = onOpenExpense,
         hasPaymentChanges = hasPaymentChanges,
         photos = { RecordPhotos(debtId) }
     )
@@ -129,6 +132,7 @@ fun PersonDebtContent(
     onNavigateBack: () -> Unit,
     onEdit: () -> Unit,
     onOpenPerson: (name: String) -> Unit = {},
+    onOpenExpense: (expenseId: String) -> Unit = {},
     /** Something on the form for a payment would be lost. */
     hasPaymentChanges: Boolean = false,
     photos: (@Composable () -> Unit)? = null
@@ -155,8 +159,11 @@ fun PersonDebtContent(
                         IconButton(onClick = onEdit) {
                             Icon(painterResource(R.drawable.symbol_edit), contentDescription = stringResource(R.string.action_edit))
                         }
-                        IconButton(onClick = { confirmingDelete = true }) {
-                            Icon(painterResource(R.drawable.symbol_delete), contentDescription = stringResource(R.string.action_delete))
+                        // Of a bill only what is open can be let go. The rest is deleted with the expense
+                        if (row.item.debt.expenseId == null || !row.item.isSettled) {
+                            IconButton(onClick = { confirmingDelete = true }) {
+                                Icon(painterResource(R.drawable.symbol_delete), contentDescription = stringResource(R.string.action_delete))
+                            }
                         }
                     }
                 }
@@ -189,6 +196,7 @@ fun PersonDebtContent(
                         modifier = Modifier.fillMaxWidth()
                     ) { Text(stringResource(R.string.debt_payment_add)) }
                 }
+                row.item.debt.expenseId?.let { id -> FromExpense(state.expenseName) { onOpenExpense(id) } }
                 TextButton(onClick = { onOpenPerson(row.item.debt.person) }, modifier = Modifier.fillMaxWidth()) {
                     Text(
                         text = stringResource(R.string.person_all_debts, row.item.debt.person),
@@ -224,7 +232,16 @@ fun PersonDebtContent(
             onClose = actions.onClosePayment
         ) { PaymentFields(state.payment, row, state.wallets, actions) }
     }
-    if (confirmingDelete) {
+    if (confirmingDelete && row?.item?.debt?.expenseId != null) {
+        GiveUpDialog(
+            row = row,
+            onConfirm = {
+                confirmingDelete = false
+                actions.onDelete()
+            },
+            onDismiss = { confirmingDelete = false }
+        )
+    } else if (confirmingDelete) {
         ConfirmDialog(
             title = stringResource(R.string.debt_delete_title),
             message = stringResource(R.string.debt_delete_message),
@@ -237,6 +254,31 @@ fun PersonDebtContent(
             onDismiss = { confirmingDelete = false }
         )
     }
+}
+
+/** Which bill the debt came from. There it is changed and deleted. */
+@Composable
+private fun FromExpense(name: UiText?, onOpen: () -> Unit) = Column {
+    if (name != null) Text(stringResource(R.string.share_debt_from, name.asString()), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    TextButton(onClick = onOpen) { Text(stringResource(R.string.share_debt_open)) }
+}
+
+/** Deleting a debt of a bill does not undo what was spent, so the question is another one. */
+@Composable
+private fun GiveUpDialog(row: PersonDebtRow, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    val isLent = row.item.debt.direction == DebtDirection.LENT
+    ConfirmDialog(
+        title = stringResource(if (isLent) R.string.share_give_up_lent_title else R.string.share_give_up_borrowed_title),
+        message = stringResource(
+            if (isLent) R.string.share_give_up_lent_message else R.string.share_give_up_borrowed_message,
+            row.item.debt.person,
+            formatMoney(row.item.remaining, row.unit)
+        ),
+        confirmLabel = stringResource(if (isLent) R.string.share_give_up_lent else R.string.share_give_up_borrowed),
+        destructive = true,
+        onConfirm = onConfirm,
+        onDismiss = onDismiss
+    )
 }
 
 @Composable

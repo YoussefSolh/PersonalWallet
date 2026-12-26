@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_action">Разделить с друзьями</string>
+    <string name="share_stop">Не делить</string>
+    <string name="share_i_paid">Платил(а) я</string>
+    <string name="share_other_paid">Платил кто-то другой</string>
+    <string name="share_add_person">Добавить человека</string>
+    <string name="share_equally">Поровну</string>
+    <string name="share_by_shares">По долям</string>
+    <string name="share_by_amounts">По суммам</string>
+    <string name="share_me">Вы</string>
+    <string name="share_fewer">Меньше: %1$s</string>
+    <string name="share_more">Больше: %1$s</string>
+    <string name="share_payer">Кто платил?</string>
+    <string name="share_people">Людей, включая вас</string>
+    <string name="share_my_part_label">Ваша доля</string>
+    <string name="share_my_part">Ваша доля: %1$s</string>
+    <string name="share_saved">Сохранено: %1$s · %2$s, ваша доля %3$s</string>
+    <plurals name="share_with">
+        <item quantity="one">Разделено с %1$d человеком</item>
+        <item quantity="few">Разделено с %1$d людьми</item>
+        <item quantity="many">Разделено с %1$d людьми</item>
+        <item quantity="other">Разделено с %1$d человека</item>
+    </plurals>
+    <string name="share_paid_by">Платит: %1$s</string>
+    <string name="share_total">Уплачено за всех</string>
+    <string name="share_paid_back">Возвращено: %1$s</string>
+    <string name="share_error_nobody">Добавьте хотя бы одного человека.</string>
+    <string name="share_error_payer">Укажите, кто платил.</string>
+    <string name="share_error_too_small">Эта сумма слишком мала, чтобы так её делить.</string>
+    <string name="share_error_too_much">Доли в сумме больше, чем вся сумма.</string>
+    <string name="share_error_nothing_for_me">Вам ничего не остаётся. Если вы платили только за других, добавьте это в «Долги».</string>
+    <string name="share_error_paid_back">%1$s: уже возвращено %2$s. Доля не может быть меньше.</string>
+    <string name="error_shared_part_paid_back">Уже возвращено больше новой доли. Сначала удалите платёж в «Долгах».</string>
+    <string name="error_expense_is_shared">Этот расход разделён с друзьями. Откройте его, чтобы изменить.</string>
+    <string name="share_delete_title">Удалить этот расход?</string>
+    <string name="share_delete_message">Часть уже возвращена. Долги и эти платежи будут удалены вместе с расходом, а балансы кошельков станут такими, как будто ничего этого не было.</string>
+    <string name="share_debt_from">Из разделённого расхода: %1$s</string>
+    <string name="share_debt_open">Открыть расход</string>
+    <string name="share_debt_correct_hint">Сумма и дата меняются в расходе, из которого появился этот долг.</string>
+    <string name="share_give_up_lent_title">Взять остаток на себя?</string>
+    <string name="share_give_up_lent_message">%1$s: долг в %2$s снимается. Теперь эта сумма считается вашей долей расхода. Кошельки не изменятся.</string>
+    <string name="share_give_up_lent">Взять на себя</string>
+    <string name="share_give_up_borrowed_title">Этот долг возвращать не нужно?</string>
+    <string name="share_give_up_borrowed_message">%2$s, которые вы ещё должны (%1$s), вычитаются из вашего расхода, ведь вы их не платите. Уже возвращённое остаётся.</string>
+    <string name="share_give_up_borrowed">Вычесть</string>
+    <string name="share_given_up">Расход изменён</string>
+    <string name="share_wallet_delete">То, что друзья ещё должны за разделённые расходы, останется в «Долгах».</string>
+</resources>

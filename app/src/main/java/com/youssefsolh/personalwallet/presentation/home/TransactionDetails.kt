@@ -47,11 +47,14 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
 import com.youssefsolh.personalwallet.domain.model.canBeRepeated
 import com.youssefsolh.personalwallet.domain.model.isSplit
+import com.youssefsolh.personalwallet.domain.model.DebtDirection
+import com.youssefsolh.personalwallet.domain.model.isPaidByOthers
 import com.youssefsolh.personalwallet.domain.model.isTransferFee
 import com.youssefsolh.personalwallet.domain.model.userDescription
 import com.youssefsolh.personalwallet.domain.usecase.DeletedTransaction
 import com.youssefsolh.personalwallet.presentation.tags.TagsFact
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
+import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.FORM_WIDTH
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
@@ -76,6 +79,8 @@ class TransactionActions(
     val onOpenDebts: () -> Unit = {},
     val onDelete: (Transaction) -> Unit = {},
     val onUndo: (DeletedTransaction) -> Unit = {},
+    /** To the question whether the one in [TransactionActionsState.asksAbout] is to be deleted. */
+    val onAnswer: (isConfirmed: Boolean) -> Unit = {},
     val onMessageShown: () -> Unit = {},
     /** Says what a transfer cost, or which transfer a fee is of. */
     val fee: @Composable (Transaction) -> Unit = {},
@@ -131,6 +136,17 @@ fun TransactionDetailsHost(
         actionKey = undoable,
         onAction = { undoable?.let(actions.onUndo) }
     )
+
+    if (actions.state.asksAbout != null) {
+        ConfirmDialog(
+            title = stringResource(R.string.share_delete_title),
+            message = stringResource(R.string.share_delete_message),
+            confirmLabel = stringResource(R.string.action_delete),
+            destructive = true,
+            onConfirm = { actions.onAnswer(true) },
+            onDismiss = { actions.onAnswer(false) }
+        )
+    }
 
     val row = open.findIn(rows) ?: return
     val view = LocalView.current
@@ -319,10 +335,11 @@ private fun Facts(row: ListedTransaction, fee: @Composable (Transaction) -> Unit
                 )
             }
             Fact(
-                stringResource(R.string.wallet_title_fallback),
-                ownWalletName(row)
+                stringResource(if (transaction.isPaidByOthers) R.string.share_payer else R.string.wallet_title_fallback),
+                row.sharing?.payer ?: ownWalletName(row)
             )
         }
+        SharedWith(row)
         fee(transaction)
         Fact(stringResource(R.string.transaction_date_label), formatDateTime(transaction.timestamp))
         TagsFact(transaction)
@@ -365,6 +382,29 @@ private fun Parts(item: TransactionWithCategory) = Column(verticalArrangement = 
             }
             Text(formatMoney(part.amount, item.unit), style = MaterialTheme.typography.bodyLarge)
         }
+    }
+}
+
+/** Who has which part of a shared expense, and what has been paid back of it. */
+@Composable
+private fun SharedWith(row: ListedTransaction) {
+    val transaction = row.item.transaction
+    val total = transaction.sharedTotal ?: return
+    val unit = row.item.unit
+    if ((row.sharing?.lentHere?.signum() ?: 0) > 0) Fact(stringResource(R.string.share_my_part_label), formatMoney(transaction.amount, unit))
+    else Fact(stringResource(R.string.share_total), formatMoney(total, unit))
+    row.sharing?.debts.orEmpty().forEach { item ->
+        val parts = listOfNotNull(
+            // The user's own part stands at the top already when somebody else has paid
+            formatMoney(item.debt.amount, unit).takeUnless { transaction.isPaidByOthers },
+            when {
+                item.isSettled -> stringResource(R.string.debt_settled)
+                item.paid.signum() > 0 -> stringResource(R.string.share_paid_back, formatMoney(item.paid, unit))
+                item.debt.direction == DebtDirection.LENT -> stringResource(R.string.debt_owes_you)
+                else -> stringResource(R.string.debt_you_owe)
+            }
+        )
+        Fact(item.debt.person, parts.joinToString(" · "))
     }
 }
 

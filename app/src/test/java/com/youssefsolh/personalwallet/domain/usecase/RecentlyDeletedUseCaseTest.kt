@@ -34,7 +34,7 @@ class RecentlyDeletedUseCaseTest {
     private val attachments: AttachmentRepository = mockk(relaxed = true)
     private val settle = SettleDebtUseCase(room.transactions, room.wallets, room.add, room.runner)
     private val recently =
-        RecentlyDeletedUseCase(room.transactions, room.wallets, attachments, room.list, room.undoDelete, room.runner)
+        RecentlyDeletedUseCase(room.transactions, room.wallets, attachments, room.list, room.shared, room.runner)
 
     private val day = 24L * 60 * 60 * 1000
     private val now = System.currentTimeMillis()
@@ -106,14 +106,14 @@ class RecentlyDeletedUseCaseTest {
         add(expense("with", "2.00", from = "bank"))
         add(transfer("moved", "20.00", from = "bank", to = "cash"))
         delete("before", "moved")
-        DeleteWalletUseCase(room.wallets, room.transactions, room.debitCards, room.runner)("bank").getOrThrow()
+        DeleteWalletUseCase(room.wallets, room.transactions, room.debitCards, room.runner, room.debts)("bank").getOrThrow()
 
         assertThat(page().ids()).containsExactly("moved")
         assertThat(page().lostIds).containsExactly("before", "with")
         assertThat(putBack("before", "moved")).isEqualTo(1)
         room.assertBalances("cash" to "120.00")
 
-        DeleteWalletUseCase(room.wallets, room.transactions, room.debitCards, room.runner)("cash").getOrThrow()
+        DeleteWalletUseCase(room.wallets, room.transactions, room.debitCards, room.runner, room.debts)("cash").getOrThrow()
         delete("moved")
         assertThat(page().entries).isEmpty()
         assertThat(page().lostIds).containsExactly("before", "with", "moved")
@@ -124,7 +124,7 @@ class RecentlyDeletedUseCaseTest {
     fun `a transfer comes back without its fee when the wallet that paid it is gone`() = runBlocking {
         add(transfer("moved", "20.00", from = "bank", to = "cash"), fee = "1.50")
         delete("moved")
-        DeleteWalletUseCase(room.wallets, room.transactions, room.debitCards, room.runner)("bank").getOrThrow()
+        DeleteWalletUseCase(room.wallets, room.transactions, room.debitCards, room.runner, room.debts)("bank").getOrThrow()
         assertThat(page().entries.single().fee).isNull()
         assertThat(page().lostIds).hasSize(1)
 

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_action">दोस्तों के साथ बाँटें</string>
+    <string name="share_stop">न बाँटें</string>
+    <string name="share_i_paid">मैंने चुकाया</string>
+    <string name="share_other_paid">किसी और ने चुकाया</string>
+    <string name="share_add_person">व्यक्ति जोड़ें</string>
+    <string name="share_equally">बराबर</string>
+    <string name="share_by_shares">हिस्सों से</string>
+    <string name="share_by_amounts">रकम से</string>
+    <string name="share_me">आप</string>
+    <string name="share_fewer">कम करें: %1$s</string>
+    <string name="share_more">बढ़ाएँ: %1$s</string>
+    <string name="share_payer">किसने चुकाया?</string>
+    <string name="share_people">लोग, आपको मिलाकर</string>
+    <string name="share_my_part_label">आपका हिस्सा</string>
+    <string name="share_my_part">आपका हिस्सा: %1$s</string>
+    <string name="share_saved">सेव हो गया: %1$s · %2$s, आपका हिस्सा %3$s</string>
+    <plurals name="share_with">
+        <item quantity="one">%1$d व्यक्ति के साथ बाँटा</item>
+        <item quantity="other">%1$d लोगों के साथ बाँटा</item>
+    </plurals>
+    <string name="share_paid_by">चुकाया: %1$s</string>
+    <string name="share_total">सबके लिए चुकाया गया</string>
+    <string name="share_paid_back">%1$s चुकाए गए</string>
+    <string name="share_error_nobody">कम से कम एक व्यक्ति जोड़ें।</string>
+    <string name="share_error_payer">लिखें कि किसने चुकाया।</string>
+    <string name="share_error_too_small">इस तरह बाँटने के लिए यह रकम बहुत छोटी है।</string>
+    <string name="share_error_too_much">हिस्से कुल रकम से ज़्यादा हैं।</string>
+    <string name="share_error_nothing_for_me">आपके हिस्से कुछ नहीं बचता। अगर आपने सिर्फ़ दूसरों के लिए चुकाया है, तो इसे “उधार” में जोड़ें।</string>
+    <string name="share_error_paid_back">%1$s के हिस्से के %2$s चुकाए जा चुके हैं। हिस्सा इससे कम नहीं हो सकता।</string>
+    <string name="error_shared_part_paid_back">नए हिस्से से ज़्यादा पहले ही चुकाया जा चुका है। पहले “उधार” में वह भुगतान डिलीट करें।</string>
+    <string name="error_expense_is_shared">यह खर्च दोस्तों के साथ बँटा है। बदलने के लिए इसे खोलें।</string>
+    <string name="share_delete_title">यह खर्च डिलीट करें?</string>
+    <string name="share_delete_message">इसका कुछ हिस्सा चुकाया जा चुका है। खर्च के साथ उधार और ये भुगतान भी डिलीट हो जाएँगे, और आपके वॉलेट वैसे हो जाएँगे जैसे यह सब हुआ ही न हो।</string>
+    <string name="share_debt_from">बाँटे गए खर्च से: %1$s</string>
+    <string name="share_debt_open">खर्च खोलें</string>
+    <string name="share_debt_correct_hint">रकम और तारीख उस खर्च में बदलें जिससे यह उधार बना है।</string>
+    <string name="share_give_up_lent_title">बाकी रकम खुद उठाएँ?</string>
+    <string name="share_give_up_lent_message">%1$s से आपको %2$s अब नहीं मिलने हैं। अब से यह खर्च में आपका अपना हिस्सा गिना जाएगा। आपके वॉलेट वैसे ही रहेंगे।</string>
+    <string name="share_give_up_lent">खुद उठाएँ</string>
+    <string name="share_give_up_borrowed_title">अब यह नहीं चुकाना है?</string>
+    <string name="share_give_up_borrowed_message">%1$s को जो %2$s देने बाकी हैं, वे आपके खर्च से हटा दिए जाएँगे, क्योंकि आप उन्हें नहीं चुका रहे। जो चुका दिया है, वह बना रहेगा।</string>
+    <string name="share_give_up_borrowed">हटाएँ</string>
+    <string name="share_given_up">खर्च बदल गया</string>
+    <string name="share_wallet_delete">बाँटे गए खर्चों में दोस्तों पर जो बाकी है, वह “उधार” में बना रहेगा।</string>
+</resources>

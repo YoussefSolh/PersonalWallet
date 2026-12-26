@@ -134,6 +134,7 @@ class EntryFormOnRoomTest {
         savedEntries,
         room.instalments,
         room.debitCards,
+        room.shared,
         saved
     ).apply {
         opened += this

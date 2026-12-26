@@ -85,7 +85,7 @@ class ExportExample(context: Application, private val time: FixedTime) {
     val add = AddTransactionUseCase(transactions, balances, runner, FakeDebitCards())
     private val delete = DeleteTransactionUseCase(transactions, balances, runner)
     private val debitCards = DebitCardRepositoryImpl(database.debitCardDao(), owner)
-    private val deleteWallet = DeleteWalletUseCase(wallets, transactions, debitCards, runner)
+    private val deleteWallet = DeleteWalletUseCase(wallets, transactions, debitCards, runner, debts)
     private val goals = SavingsGoalUseCase(wallets, transactions, recurring, add, deleteWallet, balances, runner)
 
     val folder = ExportFolder(context)

@@ -1,5 +1,8 @@
 package com.youssefsolh.personalwallet.testutil
 
+import com.youssefsolh.personalwallet.data.repository.PersonDebtRepositoryImpl
+import com.youssefsolh.personalwallet.domain.usecase.PersonDebtUseCase
+import com.youssefsolh.personalwallet.domain.usecase.SharedExpenseUseCase
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
@@ -53,16 +56,19 @@ class RoomWallet(photos: AttachmentRepository = photosOf()) : AutoCloseable {
     val recurring = RecurringTransactionRepositoryImpl(database.recurringTransactionDao(), owner)
 
     val debitCards = DebitCardRepositoryImpl(database.debitCardDao(), owner)
+    val debts = PersonDebtRepositoryImpl(database.personDebtDao(), owner, runner)
 
     val balances = WalletBalanceUpdater(wallets, currencies)
     val add = AddTransactionUseCase(transactions, balances, runner, debitCards)
     val update = UpdateTransactionUseCase(transactions, balances, runner)
     val delete = DeleteTransactionUseCase(transactions, balances, runner)
     val undoDelete = UndoDeleteTransactionUseCase(transactions, balances, runner)
+    val shared = SharedExpenseUseCase(debts, transactions, currencies, categories, balances, add, update, delete, undoDelete, runner)
+    val people = PersonDebtUseCase(debts, transactions, wallets, add, delete, undoDelete, runner)
     val undoSaved = UndoSavedEntryUseCase(transactions, delete, balances, runner)
     val instalments = InstalmentsUseCase(recurring, transactions, add, delete, runner)
     val cards = ObserveCardUseCase(wallets, transactions, recurring, categories)
-    val list = ListTransactionsUseCase(transactions, categories, wallets, currencies, photos)
+    val list = ListTransactionsUseCase(transactions, categories, wallets, currencies, photos, debts)
     val sum = SumTransactionsUseCase(transactions, wallets, currencies)
 
     /** Dollars, euros at 0.90 and the app's own categories, with a wallet called "cash" and one called "bank". */

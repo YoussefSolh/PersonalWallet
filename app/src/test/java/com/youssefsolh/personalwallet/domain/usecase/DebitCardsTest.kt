@@ -32,7 +32,7 @@ class DebitCardsTest {
     private val cards = DebitCardsUseCase(room.debitCards, room.wallets, room.runner)
     private val ofAccount = ObserveAccountCardsUseCase(cards, room.transactions, GetPeriodsUseCase(FakePeriodSettings()))
     private val edit = EditWalletUseCase(room.wallets, room.transactions, room.add, room.runner)
-    private val delete = DeleteWalletUseCase(room.wallets, room.transactions, room.debitCards, room.runner)
+    private val delete = DeleteWalletUseCase(room.wallets, room.transactions, room.debitCards, room.runner, room.debts)
 
     @Before
     fun setUp() = runBlocking { room.setUp() }

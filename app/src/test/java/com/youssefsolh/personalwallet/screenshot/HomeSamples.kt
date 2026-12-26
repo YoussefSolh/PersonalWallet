@@ -108,7 +108,7 @@ object HomeSamples {
 
     private fun list(filter: TransactionFilter = TransactionFilter(), limit: Int? = null): TransactionList = runBlocking {
         val listTransactions = ListTransactionsUseCase(
-            store.transactionRepository, categoryRepository, store.walletRepository, store.currencyRepository, photosOf("shop")
+            store.transactionRepository, categoryRepository, store.walletRepository, store.currencyRepository, photosOf("shop"), store.personDebtRepository
         )
         listTransactions(filter, limit, utc).first()
     }

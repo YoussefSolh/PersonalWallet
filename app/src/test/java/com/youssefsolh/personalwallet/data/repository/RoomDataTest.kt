@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.data.repository
 
+import com.youssefsolh.personalwallet.testutil.noDebts
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
@@ -356,7 +357,7 @@ class RoomDataTest {
         val updater = WalletBalanceUpdater(wallets, currencies)
         val add = AddTransactionUseCase(transactions, updater, runner, FakeDebitCards())
         val goals = SavingsGoalUseCase(
-            wallets, transactions, recurring, add, DeleteWalletUseCase(wallets, transactions, DebitCardRepositoryImpl(database.debitCardDao(), owner), runner), updater, runner
+            wallets, transactions, recurring, add, DeleteWalletUseCase(wallets, transactions, DebitCardRepositoryImpl(database.debitCardDao(), owner), runner, noDebts()), updater, runner
         )
         val observe = ObserveGoalsUseCase(wallets, transactions, currencies, GetPeriodsUseCase(FakePeriodSettings()))
         val check = CheckBalancesUseCase(wallets, transactions, runner)

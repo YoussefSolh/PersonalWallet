@@ -25,7 +25,7 @@ class SavingsGoalUseCaseTest {
     private val add = AddTransactionUseCase(store.transactionRepository, updater, store.runner, store.debitCards)
     private val update = UpdateTransactionUseCase(store.transactionRepository, updater, store.runner)
     private val deleteTransaction = DeleteTransactionUseCase(store.transactionRepository, updater, store.runner)
-    private val deleteWallet = DeleteWalletUseCase(store.walletRepository, store.transactionRepository, store.debitCards, store.runner)
+    private val deleteWallet = DeleteWalletUseCase(store.walletRepository, store.transactionRepository, store.debitCards, store.runner, store.personDebtRepository)
     private val check = CheckBalancesUseCase(store.walletRepository, store.transactionRepository, store.runner)
     private val goals = SavingsGoalUseCase(
         store.walletRepository, store.transactionRepository, store.recurringRepository, add, deleteWallet, updater, store.runner

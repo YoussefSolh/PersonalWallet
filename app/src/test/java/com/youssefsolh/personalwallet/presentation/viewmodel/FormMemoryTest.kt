@@ -18,6 +18,7 @@ import com.youssefsolh.personalwallet.presentation.planning.EditBudgetViewModel
 import com.youssefsolh.personalwallet.testutil.FakeDebitCards
 import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
 import com.youssefsolh.personalwallet.testutil.afterProcessDeath
+import com.youssefsolh.personalwallet.testutil.noSharing
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -179,6 +180,7 @@ class FormMemoryTest {
             savedEntries = SavedEntries(),
             instalmentsUseCase = mockk(),
             debitCardRepository = FakeDebitCards(),
+            sharedExpense = noSharing(),
             savedState = handle
         )
     }
