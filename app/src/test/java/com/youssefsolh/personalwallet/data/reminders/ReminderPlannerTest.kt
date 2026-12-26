@@ -14,6 +14,7 @@ import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.testutil.FakeReminderStore
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.eventually
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -258,5 +259,22 @@ class ReminderPlannerTest {
         planner().startOver(time.at("2026-03-15T07:00"))
         assertThat(planned["reminders_daily"]).isEqualTo(time.at("2026-03-15T09:00"))
         assertThat(listOf(store.dailyRun, store.told)).containsExactly(yesterday, day("2026-03-10")).inOrder()
+    }
+
+    @Test
+    fun `what was told is forgotten on the next day, also while the phone shows nothing`() = runTest {
+        every { notifier.isAllowed() } returns false
+        store.setToldOn(day("2026-03-15"), setOf("a"))
+        planner().plan(time.at("2026-03-15T20:00"))
+        assertThat(store.toldContents).isNotNull()
+        planner().plan(time.at("2026-03-16T09:00"), justRan = ReminderWorker.DAILY)
+        assertThat(store.toldContents).isNull()
+    }
+
+    @Test
+    fun `at the start it is looked for what must not be shown any more`() = runTest {
+        appLock.value = true
+        planner().run { onAppShown(); onAppShown() }
+        eventually { coVerify(exactly = 1) { notifier.coverLeftovers() } }
     }
 }

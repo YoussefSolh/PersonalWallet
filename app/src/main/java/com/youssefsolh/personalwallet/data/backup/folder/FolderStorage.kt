@@ -40,7 +40,8 @@ class FolderStorage(private val folder: DocumentFolder, private val deviceId: St
             size = entry.size ?: name.length,
             isOwn = FolderBackupName.parse(entry.name)?.isFrom(deviceId) == true,
             // A folder that does not tell the length gets the benefit of the doubt. Reading the file shows it
-            isWhole = entry.size == null || entry.size == name.length
+            isWhole = entry.size == null || entry.size == name.length,
+            isLocked = name.extension == LockedCopy.EXTENSION
         )
     }
 

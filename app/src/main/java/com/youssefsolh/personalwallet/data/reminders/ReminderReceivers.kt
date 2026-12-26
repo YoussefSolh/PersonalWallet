@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.data.reminders
 
+import android.app.KeyguardManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -68,6 +69,8 @@ class ReminderActionReceiver : BroadcastReceiver() {
             return
         }
         val action = ReminderAction.entries.firstOrNull { it.name == intent.action } ?: return
+        // Nothing is booked on a locked phone, whatever notification the button belongs to
+        if (action == ReminderAction.ADD && context.getSystemService(KeyguardManager::class.java).isDeviceLocked) return
         val ruleId = intent.getStringExtra(RULE) ?: return
         val index = intent.getIntExtra(INDEX, -1)
         finishAfter { dependencies(context).reminderAnswers().answer(action, ruleId, index) }

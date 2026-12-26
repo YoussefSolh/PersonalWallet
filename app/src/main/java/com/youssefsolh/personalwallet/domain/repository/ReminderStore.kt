@@ -25,7 +25,11 @@ interface ReminderStore {
     /** What was told on that day, see Reminder.content. Empty for every other day than the last one. */
     suspend fun toldOn(day: Long): Set<String>
 
+    /** The contents are sealed. When that does not work, nothing is kept. */
     suspend fun setToldOn(day: Long, contents: Set<String>)
+
+    /** Removes what was told on any other day than [today]. */
+    suspend fun forgetTold(today: Long)
 
     /** The same for the question in the evening. */
     suspend fun lastEvening(): Long?

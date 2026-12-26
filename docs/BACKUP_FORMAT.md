@@ -103,6 +103,10 @@ first day prove it.
 - It does not save a password that is easy to guess. The rounds make each try slow, and nothing else stops whoever
   has the file.
 
+- It does not say of a file without a lock whether there should be one. The app goes by what it knows: when it has a
+  password itself, or when another backup in the same place is locked, it says that this one is not, and asks before it
+  restores it. When no locked backup is left there and the phone is new, nothing tells it.
+
 ### What the phone keeps
 
 Nobody needs this to open a backup. It is for those who want to check how the app locks them by itself. While there is

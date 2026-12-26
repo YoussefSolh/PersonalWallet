@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restore_open_warning">此备份未锁定，而你的备份都用密码锁定。如果它早于设置密码的时间，这很正常。否则，可能是其他人创建或更改了它。</string>
+    <string name="restore_open_contents">此备份的日期为 %1$s。钱包：%2$d。交易：%3$d。</string>
+</resources>

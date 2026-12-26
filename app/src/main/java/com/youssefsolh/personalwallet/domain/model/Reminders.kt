@@ -39,8 +39,8 @@ sealed interface Reminder {
     val daysLeft: Int?
 
     /**
-     * The same for the same bill or debt, also after a restore has given it another id. It names nothing, because it is kept
-     * for a day.
+     * The same for the same bill or debt, also after a restore has given it another id. It is
+     * kept for that day, sealed.
      */
     val content: String
         get() {

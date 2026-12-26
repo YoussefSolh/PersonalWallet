@@ -17,6 +17,7 @@ class FakeReminderStore(initial: ReminderSettings = ReminderSettings()) : Remind
     var toldContents: Pair<Long, Set<String>>? = null
     override suspend fun toldOn(day: Long): Set<String> = toldContents?.takeIf { it.first == day }?.second.orEmpty()
     override suspend fun setToldOn(day: Long, contents: Set<String>) { toldContents = day to contents }
+    override suspend fun forgetTold(today: Long) { toldContents = toldContents?.takeIf { it.first == today } }
     override suspend fun lastEvening(): Long? = evening
     override suspend fun setLastEvening(day: Long) { evening = day }
 }
