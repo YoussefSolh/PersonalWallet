@@ -7,7 +7,7 @@
     <string name="import_reading">Membaca file</string>
     <string name="import_steps_title">Caranya</string>
     <string name="import_step_export">Di aplikasi lain, cari “Ekspor” atau “Export” di pengaturan. Di situs web bank Anda, cari “Unduh” di dekat transaksi Anda.</string>
-    <string name="import_step_format">Jika bisa memilih format, pilih “CSV”. Itu tabel sederhana yang bisa disimpan oleh hampir semua program.</string>
+    <string name="import_step_format">Jika bisa memilih format, pilih “CSV”. Itu tabel sederhana yang bisa disimpan oleh hampir semua program. OFX dan QIF, yang ditawarkan beberapa bank, juga bisa dipakai.</string>
     <string name="import_step_choose">Simpan file di ponsel ini, lalu pilih di sini.</string>
     <string name="import_apps_title">File yang dikenal</string>
     <string name="import_apps_message">Aplikasi ini mengenali file dari %1$s. Untuk file lain, Anda yang memberi tahu isi setiap kolom.</string>

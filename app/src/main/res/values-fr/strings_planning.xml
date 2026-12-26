@@ -154,7 +154,7 @@
 
     <!-- On the page about privacy -->
     <string name="privacy_reminders_title">Notifications</string>
-    <string name="privacy_reminders_text">Les rappels affichent dans des notifications les noms et les montants des factures, des cartes de crédit et des dettes, ainsi que le nom et le solde d\'un compte dont le solde est bas, ou ce qui y manquera, si votre téléphone l\'autorise. Quand le verrouillage de l\'application est activé, ils disent seulement que quelque chose demande votre attention. Ils sont créés sur cet appareil ; rien n\'est envoyé.</string>
+    <string name="privacy_reminders_text">Les rappels affichent dans des notifications les noms et les montants des factures, des cartes de crédit, des dettes, des groupes d\'épargne et des essais gratuits, ainsi que le nom et le solde d\'un compte dont le solde est bas, ou ce qui y manquera, si votre téléphone l\'autorise. Quand le verrouillage de l\'application est activé, ils disent seulement que quelque chose demande votre attention. Ils sont créés sur cet appareil ; rien n\'est envoyé.</string>
 
     <!-- What waits because the app has not been used for months, or the clock is wrong -->
     <plurals name="backlog_title">

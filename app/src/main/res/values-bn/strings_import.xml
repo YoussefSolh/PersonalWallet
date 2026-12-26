@@ -7,7 +7,7 @@
     <string name="import_reading">ফাইল পড়া হচ্ছে</string>
     <string name="import_steps_title">যেভাবে করবেন</string>
     <string name="import_step_export">অন্য অ্যাপের সেটিংসে “এক্সপোর্ট” বা “Export” খুঁজুন। ব্যাংকের ওয়েবসাইটে আপনার লেনদেনের পাশে “ডাউনলোড” খুঁজুন।</string>
-    <string name="import_step_format">ফরম্যাট বেছে নেওয়ার সুযোগ থাকলে “CSV” নিন। এটি একটি সাধারণ টেবিল, যা বেশির ভাগ প্রোগ্রাম সেভ করতে পারে।</string>
+    <string name="import_step_format">ফরম্যাট বেছে নেওয়ার সুযোগ থাকলে “CSV” নিন। এটি একটি সাধারণ টেবিল, যা বেশির ভাগ প্রোগ্রাম সেভ করতে পারে। কিছু ব্যাংক OFX বা QIF ফাইল দেয়, সেগুলোও চলবে।</string>
     <string name="import_step_choose">ফাইলটি এই ফোনে সেভ করুন, তারপর এখানে বেছে নিন।</string>
     <string name="import_apps_title">চেনা ফাইল</string>
     <string name="import_apps_message">অ্যাপটি %1$s-এর ফাইল চেনে। অন্য যেকোনো ফাইলের জন্য কোন কলামে কী আছে, তা আপনি জানিয়ে দেবেন।</string>

@@ -7,7 +7,7 @@
     <string name="import_reading">फ़ाइल पढ़ी जा रही है</string>
     <string name="import_steps_title">यह कैसे होता है</string>
     <string name="import_step_export">दूसरे ऐप की सेटिंग में “एक्सपोर्ट” या “Export” खोजें। अपने बैंक की वेबसाइट पर अपने लेन-देन के पास “डाउनलोड” खोजें।</string>
-    <string name="import_step_format">अगर फ़ॉर्मैट चुनने को कहा जाए, तो “CSV” चुनें। यह एक सादी तालिका है, जिसे ज़्यादातर प्रोग्राम सेव कर सकते हैं।</string>
+    <string name="import_step_format">अगर फ़ॉर्मैट चुनने को कहा जाए, तो “CSV” चुनें। यह एक सादी तालिका है, जिसे ज़्यादातर प्रोग्राम सेव कर सकते हैं। कुछ बैंक OFX और QIF फ़ाइलें देते हैं, वे भी चलेंगी।</string>
     <string name="import_step_choose">फ़ाइल को इस फ़ोन पर सेव करें, फिर उसे यहाँ चुनें।</string>
     <string name="import_apps_title">पहचानी जाने वाली फ़ाइलें</string>
     <string name="import_apps_message">ऐप %1$s की फ़ाइलें पहचानता है। किसी भी दूसरी फ़ाइल के लिए आप बताते हैं कि किस कॉलम में क्या है।</string>

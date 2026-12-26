@@ -116,6 +116,17 @@
     <string name="manual_planning_2">Rent, a salary, a subscription: enter once what comes again and again, and the app adds it on its day or asks you first.</string>
     <string name="manual_planning_3">For a holiday or a new phone, add a savings goal and put money aside for it whenever you can.</string>
     <string name="manual_planning_4">“%1$s” on Home shows what you can still spend after bills and budgets.</string>
+    <string name="manual_planning_5">“%2$s” in “%1$s” shows how your balance could develop. There, “%3$s” says whether there is enough for what is planned, without your everyday spending. Enter your salary as a recurring income, so that it is counted.</string>
+    <string name="manual_planning_6">Turn on “%1$s” in the form of a recurring expense that is one. “%2$s” in “%3$s” then shows what all of them cost per month and per year.</string>
+
+    <!-- Its title is that of the page itself, circles_title -->
+    <string name="manual_group_summary">Pay in together, and take turns getting all of it</string>
+    <string name="manual_group_1">In “%1$s”, tap “%2$s”. Enter the amount for each round, how often it is paid, the day of the first round and the number of rounds.</string>
+    <string name="manual_group_2">Choose the turn for your share. You can have several shares, or half a share. If the order is not decided yet, leave the turn open and choose it later.</string>
+    <string name="manual_group_3">When a payment is due, open the group and tap “%1$s”. When it is your turn, tap “%2$s”. If your own payment was taken off that money, turn on “%3$s”, and both are written down.</string>
+    <string name="manual_group_4">If it is you who keeps the list, turn on “%1$s” in the form and add the others. You can then note who has paid, and “%2$s” makes a message for the group.</string>
+    <string name="manual_group_5">To change a turn, tap it on the page of the group. That works until the money of that turn was handed over.</string>
+    <string name="manual_group_6">What you pay in is no expense, and what you get is no income. The page of the group shows how much comes back to you, or how much you still have to pay in.</string>
 
     <string name="manual_reminders_title">Reminders</string>
     <string name="manual_reminders_summary">Hear about bills before they are due</string>
@@ -151,4 +162,14 @@
     <!-- Questions that belong to the manual, like those in strings_help.xml. %1$s and %2$s are names of buttons -->
     <string name="help_held_question">My bank only pays out part of my money. How do I show that?</string>
     <string name="help_held_answer">Give that money a wallet of its own, so that you don\'t take it for money you can spend. If you turn off “%1$s” there, it stays in your total, but is not counted as left until pay day. If you get less for it in cash than the bank says, use “%2$s”: you choose the name of the currency and how much it is really worth, and the wallet uses that.</string>
+    <string name="help_shared_question">I paid for several people. How do I enter that?</string>
+    <string name="help_shared_answer">Enter everything you paid and tap “%1$s” below the description. Add the people and choose how to split it. Your wallet loses the full amount, only your part counts as spent, and what each person owes you is in Debts. If you tap “%2$s” there, no wallet changes, and you see what you owe. To change or delete it later, open the expense. The debts follow.</string>
+    <string name="help_match_question">How do I match a wallet with my bank statement?</string>
+    <string name="help_match_answer">Download your transactions from the website of your bank as CSV, OFX or QIF. Open the wallet, choose “%1$s” in its menu and tap “%2$s”. The app finds what is on both sides, also when the bank has booked it some days later, and shows what is missing. Where it isn\'t sure, it asks. It adds only what is marked and never deletes anything. Right afterwards, “%3$s” takes all of it back.</string>
+    <string name="help_loans_question">What does the app know about my loan?</string>
+    <string name="help_loans_answer">Only what you enter under “%2$s” in “%1$s”: what is left today, and two of these three: the payment, the number of payments and the interest rate. From that it works out about how long it takes and what the interest comes to. Your bank may count a little differently, so you can enter its figures with each payment, and correct what is left at any time. When you record a payment, only the interest counts as spending. The rest makes your debt smaller.</string>
+    <string name="help_worth_question">What is in “Everything you own”?</string>
+    <string name="help_worth_answer">This page in “%1$s” adds up your wallets and savings goals, things such as a car or gold, what others owe you and your money in savings groups, less cards, loans and money you borrowed. For things, you enter what they are worth, and when. The app never looks up prices, and it marks a value that is old. If you sell something, choose “%2$s” in its menu, and the past stays as it was. Wallets that you leave out of the total are left out here too.</string>
+    <string name="help_year_question">How do I look back at a year?</string>
+    <string name="help_year_answer">In “%1$s”, go to a year that is over and tap the button at the top that looks back at it. In December the current year has one too. To leave all amounts out of the page and of the picture you can share, turn off “%2$s”. The picture also has the description of your largest expense in it, so have a look before you share it.</string>
 </resources>

@@ -11,7 +11,7 @@
     <string name="import_reading">Reading the file</string>
     <string name="import_steps_title">How it works</string>
     <string name="import_step_export">In the other app, look for “Export” in the settings. On the website of your bank, look for “Download” next to your transactions.</string>
-    <string name="import_step_format">If you can choose a format, take “CSV”. That is a simple table that most programs can write.</string>
+    <string name="import_step_format">If you can choose a format, take “CSV”. That is a simple table that most programs can write. OFX and QIF, which some banks offer, work as well.</string>
     <string name="import_step_choose">Save the file on this phone, then choose it here.</string>
     <string name="import_apps_title">Files the app knows</string>
     <!-- %1$s: names of apps -->

@@ -105,6 +105,6 @@
     </plurals>
 
     <!-- Privacy: one more section for the texts in strings.xml. A short version of docs/PRIVACY.md. -->
-    <string name="privacy_statement_title">उधार का हिसाब भेजना</string>
-    <string name="privacy_statement_text">आप किसी को जो हिसाब भेजते हैं, वह सिर्फ़ आपके चुने हुए ऐप में जाता है। अगर वह तस्वीर है, तो यह ऐप उसकी एक कॉपी एक दिन तक वहाँ रखता है जहाँ दूसरे ऐप नहीं पहुँच सकते। नाम वही हैं जो आपने लिखे हैं: ऐप आपके संपर्क नहीं पढ़ता।</string>
+    <string name="privacy_statement_title">आप दूसरों को जो भेजते हैं</string>
+    <string name="privacy_statement_text">उधार का हिसाब, बचत समूह की सूची या साल की तस्वीर सिर्फ़ आपके चुने हुए ऐप में जाती है। अगर वह तस्वीर है, तो यह ऐप उसकी एक कॉपी एक दिन तक वहाँ रखता है जहाँ दूसरे ऐप नहीं पहुँच सकते। दूसरे लोगों के नाम वही हैं जो आपने लिखे हैं: ऐप आपके संपर्क नहीं पढ़ता।</string>
 </resources>
