@@ -11,7 +11,8 @@
     <string name="short_together">其中一些付款没有指定账户，因此所有 %1$s 日常资金合并计算。</string>
     <string name="short_none">按目前的计划，未来五周内没有账户会低于零。</string>
     <string name="short_explained">只计算未来五周内计划好的项目：定期交易、有还款日的信用卡账单、你要归还的债务，以及日期在将来的交易。不包括日常支出。</string>
-    <string name="forecast_weeks">未来五周，逐日查看</string>
+    <string name="forecast_weeks">未来五周</string>
+    <string name="forecast_weeks_line">是否足够支付计划中的项目</string>
     <string name="short_load_failed">无法查看计划项目。</string>
     <string name="reminders_short_message">当计划中的付款可能使账户低于零或低于你想保留的金额时，静音提醒一次</string>
     <string name="notify_locked_short">有账户资金可能不足</string>

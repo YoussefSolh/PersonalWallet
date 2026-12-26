@@ -26,6 +26,9 @@ class OpenedFile private constructor(
     /** The same with other columns, see [ReadingFinder.withColumns]. */
     fun withColumns(reading: FileReading, columns: Map<ImportField, Int>): FileReading = finder.withColumns(reading, columns)
 
+    /** The names of the columns, with an empty one where the file has none. */
+    fun columnNames(reading: FileReading): List<String> = finder.columnNames(reading)
+
     /** Everything in the file. [onStep] is told how much is done, from 0 to 1, and may throw to stop. */
     fun read(reading: FileReading, onStep: (Float) -> Unit = {}): FileContent = EntryReader(table, reading, now, zone, currencies).read(onStep)
 

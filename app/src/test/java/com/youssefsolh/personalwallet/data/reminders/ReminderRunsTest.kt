@@ -12,6 +12,7 @@ import com.youssefsolh.personalwallet.domain.usecase.CardBillAlerts
 import com.youssefsolh.personalwallet.domain.usecase.CardRemindersUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ObserveAlertsUseCase
 import com.youssefsolh.personalwallet.testutil.FakeAlertStore
+import com.youssefsolh.personalwallet.testutil.FakeCircles
 import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
@@ -87,6 +88,7 @@ class ReminderRunsTest {
         is Reminder.Bill -> "${reminder.rule.id} ${reminder.daysLeft}"
         is Reminder.Debt -> "${reminder.debt.debt.id} ${reminder.daysLeft}"
         is Reminder.CardBill -> "${reminder.card.id} ${reminder.daysLeft}"
+        is Reminder.Circle -> "${reminder.book.circle.id} ${reminder.daysLeft}"
     }
 
     private val alerts = FakeAlertStore()
@@ -108,7 +110,7 @@ class ReminderRunsTest {
             store.runner,
             FakeDailyWork()
         ),
-        GetRemindersUseCase(store.recurringRepository, store.personDebtRepository, cardReminders),
+        GetRemindersUseCase(store.recurringRepository, store.personDebtRepository, cardReminders, FakeCircles()),
         WasAnythingEnteredUseCase(store.transactionRepository, store.recurringRepository),
         ObserveAlertsUseCase(setOf(CardBillAlerts(cardReminders)), alerts),
         TellLowBalancesUseCase(ObserveLowBalancesUseCase(store.walletRepository), alerts),

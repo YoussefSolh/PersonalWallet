@@ -1,5 +1,8 @@
 package com.youssefsolh.personalwallet.domain.model
 
+import com.youssefsolh.personalwallet.domain.circles.CircleBook
+import com.youssefsolh.personalwallet.domain.circles.CircleNews
+import com.youssefsolh.personalwallet.domain.util.LocalDays
 import java.math.BigDecimal
 import java.security.MessageDigest
 
@@ -32,7 +35,7 @@ data class ReminderSettings(
     }
 }
 
-/** A bill, a debt or the bill of a credit card that has to be mentioned today. */
+/** A bill, a debt, the bill of a credit card or a payment in a savings circle that has to be mentioned today. */
 sealed interface Reminder {
     /** The day it is due. Null when nobody has said it. */
     val date: Long?
@@ -50,6 +53,7 @@ sealed interface Reminder {
                 is Bill -> listOf("bill", rule.description, rule.type, rule.nextAmount.plain(), rule.dateOf(index))
                 is Debt -> listOf("debt", debt.debt.person, debt.debt.direction, debt.debt.currency, debt.remaining.plain(), date)
                 is CardBill -> listOf("card", card.name, card.currency, closingDay, amount.plain())
+                is Circle -> listOf("circle", book.circle.name, book.circle.currency, news.kind, news.day, news.amount.plain())
             }
             return MessageDigest.getInstance("SHA-256").digest(what.joinToString("\n").toByteArray()).joinToString("") { "%02x".format(it) }
         }
@@ -65,6 +69,11 @@ sealed interface Reminder {
     ) : Reminder
 
     data class Debt(val debt: PersonDebtWithPayments, override val date: Long, override val daysLeft: Int) : Reminder
+
+    /** Something in a savings circle: the user has to pay in, has their turn, or others have not paid yet. */
+    data class Circle(val book: CircleBook, val news: CircleNews, override val daysLeft: Int) : Reminder {
+        override val date: Long get() = LocalDays.start(news.day)
+    }
 
     /** The bill of a credit card that was made on [closingDay], with the [amount] that is open on it and on those before it. */
     data class CardBill(

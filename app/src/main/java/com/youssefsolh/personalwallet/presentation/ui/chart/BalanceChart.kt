@@ -43,6 +43,8 @@ private val DotRadius = 4.dp
  * How much there will be, as a line from today on. It is dashed, because nobody knows the days to come; only the first
  * point is certain. The [marked] one has a ring around it. Works like [IncomeExpenseChart]: a tap selects the point
  * above or below it, and a screen reader hears the [description], so offer the numbers as a table as well.
+ *
+ * What [isPast] leads up to today: the line is solid, and the last point is the one with the dot.
  */
 @Composable
 fun BalanceChart(
@@ -51,7 +53,8 @@ fun BalanceChart(
     selectedIndex: Int?,
     onSelectedIndexChange: (Int?) -> Unit,
     description: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isPast: Boolean = false
 ) {
     val lineColor = MaterialTheme.colorScheme.primary
     val surface = MaterialTheme.colorScheme.surfaceContainerHighest
@@ -103,7 +106,7 @@ fun BalanceChart(
 
         fun y(value: BigDecimal) = plotBottom - ChartScale.fractionBetween(value, bottom, top) * plotHeight
         val slotWidth = plotWidth / points.size
-        // Today is where reading starts: on the right in right-to-left languages
+        // The earliest is where reading starts: on the right in right-to-left languages
         fun x(index: Int) = (index + 0.5f).let { if (rtl) plotRight - it * slotWidth else plotLeft + it * slotWidth }
 
         val hairline = 1.dp.toPx()
@@ -130,13 +133,14 @@ fun BalanceChart(
             color = lineColor,
             style = Stroke(
                 width = LineWidth.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round,
-                pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash))
+                pathEffect = if (isPast) null else PathEffect.dashPathEffect(floatArrayOf(dash, dash))
             )
         )
+        val today = if (isPast) points.lastIndex else 0
         points.forEachIndexed { index, point ->
             val centre = Offset(x(index), y(point.value))
             when (index) {
-                0, selected -> {
+                today, selected -> {
                     // The surface around it keeps it apart from the line
                     drawCircle(surface, DotRadius.toPx() + LineWidth.toPx(), centre)
                     drawCircle(lineColor, DotRadius.toPx(), centre)

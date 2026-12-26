@@ -173,7 +173,7 @@ private suspend fun Person.requireFeeOf(entryId: String, amount: BigDecimal?) {
 suspend fun Person.changeEntry() {
     // What a transfer has cost is changed with the transfer
     suspend fun choices() = books().let { books ->
-        books.entries.filterNot { it.text("categoryId") in SystemCategories.bookedElsewhereIds || books.isFee(it) || books.isInterest(it) }
+        books.entries.filterNot { it.text("categoryId") in SystemCategories.bookedElsewhereIds || books.isFee(it) || books.isInterest(it) || it["sharedTotal"] != null }
     }
     val row = pickOrMake(::choices) { write(TransactionType.EXPENSE) } ?: return
     val books = books()
@@ -322,6 +322,7 @@ suspend fun Person.deleteEntry() {
         row.text("categoryId") in SystemCategories.personDebtIds -> DomainError.TRANSACTION_BELONGS_TO_DEBT
         row.text("categoryId") in SystemCategories.circleIds -> DomainError.TRANSACTION_BELONGS_TO_CIRCLE
         row.text("categoryId") in SystemCategories.loanIds || books.isInterest(row) -> DomainError.TRANSACTION_BELONGS_TO_LOAN
+        row["sharedTotal"] != null -> DomainError.EXPENSE_IS_SHARED
         else -> null
     }
     // What a transfer has cost goes with it
@@ -502,6 +503,15 @@ suspend fun Person.deleteDebt() {
     val books = books()
     val payments = books.mine("debt_payments").filter { it["debtId"] == debt["id"] }
     note("${debt["person"]} with ${payments.size} payments")
+    val bill = debt["expenseId"]?.let(books::entry)
+    if (bill != null) {
+        // The money for a bill was spent, so no wallet changes, and what is still open is the user's own part from now on
+        val open = debt.number("amount") - books.paid(debt)
+        val refusal = if (open.signum() == 0) DomainError.DEBT_NOT_OPEN else books.refusesAmount(bill.number("amount") + open, books.coinOf(bill), emptyMap())
+        expect(refusal) { app.sharedExpense.giveUp(debt.text("id")) } ?: return
+        assertThat(books().entry(bill.text("id")).number("amount")).isEquivalentAccordingToCompareTo(bill.number("amount") + open)
+        return
+    }
     expect(changes = books.withoutEntry(payments.map { it["transactionId"] } + debt["transactionId"])) {
         app.personDebts.delete(debt.text("id"))
     }

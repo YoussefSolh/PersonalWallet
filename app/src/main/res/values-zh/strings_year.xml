@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="year_open">回顾 %1$s</string>
+    <string name="year_title">%1$s回顾</string>
+    <string name="year_title_short">年度回顾</string>
+    <string name="year_until">截至 %1$s</string>
+    <string name="year_top_month">支出最多的月份</string>
+    <string name="year_categories">支出最多的分类</string>
+    <string name="year_change_more">比上一年多 %1$s</string>
+    <string name="year_change_less">比上一年少 %1$s</string>
+    <string name="year_change_same">与上一年相同</string>
+    <string name="year_biggest">最大一笔支出</string>
+    <string name="year_saved">储蓄</string>
+    <string name="year_put_aside">存入储蓄目标</string>
+    <string name="year_subscriptions">订阅</string>
+    <string name="year_quiet_days">没有支出的天数</string>
+    <string name="year_days_of">%2$s 天中的 %1$s 天</string>
+    <string name="year_with_amounts">显示金额</string>
+    <string name="year_with_amounts_hint">图片显示的内容与本页相同。</string>
+    <string name="year_amounts_hidden">应用中已隐藏金额，因此图片中也没有金额。</string>
+    <string name="year_share">分享为图片</string>
+    <plurals name="year_subscriptions_count">
+        <item quantity="other">%1$d 个订阅</item>
+    </plurals>
+</resources>

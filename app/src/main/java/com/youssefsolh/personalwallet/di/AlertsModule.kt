@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.domain.usecase.BillAlerts
 import com.youssefsolh.personalwallet.domain.usecase.BudgetAlerts
 import com.youssefsolh.personalwallet.domain.usecase.CardBillAlerts
 import com.youssefsolh.personalwallet.domain.usecase.CardExpiryAlerts
+import com.youssefsolh.personalwallet.domain.usecase.CircleAlerts
 import com.youssefsolh.personalwallet.domain.usecase.DebtAlerts
 import com.youssefsolh.personalwallet.domain.usecase.InterestAlerts
 import com.youssefsolh.personalwallet.domain.usecase.LowBalanceAlerts
@@ -40,6 +41,10 @@ abstract class AlertsModule {
     @Binds
     @IntoSet
     abstract fun debts(impl: DebtAlerts): AlertSource
+
+    @Binds
+    @IntoSet
+    abstract fun circles(impl: CircleAlerts): AlertSource
 
     @Binds
     @IntoSet

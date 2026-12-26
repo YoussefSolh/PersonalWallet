@@ -1,0 +1,68 @@
+// How a file with questions is written, and what has to be read from them.
+//
+// THE BEGINNING says who asks, when and where. Every line of it begins with @.
+//   @language en               the language of the app: ar bn en es fr hi id pt ru zh
+//   @zone Europe/Madrid        the time zone, and
+//   @now 2026-03-18T10:00      the moment the question is asked, there
+//   @week monday               the first day of a week: monday, sunday or saturday
+//   @currency EUR              the currency sums are in
+//   @dates day-first           what 5/12 is: day-first or month-first (may be left out)
+//   @wallet bank EUR Bank      a short name of your own, the currency, and what the user calls the wallet
+//   @card debit Blue card      the same for a debit card, without a currency
+//   @category food Food & dining        a category of expenses
+//   @category +salary Salary            and one of income
+//   @tag Lisbon trip
+//   @person Omar               somebody the user has debts with
+//   @description dog food      something the user has written in a description (may be left out)
+//
+// A QUESTION is a line of its own. Behind it stands what has to be read. Several right answers are separated by |.
+//   How much did I spend on coffee in March? | sum category=coffee when=2026-03
+//
+// WHAT HAS TO BE READ begins with what is wanted:
+//   sum            all that was spent, or received
+//   number         how many entries there are
+//   average        what was spent or received per day, week, month, year or entry. It has per=day, per=week, per=month, per=year or
+//                  per=entry. When the question says "on average" and not by what, it is per=month. An "average purchase"
+//                  is per=entry
+//   biggest        the largest single entry
+//   balance        what is in a wallet now, or in all of them, or what is open between the user and a person
+//   budget-left    what a budget still allows now: of one category, or without a category of all spending
+//   compare        the same sum in two periods, which are when= and with=
+//   none           the app can't answer it, see below
+// Then, in any order, everything the question says and nothing else:
+//   income         it is about money that came in. Without it it is about spending. Not beside balance and budget-left
+//   any            number and biggest only: the question is about entries of any type, such as "transactions"
+//   category=food  wallet=bank  card=debit  tag="Lisbon trip"        by the short name from the beginning; a tag in quotes
+//   person="Omar"  only for balance
+//   words="taxi"   what the user looks for in the descriptions. It is what is said and is not one of the names above. An ending or an
+//                  article more or less makes no difference. The name of a person counts as words, except for balance
+//   when=...       the period. Without it the question names none, or says "ever"
+//
+// A PERIOD is one of
+//   2026-03-05               a day
+//   2026-03-01..2026-03-10   from the first to the last day, both included
+//   2026-03                  a month
+//   2026                     a year
+// These are the rules for periods:
+//   - "This week", "this month" and "this year" are the whole of it, with the days to come. "Last week" is the whole week before.
+//     "Past" without a number means the same as "last"
+//   - "The last 7 days" end today, and today is one of them. "The last 3 months", asked on the 18th of March, begin on the 19th of December
+//   - "Since March" begins on the 1st of March and ends today, and so does "since the beginning of the year" or "year to date"
+//   - A month without a year is the last one that has begun. A weekday is the last one before today. A date without a year is the last time it was
+//   - Two periods that are compared: when= is the later one and with= the earlier one, in whichever order they are said. When only one
+//     is named, the other one goes on now ("more than last month"), or is the one before it ("compare this month")
+//   - A budget and a balance are always those of now and have no when=, also when the question says "this month" or "today"
+//
+// A CATEGORY is meant when the question has its name, a part of it between "and", "&" or "/" ("food" for "Food & dining"), or another form
+// of these words. A similar word is not enough: "supermarket" is words, when the category is "Groceries".
+//
+// THE APP CAN'T ANSWER, so it has to be none:
+//   - what is no question about the user's own money, and an entry such as "coffee 3.50"
+//   - what is still to come, and balances of the past
+//   - which category, which shop, who, when, why, and lists of entries
+//   - two things at once ("food and transport"), or everything without something ("without the rent")
+//   - times without exact days (weekends, quarters, seasons, holidays, "recently"), "before" and "after" a day
+//   - only entries over or under an amount, the second largest, the smallest, percentages
+//   - savings, interest, exchange rates, transfers, money lent, limits, prices, and names that are not at the beginning of the file
+//
+// Please leave out questions about which people would not agree either, such as "how much money is left" without another word.

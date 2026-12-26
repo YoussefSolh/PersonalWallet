@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="year_open">Revoir %1$s</string>
+    <string name="year_title">Bilan de %1$s</string>
+    <string name="year_title_short">Bilan de l\'année</string>
+    <string name="year_until">Jusqu\'au %1$s</string>
+    <string name="year_top_month">Mois avec le plus de dépenses</string>
+    <string name="year_categories">Principales catégories</string>
+    <string name="year_change_more">%1$s de plus que l\'année précédente</string>
+    <string name="year_change_less">%1$s de moins que l\'année précédente</string>
+    <string name="year_change_same">Autant que l\'année précédente</string>
+    <string name="year_biggest">Plus grande dépense</string>
+    <string name="year_saved">Épargne</string>
+    <string name="year_put_aside">Versé aux objectifs d\'épargne</string>
+    <string name="year_subscriptions">Abonnements</string>
+    <string name="year_quiet_days">Jours sans dépenses</string>
+    <string name="year_days_of">%1$s sur %2$s</string>
+    <string name="year_with_amounts">Afficher les montants</string>
+    <string name="year_with_amounts_hint">L\'image montre ce que vous voyez sur cette page.</string>
+    <string name="year_amounts_hidden">Les montants sont masqués dans l\'application, l\'image n\'en contient donc aucun.</string>
+    <string name="year_share">Partager en image</string>
+    <plurals name="year_subscriptions_count">
+        <item quantity="one">%1$d abonnement</item>
+        <item quantity="many">%1$d abonnements</item>
+        <item quantity="other">%1$d abonnements</item>
+    </plurals>
+</resources>

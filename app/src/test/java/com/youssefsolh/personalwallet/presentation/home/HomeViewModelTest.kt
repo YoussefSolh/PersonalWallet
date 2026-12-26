@@ -98,7 +98,7 @@ class HomeViewModelTest {
     ) = HomeViewModel(
         GetAllWalletsUseCase(wallets),
         store.currencyRepository,
-        ListTransactionsUseCase(store.transactionRepository, categories, wallets, store.currencyRepository, photosOf()),
+        ListTransactionsUseCase(store.transactionRepository, categories, wallets, store.currencyRepository, photosOf(), store.personDebtRepository),
         GetMonthSpendingUseCase(getPeriods, amounts, GetReportComparisonUseCase(amounts, getPeriods)),
         getTightBudgets,
         getUpcoming,

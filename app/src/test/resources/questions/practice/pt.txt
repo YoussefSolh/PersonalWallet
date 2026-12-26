@@ -1,0 +1,142 @@
+// Practice, not an exam: written by the author of the rules. See questions/FORM.txt for how this is written.
+@language pt
+@zone America/Sao_Paulo
+@now 2026-03-18T10:00
+@week sunday
+@currency BRL
+@wallet cash BRL Dinheiro
+@wallet bank BRL Nubank
+@wallet visa BRL Visa
+@category +salary Salário
+@category food Alimentação
+@category groceries Supermercado
+@category transport Transporte
+@category shopping Compras
+@category coffee Café e lanches
+@category restaurants Restaurantes e bares
+@category rent Aluguel/Financiamento
+@tag Viagem ao Rio
+@person Omar
+@person Ana
+
+Quanto gastei com café em março? | sum category=coffee when=2026-03
+Quanto paguei com meu Visa na semana passada? | sum wallet=visa when=2026-03-08..2026-03-14
+Qual foi meu maior gasto este ano? | biggest when=2026
+Quanto resta para alimentação? | budget-left category=food
+quanto eu gastei esse mês | sum when=2026-03
+quanto gastei ontem | sum when=2026-03-17
+Quanto gastei no Carrefour no mês passado? | sum words="Carrefour" when=2026-02
+Quanto ganhei em fevereiro? | sum income when=2026-02
+minhas receitas de 2025 | sum income when=2025
+gastos com restaurantes no mês passado | sum category=restaurants when=2026-02
+Quantas vezes fui ao supermercado este mês? | number category=groceries when=2026-03
+Quantas compras fiz na semana passada? | number when=2026-03-08..2026-03-14
+Quantas transações fiz em janeiro? | number any when=2026-01
+Quanto gasto por mês com transporte? | average per=month category=transport
+gasto médio por dia este ano | average per=day when=2026
+Quanto gasto em média por semana? | average per=week
+Quanto tenho no Nubank? | balance wallet=bank
+Qual é o meu saldo? | balance
+Quanto o Omar me deve? | balance person="Omar"
+Quanto devo para a Ana? | balance person="Ana"
+Quanto sobrou do orçamento de supermercado? | budget-left category=groceries
+Quanto ainda posso gastar este mês? | budget-left
+Gastei mais este mês do que no mês passado? | compare when=2026-03 with=2026-02
+compare os gastos com transporte de janeiro e fevereiro | compare category=transport when=2026-02 with=2026-01
+Gastei menos com alimentação em fevereiro do que em janeiro? | compare category=food when=2026-02 with=2026-01
+Quanto gastei entre 1 de março e 10 de março? | sum when=2026-03-01..2026-03-10
+Quanto gastei de 1 a 10 de março? | sum when=2026-03-01..2026-03-10
+Quanto gastei desde janeiro? | sum when=2026-01-01..2026-03-18
+Quanto gastei nos últimos 30 dias? | sum when=2026-02-17..2026-03-18
+gastos dos últimos três meses | sum when=2025-12-19..2026-03-18
+Quanto gastei em março do ano passado? | sum when=2025-03
+Quanto gastei em novembro de 2025? | sum when=2025-11
+Quanto custou a viagem ao Rio? | sum tag="Viagem ao Rio"
+Quanto gastei na segunda? | sum when=2026-03-16
+quanto gastei com uber | sum words="uber"
+Quanto vou gastar no próximo mês? | none
+Quanto custa um carro? | none
+Com o que gastei mais no mês passado? | none
+Quanto gastei nos fins de semana? | none
+Quanto gastei sem contar o aluguel? | none
+Quanto gastei com alimentação e transporte? | none
+Quanto economizei no mês passado? | none
+café 3,50 ontem | none
+apague minha última despesa | none
+Como está o tempo hoje? | none
+Quanto gastei no Natal? | none
+Quanto o Pedro me deve? | none
+
+O que gastei ontem? | sum when=2026-03-17
+Quanto a Netflix me custou este ano? | sum words="Netflix" when=2026
+Qual a diferença entre meus gastos de janeiro e fevereiro? | compare when=2026-02 with=2026-01
+Quanto paguei de aluguel em janeiro? | sum category=rent when=2026-01
+Quantas vezes pedi iFood em fevereiro? | number words="iFood" when=2026-02
+Quanto dinheiro eu tenho? | balance
+Quanto gastei no dia 5 de março? | sum when=2026-03-05
+Quanto gastei na sexta passada? | sum when=2026-03-13
+Qual foi minha maior receita em 2025? | biggest income when=2025
+total de gastos desta semana | sum when=2026-03-15..2026-03-21
+Quanto recebi de salário em fevereiro? | sum income category=salary when=2026-02
+Quem me deve dinheiro? | none
+Quanto gastei antes de março? | none
+Quanto emprestei para o Omar? | none
+Quanto meu irmão gastou? | none
+oi | none
+Em qual categoria gasto mais? | none
+Quanto gastei desde segunda? | sum when=2026-03-16..2026-03-18
+Quanto gastei por dia em fevereiro? | average per=day when=2026-02
+Quanto falta para o fim do mês? | none
+
+Quanto a gente gastou no supermercado esta semana? | sum category=groceries when=2026-03-15..2026-03-21
+Quanto foi embora com táxi em fevereiro? | sum words="táxi" when=2026-02
+Quanto gastei com roupas nos últimos 6 meses? | sum words="roupas" when=2025-09-19..2026-03-18
+Qual é a média mensal de gastos com alimentação? | average per=month category=food
+Qual foi o gasto mais alto de fevereiro? | biggest when=2026-02
+Quantos gastos tive em janeiro? | number when=2026-01
+Quanto dinheiro tem na conta Nubank? | balance wallet=bank
+Quanto tenho no total? | balance
+Ainda tenho orçamento para restaurantes? | budget-left category=restaurants
+Gastei mais com café este ano do que no ano passado? | compare category=coffee when=2026 with=2025
+Comparar janeiro com fevereiro | compare when=2026-02 with=2026-01
+Quanto gastei no total em 2025? | sum when=2025
+Quanto entrou no mês passado? | sum income when=2026-02
+Quanto gastei anteontem? | sum when=2026-03-16
+Quanto gastei por dia na semana passada? | average per=day when=2026-03-08..2026-03-14
+Para onde vai meu dinheiro? | none
+Quanto gastei hoje? | sum when=2026-03-18
+gasto total de março | sum when=2026-03
+Quanto gastei este mês em comparação com o mês passado? | compare when=2026-03 with=2026-02
+Quanto está no meu Visa? | balance wallet=visa
+Quanto já gastei com farmácia este ano? | sum words="farmácia" when=2026
+Quanto gastei na padaria? | sum words="padaria"
+
+supermercado este mês | sum category=groceries when=2026-03
+Você pode me dizer quanto gastei em restaurantes na semana passada? | sum category=restaurants when=2026-03-08..2026-03-14
+Quero saber quanto paguei na Ikea em 2025 | sum words="Ikea" when=2025
+Quanto gastei há três dias? | sum when=2026-03-15
+Quanto ganho por mês em média? | average income per=month
+Ganhei mais em fevereiro do que em janeiro? | compare income when=2026-02 with=2026-01
+Quantas vezes paguei com o Visa no mês passado? | number wallet=visa when=2026-02
+Qual foi o maior pagamento com o Visa este mês? | biggest wallet=visa when=2026-03
+Quanto mais posso gastar no supermercado este mês? | budget-left category=groceries
+gastos com uber este ano em relação ao ano passado | compare words="uber" when=2026 with=2025
+Quanto gastei com alimentação na segunda? | sum category=food when=2026-03-16
+Quanto gastei na primeira semana de março? | none
+Qual a porcentagem gasta com alimentação? | none
+Quanto me custou o dentista? | sum words="dentista"
+Quando paguei o aluguel pela última vez? | none
+Gastei quanto ontem? | sum when=2026-03-17
+Tenho quanto no Nubank? | balance wallet=bank
+O Omar me deve quanto? | balance person="Omar"
+Quanto gastei em cada compra no Extra? | average per=entry words="Extra"
+quanto gastei de uber no mês passado | sum words="uber" when=2026-02
+
+Paguei o aluguel este mês? | none
+Qual mês foi o mais caro? | none
+Quanto gastei no verão? | none
+Quanto tenho que pagar na sexta? | none
+Quanto eu tinha no banco em janeiro? | none
+Quantas pessoas moram em Paris? | none
+Quanto gastei no fim de semana passado? | none
+obrigado | none

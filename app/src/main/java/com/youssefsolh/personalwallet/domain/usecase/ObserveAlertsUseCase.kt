@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.domain.circles.CircleBook
+import com.youssefsolh.personalwallet.domain.circles.CircleNews
 import com.youssefsolh.personalwallet.domain.model.BackupWarning
 import com.youssefsolh.personalwallet.domain.model.BudgetStatus
 import com.youssefsolh.personalwallet.domain.model.DebitCard
@@ -41,6 +43,7 @@ data class Alert(
         data class CardBill(val bill: Reminder.CardBill) : Subject
         data class Bill(val entry: UpcomingEntry) : Subject
         data class Debt(val debt: PersonDebtWithPayments, val unit: MoneyUnit, val date: Long, val daysLeft: Int) : Subject
+        data class Circle(val book: CircleBook, val news: CircleNews, val unit: MoneyUnit, val daysLeft: Int) : Subject
         data class Budget(val status: BudgetStatus, val unit: MoneyUnit) : Subject
         data class LowBalance(val account: Wallet) : Subject
         data class RunsShort(val shortfall: Shortfall) : Subject
@@ -135,7 +138,7 @@ class ObserveAlertsUseCase @Inject constructor(
         get() = when (this) {
             is Alert.Subject.CardBill -> 0
             is Alert.Subject.Bill -> 1
-            is Alert.Subject.Debt -> 2
+            is Alert.Subject.Debt, is Alert.Subject.Circle -> 2
             is Alert.Subject.RunsShort -> 3
             is Alert.Subject.LowBalance -> 4
             is Alert.Subject.Trial -> 5

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_action">التقاسم مع الأصدقاء</string>
+    <string name="share_stop">عدم التقاسم</string>
+    <string name="share_i_paid">أنا دفعت</string>
+    <string name="share_other_paid">دفع شخص آخر</string>
+    <string name="share_add_person">إضافة شخص</string>
+    <string name="share_equally">بالتساوي</string>
+    <string name="share_by_shares">بالحصص</string>
+    <string name="share_by_amounts">بالمبالغ</string>
+    <string name="share_me">أنت</string>
+    <string name="share_fewer">أقل: %1$s</string>
+    <string name="share_more">أكثر: %1$s</string>
+    <string name="share_payer">من دفع؟</string>
+    <string name="share_people">عدد الأشخاص وأنت منهم</string>
+    <string name="share_my_part_label">حصتك</string>
+    <string name="share_my_part">حصتك: %1$s</string>
+    <string name="share_saved">تم الحفظ: %1$s · %2$s، حصتك %3$s</string>
+    <plurals name="share_with">
+        <item quantity="zero">بلا تقاسم</item>
+        <item quantity="one">بالتقاسم مع شخص واحد</item>
+        <item quantity="two">بالتقاسم مع شخصين</item>
+        <item quantity="few">بالتقاسم مع %1$d أشخاص</item>
+        <item quantity="many">بالتقاسم مع %1$d شخصًا</item>
+        <item quantity="other">بالتقاسم مع %1$d شخص</item>
+    </plurals>
+    <string name="share_paid_by">الدافع: %1$s</string>
+    <string name="share_total">المدفوع عن الجميع</string>
+    <string name="share_paid_back">سُدّد %1$s</string>
+    <string name="share_error_nobody">أضِف شخصًا واحدًا على الأقل.</string>
+    <string name="share_error_payer">أدخِل اسم من دفع.</string>
+    <string name="share_error_too_small">هذا المبلغ أصغر من أن يُقسَّم هكذا.</string>
+    <string name="share_error_too_much">مجموع الحصص أكبر من المبلغ الكلي.</string>
+    <string name="share_error_nothing_for_me">لم يبقَ لك شيء. إن كنت قد دفعت عن غيرك فقط، فأضِف المبلغ في «الديون».</string>
+    <string name="share_error_paid_back">سُدّد %2$s من حصة %1$s، فلا يمكن أن تكون الحصة أقل من ذلك.</string>
+    <string name="error_shared_part_paid_back">سُدّد أكثر من الحصة الجديدة. احذف الدفعة أولًا في «الديون».</string>
+    <string name="error_expense_is_shared">هذا المصروف مقسَّم مع الأصدقاء. افتحه لتعديله.</string>
+    <string name="share_delete_title">حذف هذا المصروف؟</string>
+    <string name="share_delete_message">سُدّد جزء منه بالفعل. ستُحذف الديون وهذه الدفعات مع المصروف، وتعود محافظك كما لو لم يحدث شيء من ذلك.</string>
+    <string name="share_debt_from">من مصروف تقاسمته: %1$s</string>
+    <string name="share_debt_open">فتح المصروف</string>
+    <string name="share_debt_correct_hint">يُعدَّل المبلغ والتاريخ في المصروف الذي نشأ منه هذا الدين.</string>
+    <string name="share_give_up_lent_title">تحمّل المبلغ المتبقي؟</string>
+    <string name="share_give_up_lent_message">لن يبقى على %1$s دين لك قدره %2$s، وسيُحسب من حصتك في المصروف. تبقى محافظك كما هي.</string>
+    <string name="share_give_up_lent">تحمّل</string>
+    <string name="share_give_up_borrowed_title">لم يعد عليك هذا الدين؟</string>
+    <string name="share_give_up_borrowed_message">يُخصم %2$s، وهو ما بقي عليك لصالح %1$s، من مصروفك لأنك لن تدفعه. ويبقى ما سدّدته.</string>
+    <string name="share_give_up_borrowed">خصم</string>
+    <string name="share_given_up">تغيّر المصروف</string>
+    <string name="share_wallet_delete">ما زال على الأصدقاء من مصاريف تقاسمتموها يبقى في «الديون».</string>
+</resources>

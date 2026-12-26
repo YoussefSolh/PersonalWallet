@@ -9,18 +9,18 @@ import com.youssefsolh.personalwallet.domain.model.BelongingValue
 import com.youssefsolh.personalwallet.domain.model.CircleMember
 import com.youssefsolh.personalwallet.domain.model.CirclePayment
 import com.youssefsolh.personalwallet.domain.model.CirclePaymentDirection
-import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.DefaultCategories
 import com.youssefsolh.personalwallet.domain.model.Loan
 import com.youssefsolh.personalwallet.domain.model.LoanKind
 import com.youssefsolh.personalwallet.domain.model.LoanPayment
-import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.SavingsCircle
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.sharing.FriendPart
 import com.youssefsolh.personalwallet.domain.usecase.DeletedTransaction
+import com.youssefsolh.personalwallet.domain.usecase.Sharing
 import java.math.BigDecimal
 
 // Bills shared with friends, savings circles, loans and belongings, the way their records and transactions belong together
@@ -59,52 +59,35 @@ suspend fun Person.shareBill() {
     val total = parts.reduce(BigDecimal::add)
     note("$total $coin from ${wallet["name"]}, of it ${parts.first()} for oneself, the others ${parts.drop(1)}")
     val expense = booking(parts.first(), id, isIncome = false, books.categoriesFor(TransactionType.EXPENSE).pick()!!, sharedTotal = total)
-    val debts = parts.drop(1).map { part ->
-        PersonDebt(
-            newId(), next("Friend"), DebtDirection.LENT, part, coin, date = expense.timestamp, createdAt = clock.now, updatedAt = clock.now, expenseId = expense.id
-        )
-    }
+    val friends = parts.drop(1).map { FriendPart(next("Friend"), it) }
     // One after the other, so each on the way has to be storable as well
     val refusal = parts.firstNotNullOfOrNull { books.refusesAmount(it, coin, mapOf(id to it.negate())) }
         ?: books.refusesAmount(parts.first(), coin, mapOf(id to total.negate()))
     expect(refusal, mapOf(id to total.negate())) {
-        together {
-            app.addTransaction(expense).getOrThrow()
-            debts.forEach { app.personDebts.add(it, id).getOrThrow() }
-        }
+        app.sharedExpense.save(null, expense, Sharing.PaidByMe(friends))
     } ?: return
     val spentBefore = books.reported("EXPENSE", Long.MIN_VALUE, Long.MAX_VALUE).size
     assertWithMessage("Only one's own part is spent").that(books().reported("EXPENSE", Long.MIN_VALUE, Long.MAX_VALUE)).hasSize(spentBefore + 1)
 }
 
-/** The expense goes with all its debts, unless somebody has paid something back already. */
+/** The expense goes with all its debts and with what was paid back. */
 suspend fun Person.deleteSharedBill() {
     suspend fun choices() = books().let { books ->
-        val owing = books.mine("person_debts").groupBy { it["expenseId"] }
-        val paid = books.mine("debt_payments").map { it["debtId"] }.toSet()
-        books.entries.filter { entry -> owing[entry["id"]]?.none { it["id"] in paid } == true }
+        val owing = books.mine("person_debts").map { it["expenseId"] }.toSet()
+        books.entries.filter { entry -> entry["id"] in owing }
     }
     val row = pickOrMake(::choices) { shareBill() } ?: return
     val books = books()
     val expenseId = row.text("id")
     val debts = app.debts.getOfExpense(expenseId)
     note("${row["amount"]} with ${debts.size} debts")
-    val ids = debts.map { it.debt.transactionId } + expenseId
-    val deleted = expect(changes = books.without(ids)) {
-        together {
-            app.debts.markOfExpense(expenseId, isDeleted = true, time = clock.now)
-            unbook(ids)
-        }
-    } ?: return
+    val ids = debts.flatMap { item -> item.payments.map { it.transactionId } + item.debt.transactionId } + expenseId
+    val stored = app.transactions.getTransactionById(expenseId)!!
+    val deleted = expect(changes = books.without(ids)) { app.sharedExpense.delete(stored).map { it!! } } ?: return
     val gone = debts.map { it.debt.id }
     assertThat(books().mine("person_debts").map { it["id"] }.intersect(gone.toSet())).isEmpty()
     assertThat(app.debts.getOfExpense(expenseId, deleted = true).map { it.debt.id }).containsExactlyElementsIn(gone)
-    mayTakeBack(books) {
-        together {
-            bookAgain(deleted)
-            app.debts.markOfExpense(expenseId, isDeleted = false, time = clock.now)
-        }
-    }
+    mayTakeBack(books) { app.sharedExpense.undoDelete(deleted) }
 }
 
 // Savings circles

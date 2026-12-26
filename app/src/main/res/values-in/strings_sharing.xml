@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_action">Bagi dengan teman</string>
+    <string name="share_stop">Jangan bagi</string>
+    <string name="share_i_paid">Saya yang bayar</string>
+    <string name="share_other_paid">Orang lain yang bayar</string>
+    <string name="share_add_person">Tambah orang</string>
+    <string name="share_equally">Sama rata</string>
+    <string name="share_by_shares">Per bagian</string>
+    <string name="share_by_amounts">Per jumlah</string>
+    <string name="share_me">Anda</string>
+    <string name="share_fewer">Kurangi: %1$s</string>
+    <string name="share_more">Tambah: %1$s</string>
+    <string name="share_payer">Siapa yang bayar?</string>
+    <string name="share_people">Jumlah orang, termasuk Anda</string>
+    <string name="share_my_part_label">Bagian Anda</string>
+    <string name="share_my_part">Bagian Anda: %1$s</string>
+    <string name="share_saved">Tersimpan: %1$s · %2$s, bagian Anda %3$s</string>
+    <plurals name="share_with">
+        <item quantity="other">Dibagi dengan %1$d orang</item>
+    </plurals>
+    <string name="share_paid_by">Dibayar oleh %1$s</string>
+    <string name="share_total">Dibayar untuk semua</string>
+    <string name="share_paid_back">%1$s sudah dibayar</string>
+    <string name="share_error_nobody">Tambahkan setidaknya satu orang.</string>
+    <string name="share_error_payer">Isi siapa yang membayar.</string>
+    <string name="share_error_too_small">Jumlah ini terlalu kecil untuk dibagi seperti ini.</string>
+    <string name="share_error_too_much">Jumlah semua bagian melebihi total.</string>
+    <string name="share_error_nothing_for_me">Tidak ada sisa untuk Anda. Jika Anda hanya membayar untuk orang lain, tambahkan di Utang.</string>
+    <string name="share_error_paid_back">%1$s sudah membayar %2$s. Bagiannya tidak bisa kurang dari itu.</string>
+    <string name="error_shared_part_paid_back">Yang sudah dibayar melebihi bagian yang baru. Hapus dulu pembayarannya di Utang.</string>
+    <string name="error_expense_is_shared">Pengeluaran ini dibagi dengan teman. Buka untuk mengubahnya.</string>
+    <string name="share_delete_title">Hapus pengeluaran ini?</string>
+    <string name="share_delete_message">Sebagian sudah dibayar kembali. Utang dan pembayaran itu ikut dihapus, dan dompet Anda kembali seperti semua ini tidak pernah terjadi.</string>
+    <string name="share_debt_from">Dari pengeluaran yang dibagi: %1$s</string>
+    <string name="share_debt_open">Buka pengeluaran</string>
+    <string name="share_debt_correct_hint">Jumlah dan tanggal diubah di pengeluaran asal utang ini.</string>
+    <string name="share_give_up_lent_title">Tanggung sisanya?</string>
+    <string name="share_give_up_lent_message">%1$s tidak lagi berutang %2$s kepada Anda. Mulai sekarang jumlah itu dihitung sebagai bagian Anda. Dompet Anda tidak berubah.</string>
+    <string name="share_give_up_lent">Tanggung</string>
+    <string name="share_give_up_borrowed_title">Tidak perlu dibayar lagi?</string>
+    <string name="share_give_up_borrowed_message">%2$s yang masih harus Anda bayar kepada %1$s dikeluarkan dari pengeluaran Anda, karena tidak Anda bayar. Yang sudah dibayar tetap ada.</string>
+    <string name="share_give_up_borrowed">Keluarkan</string>
+    <string name="share_given_up">Pengeluaran diubah</string>
+    <string name="share_wallet_delete">Yang masih harus dibayar teman dari pengeluaran yang dibagi tetap ada di Utang.</string>
+</resources>

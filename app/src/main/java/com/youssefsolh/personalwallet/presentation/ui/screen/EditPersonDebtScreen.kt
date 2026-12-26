@@ -178,7 +178,7 @@ fun EditPersonDebtContent(
         }
         if (state.isEditMode) {
             Text(
-                text = stringResource(R.string.debt_correct_hint),
+                text = stringResource(if (state.isOfExpense) R.string.share_debt_correct_hint else R.string.debt_correct_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

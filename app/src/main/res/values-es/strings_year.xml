@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="year_open">Repasar %1$s</string>
+    <string name="year_title">Resumen de %1$s</string>
+    <string name="year_title_short">Resumen del año</string>
+    <string name="year_until">Hasta el %1$s</string>
+    <string name="year_top_month">Mes con más gastos</string>
+    <string name="year_categories">Categorías con más gastos</string>
+    <string name="year_change_more">%1$s más que el año anterior</string>
+    <string name="year_change_less">%1$s menos que el año anterior</string>
+    <string name="year_change_same">Igual que el año anterior</string>
+    <string name="year_biggest">Gasto más grande</string>
+    <string name="year_saved">Ahorro</string>
+    <string name="year_put_aside">Aportado a metas de ahorro</string>
+    <string name="year_subscriptions">Suscripciones</string>
+    <string name="year_quiet_days">Días sin gastos</string>
+    <string name="year_days_of">%1$s de %2$s</string>
+    <string name="year_with_amounts">Mostrar importes</string>
+    <string name="year_with_amounts_hint">La imagen muestra lo que ves en esta página.</string>
+    <string name="year_amounts_hidden">Los importes están ocultos en la app, así que la imagen no los incluye.</string>
+    <string name="year_share">Compartir como imagen</string>
+    <plurals name="year_subscriptions_count">
+        <item quantity="one">%1$d suscripción</item>
+        <item quantity="many">%1$d suscripciones</item>
+        <item quantity="other">%1$d suscripciones</item>
+    </plurals>
+</resources>

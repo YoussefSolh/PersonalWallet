@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Everything the user has, less what is owed: money, savings goals, things and what others owe them. Values are only ever what the user has entered. -->
+<resources>
+    <string name="worth_title">Everything you own</string>
+    <!-- On the Planning tab, below the title -->
+    <string name="worth_line">Money and things together, less what you owe</string>
+    <string name="worth_load_failed">Couldn\'t add everything up.</string>
+    <!-- Above an amount -->
+    <string name="worth_total">Altogether today</string>
+    <!-- %1$s: an amount -->
+    <string name="worth_own_sum">You have: %1$s</string>
+    <!-- %1$s: an amount -->
+    <string name="worth_owe_sum">You owe: %1$s</string>
+    <!-- A heading -->
+    <string name="worth_own">What you have</string>
+    <!-- A heading -->
+    <string name="worth_owe">What you owe</string>
+    <string name="worth_line_title">How it has changed</string>
+    <!-- What a screen reader says about the chart -->
+    <string name="worth_line_description">Line chart of everything you own at the end of each month. The table view lists the amounts.</string>
+    <string name="worth_explained">Your wallets and savings goals, the things you have added with the last value you entered, and what others owe you or a savings group has of yours. Less credit cards, loans and money you borrowed. Interest that is still to come is not in it. The app never looks up prices.</string>
+    <string name="worth_line_explained">Each thing is in the line from the day the app knows of it. Other currencies count at today\'s exchange rates.</string>
+    <!-- %1$s: the code of a currency. In place of an amount -->
+    <string name="worth_no_rate">No rate for %1$s</string>
+    <!-- %1$s: a date. The value may be wrong by now -->
+    <string name="worth_old_value">Old value, from %1$s</string>
+    <!-- %1$s: a date -->
+    <string name="worth_value_from">Value from %1$s</string>
+    <string name="worth_kind_wallet">Wallet</string>
+    <string name="worth_kind_goal">Savings goal</string>
+    <!-- Something the user owns: a car, gold -->
+    <string name="worth_kind_belonging">Belonging</string>
+    <string name="worth_kind_lent">Lent to someone</string>
+    <string name="worth_kind_borrowed">Borrowed from someone</string>
+    <string name="worth_kind_circle">Savings group</string>
+    <string name="worth_kind_card">Credit card</string>
+    <string name="worth_kind_loan">Loan</string>
+    <string name="worth_add">Add something</string>
+    <string name="worth_edit">Edit</string>
+    <string name="worth_name_label">What is it?</string>
+    <string name="worth_name_hint">For example: Car, Necklace</string>
+    <string name="worth_thing_gold">Gold</string>
+    <string name="worth_thing_car">Vehicle</string>
+    <string name="worth_thing_property">Property</string>
+    <string name="worth_thing_investment">Investment</string>
+    <string name="worth_thing_other">Something else</string>
+    <string name="worth_value_label">What it is worth</string>
+    <string name="worth_value_hint">What you think you would get for all of it. An estimate is fine.</string>
+    <string name="worth_quantity_label">How much of it (optional)</string>
+    <string name="worth_unit_label">Counted in (optional)</string>
+    <string name="worth_unit_hint">For example: grams, shares</string>
+    <string name="worth_note_label">Note (optional)</string>
+    <string name="worth_save_failed">Couldn\'t save this. Nothing was changed.</string>
+    <string name="worth_value_new">Enter a new value</string>
+    <string name="worth_values_title">Values so far</string>
+    <string name="worth_value_saved">Value saved</string>
+    <string name="worth_value_deleted">Value deleted</string>
+    <!-- In a menu. It was sold or given away -->
+    <string name="worth_gone">I no longer have it</string>
+    <string name="worth_gone_line">No longer yours</string>
+    <string name="worth_gone_saved">From today it counts for nothing. What it was worth before stays in the line.</string>
+    <string name="worth_deleted">Deleted</string>
+    <!-- %1$s: a date -->
+    <string name="cd_worth_value_delete">Delete the value of %1$s</string>
+    <string name="error_worth_name">Say what it is.</string>
+</resources>

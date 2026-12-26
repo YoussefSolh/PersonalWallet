@@ -121,7 +121,7 @@ class TagsOnRoomTest {
         assertThat(deleted.tags).containsExactly("Holiday")
         assertThat(deleted.updatedAt).isEqualTo(deletedAt)
 
-        val recentlyDeleted = RecentlyDeletedUseCase(room.transactions, room.wallets, photosOf(), room.list, room.undoDelete, room.runner)
+        val recentlyDeleted = RecentlyDeletedUseCase(room.transactions, room.wallets, photosOf(), room.list, room.shared, room.runner)
         assertThat(recentlyDeleted.putBack(setOf("train")).getOrThrow()).isEqualTo(0)
         assertThat(tagsOf("train")).containsExactly("Holiday")
         room.assertBalances("cash" to "53.00", "bank" to "970.00")

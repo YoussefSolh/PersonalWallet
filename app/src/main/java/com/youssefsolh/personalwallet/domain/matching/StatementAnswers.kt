@@ -1,0 +1,154 @@
+package com.youssefsolh.personalwallet.domain.matching
+
+import com.youssefsolh.personalwallet.domain.util.MoneyParser
+import java.math.BigDecimal
+import kotlinx.serialization.Serializable
+
+/** What a line that is added becomes. */
+@Serializable
+sealed interface LineTarget {
+    /** Income or an expense, whichever the line is. */
+    @Serializable
+    data class Category(val categoryId: String) : LineTarget
+
+    /** Money that went to another wallet of the user, or came from there. */
+    @Serializable
+    data class Transfer(val walletId: String) : LineTarget
+}
+
+/** What the user says about a line that is missing here. */
+@Serializable
+data class LineAnswer(
+    /** Null as long as only the category was chosen. */
+    val isAdded: Boolean? = null,
+    val target: LineTarget? = null
+)
+
+/** Which lines and transactions of an [UnclearGroup] belong together: as many of the one as of the other. None means that nothing does. */
+@Serializable
+data class GroupAnswer(val lines: Set<Int> = emptySet(), val units: Set<String> = emptySet())
+
+/** Everything the user has said about a statement. */
+@Serializable
+data class StatementAnswers(
+    /** By the place of the line in the file. */
+    val lines: Map<Int, LineAnswer> = emptyMap(),
+    /** By [UnclearGroup.key]. When something here changes, the question is another one and is asked again. */
+    val groups: Map<String, GroupAnswer> = emptyMap(),
+    /** The balance of the bank as it was typed. */
+    val bank: String = "",
+    /** Whether to remember that the wallet was checked. Null for what the app suggests. */
+    val isChecked: Boolean? = null
+)
+
+/** What a transaction here has to become, because the bank has another exchange rate. */
+class Correction(val unit: OwnUnit, val line: BankLine)
+
+/** A line to add, and what it becomes. */
+class Addition(val line: BankLine, val target: LineTarget)
+
+/** A [match] with the answers of the user: what will be done. */
+class SettledStatement(
+    match: StatementMatch,
+    private val answers: StatementAnswers,
+    suggestions: Map<Int, LineTarget>,
+    /** Lines that the user has to look at for another reason than a [Doubt]. */
+    private val unsure: Set<Int> = emptySet()
+) {
+
+    val found: List<FoundLine>
+    val corrections: List<Correction>
+    val missing: List<MissingLine>
+    val onlyHere: List<OnlyHere>
+
+    /** Questions that are still open. */
+    val open: List<UnclearGroup>
+
+    init {
+        val found = match.found.toMutableList()
+        val corrections = ArrayList<Correction>()
+        val missing = match.missing.toMutableList()
+        val onlyHere = match.onlyHere.toMutableList()
+        val open = ArrayList<UnclearGroup>()
+        for (group in match.unclear) {
+            val answer = answers.groups[group.key]
+            if (answer == null) {
+                open += group
+                continue
+            }
+            val (lines, otherLines) = group.lines.partition { it.index in answer.lines }
+            val (units, otherUnits) = group.units.partition { it.ids.first() in answer.units }
+            lines.sortedBy { it.day }.zip(units.sortedBy { it.day }) { line, unit ->
+                if (group.reason == UnclearGroup.Reason.OTHER_RATE) corrections += Correction(unit, line) else found += FoundLine(line, unit)
+            }
+            otherLines.mapTo(missing) { line -> MissingLine(line, Doubt.Pending.takeIf { line.isPending }) }
+            otherUnits.mapTo(onlyHere) { OnlyHere(it, isAtEdge = false) }
+        }
+        this.found = found
+        this.corrections = corrections
+        this.missing = missing.sortedWith(compareByDescending<MissingLine> { it.line.day }.thenBy { it.line.index })
+        this.onlyHere = onlyHere.sortedByDescending { it.unit.day }
+        this.open = open
+    }
+
+    /** What the app is sure about is chosen to be added. The user has to choose the rest. */
+    fun isAdded(line: MissingLine): Boolean =
+        answers.lines[line.line.index]?.isAdded ?: (line.doubt == null && line.line.index !in unsure)
+
+    val additions: List<Addition> = missing.filter { isAdded(it) }.map { missing ->
+        Addition(missing.line, answers.lines[missing.line.index]?.target ?: suggestions.getValue(missing.line.index))
+    }
+
+    /** Everything that can be done has been decided: no question is open, and no line is left out that the user has said nothing about. */
+    val isComplete: Boolean =
+        open.isEmpty() && missing.all { it.doubt == Doubt.Pending || isAdded(it) || answers.lines[it.line.index]?.isAdded == false }
+
+    /** Whether there is anything to save. */
+    val hasNews: Boolean get() = found.isNotEmpty() || corrections.isNotEmpty() || additions.isNotEmpty()
+}
+
+/** The balance of the wallet at the end of a statement next to that of the bank. */
+class StatementBalance(
+    /** What is here on the last day, with everything that will be added. */
+    val here: BigDecimal,
+    /** Null when neither the file nor the user has said it. */
+    val bank: BigDecimal?,
+    /** What the transactions that the bank does not have come to. */
+    private val onlyHere: BigDecimal
+) {
+    /** How much more the bank has than the wallet, below zero when it has less. */
+    val difference: BigDecimal? get() = bank?.let { it - here }
+
+    val isEqual: Boolean get() = difference?.signum() == 0
+
+    /** The balances differ only by what the bank does not have, or not yet. */
+    val isExplained: Boolean get() = !isEqual && difference?.compareTo(onlyHere.negate()) == 0
+
+    companion object {
+        /**
+         * [atEnd] is the balance of the wallet on the last day as it is now. [stated] is that in the file. A [isCard] has what is
+         * owed, which some banks write with a minus and others without.
+         */
+        fun of(settled: SettledStatement, atEnd: BigDecimal, lastDay: Long, stated: BigDecimal?, typed: String, decimals: Int, isCard: Boolean): StatementBalance {
+            val zero = BigDecimal.ZERO
+            var here = atEnd
+            // Found on the statement, but dated later here
+            settled.found.forEach { (line, unit) ->
+                if (unit.day > lastDay && !line.isPending) here += unit.change
+                if (unit.day <= lastDay && line.isPending) here -= unit.change
+            }
+            settled.corrections.forEach { here += if (it.unit.day > lastDay) it.line.change else it.line.change - it.unit.change }
+            settled.additions.forEach { if (!it.line.isPending) here += it.line.change }
+            val written = MoneyParser.parsePlainOrNull(typed, decimals, allowZero = true, allowNegative = true)
+            val bank = when {
+                written != null -> if (isCard) written.negate() else written
+                stated == null || !isCard -> stated
+                else -> listOf(stated, stated.negate()).minBy { (it - here).abs() }
+            }
+            return StatementBalance(here, bank, settled.onlyHere.fold(zero) { sum, it -> sum + it.unit.change })
+        }
+
+        private operator fun FoundLine.component1() = line
+        private operator fun FoundLine.component2() = unit
+    }
+}

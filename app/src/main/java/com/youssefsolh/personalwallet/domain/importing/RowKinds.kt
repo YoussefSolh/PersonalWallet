@@ -58,3 +58,29 @@ internal object RowKinds {
     /** Null when the word is not known. */
     fun of(word: String): RowKind? = words[word.fold()]
 }
+
+/** The words with which banks mark a line that they have not booked yet, in the ten languages of the app and some others. */
+internal object PendingWords {
+
+    private val words: Set<String> = (
+        "pending, not posted, unposted, authorized, authorised, authorization, authorisation, processing, in process, uncleared, not booked, " +
+            "待处理, 处理中, 未入账, 待入账, लंबित, प्रक्रियाधीन, pendiente, en proceso, en trámite, retenido, " +
+            "معلق, معلقة, قيد الانتظار, قيد التنفيذ, قيد المعالجة, تحت التنفيذ, محجوز, en attente, en cours, à venir, autorisation, " +
+            "অপেক্ষমাণ, প্রক্রিয়াধীন, পেন্ডিং, pendente, em processamento, a confirmar, " +
+            "в обработке, ожидает, ожидается, в ожидании, холд, не проведено, tertunda, tertahan, dalam proses, menunggu, " +
+            "vorgemerkt, vormerkung, in attesa, in behandeling, bekliyor, oczekująca"
+        ).split(", ").map { it.fold() }.toSet()
+    private val longest = words.maxOf { it.length } + 6
+
+    // The same few words come again and again, and folding a hundred thousand of them takes a while
+    private val first: Set<Char> = words.map { it.first() }.toSet()
+
+    fun isOne(text: String): Boolean =
+        text.length in 2..longest && text.first().isLetter() && (text.first().lowercaseChar() in first || text.first().code > 0x7F) && text.fold() in words
+
+    /** "PENDING - LIDL" */
+    fun begins(text: String): Boolean {
+        val end = text.indexOfFirst { it == '-' || it == ':' || it == '*' || it == '(' }
+        return end > 0 && isOne(text.substring(0, end).trim())
+    }
+}

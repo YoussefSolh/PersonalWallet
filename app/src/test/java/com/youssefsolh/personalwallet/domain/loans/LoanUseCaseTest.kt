@@ -1,0 +1,306 @@
+package com.youssefsolh.personalwallet.domain.loans
+
+import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.domain.error.DomainError
+import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.model.DefaultCategories
+import com.youssefsolh.personalwallet.domain.model.LoanKind
+import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
+import com.youssefsolh.personalwallet.domain.model.SystemCategories
+import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
+import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
+import com.youssefsolh.personalwallet.domain.usecase.AnswerBillUseCase
+import com.youssefsolh.personalwallet.domain.usecase.DeleteTransactionUseCase
+import com.youssefsolh.personalwallet.domain.usecase.ReportAmounts
+import com.youssefsolh.personalwallet.domain.usecase.UndoAddedBillUseCase
+import com.youssefsolh.personalwallet.domain.usecase.UndoDeleteTransactionUseCase
+import com.youssefsolh.personalwallet.domain.usecase.UndoSavedEntryUseCase
+import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
+import com.youssefsolh.personalwallet.domain.util.LocalDays
+import com.youssefsolh.personalwallet.domain.util.changesByWallet
+import com.youssefsolh.personalwallet.domain.util.withoutThoseOf
+import com.youssefsolh.personalwallet.testutil.FakeDailyWork
+import com.youssefsolh.personalwallet.testutil.FakeLoanRepository
+import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
+import java.math.BigDecimal
+import java.time.LocalDate
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
+import org.junit.Before
+import org.junit.Test
+
+class LoanUseCaseTest {
+
+    private val store = InMemoryWalletStore()
+    private val loans = FakeLoanRepository()
+    private val updater = WalletBalanceUpdater(store.walletRepository, store.currencyRepository)
+    private val add = AddTransactionUseCase(store.transactionRepository, updater, store.runner, store.debitCards)
+    private val delete = DeleteTransactionUseCase(store.transactionRepository, updater, store.runner)
+    private val useCase = LoanUseCase(
+        loans, store.recurringRepository, store.walletRepository, store.currencyRepository, store.transactionRepository, add, delete,
+        UndoDeleteTransactionUseCase(store.transactionRepository, updater, store.runner), store.runner
+    )
+    private val answer = AnswerBillUseCase(store.recurringRepository, store.walletRepository, add, store.runner, useCase)
+    private val undoAnswer = UndoAddedBillUseCase(answer, UndoSavedEntryUseCase(store.transactionRepository, delete, updater, store.runner), store.runner, store.recurringRepository, useCase)
+    private val addDue = AddDueTransactionsUseCase(store.recurringRepository, store.walletRepository, add, store.runner, FakeDailyWork())
+
+    private val now = at("2026-01-15")
+
+    private fun day(date: String) = LocalDate.parse(date).toEpochDay()
+    private fun at(date: String) = LocalDays.start(day(date)) + 10 * 3_600_000L
+    private fun dateOf(moment: Long) = LocalDate.ofEpochDay(LocalDays.number(moment)).toString()
+    private fun String.amount() = BigDecimal(this)
+
+    @Before
+    fun setUp() {
+        store.addCurrency("USD", "1", isDefault = true)
+        store.addCurrency("EUR", "0.5")
+        store.addWallet("bank", "5000")
+        store.addWallet("euros", "5000", "EUR")
+        store.wallets.replaceAll { _, wallet -> wallet.copy(openingBalance = wallet.balance) }
+    }
+
+    /** 1000 at 12 percent in six payments of 172.55. */
+    private fun details(owed: String = "1000", walletId: String? = "bank", payments: Int? = 6, payment: String? = null, nextDue: String = "2026-01-31") = LoanDetails(
+        name = "Car", currency = "USD", owed = owed.amount(), nextDueDay = day(nextDue), walletId = walletId,
+        terms = (LoanPlanner.terms(owed.amount(), LoanKind.EQUAL_PAYMENTS, "12".amount(), payment?.amount(), payments, 2) as LoanAnswer.Terms).terms
+    )
+
+    private suspend fun created(details: LoanDetails = details(), isReceived: Boolean = false) = useCase.create(details, now, isReceived).getOrThrow().loanId
+
+    private suspend fun item(id: String) = checkNotNull(loans.getById(id))
+    private suspend fun rule(id: String): RecurringTransaction = store.recurring.getValue(checkNotNull(item(id).loan.recurringId))
+    private fun entries(): List<Transaction> = store.transactions.values.filterNot { it.isDeleted }
+
+    /** What wallets hold is what they began with and their transactions, whatever was done. */
+    private fun assertBalancesExplained() {
+        val changes = entries().changesByWallet()
+        for (wallet in store.wallets.values) {
+            assertThat(wallet.balance).isEquivalentAccordingToCompareTo(wallet.openingBalance + (changes[wallet.id] ?: BigDecimal.ZERO))
+        }
+    }
+
+    private suspend fun spent(): BigDecimal =
+        ReportAmounts(store.transactionRepository, store.walletRepository, store.currencyRepository).load(0, Long.MAX_VALUE).let { it.sum(it.rows) }
+
+    private fun errorOf(result: Result<*>) = (result.exceptionOrNull() as? DomainException)?.error
+
+    @Test
+    fun `a payment takes all of it from the wallet, and only the interest is spent`() = runTest {
+        val id = created()
+        useCase.pay(id, PaymentSplit("162.55".amount(), "10.00".amount()), day("2026-01-31"), "bank", at("2026-01-31")).getOrThrow()
+
+        assertThat(store.balanceOf("bank")).isEquivalentAccordingToCompareTo("4827.45".amount())
+        assertThat(spent()).isEquivalentAccordingToCompareTo("10".amount())
+        assertThat(entries().associate { it.categoryId to it.amount.toPlainString() })
+            .containsExactly(SystemCategories.LOAN_REPAID, "162.55", DefaultCategories.LOANS, "10.00")
+        assertThat(item(id).owed).isEquivalentAccordingToCompareTo("837.45".amount())
+        assertThat(dateOf(rule(id).nextDate)).isEqualTo("2026-02-28")
+        assertBalancesExplained()
+        // At the bank it is one line
+        val pair = listOf(item(id)).paymentsInTwo().single()
+        assertThat(pair.total).isEquivalentAccordingToCompareTo("172.55".amount())
+        assertThat(entries().map { it.id }).containsExactly(pair.transactionId, pair.interestTransactionId)
+    }
+
+    @Test
+    fun `its recurring transaction asks for the payments to the last cent`() = runTest {
+        val id = created()
+        val dates = listOf("2026-01-31", "2026-02-28", "2026-03-31", "2026-04-30", "2026-05-31", "2026-06-30")
+        assertThat(rule(id).asksFirst).isTrue()
+        assertThat(rule(id).openDates(until = at("2030-01-01")).map { dateOf(it.value) }).isEqualTo(dates)
+        val amounts = dates.mapIndexed { index, date ->
+            val amount = rule(id).nextAmount
+            assertThat(answer.add(rule(id).id, index, at(date)).getOrThrow()).isTrue()
+            // A second tap on the same notification
+            assertThat(answer.add(rule(id).id, index, at(date)).getOrThrow()).isFalse()
+            amount.toPlainString()
+        }
+        assertThat(amounts).containsExactly("172.55", "172.55", "172.55", "172.55", "172.55", "172.53").inOrder()
+        assertThat(item(id).owed.signum()).isEqualTo(0)
+        assertThat(rule(id).hasEnded).isTrue()
+        assertThat(spent()).isEquivalentAccordingToCompareTo("35.28".amount())
+        assertThat(store.balanceOf("bank")).isEquivalentAccordingToCompareTo("3964.72".amount())
+        assertBalancesExplained()
+    }
+
+    @Test
+    fun `an answer from a notification can be undone, and says what was paid altogether`() = runTest {
+        val id = created()
+        var added: Transaction? = null
+        answer.add(rule(id).id, 0, at("2026-01-31"), amount = "200".amount()) { added = it }.getOrThrow()
+        assertThat(added!!.amount).isEqualTo("200".amount())
+        assertThat(item(id).owed).isEquivalentAccordingToCompareTo("810".amount())
+
+        assertThat(undoAnswer(rule(id).id, 0, added!!, at("2026-01-31")).getOrThrow()).isTrue()
+        assertThat(entries()).isEmpty()
+        assertThat(item(id).payments).isEmpty()
+        assertThat(rule(id).nextIndex).isEqualTo(0)
+        assertThat(rule(id).nextAmount.toPlainString()).isEqualTo("172.55")
+        assertThat(undoAnswer(rule(id).id, 0, added!!, at("2026-01-31")).getOrThrow()).isFalse()
+        assertBalancesExplained()
+    }
+
+    @Test
+    fun `several missed payments wait and are answered one by one`() = runTest {
+        val id = created()
+        val late = at("2026-04-02")
+        assertThat(addDue(late).getOrThrow()).isEqualTo(0)
+        // Even a rule that a file has changed adds nothing by itself
+        store.recurring.replaceAll { _, rule -> rule.copy(asksFirst = false) }
+        assertThat(addDue(late).getOrThrow()).isEqualTo(0)
+        store.recurring.replaceAll { _, rule -> rule.copy(asksFirst = true) }
+        assertThat(rule(id).openDates(until = late)).hasSize(3)
+        answer.add(rule(id).id, 0, late).getOrThrow()
+        answer.skip(rule(id).id, 1, late).getOrThrow()
+        answer.add(rule(id).id, 2, late).getOrThrow()
+        // The one that was left out is still owed, so it ends a month later
+        assertThat(item(id).owed).isEquivalentAccordingToCompareTo("673.27".amount())
+        assertThat(rule(id).openDates(until = at("2030-01-01")).map { dateOf(it.value) }).containsExactly("2026-04-30", "2026-05-31", "2026-06-30", "2026-07-31").inOrder()
+        assertThat(item(id).payments.map { LocalDate.ofEpochDay(checkNotNull(it.dueDay)).toString() }).containsExactly("2026-01-31", "2026-03-31").inOrder()
+        assertBalancesExplained()
+    }
+
+    @Test
+    fun `the money of a new loan is no income`() = runTest {
+        val id = created(isReceived = true)
+        assertThat(store.balanceOf("bank")).isEquivalentAccordingToCompareTo("6000".amount())
+        assertThat(spent().signum()).isEqualTo(0)
+        assertThat(entries().single().categoryId).isEqualTo(SystemCategories.LOAN_RECEIVED)
+        assertThat(item(id).loan.receivedTransactionId).isEqualTo(entries().single().id)
+        assertBalancesExplained()
+    }
+
+    @Test
+    fun `an extra payment makes it shorter and leaves the next date`() = runTest {
+        val id = created()
+        useCase.payExtra(id, "500".amount(), day("2026-01-20"), "bank", at("2026-01-20")).getOrThrow()
+        assertThat(item(id).owed).isEquivalentAccordingToCompareTo("500".amount())
+        assertThat(spent().signum()).isEqualTo(0)
+        val dates = rule(id).openDates(until = at("2030-01-01")).map { dateOf(it.value) }
+        assertThat(dates).containsExactly("2026-01-31", "2026-02-28", "2026-03-31").inOrder()
+        assertThat(errorOf(useCase.payExtra(id, "500.01".amount(), day("2026-01-20"), "bank", now))).isEqualTo(DomainError.PAYMENT_TOO_LARGE)
+        useCase.payExtra(id, "500".amount(), day("2026-01-21"), "bank", at("2026-01-21")).getOrThrow()
+        assertThat(rule(id).hasEnded).isTrue()
+        assertBalancesExplained()
+    }
+
+    @Test
+    fun `the figure of the bank counts from then on, and moves no money`() = runTest {
+        val id = created()
+        useCase.correct(id, "1012.34".amount(), day("2026-01-20"), now).getOrThrow()
+        assertThat(item(id).owed).isEqualTo("1012.34".amount())
+        assertThat(entries()).isEmpty()
+        // The last payment takes what is more
+        assertThat(LoanStanding.of(item(id), rule(id), 2).plan!!.steps).hasSize(6)
+        useCase.correct(id, "0".amount(), day("2026-01-21"), now).getOrThrow()
+        assertThat(LoanStanding.of(item(id), rule(id), 2).isPaidOff).isTrue()
+        assertThat(rule(id).hasEnded).isTrue()
+    }
+
+    @Test
+    fun `everything can be undone`() = runTest {
+        val creation = useCase.create(details(), now, isReceived = true).getOrThrow()
+        val id = creation.loanId
+        val steps = listOf<suspend () -> Result<LoanChange>>(
+            { useCase.pay(id, PaymentSplit("162.55".amount(), "10".amount()), day("2026-01-31"), "bank", at("2026-01-31")) },
+            { useCase.payExtra(id, "100".amount(), day("2026-02-01"), "bank", at("2026-02-01")) },
+            { useCase.correct(id, "700".amount(), day("2026-02-02"), at("2026-02-02")) },
+            { useCase.edit(id, details(nextDue = "2026-03-05", payment = "150").copy(name = "Red car"), at("2026-02-03")) },
+            { useCase.edit(id, details(walletId = null), at("2026-02-03")) },
+            { useCase.delete(id, at("2026-02-04")) }
+        )
+        fun state() = runBlocking {
+            listOf(loans.getById(id)?.let { it.copy(loan = it.loan.copy(updatedAt = 0)) }, store.recurring.values.map { it.copy(updatedAt = 0) }, entries().map { it.id }.sorted(), store.balanceOf("bank").stripTrailingZeros())
+        }
+        for (step in steps) {
+            val before = state()
+            val change = step().getOrThrow()
+            assertThat(state()).isNotEqualTo(before)
+            assertBalancesExplained()
+            useCase.undo(change, at("2026-02-05")).getOrThrow()
+            assertThat(state()).isEqualTo(before)
+            assertBalancesExplained()
+            // Not twice
+            assertThat(errorOf(useCase.undo(change, at("2026-02-05")))).isEqualTo(DomainError.UNDO_NOT_POSSIBLE)
+            if (step !== steps.last()) step().getOrThrow()
+        }
+        assertThat(errorOf(useCase.undo(creation, now))).isEqualTo(DomainError.UNDO_NOT_POSSIBLE)
+        useCase.delete(id, at("2026-02-06")).getOrThrow()
+        assertThat(entries()).isEmpty()
+        assertThat(store.recurring).isEmpty()
+        assertThat(store.balanceOf("bank")).isEquivalentAccordingToCompareTo("5000".amount())
+    }
+
+    @Test
+    fun `taking the last payment away asks for its date again`() = runTest {
+        val id = created()
+        repeat(2) { index -> answer.add(rule(id).id, index, at("2026-02-28")).getOrThrow() }
+        val (first, second) = item(id).payments.sortedBy { it.dueDay }
+        useCase.removePayment(id, first.id, now).getOrThrow()
+        assertThat(rule(id).nextIndex).isEqualTo(2)
+        useCase.removePayment(id, second.id, now).getOrThrow()
+        assertThat(rule(id).nextIndex).isEqualTo(1)
+        assertThat(item(id).owed).isEquivalentAccordingToCompareTo("1000".amount())
+        assertThat(entries()).isEmpty()
+        assertBalancesExplained()
+    }
+
+    @Test
+    fun `without a wallet nothing is booked, and the dates go on all the same`() = runTest {
+        val id = created(details(walletId = null))
+        assertThat(store.recurring).isEmpty()
+        useCase.pay(id, PaymentSplit("162.55".amount(), "10".amount()), day("2026-01-31"), null, at("2026-01-31")).getOrThrow()
+        assertThat(entries()).isEmpty()
+        val standing = LoanStanding.of(item(id), null, 2)
+        assertThat(LocalDate.ofEpochDay(standing.next!!.day).toString()).isEqualTo("2026-02-28")
+        assertThat(standing.interestPaid).isEquivalentAccordingToCompareTo("10".amount())
+        // From now on it is paid from a wallet
+        useCase.edit(id, details(owed = "837.45", payments = 5, nextDue = "2026-02-28"), at("2026-02-01")).getOrThrow()
+        assertThat(rule(id).openDates(until = at("2030-01-01")).map { dateOf(it.value) })
+            .containsExactly("2026-02-28", "2026-03-31", "2026-04-30", "2026-05-31", "2026-06-30").inOrder()
+    }
+
+    @Test
+    fun `a wallet in another currency can't pay`() = runTest {
+        val id = created()
+        val split = PaymentSplit("100".amount(), "10".amount())
+        assertThat(errorOf(useCase.pay(id, split, day("2026-01-31"), "euros", now))).isEqualTo(DomainError.WALLET_CURRENCY_DIFFERS)
+        assertThat(entries()).isEmpty()
+        assertThat(rule(id).nextIndex).isEqualTo(0)
+    }
+
+    @Test
+    fun `its transactions change only with it`() = runTest {
+        val id = created()
+        answer.add(rule(id).id, 0, at("2026-01-31")).getOrThrow()
+        val principal = entries().single { it.categoryId == SystemCategories.LOAN_REPAID }
+        assertThat(errorOf(delete(principal))).isEqualTo(DomainError.TRANSACTION_BELONGS_TO_LOAN)
+        val interest = entries().single { it.categoryId == DefaultCategories.LOANS }
+        // One that went with its wallet is no obstacle for taking the payment back
+        delete(interest, fromDebt = true).getOrThrow()
+        useCase.removePayment(id, item(id).payments.single().id, now).getOrThrow()
+        assertBalancesExplained()
+        assertThat(store.balanceOf("bank")).isEquivalentAccordingToCompareTo("5000".amount())
+    }
+
+    @Test
+    fun `the average of everyday spending has no interest in it, because the plan has`() = runTest {
+        val id = created()
+        answer.add(rule(id).id, 0, at("2026-01-31")).getOrThrow()
+        val spent = entries().filter { it.categoryId !in SystemCategories.notInReports }
+        assertThat(spent).hasSize(1)
+        assertThat(spent.withoutThoseOf(listOf(rule(id)), since = at("2026-01-01"))).isEmpty()
+    }
+
+    @Test
+    fun `more than is owed is not taken`() = runTest {
+        val id = created()
+        val result = answer.add(rule(id).id, 0, at("2026-01-31"), amount = "1010.01".amount())
+        assertThat(errorOf(result)).isEqualTo(DomainError.PAYMENT_TOO_LARGE)
+        assertThat(rule(id).nextIndex).isEqualTo(0)
+        assertThat(answer.add(rule(id).id, 0, at("2026-01-31"), amount = "1010".amount()).getOrThrow()).isTrue()
+        assertThat(rule(id).hasEnded).isTrue()
+    }
+}

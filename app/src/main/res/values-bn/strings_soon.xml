@@ -11,7 +11,8 @@
     <string name="short_together">এর কিছু পেমেন্টের জন্য কোনো অ্যাকাউন্ট ঠিক করা নেই, তাই দৈনন্দিন খরচের সব %1$s একসঙ্গে ধরা হয়েছে।</string>
     <string name="short_none">যা নির্ধারিত আছে তাতে আগামী পাঁচ সপ্তাহে কোনো অ্যাকাউন্ট শূন্যের নিচে নামবে না।</string>
     <string name="short_explained">শুধু আগামী পাঁচ সপ্তাহের জন্য যা নির্ধারিত তা-ই ধরা হয়: নিয়মিত লেনদেন, পরিশোধের দিন দেওয়া কার্ডের বিল, আপনাকে যে ধার শোধ করতে হবে, আর পরের তারিখের লেনদেন। দৈনন্দিন খরচ ধরা হয় না।</string>
-    <string name="forecast_weeks">আগামী পাঁচ সপ্তাহ, দিন ধরে</string>
+    <string name="forecast_weeks">আগামী পাঁচ সপ্তাহ</string>
+    <string name="forecast_weeks_line">যা নির্ধারিত আছে তার জন্য টাকা যথেষ্ট কি না</string>
     <string name="short_load_failed">যা নির্ধারিত আছে তা দেখা যায়নি।</string>
     <string name="reminders_short_message">নির্ধারিত পেমেন্টের কারণে কোনো অ্যাকাউন্ট শূন্যের নিচে বা আপনি যত রাখতে চান তার নিচে নামতে পারলে একবার নিঃশব্দে জানায়</string>
     <string name="notify_locked_short">একটি অ্যাকাউন্টে টাকা কম পড়তে পারে</string>

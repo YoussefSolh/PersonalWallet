@@ -80,6 +80,43 @@ fine, but it should be made on purpose.
 - A transfer between one's own wallets can be marked as a debt. A settled one can't be deleted
   before its settlement.
 
+## Splitting a bill with friends
+
+- **Each amount stands where it belongs, so nothing has to be counted differently.** Whoever pays 60.00 for four has an expense
+  of 15.00 and has lent 15.00 to each of the three others. These are four transactions in the same wallet, on the same day. The wallet has lost
+  60.00, reports and budgets count 15.00, and every rule for balances, card bills and debts is the one that was there before.
+- **What was paid for all is kept with the expense only to be shown**, and to fill in the form. No sum is made with it.
+- **When somebody else has paid, no wallet is involved.** The user's part is an expense without a wallet, and a debt to whoever paid. It is
+  the only kind of expense without a wallet. It counts in reports and budgets on its day, and paying it back later is no second expense.
+  A report about some wallets leaves it out.
+- **A debt names its expense** (`expenseId`), which is something else than the transaction the money was handed over with. They are made,
+  changed, deleted and brought back together.
+- **The user's part takes what rounding leaves**: 10.00 for three is 3.33 for each friend and 3.34 for the user. If somebody else has paid, that person has the
+  rest. Parts are always rounded down, so nobody ever owes more than their part. All of them together are always the total.
+- **Equally, by shares, or by amounts.** With amounts the user types what the others owe, and has the rest. A tip is part of what was paid.
+- **The user has a part, and so has everybody else.** Who only pays for others lends money, and that has a form of its own. So the
+  form does not save a part of zero, not even one that is zero only because it was rounded.
+- **One name twice is one person**, with both parts in one debt.
+- **Only the user's part is split into categories**, because only that is spent. Parts that made up the whole before are made smaller
+  in proportion.
+- **A credit card** has the whole price on its bill. **A debit card** is named by the expense and by what was lent with it.
+- **Another currency**: the debts are in the currency of the wallet that paid. If somebody else has paid, the user chooses one.
+- **Not in instalments**, because nobody could say whether the friends owe everything now or a part each month. Recurring transactions
+  have no friends either; one that was added can be split afterwards.
+- **Repeating takes the same people along**, on the form, where they can be taken out before anything is saved.
+- **A friend pays back** as with any debt: less leaves the rest open, and more than is open is refused.
+- **Changing the expense changes the debts**, also when somebody has paid back already, as long as the new part is not less than that.
+  Otherwise the payment has to be deleted first: the app can't know what became of that money, and never changes a payment.
+- **Deleting the expense deletes its debts**, and undoing brings all of it back, for 30 days. There is a question before it only when something was paid back,
+  because those payments go too.
+- **Deleting such a debt doesn't delete money that was spent.** What is still open goes to whoever has paid: a friend's
+  part becomes the user's own, and what the user doesn't have to pay back any more was no expense. What has been paid back stays. The question before it says so.
+- **Deleting the wallet leaves the debts**, because the friends still owe the money. They are ordinary debts from then on.
+- **A bank has one line of 60.00.** So a tick on the expense is a tick on what was lent with it, and an import compares the whole amount.
+- **An imported expense that is shared is no longer part of its import.** Undoing the import leaves it, because its debts would stay behind.
+- **In a list a bill is one row**, as at the bank: all that has left the wallet, and next to it the user's own part. So the day's total is
+  still what the rows add up to. Where a list is about one category, or finds only one of the transactions, each stands for itself.
+
 ## Records for circles, loans, belongings and shared bills
 
 - **Every movement of the user's own money is an ordinary transaction**, whatever it is for. A savings circle, a loan and a debt
@@ -126,6 +163,41 @@ fine, but it should be made on purpose.
   would be left to pay it back with.
 - **Only the user closes a goal**, not the day it is reached. Finishing and deleting ask where the
   money goes. A finished goal keeps its history, and its recurring transfers are paused.
+
+## Savings circles
+
+- **Money that is paid in is still the user's, and so nothing is spent or earned.** A transaction of a circle has a category
+  that reports and budgets leave out, as with debts. Before the turn it is money that comes back, after it money that is
+  still owed: what was paid in less what was got (`CircleBook.worth`). Together with the wallets that sum never changes,
+  whatever is paid in or handed over. The total on Home counts the wallets alone, as with debts.
+- **The balance of a wallet is its history here too.** What goes through a wallet is an ordinary transaction there, and it is
+  changed and deleted only from its circle. Deleting the circle takes all of them out again, and "Undo" puts them back.
+- **Only the user's own money goes through wallets.** An organiser holds the money of the others for a day or two, but it is
+  not theirs. The list notes that somebody has paid, when, and if wanted whether in cash or by transfer.
+- **One row is one share.** Two shares are two of them, with a turn each, and two halves have one turn together. Half a share
+  pays half and gets half. An amount that can't be halved in its currency is refused, so that nobody loses a rounded cent.
+- **The days are counted from the first one**, so the 31st comes back after a shorter month. Moving the first day moves all
+  rounds; the days on which something was paid stay.
+- **Turns can be exchanged until the money of one of them was handed over.** A whole share changes with everybody who has
+  the other turn, half a share only with a half. A turn may be open, because groups often draw the order later. Whoever
+  keeps only their own payments knows nothing of the others, so there only the turns before today are gone.
+- **Once something was paid the amount, the currency and how often it is paid stay.** Otherwise what is paid would no longer
+  fit. Rounds and people can still be added.
+- **A circle that began earlier can start up to date**: earlier rounds count as paid without a wallet, because its balance
+  has them in it already.
+- **"My payment was taken off"** writes down both the whole pot and the payment, so that the list is right and the wallet
+  gets what really arrived.
+- **A group that stops early leaves open what is open.** It keeps its worth, what is paid later is written down, and only
+  "Nothing more will be paid" makes it zero. That is not recorded as spending: the app can't know what the user thinks of it.
+- **Reminders go with the bills**, with their switch and their days in advance: a payment on its day and once more on the day
+  after, the turn on its day, and for whoever keeps the list, on the day after, that somebody has not paid. A notification
+  books nothing, because the form asks for the wallet.
+- **What others have not handed over yet is not counted in the forecast** once its day has passed: nobody knows when it comes.
+  Late payments of the user are, today.
+- **The message for the group** says neither "you" nor "I". It is shown before it is sent. The user stands in it with the name
+  that they have given themselves, or as the organiser.
+- **Elsewhere than in Arabic it is called saving in a group**, with one sentence that explains it, because most people who
+  read these languages do not know the custom by its name.
 
 ## Kinds of accounts
 
@@ -198,6 +270,51 @@ fine, but it should be made on purpose.
 - **The price and the dates of a purchase in instalments can't be edited**, only its name, category and wallet.
   It has one category, because every instalment is one recurring expense; the form says so where splitting would be.
   Paying the rest at once adds one expense of today. Someone who made a mistake deletes it and enters it again.
+
+## Loans
+
+- **A loan starts from what is left today**, because most people know that and not how it began. What was borrowed once is only
+  there for the bar.
+- **Two of payment, number of payments and rate are enough**, and the app works out the third. A rate that it has worked out
+  says so. With all three the last payment takes the rest, however large: some cars are paid off that way.
+- **It is an estimate, and says "about".** The interest of a month is a twelfth of the yearly rate on what is owed, rounded to the
+  currency, however many days the month has. Coins that rounding leaves over go into the last payment and are never one of their own.
+- **A payment that does not cover the interest is refused** when a loan is saved, because such a plan never ends. When it comes to that
+  later, the page says that there is no end in sight.
+- **Paying back is no spending, the interest is.** So a payment from a wallet is two transactions: one that reports and budgets
+  leave out, and an ordinary expense under "Loans & debt". Together they are what the wallet has lost. A single one in two parts would need
+  every sum in the app to look at parts. At the bank it is one line, and `paymentsInTwo` says which two belong together.
+- **The money of a new loan is no income.** The form asks whether it arrives now.
+- **The bank's figures win.** Each payment can have the interest that the bank names, and "Correct what is left" sets what is owed
+  without moving money. The plan goes on from there, and a zero ends the loan.
+- **A payment smaller than the interest leaves the debt as it is**, because only the bank knows what it does about the rest.
+- **An extra payment makes the loan shorter** and leaves the payments as they are. What it would change is shown for what the user types,
+  without advice, and says that a fee of the bank is not counted.
+- **A recurring transaction asks for the payments** and never adds one by itself. So reminders, the bills on Home, "Left until pay day" and
+  the next twelve months know them. It is hidden behind the loan: wherever its line is tapped, the pages of the loan open. For
+  payments that get smaller, a look ahead counts all of them like the next one, which is a little too much.
+- **"Left until pay day" may count the interest twice** when there is a budget it falls into: as a part of the payment and in the
+  budget. Too little is safer than too much.
+- **A date that is left out moves the end by a month.** What is owed stays the same until the bank's figure is entered.
+- **Without a wallet** a loan books nothing and reminds of nothing. Its payments are only written down.
+- **Deleting a loan deletes its transactions**, as with a debt between people, so there is a question before it. One that is paid off stays as a memory.
+- **Monthly payments only.** That is what almost every loan has, and a form with one question less.
+
+## Everything you own
+
+- **It is a page in Planning and not the total of Home.** Home says what there is to spend. What is owed on loans, and what a
+  car is worth, would make that number useless.
+- **Everything is there once.** Savings goals and cards are wallets already. A loan is only what is left of it, while its money is
+  wherever it went. A wallet that the user leaves out of the total is left out here too, and is named.
+- **Each thing stands on the side it is on.** An overdrawn account is owed, and a card that was paid too much is not.
+- **Values come only from the user**, with their day. The app looks up no prices, because that would tell somebody what the user owns.
+  A value is marked as old after three months for gold and investments, and after a year for the rest.
+- **What is sold gets the value zero** and keeps its past. Deleting takes it out of the past as well.
+- **The line begins where the app knows something**: a wallet with the day it was added or its first transaction, a debt with its date, a
+  thing with its first value. It has the ends of the months, at today's exchange rates, so that it shows what the user did and not what currencies did.
+- **A new loan asks for what was bought with it**, on its page and only until the first payment. Without the car a loan for a car looks like
+  a loss of all that money. The line is not smoothed for it: nobody knows what the user has bought.
+- **Interest that is still to come is not owed yet**, so it is not taken off.
 
 ## Notifications
 
@@ -465,6 +582,47 @@ fine, but it should be made on purpose.
 - **A weekday is the last one before today**, and a date without a year is the last time it came round.
 - **The category** comes from the names of the categories first, then from earlier entries with the same or a
   similar description, if these agree.
+
+## Asking a question
+
+- **Never the answer to another question.** A question becomes a small, fixed form: what is asked for (in all, how many, on
+  average, the largest, a balance, what is left of a budget, two periods compared), about what (a category, a wallet or card, a
+  tag, a person, words in the description) and when. The user sees it in their language and can change every part. Every word of
+  the question has to have a meaning. As soon as one is left over, or two things don't fit together, the app says that it has
+  not understood, and offers examples.
+- **The rules are the same for all languages, and the words are data** (`domain/question/words`), as for sentences. Days, months,
+  numbers and currencies come from the reader of sentences. Its rules for amounts are not touched.
+- **An exam decides about each language**: at least 90 percent right, at most 2 percent wrong, the rest not understood. The
+  questions are written by others who have not seen the rules. `QuestionWords.offered` is the list, and it is empty until then:
+  in any other language there is no way to the page. `resources/questions/FORM.txt` says how an exam is written. What lies in
+  `resources/questions/practice` was written by the author of the rules and is no exam.
+- **A word that is no name is looked for in the descriptions**, but only when the question says that it is about money. The names
+  of categories are not searched for it: "car" would find "Personal care". Next to the name of a category such a word leaves
+  the question unanswered, unless the user has written both like that ("dog food").
+- **The numbers are those of the reports and lists.** Spending and income leave out what reports leave out: debts, corrections,
+  circles, loans paid back. Of a shared bill the user's own part counts. "Transactions" means every entry, transfers as well.
+  The way behind an answer leads to a list that is narrowed to just what was counted.
+- **"March" is the month of the calendar, "this month" the user's**, which can begin on another day. The answer shows the days.
+- **"The last 3 months" end today**, and "last month" is the month before this one. Without a period all time is meant.
+- **An average divides by the days until today**, and not by days before the first entry in the app. Half a month is half a month.
+  The app says "about".
+- **A month that goes on is compared in the same days** of both, as in the reports. The whole sums stand below.
+- **A balance is that of now.** The app does not say what it was, or what will be spent.
+- **Names of people count only for what is open with them.** For spending a name is a word in the description.
+
+## Year in review
+
+- **The numbers are those of the report of the year**, a year of the calendar. It can be opened in Reports for every year that is
+  over, and from December on for the one that ends, in January also from the month.
+- **It says nothing where it knows little.** The month with the most spending needs a second month with spending. Days without
+  spending count from the first entry in the app, and only when there are 31 days or more. Categories are compared only with a
+  year that was noted from its first month, and in December with the same days of it.
+- **No judging.** More and less are said in percent, without colours, and nobody is compared with others.
+- **Savings are what went into savings goals**, less what was taken out. Money that is left over at the end is a line of its own.
+- **Subscriptions are "about"**: an entry does not say which rule it came from, so they are found by what both share. Only rules
+  the user has marked as a subscription count.
+- **The picture shows what the page shows.** One switch takes the amounts out of both. While amounts are hidden in the app, none
+  are in the picture.
 
 ## The guide
 
@@ -743,6 +901,35 @@ fine, but it should be made on purpose.
   What came with them goes too, unless something else uses it by now. A wallet the user had before
   gets its start back exactly, whatever has become of the transactions in the meantime. For that
   the app notes how much the import has changed it, encrypted.
+
+## Matching with a file from the bank
+
+- **Strict in the amount, tolerant in the date.** To the cent, and from two days before to five days after: banks book later, and
+  people write things down later. Less than a week, so that what is paid every week stays apart. Between five days before and ten
+  after it is a question.
+- **"Found" holds in every way the two can be put together.** If there are three coffees at the bank and two here, nobody
+  can say which is missing, so the app asks. A name that only one line and one transaction share decides it; words
+  that many lines have decide nothing. Different words prove nothing, because people don't write what their bank writes.
+- **A few that only come out even with a long wait are a question too.** More than four of the same price are taken for a habit.
+- **Nothing is added up by guessing.** Which transactions are one line at the bank is known from the data: a bill shared with
+  friends, a loan payment with its interest, a transfer with its fee. The fee can also have a line of its own.
+- **Another exchange rate is always asked about**, never assumed, and only where another currency is involved and the amounts are
+  within five percent. "The same" takes over the amount of the bank.
+- **What is missing is marked to be added, unless there is a doubt**: another wallet has the amount that day, it is here in the
+  other direction, it is still pending, it names another wallet of the user, or it is from the day the wallet began. Then the user
+  marks it.
+- **Lines from before the wallet began are not offered.** They are in the balance it began with, and would count twice.
+- **What only the app has is shown and never touched.** Only what lies within the days of the file is listed, and close to
+  its first and last day the app says that it may be on another statement.
+- **The file is not kept**, and neither are its lines. Which column is which is remembered for each wallet, without anything that was in them. The account in a file with several is known by a checksum.
+- **"Checked up to" only moves forward**, and only with every question answered. The app suggests it when the
+  balances agree, or differ by just what the bank doesn't have. Otherwise the user can still say so.
+- **A category is never added by a statement.** It is the one of the file if the app has it, else the one that was used for
+  that name before.
+- **One "Undo" takes back all of it**: what was added, the marks, the amounts and the day. It is not among the imports, so the last
+  import can still be undone.
+- **OFX and QIF are read as tables.** The app looks for the marks it knows, one after the other, without a reader for XML. A file with
+  definitions of its own is refused. Of the number of an account only the last four characters are read, to tell two apart.
 
 ## Photos
 

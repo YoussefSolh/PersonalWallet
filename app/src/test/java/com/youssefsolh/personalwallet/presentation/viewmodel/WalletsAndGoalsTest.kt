@@ -15,6 +15,7 @@ import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.goals.GoalTestData
 import com.youssefsolh.personalwallet.testutil.FakeDebitCards
 import com.youssefsolh.personalwallet.testutil.FakeReminderStore
+import com.youssefsolh.personalwallet.testutil.noSharing
 import io.mockk.coEvery
 import io.mockk.mockk
 import java.math.BigDecimal
@@ -60,7 +61,7 @@ class WalletsAndGoalsTest {
             mockk(), mockk(), getWallets, mockk(), mockk(), mockk(),
             mockk { coEvery { this@mockk(any()) } returns EntryHabits.NONE },
             mockk { coEvery { this@mockk(any(), any(), any()) } returns emptyList() },
-            store.currencyRepository, SavedEntries(), mockk(), FakeDebitCards()
+            store.currencyRepository, SavedEntries(), mockk(), FakeDebitCards(), noSharing()
         )
         viewModel.start("cash", TransactionType.TRANSFER)
         advanceUntilIdle()
@@ -122,7 +123,7 @@ class WalletsAndGoalsTest {
         val form = EditPersonDebtViewModel(store.personDebtRepository, store.currencyRepository, getWallets, mockk(), data.addCurrency, mockk())
         form.start(null)
         store.personDebtRepository.insertDebt(PersonDebt("d", "Sam", DebtDirection.LENT, BigDecimal("5"), "USD", date = 1L))
-        val debt = PersonDebtViewModel(store.personDebtRepository, store.currencyRepository, getWallets, mockk(), SavedEntries())
+        val debt = PersonDebtViewModel(store.personDebtRepository, store.currencyRepository, getWallets, mockk(), SavedEntries(), noSharing())
         debt.start("d")
         advanceUntilIdle()
 

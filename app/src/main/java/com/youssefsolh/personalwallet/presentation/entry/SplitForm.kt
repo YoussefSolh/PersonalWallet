@@ -7,6 +7,7 @@ import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.TransactionPart
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.sharing.inProportionTo
 import com.youssefsolh.personalwallet.domain.util.Limits
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
@@ -112,14 +113,36 @@ internal fun AddTransactionUiState.withPartIn(place: Int, categoryId: String): A
 private fun AddTransactionUiState.changed(parts: List<PartInput>): AddTransactionUiState =
     copy(parts = parts, splitError = null, byHand = byHand.copy(category = true))
 
+/**
+ * After the whole has become another one than [before] had, because the expense is shared in another way: the parts that made
+ * up that one get smaller or larger in proportion. If they did not, only the user knows what they should be.
+ */
+internal fun AddTransactionUiState.withPartsLike(before: AddTransactionUiState): AddTransactionUiState {
+    val was = before.whole ?: return this
+    val now = whole ?: return this
+    if (!isSplit || !before.isSplit || was.compareTo(now) == 0 || now.signum() <= 0 || before.openAmount?.signum() != 0) return this
+    val amounts = before.parts.indices.map { place ->
+        (before.readPart(place, before.amountOfPart(place)) as? MoneyParser.Result.Ok)?.value ?: BigDecimal.ZERO
+    }
+    val scaled = amounts.inProportionTo(now, decimals)
+    return copy(
+        parts = parts.mapIndexed { place, part ->
+            // The last one may go on taking what is left over
+            if (part.amount.isNullOrEmpty()) part else part.copy(amount = MoneyFormatter.plain(scaled[place], decimals), amountError = null)
+        },
+        splitError = null
+    )
+}
+
 // Adding them up
 
-private val AddTransactionUiState.whole: BigDecimal? get() = (readAmount() as? MoneyParser.Result.Ok)?.value
+/** Of a shared expense only the user's part is for these categories. */
+private val AddTransactionUiState.whole: BigDecimal? get() = spent
 
 private fun AddTransactionUiState.readPart(place: Int, text: String): MoneyParser.Result {
     // What is stored stays what it is, also with more decimals than can be typed
     val storedHere = stored?.takeIf { amountHere(it) != null }?.parts.orEmpty().map { it.amount }
-    val decimals = sourceWallet.decimals
+    val decimals = this.decimals
     val unchanged = (listOfNotNull(storedHere.getOrNull(place)) + storedHere).firstOrNull { MoneyFormatter.plain(it, decimals) == text }
     return readAmount(text, decimals, unchanged)
 }
@@ -134,7 +157,7 @@ private val AddTransactionUiState.leftOver: BigDecimal?
 
 /** The text in the field of a part: what was typed, or what the others leave over. */
 fun AddTransactionUiState.amountOfPart(place: Int): String =
-    parts[place].amount ?: leftOver?.takeIf { it.signum() > 0 }?.let { MoneyFormatter.plain(it, sourceWallet.decimals) }.orEmpty()
+    parts[place].amount ?: leftOver?.takeIf { it.signum() > 0 }?.let { MoneyFormatter.plain(it, decimals) }.orEmpty()
 
 /** What is still to be assigned, or below zero what is too much. Null as long as there is no whole. */
 val AddTransactionUiState.openAmount: BigDecimal?
@@ -143,7 +166,7 @@ val AddTransactionUiState.openAmount: BigDecimal?
 /** What the line above the parts says about [openAmount]. The amounts come of what is on the form, so there is nothing to hide. */
 internal fun AddTransactionUiState.openAmountText(): UiText? {
     val open = openAmount ?: return null
-    val amount = UiText.Plain(formatOpenly(open.abs(), sourceWallet?.unit ?: MoneyUnit(symbol = "")))
+    val amount = UiText.Plain(formatOpenly(open.abs(), unit ?: MoneyUnit(symbol = "")))
     return when (open.signum()) {
         0 -> uiText(R.string.split_done)
         1 -> uiText(R.string.split_open, amount)
@@ -160,7 +183,7 @@ internal fun AddTransactionUiState.checkParts(): AddTransactionUiState {
             if (place !in used) return@mapIndexed part
             part.copy(
                 categoryError = if (part.categoryId == null) uiText(R.string.error_category_required) else null,
-                amountError = (readPart(place, amountOfPart(place)) as? MoneyParser.Result.Error)?.toUiText(sourceWallet.decimals)
+                amountError = (readPart(place, amountOfPart(place)) as? MoneyParser.Result.Error)?.toUiText(decimals)
             )
         },
         splitError = openAmountText().takeIf { openAmount?.signum() != 0 }

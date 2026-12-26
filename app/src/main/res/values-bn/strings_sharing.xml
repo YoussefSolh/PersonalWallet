@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_action">বন্ধুদের সঙ্গে ভাগ করুন</string>
+    <string name="share_stop">ভাগ করবেন না</string>
+    <string name="share_i_paid">আমি দিয়েছি</string>
+    <string name="share_other_paid">অন্য কেউ দিয়েছেন</string>
+    <string name="share_add_person">একজনকে যোগ করুন</string>
+    <string name="share_equally">সমান ভাগে</string>
+    <string name="share_by_shares">অংশ অনুযায়ী</string>
+    <string name="share_by_amounts">পরিমাণ অনুযায়ী</string>
+    <string name="share_me">আপনি</string>
+    <string name="share_fewer">কমান: %1$s</string>
+    <string name="share_more">বাড়ান: %1$s</string>
+    <string name="share_payer">কে দিয়েছেন?</string>
+    <string name="share_people">মোট কতজন, আপনিসহ</string>
+    <string name="share_my_part_label">আপনার ভাগ</string>
+    <string name="share_my_part">আপনার ভাগ: %1$s</string>
+    <string name="share_saved">সেভ হয়েছে: %1$s · %2$s, আপনার ভাগ %3$s</string>
+    <plurals name="share_with">
+        <item quantity="one">%1$d জনের সঙ্গে ভাগ করা</item>
+        <item quantity="other">%1$d জনের সঙ্গে ভাগ করা</item>
+    </plurals>
+    <string name="share_paid_by">দিয়েছেন: %1$s</string>
+    <string name="share_total">সবার জন্য দেওয়া হয়েছে</string>
+    <string name="share_paid_back">%1$s শোধ হয়েছে</string>
+    <string name="share_error_nobody">অন্তত একজনকে যোগ করুন।</string>
+    <string name="share_error_payer">কে দিয়েছেন তা লিখুন।</string>
+    <string name="share_error_too_small">এভাবে ভাগ করার জন্য পরিমাণটি খুব কম।</string>
+    <string name="share_error_too_much">ভাগগুলোর যোগফল মোট পরিমাণের চেয়ে বেশি।</string>
+    <string name="share_error_nothing_for_me">আপনার ভাগে কিছু থাকছে না। শুধু অন্যদের জন্য দিয়ে থাকলে এটি “ধার-দেনা”-তে যোগ করুন।</string>
+    <string name="share_error_paid_back">%1$s-এর ভাগের %2$s শোধ হয়ে গেছে। ভাগটি এর চেয়ে কম হতে পারে না।</string>
+    <string name="error_shared_part_paid_back">নতুন ভাগের চেয়ে বেশি শোধ হয়ে গেছে। আগে “ধার-দেনা”-তে পরিশোধটি মুছুন।</string>
+    <string name="error_expense_is_shared">এই খরচটি বন্ধুদের সঙ্গে ভাগ করা। বদলাতে এটি খুলুন।</string>
+    <string name="share_delete_title">এই খরচ মুছবেন?</string>
+    <string name="share_delete_message">এর কিছু অংশ শোধ হয়ে গেছে। খরচের সঙ্গে ধারগুলো ও এই পরিশোধগুলোও মুছে যাবে, আর আপনার ওয়ালেটগুলো এমন হবে যেন এসব কিছুই হয়নি।</string>
+    <string name="share_debt_from">ভাগ করা খরচ থেকে: %1$s</string>
+    <string name="share_debt_open">খরচটি খুলুন</string>
+    <string name="share_debt_correct_hint">পরিমাণ ও তারিখ সেই খরচে বদলাতে হয়, যেখান থেকে এই ধার এসেছে।</string>
+    <string name="share_give_up_lent_title">বাকিটা নিজে নেবেন?</string>
+    <string name="share_give_up_lent_message">%1$s-এর কাছে আপনার %2$s আর পাওনা থাকবে না। এখন থেকে এটি খরচে আপনার নিজের ভাগ হিসেবে ধরা হবে। আপনার ওয়ালেটগুলো একই থাকবে।</string>
+    <string name="share_give_up_lent">নিজে নেব</string>
+    <string name="share_give_up_borrowed_title">এটি আর দিতে হবে না?</string>
+    <string name="share_give_up_borrowed_message">%1$s-কে আপনার যে %2$s দেওয়া বাকি, তা আপনার খরচ থেকে বাদ যাবে, কারণ আপনি তা দিচ্ছেন না। যা শোধ করেছেন, তা থাকবে।</string>
+    <string name="share_give_up_borrowed">বাদ দিন</string>
+    <string name="share_given_up">খরচ বদলানো হয়েছে</string>
+    <string name="share_wallet_delete">ভাগ করা খরচ থেকে বন্ধুদের কাছে যা পাওনা, তা “ধার-দেনা”-তে থেকে যাবে।</string>
+</resources>

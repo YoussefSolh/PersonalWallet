@@ -9,7 +9,9 @@ import com.youssefsolh.personalwallet.domain.model.ReportGranularity
 import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetReportComparisonUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetReportUseCase
+import com.youssefsolh.personalwallet.domain.usecase.YearReview
 import com.youssefsolh.personalwallet.domain.util.Background
+import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.Periods
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
@@ -141,7 +143,10 @@ class ReportsViewModel @Inject constructor(
                 onSuccess = { report ->
                     // Nice to have: without it the report is still complete
                     val previous = withContext(background) { getComparison(range.start, range.end, period.unit, now()) }.getOrNull()
-                    _uiState.update { it.copy(report = report, previous = previous, isLoading = false, error = null) }
+                    _uiState.update {
+                        val next = it.copy(report = report, previous = previous, isLoading = false, error = null)
+                        next.copy(yearToReview = next.yearToReview(now()))
+                    }
                 },
                 onFailure = { error ->
                     _uiState.update {
@@ -168,11 +173,35 @@ data class ReportsUiState(
     val report: Report? = null,
     /** The totals of the period before, when there was anything in it. */
     val previous: PeriodTotals? = null,
+    /** The first moment of a year that can be looked back at from here. */
+    val yearToReview: Long? = null,
     /** The ids of the main categories that show their subcategories. */
     val openCategories: Set<String> = emptySet(),
     val isLoading: Boolean = true,
     val error: UiText? = null
 ) {
+    /**
+     * The first moment of a year to look back at: the one on screen, once it is over or in its December. In December also
+     * from any other period, and in January the last one. Null when there is nothing to look back at.
+     */
+    fun yearToReview(now: Long): Long? {
+        val shown = report?.takeIf { it.transactionCount > 0 } ?: return null
+        if (period == ReportPeriod.YEAR) return startDate.takeIf { YearReview.isReady(it, now) }
+        val thisYear = ReportBuckets.unitContaining(now, ReportGranularity.YEAR).start
+        if (now !in shown.startDate..shown.endDate) return null
+        return when {
+            YearReview.isReady(thisYear, now) -> thisYear
+            // Something was noted in December as well
+            period == ReportPeriod.MONTH && previous != null && LocalDays.number(now) - LocalDays.number(thisYear) < DAYS_OF_JANUARY ->
+                ReportBuckets.unitContaining(thisYear - 1, ReportGranularity.YEAR).start
+            else -> null
+        }
+    }
+
     /** Stepping from period to period is for weeks, months and years, not for a custom range. */
     val canStep: Boolean get() = period.unit != null
+
+    private companion object {
+        const val DAYS_OF_JANUARY = 31
+    }
 }

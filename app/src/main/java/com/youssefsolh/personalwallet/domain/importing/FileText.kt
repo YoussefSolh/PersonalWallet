@@ -21,16 +21,22 @@ object FileText {
 
     /** [alphabet] is what the user has chosen, or null to find it out. */
     fun decode(bytes: ByteArray, alphabet: Alphabet? = null): String {
+        val text = lettersOf(bytes, alphabet)
+        // OFX and QIF look like nothing that could be read as a table
+        StatementFiles.toTable(text)?.let { return it }
+        refuseOtherTexts(text)
+        return text
+    }
+
+    private fun lettersOf(bytes: ByteArray, alphabet: Alphabet?): String {
         refuseOtherFiles(bytes)
-        val text = when {
+        return when {
             alphabet != null -> String(bytes, alphabet.charset)
             bytes.startsWith(0xEF, 0xBB, 0xBF) -> String(bytes, 3, bytes.size - 3, Charsets.UTF_8)
             bytes.startsWith(0xFF, 0xFE) -> String(bytes, 2, bytes.size - 2, Charsets.UTF_16LE)
             bytes.startsWith(0xFE, 0xFF) -> String(bytes, 2, bytes.size - 2, Charsets.UTF_16BE)
             else -> String(bytes, utf16WithoutMark(bytes) ?: if (isUtf8(bytes)) Charsets.UTF_8 else guessAlphabet(bytes).charset)
         }
-        refuseOtherTexts(text)
-        return text
     }
 
     private fun refuseOtherFiles(bytes: ByteArray) {

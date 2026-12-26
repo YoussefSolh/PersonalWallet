@@ -41,6 +41,7 @@ import com.youssefsolh.personalwallet.testutil.FakeDebitCards
 import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
 import com.youssefsolh.personalwallet.testutil.FakeReminderStore
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
+import com.youssefsolh.personalwallet.testutil.noSharing
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -134,7 +135,7 @@ class FormLimitsTest {
             addTransaction, getCategories, getWallets, mockk(), mockk(), mockk(),
             mockk { coEvery { this@mockk(any()) } returns EntryHabits.NONE },
             mockk { coEvery { this@mockk(any(), any(), any()) } returns emptyList() },
-            currencies, SavedEntries(), mockk(), FakeDebitCards()
+            currencies, SavedEntries(), mockk(), FakeDebitCards(), noSharing()
         )
         viewModel.start("cash", type)
         idle()
@@ -281,7 +282,7 @@ class FormLimitsTest {
         val repository: PersonDebtRepository = mockk { coEvery { getAll() } returns flowOf(listOf(PersonDebtWithPayments(debt))) }
         val payment = DebtPayment("p", "d", mostAmount, date = 2)
         val debts: PersonDebtUseCase = mockk { coEvery { addPayment(any(), any(), any(), any()) } returns Result.success(payment) }
-        val viewModel = PersonDebtViewModel(repository, currencies, getWallets, debts, SavedEntries())
+        val viewModel = PersonDebtViewModel(repository, currencies, getWallets, debts, SavedEntries(), noSharing())
         viewModel.start("d")
         idle()
         viewModel.startPayment()

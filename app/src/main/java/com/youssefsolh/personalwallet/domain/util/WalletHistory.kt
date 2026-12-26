@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.domain.util
 
+import com.youssefsolh.personalwallet.domain.model.isPaidByOthers
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionAmount
 import com.youssefsolh.personalwallet.domain.model.TransactionType
@@ -38,8 +39,10 @@ private class WalletChanges {
 /**
  * Whether this can be put back the way it was stored. [from] and [to] are what its wallets are by now, null
  * for one that was deleted. With another currency the same number would be another amount of money there.
+ * An expense that somebody else has paid was never in a wallet.
  */
 fun Transaction.canReturnTo(from: Wallet?, to: Wallet?): Boolean {
+    if (isPaidByOthers) return true
     val counting = if (type == TransactionType.INCOME) to else from
     return (from != null || to != null) && (counting == null || counting.currency == originalCurrency)
 }

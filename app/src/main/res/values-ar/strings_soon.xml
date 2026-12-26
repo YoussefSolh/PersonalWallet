@@ -11,7 +11,8 @@
     <string name="short_together">لم يُحدَّد حساب لبعض هذه المدفوعات، لذلك يُحسب كل مالك اليومي بعملة %1$s معًا.</string>
     <string name="short_none">بحسب ما هو مخطط، لن يصبح رصيد أي حساب أقل من الصفر خلال الأسابيع الخمسة القادمة.</string>
     <string name="short_explained">يُحسب فقط ما هو مخطط للأسابيع الخمسة القادمة: المعاملات المتكررة، وفواتير البطاقات التي لها يوم استحقاق، والديون التي عليك سدادها، والمعاملات ذات التاريخ اللاحق. ولا يدخل فيها الإنفاق اليومي.</string>
-    <string name="forecast_weeks">الأسابيع الخمسة القادمة يومًا بيوم</string>
+    <string name="forecast_weeks">الأسابيع الخمسة القادمة</string>
+    <string name="forecast_weeks_line">هل يكفي المال لما هو مخطط</string>
     <string name="short_load_failed">تعذّر الاطلاع على ما هو مخطط.</string>
     <string name="reminders_short_message">يخبرك مرة واحدة بلا صوت عندما قد تجعل المدفوعات المخططة رصيد حساب أقل من الصفر أو أقل مما تريد إبقاءه فيه</string>
     <string name="notify_locked_short">قد لا يكفي المال في أحد الحسابات</string>

@@ -61,7 +61,11 @@ data class AddTransactionRoute(
 )
 
 @Serializable
-data class EditTransactionRoute(val walletId: String, val transactionId: String)
+data class EditTransactionRoute(
+    /** Empty for an expense that is in no wallet, which could not be a part of the route without a default. */
+    val walletId: String = "",
+    val transactionId: String
+)
 
 @Serializable
 data object CategoriesRoute
