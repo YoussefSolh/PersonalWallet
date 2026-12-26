@@ -19,6 +19,7 @@ import com.youssefsolh.personalwallet.domain.usecase.MonthSpending
 import com.youssefsolh.personalwallet.domain.usecase.UpcomingEntry
 import com.youssefsolh.personalwallet.domain.util.Background
 import com.youssefsolh.personalwallet.domain.util.FirstContent
+import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.TotalBalance
 import com.youssefsolh.personalwallet.domain.util.everyday
 import com.youssefsolh.personalwallet.domain.util.resultOf
@@ -33,6 +34,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
@@ -152,22 +154,26 @@ class HomeViewModel @Inject constructor(
      * One notice at a time: the most important one of those that the parts of the app have right now.
      * Some of them look through a lot of data for it, and the screen must not stand still meanwhile.
      */
+    @OptIn(ExperimentalCoroutinesApi::class)
     private fun observeNotices() {
         if (noticeSources.isEmpty()) return
         viewModelScope.launch {
-            combine(
-                // Sorted, so that two that are equally important don't take turns
-                noticeSources.sortedBy { it.javaClass.name }.map { source ->
-                    source.observe()
-                        .map { notice -> notice?.let { it to source } }
-                        // Nobody has to wait for a source that takes its time, or fails
-                        .onStart { emit(null) }
-                        .catch { e ->
-                            Log.w(TAG, "A notice failed", e)
-                            emit(null)
-                        }
-                }
-            ) { notices -> notices.filterNotNull().minByOrNull { (notice, _) -> notice.importance } }
+            // What is due depends on the day, and the app can be left open for longer than one
+            asked.map { LocalDays.number(now()) }.distinctUntilChanged().flatMapLatest {
+                combine(
+                    // Sorted, so that two that are equally important don't take turns
+                    noticeSources.sortedBy { it.javaClass.name }.map { source ->
+                        source.observe()
+                            .map { notice -> notice?.let { it to source } }
+                            // Nobody has to wait for a source that takes its time, or fails
+                            .onStart { emit(null) }
+                            .catch { e ->
+                                Log.w(TAG, "A notice failed", e)
+                                emit(null)
+                            }
+                    }
+                ) { notices -> notices.filterNotNull().minByOrNull { (notice, _) -> notice.importance } }
+            }
                 .flowOn(background)
                 .collect { found ->
                     noticeSource = found?.second

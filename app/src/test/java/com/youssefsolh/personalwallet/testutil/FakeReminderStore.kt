@@ -7,10 +7,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 class FakeReminderStore(initial: ReminderSettings = ReminderSettings()) : ReminderStore {
     override val settings = MutableStateFlow(initial)
     var dailyRun: Long? = null
+    var told: Long? = null
     var evening: Long? = null
     override suspend fun update(change: (ReminderSettings) -> ReminderSettings) { settings.value = change(settings.value) }
     override suspend fun lastDailyRun(): Long? = dailyRun
     override suspend fun setLastDailyRun(day: Long) { dailyRun = day }
+    override suspend fun lastTold(): Long? = told
+    override suspend fun setLastTold(day: Long) { told = day }
     override suspend fun lastEvening(): Long? = evening
     override suspend fun setLastEvening(day: Long) { evening = day }
 }

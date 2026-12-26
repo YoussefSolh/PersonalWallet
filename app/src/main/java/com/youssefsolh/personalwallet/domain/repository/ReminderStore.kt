@@ -9,10 +9,18 @@ interface ReminderStore {
 
     suspend fun update(change: (ReminderSettings) -> ReminderSettings)
 
-    /** The number of the last day, see LocalDays, on which the daily reminders were given. Null before the first time. */
+    /** The number of the last day, see LocalDays, on which the app has done its daily work. Null before the first time. */
     suspend fun lastDailyRun(): Long?
 
     suspend fun setLastDailyRun(day: Long)
+
+    /**
+     * The last day whose reminders could be shown. It stays behind while the phone does not allow notifications. Null as
+     * long as nobody has noted it: earlier versions had only [lastDailyRun].
+     */
+    suspend fun lastTold(): Long?
+
+    suspend fun setLastTold(day: Long)
 
     /** The same for the question in the evening. */
     suspend fun lastEvening(): Long?

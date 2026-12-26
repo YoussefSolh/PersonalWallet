@@ -55,7 +55,9 @@ class ReminderRunsTest {
 
     /** What was shown, in order. */
     private val shown = mutableListOf<String>()
+    private var isAllowed = true
     private val notifier: ReminderNotifier = mockk {
+        every { isAllowed() } answers { this@ReminderRunsTest.isAllowed }
         coEvery { show(any()) } answers { firstArg<List<Reminder>>().mapTo(shown, ::describe) }
         coEvery { showAdded(any()) } answers { shown += "added " + firstArg<List<Transaction>>().joinToString { it.description } }
         coEvery { showLowBalances(any()) } answers {
@@ -150,6 +152,36 @@ class ReminderRunsTest {
         assertThat(shown).containsExactly("visa 0")
         assertThat(alerts.marks.value.cleared).isEmpty()
         assertThat(alerts.marks.value.seen).containsExactly(now)
+    }
+
+    @Test
+    fun `what could not be shown is made up for when the phone allows it, and nothing twice`() = runTest {
+        rule("power", "2026-03-15", asksFirst = true)
+        runs.daily(time.at("2026-03-14T09:00"))
+        isAllowed = false
+        runs.daily(time.at("2026-03-15T09:00"))
+        runs.daily(time.at("2026-03-15T12:00"))
+        assertThat(shown).isEmpty()
+        assertThat(settings.dailyRun).isEqualTo(LocalDays.number(time.at("2026-03-15")))
+        isAllowed = true
+        runs.daily(time.at("2026-03-15T18:00"))
+        runs.daily(time.at("2026-03-15T18:01"))
+        assertThat(shown).containsExactly("power 0")
+    }
+
+    @Test
+    fun `after an update from a version that did not note it, what was told on that day is not told again`() = runTest {
+        rule("power", "2026-03-15", asksFirst = true)
+        settings.dailyRun = LocalDays.number(time.at("2026-03-15"))
+        runs.daily(time.at("2026-03-15T12:00"))
+        assertThat(shown).isEmpty()
+        // It was allowed then and is not now. The days from here on count
+        isAllowed = false
+        rule("water", "2026-03-16", asksFirst = true)
+        runs.daily(time.at("2026-03-16T09:00"))
+        isAllowed = true
+        runs.daily(time.at("2026-03-17T09:00"))
+        assertThat(shown).containsExactly("water -1")
     }
 
     private fun holdAtLeast100(balance: String) {

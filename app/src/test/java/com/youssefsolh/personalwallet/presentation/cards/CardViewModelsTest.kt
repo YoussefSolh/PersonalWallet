@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.cards
 
+import com.youssefsolh.personalwallet.domain.repository.AlertMarks
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.reminders.ReminderNotifier
@@ -132,6 +133,25 @@ class CardViewModelsTest {
             .containsExactly("card/card/20500", savedEntries.notice.value!!.entry!!.transaction.id)
         // It names an amount that is not right any more
         verify { notifier.removeCard("card") }
+    }
+
+    @Test
+    fun `whoever pays a part of a bill that is due already hears of the rest, also without a reminder`() = runTest(dispatcher) {
+        spend("80.00", daysAgo = 40)
+        for ((dueDay, isNoted) in listOf(LocalDate.ofEpochDay(LocalDays.number(now)).dayOfMonth to true, null to false)) {
+            store.wallets["card"] = store.wallets.getValue("card").copy(dueDay = dueDay)
+            val form = PayCardViewModel(
+                observe, store.walletRepository, store.transactionRepository, store.currencyRepository, add, savedEntries, alerts, notifier
+            )
+            alerts.marks.value = AlertMarks()
+            form.start("card")
+            advanceUntilIdle()
+            form.onAmountChanged("10")
+            form.save()
+            advanceUntilIdle()
+            assertThat(form.uiState.value.isSaved).isTrue()
+            assertThat(alerts.marks.value.answered.isNotEmpty()).isEqualTo(isNoted)
+        }
     }
 
     @Test

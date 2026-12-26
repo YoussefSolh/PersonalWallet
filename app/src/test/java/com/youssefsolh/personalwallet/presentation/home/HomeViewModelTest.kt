@@ -421,6 +421,21 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun `an app that was left open asks for the notices of the new day`() {
+        wallet("cash", "0")
+        val due = at(Calendar.MARCH, 16)
+        val bill = object : HomeNoticeSource {
+            override fun observe(): Flow<HomeNotice?> = flow { emit(if (now >= due) notice(HomeNotice.Importance.DUE) else null) }
+            override suspend fun onDismissed() = Unit
+        }
+        val viewModel = home(bill)
+        shown(viewModel)
+        assertThat(shown(viewModel).notice).isNull()
+        now = due
+        assertThat(shown(viewModel).notice).isNotNull()
+    }
+
+    @Test
     fun `a notice stays while the rest is read again`() {
         wallet("cash", "0")
         val viewModel = home(source(notice(HomeNotice.Importance.DUE)))

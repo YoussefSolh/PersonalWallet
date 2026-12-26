@@ -68,6 +68,12 @@ class ReminderSettingsStore @Inject constructor(private val store: DataStore<Pre
         store.edit { it[LAST_DAILY_RUN] = day }
     }
 
+    override suspend fun lastTold(): Long? = store.data.first()[LAST_TOLD]
+
+    override suspend fun setLastTold(day: Long) {
+        store.edit { it[LAST_TOLD] = day }
+    }
+
     override suspend fun lastEvening(): Long? = store.data.first()[LAST_EVENING]
 
     override suspend fun setLastEvening(day: Long) {
@@ -86,6 +92,7 @@ class ReminderSettingsStore @Inject constructor(private val store: DataStore<Pre
         val MORNING_TIME = intPreferencesKey("reminders_morning_time")
         val EVENING_TIME = intPreferencesKey("reminders_evening_time")
         val LAST_DAILY_RUN = longPreferencesKey("reminders_last_daily_run")
+        val LAST_TOLD = longPreferencesKey("reminders_last_told")
         val LAST_EVENING = longPreferencesKey("reminders_last_evening")
     }
 }
