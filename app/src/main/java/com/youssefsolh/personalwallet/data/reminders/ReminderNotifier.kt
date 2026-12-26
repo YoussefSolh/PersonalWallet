@@ -26,6 +26,7 @@ import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.presentation.cards.PayCardRoute
 import com.youssefsolh.personalwallet.presentation.planning.entryName
 import com.youssefsolh.personalwallet.presentation.planning.ruleName
+import com.youssefsolh.personalwallet.presentation.ui.common.HIDDEN_AMOUNT
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.viewmodel.unitOf
@@ -262,6 +263,21 @@ class ReminderNotifier @Inject constructor(
         }
         dropFromShared(ALL_CARDS) { isOver(PayCardRoute.fromId(it).cardId) }
     }
+
+    /**
+     * Does what [coverNames] does when something is still shown that app lock would not let through, or an amount although
+     * all are hidden.
+     */
+    suspend fun coverLeftovers() {
+        val isLocked = isLocked()
+        if (!isLocked && !hiddenAmounts.areHidden.first()) return
+        // The others name nothing
+        val naming = manager.activeNotifications.map { it.notification }.filter { it.visibility != NotificationCompat.VISIBILITY_PUBLIC }
+        if (naming.any { isLocked || !it.hidesAmount }) coverNames()
+    }
+
+    private val Notification.hidesAmount: Boolean
+        get() = listOf(NotificationCompat.EXTRA_TITLE, NotificationCompat.EXTRA_TEXT).any { HIDDEN_AMOUNT in extras.getCharSequence(it).toString() }
 
     /**
      * When app lock is switched on, or the user hides all amounts: what is shown was written before that. Ones that name

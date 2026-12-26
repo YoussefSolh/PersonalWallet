@@ -162,6 +162,11 @@ object BackupSampleData {
         opened = PickedBackup(NOW - 9 * DAY, walletCount = 4, transactionCount = 1_240, photoCount = 86, photosComeAlong = false)
     )
 
+    /** On a new phone, from a folder with locked backups. */
+    val restoreOpen = restoreFound.copy(
+        opened = PickedBackup(NOW - 9 * DAY, walletCount = 4, transactionCount = 1_240, replacesData = false, isUnexpectedlyOpen = true)
+    )
+
     /** On a new phone, whose photos wait for Wi-Fi. */
     val restored = restoreFound.copy(finished = FinishedRestore(goOnIn = BackupPlace.FOLDER), photosToCome = 86, photosWaitForWifi = true)
 

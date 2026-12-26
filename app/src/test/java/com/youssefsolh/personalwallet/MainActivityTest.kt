@@ -114,7 +114,7 @@ class MainActivityTest {
         runBlocking {
             database.currencyDao().insertCurrency(Currency("USD", "US Dollar", "$", isDefault = true).toEntity())
             preferences.setAppLockEnabled(false)
-            HiddenAmountsStore(app.dataStore).setHidden(false)
+            HiddenAmountsStore(app, app.dataStore).setHidden(false)
         }
     }
 

@@ -19,6 +19,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.ComponentName
+import android.os.Build
 import android.os.Bundle
 import android.text.Spanned
 import android.text.style.TtsSpan
@@ -57,6 +58,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.util.ReflectionHelpers
 
 /** What notifications say, with and without app lock, and what their buttons do. */
 @RunWith(RobolectricTestRunner::class)
@@ -170,6 +172,7 @@ class ReminderNotifierTest {
         assertThat(add.isAuthenticationRequired).isTrue()
         assertThat(later.title.toString()).isEqualTo("Later")
         assertThat(later.actionIntent.isDoneByTheApp()).isTrue()
+        assertThat(later.isAuthenticationRequired).isTrue()
     }
 
     /** Due on a Sunday. */
@@ -641,5 +644,52 @@ class ReminderNotifierTest {
         appLock.value = true
         notifier.show(listOf(old), silent = setOf(old))
         assertThat(shown().single().isSilent).isTrue()
+    }
+
+    @Test
+    fun `where a button can't ask for the phone to be unlocked, the bill opens in the app`() = runBlocking<Unit> {
+        val version = Build.VERSION.SDK_INT
+        ReflectionHelpers.setStaticField(Build.VERSION::class.java, "SDK_INT", Build.VERSION_CODES.R)
+        try {
+            notifier.show(listOf(bill("power", "Electricity", "84.2")))
+        } finally {
+            ReflectionHelpers.setStaticField(Build.VERSION::class.java, "SDK_INT", version)
+        }
+        val (add, later) = shown().single().actions.toList()
+        assertThat(add.title.toString()).isEqualTo("Add")
+        assertThat(add.actionIntent.opens()).isEqualTo("BILL power")
+        assertThat(later.actionIntent.isDoneByTheApp()).isTrue()
+    }
+
+    @Test
+    fun `what app lock would not let through is replaced, and nothing else`() = runBlocking<Unit> {
+        notifier.show(listOf(bill("power", "Electricity", "84.2")))
+        notifier.coverLeftovers()
+        assertThat(shown().single().title()).isEqualTo("Electricity")
+
+        appLock.value = true
+        notifier.coverLeftovers()
+        val covered = manager.activeNotifications.single()
+        assertThat(everythingIn(covered.notification)).doesNotContain("Electricity")
+        // From then on there is nothing to replace
+        manager.cancelAll()
+        notifier.showEvening()
+        notifier.coverLeftovers()
+        assertThat(shown()).hasSize(1)
+    }
+
+    @Test
+    fun `while amounts are hidden only a notification with an amount is replaced`() = runBlocking<Unit> {
+        areHidden.value = true
+        notifier.show(listOf(bill("power", "Electricity", "84.2")))
+        notifier.coverLeftovers()
+        assertThat(shown().single().title()).isEqualTo("Electricity")
+        manager.cancelAll()
+
+        areHidden.value = false
+        notifier.show(listOf(bill("power", "Electricity", "84.2")))
+        areHidden.value = true
+        notifier.coverLeftovers()
+        assertThat(everythingIn(shown().single())).doesNotContain("84.2")
     }
 }

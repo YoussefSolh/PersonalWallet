@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restore_open_warning">هذه النسخة الاحتياطية غير مقفلة، مع أن نسخك مقفلة بكلمة مرور. لا بأس بذلك إذا كانت أقدم من كلمة المرور. وإلا فقد يكون شخص آخر أنشأها أو غيّرها.</string>
+    <string name="restore_open_contents">تاريخ النسخة الاحتياطية: %1$s. المحافظ: %2$d. المعاملات: %3$d.</string>
+</resources>

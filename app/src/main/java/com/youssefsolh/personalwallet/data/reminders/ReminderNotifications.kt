@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.data.reminders
 import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
+import android.os.Build
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
@@ -44,17 +45,16 @@ class ReminderNotifications(
         return builder(ReminderKind.BILLS, name.asString(localized, drawnIcons), "${due(reminder.date, reminder.daysLeft)} · $amount", hidden = R.string.notify_locked_bill)
             .about(listOf(ruleId))
             .setContentIntent(open(OutsideScreen.BILL, ruleId))
+            // Books something, so only the owner of the phone may do it. Before Android 12 a button can't ask for the phone to
+            // be unlocked, and the bill opens in the app instead
             .addAction(
-                NotificationCompat.Action.Builder(
-                    0, text(R.string.bill_add), ReminderActionReceiver.pendingIntent(context, ReminderAction.ADD, ruleId, reminder.index)
-                )
-                    // Nobody else who holds the locked phone can add something
-                    .setAuthenticationRequired(true)
-                    .build()
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    unlocked(R.string.bill_add, ReminderActionReceiver.pendingIntent(context, ReminderAction.ADD, ruleId, reminder.index))
+                } else {
+                    NotificationCompat.Action.Builder(0, text(R.string.bill_add), open(OutsideScreen.BILL, ruleId)).build()
+                }
             )
-            .addAction(
-                0, text(R.string.notify_later), ReminderActionReceiver.pendingIntent(context, ReminderAction.LATER, ruleId, reminder.index)
-            )
+            .addAction(unlocked(R.string.notify_later, ReminderActionReceiver.pendingIntent(context, ReminderAction.LATER, ruleId, reminder.index)))
     }
 
     /** Takes the place of a bill's notification when "Add" did not work. */
@@ -87,14 +87,12 @@ class ReminderNotifications(
             .about(listOf(PayCardRoute.idOf(reminder)))
             .setContentIntent(open(OutsideScreen.WALLET, reminder.card.id))
             .addAction(0, text(R.string.alerts_already_paid), open(OutsideScreen.PAY_CARD, PayCardRoute.idOf(reminder)))
-            .addAction(
-                NotificationCompat.Action.Builder(
-                    0, text(R.string.alerts_tomorrow), ReminderActionReceiver.tomorrowIntent(context, reminder.card.id, reminder.closingDay)
-                )
-                    .setAuthenticationRequired(true)
-                    .build()
-            )
+            .addAction(unlocked(R.string.alerts_tomorrow, ReminderActionReceiver.tomorrowIntent(context, reminder.card.id, reminder.closingDay)))
     }
+
+    /** A button that works from Android 12 on only after the phone was unlocked. Before that it works right away. */
+    private fun unlocked(@StringRes name: Int, intent: PendingIntent): NotificationCompat.Action =
+        NotificationCompat.Action.Builder(0, text(name), intent).setAuthenticationRequired(true).build()
 
     /** Holds the bills of several cards together, and makes the one sound for all of them. [titles] are those of the bills. */
     fun cardSummary(titles: List<String>, group: ReminderKind): NotificationCompat.Builder =

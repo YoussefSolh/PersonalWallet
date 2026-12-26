@@ -88,6 +88,9 @@ class RestoreViewModel @Inject constructor(
                 field = value
             }
 
+        /** There was data on this phone, and the user has allowed the backup to take its place. */
+        var replacesData = false
+
         /** New backups on this phone are to be locked with the same password. */
         var locksNew = false
     }
@@ -222,10 +225,14 @@ class RestoreViewModel @Inject constructor(
             return@run
         }
         restored.opened = opened
-        if (setUp.isNeeded()) {
-            restore(restored, replacesData = false)
+        restored.replacesData = !setUp.isNeeded()
+        val isUnexpected = !opened.isLocked && (lockControl.state.first() != BackupLockState.OFF || restorer.hasLockedNeighbors(restored.source))
+        if (pending !== restored) return@run
+        if (restored.replacesData || isUnexpected) {
+            val picked = describe(opened, restored.source).copy(replacesData = restored.replacesData, isUnexpectedlyOpen = isUnexpected)
+            _uiState.update { it.copy(question = null, opened = picked) }
         } else {
-            _uiState.update { it.copy(question = null, opened = describe(opened, restored.source)) }
+            restore(restored)
         }
     }
 
@@ -259,19 +266,20 @@ class RestoreViewModel @Inject constructor(
         _uiState.update { it.copy(question = null) }
     }
 
-    /** The answer to whether the backup in [RestoreUiState.opened] may take the place of the data on this phone. */
+    /** The answer to whether the backup in [RestoreUiState.opened] is to be restored. */
     fun onReplaceAnswered(replace: Boolean) {
         val restored = pending
         _uiState.update { it.copy(opened = null) }
         if (replace && restored != null) {
-            run(RestoreJob.RESTORING, R.string.restore_failed) { restore(restored, replacesData = true) }
+            run(RestoreJob.RESTORING, R.string.restore_failed) { restore(restored) }
         } else {
             pending = null
         }
     }
 
-    private suspend fun restore(restored: Pending, replacesData: Boolean) {
+    private suspend fun restore(restored: Pending) {
         val opened = restored.opened ?: return
+        val replacesData = restored.replacesData
         _uiState.update { it.copy(job = RestoreJob.RESTORING) }
         val remindersBefore = resultOf { reminderStore.settings.first() }.getOrNull()
         val photosToCome = restorer.restore(restored.source, opened.backup, restored.password).getOrThrow()
@@ -377,7 +385,11 @@ data class PickedBackup(
     val photoCount: Int = 0,
     val photosComeAlong: Boolean = true,
     /** It has settings of the reminders, which take the place of those on this phone. */
-    val setsReminders: Boolean = false
+    val setsReminders: Boolean = false,
+    /** False on a phone without data, where nothing is lost. */
+    val replacesData: Boolean = true,
+    /** It is not locked, although this phone locks its backups or others in the same place are locked. */
+    val isUnexpectedlyOpen: Boolean = false
 )
 
 /** What is left to say when the data is back. */
@@ -418,7 +430,7 @@ data class RestoreUiState(
     val job: RestoreJob? = null,
     /** The backup is locked and waits for its password. */
     val question: PasswordQuestion? = null,
-    /** A backup that was read and waits for a yes or no, because it replaces the data on this phone. */
+    /** A backup that was read and waits for a yes or no, because it replaces the data on this phone or should be locked. */
     val opened: PickedBackup? = null,
     /** Set when the data is back and there is something left to say. */
     val finished: FinishedRestore? = null,
