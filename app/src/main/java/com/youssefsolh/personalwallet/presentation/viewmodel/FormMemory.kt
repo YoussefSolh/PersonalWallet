@@ -65,6 +65,9 @@ internal class FormMemory<S>(
         }
     }
 
+    /** Whether the user had changed the field [name] when Android closed the app. */
+    fun hadChanged(name: String): Boolean = last != null && last[name] != lastAtFirst[name]
+
     /**
      * What to put back into the form after Android had closed the app, or null when there is
      * nothing. These are the fields as the app has filled them in now, with the ones that the user

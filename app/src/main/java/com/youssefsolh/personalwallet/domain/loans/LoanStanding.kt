@@ -49,20 +49,20 @@ data class LoanStanding(
         LoanPlanner.effect(owed, terms, loan.firstDueDay, nextIndex, decimals, extraEach, extraOnce)
 
     companion object {
-        /** The [rule] counts the dates, also those that were left out. Without one it goes on after the last date that was paid. */
+        /** The [rule] counts the dates. Without one it goes on after the last date that was paid, or written down as left out. */
         fun of(item: LoanWithPayments, rule: RecurringTransaction?, decimals: Int) =
-            LoanStanding(item, rule?.nextIndex ?: afterLastPaid(item), decimals)
+            LoanStanding(item, rule?.nextIndex ?: afterLastAnswered(item), decimals)
 
-        private fun afterLastPaid(item: LoanWithPayments): Int {
+        private fun afterLastAnswered(item: LoanWithPayments): Int {
             val first = item.loan.firstDueDay
-            val last = item.regular.mapNotNull { it.dueDay }.filter { it >= first }.maxOrNull() ?: return 0
+            val last = item.payments.mapNotNull { it.dueDay }.filter { it >= first }.maxOrNull() ?: return 0
             return generateSequence(0) { it + 1 }.first { LoanPlanner.dueDay(first, it) > last }
         }
     }
 }
 
-/** The payments that answered a date of the plan. */
-private val LoanWithPayments.regular: List<LoanPayment> get() = payments.filter { it.dueDay != null }
+/** The payments that answered a date of the plan. A date that was left out is none. */
+private val LoanWithPayments.regular: List<LoanPayment> get() = payments.filter { it.dueDay != null && !it.isCorrection }
 
 val LoanWithPayments.terms: LoanTerms
     get() = LoanTerms(
