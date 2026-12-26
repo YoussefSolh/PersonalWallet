@@ -1,0 +1,14 @@
+testDebugUnitTest
+--tests
+*domain.question*
+--tests
+*AskViewModelTest
+--tests
+*NamesInTextsTest
+--tests
+*AskPicturesTest
+--tests
+*YearPicturesTest
+--tests
+*TranslationScreenshotTest
+--continue
