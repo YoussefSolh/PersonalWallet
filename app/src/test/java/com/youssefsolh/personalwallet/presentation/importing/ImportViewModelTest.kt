@@ -202,7 +202,7 @@ class ImportViewModelTest {
 
     @Test
     fun `two columns for the amounts, and words that have to be explained`() {
-        give("Day,What,Sum,Other,Way\n13/01/2026,Tea,5,,S\n14/01/2026,Pay,,100,H\n15/01/2026,Milk,4,,S\n")
+        give("Day,What,Sum,Other,Way\n13/01/2026,Tea,5,,S\n14/01/2026,Pay,,100,H\n15/01/2026,Milk,4,,S\n16/01/2026,Refund,3,,H\n")
         val viewModel = viewModel()
         viewModel.openFile(uri)
         viewModel.awaitStep(ImportStep.COLUMNS)
@@ -213,14 +213,14 @@ class ImportViewModelTest {
         viewModel.chooseColumn(ImportField.MONEY_IN, 3)
         val results = viewModel.await { it.columns?.reading?.columns?.get(ImportField.MONEY_IN) == 3 }.columns!!.sample.results
         assertThat(results.map { it.entry?.let(ImportSamples::line) })
-            .containsExactly("2026-01-13 EXPENSE 5 USD | Tea", "2026-01-14 INCOME 100 USD | Pay", "2026-01-15 EXPENSE 4 USD | Milk").inOrder()
+            .containsExactly("2026-01-13 EXPENSE 5 USD | Tea", "2026-01-14 INCOME 100 USD | Pay", "2026-01-15 EXPENSE 4 USD | Milk", "2026-01-16 EXPENSE 3 USD | Refund").inOrder()
 
         viewModel.chooseTwoAmounts(false)
         viewModel.await { it.columns?.hasTwoAmounts == false }
         viewModel.chooseColumn(ImportField.AMOUNT, 2)
         viewModel.await { it.columns?.reading?.columns?.get(ImportField.AMOUNT) == 2 }
         viewModel.chooseColumn(ImportField.TYPE, 4)
-        val asked = viewModel.await { it.columns?.sample?.unknownTypes?.isNotEmpty() == true }.columns!!
+        val asked = viewModel.await { it.columns?.reading?.columns?.get(ImportField.TYPE) == 4 }.columns!!
         assertThat(asked.sample.unknownTypes).containsExactly("S", "H").inOrder()
         assertThat(asked.isComplete).isFalse()
         viewModel.chooseTypeWord("S", RowKind.EXPENSE)

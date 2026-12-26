@@ -30,14 +30,15 @@ class OpenedFile private constructor(
     fun columnNames(reading: FileReading): List<String> = finder.columnNames(reading)
 
     /** Everything in the file. [onStep] is told how much is done, from 0 to 1, and may throw to stop. */
-    fun read(reading: FileReading, onStep: (Float) -> Unit = {}): FileContent = EntryReader(table, reading, now, zone, currencies).read(onStep)
+    fun read(reading: FileReading, onStep: (Float) -> Unit = {}): FileContent = EntryReader(table, reading, now, zone, currencies).read(onStep = onStep)
 
     /** The beginning of the file, as it is written and as it is read. */
     fun sample(reading: FileReading): FileSample {
         val rows = (reading.firstRow until minOf(table.size, reading.firstRow + LOOKED_THROUGH)).map { table.cells(it) }
         val names = finder.columnNames(reading)
         val content = if (reading.isComplete) {
-            EntryReader(table.first(reading.firstRow + LOOKED_THROUGH), reading, now, zone, currencies).read()
+            // All of the file says how the first rows are meant
+            EntryReader(table, reading, now, zone, currencies).read(rows = LOOKED_THROUGH)
         } else {
             null
         }
@@ -49,25 +50,10 @@ class OpenedFile private constructor(
             rows = rows.take(SHOWN_ROWS),
             examples = names.indices.map { column -> rows.firstNotNullOfOrNull { row -> row.getOrNull(column)?.takeIf { it.isNotEmpty() } }.orEmpty() },
             results = results.orEmpty().take(SHOWN_RESULTS),
-            unknownTypes = unknownTypes(reading),
+            unknownTypes = content?.askedTypes.orEmpty(),
             dates = if (reading.isDateOrderSure) null else dateChoice(reading),
             amounts = reading.unclearAmount?.let { text -> amountChoice(text) }
         )
-    }
-
-    /** Words that the user has to explain, because nothing else says which way the money went. */
-    private fun unknownTypes(reading: FileReading): List<String> {
-        val type = reading.columns[ImportField.TYPE] ?: return emptyList()
-        val amount = reading.columns[ImportField.AMOUNT] ?: return emptyList()
-        if (ImportField.MONEY_IN in reading.columns || ImportField.MONEY_OUT in reading.columns) return emptyList()
-        val words = LinkedHashSet<String>()
-        for (row in reading.firstRow until table.size) {
-            val cells = table.cells(row)
-            if (WrittenAmount.parse(cells.getOrElse(amount) { "" })?.isNegative == true) return emptyList()
-            val word = cells.getOrElse(type) { "" }
-            if (word.isNotEmpty() && words.size < SHOWN_WORDS && RowKinds.of(word) == null) words.add(word)
-        }
-        return words.toList()
     }
 
     /** A date of the file that is another day in another order. */
@@ -90,7 +76,6 @@ class OpenedFile private constructor(
         private const val LOOKED_THROUGH = 30
         private const val SHOWN_ROWS = 4
         private const val SHOWN_RESULTS = 6
-        private const val SHOWN_WORDS = 8
 
         /** Fails with an [ImportException] when there is no table in the file. */
         fun open(
@@ -114,7 +99,7 @@ class FileSample(
     val examples: List<String>,
     /** What the app makes of the first rows. Empty as long as the most important columns are missing. */
     val results: List<SampleRow>,
-    /** Words of the type column that nobody knows, where they matter. */
+    /** Words of the type column that nobody knows, where they matter, see [FileContent.askedTypes]. */
     val unknownTypes: List<String>,
     /** A date that could mean several days, or null when there is no doubt. */
     val dates: Choice<DateOrder, Long>?,

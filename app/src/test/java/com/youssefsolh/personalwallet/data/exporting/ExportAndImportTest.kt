@@ -240,4 +240,25 @@ class ExportAndImportTest {
             }
         }
     }
+
+    @Test
+    fun `the same table a second time brings nothing new, also of what somebody else has paid`() = runBlocking<Unit> {
+        speak(AppLanguage.ENGLISH, "US")
+        val table = transactionsTable()
+        val new = ExportExample(context, time)
+        try {
+            new.setUp()
+            assertThat(import(new, table).entries.count { it.isPaidByOthers }).isGreaterThan(0)
+            val owner: DataOwner = mockk { coEvery { id() } returns "alex" }
+            val file = OpenedFile.open(table, null, new.currencies.getAllCurrencies().first(), System.currentTimeMillis())
+            val content = file.read(file.findReading())
+            val surroundings = GetImportSurroundingsUseCase(new.wallets, new.categories, new.currencies, ImportRepositoryImpl(new.database.importDao(), owner))(content)
+            val again = ImportPlanner(content, file.findReading(), surroundings, TranslatedCategoryNames(context).get(), "file.csv", System.currentTimeMillis())
+                .plan(ImportChoices(withFuture = true))
+            assertThat(again.duplicates.count { it.isPaidByOthers }).isEqualTo(content.entries.count { it.isPaidByOthers })
+            assertThat(again.entries.filter { it.isPaidByOthers }).isEmpty()
+        } finally {
+            new.close()
+        }
+    }
 }
