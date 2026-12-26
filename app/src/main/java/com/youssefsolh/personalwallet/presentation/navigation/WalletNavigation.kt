@@ -103,6 +103,8 @@ import com.youssefsolh.personalwallet.presentation.people.people
 import com.youssefsolh.personalwallet.presentation.planning.BillRoute
 import com.youssefsolh.personalwallet.presentation.planning.BillsLaterRoute
 import com.youssefsolh.personalwallet.presentation.planning.RemindersRoute
+import com.youssefsolh.personalwallet.presentation.loans.LoansRoute
+import com.youssefsolh.personalwallet.presentation.loans.LocalOpenLoans
 import com.youssefsolh.personalwallet.presentation.loans.loanScreens
 import com.youssefsolh.personalwallet.presentation.planning.planningScreens
 import com.youssefsolh.personalwallet.presentation.worth.worthScreens
@@ -263,9 +265,11 @@ fun WalletApp(
     val openTag: (String) -> Unit = { tag ->
         navController.currentBackStackEntry?.let { entry -> navController.from(entry) { navigate(transactionsWith(tag)) } }
     }
+    val openLoans = { navController.currentBackStackEntry?.let { entry -> navController.from(entry) { navigate(LoansRoute) } } ?: Unit }
     CompositionLocalProvider(
         LocalFrameMessages provides messages,
         LocalOpenTag provides openTag,
+        LocalOpenLoans provides openLoans,
         LocalPaneState provides remember(isWide) { PaneState(isWide) },
         LocalGuideTargets provides guideTargets,
         LocalGuideTips provides remember(openTips) { GuideTips(openTips, guide::onTipRead) }
