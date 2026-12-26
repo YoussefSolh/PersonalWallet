@@ -58,13 +58,21 @@ internal class QuestionFile(lines: List<String>) {
         }
     }
 
-    /** The words that are looked for may lack the article or the ending. */
+    /** The words that are looked for may lack the article, or have another ending: "пицца", "пиццу" and "пицц" are the same. */
     private fun isSame(wanted: String, read: String): Boolean {
         val (wantedText, wantedRest) = withoutText(wanted)
         val (readText, readRest) = withoutText(read)
         if (wantedRest != readRest || (wantedText == null) != (readText == null)) return false
         if (wantedText == null || readText == null) return true
+        if (haveSameStems(wantedText, readText)) return true
         return wantedText.contains(readText) && readText.length * 2 >= wantedText.length || readText.contains(wantedText) && readText.length <= wantedText.length + 3
+    }
+
+    private fun haveSameStems(wanted: String, read: String): Boolean {
+        val vocabulary = requireNotNull(QuestionVocabulary.of(language))
+        val pairs = wanted.split(' ').zip(read.split(' '))
+        return wanted.count { it == ' ' } == read.count { it == ' ' } &&
+            pairs.all { (one, other) -> vocabulary.endingsOff(one).intersect(vocabulary.endingsOff(other).toSet()).isNotEmpty() }
     }
 
     private fun withoutText(form: String): Pair<String?, Set<String>> {

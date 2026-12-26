@@ -58,6 +58,7 @@ class PersonDebtRepositoryImpl @Inject constructor(
     override suspend fun deleteDebt(id: String) {
         val userId = owner.id()
         transactionRunner.runInTransaction {
+            dao.deleteSetOffsOf(id, userId)
             dao.deletePaymentsOf(id, userId)
             dao.deletePhotosOf(id, userId)
             dao.deleteDebt(id, userId)
@@ -68,6 +69,9 @@ class PersonDebtRepositoryImpl @Inject constructor(
         payment.requireWithinLimits()
         dao.insertPayment(payment.toEntity(owner.id()))
     }
+
+    override suspend fun getOtherHalf(payment: DebtPayment): DebtPayment? =
+        payment.setOffId?.let { dao.getOtherHalf(it, payment.id, owner.id()) }?.toDomain()
 
     override suspend fun deletePayment(id: String) =
         dao.deletePayment(id, owner.id())

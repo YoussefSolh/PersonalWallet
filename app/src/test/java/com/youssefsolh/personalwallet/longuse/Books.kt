@@ -38,7 +38,12 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
     fun mine(table: String): List<Row> = all(table).filter { it["userId"] == owner }.let { rows ->
         when (table) {
             "person_debts" -> rows.filterNot { it.isSet("isDeleted") }
-            "debt_payments" -> mine("person_debts").map { it["id"] }.toSet().let { debts -> rows.filter { it["debtId"] in debts } }
+            "debt_payments" -> mine("person_debts").map { it["id"] }.toSet().let { debts ->
+                val there = rows.filter { it["debtId"] in debts }
+                val halves = there.mapNotNull { it["setOffId"] }.groupingBy { it }.eachCount()
+                // One half does not count while the debt with the other one is deleted
+                there.filter { it["setOffId"] == null || halves[it["setOffId"]] == 2 }
+            }
             else -> rows
         }
     }

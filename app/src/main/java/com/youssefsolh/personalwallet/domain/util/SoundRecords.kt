@@ -79,6 +79,7 @@ fun BackupData.withSoundRecords(): BackupData {
     val loanIds = loans.mapTo(HashSet()) { it.id }
     val belongingIds = belongings.mapTo(HashSet()) { it.id }
     val rulesOfLoans = loans.mapNotNullTo(HashSet()) { it.recurringId }
+    val halves = debtPayments.mapNotNull { it.setOffId }.groupingBy { it }.eachCount()
     fun String?.ifIn(ids: Set<String>) = this?.takeIf { it in ids }
 
     return copy(
@@ -97,6 +98,8 @@ fun BackupData.withSoundRecords(): BackupData {
             )
         },
         personDebts = personDebts.map { it.copy(expenseId = it.expenseId.ifIn(transactionIds)) },
+        // What was paid off stays paid off, also when the other half is missing
+        debtPayments = debtPayments.map { if (it.setOffId == null || halves[it.setOffId] == 2) it else it.copy(setOffId = null) },
         circles = circles.map { it.copy(rounds = roundsOf.getValue(it.id), walletId = it.walletId.ifIn(walletIds)) },
         circleMembers = members.map { member -> member.copy(place = member.place?.takeIf { it in 1..roundsOf.getValue(member.circleId) }) },
         circlePayments = circlePayments.filter { circleOfMember[it.memberId] == it.circleId }.map {

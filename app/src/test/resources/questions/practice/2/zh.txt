@@ -1,0 +1,68 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language zh
+@zone Asia/Shanghai
+@now 2026-07-08T19:00
+@week monday
+@currency CNY
+@dates month-first
+@wallet wx CNY 微信
+@wallet zfb CNY 支付宝
+@wallet icbc CNY 工商银行
+@card cmb 招行卡
+@category cy 餐饮
+@category sj 超市
+@category fz 房租
+@category jt 交通
+@category yl 医疗
+@category fs 服饰
+@category yule 娱乐
+@category hz 孩子教育
+@category sd 水电煤
+@category cw 宠物
+@category +gz 工资
+@category +jz 兼职
+@tag 云南旅行
+@tag 装修
+@person 小李
+@person 王阿姨
+@description 滴滴
+@description 星巴克
+@description 健身房
+这个月吃饭花了多少 | sum words="吃饭" when=2026-07-01..2026-07-31 | none
+上个月餐饮一共花了多少钱 | sum category=cy when=2026-06-01..2026-06-30
+滴滴这周花了多少 | sum words="滴滴" when=2026-07-06..2026-07-12
+微信里还有多少钱 | balance wallet=wx
+小李欠我多少钱 | balance person="小李"
+我还欠王阿姨多少 | balance person="王阿姨"
+云南旅行总共花了多少 | sum tag="云南旅行"
+平均每个月交通花多少 | average per=month category=jt
+六月去了几次星巴克 | number words="星巴克" when=2026-06-01..2026-06-30
+今年最大的一笔支出是多少 | biggest when=2026-01-01..2026-12-31
+这个月服饰比上个月花得多吗 | compare category=fs when=2026-07-01..2026-07-31 with=2026-06-01..2026-06-30
+娱乐预算还剩多少 | budget-left category=yule
+上个月工资多少 | sum income category=gz when=2026-06-01..2026-06-30
+今年兼职赚了多少 | sum income category=jz when=2026-01-01..2026-12-31
+6月1号到6月15号花了多少 | sum when=2026-06-01..2026-06-15
+昨天用招行卡刷了多少 | sum card=cmb when=2026-07-07
+三月以来宠物花了多少 | sum category=cw when=2026-03-01..2026-07-08
+列出昨天的支出 | none
+猪肉多少钱一斤 | none
+为什么花了这么多 | none
+小李这个月花了多少 | none
+哎，装修到底花了多少钱啊 | sum tag="装修"
+最近三个月水电煤多少钱 | sum category=sd when=2026-04-09..2026-07-08
+周一花了多少钱 | sum when=2026-07-06
+今天有几笔支出 | number when=2026-07-08
+我总共有多少钱 | balance
+除了房租花了多少 | none
+下个月要交多少房租 | none
+我今年存了多少钱 | none
+去年孩子教育花了多少 | sum category=hz when=2025-01-01..2025-12-31
+这个月还能花多少 | budget-left
+平均每天花多少钱 | average per=day
+在星巴克花了多少 | sum words="星巴克"
+去年12月超市花了多少 | sum category=sj when=2025-12-01..2025-12-31
+健身房今年花了我多少钱 | sum words="健身房" when=2026-01-01..2026-12-31
+今年收入多少 | sum income when=2026-01-01..2026-12-31
+给王阿姨花了多少 | sum words="王阿姨"
+餐饮和交通花了多少 | none

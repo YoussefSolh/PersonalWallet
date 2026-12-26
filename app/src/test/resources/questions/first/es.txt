@@ -1,0 +1,141 @@
+// The first exam, written by others before they or the rules had seen each other. No language passed. It is practice since then.
+@language es
+@zone America/Bogota
+@now 2026-10-22T19:35
+@week sunday
+@currency COP
+@dates day-first
+@wallet cash COP Efectivo
+@wallet nequi COP Nequi
+@wallet bank COP Bancolombia
+@wallet usd USD Cuenta en dólares
+@card davi Tarjeta Davivienda
+@category market Mercado
+@category eatout Restaurantes
+@category rent Arriendo
+@category utilities Servicios públicos
+@category transport Transporte
+@category gas Gasolina
+@category health Salud y medicamentos
+@category school Educación
+@category clothes Ropa y calzado
+@category pets Mascotas
+@category phone Celular e internet
+@category fun Entretenimiento
+@category gifts Regalos
+@category beauty Belleza
+@category home Hogar
+@category +salary Salario
+@category +sales Ventas
+@category +extra Trabajos extra
+@tag Paseo a Santa Marta
+@tag Cumpleaños de Sofía
+@tag Trasteo
+@person Camila
+@person Andrés
+@person Doña Rosa
+@description tinto
+@description taxi
+@description Rappi
+@description peluquería
+
+¿Cuánto gasté en mercado este mes? | sum category=market when=2026-10
+cuanto llevo gastado hoy | sum when=2026-10-22
+cuánta plata se me fue en restaurantes la semana pasada | sum category=eatout when=2026-10-11..2026-10-17
+Buenas noches, ¿me podría decir cuánto pagué de arriendo en septiembre? | sum category=rent when=2026-09
+cuanto gaste ayer | sum when=2026-10-21
+gastos de gasolina del mes pasado | sum category=gas when=2026-09
+oye y en taxis cuánto me he gastado esta semana? | sum words="taxi" when=2026-10-18..2026-10-24
+¿Cuánto se me ha ido en Rappi este año? | sum words="Rappi" when=2026
+total gastado en 2025 | sum when=2025
+cuanto pague de servicios publicos en agosto | sum category=utilities when=2026-08
+¿Cuánto gasté el sábado? | sum when=2026-10-17
+en transporte, cuánto gasté en los últimos 7 días | sum category=transport when=2026-10-16..2026-10-22
+cuánto he gastado en ropa desde enero | sum category=clothes when=2026-01-01..2026-10-22
+Cuanto me costo el paseo a Santa Marta en total? | sum tag="Paseo a Santa Marta"
+¿cuánto me gasté en el cumpleaños de Sofía? | sum tag="Cumpleaños de Sofía"
+plata gastada en las mascotas en los últimos tres meses | sum category=pets when=2026-07-23..2026-10-22
+cuanto gasté entre el 1 y el 15 de septiembre | sum when=2026-09-01..2026-09-15
+¿Cuánto gasté en regalos en diciembre? | sum category=gifts when=2025-12
+cuánto pagué con la tarjeta Davivienda este mes | sum card=davi when=2026-10
+Cuánto gasté en efectivo la semana pasada | sum wallet=cash when=2026-10-11..2026-10-17
+gastos por Nequi de ayer | sum wallet=nequi when=2026-10-21
+dime cuánto salió de Bancolombia en septiembre para mercado | sum category=market wallet=bank when=2026-09
+cuanto e gastado en tinto este mes | sum words="tinto" when=2026-10
+¿Cuánto he pagado de peluquería en lo que va del año? | sum words="peluquería" when=2026-01-01..2026-10-22
+cuánto gasté el 5/9 | sum when=2026-09-05
+cuánto gasté el 20 de julio de 2025 en restaurantes | sum category=eatout when=2025-07-20
+Netflix cuánto me ha costado desde marzo | sum words="Netflix" when=2026-03-01..2026-10-22
+hágame el favor y me dice cuánto se gastó en educación el año pasado | sum category=school when=2025
+cuánto gasté el viernes en entretenimiento | sum category=fun when=2026-10-16
+cuanto gaste antier | sum when=2026-10-20
+¿Cuánto gasté en total en el trasteo? | sum tag="Trasteo"
+y en internet cuánto pagué en los últimos seis meses? | sum category=phone when=2026-04-23..2026-10-22
+cuánto me he gastado en belleza en total | sum category=beauty
+¿Cuánto gasté en el D1 en octubre? | sum words="D1" when=2026-10
+cuanto gastamos en el hogar de enero a marzo | sum category=home when=2026-01-01..2026-03-31
+gastos últimos 30 días | sum when=2026-09-23..2026-10-22
+¿Qué tanto gasté en salud en el 2024? | sum category=health when=2024
+en total cuánto gasté el mes antepasado | sum when=2026-08
+cuánto gasté en zapatos este año | sum words="zapatos" when=2026
+Cuánto gasté desde el lunes | sum when=2026-10-19..2026-10-22
+cuánta plata boté en empanadas en septiembre jaja | sum words="empanadas" when=2026-09
+cuánto he gastado este mes en restaurantes con Nequi | sum category=eatout wallet=nequi when=2026-10
+Mi amor quiere saber cuánto gastamos en noviembre del año pasado | sum when=2025-11
+¿Cuánto me entró este mes? | sum income when=2026-10
+cuánto recibí de salario en lo que va de este año | sum income category=salary when=2026-01-01..2026-10-22
+cuanta plata gané con las ventas en septiembre | sum income category=sales when=2026-09
+total de ingresos del año pasado | sum income when=2025
+cuánto me ha entrado por trabajos extra | sum income category=extra
+cuánto me consignaron en Bancolombia en agosto | sum income wallet=bank when=2026-08
+¿Cuántas veces comí en restaurantes el mes pasado? | number category=eatout when=2026-09
+cuantas veces cogí taxi este mes | number words="taxi" when=2026-10
+cuántas transacciones tengo registradas esta semana | number any when=2026-10-18..2026-10-24
+¿Cuántos gastos hice ayer? | number when=2026-10-21
+cuántas veces tanquié gasolina en los ultimos 2 meses | number category=gas when=2026-08-23..2026-10-22
+cuántas veces pedí Rappi en septiembre? | number words="Rappi" when=2026-09
+número de compras con la tarjeta Davivienda este año | number card=davi when=2026
+cuántos movimientos hubo en octubre en Nequi | number any wallet=nequi when=2026-10
+¿Cuánto gasto en promedio al mes en mercado? | average per=month category=market
+promedio diario de gastos este mes | average per=day when=2026-10
+cuánto gasté en promedio por semana en transporte este año | average per=week category=transport when=2026
+Cuánto me gasto en promedio cada vez que voy a un restaurante | average per=entry category=eatout
+en promedio cuánto gasté al día la semana pasada | average per=day when=2026-10-11..2026-10-17
+cuánto gano en promedio al mes | average income per=month
+valor promedio de cada compra de ropa en 2025 | average per=entry category=clothes when=2025
+¿Cuál fue mi gasto más grande de este mes? | biggest when=2026-10
+cual a sido la compra mas cara del año | biggest when=2026
+el gasto más alto en mascotas | biggest category=pets
+¿De cuánto fue el mercado más caro que hice en septiembre? | biggest category=market when=2026-09
+cuál fue el ingreso más grande que tuve en 2025 | biggest income when=2025
+el gasto más grande del paseo a Santa Marta cuánto fue | biggest tag="Paseo a Santa Marta"
+¿Cuánto tengo en Nequi? | balance wallet=nequi
+cuanta plata tengo en total | balance
+saldo bancolombia | balance wallet=bank
+cuántos dólares hay en la cuenta en dólares? | balance wallet=usd
+¿Cuánto me debe Andrés? | balance person="Andrés"
+será que todavía le debo algo a Doña Rosa? cuánto? | balance person="Doña Rosa"
+¿Cuánto me queda del presupuesto de restaurantes? | budget-left category=eatout
+cuanto presupuesto me queda este mes | budget-left
+cuánto puedo gastar todavía en ropa según el presupuesto | budget-left category=clothes
+Presupuesto de entretenimiento, ¿cuánto queda disponible? | budget-left category=fun
+¿Gasté más este mes que el mes pasado? | compare when=2026-10 with=2026-09
+compara mercado de agosto con septiembre | compare category=market when=2026-09 with=2026-08
+gasté menos en transporte esta semana que la semana pasada? | compare category=transport when=2026-10-18..2026-10-24 with=2026-10-11..2026-10-17
+Compare por favor lo que gasté en 2025 y en 2024 | compare when=2025 with=2024
+¿me entró más plata en septiembre que en agosto? | compare income when=2026-09 with=2026-08
+¿En qué categoría gasté más este mes? | none
+cuánto voy a gastar el próximo mes | none
+cuánto gasté el fin de semana pasado | none
+almuerzo 18.000 en efectivo | none
+¿Cuánto gasté en mercado y restaurantes en septiembre? | none
+muéstrame todos los gastos de ayer | none
+cuánto gasté este mes sin contar el arriendo | none
+¿A cómo está el dólar hoy? | none
+cuánto tenía en Bancolombia el primero de enero | none
+qué porcentaje del salario se me va en arriendo | none
+cuándo fue la última vez que pagué los servicios públicos | none
+cuantas compras de más de 100 mil pesos hice este mes | none
+¿Cuánto he logrado ahorrar este año? | none
+en qué tienda gasto más plata | none
+cuánto gasté en Semana Santa | none

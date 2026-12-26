@@ -1,0 +1,142 @@
+// The first exam, written by others before they or the rules had seen each other. No language passed. It is practice since then.
+@language pt
+@zone America/Sao_Paulo
+@now 2026-08-20T19:40
+@week sunday
+@currency BRL
+@dates day-first
+@wallet itau BRL Itaú
+@wallet nubank BRL Nubank
+@wallet cash BRL Dinheiro
+@wallet dollar USD Conta em dólar
+@card caixa Cartão Caixa
+@category groceries Mercado
+@category restaurants Restaurantes & delivery
+@category transport Transporte
+@category fuel Combustível
+@category rent Aluguel
+@category utilities Luz & água
+@category internet Internet & celular
+@category health Saúde
+@category pharmacy Farmácia
+@category education Educação
+@category clothes Roupas & calçados
+@category leisure Lazer
+@category travel Viagens
+@category pets Pets
+@category gifts Presentes
+@category subscriptions Assinaturas
+@category +salary Salário
+@category +freelance Freelas
+@category +refunds Reembolsos
+@tag Praia Floripa
+@tag Reforma cozinha
+@tag Aniversário Bia
+@person Rafael
+@person Dona Célia
+@person Juliana
+@description padaria
+@description uber
+@description corte de cabelo
+@description ração
+
+Quanto gastei com mercado esse mês? | sum category=groceries when=2026-08
+quanto eu gastei ontem | sum when=2026-08-19
+Quanto foi de farmácia em julho? | sum category=pharmacy when=2026-07
+gastei quanto de uber semana passada? | sum words="uber" when=2026-08-09..2026-08-15
+Quanto gastei hoje? | sum when=2026-08-20
+Qual é o meu saldo no Itaú? | balance wallet=itau
+Quanto já foi em restaurante este ano? | sum category=restaurants when=2026
+total de gastos do mês passado | sum when=2026-07
+me diz quanto gastei com combustivel nos últimos 30 dias | sum category=fuel when=2026-07-22..2026-08-20
+Quanto recebi esse mês? | sum income when=2026-08
+quanto paguei de aluguel em 2025? | sum category=rent when=2025
+Quanto gastei na padaria essa semana? | sum words="padaria" when=2026-08-16..2026-08-22
+qto gastei c/ delivery mês passado? | sum category=restaurants when=2026-07
+O que eu mais compro no mercado? | none
+Quanto a conta de luz me custou em junho? | sum category=utilities when=2026-06
+Quantas vezes pedi ifood esse mês? | number words="ifood" when=2026-08
+Quanto gastei pelo Itaú esse mês? | sum wallet=itau when=2026-08
+Quanto o Rafael me deve? | balance person="Rafael"
+Quanto gastei em dinheiro na semana passada? | sum wallet=cash when=2026-08-09..2026-08-15
+quanto eu gastei no cartão Caixa em agosto | sum card=caixa when=2026-08
+Gastei mais com mercado esse mês ou no mês passado? | compare category=groceries when=2026-08 with=2026-07
+Quanto custou a Praia Floripa no total? | sum tag="Praia Floripa"
+Quanto já gastei com a reforma da cozinha? | sum tag="Reforma cozinha"
+quanto vou gastar mês que vem? | none
+Por favor, quanto eu gastei com saúde desde janeiro? | sum category=health when=2026-01-01..2026-08-20
+Quanto gastei com os pets desde março? | sum category=pets when=2026-03-01..2026-08-20
+gastos com roupa nos últimos 3 meses | sum category=clothes when=2026-05-21..2026-08-20
+Em média, quanto gasto por mês com restaurante? | average per=month category=restaurants
+Qual foi meu maior gasto em julho? | biggest when=2026-07
+Quanto gastei entre 1º e 15 de julho? | sum when=2026-07-01..2026-07-15
+quanto foi de transporte de 10/07 a 25/07 | sum category=transport when=2026-07-10..2026-07-25
+Quanto gastei no dia 5 de agosto? | sum when=2026-08-05
+Quanto entrou de freela em julho? | sum income category=freelance when=2026-07
+Quanto gastei em 12/06/2026? | sum when=2026-06-12
+padaria 18,50 | none
+Quanto gastei na sexta? | sum when=2026-08-14
+No domingo eu gastei quanto com lazer? | sum category=leisure when=2026-08-16
+Quanto ainda posso gastar com lazer este mês? | budget-left category=leisure
+Quanto gastei com presentes em dezembro? | sum category=gifts when=2025-12
+quanto já deixei em corte de cabelo esse ano? | sum words="corte de cabelo" when=2026
+Quanto já paguei de Netflix na vida? | sum words="netflix"
+Quantas transações eu fiz em agosto? | number any when=2026-08
+Quanto gastei com ração no ano passado? | sum words="ração" when=2025
+Quanto foi gasto em viagens em 2024? | sum category=travel when=2024
+E nos últimos 7 dias, quanto gastei? | sum when=2026-08-14..2026-08-20
+qual foi o total das assinaturas em maio | sum category=subscriptions when=2026-05
+Em que categoria eu gasto mais? | none
+quanto gastei anteontem? | sum when=2026-08-18
+Quanto paguei de internet no mês retrasado? | sum category=internet when=2026-06
+gastei quanto com o aniversário da Bia? | sum tag="Aniversário Bia"
+Quanto gastei em farmácia pelo Nubank em julho? | sum category=pharmacy wallet=nubank when=2026-07
+quanto tenho no total, somando todas as contas? | balance
+Quanto eu ganhei no ano passado? | sum income when=2025
+Desde segunda eu gastei quanto? | sum when=2026-08-17..2026-08-20
+Quanto foi com dentista em abril? | sum words="dentista" when=2026-04
+quanto gastei nos fins de semana? | none
+Quanto torrei em bar mês passado | sum words="bar" when=2026-07
+Quanto gastei de mercado em dinheiro em julho? | sum category=groceries wallet=cash when=2026-07
+quanto deu de mercado nos ultimos 15 dias | sum category=groceries when=2026-08-06..2026-08-20
+Qual a minha média de gastos por dia em julho? | average per=day when=2026-07
+Quanto gastei com mercado depois do dia 10 de julho? | none
+Quanto recebi de salário desde o início do ano? | sum income category=salary when=2026-01-01..2026-08-20
+Quanto estou devendo pra Dona Célia? | balance person="Dona Célia"
+Quanto gastei com restaurante e transporte juntos em julho? | none
+qual foi minha renda em março? | sum income when=2026-03
+Quantas compras de farmácia eu fiz esse ano? | number category=pharmacy when=2026
+Quanto gastei em setembro? | sum when=2025-09
+Meus gastos de julho foram maiores que os de junho? | compare when=2026-07 with=2026-06
+Quanto recebi de reembolso nos últimos 6 meses? | sum income category=refunds when=2026-02-21..2026-08-20
+quanto sobrou do orçamento do mercado? | budget-left category=groceries
+Quando foi a última vez que paguei o aluguel? | none
+Qual foi a compra mais cara do ano passado? | biggest when=2025
+Quanto gastei com educação em fevereiro de 2026? | sum category=education when=2026-02
+Quanto caiu no Itaú mês passado de salário? | sum income category=salary wallet=itau when=2026-07
+quantas vezes usei uber na semana passada? | number words="uber" when=2026-08-09..2026-08-15
+Quanto tem na conta em dólar? | balance wallet=dollar
+Quanto gastei tirando o aluguel esse mês? | none
+Qual o valor médio de cada compra no mercado? | average per=entry category=groceries
+Comparado com 2025, quanto gastei com viagens este ano? | compare category=travel when=2026 with=2025
+Quanto gasto por semana com combustível, em média, este ano? | average per=week category=fuel when=2026
+qual o maior valor que já paguei de luz? | biggest category=utilities
+quantos lançamentos eu tenho no Nubank? | number any wallet=nubank
+Quanto recebi ontem? | sum income when=2026-08-19
+Quanto está o dólar hoje? | none
+Gastei quanto na terça com transporte? | sum category=transport when=2026-08-18
+Quanto ainda resta do meu orçamento total? | budget-left
+Quanto eu gastei com remedio essa semana? | sum words="remédio" when=2026-08-16..2026-08-22
+Quanto a gente gastou de mercado na Praia Floripa? | sum category=groceries tag="Praia Floripa"
+Me mostra todos os gastos com lazer de julho | none
+Quanto recebo por mês em média de freelas? | average per=month income category=freelance
+qual era meu saldo no Nubank no dia 1º de julho? | none
+Esta semana gastei mais do que na semana passada? | compare when=2026-08-16..2026-08-22 with=2026-08-09..2026-08-15
+E a Juliana, como tá minha conta com ela, quem deve quanto? | balance person="Juliana"
+qual foi o maior gasto no cartão Caixa este mês? | biggest card=caixa when=2026-08
+quanto eu tenho em dinheiro vivo agora | balance wallet=cash
+Quantas vezes gastei mais de 200 reais em julho? | none
+Quanto o Marcelo me deve? | none
+Boa noite! Você poderia me dizer quanto eu gastei com celular nos últimos 12 meses? | sum category=internet when=2025-08-21..2026-08-20
+Compara o que gastei com delivery em julho com maio | compare category=restaurants when=2026-07 with=2026-05
+Quanto minha poupança rendeu de juros este ano? | none

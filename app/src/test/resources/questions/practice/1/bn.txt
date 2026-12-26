@@ -1,0 +1,63 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language bn
+@zone Asia/Dhaka
+@now 2026-10-15T18:00
+@week monday
+@currency BDT
+@dates day-first
+@wallet nagad BDT নগদ অ্যাপ
+@wallet haat BDT হাতের টাকা
+@wallet ibbl BDT ইসলামী ব্যাংক
+@card mc মাস্টারকার্ড
+@category kacha কাঁচাবাজার
+@category baire বাইরে খাওয়া
+@category gari রিকশা ও বাস ভাড়া
+@category bidyut বিদ্যুৎ বিল
+@category basa বাসা ভাড়া
+@category pora বাচ্চাদের পড়াশোনা
+@category osudh ওষুধ ও ডাক্তার
+@category jama জামা ও জুতা
+@category ghora ঘোরাঘুরি
+@category +beton বেতন
+@category +tuition টিউশনি
+@tag সিলেট ভ্রমণ
+@tag মিতুর বিয়ে
+@person মিতু
+@person হাসান ভাই
+@description দারাজ
+@description চুল কাটা
+@description মুরগি
+আচ্ছা এই মাসে বাইরে খাওয়ায় কত গেল | sum category=baire when=2026-10
+গত সপ্তাহে কাঁচাবাজারে কত টাকা লাগছে | sum category=kacha when=2026-10-05..2026-10-11
+সেপ্টেম্বরে বিদ্যুৎ বিল কত দিলাম | sum category=bidyut when=2026-09
+সিলেট ভ্রমণে মোট কত পড়ল | sum tag="সিলেট ভ্রমণ"
+দারাজে গত মাসে কত উড়াইছি | sum words="দারাজ" when=2026-09
+গতকাল কত টাকার খরচ হইছে | sum when=2026-10-14
+১ আগস্ট থেকে ২০ আগস্ট পর্যন্ত কত খরচ | sum when=2026-08-01..2026-08-20
+মুরগি কিনতে এই বছর কত গেছে | sum words="মুরগি" when=2026
+সোমবার মাস্টারকার্ড দিয়ে কত খরচ করছি | sum card=mc when=2026-10-12
+ইসলামী ব্যাংক থেকে সেপ্টেম্বরে কত বের হইছে | sum wallet=ibbl when=2026-09
+গত মাসে বেতন কত পাইছি | sum income category=beton when=2026-09
+টিউশনি থেকে এই বছর কত আসছে | sum income category=tuition when=2026
+এই বছর কতবার চুল কাটাইছি | number words="চুল কাটা" when=2026
+গতকাল কয়টা লেনদেন হয়েছে | number any when=2026-10-14
+গত মাসে দারাজ থেকে কয়বার কিনছি | number words="দারাজ" when=2026-09
+ওষুধে মাসে গড়ে কত লাগে | average per=month category=osudh
+সপ্তাহে কাঁচাবাজারে সাধারণত কত যায় | average per=week category=kacha
+প্রতিবার দারাজে গড়ে কত টাকার কিনি | average per=entry words="দারাজ"
+এই বছরের সবচেয়ে বড় খরচ কত টাকার | biggest when=2026
+জুতায় সবচেয়ে বেশি একবারে কত দিছি | biggest category=jama
+নগদ অ্যাপে কত টাকা আছে এখন | balance wallet=nagad
+হাতে কত টাকা আছে | balance wallet=haat | balance
+হাসান ভাইয়ের কাছে কত টাকা পাব | balance person="হাসান ভাই"
+মিতু আমার কাছে কত পাবে | balance person="মিতু"
+ঘোরাঘুরির বাজেটে কত বাকি | budget-left category=ghora
+জামা কেনার জন্য এই মাসে আর কত খরচ করা যাবে | budget-left category=jama
+এই মাসে রিকশা ভাড়া কি গত মাসের চেয়ে বেশি | compare category=gari when=2026-10 with=2026-09
+আগস্ট আর সেপ্টেম্বরের কাঁচাবাজারের খরচ তুলনা করেন | compare category=kacha when=2026-09 with=2026-08
+গতকালের সব খরচ দেখাও | none
+দারাজের অর্ডারের লিস্ট দাও | none
+মিতু বিয়েতে কত খরচ করছে | none
+আজ মুরগির দাম কত | none
+সোমবার কী কী কিনছি | none
+মাসে কত জমানো উচিত | none

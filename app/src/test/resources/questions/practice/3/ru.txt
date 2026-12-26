@@ -1,0 +1,70 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language ru
+@zone Asia/Yekaterinburg
+@now 2026-10-14T19:20
+@week monday
+@currency RUB
+@dates day-first
+@wallet cash RUB Наличные
+@wallet sber RUB Сбербанк
+@wallet tbank RUB Т-Банк
+@wallet dollars USD Доллары
+@card mir Карта Мир
+@card black Чёрная карта
+@category groceries Продукты
+@category cafe Кафе и рестораны
+@category transport Транспорт
+@category car Машина
+@category utilities Коммуналка
+@category clothes Одежда и обувь
+@category health Аптека и врачи
+@category kids Дети
+@category phone Связь и интернет
+@category fun Развлечения
+@category gifts Подарки
+@category pets Питомцы
+@category repair Ремонт
+@category sport Спорт
+@category +salary Зарплата
+@category +side Подработка
+@category +cashback Кэшбэк
+@tag Отпуск в Сочи
+@tag Дача
+@tag Свадьба
+@person Серёга
+@person Лена
+@person Дядя Коля
+@description такси
+@description бензин
+@description корм для кота
+@description кофе с собой
+сколько утекло на такси за прошлую неделю | sum words="такси" when=2026-10-05..2026-10-11
+сколько мы спустили на свадьбу | sum tag="Свадьба"
+Серёга, сколько он мне должен | none | balance person="Серёга"
+сколько мне должна Лена | balance person="Лена"
+я должен дяде Коле сколько? | balance person="Дядя Коля"
+сколько на карте Сбербанка | balance wallet=sber | none
+сколько потратил сегодня | sum when=2026-10-14
+сколько трачу на бензин в месяц | average per=month words="бензин"
+сколько раз ездил на такси в сентябре | number words="такси" when=2026-09-01..2026-09-30
+самая большая трата в этом месяце | biggest when=2026-10-01..2026-10-31
+сколько пришло кэшбэка за сентябрь | sum income category=cashback when=2026-09-01..2026-09-30
+сколько заплатил чёрной картой в пятницу | sum card=black when=2026-10-09
+на одежду в этом году потратил больше, чем в прошлом? | compare category=clothes when=2026-01-01..2026-12-31 with=2025-01-01..2025-12-31
+остаток бюджета на кафе | budget-left category=cafe
+расходы на дачу с мая по август | sum tag="Дача" when=2026-05-01..2026-08-31
+выведи все покупки за неделю | none
+сколько стоит кофе с собой | none
+сколько Лена потратила на подарки | none
+сколько надо откладывать | none
+сколько будет стоить отпуск | none
+сколько потратил на врачей в прошлом году | sum category=health when=2025-01-01..2025-12-31
+сколько получаю в месяц в среднем | average income per=month
+сколько у меня долларов | balance wallet=dollars
+сколько денег ушло на ремонт с начала года | sum category=repair when=2026-01-01..2026-10-14
+сколько было расходов вчера | number when=2026-10-13 | sum when=2026-10-13
+сколько потратил на выходных | none
+средний чек в кафе | average per=entry category=cafe
+сколько потратил на спорт 5 октября | sum category=sport when=2026-10-05
+сколько потратил с 20 сентября по 5 октября | sum when=2026-09-20..2026-10-05
+сколько потратил на корм коту | sum words="корм коту" | none

@@ -262,6 +262,95 @@ class LoanUseCaseTest {
             .containsExactly("2026-02-28", "2026-03-31", "2026-04-30", "2026-05-31", "2026-06-30").inOrder()
     }
 
+    private suspend fun standing(id: String) = item(id).let { LoanStanding.of(it, it.loan.recurringId?.let(store.recurring::get), 2) }
+    private fun dayText(day: Long) = LocalDate.ofEpochDay(day).toString()
+
+    @Test
+    fun `the dates go on after the wallet was deleted, and another wallet takes over`() = runTest {
+        val id = created()
+        store.walletRepository.deleteWallet("bank")
+        val dates = (1..3).map {
+            useCase.pay(id, PaymentSplit("150".amount(), "10".amount()), day("2026-04-01"), null, at("2026-04-01")).getOrThrow()
+            dayText(standing(id).next!!.day)
+        }
+        assertThat(dates).containsExactly("2026-02-28", "2026-03-31", "2026-04-30").inOrder()
+        assertThat(rule(id).nextIndex).isEqualTo(3)
+        assertThat(standing(id).plan!!.steps).hasSize(3)
+        assertThat(rule(id).openDates(until = at("2030-01-01")).map { dateOf(it.value) }).containsExactly("2026-04-30", "2026-05-31", "2026-06-30").inOrder()
+
+        store.addWallet("new", "1000")
+        useCase.edit(id, unchanged(standing(id)).copy(walletId = "new"), at("2026-04-02")).getOrThrow()
+        assertThat(answer.add(rule(id).id, 3, at("2026-04-30")).getOrThrow()).isTrue()
+        assertThat(store.balanceOf("new").toDouble()).isLessThan(1000.0)
+    }
+
+    private fun unchanged(standing: LoanStanding) = standing.loan.run {
+        LoanDetails(name, lender, note, currency, standing.owed, borrowed, standing.terms, standing.nextDueDay, walletId)
+    }
+
+    @Test
+    fun `a form that was open while a payment was answered changes only what the user has changed`() = runTest {
+        val id = created()
+        val opened = standing(id)
+        answer.add(rule(id).id, 0, at("2026-01-31")).getOrThrow()
+
+        useCase.edit(id, unchanged(opened).copy(name = "Red car"), at("2026-01-31"), opened).getOrThrow()
+        assertThat(rule(id).description).isEqualTo("Red car")
+        assertThat(dayText(standing(id).next!!.day)).isEqualTo("2026-02-28")
+        assertThat(standing(id).plan!!.steps).hasSize(5)
+
+        // Eight payments were left when the user counted them, and one of them is done
+        val terms = (LoanPlanner.terms("1000".amount(), LoanKind.EQUAL_PAYMENTS, "12".amount(), null, 8, 2) as LoanAnswer.Terms).terms
+        useCase.edit(id, unchanged(opened).copy(name = "Red car", terms = terms), at("2026-01-31"), opened).getOrThrow()
+        assertThat(item(id).loan.numberOfPayments).isEqualTo(8)
+        assertThat(standing(id).terms.paymentsLeft).isEqualTo(7)
+        assertThat(dayText(standing(id).next!!.day)).isEqualTo("2026-02-28")
+
+        useCase.edit(id, unchanged(opened).copy(nextDueDay = day("2026-03-05")), at("2026-01-31"), opened).getOrThrow()
+        assertThat(rule(id).description).isEqualTo("Red car")
+        assertThat(dayText(standing(id).next!!.day)).isEqualTo("2026-03-05")
+    }
+
+    @Test
+    fun `the next date stays when a loan no longer has a wallet`() = runTest {
+        // Left out and then paid, and left out at last
+        for (isLastPaid in listOf(true, false)) {
+            val id = created()
+            answer.skip(rule(id).id, 0, at("2026-03-01")).getOrThrow()
+            answer.add(rule(id).id, 1, at("2026-03-01")).getOrThrow()
+            if (!isLastPaid) answer.skip(rule(id).id, 2, at("2026-03-31")).getOrThrow()
+            val next = standing(id).nextDueDay
+            useCase.edit(id, unchanged(standing(id)).copy(walletId = null), at("2026-04-01")).getOrThrow()
+            assertThat(item(id).loan.recurringId).isNull()
+            assertThat(standing(id).nextDueDay).isEqualTo(next)
+            useCase.pay(id, PaymentSplit("100".amount(), "8".amount()), day("2026-04-01"), null, at("2026-04-01")).getOrThrow()
+            assertThat(dayText(standing(id).nextDueDay)).isEqualTo(if (isLastPaid) "2026-04-30" else "2026-05-30")
+        }
+    }
+
+    @Test
+    fun `without a wallet an older payment can go without asking for a paid date again`() = runTest {
+        val id = created(details(walletId = null))
+        repeat(3) { useCase.pay(id, PaymentSplit("100".amount(), "8".amount()), day("2026-04-01"), null, at("2026-04-01")).getOrThrow() }
+        useCase.removePayment(id, item(id).payments.minBy { it.dueDay!! }.id, now).getOrThrow()
+        assertThat(dayText(standing(id).nextDueDay)).isEqualTo("2026-04-30")
+        useCase.removePayment(id, item(id).payments.maxBy { it.dueDay!! }.id, now).getOrThrow()
+        assertThat(dayText(standing(id).nextDueDay)).isEqualTo("2026-03-31")
+    }
+
+    @Test
+    fun `a form for a payment pays only the date it was opened for`() = runTest {
+        val id = created()
+        val dueDay = standing(id).nextDueDay
+        answer.add(rule(id).id, 0, at("2026-01-31")).getOrThrow()
+        val split = PaymentSplit("162.55".amount(), "10".amount())
+        assertThat(useCase.payDue(id, dueDay, split, day("2026-01-31"), "bank", at("2026-01-31")).getOrThrow()).isNull()
+        assertThat(item(id).payments).hasSize(1)
+        assertThat(useCase.payDue(id, standing(id).nextDueDay, split, day("2026-01-31"), "bank", at("2026-01-31")).getOrThrow()).isNotNull()
+        assertThat(item(id).payments).hasSize(2)
+        assertBalancesExplained()
+    }
+
     @Test
     fun `a wallet in another currency can't pay`() = runTest {
         val id = created()

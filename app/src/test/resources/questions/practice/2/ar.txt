@@ -1,0 +1,69 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language ar
+@zone Asia/Riyadh
+@now 2026-04-14T17:20
+@week sunday
+@currency SAR
+@dates day-first
+@wallet rajhi SAR الراجحي
+@wallet cash SAR كاش
+@wallet stc SAR STC Pay
+@card mada بطاقة مدى
+@category food مطاعم
+@category groc بقالة
+@category rent إيجار
+@category elec كهرباء وماء
+@category car سيارة
+@category health صحة
+@category kids أطفال
+@category cloth ملابس
+@category fun ترفيه
+@category gift هدايا
+@category +sal راتب
+@category +biz تجارة
+@tag سفرة دبي
+@tag زواج أخوي
+@person فهد
+@person أم سعد
+@description جرير
+@description قهوة
+@description نون
+كم صرفت على المطاعم هالشهر | sum category=food when=2026-04-01..2026-04-30
+كم دفعت في جرير الشهر الماضي | sum words="جرير" when=2026-03-01..2026-03-31
+كم باقي في حساب الراجحي | balance wallet=rajhi
+فهد كم باقي عليه لي | balance person="فهد"
+كم علي لأم سعد | balance person="أم سعد"
+سفرة دبي كم كلفتني | sum tag="سفرة دبي"
+كم أصرف على البقالة بالشهر بالمتوسط | average per=month category=groc
+كم مرة شريت قهوة هالأسبوع | number words="قهوة" when=2026-04-12..2026-04-18
+وش أكبر مصروف السنة هذي | biggest when=2026-01-01..2026-12-31
+هل صرفت على الملابس هالشهر أكثر من الشهر اللي فات | compare category=cloth when=2026-04-01..2026-04-30 with=2026-03-01..2026-03-31
+كم باقي من ميزانية الترفيه | budget-left category=fun
+كم نزل الراتب شهر مارس | sum income category=sal when=2026-03-01..2026-03-31
+كم دخلي من التجارة السنة الماضية | sum income category=biz when=2025-01-01..2025-12-31
+كم صرفت من 1 إلى 10 أبريل | sum when=2026-04-01..2026-04-10
+كم دفعت ببطاقة مدى أمس | sum card=mada when=2026-04-13
+كم صرفت على السيارة من يناير | sum category=car when=2026-01-01..2026-04-14
+طيب كم صرفت اليوم | sum when=2026-04-14
+اعرض مصاريف أمس | none
+كم سعر الذهب اليوم | none
+ليش مصاريفي كثيرة | none
+كم صرف فهد | none
+كم صرفت على فهد | sum words="فهد"
+كم صرفت يوم الأحد | sum when=2026-04-12
+كم عندي فلوس بالمجموع | balance
+كم صرفت غير الإيجار | none
+كم راح أصرف الشهر الجاي | none
+كم وفرت هالسنة | none
+مصاريف الأطفال في 2025 | sum category=kids when=2025-01-01..2025-12-31
+كم فاتورة الكهرباء الشهر الماضي | sum category=elec when=2026-03-01..2026-03-31
+كم صرفت آخر 3 شهور | sum when=2026-01-15..2026-04-14
+كم عدد مشترياتي اليوم | number when=2026-04-14
+كم معاي كاش | balance wallet=cash
+زواج أخوي كم صرفنا عليه | sum tag="زواج أخوي"
+كم أقدر أصرف بعد على المطاعم | budget-left category=food
+قديش دفعت للدكتور بشباط | sum words="دكتور" when=2026-02-01..2026-02-28
+صرفت كام على نون السنة دي | sum words="نون" when=2026-01-01..2026-12-31
+كم صرفت على الهدايا والملابس | none
+متوسط مصروفي اليومي | average per=day
+كم صرفت من بداية السنة لين اليوم | sum when=2026-01-01..2026-04-14

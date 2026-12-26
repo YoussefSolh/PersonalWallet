@@ -355,6 +355,7 @@ class OldVersionsTest {
         val seventh = mapOf("recurring" to listOf("debitCardId"))
         val eighth = mapOf(
             "wallets" to listOf("checkedUntil"), "transactions" to listOf("sharedTotal"), "personDebts" to listOf("expenseId", "isDeleted"),
+            "debtPayments" to listOf("setOffId"),
             "recurring" to listOf("isSubscription", "trialEndsOn", "previousAmount", "amountChangedOn")
         )
         val lists = listOf("budgets", "recurring", "personDebts", "debtPayments")

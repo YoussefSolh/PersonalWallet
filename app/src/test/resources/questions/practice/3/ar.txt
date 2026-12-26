@@ -1,0 +1,69 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language ar
+@zone Africa/Cairo
+@now 2026-05-20T21:15
+@week saturday
+@currency EGP
+@dates day-first
+@wallet cash EGP كاش
+@wallet ahly EGP البنك الأهلي
+@wallet home EGP فلوس البيت
+@wallet jordan JOD حساب الأردن
+@card meeza كارت ميزة
+@category grocery بقالة وخضار
+@category eat مطاعم وكافيهات
+@category rent إيجار
+@category bills كهرباء ومياه وغاز
+@category net موبايل وإنترنت
+@category trans مواصلات
+@category car بنزين وصيانة
+@category school مدارس ودروس
+@category health دكاترة وأدوية
+@category clothes ملابس
+@category gifts هدايا
+@category outings خروجات
+@category smoke سجاير
+@category charity صدقات
+@category +salary مرتب
+@category +free شغل حر
+@category +bonus مكافآت
+@tag رحلة العقبة
+@tag فرح سارة
+@person أحمد
+@person أم يوسف
+@person خالد
+@description كارفور
+@description أوبر
+@description طلبات
+@description قهوة
+@description حلاق
+صرفت كام النهارده | sum when=2026-05-20
+كام راح مني على أوبر الأسبوع اللي فات | sum words="أوبر" when=2026-05-09..2026-05-15
+معايا كام في البنك الأهلي | balance wallet=ahly
+خالد لسه عليه كام ليا | balance person="خالد"
+أنا عليا كام لأم يوسف | balance person="أم يوسف"
+رحلة العقبة وقفت علينا بكام | sum tag="رحلة العقبة"
+بصرف كام في الشهر على المواصلات | average per=month category=trans
+رحت للحلاق كام مرة السنة دي | number words="حلاق" when=2026-01-01..2026-12-31
+إيه أكتر حاجة دفعت فيها الشهر ده | biggest when=2026-05-01..2026-05-31 | none
+الهدوم الشهر ده أكتر ولا الشهر اللي فات | compare words="هدوم" when=2026-05-01..2026-05-31 with=2026-04-01..2026-04-30
+فاضل كام من ميزانية الخروجات | budget-left category=outings
+المرتب نزل كام في أبريل | sum income category=salary when=2026-04-01..2026-04-30
+دخلي من الشغل الحر في 2025 | sum income category=free when=2025-01-01..2025-12-31
+صرفت كام من ١ لـ ١٥ مايو | sum when=2026-05-01..2026-05-15
+دفعت كام بكارت ميزة امبارح | sum card=meeza when=2026-05-19
+وريني مصاريف النهارده | none
+الدولار بكام | none
+خالد صرف كام | none
+ليه صرفت كتير | none
+هصرف كام الشهر الجاي | none
+كام صرفت من غير الإيجار | none
+مدارس العيال كلفتني كام السنة اللي فاتت | sum category=school when=2025-01-01..2025-12-31 | none
+كم أنفقت في كارفور خلال آخر 30 يوما | sum words="كارفور" when=2026-04-21..2026-05-20
+ما هو رصيد الكاش | balance wallet=cash
+قهوة هالأسبوع قديش | sum words="قهوة" when=2026-05-16..2026-05-22
+كم أنفقت يوم الجمعة | sum when=2026-05-15
+كم مجموع الصدقات هذا العام | sum category=charity when=2026-01-01..2026-12-31
+كام عملية عملتها النهارده | number any when=2026-05-20
+معايا كام في المجموع | balance
+كم أنفقت على السجائر منذ يناير | sum category=smoke when=2026-01-01..2026-05-20

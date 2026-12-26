@@ -109,34 +109,64 @@ class LoanUseCase @Inject constructor(
             } else {
                 emptyList()
             }
-            loans.insert(loan.with(details, numberDone = 0).copy(receivedTransactionId = received.firstOrNull()?.id))
+            loans.insert(
+                loan.with(details.terms, numberDone = 0).copy(
+                    lender = details.lender, note = details.note, borrowed = details.borrowed, walletId = details.walletId,
+                    receivedTransactionId = received.firstOrNull()?.id
+                )
+            )
             syncRule(loan.id, now, nextIndex = 0)
             change(loan.id, null, null, received)
         }
     }
 
-    /** Everything but what is owed and the currency. Another next day starts a new count of the dates. */
-    suspend fun edit(loanId: String, details: LoanDetails, now: Long): Result<LoanChange> = changing(loanId, now) { before, rule ->
-        val standing = LoanStanding.of(before, rule, decimalsOf(before.loan.currency))
-        val isSameDay = LoanPlanner.dueDay(before.loan.firstDueDay, standing.nextIndex) == details.nextDueDay
-        val changed = before.loan.with(details, before.numberDone)
-        loans.update(if (isSameDay) changed.copy(firstDueDay = before.loan.firstDueDay) else changed)
-        Step(nextIndex = if (isSameDay) standing.nextIndex else 0)
+    /**
+     * Everything but what is owed and the currency. [opened] is how the loan stood when the form was filled in. A payment may
+     * have been answered from a notification since then, so only what the user has changed is taken over, and the
+     * number of payments that are left is one from that time.
+     */
+    suspend fun edit(loanId: String, details: LoanDetails, now: Long, opened: LoanStanding? = null): Result<LoanChange> = changing(loanId, now) { before, rule ->
+        val decimals = decimalsOf(before.loan.currency)
+        val standing = LoanStanding.of(before, rule, decimals)
+        val form = opened ?: standing
+        fun <T> changed(typed: T, shown: T, stored: T): T = if (typed == shown) stored else typed
+        val loan = before.loan
+        val named = loan.copy(
+            name = changed(details.name, form.loan.name, loan.name),
+            lender = changed(details.lender, form.loan.lender, loan.lender),
+            note = changed(details.note, form.loan.note, loan.note),
+            borrowed = changed(details.borrowed?.stripTrailingZeros(), form.loan.borrowed?.stripTrailingZeros(), loan.borrowed),
+            walletId = changed(details.walletId, form.loan.walletId, loan.walletId)
+        )
+        val withTerms = if (details.terms.isSameAs(form.terms)) named else named.with(details.terms, form.item.numberDone)
+        val nextDay = changed(details.nextDueDay, form.nextDueDay, standing.nextDueDay)
+        // Without a recurring transaction only the payments count the dates, and they know nothing of one that was left out
+        val index = if (withTerms.walletId == null) LoanStanding.of(before.copy(loan = withTerms), null, decimals).nextIndex else standing.nextIndex
+        val goesOn = LoanPlanner.dueDay(loan.firstDueDay, index) == nextDay
+        loans.update(if (goesOn) withTerms else withTerms.copy(firstDueDay = nextDay))
+        Step(nextIndex = if (goesOn) index else 0)
     }
 
-    private fun Loan.with(details: LoanDetails, numberDone: Int) = copy(
-        name = details.name,
-        lender = details.lender,
-        note = details.note,
-        borrowed = details.borrowed,
-        firstDueDay = details.nextDueDay,
-        kind = details.terms.kind,
-        ratePerYear = details.terms.ratePerYear,
-        isRateEstimated = details.terms.isRateEstimated,
-        payment = details.terms.payment.requireStorable(),
-        numberOfPayments = details.terms.paymentsLeft?.plus(numberDone),
-        walletId = details.walletId
+    /** [numberDone] payments were made when somebody counted how many are left. */
+    private fun Loan.with(terms: LoanTerms, numberDone: Int) = copy(
+        kind = terms.kind,
+        ratePerYear = terms.ratePerYear,
+        isRateEstimated = terms.isRateEstimated,
+        payment = terms.payment.requireStorable(),
+        numberOfPayments = terms.paymentsLeft?.plus(numberDone)
     )
+
+    /**
+     * The payment that is due on [dueDay], as the form for it was opened. Null, and nothing happens, when that date has been
+     * dealt with since, from a notification for example.
+     */
+    suspend fun payDue(loanId: String, dueDay: Long, split: PaymentSplit, day: Long, walletId: String?, now: Long): Result<LoanChange?> = resultOf {
+        transactionRunner.runInTransaction {
+            val item = find(loanId)
+            val standing = LoanStanding.of(item, ruleOf(item.loan), decimalsOf(item.loan.currency))
+            if (standing.isPaidOff || standing.nextDueDay != dueDay) null else pay(loanId, split, day, walletId, now).getOrThrow()
+        }
+    }
 
     /** The payment that is due next, with what the bank has made of it. [walletId] may be another one this time. */
     suspend fun pay(loanId: String, split: PaymentSplit, day: Long, walletId: String?, now: Long): Result<LoanChange> = changing(loanId, now) { item, rule ->
@@ -353,22 +383,23 @@ class LoanUseCase @Inject constructor(
         val item = find(loanId)
         val loan = item.loan
         val rule = ruleOf(loan)
-        val wallet = loan.walletId?.let { walletRepository.getWalletById(it) }
-        if (wallet == null) {
-            // One whose wallet was deleted stays, and waits until the user has chosen another
-            if (loan.walletId == null && rule != null) recurringRepository.delete(rule.id)
-            if (loan.walletId == null && loan.recurringId != null) loans.update(loan.copy(recurringId = null))
+        if (loan.walletId == null) {
+            if (rule != null) recurringRepository.delete(rule.id)
+            if (loan.recurringId != null) loans.update(loan.copy(recurringId = null))
             return
         }
-        val index = nextIndex ?: rule?.nextIndex ?: LoanStanding.of(item, null, wallet.currencyDecimals).nextIndex
-        val standing = LoanStanding(item, index, wallet.currencyDecimals)
+        // One whose wallet was deleted goes on counting the dates until the user has chosen another
+        if (rule == null && walletRepository.getWalletById(loan.walletId) == null) return
+        val decimals = decimalsOf(loan.currency)
+        val index = nextIndex ?: rule?.nextIndex ?: LoanStanding.of(item, null, decimals).nextIndex
+        val standing = LoanStanding(item, index, decimals)
         val next = RecurringTransaction(
             id = rule?.id ?: UUID.randomUUID().toString(),
             amount = standing.next?.total ?: rule?.amount ?: loan.payment,
             type = TransactionType.EXPENSE,
             description = loan.name,
             categoryId = SystemCategories.LOAN_REPAID,
-            fromWalletId = wallet.id,
+            fromWalletId = loan.walletId,
             toWalletId = null,
             frequency = RecurrenceFrequency.MONTHLY,
             startDate = momentOf(loan.firstDueDay),

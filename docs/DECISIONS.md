@@ -107,6 +107,8 @@ fine, but it should be made on purpose.
 - **A friend pays back** as with any debt: less leaves the rest open, and more than is open is refused.
 - **Changing the expense changes the debts**, also when somebody has paid back already, as long as the new part is not less than that.
   Otherwise the payment has to be deleted first: the app can't know what became of that money, and never changes a payment.
+- **Whoever is taken out of a bill leaves a deleted debt behind** for 30 days, which nobody sees. The photos of the debt hang on it, so that
+  undoing brings them back too. After that they go, and their files.
 - **Deleting the expense deletes its debts**, and undoing brings all of it back, for 30 days. There is a question before it only when something was paid back,
   because those payments go too.
 - **Deleting such a debt doesn't delete money that was spent.** What is still open goes to whoever has paid: a friend's
@@ -299,6 +301,9 @@ fine, but it should be made on purpose.
 - **A budget for the interest counts it once.** In "Left until pay day" the whole payment is planned, and its interest is set aside in the
   budget it falls into, as with any bill in a category with a budget.
 - **A date that is left out moves the end by a month.** What is owed stays the same until the bank's figure is entered.
+- **A loan whose wallet was deleted goes on**, and its payments can come from another wallet or from none. The dates are counted all the same.
+- **The form of a loan changes only what the user has changed.** A payment can be answered from a notification while it is open. How many
+  payments are left was counted when it was opened, and those made since then are taken off. The form for a payment pays only the date it was opened for.
 - **Without a wallet** a loan books nothing and reminds of nothing. Its payments are only written down.
 - **Deleting a loan deletes its transactions**, as with a debt between people, so there is a question before it. One that is paid off stays as a memory.
 - **Monthly payments only.** That is what almost every loan has, and a form with one question less.
@@ -599,9 +604,18 @@ fine, but it should be made on purpose.
   questions are written by others who have not seen the rules. `QuestionWords.offered` is the list, and it is empty until then:
   in any other language there is no way to the page. `resources/questions/FORM.txt` says how an exam is written. What lies in
   `resources/questions/practice` was written by the author of the rules and is no exam.
-- **A word that is no name is looked for in the descriptions**, but only when the question says that it is about money. The names
-  of categories are not searched for it: "car" would find "Personal care". Next to the name of a category such a word leaves
-  the question unanswered, unless the user has written both like that ("dog food").
+- **No language passed the first exam.** Between 62 and 87 of 100 questions were read rightly, and up to 20 wrongly. The worst were words
+  that nobody had listed ("um", "finally"): the app looked for them in the descriptions and answered 0. The questions are practice
+  now (`resources/questions/first`), and a second exam decides for this version.
+- **A word that is no name is looked for in the descriptions only where a thing can stand**: behind "on", "for" or "at", beside
+  "expenses", as the object of "bought" or "paid", or when a description has it. Anywhere else the question is not understood. The
+  names of categories are not searched for such a word: "car" would find "Personal care". Next to the name of a category it leaves the
+  question unanswered, unless the user has written both like that ("dog food"). A word that is only a part of a tag or of a
+  category is not looked for either, because the answer would be too small.
+- **An ending makes no difference**, neither for names nor for what is looked for: a word is searched for without the endings of its
+  language when no description has it as it was written.
+- **One typing error is corrected** when only one known word is that close. Behind "on" only names are, because anything can stand there.
+- **"Show me my expenses" is no question about a sum.** The list with its filters is there for that.
 - **The numbers are those of the reports and lists.** Spending and income leave out what reports leave out: debts, corrections,
   circles, loans paid back. Of a shared bill the user's own part counts. "Transactions" means every entry, transfers as well.
   The way behind an answer leads to a list that is narrowed to just what was counted.
