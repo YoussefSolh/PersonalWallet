@@ -94,9 +94,9 @@ class ShortfallCalculator(private val sources: ShortfallSources) {
         val goalId: String? = null
     )
 
-    /** The first one first. Empty while the clock of the phone may be wrong, because then the app books nothing either. */
-    fun shortfalls(): List<Shortfall> {
-        if (sources.work.isLongAgo(sources.now)) return emptyList()
+    /** Nothing can be said while the clock of the phone may be wrong, because then the app books nothing either. */
+    fun outlook(): ShortfallOutlook {
+        if (sources.work.isLongAgo(sources.now)) return ShortfallOutlook(isUnknown = true)
         val movements = (bookedToday.map(::ofEntry) + ofRules() + ofLater() + ofDebts() + ofCards() + ofItems()).filter { it.day <= lastDay }
         val happening = withoutWaitingForGoals(movements.sortedBy { it.day })
         val courses = watchedAccounts().map { courseOf(Shortfall.Subject.Account(it), listOf(it), happening) }
@@ -105,7 +105,11 @@ class ShortfallCalculator(private val sources: ShortfallSources) {
             val unit = currencies[currency]?.unit ?: wallets.first().unit
             shortfallIn(courseOf(Shortfall.Subject.Everyday(currency, unit, wallets), wallets, happening)) { !it.isSaidBy(courses) }
         }
-        return (accounts + together).sortedWith(compareBy<Shortfall> { it.day }.thenBy { it.subject.id })
+        return ShortfallOutlook(
+            shortfalls = (accounts + together).sortedWith(compareBy<Shortfall> { it.day }.thenBy { it.subject.id }),
+            belowZero = sources.wallets.filter { it.kind == WalletKind.NORMAL && startOf(it).signum() < 0 },
+            withoutBalance = courses.filter { it.isBlank && daysBelow(BigDecimal.ZERO, it).any() }.flatMap { it.wallets }
+        )
     }
 
     /**

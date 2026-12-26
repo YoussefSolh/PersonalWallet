@@ -438,7 +438,9 @@ fine, but it should be made on purpose.
   get low falls below zero, or when it comes back after more than a week. Somebody who has cleared it in the app is not told on the phone.
 - **What the app has added this morning still counts as to come**, so that the rent that empties the account is told of on that day at the latest.
 - **After three months without the app nothing is said**, as nothing is booked then either.
-- **Its switch begins like the one for low balances**: whoever has turned that off wants to hear of neither. It is for the phone; the app shows it anyway.
+- **Good news is only given when it is true.** The page names accounts that are below zero already and those without a balance that something planned would
+  empty. After three months without the app it says that it can't tell, and leads to what is open. An empty list of notifications does the same.
+- **Its switch begins like the one for low balances**: whoever has turned that off wants to hear of neither. So does a backup from before the warning. It is for the phone; the app shows it anyway.
 - **It never says what to do.**
 - **One place for all plans:** a part of the app that plans payments of its own adds a `PlannedSource`. From then on they count in
   the twelve months, in what is left until pay day and here. What a recurring transaction books must not be named there again.
