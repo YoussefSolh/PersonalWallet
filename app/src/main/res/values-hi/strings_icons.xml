@@ -3,7 +3,7 @@
     <string name="icon_search">आइकॉन खोजें</string>
     <string name="icon_search_nothing">कोई आइकॉन नहीं मिला। इसकी जगह आप कोई इमोजी डाल सकते हैं।</string>
     <string name="icon_own_emoji">अपनी पसंद का इमोजी</string>
-    <string name="settings_icon_style">श्रेणियों के आइकॉन</string>
+    <string name="settings_icon_style">कैटेगरी के आइकॉन</string>
     <string name="settings_icon_style_drawn">बने हुए आइकॉन</string>
     <string name="settings_icon_style_emoji">इमोजी</string>
 

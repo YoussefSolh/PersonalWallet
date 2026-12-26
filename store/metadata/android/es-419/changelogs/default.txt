@@ -1,1 +1,1 @@
-Esta es la primera versión. Tiene billeteras en todas las monedas, registro rápido de gastos, presupuestos, facturas con recordatorio, deudas, metas de ahorro, informes, fotos de recibos y copias de seguridad donde tú quieras.
+Novedades: indica qué es cada billetera (cuenta bancaria, ahorros, tarjeta de crédito y más). Tarjetas de débito vinculadas a una cuenta. Intereses de los ahorros. Recordatorios de la tarjeta de crédito, cuando y como quieras. Una campana en Inicio con todo lo que requiere tu atención. Iconos nuevos. Un manual y un recorrido guiado.

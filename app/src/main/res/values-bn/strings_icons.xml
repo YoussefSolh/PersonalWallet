@@ -3,7 +3,7 @@
     <string name="icon_search">আইকন খুঁজুন</string>
     <string name="icon_search_nothing">কোনো আইকন পাওয়া যায়নি। এর বদলে একটি ইমোজি লিখতে পারেন।</string>
     <string name="icon_own_emoji">আপনার নিজের ইমোজি</string>
-    <string name="settings_icon_style">বিভাগের আইকন</string>
+    <string name="settings_icon_style">ক্যাটাগরির আইকন</string>
     <string name="settings_icon_style_drawn">আঁকা আইকন</string>
     <string name="settings_icon_style_emoji">ইমোজি</string>
 
