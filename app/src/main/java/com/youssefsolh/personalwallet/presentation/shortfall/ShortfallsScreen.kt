@@ -67,6 +67,7 @@ fun ShortfallsContent(state: ShortfallsUiState, onNavigateBack: () -> Unit, onOp
 ) { padding ->
     Box(modifier = Modifier.padding(padding)) {
         val outlook = state.outlook
+        val notes = outlook?.let { accountNotes(it) }.orEmpty()
         val explained = listOfNotNull(
             stringResource(R.string.short_explained), if (state.hasCircles) stringResource(R.string.circles_count_too) else null
         ).joinToString(" ")
@@ -86,7 +87,7 @@ fun ShortfallsContent(state: ShortfallsUiState, onNavigateBack: () -> Unit, onOp
 
             outlook.shortfalls.isEmpty() -> EmptyState(
                 icon = R.drawable.symbol_account_balance_wallet,
-                title = accountNotes(outlook).joinToString("\n"),
+                title = notes.joinToString("\n"),
                 message = stringResource(R.string.short_none_else) + "\n\n" + explained,
                 modifier = Modifier.verticalScroll(rememberScrollState())
             )
@@ -95,7 +96,7 @@ fun ShortfallsContent(state: ShortfallsUiState, onNavigateBack: () -> Unit, onOp
                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                items(accountNotes(outlook)) { Text(text = it, style = MaterialTheme.typography.bodyLarge) }
+                items(notes) { Text(text = it, style = MaterialTheme.typography.bodyLarge) }
                 items(outlook.shortfalls, key = { it.subject.id }) { ShortfallCard(it, state.today, onOpen) }
                 item(key = "explained") { Quiet(explained) }
             }
