@@ -116,6 +116,16 @@
     <string name="manual_planning_2">房租、工资、订阅：会重复出现的只需输入一次，应用会在当天添加，或者先询问你。</string>
     <string name="manual_planning_3">想去度假或换新手机？添加一个储蓄目标，有余钱时就存一点。</string>
     <string name="manual_planning_4">首页的“%1$s”显示扣除账单和预算后还能花多少。</string>
+    <string name="manual_planning_5">“%1$s”中的“%2$s”显示你的余额可能如何变化。其中的“%3$s”会告诉你钱是否足够支付计划中的项目，不包括日常支出。请把工资记为定期收入，这样才会计入。</string>
+    <string name="manual_planning_6">如果某笔定期支出是订阅，请在其表单中打开“%1$s”。之后，“%3$s”中的“%2$s”会显示所有订阅每月和每年的费用。</string>
+
+    <string name="manual_group_summary">一起存钱，轮流领取全部</string>
+    <string name="manual_group_1">在“%1$s”中点按“%2$s”。填写每轮的金额、多久存一次、第一轮日期和轮数。</string>
+    <string name="manual_group_2">为你的份额选择领取轮次。你可以有多份，也可以只有半份。如果顺序还没定，可以先不选，以后再选。</string>
+    <string name="manual_group_3">到了存款的日子，打开小组并点按“%1$s”。轮到你时，点按“%2$s”。如果这笔钱里扣掉了你自己的存款，请打开“%3$s”，两笔都会记下。</string>
+    <string name="manual_group_4">如果名单由你管理，请在表单中打开“%1$s”并添加其他人。之后你可以记录谁已付款，“%2$s”会生成一条发给小组的消息。</string>
+    <string name="manual_group_5">要更改领取轮次，在小组页面点按它即可。只要那一轮的钱还没有交出，就可以更改。</string>
+    <string name="manual_group_6">你存入的钱不算支出，领取的钱不算收入。小组页面会显示有多少钱会回到你手中，或者你还需要存入多少。</string>
 
     <string name="manual_reminders_title">提醒</string>
     <string name="manual_reminders_summary">在账单到期之前得到通知</string>
@@ -151,4 +161,14 @@
     <!-- Questions that belong to the manual, like those in strings_help.xml. %1$s and %2$s are names of buttons -->
     <string name="help_held_question">银行只让我取出一部分钱，该怎么记录？</string>
     <string name="help_held_answer">为这笔钱单独建一个钱包，这样就不会和可以花的钱混在一起。如果在那里关闭“%1$s”，它仍在总额中，但不计入发薪日前可用的钱。如果取现金时拿到的比银行显示的少，可以使用“%2$s”：你来决定货币的名称和它实际值多少，再让钱包使用它。</string>
+    <string name="help_shared_question">我替好几个人付了钱，怎么记？</string>
+    <string name="help_shared_answer">输入你付的全部金额，然后点按描述下方的“%1$s”。添加相关的人，并选择分摊方式。钱包会减少全部金额，只有你自己的部分算作支出，每个人欠你多少可在“债务”中查看。如果在那里点按“%2$s”，钱包不会变化，你会看到自己欠多少。以后要修改或删除，请打开这笔支出，债务会随之变化。</string>
+    <string name="help_match_question">如何将钱包与银行对账单核对？</string>
+    <string name="help_match_answer">从银行网站下载 CSV、OFX 或 QIF 格式的交易记录。打开钱包，在菜单中选择“%1$s”，然后点按“%2$s”。即使银行晚几天入账，应用也能找到两边都有的交易，并显示缺少的。不确定时它会询问你。它只添加已勾选的内容，从不删除任何东西。完成后马上点按“%3$s”，可以全部还原。</string>
+    <string name="help_loans_question">应用对我的贷款了解多少？</string>
+    <string name="help_loans_answer">只有你在“%1$s”的“%2$s”中填写的内容：今天还欠多少，以及以下三项中的两项：还款额、还款次数和利率。应用据此估算大约需要多久、利息是多少。银行的算法可能略有不同，所以你可以在每次还款时填写银行的数字，也可以随时更正剩余欠款。记录还款时，只有利息算作支出，其余部分会减少你的欠款。</string>
+    <string name="help_worth_question">“你的全部财产”包含什么？</string>
+    <string name="help_worth_answer">“%1$s”中的这个页面把你的钱包和储蓄目标、汽车或黄金等物品、别人欠你的钱和你在储蓄小组中的钱加在一起，再减去信用卡欠款、贷款和你借入的钱。物品的价值和日期由你填写。应用从不查询价格，并会标出过旧的价值。如果卖掉了某样东西，请在它的菜单中选择“%2$s”，过去的记录会保持不变。你设为不计入总额的钱包在这里也不计入。</string>
+    <string name="help_year_question">如何回顾一整年？</string>
+    <string name="help_year_answer">在“%1$s”中转到已经结束的年份，然后点按顶部用来回顾该年的按钮。12 月时，当年也有这个按钮。如果不想在页面和可分享的图片中显示金额，请关闭“%2$s”。图片中还包含你最大一笔支出的描述，分享前请先看一看。</string>
 </resources>

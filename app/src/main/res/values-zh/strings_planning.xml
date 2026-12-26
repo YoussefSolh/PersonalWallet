@@ -144,7 +144,7 @@
 
     <!-- On the page about privacy -->
     <string name="privacy_reminders_title">通知</string>
-    <string name="privacy_reminders_text">如果手机允许，提醒会在通知中显示账单、信用卡和债务的名称与金额，以及余额偏低的账户的名称和余额，或其将缺少的金额。应用锁开启时，只会提示有事项需要查看。提醒在此设备上生成，不会发送任何内容。</string>
+    <string name="privacy_reminders_text">如果手机允许，提醒会在通知中显示账单、信用卡、债务、储蓄小组和免费试用的名称与金额，以及余额偏低的账户的名称和余额，或其将缺少的金额。应用锁开启时，只会提示有事项需要查看。提醒在此设备上生成，不会发送任何内容。</string>
 
     <!-- What waits because the app has not been used for months, or the clock is wrong -->
     <plurals name="backlog_title">

@@ -4,22 +4,25 @@ Anote rápido
 Para anotar uma despesa bastam três toques: abra o app, digite o valor e escolha uma categoria. O app sugere o que você já anotou antes. Você também pode adicionar uma foto do recibo.
 
 Veja o seu mês
-Os relatórios comparam receitas e despesas por semana, mês ou ano e mostram para quais categorias o dinheiro foi. A busca encontra qualquer transação. Você pode dividir um recibo em várias categorias, ver com uma etiqueta quanto custou uma viagem e salvar um mês ou um ano em PDF.
+Os relatórios comparam receitas e despesas por semana, mês ou ano e mostram para quais categorias o dinheiro foi. A busca encontra qualquer transação. Você pode dividir um recibo em várias categorias, ver com uma etiqueta quanto custou uma viagem e salvar um mês ou um ano em PDF. Você também pode rever um ano inteiro e compartilhar como imagem.
 
 Planeje
-Um orçamento pode começar no dia do seu pagamento ou durar uma ou duas semanas. Aluguel, salário e assinaturas se repetem sozinhos, e um lembrete chega antes do vencimento de uma conta. As metas de economia mostram quanto ainda falta. O app também mostra quanto resta até o dia do pagamento, depois das contas e dos orçamentos. Os próximos doze meses mostram como seu saldo pode evoluir.
+Um orçamento pode começar no dia do seu pagamento ou durar uma ou duas semanas. Aluguel, salário e assinaturas se repetem sozinhos, e um lembrete chega antes do vencimento de uma conta. As metas de economia mostram quanto ainda falta. O app também mostra quanto resta até o dia do pagamento, depois das contas e dos orçamentos. Os próximos doze meses mostram como seu saldo pode evoluir. Para as próximas cinco semanas, o app avisa quando pode faltar dinheiro. Uma página mostra quanto custam suas assinaturas por mês e por ano.
 
 Cartões de crédito
 Veja quanto você deve, quanto ainda está disponível e quando vence a próxima fatura. As compras podem ser pagas em parcelas. O app nunca pede o número do seu cartão.
 
+Empréstimos e tudo o que você tem
+Veja mais ou menos quando um empréstimo termina, quanto dele são juros e o que mudaria se você pagasse mais. Uma página soma seu dinheiro, bens como um carro ou ouro e o que devem a você, menos o que você deve. Você mesmo informa os valores.
+
 Quem deve a quem
-Anote o dinheiro que você deu a alguém ou pegou emprestado, com pagamentos parciais e uma data para devolver. Cada pessoa tem uma página própria, e você pode enviar um resumo a ela.
+Anote o dinheiro que você deu a alguém ou pegou emprestado, com pagamentos parciais e uma data para devolver. Cada pessoa tem uma página própria, e você pode enviar um resumo a ela. Divida uma despesa com amigos, e só a sua parte conta como despesa. Se você poupa em um grupo em que todos pagam e uma pessoa por vez recebe tudo, o app sabe quando é a sua vez.
 
 Todas as moedas
 Todas as moedas do mundo estão lá, cada uma com o número certo de casas decimais. Nas transferências entre moedas, você digita a taxa de câmbio ou deixa o app buscá-la uma vez por dia.
 
 Seus dados são seus
-O app salva backups em uma pasta que você escolhe, em um arquivo ou em uma pasta oculta do seu próprio Google Drive™, com senha se você quiser. Você pode trazer transações de outro app em um arquivo CSV e exportar tudo a qualquer momento. O app pode ser bloqueado com sua impressão digital, seu rosto ou o PIN do celular. Um toque oculta todos os valores.
+O app salva backups em uma pasta que você escolhe, em um arquivo ou em uma pasta oculta do seu próprio Google Drive™, com senha se você quiser. Você pode trazer transações de outro app ou do seu banco em um arquivo CSV, OFX ou QIF, comparar uma carteira com um arquivo desses e exportar tudo a qualquer momento. O app pode ser bloqueado com sua impressão digital, seu rosto ou o PIN do celular. Um toque oculta todos os valores.
 
 Bom saber
 O app não se conecta ao seu banco, não movimenta dinheiro e não dá consultoria financeira. Registrar, ver, proteger e exportar seus dados é grátis e vai continuar grátis. O código-fonte é público, sob a licença GPL-3.0.

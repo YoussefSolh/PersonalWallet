@@ -7,7 +7,7 @@
     <string name="import_reading">Lecture du fichier</string>
     <string name="import_steps_title">Comment faire</string>
     <string name="import_step_export">Dans l\'autre application, cherchez « Exporter » dans les paramètres. Sur le site de votre banque, cherchez « Télécharger » à côté de vos opérations.</string>
-    <string name="import_step_format">Si vous pouvez choisir un format, prenez « CSV ». C\'est un tableau simple que la plupart des programmes savent écrire.</string>
+    <string name="import_step_format">Si vous pouvez choisir un format, prenez « CSV ». C\'est un tableau simple que la plupart des programmes savent écrire. OFX et QIF, que proposent certaines banques, conviennent aussi.</string>
     <string name="import_step_choose">Enregistrez le fichier sur ce téléphone, puis choisissez-le ici.</string>
     <string name="import_apps_title">Fichiers connus</string>
     <string name="import_apps_message">L\'application reconnaît les fichiers de %1$s. Pour tout autre fichier, vous lui indiquez ce que contient chaque colonne.</string>

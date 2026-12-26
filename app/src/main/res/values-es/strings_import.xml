@@ -7,7 +7,7 @@
     <string name="import_reading">Leyendo el archivo</string>
     <string name="import_steps_title">Cómo se hace</string>
     <string name="import_step_export">En la otra app, busca “Exportar” en los ajustes. En el sitio web de tu banco, busca “Descargar” junto a tus movimientos.</string>
-    <string name="import_step_format">Si puedes elegir un formato, usa “CSV”. Es una tabla sencilla que casi todos los programas saben guardar.</string>
+    <string name="import_step_format">Si puedes elegir un formato, usa “CSV”. Es una tabla sencilla que casi todos los programas saben guardar. También sirven OFX y QIF, que ofrecen algunos bancos.</string>
     <string name="import_step_choose">Guarda el archivo en este teléfono y elígelo aquí.</string>
     <string name="import_apps_title">Archivos conocidos</string>
     <string name="import_apps_message">La app reconoce los archivos de %1$s. Con cualquier otro archivo, tú le indicas qué hay en cada columna.</string>

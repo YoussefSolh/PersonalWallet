@@ -15,11 +15,12 @@
 
 <h2>What the app keeps on your phone</h2>
 <ul>
-<li><strong>What you enter:</strong> wallets, credit cards with their limit and the days of their bills, debit cards with the name you give them and the month they expire, interest rates, income, expenses, transfers, categories, tags, budgets, bills, savings goals, currencies and exchange rates, and debts with the names you type. The app does not read your contacts, and it never asks for the number of a card.</li>
+<li><strong>What you enter:</strong> wallets, credit cards with their limit and the days of their bills, debit cards with the name you give them and the month they expire, interest rates, income, expenses, transfers, categories, tags, budgets, bills, savings goals, currencies and exchange rates, loans, the things you own and what they are worth, and debts, split expenses and savings groups with the names you type for other people. The app does not read your contacts, and it never asks for the number of a card.</li>
 <li><strong>Photos of receipts</strong> that you add to a transaction. They are encrypted as well. The app does not look at your other photos.</li>
 <li><strong>Your settings,</strong> for example the language, the app lock, your pay day and the folder for backups, and a random code that tells the backups of two phones apart. It says nothing about you.</li>
 <li><strong>The address of a Google account,</strong> only if you connect Google Drive, so that you can see which account is connected. The app asks Google for nothing else about you.</li>
 <li><strong>A note about your last import,</strong> so that you can undo it: when it was, how many transactions it added and which wallets and categories came with it. It is encrypted. The app keeps no copy of the file you imported.</li>
+<li><strong>Until which day you have matched a wallet</strong> with a file from your bank, and which column of the file is which. The app reads the file on your phone and keeps no copy of it.</li>
 <li><strong>Notes about crashes,</strong> if the app had to close unexpectedly. They are deleted after 30 days, or earlier if you delete them.</li>
 </ul>
 <p>All of this is used only to run the app for you. To suggest a currency, the app looks at the country of your SIM card or of your phone’s language. It does not keep it.</p>
@@ -31,8 +32,10 @@
 <p>If you set a password, the backups are encrypted with it, and nobody can read them without it. If you do not, Google and everyone who can use your Google account could read them.</p>
 <h3>Backups, exports and photos that you share</h3>
 <p>They go to the folder, the file or the app that you choose. A folder may belong to a cloud service. Then that service keeps the file under its own rules. Exports, reports as PDF and shared photos are not encrypted, and backups only if you set a password. A report shows its amounts even while you hide them in the app. In a folder and in Google Drive, the photos next to a backup are always encrypted. Their keys are in the backup, so whoever can read it can look at them too.</p>
-<h3>A summary of debts</h3>
+<h3>Summaries that you send</h3>
 <p>When you send somebody a summary of the debts between you, it goes to the app you choose. You see all of it before. It holds nothing about your wallets or your debts with other people.</p>
+<p>The same goes for the list of a savings group. It holds the names of its members, who has paid and who has not, who gets the money, and the amounts.</p>
+<p>You can also share the look back at a year as a picture. It holds what the page shows: your largest categories, your largest expense with its description, and the amounts, unless you turn them off.</p>
 <h3>Exchange rates</h3>
 <p>If you turn on daily rates, the app asks open.er-api.com, a service of <a href="https://www.exchangerate-api.com">ExchangeRate-API</a>, for its public list at most once a day, and when you ask for it. The request is the same for everyone. It says nothing about you, your currencies or your transactions. As with any website, the service sees the internet address you are using.</p>
 <h3>Notes about crashes</h3>
@@ -55,14 +58,15 @@
 <h2>How your data is protected</h2>
 <p>The database is encrypted. Its key is made on your phone, protected by Android’s key store and never leaves the phone. Every connection to the internet is encrypted. The app keeps its data out of Android’s own backup and out of the transfer to a new phone. You can lock the app with your fingerprint, your face or the PIN of the phone. The phone checks them. The app never sees your fingerprint or your face, it only learns whether they were right.</p>
 <p>The home-screen widgets show your total balance, what is left until pay day, or some of your budgets to anyone who can see your home screen. Some tablets with an Android version before 16 also allow widgets on the lock screen. The widgets show no amount while the app lock is on or while you hide the amounts.</p>
-<p>Reminders name bills, credit cards and debts with their amounts. On the lock screen they follow the settings of your phone. While you hide the amounts, they leave them out. While the app lock is on, they hold no name and no amount. They are made on your phone, without a server.</p>
+<p>Reminders name bills, credit cards, debts, savings groups and free trials with their amounts, and accounts in which there is little money or in which money may run short. On the lock screen they follow the settings of your phone. While you hide the amounts, they leave them out. While the app lock is on, they hold no name and no amount. They are made on your phone, without a server.</p>
 
 <h2>How long data is kept, and how to delete it</h2>
 <p>Your transactions stay on the phone until you delete them. A few things stay a little longer, so that a mistake can be put right:</p>
 <ul>
 <li>You can put back a transaction you deleted for 30 days. After that it is gone from the phone for good. A deleted category or debit card also goes after 30 days, but not while something still uses it, such as a transaction or a budget. Of a deleted wallet, an empty entry stays with its currency and the dates it was made and deleted.</li>
+<li>A loan, a savings group or a thing you own that you deleted is kept for 30 days as well, and so are the debts of a split expense that you deleted. You can bring them back only right after deleting them, or with the expense. Any other debt is gone at once.</li>
 <li>If you restore a backup, the data it replaces is kept for 7 days.</li>
-<li>When you export a file or make a report, the app deletes its own copy when you close the page. After you sent it to another app, the copy stays for one day.</li>
+<li>When you export a file or make a report, the app deletes its own copy when you close the page. After you sent it to another app, the copy stays for one day. So does the copy of a picture that you shared.</li>
 <li>If the app could not open its data and you started afresh, the old data stays on the phone, still encrypted, until you delete all data or remove the app.</li>
 </ul>
 <p>The app clears away what is due the next time you open it. In your Google Drive and in the folder you chose it keeps the newest five backups of each phone and deletes older ones.</p>

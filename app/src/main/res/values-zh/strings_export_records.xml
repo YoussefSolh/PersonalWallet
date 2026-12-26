@@ -10,9 +10,9 @@
     <string name="export_column_circle">储蓄小组</string>
     <string name="export_column_contribution">每轮一份金额</string>
     <string name="export_column_rounds">轮数</string>
-    <string name="export_column_paid_in">您已存入</string>
-    <string name="export_column_received">您已领取</string>
-    <string name="export_column_is_me">您自己的</string>
+    <string name="export_column_paid_in">你已存入</string>
+    <string name="export_column_received">你已领取</string>
+    <string name="export_column_is_me">你自己的</string>
     <string name="export_column_place">顺序</string>
     <string name="export_column_half">半份</string>
     <string name="export_column_round">轮次</string>
