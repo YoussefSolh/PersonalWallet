@@ -1,0 +1,13 @@
+testDebugUnitTest
+--tests
+*CirclesLoansAndBelongingsTest
+--tests
+*RecentlyDeletedTest
+--tests
+*RecentlyDeletedUseCaseTest
+--tests
+*PersonDebtUseCaseTest
+--tests
+*TransactionTableTest
+--tests
+*AddTransactionViewModelTest
