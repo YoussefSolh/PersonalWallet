@@ -1,0 +1,6 @@
+compileDebugUnitTestKotlin
+testDebugUnitTest
+--tests
+*domain*
+--tests
+*data.local*
