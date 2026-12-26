@@ -26,6 +26,9 @@ interface BackupStorage {
 
     suspend fun read(backup: StoredBackup): ByteArray
 
+    /** Only the first [count] bytes, without loading the rest. */
+    suspend fun readBeginning(backup: StoredBackup, count: Int): ByteArray
+
     /** One that is not there any more counts as deleted. */
     suspend fun delete(backup: StoredBackup)
 

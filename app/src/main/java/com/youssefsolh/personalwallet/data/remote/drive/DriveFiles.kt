@@ -19,6 +19,9 @@ interface DriveFiles {
 
     suspend fun download(token: String, fileId: String): ByteArray
 
+    /** Only the first [count] bytes of the file. */
+    suspend fun downloadBeginning(token: String, fileId: String, count: Int): ByteArray
+
     /** Deletes a file for good. One that is not there any more counts as deleted. */
     suspend fun delete(token: String, fileId: String)
 

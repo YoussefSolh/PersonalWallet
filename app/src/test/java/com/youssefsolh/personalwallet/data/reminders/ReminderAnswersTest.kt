@@ -15,6 +15,7 @@ import com.youssefsolh.personalwallet.presentation.viewmodel.ChoreSignal
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import com.youssefsolh.personalwallet.widget.BalanceWidgetUpdater
+import io.mockk.clearMocks
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
@@ -128,5 +129,25 @@ class ReminderAnswersTest {
         assertThat(alerts.marks.value.putOff).isEmpty()
         verify { notifier.coverNames() }
         verify(exactly = 0) { notifier.removeCard(any()) }
+    }
+
+    @Test
+    fun `a bill that can't be added on a locked phone gets a notification that leads to it, unless it was answered`() = runTest {
+        answers.addInTheApp("power", 0)
+        coVerify(exactly = 1) { notifier.showBillFailed(match { it.id == "power" }) }
+        assertThat(store.transactions).isEmpty()
+
+        answers.answer(ReminderAction.ADD, "power", 0, now)
+        clearMocks(notifier)
+        answers.addInTheApp("power", 0)
+        answers.addInTheApp("gone", 0)
+        coVerify(exactly = 0) { notifier.showBillFailed(any()) }
+        verify { notifier.removeBill("power") }
+        verify { notifier.removeBill("gone") }
+
+        appLock.value = true
+        answers.addInTheApp("power", 1)
+        verify { notifier.coverNames() }
+        coVerify(exactly = 0) { notifier.showBillFailed(any()) }
     }
 }

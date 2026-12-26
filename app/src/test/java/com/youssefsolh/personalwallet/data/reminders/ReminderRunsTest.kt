@@ -32,6 +32,7 @@ import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import com.youssefsolh.personalwallet.widget.BalanceWidgetUpdater
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import java.math.BigDecimal
@@ -80,6 +81,7 @@ class ReminderRunsTest {
         ObserveCardUseCase(store.walletRepository, store.transactionRepository, store.recurringRepository, mockk()),
         store.transactionRepository, settings, alerts
     )
+    private val widgets: BalanceWidgetUpdater = mockk(relaxed = true)
     private val runs = ReminderRuns(
         setUp,
         settings,
@@ -99,7 +101,7 @@ class ReminderRunsTest {
         TellLowBalancesUseCase(ObserveLowBalancesUseCase(store.walletRepository), alerts),
         notifier,
         chores,
-        mockk<BalanceWidgetUpdater>(relaxed = true)
+        widgets
     ).apply { isAppInFront = { false } }
 
     @Before
@@ -383,5 +385,26 @@ class ReminderRunsTest {
         startOver("2026-03-16")
         runs.daily(time.at("2026-03-16T09:00"))
         assertThat(shown).containsExactly("restored visa -1")
+    }
+
+    @Test
+    fun `what was due is told of once also when it can't be noted down what was said`() = runTest {
+        settings.isNoteBroken = true
+        rule("power", "2026-03-15", asksFirst = true)
+        runs.daily(time.at("2026-03-15T09:00"))
+        runs.daily(time.at("2026-03-15T09:10"))
+        assertThat(shown).containsExactly("power 0")
+        assertThat(settings.dailyRun).isEqualTo(LocalDays.number(time.at("2026-03-15")))
+    }
+
+    @Test
+    fun `bills are told of also when it can't be told what was added`() = runTest {
+        coEvery { notifier.showAdded(any()) } throws IllegalStateException("busy")
+        coEvery { widgets.update() } throws IllegalStateException("busy")
+        rule("rent", "2026-03-15", asksFirst = false)
+        rule("power", "2026-03-15", asksFirst = true)
+        runs.daily(time.at("2026-03-15T09:00"))
+        assertThat(shown).containsExactly("power 0")
+        coVerify(exactly = 1) { notifier.showAdded(any()) }
     }
 }

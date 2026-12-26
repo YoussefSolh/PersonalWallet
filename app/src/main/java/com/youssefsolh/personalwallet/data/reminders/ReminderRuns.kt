@@ -50,10 +50,14 @@ class ReminderRuns @Inject constructor(
         val added = mutableListOf<Transaction>()
         val adding = addDueTransactions(now) { added += it }
         if (added.isNotEmpty()) {
-            choreSignal.onFinished()
-            widgetUpdater.update()
+            // None of this may keep the reminders away
+            resultOf {
+                choreSignal.onFinished()
+                widgetUpdater.update()
+            }.onFailure { Log.w("ReminderRuns", "The widgets could not be updated", it) }
             // Who has the app open sees it there
-            if (settings.added && !isAppInFront()) notifier.showAdded(added)
+            resultOf { if (settings.added && !isAppInFront()) notifier.showAdded(added) }
+                .onFailure { Log.w("ReminderRuns", "Telling what was added failed", it) }
         }
 
         val today = LocalDays.number(now)
@@ -63,10 +67,11 @@ class ReminderRuns @Inject constructor(
             if (notifier.isAllowed()) {
                 val reminders = getReminders(now, lastTold, settings).getOrThrow()
                 // It is told of again when a restore has replaced the data since. Nobody needs to hear the same twice
-                val told = store.toldOn(today)
+                val told = resultOf { store.toldOn(today) }.getOrDefault(emptySet())
                 notifier.show(reminders, silent = reminders.filterTo(mutableSetOf()) { it.content in told })
-                store.setToldOn(today, told + reminders.map { it.content })
                 store.setLastTold(today)
+                resultOf { store.setToldOn(today, told + reminders.map { it.content }) }
+                    .onFailure { Log.w("ReminderRuns", "What was told could not be noted down", it) }
                 resultOf { tellLowBalances(settings.lowBalance) { notifier.showLowBalances(it) } }
                     .onFailure { Log.w("ReminderRuns", "Looking for low balances failed", it) }
             } else if (store.lastTold() == null) {

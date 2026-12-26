@@ -8,7 +8,9 @@ import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.BackupData
 import com.youssefsolh.personalwallet.domain.model.BackupPlace
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
+import com.youssefsolh.personalwallet.domain.util.LOCKED_BACKUP_MARK
 import com.youssefsolh.personalwallet.domain.util.resultOf
+import com.youssefsolh.personalwallet.domain.util.resultWithinMemory
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.abs
@@ -47,14 +49,20 @@ class BackupRestorer @Inject constructor(
     /** Whether other backups in the place of this one are locked with a password. Of a single file nobody knows its place. */
     suspend fun hasLockedNeighbors(source: BackupSource): Boolean {
         if (source !is BackupSource.Kept) return false
-        return resultOf {
+        // What can't be looked at, for lack of a connection or of memory, is not known to be locked. The restore goes on
+        return resultWithinMemory {
             val others = source.storage.backups().filter { it.key != source.backup.key && it.isWhole }
                 .sortedBy { abs(it.time - source.backup.time) }
             others.any { it.isLocked == true } ||
-                // Each of these is a download. The next ones in time are the most telling
-                others.filter { it.isLocked == null }.take(MOST_TO_READ).any { files.isLocked(source.storage.read(it)) }
+                // Each of these is a request. The next ones in time are the most telling
+                others.filter { it.isLocked == null }.take(MOST_TO_READ).any { beginsLocked(source.storage, it) }
         }.onFailure { Log.w(TAG, "The other backups there can't be looked at", it) }.getOrDefault(false)
     }
+
+    private suspend fun beginsLocked(storage: BackupStorage, backup: StoredBackup): Boolean =
+        resultWithinMemory { files.isLocked(storage.readBeginning(backup, LOCKED_BACKUP_MARK.length)) }
+            .onFailure { Log.w(TAG, "Another backup there can't be looked at", it) }
+            .getOrDefault(false)
 
     private suspend fun openKept(content: ByteArray, password: CharArray?): Result<BackupFiles.Opened> {
         val result = files.open(content, password)
@@ -82,15 +90,20 @@ class BackupRestorer @Inject constructor(
     }
 
     private suspend fun note(place: BackupPlace, backup: BackupData) {
-        records.noteReplacement(now(), BackupRecords.Restored(place, backup.timestamp))
+        noteAndStartOver(BackupRecords.Restored(place, backup.timestamp))
+    }
+
+    /** The reminders speak of the data that is there now, also when this could not be noted down. */
+    private suspend fun noteAndStartOver(from: BackupRecords.Restored?) = try {
+        records.noteReplacement(now(), from)
+    } finally {
         reminderPlanner.startOver(now())
     }
 
     /** Puts back what the last restore replaced. */
     suspend fun undo(): Result<Unit> = repository.undoRestore().map {
         photoReturn.cancel()
-        records.noteReplacement(now(), from = null)
-        reminderPlanner.startOver(now())
+        noteAndStartOver(from = null)
     }
 
     private companion object {

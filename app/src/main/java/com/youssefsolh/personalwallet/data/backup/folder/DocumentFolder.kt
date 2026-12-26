@@ -7,6 +7,7 @@ import android.os.Build
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 import com.youssefsolh.personalwallet.data.photos.isStorageFull
+import com.youssefsolh.personalwallet.data.util.readBeginning
 import com.youssefsolh.personalwallet.data.util.readUpTo
 import com.youssefsolh.personalwallet.data.util.requirePicked
 import com.youssefsolh.personalwallet.domain.error.DomainError
@@ -162,6 +163,11 @@ class DocumentFolder(
         fun read(file: Uri, maxBytes: Int): ByteArray? {
             val stream = resolver.openInputStream(file.requirePicked()) ?: throw FileNotFoundException("No input stream")
             return stream.use { it.readUpTo(maxBytes, beforeEachPiece = moved) }?.toByteArray()
+        }
+
+        fun readBeginning(file: Uri, count: Int): ByteArray {
+            val stream = resolver.openInputStream(file.requirePicked()) ?: throw FileNotFoundException("No input stream")
+            return stream.use { it.readBeginning(count) }.also { moved() }
         }
 
         /** Null when the folder can't do that. */

@@ -197,7 +197,9 @@ fine, but it should be made on purpose.
   after it was written down. All that holds as long as the transfer is there. If it is deleted or undone, the bill is as
   open as before.
 - **"Add" in the notification of a bill needs an unlocked phone.** From Android 12 on the button asks for that, before that
-  it opens the bill in the app. The app itself looks as well, before it books anything.
+  it opens the bill in the app. The app itself looks as well, before it books anything. Android passes the tap on a moment
+  before the phone counts as unlocked, so the app waits up to five seconds for that. If the phone stays locked, the
+  notification gives way to one that says that nothing was added and opens the bill.
 - **What names something doesn't stay when it must not.** At every start the app replaces notifications that app lock would
   not let through, and those with amounts while these are hidden.
 - **Nothing is booked from the notification of a card.** The app can't know when and from where it was paid.
@@ -579,7 +581,8 @@ fine, but it should be made on purpose.
   keyboard, are the same password (Unicode NFKC). Spaces at both ends don't count.
 - **A backup without a lock is not restored without a question** when this phone has a password, or when other backups in
   the same place are locked. It can be from before the password, so the user decides. In Google Drive the names don't tell,
-  so the app looks into the three backups that are nearest in time.
+  so the app reads the first few bytes of the three backups that are nearest in time. One that can't be looked at
+  doesn't count as locked, because a restore must not depend on it.
 - **Automatic backups don't ask for it.** The app keeps a random key, protected by Android's key
   store, and puts it into each backup, locked with the password. When the key store loses it, the
   app makes no backup at all rather than a readable one. It says so on Home and asks for the password.

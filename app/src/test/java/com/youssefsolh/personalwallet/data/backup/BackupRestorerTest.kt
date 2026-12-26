@@ -14,6 +14,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import java.io.IOException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
@@ -112,10 +113,10 @@ class BackupRestorerTest {
         assertThat(restorer.hasLockedNeighbors(kept)).isFalse()
         assertThat(restorer.hasLockedNeighbors(BackupSource.File(file))).isFalse()
 
-        // Only the nearest in time are read
+        // Only the nearest in time are looked at, and none is loaded as a whole
         for (time in 1L..6) storage.put("b$time", time)
         assertThat(restorer.hasLockedNeighbors(kept)).isFalse()
-        assertThat(storage.calls.filter { it.startsWith("read") }).containsExactly("read b6", "read b5", "read b4").inOrder()
+        assertThat(storage.calls.drop(2)).containsExactly("begin b6", "begin b5", "begin b4").inOrder()
         storage.backups.keys.removeAll { it.name in setOf("b6", "b5") }
         assertThat(restorer.hasLockedNeighbors(kept)).isTrue()
 
@@ -129,5 +130,28 @@ class BackupRestorerTest {
     fun `a place that gives no answer is no reason to keep a backup back`() = runTest {
         storage.before = { throw DomainException(DomainError.FOLDER_NO_ANSWER) }
         assertThat(restorer.hasLockedNeighbors(kept)).isFalse()
+    }
+
+    @Test
+    fun `one that can't be looked at is not known to be locked, also for lack of memory`() = runTest {
+        every { files.isLocked(any()) } answers { firstArg<ByteArray>().decodeToString() == "b5" }
+        for (time in 4L..6) storage.put("b$time", time)
+        storage.before = { if (it == "begin b6") throw OutOfMemoryError("too much") }
+        assertThat(restorer.hasLockedNeighbors(kept)).isTrue()
+
+        storage.before = { if (it.startsWith("begin")) throw OutOfMemoryError("too much") }
+        assertThat(restorer.hasLockedNeighbors(kept)).isFalse()
+        storage.before = { throw OutOfMemoryError("too much") }
+        assertThat(restorer.hasLockedNeighbors(kept)).isFalse()
+    }
+
+    @Test
+    fun `the reminders start over also when the restore can't be noted down`() = runTest {
+        val full = BackupRestorer(files, repository, mockk { coEvery { noteReplacement(any(), any()) } throws IOException("No space left") }, photoReturn, planner)
+        runCatching { full.restore(kept, backup) }
+        coVerify(exactly = 1) { planner.startOver(any()) }
+        coEvery { repository.undoRestore() } returns Result.success(Unit)
+        runCatching { full.undo() }
+        coVerify(exactly = 2) { planner.startOver(any()) }
     }
 }
