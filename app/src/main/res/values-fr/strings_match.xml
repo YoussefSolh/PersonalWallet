@@ -29,6 +29,14 @@
     <string name="match_pending">encore en attente</string>
     <string name="match_question_rate">Le montant est presque identique. Est-ce la même au taux de change de la banque ?</string>
     <string name="match_doubt_planned">Le paiement « %1$s » est prévu le %2$s pour le même montant.</string>
+    <string name="match_doubt_planned_other">Le paiement « %1$s » est prévu le %2$s pour %3$s. Est-ce celui-ci ?</string>
+    <string name="match_doubt_card">C\'est peut-être le paiement de votre carte « %1$s ».</string>
+    <string name="match_doubt_card_due">C\'est peut-être le paiement de votre carte « %1$s », à régler le %2$s.</string>
+    <string name="match_question_amount">Cela a été enregistré avec le montant prévu. Est-ce le même paiement ?</string>
+    <string name="match_doubt_checked">Elle date de la période que vous avez déjà vérifiée.</string>
+    <string name="match_account_other">Le dernier fichier de ce portefeuille concernait un autre compte.</string>
+    <string name="match_currency_message">Ce portefeuille est en %1$s, elles ne sont donc pas comparées ici.</string>
+    <string name="match_doubt_same">Le même montant du %1$s est ici et n\'a pas été trouvé à la banque. C\'est peut-être celui-ci.</string>
     <string name="match_planned_yes">C\'est ce paiement</string>
     <string name="match_target_planned">Paiement prévu « %1$s »</string>
     <string name="match_doubt_half">« %1$s » a le même montant dans l\'autre sens le %2$s. Il s\'agit probablement d\'un seul transfert.</string>
@@ -62,6 +70,11 @@
     <string name="match_before_message">Le solde de départ de ce portefeuille les contient déjà, elles ne sont donc pas ajoutées.</string>
     <string name="match_checked_title">Vérifié jusqu\'au %1$s</string>
     <string name="match_checked_hint">Le portefeuille retient ce jour, pour que vous sachiez où reprendre la prochaine fois.</string>
+    <plurals name="match_currency_title">
+        <item quantity="one">%1$s ligne en %2$s a été laissée de côté</item>
+        <item quantity="many">%1$s de lignes en %2$s ont été laissées de côté</item>
+        <item quantity="other">%1$s lignes en %2$s ont été laissées de côté</item>
+    </plurals>
     <plurals name="match_saved_added">
         <item quantity="one">Relevé comparé, %1$d transaction ajoutée</item>
         <item quantity="many">Relevé comparé, %1$d de transactions ajoutées</item>

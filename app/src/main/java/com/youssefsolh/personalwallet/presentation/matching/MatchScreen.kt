@@ -252,6 +252,7 @@ private fun AccountStep(state: MatchUiState, actions: MatchActions, modifier: Mo
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         ImportCard(stringResource(R.string.match_account_title, state.wallet?.displayName().orEmpty())) {
+            if (state.isOtherAccount) Text(stringResource(R.string.match_account_other))
             Column {
                 state.accounts.forEach { (account, count) ->
                     RadioRow(

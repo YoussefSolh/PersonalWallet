@@ -8,10 +8,14 @@ import com.youssefsolh.personalwallet.data.importing.ImportFiles
 import com.youssefsolh.personalwallet.data.importing.PickedFile
 import com.youssefsolh.personalwallet.data.importing.ReadingMemoryStore
 import com.youssefsolh.personalwallet.domain.importing.FileWallet
+import com.youssefsolh.personalwallet.domain.importing.ImportException
+import com.youssefsolh.personalwallet.domain.importing.ImportFailure
 import com.youssefsolh.personalwallet.domain.importing.ImportField
 import com.youssefsolh.personalwallet.domain.matching.Doubt
 import com.youssefsolh.personalwallet.domain.matching.GroupAnswer
 import com.youssefsolh.personalwallet.domain.matching.LineTarget
+import com.youssefsolh.personalwallet.domain.matching.ReadingMemory
+import com.youssefsolh.personalwallet.domain.matching.RememberedReading
 import com.youssefsolh.personalwallet.domain.matching.UnclearGroup
 import com.youssefsolh.personalwallet.domain.loans.LoanDetails
 import com.youssefsolh.personalwallet.domain.loans.LoanTerms
@@ -27,6 +31,8 @@ import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.sharing.FriendPart
 import com.youssefsolh.personalwallet.domain.usecase.Sharing
 import com.youssefsolh.personalwallet.domain.util.LocalDays
@@ -46,8 +52,10 @@ import com.youssefsolh.personalwallet.testutil.finish
 import io.mockk.coEvery
 import io.mockk.mockk
 import java.math.BigDecimal
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -99,10 +107,10 @@ class MatchViewModelTest {
 
     private fun at(day: Int) = time.at("2026-03-${day.toString().padStart(2, '0')}T12:00")
 
-    private fun open(saved: SavedStateHandle = SavedStateHandle(), walletId: String = "bank") = MatchViewModel(
+    private fun open(saved: SavedStateHandle = SavedStateHandle(), walletId: String = "bank", memory: ReadingMemory = ReadingMemoryStore(settings, vault)) = MatchViewModel(
         files, room.currencies, room.wallets,
         statements.match, statements.save, statements.undo,
-        ReadingMemoryStore(settings, vault), savedEntries, ChoreSignal(), saved
+        memory, savedEntries, ChoreSignal(), saved
     ).apply {
         opened += this
         start(walletId)
@@ -553,6 +561,179 @@ class MatchViewModelTest {
         viewModel.undo()
         assertThat(statements.circles.getById("c")!!.payments).isEmpty()
         room.assertBalances("bank" to "990.00")
+    }
+
+    @Test
+    fun `a bill that costs something else than planned is there once, with what the bank took`() = runBlocking<Unit> {
+        for (asksFirst in listOf(true, false)) {
+            val id = "power $asksFirst"
+            room.recurring.insert(rule(id, "80.00", day = 16, asksFirst).copy(description = "Electricity", categoryId = "expense_utilities"))
+            val viewModel = open()
+            val state = viewModel.read("Date,Description,Amount\n2026-01-05,OLD,-10.00\n2026-03-14,CITY ELECTRICITY 4711,-91.35\n")
+            assertThat((state.doubtOf("CITY ELECTRICITY 4711") as Doubt.Planned).isLikely).isTrue()
+            assertThat(state.added()).isEmpty()
+            viewModel.sayYes("CITY ELECTRICITY 4711")
+            viewModel.saveAll()
+            statements.addDue(at(17)).getOrThrow()
+            assertThat(all().single { it.description == "Electricity" }.amount).isEqualTo(BigDecimal("91.35"))
+            // What is usual stays as it was, for this is no subscription
+            assertThat(room.recurring.getById(id)!!.amount).isEqualTo(BigDecimal("80.00"))
+            room.assertBalances("bank" to "898.65")
+            viewModel.undo()
+            room.assertBalances("bank" to "990.00")
+            room.recurring.delete(id)
+        }
+    }
+
+    @Test
+    fun `one that was booked on its day takes over what the bank took`() = runBlocking<Unit> {
+        room.recurring.insert(rule("water", "50.00", day = 10).copy(description = "Water", categoryId = "expense_utilities"))
+        statements.addDue(at(11)).getOrThrow()
+        val viewModel = open()
+        val state = viewModel.read("Date,Description,Amount\n2026-01-05,OLD,-10.00\n2026-03-13,CITY WATER,-42.10\n")
+        val group = state.result!!.settled.open.single()
+        assertThat(group.reason).isEqualTo(UnclearGroup.Reason.OTHER_AMOUNT)
+        viewModel.answerGroup(group.key, GroupAnswer(group.lines.map { it.index }.toSet(), group.units.map { it.ids.first() }.toSet()))
+        viewModel.saveAll()
+        room.assertBalances("bank" to "947.90")
+        viewModel.undo()
+        room.assertBalances("bank" to "940.00")
+    }
+
+    @Test
+    fun `of two lines only one can be the payment`() = runBlocking<Unit> {
+        room.recurring.insert(rule("power", "80.00", day = 16, asksFirst = true).copy(description = "Electricity"))
+        val viewModel = open()
+        val state = viewModel.read("Date,Description,Amount\n2026-01-05,OLD,-10.00\n2026-03-14,ELECTRICITY A,-91.35\n2026-03-15,ELECTRICITY B,-70.00\n")
+        val target = (state.doubtOf("ELECTRICITY A") as Doubt.Planned).also { assertThat(it.isLikely).isFalse() }.answer!!
+        viewModel.chooseTarget(lineOf(state, "ELECTRICITY A"), target)
+        viewModel.chooseTarget(lineOf(state, "ELECTRICITY B"), target)
+        assertThat(viewModel.uiState.value.added()).containsExactly("ELECTRICITY B")
+        viewModel.saveAll()
+        assertThat(room.recurring.getById("power")!!.nextIndex).isEqualTo(1)
+        room.assertBalances("bank" to "920.00")
+    }
+
+    @Test
+    fun `the bill of a credit card is paid as a transfer`() = runBlocking<Unit> {
+        room.wallets.insertWallet(
+            Wallet(id = "card", name = "Gold", balance = BigDecimal.ZERO, currency = "USD", kind = WalletKind.CARD, statementDay = 1, dueDay = 15)
+        )
+        save(expense("Shoes", "120.00", from = "card", time = time.at("2026-02-20T12:00")))
+        val viewModel = open()
+        val state = viewModel.read("Date,Description,Amount\n2026-01-05,OLD,-10.00\n2026-03-14,DIRECT DEBIT 0815,-120.00\n")
+        assertThat((state.doubtOf("DIRECT DEBIT 0815") as Doubt.CardBill).bill.dueDay).isEqualTo(LocalDays.number(at(15)))
+        assertThat(state.added()).isEmpty()
+        viewModel.sayYes("DIRECT DEBIT 0815")
+        viewModel.saveAll()
+        room.assertBalances("bank" to "870.00", "card" to "0.00")
+    }
+
+    @Test
+    fun `a date that was dealt with meanwhile does not use up the next one`() = runBlocking<Unit> {
+        room.recurring.insert(rule("rent", "600.00", day = 16))
+        val viewModel = open()
+        viewModel.read("Date,Description,Amount\n2026-01-05,OLD,-10.00\n2026-03-14,FLAT 4,-600.00\n")
+        viewModel.sayYes("FLAT 4")
+        val result = viewModel.uiState.value.result!!
+        statements.answerBill.skip("rent", 0, at(15)).getOrThrow()
+        // The page has noticed it by itself
+        viewModel.waitFor { it.work == null && it.result!!.settled.missing.single().doubt == null }
+
+        val saved = statements.save(result.statement, result.settled, isChecked = false)
+        assertThat((saved.exceptionOrNull() as ImportException).failure).isEqualTo(ImportFailure.CHOICE_OUTDATED)
+        assertThat(room.recurring.getById("rent")!!.nextIndex).isEqualTo(1)
+        room.assertBalances("bank" to "990.00")
+    }
+
+    @Test
+    fun `stopping comes too late once everything is written`() = runBlocking<Unit> {
+        val reached = CompletableDeferred<Unit>()
+        val slow = object : ReadingMemory {
+            override suspend fun get(walletId: String): RememberedReading? = null
+            override suspend fun set(walletId: String, reading: RememberedReading) {
+                reached.complete(Unit)
+                delay(200)
+            }
+        }
+        val viewModel = open(memory = slow)
+        viewModel.read("Date,Description,Amount\n2026-01-05,OLD,-10.00\n2026-03-14,SHOP,-60.00\n")
+        viewModel.save()
+        reached.await()
+        viewModel.goBack()
+        assertThat(viewModel.uiState.value.isSaved).isTrue()
+        viewModel.save()
+        assertThat(all().count { it.description == "SHOP" }).isEqualTo(1)
+        viewModel.undo()
+        room.assertBalances("bank" to "990.00")
+    }
+
+    @Test
+    fun `lines in another currency are named, and keep it from being called checked`() = runBlocking<Unit> {
+        wallet()
+        val viewModel = open()
+        val state = viewModel.read("Date,Description,Amount,Currency\n2026-03-02,LIDL,-30.00,USD\n2026-03-04,PAY,500.00,USD\n2026-03-05,MUSEUM,-20.00,EUR\n2026-03-16,RENT,-600.00,USD\n")
+        assertThat(state.result!!.otherCurrencies).containsExactly("EUR", 1)
+        assertThat(state.result.isChecked).isFalse()
+        viewModel.chooseChecked(true)
+        assertThat(viewModel.uiState.value.result!!.isChecked).isTrue()
+    }
+
+    @Test
+    fun `a line dated years ahead is no day until which anything was checked`() = runBlocking<Unit> {
+        wallet()
+        statements.match.now = { at(20) }
+        val state = open().read("Date,Description,Amount\n2026-03-02,LIDL,-30.00\n2026-03-16,RENT,-600.00\n2029-03-16,SLIP,-1.00\n")
+        assertThat(state.result!!.checkedDay).isEqualTo(LocalDays.number(at(16)))
+    }
+
+    @Test
+    fun `half of a transfer makes the wallet no older`() = runBlocking<Unit> {
+        room.addWallet("new", "100.00")
+        save(expense("Tea", "7.00", from = "new", time = at(10)))
+        save(income("From new", "50.00", to = "cash", time = at(8)))
+        val text = "Date,Description,Amount\n2026-03-09,BEFORE,-3.00\n2026-03-10,TEA,-7.00\n2026-03-12,TRANSFER,-50.00\n"
+        val viewModel = open(walletId = "new")
+        val state = viewModel.read(text)
+        assertThat(state.doubtOf("TRANSFER")).isEqualTo(Doubt.OtherHalf("From new"))
+        viewModel.sayYes("TRANSFER")
+        viewModel.saveAll()
+        assertThat(LocalDays.number(room.stored("From new").timestamp)).isEqualTo(LocalDays.number(at(12)))
+        val again = open(walletId = "new").read(text)
+        assertThat(again.result!!.settled.missing).isEmpty()
+        assertThat(again.result.settled.beforeStart.map { it.text }).containsExactly("BEFORE")
+    }
+
+    @Test
+    fun `another account than last time is asked about`() = runBlocking<Unit> {
+        wallet()
+        val first = open()
+        first.read("Date,Description,Amount,Account\n2026-03-02,LIDL,-30.00,DE11\n2026-03-16,RENT,-600.00,DE11\n")
+        first.saveAll()
+        val viewModel = open()
+        val state = viewModel.read("Date,Description,Amount,Account\n2026-03-15,SAVED,60.00,DE22\n2026-03-16,FEE,-1.00,DE22\n")
+        assertThat(state.step).isEqualTo(MatchStep.ACCOUNT)
+        assertThat(state.isOtherAccount).isTrue()
+        viewModel.chooseAccount(FileWallet("DE22", "USD"))
+        assertThat(viewModel.waitFor { it.step == MatchStep.RESULT && it.work == null }.missing()).containsExactly("FEE", "SAVED")
+    }
+
+    @Test
+    fun `the user says which of two plans it is, and the other line gets the other one`() = runBlocking<Unit> {
+        room.recurring.insert(rule("music", "10.00", day = 13).copy(description = "Music"))
+        room.recurring.insert(rule("films", "10.00", day = 18).copy(description = "Films"))
+        val viewModel = open()
+        val state = viewModel.read("Date,Description,Amount\n2026-01-05,OLD,-10.00\n2026-03-14,SHOP ONE,-10.00\n2026-03-17,SHOP TWO,-10.00\n")
+        val music = LineTarget.RuleDate("music", 0)
+        val films = LineTarget.RuleDate("films", 0)
+        fun targets() = viewModel.uiState.value.result!!.settled.let { settled -> settled.missing.associate { it.line.text to settled.targetOf(it.line) } }
+        assertThat(targets()).containsExactly("SHOP ONE", music, "SHOP TWO", films)
+        viewModel.chooseTarget(lineOf(state, "SHOP ONE"), films)
+        viewModel.chooseLine(lineOf(state, "SHOP TWO"), isAdded = true)
+        assertThat(targets()).containsExactly("SHOP ONE", films, "SHOP TWO", music)
+        viewModel.saveAll()
+        statements.addDue(at(19)).getOrThrow()
+        assertThat(all().filter { it.amount.compareTo(BigDecimal.TEN) == 0 && it.id != "old" }).hasSize(2)
     }
 
     // Earlier statements and other wallets

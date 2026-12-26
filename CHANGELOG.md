@@ -19,6 +19,9 @@ What each version means for the people who use the app. The form follows
 - Match a wallet with a file from your bank, as CSV, OFX or QIF. The app finds what is in the wallet, also when the bank has booked it
   some days later, and lists what is missing on either side. Where more than one answer is possible, it asks. The missing ones are added
   after you have seen them, nothing is ever deleted, and "Undo" takes all of it back. The wallet remembers until which day it was checked.
+- A line that is a planned payment, such as rent, a bill, a loan payment or a round of a savings group, is offered as that payment, also when it
+  cost something else than planned, so it isn't booked a second time on its day. The payment of a credit card bill is offered as a transfer to
+  the card, and what another wallet has as income or as an expense can become one transfer.
 - The import reads OFX and QIF files as well.
 - Loans: enter what is left today, and two of the payment, the number of payments and the interest rate. The app works out about when
   the loan is paid off, how much of each payment is interest, and what paying more would change. You can enter the figures of your

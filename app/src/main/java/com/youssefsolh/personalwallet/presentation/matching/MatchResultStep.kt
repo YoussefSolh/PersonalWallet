@@ -66,6 +66,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.categoryDisplayName
 import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatCount
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
+import com.youssefsolh.personalwallet.presentation.ui.common.formatList
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.formatPeriod
 import com.youssefsolh.personalwallet.presentation.ui.common.formatSignedMoney
@@ -130,6 +131,7 @@ internal fun ResultStep(result: MatchResult, fileName: String, actions: MatchAct
             }
         }
         if (settled.beforeStart.isNotEmpty()) item(key = "before") { InPage { BeforeStart(settled.beforeStart.size) } }
+        if (result.otherCurrencies.isNotEmpty()) item(key = "currencies") { InPage { OtherCurrencies(result) } }
         if (result.unreadableCount > 0) item(key = "unreadable") { InPage { Unreadable(result) } }
         item(key = "columns") {
             TextButton(onClick = actions.onChangeColumns, modifier = Modifier.padding(horizontal = 4.dp).heightIn(min = 48.dp)) {
@@ -240,6 +242,7 @@ private fun GroupCard(group: UnclearGroup, statement: Statement, actions: MatchA
         Text(
             text = when {
                 group.reason == UnclearGroup.Reason.OTHER_RATE -> stringResource(R.string.match_question_rate)
+                group.reason == UnclearGroup.Reason.OTHER_AMOUNT -> stringResource(R.string.match_question_amount)
                 group.reason == UnclearGroup.Reason.FOUND_BEFORE -> stringResource(R.string.match_question_before)
                 group.isPair -> stringResource(R.string.match_question_far)
                 else -> stringResource(R.string.match_question_several)
@@ -278,7 +281,7 @@ private fun GroupCard(group: UnclearGroup, statement: Statement, actions: MatchA
                     onClick = { actions.onAnswerGroup(group.key, GroupAnswer(group.lines.map { it.index }.toSet(), group.units.map { it.ids.first() }.toSet())) }
                 ) {
                     Text(
-                        if (group.reason == UnclearGroup.Reason.OTHER_RATE) {
+                        if (group.corrects) {
                             stringResource(R.string.match_same_rate, formatMoney(group.lines.single().change.abs(), unit))
                         } else {
                             stringResource(R.string.match_same)
@@ -362,11 +365,11 @@ private fun MissingRow(missing: MissingLine, result: MatchResult, actions: Match
                     Text(it, style = MaterialTheme.typography.bodyMedium)
                 }
             }
-            // One tap on the likely answer. Marking the line means the same
-            val answer = statement.suggestions[line.index]?.takeIf { it is LineTarget.Planned || it is LineTarget.OtherHalf }
-            if (answer != null && !result.settled.isAdded(missing)) {
+            // One tap on the likely answer
+            val answer = missing.doubt?.answer
+            if (answer != null && !(result.settled.isAdded(missing) && result.settled.targetOf(line) == answer)) {
                 FilledTonalButton(onClick = { actions.onChooseTarget(line.index, answer) }, modifier = Modifier.padding(top = 8.dp)) {
-                    Text(stringResource(if (answer is LineTarget.Planned) R.string.match_planned_yes else R.string.match_half_yes))
+                    Text(stringResource(if (answer is LineTarget.OtherHalf) R.string.match_half_yes else R.string.match_planned_yes))
                 }
             }
             // The round ends of the usual shape would cut off the first letter of a text with two lines
@@ -383,15 +386,27 @@ private fun MissingRow(missing: MissingLine, result: MatchResult, actions: Match
 private fun doubtText(missing: MissingLine, statement: Statement): String? {
     fun dayOf(id: String) = statement.rows[id]?.item?.transaction?.timestamp
     return when (val doubt = missing.doubt) {
-        is Doubt.Planned -> stringResource(R.string.match_doubt_planned, nameOf(doubt.payment, statement), formatDate(noonOf(doubt.payment.day)))
+        is Doubt.Planned -> {
+            val name = nameOf(doubt.payment, statement)
+            val date = formatDate(noonOf(doubt.payment.day))
+            if (doubt.payment.change.compareTo(missing.line.change) == 0) {
+                stringResource(R.string.match_doubt_planned, name, date)
+            } else {
+                stringResource(R.string.match_doubt_planned_other, name, date, formatMoney(doubt.payment.change.abs(), statement.wallet.unit))
+            }
+        }
+        is Doubt.CardBill -> doubt.bill.dueDay?.let { stringResource(R.string.match_doubt_card_due, doubt.bill.cardName, formatDate(noonOf(it))) }
+            ?: stringResource(R.string.match_doubt_card, doubt.bill.cardName)
         is Doubt.OtherHalf -> statement.elsewhere[doubt.entryId]?.let { (wallet, time) ->
             stringResource(R.string.match_doubt_half, wallet.displayName(), formatDate(time))
         }
         is Doubt.OtherWallet -> statement.elsewhere[doubt.entryId]?.let { (wallet, time) ->
             stringResource(R.string.match_doubt_wallet, wallet.displayName(), formatDate(time))
         }
+        is Doubt.SameHere -> dayOf(doubt.entryId)?.let { stringResource(R.string.match_doubt_same, formatDate(it)) }
         is Doubt.OtherDirection -> dayOf(doubt.entryId)?.let { stringResource(R.string.match_doubt_direction, formatDate(it)) }
         is Doubt.Similar -> dayOf(doubt.entryId)?.let { stringResource(R.string.match_doubt_similar, formatDate(it)) }
+        Doubt.CheckedBefore -> stringResource(R.string.match_doubt_checked)
         Doubt.FirstDay -> stringResource(R.string.match_doubt_first_day)
         Doubt.Pending -> stringResource(R.string.match_doubt_pending)
         null -> statement.namedWallets[missing.line.index]?.let { id -> statement.transferWallets.firstOrNull { it.id == id } }
@@ -404,7 +419,7 @@ private fun targetText(target: LineTarget, statement: Statement, isIn: Boolean):
     is LineTarget.Category -> statement.categories.firstOrNull { it.id == target.categoryId }?.displayName() ?: stringResource(R.string.category_unknown)
     is LineTarget.Planned -> stringResource(
         R.string.match_target_planned,
-        statement.match.doubts.values.firstNotNullOfOrNull { (it as? Doubt.Planned)?.payment?.takeIf { payment -> payment.target == target } }
+        statement.match.doubts.values.filterIsInstance<Doubt.Planned>().flatMap { listOf(it.payment) + it.others }.firstOrNull { it.target == target }
             ?.let { nameOf(it, statement) }.orEmpty()
     )
     is LineTarget.OtherHalf -> stringResource(R.string.match_target_half, statement.elsewhere[target.entryId]?.first?.displayName().orEmpty())
@@ -440,8 +455,13 @@ private fun TargetDialog(line: BankLine, statement: Statement, selected: LineTar
             // Where the bank names one of the user's own wallets, that is the likely answer
             if (line.index in statement.namedWallets) transfers + options else options + transfers
         }.let { options ->
-            val likely = statement.suggestions[line.index]?.takeIf { it !is LineTarget.Category } ?: return@let options
-            listOf(Option(likely, targetText(likely, statement, isIn))) + options
+            // A transfer to a card is among the transfers already
+            val doubt = statement.match.doubts[line.index]
+            val likely = listOfNotNull(doubt?.answer?.takeIf { it !is LineTarget.Transfer }) + (doubt as? Doubt.Planned)?.others.orEmpty().map { it.target }
+            likely.map { target ->
+                val payment = (doubt as? Doubt.Planned)?.let { listOf(it.payment) + it.others }?.firstOrNull { it.target == target }
+                Option(target, targetText(target, statement, isIn), detail = payment?.let { formatDate(noonOf(it.day)) })
+            } + options
         },
         selected = selected,
         onSelected = onChosen,
@@ -503,6 +523,14 @@ private fun Fact(label: String, value: String) {
 private fun BeforeStart(count: Int) {
     ImportCard(pluralStringResource(R.plurals.match_before_title, count, formatCount(count))) {
         Text(stringResource(R.string.match_before_message))
+    }
+}
+
+@Composable
+private fun OtherCurrencies(result: MatchResult) {
+    val count = result.otherCurrencies.values.sum()
+    ImportCard(pluralStringResource(R.plurals.match_currency_title, count, formatCount(count), formatList(result.otherCurrencies.keys.toList()))) {
+        Text(stringResource(R.string.match_currency_message, result.statement.wallet.currency))
     }
 }
 

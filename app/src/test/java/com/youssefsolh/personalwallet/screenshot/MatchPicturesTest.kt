@@ -27,15 +27,15 @@ class MatchPicturesTest : ScreenPictures() {
     fun accounts() = capture("match_accounts") { Match(MatchSamples.accounts) }
 
     @Test
-    @Config(qualifiers = "+h2700dp")
+    @Config(qualifiers = "+h2850dp")
     fun result() = capture("match_result") { Match(MatchSamples.result) }
 
     @Test
-    @Config(qualifiers = "+h2700dp")
+    @Config(qualifiers = "+h2850dp")
     fun `result in Arabic`() = captureArabic("match_result") { Match(MatchSamples.result) }
 
     @Test
-    @Config(qualifiers = "+h4600dp")
+    @Config(qualifiers = "+h4900dp")
     fun `result in large text`() = captureLargeText("match_result") { Match(MatchSamples.result) }
 
     @Test
@@ -43,15 +43,15 @@ class MatchPicturesTest : ScreenPictures() {
     fun `result on a tablet`() = capture("match_tablet") { Match(MatchSamples.result) }
 
     @Test
-    @Config(qualifiers = "+h1900dp")
+    @Config(qualifiers = "+h2300dp")
     fun `planned payments`() = capture("match_planned") { Match(MatchSamples.planned) }
 
     @Test
-    @Config(qualifiers = "+h1900dp")
+    @Config(qualifiers = "+h2300dp")
     fun `planned payments in Arabic`() = captureArabic("match_planned") { Match(MatchSamples.planned) }
 
     @Test
-    @Config(qualifiers = "+h3000dp")
+    @Config(qualifiers = "+h3700dp")
     fun `planned payments in large text`() = captureLargeText("match_planned") { Match(MatchSamples.planned) }
 
     @Test

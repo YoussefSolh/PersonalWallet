@@ -37,6 +37,20 @@
     <string name="match_question_rate">Nearly the same amount. Is it the same at the exchange rate of the bank?</string>
     <!-- %1$s: the name of a payment, %2$s: a date -->
     <string name="match_doubt_planned">“%1$s” is planned for %2$s with the same amount.</string>
+    <!-- %1$s: the name of a payment, %2$s: a date, %3$s: the amount that was planned -->
+    <string name="match_doubt_planned_other">“%1$s” is planned for %2$s with %3$s. Is it this payment?</string>
+    <!-- %1$s: a credit card -->
+    <string name="match_doubt_card">This may be the payment of your card “%1$s”.</string>
+    <!-- %1$s: a credit card, %2$s: a date -->
+    <string name="match_doubt_card_due">This may be the payment of your card “%1$s”, due on %2$s.</string>
+    <!-- The app has booked a planned payment on its day -->
+    <string name="match_question_amount">This was entered with the planned amount. Is it the same payment?</string>
+    <string name="match_doubt_checked">This is from the time that you have already checked.</string>
+    <string name="match_account_other">The last file for this wallet was about another account.</string>
+    <!-- %1$s: a currency code -->
+    <string name="match_currency_message">This wallet is in %1$s, so they are not compared here.</string>
+    <!-- %1$s: a date -->
+    <string name="match_doubt_same">The same amount of %1$s is here and was not found at the bank. Maybe it is this one.</string>
     <!-- A button. The planned payment then counts as paid -->
     <string name="match_planned_yes">This is that payment</string>
     <!-- %1$s: the name of a payment -->
@@ -89,6 +103,11 @@
     <!-- %1$s: a date -->
     <string name="match_checked_title">Checked up to %1$s</string>
     <string name="match_checked_hint">The wallet remembers this day, so you know where to go on next time.</string>
+    <!-- %1$s: how many, %2$s: currency codes -->
+    <plurals name="match_currency_title">
+        <item quantity="one">%1$s line in %2$s was left out</item>
+        <item quantity="other">%1$s lines in %2$s were left out</item>
+    </plurals>
     <!-- Counts are written in the language already -->
     <plurals name="match_saved_added">
         <item quantity="one">Statement matched, %1$d transaction added</item>

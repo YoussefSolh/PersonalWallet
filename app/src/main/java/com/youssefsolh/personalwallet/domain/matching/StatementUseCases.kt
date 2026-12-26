@@ -45,6 +45,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
@@ -74,8 +75,10 @@ class Statement(
     val statedBalance: BigDecimal?,
     /** What was spent seems to have no minus in this file, and what came in one. */
     val seemsReversed: Boolean,
-    /** The last day with a line that the bank has booked. */
-    private val lastBookedDay: Long?
+    /** The last day with a line that the bank has booked, and never one that is still to come. */
+    private val lastBookedDay: Long?,
+    /** The day the wallet began. */
+    val startDay: Long? = null
 ) {
     /** Until when [wallet] would be checked with this statement, or null when it is checked that far already. */
     fun newCheckedDay(wallet: Wallet = this.wallet): Long? = lastBookedDay?.takeIf { day -> wallet.checkedUntil.let { it == null || it < day } }
@@ -101,8 +104,13 @@ class MatchStatementUseCase @Inject constructor(
     private val groups: BankGroups,
     private val openPayments: OpenPayments
 ) {
-    /** Tells each time that something about the transactions of the wallet has changed. */
-    suspend fun changes(walletId: String): Flow<Any> = transactionRepository.amounts(TransactionFilter(walletId = walletId)).distinctUntilChanged().drop(1)
+    /** The time of day, so tests can set it. */
+    internal var now: () -> Long = System::currentTimeMillis
+
+    /** Tells each time that something about the transactions of the wallet, or about what is planned, has changed. */
+    suspend fun changes(walletId: String): Flow<Any> =
+        combine(transactionRepository.amounts(TransactionFilter(walletId = walletId)), openPayments.observe()) { amounts, planned -> amounts to planned }
+            .distinctUntilChanged().drop(1)
 
     /** The lines of [account] in the file. Null when the wallet is gone, or when the file has nothing about that account. */
     suspend operator fun invoke(walletId: String, content: FileContent, account: FileWallet): Statement? {
@@ -130,7 +138,10 @@ class MatchStatementUseCase @Inject constructor(
         val rows = listTransactions(TransactionFilter(walletId = walletId, start = start, end = end)).first().rows
         // A bill shared with friends is one row, and several transactions
         val single = rows.flatMap { listOf(it) + it.sharing?.lentRows.orEmpty() }
-        val own = single.map { it.toOwnEntry(wallet) }
+        val categories = categoryRepository.getAllCategoriesIncludingDeleted().first()
+        val namesOf = CategoryNames(categories, categoryNames.get())
+        val rules = openPayments.bookedBy(wallet, single.map { it.item.transaction }, start)
+        val own = single.map { row -> row.toOwnEntry(wallet, rules[row.id]?.let { BookedBy(it.id, namesOf(it.categoryId)) }) }
         val togetherAtBank = groups.of(single.map { it.item.transaction })
         val sameCurrency = wallets.filter { it.id != walletId && it.currency == wallet.currency }.associateBy { it.id }
         val places = HashMap<String, Pair<Wallet, Long>>()
@@ -154,10 +165,11 @@ class MatchStatementUseCase @Inject constructor(
         // What it began with was entered on the day it was created. Transactions from before that day came with an import
         val beginning = transactionRepository.amounts(TransactionFilter(walletId = walletId)).first()
         val startDay = LocalDays.number(minOf(wallet.createdAt, beginning.minOfOrNull { it.timestamp } ?: Long.MAX_VALUE))
-        val planned = openPayments.of(wallet, lastDay + StatementMatcher.DAYS_AROUND)
-        val match = StatementMatcher(lines, own, togetherAtBank, elsewhere, startDay, foreign, planned, wallet.checkedUntil, onStep).match()
+        val planned = openPayments.of(wallet, lastDay + StatementMatcher.DAYS_AROUND, namesOf::invoke)
+        val match = StatementMatcher(
+            lines, own, togetherAtBank, elsewhere, startDay, foreign, planned, wallet.checkedUntil, openPayments.cardBills(wallet, lastDay), onStep
+        ).match()
 
-        val categories = categoryRepository.getAllCategoriesIncludingDeleted().first()
         // Everything that may still turn out to be missing
         val open = match.missing.map { it.line } + match.unclear.flatMap { it.lines }
         val past = if (open.isEmpty()) emptyList() else TYPES.flatMap { history.descriptions(it) }
@@ -171,11 +183,9 @@ class MatchStatementUseCase @Inject constructor(
             rows = rows.associateBy { it.id },
             suggestions = open.associate { line ->
                 // Whoever marks such a line means the likely answer, and an ordinary entry next to it would count twice
-                line.index to when (val doubt = match.doubts[line.index]) {
-                    is Doubt.Planned -> doubt.payment.target
-                    is Doubt.OtherHalf -> LineTarget.OtherHalf(doubt.entryId)
-                    else -> LineTarget.Category(suggested.of(line, entries.getValue(line.index).category))
-                }
+                val doubt = match.doubts[line.index]
+                val answer = doubt?.answer?.takeUnless { doubt is Doubt.Planned && !doubt.isLikely }
+                line.index to (answer ?: LineTarget.Category(suggested.of(line, entries.getValue(line.index).category)))
             },
             namedWallets = namedWallets(open, transferWallets, onStep),
             elsewhere = places,
@@ -186,7 +196,8 @@ class MatchStatementUseCase @Inject constructor(
             balanceAtEnd = wallet.balance - afterwards,
             statedBalance = content.balances[account],
             seemsReversed = StatementMatcher.areSignsReversed(lines, own, togetherAtBank, onStep),
-            lastBookedDay = lines.filter { !it.isPending }.maxOfOrNull { it.day }
+            lastBookedDay = LocalDays.number(now()).let { today -> lines.filter { !it.isPending && it.day <= today }.maxOfOrNull { it.day } },
+            startDay = startDay
         )
     }
 
@@ -195,7 +206,7 @@ class MatchStatementUseCase @Inject constructor(
         it.parts.isEmpty() && it.sharedTotal == null && it.relatedTransactionId == null && it.categoryId !in SystemCategories.ids && !transactionRepository.isInterestOfLoan(id)
     } == true
 
-    private fun ListedTransaction.toOwnEntry(wallet: Wallet) = OwnEntry(
+    private fun ListedTransaction.toOwnEntry(wallet: Wallet, bookedBy: BookedBy?) = OwnEntry(
         id = id,
         day = LocalDays.number(item.transaction.timestamp),
         change = if (item.isIncoming) item.amountInWallet else item.amountInWallet.negate(),
@@ -206,7 +217,8 @@ class MatchStatementUseCase @Inject constructor(
             it.parts.isNotEmpty() || it.sharedTotal != null || it.isDebt || it.relatedTransactionId != null || it.categoryId in SystemCategories.ids - SystemCategories.plainTransferIds ||
                 it.type == TransactionType.TRANSFER && !item.isIncoming
         },
-        isTicked = item.transaction.isChecked && item.transaction.type != TransactionType.TRANSFER
+        isTicked = item.transaction.isChecked && item.transaction.type != TransactionType.TRANSFER,
+        bookedBy = bookedBy
     )
 
     private fun namedWallets(lines: List<BankLine>, wallets: List<Wallet>, onStep: () -> Unit): Map<Int, String> {
@@ -313,7 +325,7 @@ class SaveStatementUseCase @Inject constructor(
                         if (!addition.line.isPending) answeredIds += ids
                         answered += payment
                     }
-                    is LineTarget.OtherHalf -> halves += makeTransfer(target.entryId, addition.line, walletId)
+                    is LineTarget.OtherHalf -> halves += makeTransfer(target.entryId, addition.line, entry.time, statement)
                     is LineTarget.Category, is LineTarget.Transfer ->
                         added += transactionOf(addition, entry, statement).also { addTransaction(it).getOrThrow() }.id
                 }
@@ -347,7 +359,8 @@ class SaveStatementUseCase @Inject constructor(
     }
 
     /** Turns what the other wallet has into the transfer that it was half of. Returns it as it was before. */
-    private suspend fun makeTransfer(entryId: String, line: BankLine, walletId: String): Transaction {
+    private suspend fun makeTransfer(entryId: String, line: BankLine, time: Long, statement: Statement): Transaction {
+        val walletId = statement.wallet.id
         val stored = transactionRepository.getTransactionById(entryId) ?: throw ImportException(ImportFailure.CHOICE_OUTDATED)
         val otherId = if (stored.type == TransactionType.INCOME) stored.toWalletId else stored.fromWalletId
         // Changed meanwhile: then it is no longer the other half
@@ -359,7 +372,9 @@ class SaveStatementUseCase @Inject constructor(
             categoryId = SystemCategories.TRANSFER,
             fromWalletId = if (stored.type == TransactionType.INCOME) walletId else otherId,
             toWalletId = if (stored.type == TransactionType.INCOME) otherId else walletId,
-            debitCardId = null
+            debitCardId = null,
+            // It must not make this wallet older than it is: what the bank had before would seem to be missing then
+            timestamp = if (statement.startDay != null && LocalDays.number(stored.timestamp) < statement.startDay) time else stored.timestamp
         )
         updateTransaction(stored, transfer).getOrThrow()
         return stored

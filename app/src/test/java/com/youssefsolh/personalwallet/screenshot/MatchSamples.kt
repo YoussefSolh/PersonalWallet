@@ -6,9 +6,9 @@ import com.youssefsolh.personalwallet.domain.importing.FileWallet
 import com.youssefsolh.personalwallet.domain.importing.RowProblem
 import com.youssefsolh.personalwallet.domain.importing.UnreadableRow
 import com.youssefsolh.personalwallet.domain.matching.BankLine
-import com.youssefsolh.personalwallet.domain.matching.Doubt
 import com.youssefsolh.personalwallet.domain.matching.LineAnswer
 import com.youssefsolh.personalwallet.domain.matching.LineTarget
+import com.youssefsolh.personalwallet.domain.matching.OpenCardBill
 import com.youssefsolh.personalwallet.domain.matching.OpenPayment
 import com.youssefsolh.personalwallet.domain.matching.OwnEntry
 import com.youssefsolh.personalwallet.domain.matching.Statement
@@ -40,11 +40,11 @@ object MatchSamples {
     private class Own(val id: String, val day: Int, val amount: String, val text: String, val category: String, val isConverted: Boolean = false)
 
     private fun statement(lines: List<BankLine>, own: List<Own>, stated: String?, atEnd: String, elsewhere: List<OwnEntry> = emptyList(), startDay: Long? = null, planned: List<OpenPayment> = emptyList(),
-        checkedUntil: Long? = null, tickedIds: Set<String> = emptySet()
+        checkedUntil: Long? = null, tickedIds: Set<String> = emptySet(), cardBills: List<OpenCardBill> = emptyList()
     ): Statement {
         val rows = own.map(::row).associateBy { it.id }
         val entries = own.map { OwnEntry(it.id, march + it.day - 1, BigDecimal(it.amount), it.text, isConverted = it.isConverted, isTicked = it.id in tickedIds) }
-        val match = StatementMatcher(lines, entries, elsewhere = elsewhere, startDay = startDay, planned = planned, checkedUntil = checkedUntil).match()
+        val match = StatementMatcher(lines, entries, elsewhere = elsewhere, startDay = startDay, planned = planned, checkedUntil = checkedUntil, cardBills = cardBills).match()
         return Statement(
             wallet = wallet,
             entries = lines.associate { line ->
@@ -56,21 +56,19 @@ object MatchSamples {
             match = match,
             rows = rows,
             suggestions = lines.associate { line ->
-                line.index to when (val doubt = match.doubts[line.index]) {
-                    is Doubt.Planned -> doubt.payment.target
-                    is Doubt.OtherHalf -> LineTarget.OtherHalf(doubt.entryId)
-                    else -> LineTarget.Category(
+                line.index to (
+                    match.doubts[line.index]?.answer ?: LineTarget.Category(
                         when {
                             "BAKERY" in line.text -> "expense_coffee"
                             line.change.signum() > 0 -> "income_other"
                             else -> "expense_other"
                         }
                     )
-                }
+                )
             },
             namedWallets = lines.filter { "SAVINGS" in it.text }.associate { it.index to others.first().id },
             elsewhere = elsewhere.associate { it.id to (others.last() to LocalDays.start(it.day, utc)) },
-            transferWallets = others,
+            transferWallets = others + SampleData.wallets.first().copy(id = "card", name = "Gold card"),
             categories = categories,
             firstDay = lines.minOf { it.day },
             lastDay = lines.maxOf { it.day },
@@ -125,7 +123,7 @@ object MatchSamples {
         statement(
             lines, own, stated = "2100.00", atEnd = "2450.75", elsewhere = listOf(OwnEntry("book", march + 12, BigDecimal("-40.00"), "Book")), startDay = march + 1
         ),
-        unreadable = listOf(UnreadableRow(14, RowProblem.BAD_DATE, "Closing balance · 2,100.00")), unreadableCount = 1
+        unreadable = listOf(UnreadableRow(14, RowProblem.BAD_DATE, "Closing balance · 2,100.00")), unreadableCount = 1, otherCurrencies = mapOf("EUR" to 2)
     )
 
     private fun shown(result: MatchResult) = MatchUiState(
@@ -148,16 +146,18 @@ object MatchSamples {
             statement(
                 listOf(
                     line(0, 14, "-1150.00", "STANDING ORDER HARBOUR HOMES"), line(1, 12, "-34.90", "STREAMING CO"), line(2, 11, "-200.00", "ONLINE TRANSFER 0815"),
-                    line(3, 6, "-2.90", "CITY TRANSPORT")
+                    line(3, 6, "-2.90", "CITY TRANSPORT"), line(4, 10, "-91.35", "CITY ELECTRICITY 4711"), line(5, 9, "-523.10", "DIRECT DEBIT 88")
                 ),
                 listOf(Own("bus", 4, "-2.90", "Bus ticket", "expense_transport")),
                 stated = null, atEnd = "2450.75",
                 elsewhere = listOf(OwnEntry("half", march + 10, BigDecimal("200.00"), "From the bank", canBeHalf = true)),
                 planned = listOf(
                     OpenPayment(LineTarget.RuleDate("rent", 3), march + 15, BigDecimal("-1150.00"), "Rent"),
+                    OpenPayment(LineTarget.RuleDate("power", 3), march + 11, BigDecimal("-80.00"), "Electricity"),
                     OpenPayment(LineTarget.RuleDate("film", 9), march + 11, BigDecimal("-34.90"), "Films")
                 ),
-                tickedIds = setOf("bus")
+                tickedIds = setOf("bus"),
+                cardBills = listOf(OpenCardBill("card", "Gold card", march..march + 25, listOf(BigDecimal("523.10")), dueDay = march + 11))
             ),
             answers = StatementAnswers(lines = mapOf(1 to LineAnswer(isAdded = true)))
         )

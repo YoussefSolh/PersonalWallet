@@ -25,6 +25,7 @@ import com.youssefsolh.personalwallet.domain.matching.MatchStatementUseCase
 import com.youssefsolh.personalwallet.domain.matching.ReadingMemory
 import com.youssefsolh.personalwallet.domain.matching.RememberedReading
 import com.youssefsolh.personalwallet.domain.matching.SaveStatementUseCase
+import com.youssefsolh.personalwallet.domain.matching.SavedStatement
 import com.youssefsolh.personalwallet.domain.matching.StatementAnswers
 import com.youssefsolh.personalwallet.domain.matching.UndoStatementUseCase
 import com.youssefsolh.personalwallet.domain.matching.accounts
@@ -45,6 +46,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -242,10 +244,14 @@ class MatchViewModel @Inject constructor(
         val wallet = _uiState.value.wallet ?: return null
         val possible = accounts.keys.filter { it.currency == wallet.currency }
         return possible.firstOrNull { it == current.account }
-            ?: possible.singleOrNull()
+            ?: possible.singleOrNull()?.takeUnless { isOtherAccount(it, current) }
             ?: possible.singleOrNull { it.name.hashCode() == current.accountBefore }
             ?: possible.singleOrNull { it.name.isNotEmpty() && it.name.fold() == wallet.name.fold() }
     }
+
+    /** The last statement of this wallet was about an account with another name. */
+    private fun isOtherAccount(account: FileWallet, current: Task): Boolean =
+        current.accountBefore != null && account.name.isNotEmpty() && account.name.hashCode() != current.accountBefore
 
     // The result
 
@@ -270,7 +276,9 @@ class MatchViewModel @Inject constructor(
                 val inFile = accounts.keys.map { it.currency }.distinct().take(SHOWN_CODES).joinToString(", ")
                 _uiState.update { it.copy(message = uiText(R.string.match_other_currency, inFile, currency.orEmpty())) }
             } else {
-                _uiState.update { it.copy(step = MatchStep.ACCOUNT, accounts = possible) }
+                _uiState.update { 
+                    it.copy(step = MatchStep.ACCOUNT, accounts = possible, isOtherAccount = possible.keys.all { account -> isOtherAccount(account, current) })
+                }
             }
             return
         }
@@ -296,7 +304,10 @@ class MatchViewModel @Inject constructor(
             it.copy(
                 step = MatchStep.RESULT,
                 wallet = statement.wallet,
-                result = MatchResult(statement, latest.answers, read.unreadable, read.unreadableCount)
+                result = MatchResult(
+                    statement, latest.answers, read.unreadable, read.unreadableCount,
+                    otherCurrencies = accounts.filterKeys { it.name == account.name && it.currency != account.currency }.mapKeys { it.key.currency }
+                )
             )
         }
     }
@@ -313,7 +324,11 @@ class MatchViewModel @Inject constructor(
         answer { it.copy(lines = it.lines + (line to (it.lines[line] ?: LineAnswer()).copy(isAdded = isAdded))) }
 
     /** Whoever says what a line is wants to have it. */
-    fun chooseTarget(line: Int, target: LineTarget) = answer { it.copy(lines = it.lines + (line to LineAnswer(isAdded = true, target = target))) }
+    fun chooseTarget(line: Int, target: LineTarget) = answer { answers ->
+        // A payment is made once, so another line that was called the same is open again
+        val others = if (target is LineTarget.Planned || target is LineTarget.OtherHalf) answers.lines.filterValues { it.target != target } else answers.lines
+        answers.copy(lines = others + (line to LineAnswer(isAdded = true, target = target)))
+    }
 
     fun answerGroup(key: String, answer: GroupAnswer) = answer { it.copy(groups = it.groups + (key to answer)) }
 
@@ -331,30 +346,42 @@ class MatchViewModel @Inject constructor(
         val result = state.result ?: return
         if (state.work != null || state.isSaved) return
         work(MatchWork.SAVING) {
-            val saved = saveStatement(result.statement, result.settled, result.isChecked, ::publish)
+            val page = coroutineContext
+            // Once it is written it is written: stopping can only come before that, between two lines
+            val saved = withContext(NonCancellable) {
+                saveStatement(result.statement, result.settled, result.isChecked) { step ->
+                    page.ensureActive()
+                    publish(step)
+                }.onSuccess(::finish)
+            }
             if ((saved.exceptionOrNull() as? ImportException)?.failure == ImportFailure.CHOICE_OUTDATED) {
                 showResult()
                 _uiState.update { it.copy(message = uiText(R.string.match_outdated)) }
                 return@work
             }
-            val done = saved.getOrThrow()
-            remember(result.statement.wallet.id)
-            choreSignal.onFinished()
-            savedEntries.announce(
-                if (done.addedCount == 0) uiText(R.string.match_saved) else UiText.Counted(R.plurals.match_saved_added, done.addedCount),
-                Undo { undoStatement(done).onSuccess { choreSignal.onFinished() }.isSuccess }
-            )
-            forgetFile()
-            _uiState.update { it.copy(isSaved = true) }
+            saved.getOrThrow()
         }
     }
 
-    private suspend fun remember(walletId: String) {
-        val current = task ?: return
+    /** The way back is there before anything else can go wrong. */
+    private fun finish(done: SavedStatement) {
+        savedEntries.announce(
+            if (done.addedCount == 0) uiText(R.string.match_saved) else UiText.Counted(R.plurals.match_saved_added, done.addedCount),
+            Undo { undoStatement(done).onSuccess { choreSignal.onFinished() }.isSuccess }
+        )
+        choreSignal.onFinished()
+        val finished = task
+        val columnNames = finished?.reading?.let { file?.columnNames(it) }.orEmpty()
+        forgetFile()
+        _uiState.update { it.copy(isSaved = true) }
+        if (finished != null) viewModelScope.launch(NonCancellable) { remember(done.walletId, finished, columnNames) }
+    }
+
+    private suspend fun remember(walletId: String, current: Task, columnNames: List<String>) {
         val reading = current.reading ?: return
         // Not worth a message: the next time the app asks once more
         resultOf {
-            RememberedReading.of(reading, file?.columnNames(reading).orEmpty(), current.account?.name?.ifEmpty { null })?.let { memory.set(walletId, it) }
+            RememberedReading.of(reading, columnNames, current.account?.name?.ifEmpty { null })?.let { memory.set(walletId, it) }
         }.onFailure { Log.w(TAG, "The columns can't be remembered", it) }
     }
 
@@ -363,6 +390,8 @@ class MatchViewModel @Inject constructor(
     fun goBack() {
         val state = _uiState.value
         when {
+            // The page is about to close by itself
+            state.isSaved -> Unit
             state.work != null -> stop()
             state.step == MatchStep.RESULT && state.accounts.size > 1 -> _uiState.update { it.copy(step = MatchStep.ACCOUNT) }
             else -> startOver()
@@ -372,6 +401,8 @@ class MatchViewModel @Inject constructor(
     /** Stops reading or saving. Nothing has been changed then. */
     fun stop() {
         job?.cancel()
+        // What was written until then is taken back first. Or it was all written, and then the page closes
+        if (_uiState.value.work == MatchWork.SAVING) return
         _uiState.update { it.copy(work = null, progress = null) }
         if (_uiState.value.step == MatchStep.START) forgetFile()
     }
@@ -400,6 +431,7 @@ class MatchViewModel @Inject constructor(
                 block()
                 null
             } catch (e: CancellationException) {
+                if (kind == MatchWork.SAVING) _uiState.update { it.copy(work = null, progress = null) }
                 throw e
             } catch (e: OutOfMemoryError) {
                 ImportFailure.TOO_LARGE.message()
