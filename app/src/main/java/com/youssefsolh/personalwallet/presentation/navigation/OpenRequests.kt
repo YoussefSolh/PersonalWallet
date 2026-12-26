@@ -8,6 +8,8 @@ import com.youssefsolh.personalwallet.presentation.cards.PayCardRoute
 import com.youssefsolh.personalwallet.presentation.left.LeftRoute
 import com.youssefsolh.personalwallet.presentation.planning.BillRoute
 import com.youssefsolh.personalwallet.presentation.planning.BillsLaterRoute
+import com.youssefsolh.personalwallet.presentation.shortfall.ShortfallsRoute
+import com.youssefsolh.personalwallet.presentation.subscriptions.SubscriptionsRoute
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -39,6 +41,10 @@ enum class OutsideScreen(val route: (id: String?) -> Any?) {
     /** Where the widgets with what is left until pay day and with the budgets lead. */
     LEFT({ LeftRoute }),
     BUDGETS({ BudgetsRoute }),
+
+    /** Where money runs short, and the subscriptions, for the end of a free trial. */
+    RUNS_SHORT({ ShortfallsRoute }),
+    SUBSCRIPTIONS({ SubscriptionsRoute }),
 
     /** One wallet, for the bill of a credit card. */
     WALLET({ id -> id?.let { WalletDetailRoute(it) } }),

@@ -26,6 +26,7 @@ class LeftWithCardsTest {
             is PlannedMoney.Source.Rule -> source.rule.id
             is PlannedMoney.Source.Entry -> "entry"
             is PlannedMoney.Source.Debt -> source.debt.person
+            is PlannedMoney.Source.Item -> source.item.name
         }
         "$name ${java.time.LocalDate.ofEpochDay(planned.days.first())} ${planned.amount.stripTrailingZeros().toPlainString()}"
     }

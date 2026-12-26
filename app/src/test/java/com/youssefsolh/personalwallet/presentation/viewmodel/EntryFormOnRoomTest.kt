@@ -10,7 +10,10 @@ import com.youssefsolh.personalwallet.data.exporting.ExportFolder
 import com.youssefsolh.personalwallet.data.exporting.ExportRepositoryImpl
 import com.youssefsolh.personalwallet.data.exporting.Spreadsheet
 import com.youssefsolh.personalwallet.data.exporting.TablesExporter
+import com.youssefsolh.personalwallet.data.repository.BelongingRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.BudgetRepositoryImpl
+import com.youssefsolh.personalwallet.data.repository.CircleRepositoryImpl
+import com.youssefsolh.personalwallet.data.repository.LoanRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.PersonDebtRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.TagRepositoryImpl
 import com.youssefsolh.personalwallet.domain.exporting.ExportChoice
@@ -470,7 +473,10 @@ class EntryFormOnRoomTest {
             folder,
             ExportEverythingUseCase(
                 exported, room.categories, room.currencies, BudgetRepositoryImpl(room.database.budgetDao(), room.owner, room.runner), room.recurring,
-                PersonDebtRepositoryImpl(room.database.personDebtDao(), room.owner, room.runner), photosOf(), room.debitCards, room.runner
+                PersonDebtRepositoryImpl(room.database.personDebtDao(), room.owner, room.runner), photosOf(), room.debitCards,
+                CircleRepositoryImpl(room.database.savingsCircleDao(), room.owner, room.runner),
+                LoanRepositoryImpl(room.database.loanDao(), room.owner, room.runner),
+                BelongingRepositoryImpl(room.database.belongingDao(), room.owner, room.runner), room.runner
             )
         ) { TranslatedExportWords(context) }
         suspend fun table(): List<Map<String, String>> {

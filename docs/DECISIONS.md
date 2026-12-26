@@ -113,6 +113,27 @@ fine, but it should be made on purpose.
   part becomes the user's own, and what the user doesn't have to pay back any more was no expense. What has been paid back stays. The question before it says so.
 - **Deleting the wallet leaves the debts**, because the friends still owe the money. They are ordinary debts from then on.
 - **A bank has one line of 60.00.** So a tick on the expense is a tick on what was lent with it, and an import compares the whole amount.
+- **In a list a bill is one row**, as at the bank: all that has left the wallet, and next to it the user's own part. So the day's total is
+  still what the rows add up to. Where a list is about one category, or finds only one of the transactions, each stands for itself.
+
+## Records for circles, loans, belongings and shared bills
+
+- **Every movement of the user's own money is an ordinary transaction**, whatever it is for. A savings circle, a loan and a debt
+  only name theirs. So a balance is always what its transactions make of it, and nothing has to be kept in step.
+- **What comes back is not spent, and what is owed is not earned.** Money paid into a circle and its pot, the money of a loan and
+  paying it back have categories of their own, which reports and budgets leave out. The interest of a loan is spent.
+- **These transactions change only where they were made.** The list doesn't change or delete them, or put them back, because the
+  circle or the loan would then say something else. The interest has an ordinary category and is protected all the same.
+- **Deleting a wallet leaves the payments.** Its transactions go, but what was paid was paid.
+- **A deleted circle, loan or belonging is kept for 30 days** with all that is below it, and then goes for good. The debts of a
+  shared bill go and come back with it. Once the bill is deleted for good, they are too.
+- **A restore keeps a payment whose transaction is missing**, without the link. What belongs to a circle, a loan or a belonging that
+  is not in the backup is left out. A recurring payment for a loan that is not there goes on as an ordinary expense.
+- **Bills with friends and payments may be 200,000 in a backup**, not 10,000 as other records: a few every week come to that many
+  in some years, and a backup must never fail because somebody uses the app a lot.
+- **In the export they are tables of their own**, only for those who have any. In the table of transactions their money counts as
+  "Debt", because that is neither income nor spending either, and the category says what it was.
+- **An export of some wallets has no belongings**, because they are in none.
 
 ## A clock that may be wrong
 
@@ -308,6 +329,51 @@ fine, but it should be made on purpose.
 - **Overdue money from others is not counted.** Overdue debts of the user are, today.
 - **The lowest point is that of the ends of months.** A low between two of them is what "Left until pay day" is for.
 - **It never sounds certain:** amounts are "about", the line is dashed, and there is no advice.
+
+## Before money runs short
+
+- **Only plans count**, never an estimate: recurring transactions, salaries and transfers included, bills of cards, debts the
+  user has to pay back by a day, entries for a later day, and what other parts of the app have planned. A warning that
+  turns out wrong is worse than none, because the next one is not believed. The page says that everyday spending is not in it.
+- **A day is looked at when it is over.** Salary and rent on one day are no shortfall. It looks 35 days ahead, from one salary to
+  the one after the next.
+- **It is about falling below zero, or below what the user wants to keep in the account**, after there was enough. An account that is below zero
+  already is not told of again. Below zero is worse: when both come, that is what is told.
+- **What waits for an answer counts for a week**, in both directions, and of a bill only its last date. After that it was most likely paid and
+  not entered, and it must not warn for ever. The same holds for the bill of a card and for a debt.
+- **What others owe the user does not count.** The page names it.
+- **All everyday money together is only told of when the accounts don't say it already**, on the same days and with no less.
+- **Which account pays a card or a debt is not known**, so they count against all everyday money of their currency together. With a
+  single account it is that one. A currency without everyday money is paid from that of the default currency, about.
+- **A card without a due day does not count**, because no day could be named.
+- **Cash is not looked at by itself**, unless it is all there is: it is filled up without a plan. It is part of the everyday money.
+- **Nothing is said about a wallet that has never held anything**: nobody has entered what is in it.
+- **Income that is not planned makes it doubtful.** When enough money that is in no plan came in at this time in both of the last two months, the
+  app can't know that anything is missing. Then it is only behind the bell and on the page, which say why, and neither on Home nor in a notification.
+- **Told once.** Everyday spending moves the day, so up to seven days earlier or later is the same event. It is another one when it moves further, when an account that should only
+  get low falls below zero, or when it comes back after more than a week. Somebody who has cleared it in the app is not told on the phone.
+- **What the app has added this morning still counts as to come**, so that the rent that empties the account is told of on that day at the latest.
+- **After three months without the app nothing is said**, as nothing is booked then either.
+- **Its switch begins like the one for low balances**: whoever has turned that off wants to hear of neither. It is for the phone; the app shows it anyway.
+- **It never says what to do.**
+- **One place for all plans:** a part of the app that plans payments of its own adds a `PlannedSource`. From then on they count in
+  the twelve months, in what is left until pay day and here. What a recurring transaction books must not be named there again.
+
+## Subscriptions
+
+- **A mark on a recurring expense, and nothing else.** Only the user sets it. The app suggests by category and by words, asks once for
+  each, and remembers a no on this phone. Purchases in instalments and paying back a loan can't be one.
+- **The cost is what the repetition adds up to**: 365 days, 52 or 26 weeks, 12 months. A month is a twelfth of the year. During a free trial the price
+  after it counts, because that is what it will cost. Paused and ended ones cost nothing.
+- **Another amount is a new price.** A bill that is no subscription costs something else every time, and its usual amount stays. The form says so
+  before it is saved, and undoing takes the price back as well.
+- **What the app has added by itself, and the user has corrected**, is offered as the new price. The entry does not know its rule, so this
+  needs a description and only one entry that fits.
+- **Only a price that was paid is noted as the old one.** Correcting a slip is no change, going back to the old price removes the note, and an
+  account in another currency starts without one.
+- **"Cancelled" ends the rule and keeps it**, with all that was booked. Its form takes that back at any time.
+- **The end of a free trial is told of once, from three days before**, also when it was entered late. It goes with the switch for bills.
+- **The Planning tab shows the line only to whoever has one** or something that looks like one. The switch is in the form of every recurring expense.
 
 ## Two exchange rates
 

@@ -88,11 +88,11 @@ class RoomDataTest {
     private val debts = PersonDebtRepositoryImpl(database.personDebtDao(), owner, runner)
     private val userData = UserDataRepositoryImpl(
         database.walletDao(), database.transactionDao(), database.categoryDao(), database.currencyDao(),
-        database.budgetDao(), database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), database.debitCardDao(), database.ownerDao()
+        database.budgetDao(), database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), database.debitCardDao(), database.savingsCircleDao(), database.loanDao(), database.belongingDao(), database.ownerDao()
     )
     private val backups = BackupRepositoryImpl(
         database.walletDao(), database.transactionDao(), database.categoryDao(), database.currencyDao(),
-        database.budgetDao(), database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), database.debitCardDao(),
+        database.budgetDao(), database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), database.debitCardDao(), database.savingsCircleDao(), database.loanDao(), database.belongingDao(),
         userData, mockk(), mockk(), owner, runner, times, FakeReminderStore()
     )
 

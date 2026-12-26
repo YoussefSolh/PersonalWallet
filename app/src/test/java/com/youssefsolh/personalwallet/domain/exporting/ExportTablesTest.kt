@@ -342,7 +342,7 @@ class ExportTablesTest {
 
         val all = ExportTables(everything, ExportChoice(), PlainWords)
         assertThat(all.chosenNames).isEmpty()
-        assertThat(all.others().map { it.table }).containsExactlyElementsIn(ExportTable.entries - ExportTable.TRANSACTIONS).inOrder()
+        assertThat(all.others().map { it.table }).containsExactlyElementsIn(ExportTable.entries.filterNot { it.isOnlyForUsers } - ExportTable.TRANSACTIONS).inOrder()
     }
 
     @Test

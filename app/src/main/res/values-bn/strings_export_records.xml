@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="export_table_circles">সঞ্চয় সমিতি</string>
+    <string name="export_table_circle_shares">সঞ্চয় সমিতির ভাগ</string>
+    <string name="export_table_circle_payments">সঞ্চয় সমিতির লেনদেন</string>
+    <string name="export_table_loans">ঋণ</string>
+    <string name="export_table_loan_payments">ঋণের কিস্তি</string>
+    <string name="export_table_belongings">সম্পত্তি</string>
+    <string name="export_table_belonging_values">সম্পত্তির মূল্য</string>
+    <string name="export_column_circle">সমিতি</string>
+    <string name="export_column_contribution">প্রতি রাউন্ডে এক ভাগ</string>
+    <string name="export_column_rounds">রাউন্ডের সংখ্যা</string>
+    <string name="export_column_paid_in">আপনি জমা দিয়েছেন</string>
+    <string name="export_column_received">আপনি পেয়েছেন</string>
+    <string name="export_column_is_me">আপনার নিজের</string>
+    <string name="export_column_place">ক্রম</string>
+    <string name="export_column_half">অর্ধেক ভাগ</string>
+    <string name="export_column_round">রাউন্ড</string>
+    <string name="export_column_loan">ঋণের নাম</string>
+    <string name="export_column_lender">ঋণদাতা</string>
+    <string name="export_column_borrowed">ধার নেওয়া পরিমাণ</string>
+    <string name="export_column_owed_at_start">শুরুতে বাকি</string>
+    <string name="export_column_payment">কিস্তি</string>
+    <string name="export_column_payment_count">কিস্তির সংখ্যা</string>
+    <string name="export_column_first_payment">প্রথম কিস্তি</string>
+    <string name="export_column_principal">আসল শোধ</string>
+    <string name="export_column_interest">সুদ</string>
+    <string name="export_column_extra">বাড়তি শোধ</string>
+    <string name="export_column_correction">সংশোধন</string>
+    <string name="export_column_belonging">জিনিস</string>
+    <string name="export_column_quantity">পরিমাণ</string>
+    <string name="export_column_unit">একক</string>
+    <string name="export_column_value">মূল্য</string>
+    <string name="export_column_subscription">সাবস্ক্রিপশন</string>
+    <string name="export_column_trial_until">যে দিন পর্যন্ত ফ্রি</string>
+    <string name="export_column_previous_price">আগের দাম</string>
+    <string name="export_column_price_since">যে দিন থেকে এই দাম</string>
+    <string name="export_column_paid_for_all">সবার জন্য দেওয়া হয়েছে</string>
+    <string name="export_column_checked_until">ব্যাংকের সঙ্গে মেলানো হয়েছে যে দিন পর্যন্ত</string>
+    <string name="export_loan_equal_payments">সমান কিস্তি</string>
+    <string name="export_loan_equal_principal">কমতে থাকা কিস্তি</string>
+    <string name="export_loan_no_interest">সুদ ছাড়া</string>
+    <string name="export_belonging_gold">সোনা</string>
+    <string name="export_belonging_car">গাড়ি</string>
+    <string name="export_belonging_property">জমি বা বাড়ি</string>
+    <string name="export_belonging_investment">বিনিয়োগ</string>
+</resources>

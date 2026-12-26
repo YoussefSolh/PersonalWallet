@@ -22,9 +22,10 @@ class AlertMarksStore @Inject constructor(private val store: DataStore<Preferenc
         AlertMarks(
             seen = stored[SEEN].orEmpty(),
             cleared = stored[CLEARED].orEmpty(),
-            putOff = stored[PUT_OFF].orEmpty().pairs().mapNotNull { (key, day) -> day.toLongOrNull()?.let { key to it } }.toMap(),
+            putOff = stored[PUT_OFF].orEmpty().days(),
             answered = stored[ANSWERED].orEmpty().pairs().toMap(),
-            toldLow = stored[TOLD_LOW].orEmpty()
+            toldLow = stored[TOLD_LOW].orEmpty(),
+            told = stored[TOLD].orEmpty().days()
         )
     }.distinctUntilChanged()
 
@@ -45,6 +46,9 @@ class AlertMarksStore @Inject constructor(private val store: DataStore<Preferenc
     }
 
     override suspend fun setToldLow(accountIds: Set<String>) = change(TOLD_LOW) { accountIds }
+
+    override suspend fun setTold(keys: Map<String, Long>) =
+        change(TOLD) { keys.mapTo(mutableSetOf()) { (key, day) -> "$key$BETWEEN$day" } }
 
     override suspend fun forgetOthers(current: Set<String>, today: Long) {
         store.edit { stored ->
@@ -82,6 +86,8 @@ class AlertMarksStore @Inject constructor(private val store: DataStore<Preferenc
 
     private fun Set<String>.without(keys: Collection<String>) = filterTo(mutableSetOf()) { it.substringBeforeLast(BETWEEN) !in keys }
 
+    private fun Set<String>.days(): Map<String, Long> = pairs().mapNotNull { (key, day) -> day.toLongOrNull()?.let { key to it } }.toMap()
+
     private fun Set<String>.pairs() = map { it.substringBeforeLast(BETWEEN) to it.substringAfterLast(BETWEEN) }
 
     private companion object {
@@ -90,6 +96,7 @@ class AlertMarksStore @Inject constructor(private val store: DataStore<Preferenc
         val PUT_OFF = stringSetPreferencesKey("alerts_put_off")
         val ANSWERED = stringSetPreferencesKey("alerts_answered")
         val TOLD_LOW = stringSetPreferencesKey("alerts_told_low")
+        val TOLD = stringSetPreferencesKey("alerts_told")
         val ASKED = booleanPreferencesKey("alerts_permission_asked")
         val TO_ASK = booleanPreferencesKey("alerts_permission_to_ask")
 

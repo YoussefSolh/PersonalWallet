@@ -5,13 +5,16 @@ import com.youssefsolh.personalwallet.data.local.BackupTimeStore
 import com.youssefsolh.personalwallet.data.local.DataOwner
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.local.dao.AttachmentDao
+import com.youssefsolh.personalwallet.data.local.dao.BelongingDao
 import com.youssefsolh.personalwallet.data.local.dao.BudgetDao
 import com.youssefsolh.personalwallet.data.local.dao.CategoryDao
 import com.youssefsolh.personalwallet.data.local.dao.CurrencyDao
 import com.youssefsolh.personalwallet.data.local.dao.DebitCardDao
+import com.youssefsolh.personalwallet.data.local.dao.LoanDao
 import com.youssefsolh.personalwallet.data.local.dao.OwnerDao
 import com.youssefsolh.personalwallet.data.local.dao.PersonDebtDao
 import com.youssefsolh.personalwallet.data.local.dao.RecurringTransactionDao
+import com.youssefsolh.personalwallet.data.local.dao.SavingsCircleDao
 import com.youssefsolh.personalwallet.data.local.dao.TransactionDao
 import com.youssefsolh.personalwallet.data.local.dao.WalletDao
 import com.youssefsolh.personalwallet.data.local.entity.CategoryEntity
@@ -65,6 +68,9 @@ class BackupRepositoryImplTest {
     private val personDebtDao: PersonDebtDao = mockk(relaxed = true)
     private val attachmentDao: AttachmentDao = mockk(relaxed = true)
     private val debitCardDao: DebitCardDao = mockk(relaxed = true)
+    private val savingsCircleDao: SavingsCircleDao = mockk(relaxed = true)
+    private val loanDao: LoanDao = mockk(relaxed = true)
+    private val belongingDao: BelongingDao = mockk(relaxed = true)
     private val ownerDao: OwnerDao = mockk(relaxed = true)
     private val driveFiles: DriveFiles = mockk()
     private val currencyDao: CurrencyDao = mockk(relaxed = true)
@@ -176,6 +182,13 @@ class BackupRepositoryImplTest {
         every { personDebtDao.getPayments(any()) } returns flowOf(emptyList())
         every { attachmentDao.getAll(any()) } returns flowOf(emptyList())
         every { debitCardDao.getAllIncludingDeleted(any()) } returns flowOf(emptyList())
+        every { savingsCircleDao.getCircles(any()) } returns flowOf(emptyList())
+        every { savingsCircleDao.getMembers(any()) } returns flowOf(emptyList())
+        every { savingsCircleDao.getPayments(any()) } returns flowOf(emptyList())
+        every { loanDao.getLoans(any()) } returns flowOf(emptyList())
+        every { loanDao.getPayments(any()) } returns flowOf(emptyList())
+        every { belongingDao.getBelongings(any()) } returns flowOf(emptyList())
+        every { belongingDao.getValues(any()) } returns flowOf(emptyList())
         coEvery { walletDao.countWallets(any()) } returns 0
         repository = BackupRepositoryImpl(
             walletDao,
@@ -187,9 +200,12 @@ class BackupRepositoryImplTest {
             personDebtDao,
             attachmentDao,
             debitCardDao,
+            savingsCircleDao,
+            loanDao,
+            belongingDao,
             UserDataRepositoryImpl(
                 walletDao, transactionDao, categoryDao, currencyDao, budgetDao, recurringTransactionDao, personDebtDao, attachmentDao,
-                debitCardDao, ownerDao
+                debitCardDao, savingsCircleDao, loanDao, belongingDao, ownerDao
             ),
             driveFiles,
             DriveConnection(google, driveFiles, owner, userPreferences),

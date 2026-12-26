@@ -8,10 +8,13 @@ import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.data.local.entity.toEntity
 import com.youssefsolh.personalwallet.data.photos.PhotoStore
 import com.youssefsolh.personalwallet.data.repository.AttachmentRepositoryImpl
+import com.youssefsolh.personalwallet.data.repository.BelongingRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.BudgetRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.CategoryRepositoryImpl
+import com.youssefsolh.personalwallet.data.repository.CircleRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.CurrencyRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.DebitCardRepositoryImpl
+import com.youssefsolh.personalwallet.data.repository.LoanRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.PersonDebtRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.RecurringTransactionRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.TransactionRepositoryImpl
@@ -91,7 +94,9 @@ class ExportExample(context: Application, private val time: FixedTime) {
     val folder = ExportFolder(context)
     private val repository = ExportRepositoryImpl(database.exportDao(), database.attachmentDao(), owner)
     private val exportEverything = ExportEverythingUseCase(
-        repository, categories, currencies, budgets, recurring, debts, attachments, debitCards, runner
+        repository, categories, currencies, budgets, recurring, debts, attachments, debitCards,
+        CircleRepositoryImpl(database.savingsCircleDao(), owner, runner), LoanRepositoryImpl(database.loanDao(), owner, runner),
+        BelongingRepositoryImpl(database.belongingDao(), owner, runner), runner
     )
 
     private val reportAmounts = ReportAmounts(transactions, wallets, currencies)

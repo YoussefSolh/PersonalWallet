@@ -144,6 +144,13 @@ fun BillContent(state: BillUiState, actions: BillActions, onNavigateBack: () -> 
             error = state.amountError,
             imeAction = ImeAction.Done
         )
+        if (row?.rule?.isSubscription == true) {
+            Text(
+                text = stringResource(R.string.subs_bill_price),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
         PickerField(
             label = stringResource(R.string.transaction_date_label),
             value = formatDate(state.date),

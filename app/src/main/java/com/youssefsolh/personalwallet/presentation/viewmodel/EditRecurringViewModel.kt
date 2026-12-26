@@ -17,6 +17,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.ReminderStore
+import com.youssefsolh.personalwallet.domain.subscriptions.SubscriptionRules
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.BacklogRule
 import com.youssefsolh.personalwallet.domain.usecase.DebitCardsUseCase
@@ -92,7 +93,9 @@ class EditRecurringViewModel @Inject constructor(
                 "paused" to it.isPaused.toString(),
                 "asks" to it.asksFirst.toString(),
                 "end" to it.endDate?.toString(),
-                "times" to it.times
+                "times" to it.times,
+                "subscription" to it.isSubscription.toString(),
+                "trial" to it.trialEndsOn?.toString()
             )
         }
     }
@@ -102,9 +105,9 @@ class EditRecurringViewModel @Inject constructor(
     private var started = false
     private var stored: RecurringTransaction? = null
 
-    /** Loads the form for a new rule, or for [ruleId] when editing. Safe to call again. */
+    /** Loads the form for a new rule, [asSubscription] when it is meant to be one, or for [ruleId] when editing. Safe to call again. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun start(ruleId: String?) {
+    fun start(ruleId: String?, asSubscription: Boolean = false) {
         if (started) return
         started = true
         _uiState.update { it.copy(isEditMode = ruleId != null) }
@@ -119,7 +122,7 @@ class EditRecurringViewModel @Inject constructor(
                 // It stays with the rule until the user changes something about it
                 val own = rule?.debitCardId?.takeIf { id -> cards.none { it.id == id } }?.let { debitCards.find(it) }
                 stored = rule
-                form.filledIn { _uiState.update { it.copy(wallets = wallets, debitCards = cards, unusableCard = own, isLoading = false).filledFrom(rule, wallets) } }
+                form.filledIn { _uiState.update { it.copy(wallets = wallets, debitCards = cards, unusableCard = own, isLoading = false, isSubscription = asSubscription).filledFrom(rule, wallets) } }
                 form.kept()?.let { kept -> _uiState.update { it.restored(kept) } }
                 selectedType.value = _uiState.value.type
             }.onFailure { e ->
@@ -150,7 +153,9 @@ class EditRecurringViewModel @Inject constructor(
         isPaused = kept["paused"].toBoolean(),
         asksFirst = kept["asks"].toBoolean(),
         endDate = kept["end"]?.toLongOrNull(),
-        times = kept["times"].orEmpty()
+        times = kept["times"].orEmpty(),
+        isSubscription = kept["subscription"].toBoolean(),
+        trialEndsOn = kept["trial"]?.toLongOrNull()
     )
 
     private fun EditRecurringUiState.filledFrom(rule: RecurringTransaction?, wallets: List<Wallet>): EditRecurringUiState {
@@ -172,7 +177,9 @@ class EditRecurringViewModel @Inject constructor(
             times = rule.times?.takeIf { rule.runsNumberOfTimes }?.toString().orEmpty(),
             storedSchedule = RuleSchedule(rule.startDate, rule.frequency, rule.nextIndex),
             isBehind = (rule.isPaused || rule.hasEnded) && rule.nextDate < System.currentTimeMillis(),
-            instalments = rule.takeIf { it.instalmentTotal != null }
+            instalments = rule.takeIf { it.instalmentTotal != null },
+            isSubscription = rule.isSubscription,
+            trialEndsOn = rule.trialEndsOn
         )
     }
 
@@ -223,6 +230,20 @@ class EditRecurringViewModel @Inject constructor(
     }
 
     fun onAsksFirstChanged(asksFirst: Boolean) = _uiState.update { it.copy(asksFirst = asksFirst, dateError = null) }
+
+    fun onSubscriptionChanged(isSubscription: Boolean) = _uiState.update { it.copy(isSubscription = isSubscription, dateError = null) }
+
+    /** The first payment comes after the last free day. Null when there is no free trial. */
+    fun onTrialPicked(pickerMillis: Long?) = _uiState.update {
+        val lastDay = pickerMillis?.floorDiv(LocalDays.DAY_MILLIS)
+        val isPaidTooEarly = lastDay != null && LocalDays.number(it.nextDate) <= lastDay
+        it.copy(
+            trialEndsOn = lastDay,
+            nextDate = if (isPaidTooEarly) PickerDates.fromPickerMillis(pickerMillis + LocalDays.DAY_MILLIS, timeOfDayFrom = it.nextDate) else it.nextDate,
+            dateError = null,
+            endError = null
+        )
+    }
 
     /** Whether the app would remind of this bill, so that Android has to be asked for the permission. */
     suspend fun remindsOfBills(): Boolean = reminderStore.settings.first().bills
@@ -276,10 +297,10 @@ class EditRecurringViewModel @Inject constructor(
             } else {
                 null
             },
-            dateError = if (isTooLongAgo(state, keepSchedule, now)) {
-                uiText(R.string.error_recurring_too_long_ago, BacklogRule.MAX_DATES)
-            } else {
-                null
+            dateError = when {
+                isTooLongAgo(state, keepSchedule, now) -> uiText(R.string.error_recurring_too_long_ago, BacklogRule.MAX_DATES)
+                state.trial.let { it != null && LocalDays.number(state.nextDate) <= it } -> uiText(R.string.subs_trial_error)
+                else -> null
             },
             endError = if (endsTooEarly(state)) uiText(R.string.error_recurring_end) else null,
             timesError = if (hasWrongTimes(state)) {
@@ -318,14 +339,17 @@ class EditRecurringViewModel @Inject constructor(
             endDate = state.endDate,
             asksFirst = state.asksFirst,
             instalmentTotal = state.instalments?.instalmentTotal,
-            debitCardId = state.debitCard?.id
+            debitCardId = state.debitCard?.id,
+            isSubscription = state.isSubscription && state.canBeSubscription,
+            trialEndsOn = state.trial
         )
+        val isSameCurrency = state.wallets.find { it.id == existing?.ownWalletId }?.currency == state.wallet?.currency
         val times = state.times.toIntOrNull()
         write(R.string.recurring_save_failed) {
             if (existing == null) {
                 saveRecurringTransactionUseCase.create(rule, times = times).getOrThrow()
             } else {
-                saveRecurringTransactionUseCase.update(rule, keepSchedule, now, times, isDateKept).getOrThrow()
+                saveRecurringTransactionUseCase.update(rule, keepSchedule, now, times, isDateKept, isSameCurrency).getOrThrow()
             }
             // One that is due today is added right away. If that fails it is tried at the next start
             addDueTransactionsUseCase(now).onFailure { Log.w(TAG, "Adding due transactions failed", it) }
@@ -447,6 +471,9 @@ data class EditRecurringUiState(
      * the form leaves that alone.
      */
     val instalments: RecurringTransaction? = null,
+    val isSubscription: Boolean = false,
+    /** The last day of its free trial, a number as in LocalDays. */
+    val trialEndsOn: Long? = null,
     val categories: List<Category> = emptyList(),
     val wallets: List<Wallet> = emptyList(),
     /** Those that can be paid with. Each stands below its account. */
@@ -491,6 +518,13 @@ data class EditRecurringUiState(
 
     /** The amount typed, when it is a valid one. */
     val parsedAmount: BigDecimal? get() = MoneyParser.parsePlainOrNull(amount, wallet?.unit?.decimals ?: CurrencyDecimals.DEFAULT)
+
+    /** Only something that is paid again and again can be one, and no loan. */
+    val canBeSubscription: Boolean
+        get() = type == TransactionType.EXPENSE && instalments == null && SubscriptionRules.canBeIn(categoryId)
+
+    /** What is typed about the free trial, as long as it is about a subscription. */
+    val trial: Long? get() = trialEndsOn?.takeIf { isSubscription && canBeSubscription }
 
     /** How many dates are over already. */
     val done: Int get() = storedSchedule?.done ?: 0

@@ -25,6 +25,7 @@ internal class ReminderChanges private constructor(
             Kind(R.string.reminders_before, { true }, how = { it.daysBefore }),
             Kind(R.string.reminders_time, { true }, how = { it.morningTime }),
             Kind(R.string.reminders_low_balance, { it.lowBalance }),
+            Kind(R.string.short_title, { it.runsShort }),
             Kind(R.string.reminders_added, { it.added }),
             Kind(R.string.reminders_evening, { it.evening }, how = { it.eveningTime })
         )
@@ -52,4 +53,4 @@ private val CardReminderPlan.reachesPhone: Boolean get() = isOn && kind != Alert
 
 /** Whether there is anything for which the phone has to let notifications through. */
 internal fun ReminderSettings.tellsAnything(wallets: List<Wallet>): Boolean =
-    bills || debts || card.reachesPhone || lowBalance || added || evening || wallets.any { it.isCard && it.ownPlan?.reachesPhone == true }
+    bills || debts || card.reachesPhone || lowBalance || runsShort || added || evening || wallets.any { it.isCard && it.ownPlan?.reachesPhone == true }

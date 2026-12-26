@@ -441,7 +441,8 @@ suspend fun Person.deleteCurrency() {
     val code = coin.text("code")
     // Also what a restore has replaced is still in use: it can come back
     val isUsed = books.all("wallets").any { it["currency"] == code && !it.isSet("isDeleted") } ||
-        (books.all("budgets") + books.all("person_debts")).any { it["currency"] == code }
+        books.all("budgets").any { it["currency"] == code } ||
+        listOf("person_debts", "savings_circles", "loans", "belongings").flatMap(books::all).any { it["currency"] == code && !it.isSet("isDeleted") }
     note(code)
     val refusal = if (isUsed) DomainError.CURRENCY_IN_USE else DomainError.CURRENCY_CANNOT_BE_DELETED.takeIf { coin.isSet("is_default") }
     val deleted = expect(refusal) { app.deleteCurrency(code) } ?: return

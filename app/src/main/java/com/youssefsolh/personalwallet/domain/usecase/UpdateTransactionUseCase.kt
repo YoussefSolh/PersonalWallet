@@ -46,7 +46,7 @@ class UpdateTransactionUseCase @Inject constructor(
                     "Transaction ${oldTransaction.id} not found"
                 )
 
-            stored.requireNotElsewhere()
+            stored.requireNotElsewhere(transactionRepository)
             if (!isShared) listOf(stored, newTransaction).forEach { it.requireNotShared() }
             val storedFee = fees.of(stored)
             balanceUpdater.withoutOverdrawingGoals(stored, newTransaction) {

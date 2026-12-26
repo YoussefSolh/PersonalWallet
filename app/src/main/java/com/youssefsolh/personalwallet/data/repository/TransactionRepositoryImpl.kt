@@ -75,6 +75,8 @@ class TransactionRepositoryImpl @Inject constructor(
     override suspend fun getDeletedTransactionById(id: String): Transaction? =
         transactionDao.getDeletedTransactionById(owner.id(), id)?.toDomain()
 
+    override suspend fun isInterestOfLoan(id: String): Boolean = transactionDao.isInterestOfLoan(owner.id(), id)
+
     override suspend fun insertTransaction(transaction: Transaction) {
         val userId = owner.id()
         transactionDao.insertTransaction(transaction.toEntity(userId))

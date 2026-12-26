@@ -1,6 +1,10 @@
 package com.youssefsolh.personalwallet.data.reminders
 
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.shortfall.ObserveShortfallsUseCase
+import com.youssefsolh.personalwallet.domain.shortfall.Shortfall
+import com.youssefsolh.personalwallet.domain.shortfall.TellShortfallsUseCase
+import com.youssefsolh.personalwallet.domain.subscriptions.TellTrialsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.TellLowBalancesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ObserveLowBalancesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.LowBalanceAlerts
@@ -36,6 +40,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import java.math.BigDecimal
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Rule
@@ -66,6 +71,14 @@ class ReminderRunsTest {
         coEvery { showLowBalances(any()) } answers {
             if (isLowLetThrough) firstArg<List<Wallet>>().mapTo(shown) { "low ${it.id}" }
             isLowLetThrough
+        }
+        coEvery { showRunsShort(any()) } answers {
+            firstArg<List<Shortfall>>().mapTo(shown) { "short ${it.subject.id}" }
+            true
+        }
+        coEvery { showTrials(any()) } answers {
+            firstArg<List<RecurringTransaction>>().mapTo(shown) { "trial ${it.id}" }
+            true
         }
         every { showEvening() } answers { shown += "evening" }
     }
@@ -99,6 +112,14 @@ class ReminderRunsTest {
         WasAnythingEnteredUseCase(store.transactionRepository, store.recurringRepository),
         ObserveAlertsUseCase(setOf(CardBillAlerts(cardReminders)), alerts),
         TellLowBalancesUseCase(ObserveLowBalancesUseCase(store.walletRepository), alerts),
+        TellShortfallsUseCase(
+            ObserveShortfallsUseCase(
+                store.walletRepository, store.currencyRepository, mockk { coEvery { getAllCategoriesIncludingDeleted() } returns flowOf(emptyList()) },
+                store.recurringRepository, store.personDebtRepository, store.transactionRepository, FakeDailyWork()
+            ),
+            alerts
+        ),
+        TellTrialsUseCase(store.recurringRepository, alerts),
         notifier,
         chores,
         widgets
@@ -124,6 +145,21 @@ class ReminderRunsTest {
             id = id, amount = BigDecimal.ONE, type = TransactionType.EXPENSE, description = "", categoryId = "home",
             fromWalletId = "bank", toWalletId = null, timestamp = time.at(at), createdAt = time.at(typedInAt)
         )
+    }
+
+    @Test
+    fun `money that runs short and a free trial that ends are told of once, each with its own switch`() = runTest {
+        rule("rent", "2026-04-01", asksFirst = false)
+        store.recurring["rent"] = store.recurring.getValue("rent").copy(
+            amount = BigDecimal(1200), isSubscription = true, trialEndsOn = LocalDays.number(time.at("2026-03-18"))
+        )
+        settings.update { it.copy(runsShort = false, bills = false) }
+        runs.daily(time.at("2026-03-15T09:00"))
+        assertThat(shown).isEmpty()
+        settings.update { it.copy(runsShort = true, bills = true) }
+        runs.daily(time.at("2026-03-16T09:00"))
+        runs.daily(time.at("2026-03-17T09:00"))
+        assertThat(shown).containsExactly("short account/bank", "trial rent")
     }
 
     @Test
