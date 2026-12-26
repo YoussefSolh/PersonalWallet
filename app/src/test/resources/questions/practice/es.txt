@@ -122,3 +122,35 @@ Comparar enero con febrero | compare when=2026-02 with=2026-01
 ¿Cuánto he gastado hoy? | sum when=2026-03-18
 gasto total de marzo | sum when=2026-03
 ¿Cuánto gasté este mes comparado con el mes pasado? | compare when=2026-03 with=2026-02
+
+supermercado este mes | sum category=groceries when=2026-03
+Me puedes decir cuánto gasté en restaurantes la semana pasada, por favor | sum category=restaurants when=2026-03-09..2026-03-15
+Quiero saber cuánto pagué en Ikea en 2025 | sum words="Ikea" when=2025
+¿Cuánto gasté hace tres días? | sum when=2026-03-15
+¿Cuánto gano al mes de media? | average income per=month
+¿Gané más en febrero que en enero? | compare income when=2026-02 with=2026-01
+¿Cuántas veces pagué con la Visa el mes pasado? | number wallet=visa when=2026-02
+¿Cuál es el pago más grande con mi Visa este mes? | biggest wallet=visa when=2026-03
+¿Cuánto queda en mis ahorros? | balance wallet=savings
+¿Cuánto más puedo gastar en supermercado este mes? | budget-left category=groceries
+gastos en taxi de este año comparados con el año pasado | compare words="taxi" when=2026 with=2025
+¿Cuánto gasté en comida el lunes? | sum category=food when=2026-03-16
+¿Cuánto gasté en la primera semana de marzo? | none
+¿Qué porcentaje gasté en comida? | none
+pon un presupuesto de 200 para comida | none
+¿Cuánto me costó el médico? | sum words="médico"
+¿Cuándo pagué el alquiler por última vez? | none
+¿Cuánto me gasto en cada compra en Mercadona? | average per=entry words="Mercadona"
+¿Cuánta plata tengo? | balance
+¿Cuánto he pagado de facturas en lo que va de año? | sum category=bills when=2026
+
+¿Pagué el alquiler este mes? | none
+¿Cuál fue mi compra más barata? | none
+¿Cuánto gasté en verano? | none
+¿Qué mes fue el más caro? | none
+¿Cuánto tengo que pagar el viernes? | none
+¿Cuánto gasté el fin de semana pasado? | none
+¿Cuánto gasta la gente en comida? | none
+¿Cuánto tenía en el banco en enero? | none
+¿Cuántas personas viven en París? | none
+gracias | none

@@ -4,7 +4,7 @@ import com.youssefsolh.personalwallet.domain.question.NamedPeriod
 import com.youssefsolh.personalwallet.domain.question.QuestionWords
 
 internal val englishQuestions = QuestionWords(
-    howMuch = "how much money went to, how much money went on, how much money went into, how much went to, how much went on, how much is left, how much is still left, how much is remaining, how much is still available, how much, how much money, how much in total, what did i spend, what have i spent, what did i pay, what have i paid, what do i spend, what do i pay, what was my total, " +
+    howMuch = "what did, what have, how much money went to, how much money went on, how much money went into, how much went to, how much went on, how much is left, how much is still left, how much is remaining, how much is still available, how much, how much money, how much in total, what did i spend, what have i spent, what did i pay, what have i paid, what do i spend, what do i pay, what was my total, " +
         "what is my total, what's my total, what was the total, what is the total, what's the total, what did i earn, what have i earned, what did i make, what did i receive, total, sum of, the sum of, total amount, " +
         "what does it all come to, what did it cost me, what were my total, what are my total",
     howMany = "how many, how many times, how often, how frequently, number of, the number of, count, count of, count my, how many of",
@@ -14,8 +14,8 @@ internal val englishQuestions = QuestionWords(
     income = "income, earnings, money in, revenue, incomes, total earned, takings",
     earned = "earn, earned, make, made, receive, received, get paid, got paid, come in, came in, brought in, bring in, get, got, gotten, take home, paid to me, been paid, " +
         "what did i earn, what have i earned, what did i make, what did i receive",
-    purchases = "purchase, purchases, purchases did i make, purchases have i made, payments did i make, payments have i made, payments i made, purchases i made, buys",
-    entries = "transaction, transactions, entry, entries, record, records, payment, payments, transactions did i make, transactions have i made, entries did i make, entries have i made",
+    purchases = "payment i made, payment i've made, purchase i made, purchase i've made, purchase, purchases, purchases did i make, purchases have i made, payments did i make, payments have i made, payments i made, purchases i made, buys",
+    entries = "transaction i made, transaction, transactions, entry, entries, record, records, payment, payments, transactions did i make, transactions have i made, entries did i make, entries have i made",
     doing = "buy, bought, go, go to, went, went to, visit, visited, order, ordered, take, took, taken, eat, ate, eaten, drink, drank, use, used, been to, gone to, go for, shop, shopped, shop at, fill up, eat out, buying, going to",
 
     average = "average, on average, an average, averages, avg, typically, usually, normally, in an average, averaged",
@@ -80,7 +80,7 @@ internal val englishQuestions = QuestionWords(
         "actually, really, exactly, about, roughly, approximately, only, all, all my, any, some, there, it, money, that i, that i made, i had, did i have, during, over, within, throughout, into, towards, toward, stuff, things, thing, single, one, " +
         "total, amount, the amount of, things like, something for, or so, still, also, and how much, on my own, both, wallets, across all wallets, in all wallets, all wallets, all accounts, in all accounts, across all accounts, all my wallets, all my accounts, in all my wallets, in all my accounts, across all my accounts, across all my wallets, together",
     ands = "and, or, &, +, as well as, plus, and then",
-    unsupported = "up, down, going up, going down, increasing, decreasing, rising, my brother, brother, my sister, sister, mother, mom, mum, father, dad, my son, my daughter, parents, boss, neighbour, neighbor, roommate, average cost of, average price, will, would, should, shall, could, might, gonna, am i going to, next, upcoming, coming, why, who, whom, whose, where, which, when, without, except, except for, excluding, exclude, not, no, don't, didn't, " +
+    unsupported = "while, must, need to, have to, inflation, up, down, going up, going down, increasing, decreasing, rising, my brother, brother, my sister, sister, mother, mom, mum, father, dad, my son, my daughter, parents, boss, neighbour, neighbor, roommate, average cost of, average price, will, would, should, shall, could, might, gonna, am i going to, next, upcoming, coming, why, who, whom, whose, where, which, when, without, except, except for, excluding, exclude, not, no, don't, didn't, " +
         "haven't, never, other than, besides, apart from, aside from, everything but, all but, but, weekend, weekends, weekday, weekdays, quarter, quarters, quarterly, semester, half, decade, century, mondays, tuesdays, wednesdays, thursdays, " +
         "fridays, saturdays, sundays, morning, mornings, evening, evenings, afternoon, night, nights, at night, every, each, smallest, cheapest, least, lowest, fewest, minimum, maximum, most, second, second biggest, second largest, third, top, " +
         "biggest category, largest category, category, categories, tag, tags, percent, percentage, per cent, %, share, proportion, fraction, trend, trends, forecast, predict, prediction, expect, estimate, projected, save, saved, saving, savings, " +

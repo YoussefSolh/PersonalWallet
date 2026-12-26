@@ -113,3 +113,33 @@
 今年交通费用是多少 | sum category=transport when=2026
 去年一共赚了多少钱？ | sum income when=2025
 我今年花在旅行上的钱有多少？ | sum words="旅行" when=2026
+
+这个月购物 | sum category=shopping when=2026-03
+请告诉我上周在餐厅花了多少钱 | sum category=restaurants when=2026-03-09..2026-03-15
+我想知道2025年在宜家花了多少 | sum words="宜家" when=2025
+三天前花了多少钱？ | sum when=2026-03-15
+我平均每个月赚多少？ | average income per=month
+二月比一月赚得多吗？ | compare income when=2026-02 with=2026-01
+上个月用微信付了几次？ | number wallet=wechat when=2026-02
+这个月购物还能花多少？ | budget-left category=shopping
+今年打车的支出和去年比怎么样？ | none | compare words="打车" when=2026 with=2025
+周一餐饮花了多少？ | sum category=food when=2026-03-16
+三月第一周花了多少？ | none
+看医生花了多少钱？ | sum words="医生"
+上次付房租是什么时候？ | none
+去年最贵的一次购物是什么？ | biggest when=2025 | biggest category=shopping when=2025
+微信里还有多少钱？ | balance wallet=wechat
+今天一共花了多少？ | sum when=2026-03-18
+滴滴这个月花了多少 | sum words="滴滴" when=2026-03
+我上个月在淘宝买东西花了多少钱？ | sum words="淘宝" when=2026-02
+从一月到三月的支出 | sum when=2026-01-01..2026-03-31
+我每次去超市花多少钱？ | average per=entry words="超市"
+
+这个月我付房租了吗？ | none
+哪个月花得最多？ | none
+夏天花了多少钱？ | none
+周五我要付多少钱？ | none
+一月份我的余额是多少？ | none
+北京有多少人？ | none
+我老婆花了多少钱？ | none
+谢谢 | none

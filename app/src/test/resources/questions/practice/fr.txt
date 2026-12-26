@@ -118,3 +118,34 @@ Combien ai-je dépensé ce mois-ci par rapport au mois dernier ? | compare when=
 Quel est le solde de ma Visa ? | balance wallet=visa
 Combien ai-je dépensé à la boulangerie ? | sum words="boulangerie"
 Combien ai-je dépensé pour l'opticien en janvier ? | sum words="opticien" when=2026-01
+
+courses ce mois-ci | sum category=groceries when=2026-03
+Peux-tu me dire combien j'ai dépensé au restaurant la semaine dernière ? | sum category=restaurants when=2026-03-09..2026-03-15
+Je voudrais savoir combien j'ai payé chez Ikea en 2025 | sum words="Ikea" when=2025
+Combien ai-je dépensé il y a trois jours ? | sum when=2026-03-15
+Combien je gagne par mois en moyenne ? | average income per=month
+Ai-je gagné plus en février qu'en janvier ? | compare income when=2026-02 with=2026-01
+Combien de fois ai-je payé avec la Visa le mois dernier ? | number wallet=visa when=2026-02
+Quel est le plus gros paiement avec ma Visa ce mois-ci ? | biggest wallet=visa when=2026-03
+Combien puis-je encore dépenser en courses ce mois-ci ? | budget-left category=groceries
+Dépenses de taxi cette année par rapport à l'année dernière | compare words="taxi" when=2026 with=2025
+Combien ai-je dépensé en courses lundi ? | sum category=groceries when=2026-03-16
+Combien ai-je dépensé la première semaine de mars ? | none
+Quel pourcentage ai-je dépensé en courses ? | none
+Combien m'a coûté le médecin ? | sum words="médecin"
+Quand ai-je payé le loyer pour la dernière fois ? | none
+Combien je dépense à chaque fois chez Lidl ? | average per=entry words="Lidl"
+Combien ai-je dépensé à Paris ? | sum words="Paris"
+J'ai dépensé combien hier ? | sum when=2026-03-17
+C'est quoi ma plus grosse dépense du mois dernier ? | biggest when=2026-02
+Il me reste combien pour les restaurants ? | budget-left category=restaurants
+J'ai combien sur mon compte courant ? | balance wallet=bank
+
+Ai-je payé le loyer ce mois-ci ? | none
+Quel mois a été le plus cher ? | none
+Combien ai-je dépensé cet été ? | none
+Combien dois-je payer vendredi ? | none
+Combien dépensent les gens en courses ? | none
+Combien avais-je sur mon compte en janvier ? | none
+Combien d'habitants à Paris ? | none
+merci | none

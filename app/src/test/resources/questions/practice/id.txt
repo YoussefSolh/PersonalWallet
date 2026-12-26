@@ -107,3 +107,31 @@ Berapa pengeluaran bulan ini dibandingkan bulan lalu? | compare when=2026-03 wit
 Omar utang berapa ke saya? | balance person="Omar"
 Saya utang berapa ke Budi? | balance person="Budi"
 Berapa saya belanja di Alfamart bulan ini? | sum words="Alfamart" when=2026-03
+
+belanja harian bulan ini | sum category=groceries when=2026-03
+Tolong beri tahu saya berapa pengeluaran restoran minggu lalu | sum category=restaurants when=2026-03-09..2026-03-15
+Saya ingin tahu berapa yang saya bayar di Ikea tahun 2025 | sum words="Ikea" when=2025
+Berapa pengeluaran tiga hari yang lalu? | sum when=2026-03-15
+Berapa penghasilan saya rata-rata per bulan? | average income per=month
+Apakah pemasukan Februari lebih besar dari Januari? | compare income when=2026-02 with=2026-01
+Berapa kali saya bayar pakai GoPay bulan lalu? | number wallet=gopay when=2026-02
+Pembayaran terbesar pakai GoPay bulan ini? | biggest wallet=gopay when=2026-03
+Berapa lagi yang bisa saya habiskan untuk belanja harian bulan ini? | budget-left category=groceries
+pengeluaran taksi tahun ini dibandingkan tahun lalu | compare words="taksi" when=2026 with=2025
+Berapa pengeluaran makan hari Senin? | sum category=food when=2026-03-16
+Berapa pengeluaran minggu pertama Maret? | none
+Berapa persen pengeluaran untuk makan? | none
+Berapa habis untuk dokter? | sum words="dokter"
+Kapan terakhir saya bayar sewa? | none
+Uang saya tinggal berapa? | balance | budget-left
+Di BCA ada berapa? | balance wallet=bank
+Kemarin habis berapa? | sum when=2026-03-17
+Bulan lalu saya habis berapa untuk bensin? | sum category=fuel when=2026-02
+
+Apakah saya sudah bayar sewa bulan ini? | none
+Bulan apa yang paling mahal? | none
+Berapa yang harus saya bayar hari Jumat? | none
+Berapa saldo saya bulan lalu? | none
+Berapa penduduk Jakarta? | none
+Berapa pengeluaran saat Lebaran? | none
+terima kasih | none

@@ -43,7 +43,6 @@ private class QuestionReading(private val vocabulary: QuestionVocabulary, privat
     private val days = DayFinder(vocabulary.sentences, SentenceContext(now = context.now, zone = context.zone, monthFirst = context.monthFirst))
     private val things = ThingFinder(vocabulary, context)
 
-    private val hasQuestionMark = text.any { it in "?？؟" }
     private val quoted: String? = QUOTED.find(text)?.let { match -> match.groupValues.drop(1).first { it.isNotEmpty() }.trim() }
     private val tokens: List<Token> = vocabulary.tokenizer.cut(if (quoted == null) text else QUOTED.replaceFirst(text, " "))
         .filterNot { it.kind == TokenKind.SIGN && it.text in MEANINGLESS }
@@ -233,7 +232,10 @@ private class QuestionReading(private val vocabulary: QuestionVocabulary, privat
     /** "What is left" is that of a budget, or of the money there is. */
     private fun whatIsLeft(periods: Int, isOther: Boolean): QuestionKind? {
         if (Cue.LEFT !in cues || isIncome || isOther || listOf(Cue.COMPARE, Cue.PERIOD_BEFORE, Cue.BIGGEST, Cue.AND).any { it in cues }) return null
-        val isAboutWallet = named.any { name -> name.things.any { it is Thing.Wallet || it is Thing.Card } && name.things.none { it is Thing.Category } }
+        val isAboutWallet = named.any { name ->
+            // "Left in my savings" is about the wallet when there is a category of that name as well
+            name.things.any { it is Thing.Wallet || it is Thing.Card } && (name.things.none { it is Thing.Category } || name.isBesideWallet && Cue.BUDGET !in cues)
+        }
         val isAboutBudget = Cue.BUDGET in cues || isSpending || periods > 0 || named.any { name -> name.things.any { it is Thing.Category } && !name.isBesideWallet }
         return when {
             isAboutWallet -> QuestionKind.BALANCE.takeIf { Cue.BUDGET !in cues && !isSpending }
@@ -294,7 +296,7 @@ private class QuestionReading(private val vocabulary: QuestionVocabulary, privat
         val type = typeFor(about, question.kind)
         if (type == null && !isAnyType) return null
         // "I paid the rent" tells something and asks nothing. A name alone needs a period: "coffee last month"
-        val isQuestion = asksForMoney || hasQuestionMark || Cue.SPENDING in cues || Cue.INCOME in cues || question.kind != QuestionKind.SUM ||
+        val isQuestion = asksForMoney || Cue.SPENDING in cues || Cue.INCOME in cues || question.kind != QuestionKind.SUM ||
             (about.category != null || about.tag != null) && periods.isNotEmpty() && !isSpending && !isIncome
         // "How much coffee did I buy" asks for cups
         val isAboutThings = question.kind == QuestionKind.SUM && Cue.DOING in cues && !isSpending

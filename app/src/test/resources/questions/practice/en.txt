@@ -208,3 +208,72 @@ What was my income from freelance work in January? | sum income category=freelan
 How much money came in this month? | sum income when=2026-03
 Sum of all expenses in 2024 | sum when=2024
 How much did I spend per day last week? | average per=day when=2026-03-08..2026-03-14
+
+groceries this month | sum category=groceries when=2026-03
+total groceries february | sum category=groceries when=2026-02
+Can you tell me how much I spent on restaurants last week please? | sum category=restaurants when=2026-03-08..2026-03-14
+I'd like to know what I spent on shopping in 2025 | sum category=shopping when=2025
+How much did I spend on bills between January and March? | sum category=bills when=2026-01-01..2026-03-31
+How much did I spend on March 2nd at Ikea? | sum words="Ikea" when=2026-03-02
+How much did I spend three days ago? | sum when=2026-03-15
+How much was my salary in February? | sum income category=salary when=2026-02
+What do I earn on average per month? | average income per=month
+Did I earn more in February than in January? | compare income when=2026-02 with=2026-01
+How many times did I pay with Visa last month? | number wallet=visa when=2026-02
+What's the largest payment I made with my Visa this month? | biggest wallet=visa when=2026-03
+How much money is left in my savings? | balance wallet=savings
+What's left to spend on restaurants this month? | budget-left category=restaurants
+how much more can I spend on groceries this month | budget-left category=groceries
+Do I still have budget for coffee? | budget-left category=coffee
+How much have I got in cash? | balance wallet=cash
+How much debt do I have with Omar? | none | balance person="Omar"
+Spending on taxis this year compared to last year | compare words="taxis" when=2026 with=2025
+How much did I waste on snacks? | sum category=coffee | none
+Average cost per visit to Starbucks | average per=entry words="Starbucks"
+How much per day did I spend in Lisbon? | none | average per=day words="Lisbon"
+How much did I spend on food on Monday? | sum category=food when=2026-03-16
+How much did I spend in the first week of March? | none
+What percentage did I spend on food? | none
+Set a budget of 200 for food | none
+How much did the doctor cost? | sum words="doctor"
+How many liters of gas did I buy? | none
+Is there enough money in my bank account for rent? | none
+When did I last pay rent? | none
+what's my biggest income | biggest income
+
+How much is Bitcoin today? | none
+How much did my wife spend last month? | none
+How much did inflation cost me? | none
+How much would I save if I stopped drinking coffee? | none
+How many people live in Paris? | none
+Did I pay the rent this month? | none
+How much did I overspend in February? | none
+What was my cheapest purchase? | none
+How much did I spend in the evening? | none
+How much did I spend in summer? | none
+How much did I spend while travelling? | none
+How much did I spend on food but not restaurants? | none
+How much did I spend on food or coffee? | none
+What was my second biggest expense? | none
+How much did I spend on average compared to last month? | none
+How much did I spend more than usual? | none
+How much do people spend on food? | none
+How much do I need to save each month? | none
+How much did we invest in stocks? | none
+Is food more expensive than last year? | none
+How much did I spend last weekend? | none
+How much did I spend until yesterday? | none
+How much did I spend in the next 3 days? | none
+How much do I have to pay on Friday? | none
+Which month was the most expensive? | none
+What day did I spend the most? | none
+How many months until I reach my goal? | none
+When does my subscription end? | none
+How much did I spend in 2030? | none
+How much did I spend on February 30? | none
+How much was in my bank account in January? | none
+What was my balance yesterday? | none
+How much is the minimum payment on my Visa? | none
+Tell me a joke | none
+Coffee | none
+thanks | none

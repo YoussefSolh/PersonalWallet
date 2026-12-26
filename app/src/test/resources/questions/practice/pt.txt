@@ -110,3 +110,33 @@ Quanto gastei este mês em comparação com o mês passado? | compare when=2026-
 Quanto está no meu Visa? | balance wallet=visa
 Quanto já gastei com farmácia este ano? | sum words="farmácia" when=2026
 Quanto gastei na padaria? | sum words="padaria"
+
+supermercado este mês | sum category=groceries when=2026-03
+Você pode me dizer quanto gastei em restaurantes na semana passada? | sum category=restaurants when=2026-03-08..2026-03-14
+Quero saber quanto paguei na Ikea em 2025 | sum words="Ikea" when=2025
+Quanto gastei há três dias? | sum when=2026-03-15
+Quanto ganho por mês em média? | average income per=month
+Ganhei mais em fevereiro do que em janeiro? | compare income when=2026-02 with=2026-01
+Quantas vezes paguei com o Visa no mês passado? | number wallet=visa when=2026-02
+Qual foi o maior pagamento com o Visa este mês? | biggest wallet=visa when=2026-03
+Quanto mais posso gastar no supermercado este mês? | budget-left category=groceries
+gastos com uber este ano em relação ao ano passado | compare words="uber" when=2026 with=2025
+Quanto gastei com alimentação na segunda? | sum category=food when=2026-03-16
+Quanto gastei na primeira semana de março? | none
+Qual a porcentagem gasta com alimentação? | none
+Quanto me custou o dentista? | sum words="dentista"
+Quando paguei o aluguel pela última vez? | none
+Gastei quanto ontem? | sum when=2026-03-17
+Tenho quanto no Nubank? | balance wallet=bank
+O Omar me deve quanto? | balance person="Omar"
+Quanto gastei em cada compra no Extra? | average per=entry words="Extra"
+quanto gastei de uber no mês passado | sum words="uber" when=2026-02
+
+Paguei o aluguel este mês? | none
+Qual mês foi o mais caro? | none
+Quanto gastei no verão? | none
+Quanto tenho que pagar na sexta? | none
+Quanto eu tinha no banco em janeiro? | none
+Quantas pessoas moram em Paris? | none
+Quanto gastei no fim de semana passado? | none
+obrigado | none
