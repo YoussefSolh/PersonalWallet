@@ -173,7 +173,7 @@ internal fun AddTransactionUiState.filledWith(read: ReadSentence, categoryId: St
         ?: current.takeIf { read.currency == null || it?.currency == read.currency }
         ?: everyday.firstOrNull { it.currency == read.currency }
         ?: current
-    val isOtherCurrency = read.currency != null && wallet?.currency != read.currency
+    val isOtherCurrency = read.isCurrencyUnclear || read.currency != null && wallet?.currency != read.currency
     val decimals = wallet?.currencyDecimals ?: 0
     val amount = read.amount?.takeIf { wallet != null && !isOtherCurrency && it.stripTrailingZeros().scale() <= decimals }
     val description = read.description.cutTo(Limits.DESCRIPTION_LENGTH)
@@ -215,6 +215,7 @@ internal fun AddTransactionUiState.filledWith(read: ReadSentence, categoryId: St
     )
     val aboutAmount = if (amount != null) emptyList() else listOfNotNull(
         when {
+            read.isCurrencyUnclear && read.amount != null -> uiText(R.string.sentence_unclear_currency)
             isOtherCurrency && read.amount != null -> uiText(R.string.sentence_other_currency, read.currency.orEmpty())
             filled.amount.isEmpty() -> uiText(R.string.sentence_amount_missing)
             else -> null

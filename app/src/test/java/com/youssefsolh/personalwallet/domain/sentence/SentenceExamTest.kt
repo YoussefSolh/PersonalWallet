@@ -23,7 +23,8 @@ import org.junit.Test
  *
  * `sentences/second` has 60 more for each language, most of them with several numbers, which judged the rules at commit
  * c34aeac. `sentences/third` has 60 for Russian and Indonesian, which missed the goal of the second, with thousands as
- * people there write them; they judged commit 46fb7d4. Lines with `==` say of what kind the sentences below them are.
+ * people there write them; they judged commit 46fb7d4. `sentences/fourth` has 300 ordinary ones for Russian and 60 with
+ * several numbers, by two authors, which judged commit 4c3897f. Lines with `==` say of what kind the sentences below them are.
  *
  * A line is `sentence | amount | other fields | description`:
  * - `-` means that the field must stay empty, and `3.50/-` that both 3.50 and nothing are right;
@@ -58,6 +59,19 @@ class SentenceExamTest {
     @Test
     fun `the third 60 sentences`() {
         examOfSixty("third", THIRD_LEAST_RIGHT)
+    }
+
+    @Test
+    fun `the fourth exam, for Russian`() {
+        val exam = read("fourth/ru")
+        val (several, ordinary) = exam.questions.partition { it.kind.startsWith("numbers") }
+        assertEquals(300 to 60, ordinary.size to several.size)
+        val (ofOrdinary, ofSeveral) = listOf(ordinary, several).map { part ->
+            Score().also { grade(Exam(exam.language, exam.context, part), it) }.also { println(it.report("fourth, ru, ${part.first().kind}")) }.amounts
+        }
+        assertTrue(ofOrdinary.joinToString(), ofOrdinary[RIGHT] >= FOURTH_LEAST_RIGHT && ofOrdinary[WRONG] == 0)
+        // "Обои 6 рулонов по 1390 плюс клей 450 всего на кассе 8790" gives 450, see docs/DECISIONS.md
+        assertTrue(ofSeveral.joinToString(), ofSeveral[RIGHT] >= FOURTH_LEAST_RIGHT_OF_SEVERAL && ofSeveral[WRONG] <= 1)
     }
 
     private fun examOfSixty(name: String, leastRight: Map<String, Int>) {
@@ -261,6 +275,8 @@ class SentenceExamTest {
             "ru" to 56, "id" to 55, "hi" to 54, "bn" to 54, "zh" to 55
         )
         val THIRD_LEAST_RIGHT = mapOf("ru" to 58, "id" to 54)
+        const val FOURTH_LEAST_RIGHT = 292
+        const val FOURTH_LEAST_RIGHT_OF_SEVERAL = 27
         const val ORDINARY = "ordinary"
         const val ANY_EXPENSE = "*"
 

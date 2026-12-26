@@ -1,8 +1,8 @@
 package com.youssefsolh.personalwallet.domain.sentence
 
 /**
- * Currencies that share a name or a sign. Which of them is meant: the one of the wallet, else one
- * that is in use in the app, else the first.
+ * Currencies that share a name or a sign. Which of them is meant: the one of the wallet, else the only one
+ * that is in use in the app, else nobody can tell.
  */
 internal object CurrencyFamilies {
 

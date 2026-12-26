@@ -62,6 +62,10 @@ class SentenceFormTest {
         val named = form.filledWith(ReadSentence(amount = BigDecimal("5.00"), currency = "EUR", walletId = "cash"), categoryId = null)
         assertThat(named.sourceWalletId).isEqualTo("cash")
         assertThat(named.amount).isEmpty()
+        val dinars = form.filledWith(ReadSentence(amount = BigDecimal("5.00"), isCurrencyUnclear = true), categoryId = null)
+        assertThat(dinars.amount).isEmpty()
+        assertThat(dinars.sourceWalletId).isEqualTo(form.sourceWalletId)
+        assertThat(dinars.filledIn!!.notesFor(dinars)).containsExactly(uiText(R.string.sentence_unclear_currency))
         val yen = form.filledWith(ReadSentence(amount = BigDecimal("5.50"), walletId = "yen"), categoryId = null)
         assertThat(yen.amount).isEmpty()
     }

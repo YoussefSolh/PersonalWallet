@@ -8,7 +8,7 @@ import org.junit.Test
 
 /**
  * Practice, not an exam: the sentences in `resources/sentences/practice/ru.txt` were written by whoever worked on the rules
- * for Russian. They keep what has been reached, and don't count for whether Russian may be offered.
+ * for Russian. They keep what has been reached. The fourth exam in [SentenceExamTest] is what counts.
  */
 class RussianPracticeTest {
 

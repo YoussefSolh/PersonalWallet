@@ -64,14 +64,14 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
         val categories = names.categories(tokens, isFree)
         val isInName = { place: Int -> categories.any { it.isWhole && place in it.first until it.end } }
 
-        val currency = spokenCurrency() ?: currencyOf(wallet?.id ?: context.defaultWalletId)
-        val decimals = decimalsOf(currency)
+        val likelyCurrency = spokenCurrency()?.let(::likelyCodeOf) ?: currencyOf(wallet?.id ?: context.defaultWalletId)
+        val decimals = decimalsOf(likelyCurrency)
         val style = MoneyStyle(decimalSeparator = context.decimalSeparator, groupingSeparator = context.groupingSeparator)
         val numbers = NumberFinder(vocabulary) { readDigits(it, decimals, style) }.find(tokens, isFree)
         val amount = AmountFinder(vocabulary, tokens, currencies, decimals, isFree,
             isInName = { place -> isInName(place) || future.any { place in it } },
             spacesInThousands = isSpaceUsual,
-            hasSmallPrices = currency !in CurrencyFamilies.withoutSmallPrices
+            hasSmallPrices = likelyCurrency !in CurrencyFamilies.withoutSmallPrices
         ).find(numbers)
         // Money that went over the counter and back is no transfer, no debt and no income
         val isSettling = numbers.count { it.value != null } > 1 &&
@@ -81,10 +81,13 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
         val type = typeOf(amount, isSettling)
         val category = categoryOf(categories.filter { amount == null || it.end <= amount.first || it.first >= amount.end }, type)
         if (amount != null) takeAmount(amount)
+        val named = amount?.currency?.takeIf { it != AmountFinder.SMALL_COINS }
+        val currency = named?.let { codeOf(it, wallet) }
 
         return ReadSentence(
             amount = amount?.value,
-            currency = amount?.currency?.takeIf { it != AmountFinder.SMALL_COINS }?.let(::codeOf),
+            currency = currency,
+            isCurrencyUnclear = named != null && currency == null,
             type = type,
             day = day,
             walletId = wallet?.id,
@@ -212,10 +215,10 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
         return found.map { it.day }.distinct().singleOrNull() ?: found.filter { it.isExact }.map { it.day }.distinct().singleOrNull()
     }
 
-    /** The currency next to a number. It says how many decimals to expect. */
+    /** The name of the currency next to a number. It says how many decimals to expect. */
     private fun spokenCurrency(): String? = tokens.indices.firstNotNullOfOrNull { place ->
         currencies.at(place)?.takeIf { isFree(place) && (isNumeric(place - 1) || isNumeric(place + it.length)) }?.value
-    }?.let(::codeOf)
+    }
 
     /** Whether the tokens belong to the name of a currency beside a number: "dollars" in "20 Canadian dollars". */
     private fun isInCurrency(place: Int, length: Int): Boolean = (maxOf(0, place - MOST_BETWEEN)..place).any { start ->
@@ -227,8 +230,25 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
 
     private fun currencyOf(walletId: String?): String? = context.wallets.find { it.id == walletId }?.currencyCode
 
-    /** Which of the currencies with this name: the one of the usual wallet, or one that is in use. */
-    private fun codeOf(name: String): String {
+    /**
+     * Which of the currencies with this name, in every language: the one of the wallet that was named or that is on the
+     * form, or the only one that the user has. Null when it can be several: "3000 dinars" may be those of Serbia or Kuwait.
+     */
+    private fun codeOf(name: String, wallet: FoundName?): String? {
+        val codes = CurrencyFamilies.codesOf(name)
+        codes.singleOrNull()?.let { return it }
+        // Two cards, or a card with two accounts, can have the same name
+        val title = context.wallets.find { it.id == wallet?.id }?.name
+        val ofWallet = context.wallets.filter { it.name == title }.map { it.currencyCode }.distinct().filter { it in codes }
+        val usual = currencyOf(context.defaultWalletId)?.takeIf { it in codes }
+        if (ofWallet.isNotEmpty()) return ofWallet.singleOrNull() ?: usual?.takeIf { it in ofWallet }
+        if (usual != null) return usual
+        val ofUser = context.wallets.map { it.currencyCode }.filter { it in codes }.ifEmpty { context.currencies.map { it.code }.filter { it in codes } }
+        return ofUser.distinct().singleOrNull()
+    }
+
+    /** A guess for how many decimals to expect, which is all it is good for. */
+    private fun likelyCodeOf(name: String): String {
         val codes = CurrencyFamilies.codesOf(name)
         return currencyOf(context.defaultWalletId)?.takeIf { it in codes }
             ?: codes.firstOrNull { code -> context.wallets.any { it.currencyCode == code } }

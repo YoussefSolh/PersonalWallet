@@ -13,6 +13,7 @@
     <string name="sentence_in_future">A frase fala de um dia que ainda não chegou. A data não foi alterada. Confira-a, por favor.</string>
     <string name="sentence_type_unsure">Isto pode ser uma receita. O formulário é para uma despesa. Confira no alto, por favor.</string>
     <string name="sentence_other_currency">O valor está em %1$s, mas a carteira tem outra moeda. Digite o valor, por favor.</string>
+    <string name="sentence_unclear_currency">Não está claro em qual moeda está o valor. Escolha a carteira e digite o valor, por favor.</string>
     <string name="sentence_is_transfer">Parece uma transferência entre carteiras. Uma frase só pode preencher receitas e despesas. Para uma transferência, escolha “%1$s” no alto.</string>
     <string name="sentence_is_debt">Parece uma dívida. Uma frase só pode preencher receitas e despesas. As dívidas são adicionadas em “%1$s”.</string>
 

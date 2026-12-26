@@ -84,6 +84,18 @@ object EntrySampleData {
     /** The amount could be either, and the day has not come yet. */
     val understoodInPart = withSuggestions.copy(sentence = "Lunch 10 or 12 tomorrow").filledWith(ReadSentence(description = "Lunch 10 or 12 tomorrow", isInFuture = true), categoryId = null)
 
+    /** In Russian. The dinars can be those of several countries. */
+    val russianSentence = withSuggestions.copy(sentence = "обед с Кирой 12,50 вчера наличные #отпуск")
+    val russianUnderstood = russianSentence.filledWith(
+        ReadSentence(
+            amount = BigDecimal("12.50"), day = LocalDays.number(System.currentTimeMillis()) - 1, description = "обед с Кирой", tags = listOf("отпуск")
+        ),
+        categoryId = "expense_food"
+    )
+    val unclearCurrency = withSuggestions.copy(sentence = "такси из аэропорта 3000 динар").filledWith(
+        ReadSentence(amount = BigDecimal("3000"), isCurrencyUnclear = true, description = "такси из аэропорта"), categoryId = "expense_transport"
+    )
+
     val sentenceAboutTransfer = sentence.copy(
         sentence = "Sent 50 to savings", sentenceNote = uiText(R.string.sentence_is_transfer, uiText(R.string.type_transfer))
     )
