@@ -42,7 +42,7 @@ class UpdateTransactionUseCase @Inject constructor(
                     "Transaction ${oldTransaction.id} not found"
                 )
 
-            stored.requireNotElsewhere()
+            stored.requireNotElsewhere(transactionRepository)
             val storedFee = fees.of(stored)
             balanceUpdater.withoutOverdrawingGoals(stored, newTransaction) {
                 changeFee(storedFee, change(stored, newTransaction, received), fee ?: storedFee?.amount ?: BigDecimal.ZERO)

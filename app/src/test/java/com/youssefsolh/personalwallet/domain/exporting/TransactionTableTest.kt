@@ -119,7 +119,7 @@ class TransactionTableTest {
         fun kind(type: TransactionType, category: String) = row(transaction(type, "1", from = "cash", to = "cash", category = category))[ExportColumn.TYPE]
         assertThat(kind(TransactionType.EXPENSE, SystemCategories.ADJUSTMENT_EXPENSE)).isEqualTo("ADJUSTMENT")
         assertThat(kind(TransactionType.INCOME, SystemCategories.ADJUSTMENT_INCOME)).isEqualTo("ADJUSTMENT")
-        for (id in SystemCategories.personDebtIds) assertThat(kind(TransactionType.INCOME, id)).isEqualTo("DEBT")
+        for (id in SystemCategories.bookedElsewhereIds) assertThat(kind(TransactionType.INCOME, id)).isEqualTo("DEBT")
         assertThat(kind(TransactionType.TRANSFER, SystemCategories.SETTLEMENT)).isEqualTo("TRANSFER")
         assertThat(kind(TransactionType.EXPENSE, "gone")).isEqualTo("EXPENSE")
     }

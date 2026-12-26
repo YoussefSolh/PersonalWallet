@@ -33,7 +33,24 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
     }
 
     fun all(table: String): List<Row> = tables.getValue(table)
-    fun mine(table: String): List<Row> = all(table).filter { it["userId"] == owner }
+
+    /** Of the debts only those that were not deleted together with a shared expense, and what was paid for them. */
+    fun mine(table: String): List<Row> = all(table).filter { it["userId"] == owner }.let { rows ->
+        when (table) {
+            "person_debts" -> rows.filterNot { it.isSet("isDeleted") }
+            "debt_payments" -> mine("person_debts").map { it["id"] }.toSet().let { debts -> rows.filter { it["debtId"] in debts } }
+            else -> rows
+        }
+    }
+
+    /** Circles, loans or belongings that were not deleted. */
+    fun living(table: String): List<Row> = mine(table).filterNot { it.isSet("isDeleted") }
+
+    /** Whether a loan books this entry as its interest. Its category does not tell. */
+    fun isInterest(entry: Row): Boolean {
+        val loans = living("loans").map { it["id"] }.toSet()
+        return mine("loan_payments").any { it["interestTransactionId"] == entry["id"] && it["loanId"] in loans }
+    }
 
     val wallets: List<Row> = mine("wallets").filterNot { it.isSet("isDeleted") }
     val entries: List<Row> = mine("transactions").filterNot { it.isSet("isDeleted") }
@@ -156,7 +173,9 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
     /** What can be seen somewhere. A deleted entry is only kept for a while with its photos, so that nothing else refers to what is gone. */
     private fun visible(table: String): Set<String> {
         val deleted = all("transactions").filter { it.isSet("isDeleted") }.map { it["id"] }.toSet()
+        val withThem = PARENTS.values.toSet().flatMap { parent -> all(parent).filter { it.isSet("isDeleted") }.map { it["id"] } }.toSet()
         return all(table).filterNot { table == "transactions" && it["id"] in deleted || table == "attachments" && it["recordId"] in deleted }
+            .filterNot { table in PARENTS.values && it["id"] in withThem || PARENT_COLUMNS[table]?.let { column -> it[column] in withThem } == true }
             .map { it.meaning }.toSet()
     }
 
@@ -221,7 +240,8 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
                     .isEquivalentAccordingToCompareTo(entry.number("amount"))
             }
             if (entry["type"] == "INCOME") requireThere(entry, wallet(entry["toWalletId"]) != null, "its wallet")
-            if (entry["type"] == "EXPENSE") requireThere(entry, wallet(entry["fromWalletId"]) != null, "its wallet")
+            val isPaidByOthers = entry["fromWalletId"] == null && entry["sharedTotal"] != null
+            if (entry["type"] == "EXPENSE" && !isPaidByOthers) requireThere(entry, wallet(entry["fromWalletId"]) != null, "its wallet")
             entry["debitCardId"]?.let { id ->
                 val card = cards[id]
                 requireThere(entry, card != null, "its debit card")
@@ -264,6 +284,18 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
         }
         val booked = (mine("person_debts") + mine("debt_payments")).mapNotNull { it["transactionId"] }.toSet()
         for (entry in entries) if (entry["categoryId"] in DEBT_CATEGORIES) requireThere(entry, entry["id"] in booked, "its debt")
+
+        for ((child, parent) in PARENTS) {
+            val ids = all(parent).map { it["id"] to it["userId"] }.toSet()
+            for (row in all(child)) requireThere(row, row[PARENT_COLUMNS.getValue(child)] to row["userId"] in ids, "its row in $parent")
+        }
+        val shares = all("circle_members").map { it["id"] to it["circleId"] }.toSet()
+        for (payment in all("circle_payments")) requireThere(payment, payment["memberId"] to payment["circleId"] in shares, "its share")
+        for (table in listOf("savings_circles", "loans", "belongings")) for (row in living(table)) requireThere(row, row["currency"] in coins, "its currency")
+        val ofCircles = mine("circle_payments").map { it["transactionId"] }.toSet()
+        for (entry in entries) if (entry["categoryId"] in CIRCLE_CATEGORIES) requireThere(entry, entry["id"] in ofCircles, "its circle")
+        val ofLoans = (mine("loan_payments").map { it["transactionId"] } + mine("loans").map { it["receivedTransactionId"] }).toSet()
+        for (entry in entries) if (entry["categoryId"] in LOAN_CATEGORIES) requireThere(entry, entry["id"] in ofLoans, "its loan")
     }
 
     private fun requireThere(row: Row, isThere: Boolean, what: String) =
@@ -272,15 +304,29 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
     companion object {
         val TABLES = listOf(
             "wallets", "transactions", "categories", "currencies", "budgets", "recurring_transactions", "person_debts", "debt_payments",
-            "attachments", "debit_cards"
+            "attachments", "debit_cards", "savings_circles", "circle_members", "circle_payments", "loans", "loan_payments", "belongings",
+            "belonging_values"
+        )
+
+        /** What goes and comes back with a record of another table, and the column that names it. */
+        private val PARENTS = mapOf(
+            "debt_payments" to "person_debts", "circle_members" to "savings_circles", "circle_payments" to "savings_circles",
+            "loan_payments" to "loans", "belonging_values" to "belongings"
+        )
+        private val PARENT_COLUMNS = mapOf(
+            "debt_payments" to "debtId", "circle_members" to "circleId", "circle_payments" to "circleId", "loan_payments" to "loanId",
+            "belonging_values" to "belongingId"
         )
         private val CHANGED = setOf("updatedAt", "updated_at")
         private val NUMBERS = setOf(
             "balance", "openingBalance", "goalAmount", "creditLimit", "interestRate", "lowBalance", "openingOnBill", "instalmentTotal", "amount", "destination_amount", "amount_in_default_currency", "exchange_rate",
-            "exchange_rate_to_default"
+            "exchange_rate_to_default", "sharedTotal", "previousAmount", "contribution", "borrowed", "owedAtStart", "ratePerYear", "payment", "principal",
+            "interest", "extra", "quantity", "value"
         )
         private val DEBT_CATEGORIES = setOf("debt_lent", "debt_borrowed", "debt_repaid_to_me", "debt_repaid_by_me")
-        val NOT_REPORTED = DEBT_CATEGORIES + setOf("adjustment_income", "adjustment_expense")
+        private val CIRCLE_CATEGORIES = setOf("circle_paid_in", "circle_pot")
+        private val LOAN_CATEGORIES = setOf("loan_received", "loan_repaid")
+        val NOT_REPORTED = DEBT_CATEGORIES + CIRCLE_CATEGORIES + LOAN_CATEGORIES + setOf("adjustment_income", "adjustment_expense")
 
         suspend fun of(app: AppWithoutScreens): Books =
             Books(TABLES.associateWith { table -> app.rows("SELECT * FROM $table").map(::Row) }, app.owner.id())

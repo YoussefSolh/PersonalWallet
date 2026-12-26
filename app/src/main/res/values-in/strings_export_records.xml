@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="export_table_circles">Arisan</string>
+    <string name="export_table_circle_shares">Bagian arisan</string>
+    <string name="export_table_circle_payments">Pembayaran arisan</string>
+    <string name="export_table_loans">Pinjaman</string>
+    <string name="export_table_loan_payments">Pembayaran pinjaman</string>
+    <string name="export_table_belongings">Harta benda</string>
+    <string name="export_table_belonging_values">Nilai harta benda</string>
+    <string name="export_column_circle">Nama arisan</string>
+    <string name="export_column_contribution">Satu bagian per putaran</string>
+    <string name="export_column_rounds">Jumlah putaran</string>
+    <string name="export_column_paid_in">Anda setor</string>
+    <string name="export_column_received">Anda terima</string>
+    <string name="export_column_is_me">Milik Anda</string>
+    <string name="export_column_place">Urutan</string>
+    <string name="export_column_half">Setengah bagian</string>
+    <string name="export_column_round">Putaran</string>
+    <string name="export_column_loan">Nama pinjaman</string>
+    <string name="export_column_lender">Pemberi pinjaman</string>
+    <string name="export_column_borrowed">Jumlah yang dipinjam</string>
+    <string name="export_column_owed_at_start">Sisa di awal</string>
+    <string name="export_column_payment">Angsuran</string>
+    <string name="export_column_payment_count">Jumlah angsuran</string>
+    <string name="export_column_first_payment">Angsuran pertama</string>
+    <string name="export_column_principal">Pokok dibayar</string>
+    <string name="export_column_interest">Bunga</string>
+    <string name="export_column_extra">Dibayar lebih</string>
+    <string name="export_column_correction">Koreksi</string>
+    <string name="export_column_belonging">Barang</string>
+    <string name="export_column_quantity">Banyaknya</string>
+    <string name="export_column_unit">Satuan</string>
+    <string name="export_column_value">Nilai</string>
+    <string name="export_column_subscription">Langganan</string>
+    <string name="export_column_trial_until">Gratis sampai</string>
+    <string name="export_column_previous_price">Harga sebelumnya</string>
+    <string name="export_column_price_since">Harga sejak</string>
+    <string name="export_column_paid_for_all">Dibayar untuk semua</string>
+    <string name="export_column_checked_until">Dicocokkan dengan bank sampai</string>
+    <string name="export_loan_equal_payments">Angsuran tetap</string>
+    <string name="export_loan_equal_principal">Angsuran menurun</string>
+    <string name="export_loan_no_interest">Tanpa bunga</string>
+    <string name="export_belonging_gold">Emas</string>
+    <string name="export_belonging_car">Mobil</string>
+    <string name="export_belonging_property">Properti</string>
+    <string name="export_belonging_investment">Investasi</string>
+</resources>

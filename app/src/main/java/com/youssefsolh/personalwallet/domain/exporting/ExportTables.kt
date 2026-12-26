@@ -2,13 +2,23 @@ package com.youssefsolh.personalwallet.domain.exporting
 
 import com.youssefsolh.personalwallet.domain.model.AccountType
 import com.youssefsolh.personalwallet.domain.model.Attachment
+import com.youssefsolh.personalwallet.domain.model.BelongingKind
+import com.youssefsolh.personalwallet.domain.model.BelongingValue
+import com.youssefsolh.personalwallet.domain.model.BelongingWithValues
 import com.youssefsolh.personalwallet.domain.model.Budget
 import com.youssefsolh.personalwallet.domain.model.BudgetPeriod
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.CircleMember
+import com.youssefsolh.personalwallet.domain.model.CirclePayment
+import com.youssefsolh.personalwallet.domain.model.CirclePaymentDirection
+import com.youssefsolh.personalwallet.domain.model.CircleWithDetails
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.DebitCard
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.DebtPayment
+import com.youssefsolh.personalwallet.domain.model.LoanKind
+import com.youssefsolh.personalwallet.domain.model.LoanPayment
+import com.youssefsolh.personalwallet.domain.model.LoanWithPayments
 import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
@@ -35,12 +45,15 @@ class ExportData(
     val budgets: List<Budget> = emptyList(),
     val recurring: List<RecurringTransaction> = emptyList(),
     val debts: List<PersonDebtWithPayments> = emptyList(),
-    /** Which wallet the money of a debt or a payment went through, by the id of the transaction. */
+    /** Which wallet the money of a debt, a circle, a loan or a payment went through, by the id of the transaction. */
     val walletOfTransaction: Map<String, String> = emptyMap(),
     /** Empty when they are not to come along. */
     val photos: List<Attachment> = emptyList(),
     /** With deleted ones, too. */
-    val debitCards: List<DebitCard> = emptyList()
+    val debitCards: List<DebitCard> = emptyList(),
+    val circles: List<CircleWithDetails> = emptyList(),
+    val loans: List<LoanWithPayments> = emptyList(),
+    val belongings: List<BelongingWithValues> = emptyList()
 )
 
 /** A table with all its rows. */
@@ -70,7 +83,7 @@ class ExportTables(private val data: ExportData, private val choice: ExportChoic
     /** With the id: it tells which rows are parts of one transaction. */
     val transactions = TransactionTable(
         data.wallets, decimals, walletNames, categoryNames, words, TransactionTable.EVERYTHING + ExportColumn.ID, photoNames,
-        data.debitCards
+        data.debitCards, hasSharedBills = data.debts.any { it.debt.expenseId != null }
     )
 
     /** The names of the wallets the file is about. */
@@ -105,11 +118,21 @@ class ExportTables(private val data: ExportData, private val choice: ExportChoic
         ruleLayout.fill(ExportTable.RECURRING, rules),
         debtLayout.fill(ExportTable.DEBTS, debts),
         paymentLayout.fill(ExportTable.DEBT_PAYMENTS, debts.flatMap { debt -> debt.payments.map { debt to it } }.sortedBy { it.second.date }),
+        // Whoever has none of these gets no empty tables either
+        circleLayout.fillUnlessEmpty(ExportTable.CIRCLES, circles),
+        shareLayout.fillUnlessEmpty(ExportTable.CIRCLE_SHARES, circles.flatMap { circle -> circle.members.map { circle to it } }),
+        circlePaymentLayout.fillUnlessEmpty(ExportTable.CIRCLE_PAYMENTS, circles.flatMap { circle -> circle.payments.map { circle to it } }),
+        loanLayout.fillUnlessEmpty(ExportTable.LOANS, loans),
+        loanPaymentLayout.fillUnlessEmpty(ExportTable.LOAN_PAYMENTS, loans.flatMap { loan -> loan.payments.map { loan to it } }),
+        belongingLayout.fillUnlessEmpty(ExportTable.BELONGINGS, belongings),
+        valueLayout.fillUnlessEmpty(ExportTable.BELONGING_VALUES, belongings.flatMap { belonging -> belonging.values.map { belonging to it } }),
         categoryLayout.fill(ExportTable.CATEGORIES, categories()),
         currencyLayout.fill(ExportTable.CURRENCIES, currencies())
     )
 
     private fun <T> TableLayout<T>.fill(table: ExportTable, items: List<T>) = FilledTable(table, columns, items.map(::row))
+
+    private fun <T> TableLayout<T>.fillUnlessEmpty(table: ExportTable, items: List<T>) = if (items.isEmpty()) null else fill(table, items)
 
     private fun yesOrNo(isSo: Boolean) = textCell(words.of(if (isSo) ExportWord.YES else ExportWord.NO))
 
@@ -152,6 +175,7 @@ class ExportTables(private val data: ExportData, private val choice: ExportChoic
                 wallet.interestRate?.takeIf { wallet.earnsInterest }?.let { ExportCell.Number(it) } ?: ExportCell.Empty
             }
         }
+        if (wallets.any { it.checkedUntil != null }) column(ExportColumn.CHECKED_UNTIL) { dayNumberCell(it.checkedUntil) }
         if (wallets.any { it.isCard }) {
             fun day(wallet: Wallet, day: Int?) = if (day != null && wallet.isCard) ExportCell.Number(BigDecimal(day)) else ExportCell.Empty
             column(ExportColumn.CREDIT_LIMIT) { card ->
@@ -205,6 +229,14 @@ class ExportTables(private val data: ExportData, private val choice: ExportChoic
         column(ExportColumn.CARRIES_OVER) { yesOrNo(it.carriesOver) }
     }
 
+    private fun wordFor(frequency: RecurrenceFrequency) = when (frequency) {
+        RecurrenceFrequency.DAILY -> ExportWord.EVERY_DAY
+        RecurrenceFrequency.WEEKLY -> ExportWord.EVERY_WEEK
+        RecurrenceFrequency.EVERY_TWO_WEEKS -> ExportWord.EVERY_TWO_WEEKS
+        RecurrenceFrequency.MONTHLY -> ExportWord.EVERY_MONTH
+        RecurrenceFrequency.YEARLY -> ExportWord.EVERY_YEAR
+    }
+
     private val rules = data.recurring.filter { choice.isAboutEverything || it.fromWalletId in walletIds || it.toWalletId in walletIds }
 
     private val ruleLayout = TableLayout.of<RecurringTransaction> {
@@ -223,17 +255,7 @@ class ExportTables(private val data: ExportData, private val choice: ExportChoic
             textCell(rule.toWalletId?.takeIf { rule.type == TransactionType.TRANSFER }?.let(walletNames::of).orEmpty())
         }
         column(ExportColumn.REPEATS) {
-            textCell(
-                words.of(
-                    when (it.frequency) {
-                        RecurrenceFrequency.DAILY -> ExportWord.EVERY_DAY
-                        RecurrenceFrequency.WEEKLY -> ExportWord.EVERY_WEEK
-                        RecurrenceFrequency.EVERY_TWO_WEEKS -> ExportWord.EVERY_TWO_WEEKS
-                        RecurrenceFrequency.MONTHLY -> ExportWord.EVERY_MONTH
-                        RecurrenceFrequency.YEARLY -> ExportWord.EVERY_YEAR
-                    }
-                )
-            )
+            textCell(words.of(wordFor(it.frequency)))
         }
         column(ExportColumn.FIRST_DATE) { dayCell(it.startDate) }
         column(ExportColumn.NEXT_DATE) { dayCell(if (it.hasEnded) null else it.nextDate) }
@@ -242,6 +264,12 @@ class ExportTables(private val data: ExportData, private val choice: ExportChoic
         column(ExportColumn.IS_PAUSED) { yesOrNo(it.isPaused) }
         if (rules.any { it.instalmentTotal != null }) {
             column(ExportColumn.PRICE_IN_ALL) { rule -> rule.instalmentTotal?.let { amount(it.negate(), currency(rule)) } ?: ExportCell.Empty }
+        }
+        if (rules.any { it.isSubscription }) column(ExportColumn.IS_SUBSCRIPTION) { yesOrNo(it.isSubscription) }
+        if (rules.any { it.trialEndsOn != null }) column(ExportColumn.TRIAL_UNTIL) { dayNumberCell(it.trialEndsOn) }
+        if (rules.any { it.previousAmount != null }) {
+            column(ExportColumn.PREVIOUS_PRICE) { rule -> rule.previousAmount?.let { amount(it.negate(), currency(rule)) } ?: ExportCell.Empty }
+            column(ExportColumn.PRICE_SINCE) { dayNumberCell(it.amountChangedOn) }
         }
         // One that is deleted or switched off is not used for the next date either
         val cardNames = data.debitCards.filter { it.isUsable }.associate { it.id to it.name }
@@ -290,6 +318,132 @@ class ExportTables(private val data: ExportData, private val choice: ExportChoic
         column(ExportColumn.WALLET) { (_, payment) -> textCell(walletOf(payment.transactionId)?.let(walletNames::of).orEmpty()) }
     }
 
+    // Savings circles, loans and belongings
+
+    private fun isInFile(walletId: String?, transactionIds: List<String?>) =
+        choice.isAboutEverything || walletId in walletIds || transactionIds.any { walletOf(it) in walletIds }
+
+    private fun walletCell(transactionId: String?) = textCell(walletOf(transactionId)?.let(walletNames::of).orEmpty())
+
+    private val circles = data.circles.filter { circle -> isInFile(circle.circle.walletId, circle.payments.map { it.transactionId }) }
+
+    private fun CircleWithDetails.own(direction: CirclePaymentDirection): ExportCell {
+        val own = ownShares.mapTo(HashSet()) { it.id }
+        return amount(payments.filter { it.memberId in own && it.direction == direction }.fold(BigDecimal.ZERO) { sum, it -> sum + it.amount }, circle.currency)
+    }
+
+    private val circleLayout = TableLayout.of<CircleWithDetails> {
+        column(ExportColumn.CIRCLE) { textCell(it.circle.name) }
+        column(ExportColumn.CONTRIBUTION) { amount(it.circle.contribution, it.circle.currency) }
+        column(ExportColumn.CURRENCY) { textCell(it.circle.currency) }
+        column(ExportColumn.REPEATS) { textCell(words.of(wordFor(it.circle.frequency))) }
+        column(ExportColumn.FIRST_DATE) { dayNumberCell(it.circle.startDay) }
+        column(ExportColumn.ROUNDS) { ExportCell.Number(BigDecimal(it.circle.rounds)) }
+        column(ExportColumn.PAID_IN) { it.own(CirclePaymentDirection.PAID_IN) }
+        column(ExportColumn.RECEIVED) { it.own(CirclePaymentDirection.GOT_POT) }
+        column(ExportColumn.WALLET) { textCell(it.circle.walletId?.let(walletNames::of).orEmpty()) }
+        column(ExportColumn.LAST_DAY) { dayNumberCell(it.circle.closedDay ?: it.circle.settledDay) }
+        column(ExportColumn.DESCRIPTION) { textCell(it.circle.note) }
+    }
+
+    private val shareLayout = TableLayout.of<Pair<CircleWithDetails, CircleMember>> {
+        column(ExportColumn.CIRCLE) { (circle, _) -> textCell(circle.circle.name) }
+        column(ExportColumn.PERSON) { (_, member) -> textCell(member.name) }
+        column(ExportColumn.IS_ME) { (_, member) -> yesOrNo(member.isMe) }
+        column(ExportColumn.PLACE) { (_, member) -> member.place?.let { ExportCell.Number(BigDecimal(it)) } ?: ExportCell.Empty }
+        column(ExportColumn.IS_HALF) { (_, member) -> yesOrNo(member.isHalf) }
+    }
+
+    private val circlePaymentLayout = TableLayout.of<Pair<CircleWithDetails, CirclePayment>> {
+        fun member(of: Pair<CircleWithDetails, CirclePayment>) = of.first.members.firstOrNull { it.id == of.second.memberId }
+        column(ExportColumn.CIRCLE) { (circle, _) -> textCell(circle.circle.name) }
+        column(ExportColumn.ROUND) { (_, payment) -> ExportCell.Number(BigDecimal(payment.round)) }
+        column(ExportColumn.DATE) { (_, payment) -> dayNumberCell(payment.day) }
+        column(ExportColumn.PERSON) { textCell(member(it)?.name.orEmpty()) }
+        column(ExportColumn.IS_ME) { yesOrNo(member(it)?.isMe == true) }
+        column(ExportColumn.TYPE) { (_, payment) ->
+            textCell(words.of(if (payment.direction == CirclePaymentDirection.PAID_IN) ExportWord.PAID_INTO_CIRCLE else ExportWord.POT_OF_CIRCLE))
+        }
+        column(ExportColumn.AMOUNT) { (circle, payment) -> amount(payment.amount, circle.circle.currency) }
+        column(ExportColumn.CURRENCY) { (circle, _) -> textCell(circle.circle.currency) }
+        column(ExportColumn.WALLET) { (_, payment) -> walletCell(payment.transactionId) }
+    }
+
+    private val loans = data.loans.filter { loan ->
+        isInFile(loan.loan.walletId, loan.payments.flatMap { listOf(it.transactionId, it.interestTransactionId) } + loan.loan.receivedTransactionId)
+    }
+
+    private val loanLayout = TableLayout.of<LoanWithPayments> {
+        column(ExportColumn.LOAN) { textCell(it.loan.name) }
+        column(ExportColumn.LENDER) { textCell(it.loan.lender) }
+        column(ExportColumn.TYPE) {
+            textCell(
+                words.of(
+                    when (it.loan.kind) {
+                        LoanKind.EQUAL_PAYMENTS -> ExportWord.EQUAL_PAYMENTS
+                        LoanKind.EQUAL_PRINCIPAL -> ExportWord.EQUAL_PRINCIPAL
+                        LoanKind.NO_INTEREST -> ExportWord.NO_INTEREST
+                    }
+                )
+            )
+        }
+        column(ExportColumn.BORROWED) { loan -> loan.loan.borrowed?.let { amount(it, loan.loan.currency) } ?: ExportCell.Empty }
+        column(ExportColumn.DATE) { dayNumberCell(it.loan.startedOn) }
+        column(ExportColumn.OWED_AT_START) { amount(it.loan.owedAtStart, it.loan.currency) }
+        column(ExportColumn.STILL_OPEN) { amount(it.owed, it.loan.currency) }
+        column(ExportColumn.CURRENCY) { textCell(it.loan.currency) }
+        column(ExportColumn.INTEREST_RATE) { ExportCell.Number(it.loan.ratePerYear) }
+        column(ExportColumn.PAYMENT) { amount(it.loan.payment, it.loan.currency) }
+        column(ExportColumn.NUMBER_OF_PAYMENTS) { loan -> loan.loan.numberOfPayments?.let { ExportCell.Number(BigDecimal(it)) } ?: ExportCell.Empty }
+        column(ExportColumn.FIRST_PAYMENT) { dayNumberCell(it.loan.firstDueDay) }
+        column(ExportColumn.WALLET) { textCell(it.loan.walletId?.let(walletNames::of).orEmpty()) }
+        column(ExportColumn.DESCRIPTION) { textCell(it.loan.note) }
+    }
+
+    private val loanPaymentLayout = TableLayout.of<Pair<LoanWithPayments, LoanPayment>> {
+        column(ExportColumn.LOAN) { (loan, _) -> textCell(loan.loan.name) }
+        column(ExportColumn.DATE) { (_, payment) -> dayNumberCell(payment.day) }
+        column(ExportColumn.PRINCIPAL) { (loan, payment) -> amount(payment.principal, loan.loan.currency) }
+        column(ExportColumn.INTEREST) { (loan, payment) -> amount(payment.interest, loan.loan.currency) }
+        column(ExportColumn.PAID_EXTRA) { (loan, payment) -> amount(payment.extra, loan.loan.currency) }
+        column(ExportColumn.CURRENCY) { (loan, _) -> textCell(loan.loan.currency) }
+        column(ExportColumn.IS_CORRECTION) { (_, payment) -> yesOrNo(payment.isCorrection) }
+        column(ExportColumn.WALLET) { (_, payment) -> walletCell(payment.transactionId ?: payment.interestTransactionId) }
+    }
+
+    /** They have nothing to do with any wallet. */
+    private val belongings = if (choice.isAboutEverything) data.belongings else emptyList()
+
+    private val belongingLayout = TableLayout.of<BelongingWithValues> {
+        column(ExportColumn.BELONGING) { textCell(it.belonging.name) }
+        column(ExportColumn.TYPE) {
+            textCell(
+                words.of(
+                    when (it.belonging.kind) {
+                        BelongingKind.GOLD -> ExportWord.GOLD
+                        BelongingKind.CAR -> ExportWord.CAR
+                        BelongingKind.PROPERTY -> ExportWord.PROPERTY
+                        BelongingKind.INVESTMENT -> ExportWord.INVESTMENT
+                        BelongingKind.OTHER -> ExportWord.OTHER_BELONGING
+                    }
+                )
+            )
+        }
+        column(ExportColumn.QUANTITY) { belonging -> belonging.belonging.quantity?.let { ExportCell.Number(it) } ?: ExportCell.Empty }
+        column(ExportColumn.UNIT) { textCell(it.belonging.unit.orEmpty()) }
+        column(ExportColumn.VALUE) { belonging -> belonging.values.lastOrNull()?.let { amount(it.value, belonging.belonging.currency) } ?: ExportCell.Empty }
+        column(ExportColumn.CURRENCY) { textCell(it.belonging.currency) }
+        column(ExportColumn.DATE) { dayNumberCell(it.values.lastOrNull()?.day) }
+        column(ExportColumn.DESCRIPTION) { textCell(it.belonging.note) }
+    }
+
+    private val valueLayout = TableLayout.of<Pair<BelongingWithValues, BelongingValue>> {
+        column(ExportColumn.BELONGING) { (belonging, _) -> textCell(belonging.belonging.name) }
+        column(ExportColumn.DATE) { (_, value) -> dayNumberCell(value.day) }
+        column(ExportColumn.VALUE) { (belonging, value) -> amount(value.value, belonging.belonging.currency) }
+        column(ExportColumn.CURRENCY) { (belonging, _) -> textCell(belonging.belonging.currency) }
+    }
+
     // Categories and currencies
 
     /** Those that can be chosen in the app, spending first, each followed by what belongs to it. */
@@ -312,7 +466,8 @@ class ExportTables(private val data: ExportData, private val choice: ExportChoic
     }
 
     private fun currencies(): List<Currency> {
-        val used = usedCurrencies + wallets.map { it.currency } + debts.map { it.debt.currency }
+        val used = usedCurrencies + wallets.map { it.currency } + debts.map { it.debt.currency } +
+            circles.map { it.circle.currency } + loans.map { it.loan.currency }
         return data.currencies.filter { choice.isAboutEverything || it.isDefault || it.code in used }
     }
 

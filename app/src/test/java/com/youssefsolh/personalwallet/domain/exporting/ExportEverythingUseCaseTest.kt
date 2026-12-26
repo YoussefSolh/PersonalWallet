@@ -7,9 +7,12 @@ import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
+import com.youssefsolh.personalwallet.domain.repository.BelongingRepository
 import com.youssefsolh.personalwallet.domain.repository.BudgetRepository
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
+import com.youssefsolh.personalwallet.domain.repository.CircleRepository
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
+import com.youssefsolh.personalwallet.domain.repository.LoanRepository
 import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
@@ -83,7 +86,12 @@ class ExportEverythingUseCaseTest {
         val budgets: BudgetRepository = mockk { coEvery { getBudgets() } returns flowOf(emptyList()) }
         val recurring: RecurringTransactionRepository = mockk { coEvery { getAll() } returns flowOf(emptyList()) }
         val debts: PersonDebtRepository = mockk { coEvery { getAll() } returns flowOf(emptyList()) }
-        return ExportEverythingUseCase(entries, categories, currencies, budgets, recurring, debts, attachments, FakeDebitCards(), runner)
+        val circles: CircleRepository = mockk { every { observeAll() } returns flowOf(emptyList()) }
+        val loans: LoanRepository = mockk { every { observeAll() } returns flowOf(emptyList()) }
+        val belongings: BelongingRepository = mockk { every { observeAll() } returns flowOf(emptyList()) }
+        return ExportEverythingUseCase(
+            entries, categories, currencies, budgets, recurring, debts, attachments, FakeDebitCards(), circles, loans, belongings, runner
+        )
     }
 
     private suspend fun ExportEverythingUseCase.run(choice: ExportChoice = ExportChoice(), onStep: (Float) -> Unit = {}) =
