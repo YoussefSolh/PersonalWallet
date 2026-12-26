@@ -1,0 +1,14 @@
+testDebugUnitTest
+--tests
+*OldVersionsTest
+--tests
+*EditRecurringViewModelTest
+--tests
+*BackupMenderTest
+--tests
+*BackupNeverFailsTest
+--tests
+*BackupPicturesTest
+--tests
+*SaveRecurringTransactionUseCaseTest
+--continue
