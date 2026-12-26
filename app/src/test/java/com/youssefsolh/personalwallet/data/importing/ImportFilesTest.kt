@@ -1,7 +1,12 @@
 package com.youssefsolh.personalwallet.data.importing
 
 import android.app.Application
+import android.content.ContentProvider
+import android.content.ContentValues
+import android.database.Cursor
+import android.database.MatrixCursor
 import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
@@ -15,6 +20,7 @@ import com.youssefsolh.personalwallet.domain.importing.ImportLimits
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import java.io.ByteArrayInputStream
@@ -98,10 +104,31 @@ class ImportFilesTest {
         }
     }
 
+    /** Another app can call a file whatever it likes. */
+    class NamingProvider : ContentProvider() {
+        override fun onCreate() = true
+        override fun query(uri: Uri, columns: Array<String>?, selection: String?, values: Array<String>?, order: String?): Cursor =
+            MatrixCursor(arrayOf(OpenableColumns.DISPLAY_NAME)).apply { addRow(arrayOf(longName)) }
+        override fun getType(uri: Uri): String? = null
+        override fun insert(uri: Uri, values: ContentValues?): Uri? = null
+        override fun delete(uri: Uri, selection: String?, values: Array<String>?) = 0
+        override fun update(uri: Uri, values: ContentValues?, selection: String?, arguments: Array<String>?) = 0
+    }
+
+    @Test
+    fun `a name is no longer than one of a file can be`() {
+        Robolectric.setupContentProvider(NamingProvider::class.java, "files")
+        assertThat(read(byteArrayOf(1)).getOrThrow().name).isEqualTo("Savings " + "1".repeat(247))
+    }
+
     @Test
     fun `a file that is too large is refused before all of it is in memory`() {
         val failure = read(ByteArray(ImportLimits.MAX_BYTES * 2) { 'a'.code.toByte() }).exceptionOrNull() as ImportException
         assertThat(failure.failure).isEqualTo(ImportFailure.TOO_LARGE)
         assertThat(readBytes).isLessThan(ImportLimits.MAX_BYTES + 1_000_000L)
+    }
+
+    private companion object {
+        val longName = "Savings " + "1".repeat(100_000) + ".csv"
     }
 }

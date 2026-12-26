@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.data.remote.drive
 
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import com.youssefsolh.personalwallet.BuildConfig
 import com.youssefsolh.personalwallet.data.backup.StoredPhoto
 import com.youssefsolh.personalwallet.domain.error.DomainError
@@ -256,6 +257,27 @@ class DriveClientTest {
             assertThat(errorOf { client.list("t") }).isEqualTo(DomainError.DRIVE_NO_ANSWER)
             assertThat(elsewhere.requests).isEmpty()
         }
+    }
+
+    @Test
+    fun `a backup is sent to Google and nowhere else`() {
+        LocalServer().use { elsewhere ->
+            for (address in listOf("${elsewhere.address}/upload", "${server.address}0/upload", "/upload", "http://www.googleapis.com/upload")) {
+                server.answer(200, headers = mapOf("Location" to address))
+                assertThat(errorOf { client.upload("t", "a", content) }).isEqualTo(DomainError.DRIVE_NO_ANSWER)
+            }
+            assertThat(elsewhere.requests).isEmpty()
+        }
+
+        for (address in listOf("https://www.googleapis.com/upload/drive/v3/files?upload_id=1", "https://content.googleapis.com:443/upload")) {
+            assertWithMessage(address).that(isGoogleAddress(address)).isTrue()
+        }
+        val others = listOf(
+            "http://www.googleapis.com/upload", "https://googleapis.com.example.org/upload", "https://examplegoogleapis.com/upload",
+            "https://www.googleapis.com@example.org/upload", "https://example.org\\.googleapis.com/upload", "https://example.org/www.googleapis.com",
+            "https://example.org#.googleapis.com", "https://www.googleapis.com:8443/upload", "ftp://www.googleapis.com/upload", "upload", ""
+        )
+        for (address in others) assertWithMessage(address).that(isGoogleAddress(address)).isFalse()
     }
 
     @Test

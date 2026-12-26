@@ -149,7 +149,9 @@ class DriveClient(
         connection.setRequestProperty("X-Upload-Content-Type", if (photoFolder == null) "application/json" else "application/octet-stream")
         connection.setRequestProperty("X-Upload-Content-Length", size.toString())
         return connection.answer(body = description) {
-            getHeaderField("Location") ?: throw noAnswer("Google gave no address for the content")
+            val address = getHeaderField("Location") ?: throw noAnswer("Google gave no address for the content")
+            // The whole backup goes there
+            address.takeIf { it.startsWith("$server/") || isGoogleAddress(it) } ?: throw noAnswer("The address for the content is not Google's")
         }
     }
 
@@ -311,4 +313,12 @@ class DriveClient(
         /** Google's own meaning of this status: the upload is not complete yet. */
         const val RESUME_INCOMPLETE = 308
     }
+}
+
+private val GOOGLE_HOST = Regex("([a-z0-9-]+\\.)+googleapis\\.com", RegexOption.IGNORE_CASE)
+
+/** Whether [address] leads to one of Google's servers for apps, over an encrypted connection. */
+internal fun isGoogleAddress(address: String): Boolean {
+    val url = runCatching { URL(address) }.getOrNull() ?: return false
+    return url.protocol == "https" && url.port in listOf(-1, url.defaultPort) && url.userInfo == null && GOOGLE_HOST.matches(url.host)
 }

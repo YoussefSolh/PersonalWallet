@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.domain.importing.ImportException
 import com.youssefsolh.personalwallet.domain.importing.ImportFailure
 import com.youssefsolh.personalwallet.domain.importing.ImportLimits
 import com.youssefsolh.personalwallet.domain.importing.OwnTables
+import com.youssefsolh.personalwallet.domain.util.cutTo
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -90,11 +91,15 @@ class ImportFiles @Inject constructor(@ApplicationContext private val context: C
                 name to size
             }
         }.getOrNull()
-        return (found?.first ?: uri.lastPathSegment.orEmpty().substringAfterLast('/')) to (found?.second ?: 0L)
+        val name = found?.first ?: uri.lastPathSegment.orEmpty().substringAfterLast('/')
+        return name.cutTo(LONGEST_NAME) to (found?.second ?: 0L)
     }
 
     private companion object {
         const val BUFFER = 64 * 1024
+
+        /** No file on a phone has a longer name, but another app can say anything. */
+        const val LONGEST_NAME = 255
 
         /** What every ZIP file starts with. */
         val ARCHIVE_MARK = listOf(0x50, 0x4B, 0x03, 0x04)
