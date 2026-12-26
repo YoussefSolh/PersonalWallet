@@ -50,6 +50,7 @@
         <item>Filter your transactions by debit card.</item>
         <item>Backups now hold your reminder settings, and restoring brings them to a new phone. If that turns a reminder off, the app tells you.</item>
         <item>With drawn icons, the names of savings goals no longer begin with an emoji.</item>
+        <item>Entering an expense in one sentence now works in Russian, too.</item>
     </string-array>
     <string-array name="whats_new_0_6_0">
         <item>New icons, drawn in one style, for categories, savings goals and the whole app. There are about 100 to choose from, with a search. If you prefer emoji, you can bring them back in the settings.</item>

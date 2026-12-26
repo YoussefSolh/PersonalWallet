@@ -45,6 +45,7 @@
         <item>Filter transaksi Anda menurut kartu debit.</item>
         <item>Cadangan kini memuat setelan pengingat Anda, dan pemulihan membawanya ke ponsel baru. Jika ada pengingat yang jadi nonaktif, aplikasi memberi tahu Anda.</item>
         <item>Dengan ikon gambar, nama target tabungan tidak lagi diawali emoji.</item>
+        <item>Mencatat pengeluaran dalam satu kalimat kini juga bisa dalam bahasa Rusia.</item>
     </string-array>
     <string-array name="whats_new_0_6_0">
         <item>Ikon baru dengan satu gaya untuk kategori, target tabungan, dan seluruh aplikasi. Ada sekitar 100 pilihan, lengkap dengan pencarian. Jika lebih suka emoji, Anda bisa mengembalikannya di setelan.</item>

@@ -12,11 +12,14 @@ What each version means for the people who use the app. The form follows
 - The filters of the transactions have your debit cards, if you have any. The list says which card it is narrowed to.
 - Backups hold the settings of your reminders: which ones, the plan for credit card bills, the times and the low balance. They
   come back with a restore. If a reminder is off after that, the app says which one. Older backups change nothing about them.
+- Enter an income or an expense in one sentence in Russian, too. It now works in all ten languages of the app.
 
 ### Changed
 
 - With drawn icons, the names of savings goals no longer begin with an emoji, on the screens and in notifications. If you
   have chosen emoji, they stay.
+- If a sentence names a currency that several countries have, such as dinars or dollars, and it isn't clear which one you
+  mean, the app leaves the amount empty and asks.
 
 ## [0.6.0] - 2026-12-26
 

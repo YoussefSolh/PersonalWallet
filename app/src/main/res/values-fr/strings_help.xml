@@ -45,6 +45,7 @@
         <item>Filtrez vos transactions par carte de débit.</item>
         <item>Les sauvegardes contiennent maintenant vos réglages de rappels, et la restauration les apporte sur un nouveau téléphone. Si cela désactive un rappel, l\'application vous le dit.</item>
         <item>Avec les icônes dessinées, les noms des objectifs d\'épargne ne commencent plus par un emoji.</item>
+        <item>La saisie d\'une dépense en une phrase fonctionne désormais aussi en russe.</item>
     </string-array>
     <string-array name="whats_new_0_6_0">
         <item>De nouvelles icônes, dessinées dans un même style, pour les catégories, les objectifs d\'épargne et toute l\'application. Il y en a une centaine au choix, avec une recherche. Si vous préférez les emojis, vous pouvez les rétablir dans les paramètres.</item>
