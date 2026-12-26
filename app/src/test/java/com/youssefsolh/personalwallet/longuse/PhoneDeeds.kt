@@ -101,7 +101,7 @@ suspend fun Person.restore() {
     for (code in before.coins.keys) before.rate(code)?.let { assertWithMessage("$code counts as before").that(after.rate(code)).isEqualTo(it) }
     assertThat(app.backups.createBackup().getOrThrow().withoutIds()).containsExactlyElementsIn(backup.content).inOrder()
     // Not worth keeping: nothing but categories, for example
-    if (before.wallets.isNotEmpty() || before.mine("person_debts").isNotEmpty()) {
+    if (before.wallets.isNotEmpty() || listOf("person_debts", "savings_circles", "loans", "belongings").any { before.living(it).isNotEmpty() }) {
         restores += Undoable("the restore", before, clock.now) { app.backups.undoRestore() }
     }
     undoable = null

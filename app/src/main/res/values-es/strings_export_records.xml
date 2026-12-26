@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="export_table_circles">Grupos de ahorro</string>
+    <string name="export_table_circle_shares">Partes en grupos de ahorro</string>
+    <string name="export_table_circle_payments">Pagos en grupos de ahorro</string>
+    <string name="export_table_loans">Préstamos</string>
+    <string name="export_table_loan_payments">Pagos de préstamos</string>
+    <string name="export_table_belongings">Bienes</string>
+    <string name="export_table_belonging_values">Valores de los bienes</string>
+    <string name="export_column_circle">Grupo de ahorro</string>
+    <string name="export_column_contribution">Una parte por ronda</string>
+    <string name="export_column_rounds">Número de rondas</string>
+    <string name="export_column_paid_in">Has aportado</string>
+    <string name="export_column_received">Has recibido</string>
+    <string name="export_column_is_me">Tuya</string>
+    <string name="export_column_place">Turno</string>
+    <string name="export_column_half">Media parte</string>
+    <string name="export_column_round">Ronda</string>
+    <string name="export_column_loan">Préstamo</string>
+    <string name="export_column_lender">Quién lo concede</string>
+    <string name="export_column_borrowed">Importe prestado</string>
+    <string name="export_column_owed_at_start">Pendiente al inicio</string>
+    <string name="export_column_payment">Pago</string>
+    <string name="export_column_payment_count">Número de pagos</string>
+    <string name="export_column_first_payment">Primer pago</string>
+    <string name="export_column_principal">Capital pagado</string>
+    <string name="export_column_interest">Intereses</string>
+    <string name="export_column_extra">Pagado de más</string>
+    <string name="export_column_correction">Corrección</string>
+    <string name="export_column_belonging">Bien</string>
+    <string name="export_column_quantity">Cantidad</string>
+    <string name="export_column_unit">Unidad</string>
+    <string name="export_column_value">Valor</string>
+    <string name="export_column_subscription">Suscripción</string>
+    <string name="export_column_trial_until">Gratis hasta</string>
+    <string name="export_column_previous_price">Precio anterior</string>
+    <string name="export_column_price_since">Precio desde</string>
+    <string name="export_column_paid_for_all">Pagado por todos</string>
+    <string name="export_column_checked_until">Comparado con el banco hasta</string>
+    <string name="export_loan_equal_payments">Pagos iguales</string>
+    <string name="export_loan_equal_principal">Pagos que van bajando</string>
+    <string name="export_loan_no_interest">Sin intereses</string>
+    <string name="export_belonging_gold">Oro</string>
+    <string name="export_belonging_car">Coche</string>
+    <string name="export_belonging_property">Inmueble</string>
+    <string name="export_belonging_investment">Inversión</string>
+</resources>

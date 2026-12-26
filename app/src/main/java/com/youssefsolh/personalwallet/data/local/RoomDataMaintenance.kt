@@ -36,6 +36,24 @@ class RoomDataMaintenance @Inject constructor(private val database: WalletDataba
             // After the transactions, which may have been the last ones to need a category or a debit card
             database.categoryDao().deleteForGood(deletedBefore)
             database.debitCardDao().deleteForGood(deletedBefore)
+            // And these after them too, each before what is below it
+            with(database.personDebtDao()) {
+                deleteForGood(deletedBefore)
+                deletePaymentsWithoutDebt()
+            }
+            with(database.savingsCircleDao()) {
+                deleteForGood(deletedBefore)
+                deleteMembersWithoutCircle()
+                deletePaymentsWithoutCircle()
+            }
+            with(database.loanDao()) {
+                deleteForGood(deletedBefore)
+                deletePaymentsWithoutLoan()
+            }
+            with(database.belongingDao()) {
+                deleteForGood(deletedBefore)
+                deleteValuesWithoutBelonging()
+            }
         }
     }
 

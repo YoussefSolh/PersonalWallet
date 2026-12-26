@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="export_table_circles">جمعيات الادخار</string>
+    <string name="export_table_circle_shares">الأسهم في الجمعيات</string>
+    <string name="export_table_circle_payments">دفعات الجمعيات</string>
+    <string name="export_table_loans">القروض</string>
+    <string name="export_table_loan_payments">دفعات القروض</string>
+    <string name="export_table_belongings">الممتلكات</string>
+    <string name="export_table_belonging_values">قيم الممتلكات</string>
+    <string name="export_column_circle">الجمعية</string>
+    <string name="export_column_contribution">قسط السهم في كل دور</string>
+    <string name="export_column_rounds">عدد الأدوار</string>
+    <string name="export_column_paid_in">ما دفعته</string>
+    <string name="export_column_received">ما قبضته</string>
+    <string name="export_column_is_me">سهمك</string>
+    <string name="export_column_place">الترتيب</string>
+    <string name="export_column_half">نصف سهم</string>
+    <string name="export_column_round">الدور</string>
+    <string name="export_column_loan">القرض</string>
+    <string name="export_column_lender">الجهة المُقرِضة</string>
+    <string name="export_column_borrowed">المبلغ المقترَض</string>
+    <string name="export_column_owed_at_start">المستحق عند البداية</string>
+    <string name="export_column_payment">الدفعة</string>
+    <string name="export_column_payment_count">عدد الدفعات</string>
+    <string name="export_column_first_payment">أول دفعة</string>
+    <string name="export_column_principal">المسدَّد من أصل القرض</string>
+    <string name="export_column_interest">الفائدة</string>
+    <string name="export_column_extra">المدفوع إضافيًا</string>
+    <string name="export_column_correction">تصحيح</string>
+    <string name="export_column_belonging">الشيء المملوك</string>
+    <string name="export_column_quantity">الكمية</string>
+    <string name="export_column_unit">الوحدة</string>
+    <string name="export_column_value">القيمة</string>
+    <string name="export_column_subscription">اشتراك</string>
+    <string name="export_column_trial_until">مجاني حتى</string>
+    <string name="export_column_previous_price">السعر السابق</string>
+    <string name="export_column_price_since">السعر منذ</string>
+    <string name="export_column_paid_for_all">المدفوع عن الجميع</string>
+    <string name="export_column_checked_until">قورنت بالبنك حتى</string>
+    <string name="export_loan_equal_payments">دفعات متساوية</string>
+    <string name="export_loan_equal_principal">دفعات تتناقص</string>
+    <string name="export_loan_no_interest">بلا فائدة</string>
+    <string name="export_belonging_gold">ذهب</string>
+    <string name="export_belonging_car">سيارة</string>
+    <string name="export_belonging_property">عقار</string>
+    <string name="export_belonging_investment">استثمار</string>
+</resources>
