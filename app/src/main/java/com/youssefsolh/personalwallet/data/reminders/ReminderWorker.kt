@@ -36,7 +36,8 @@ class ReminderWorker(context: Context, parameters: WorkerParameters) : Coroutine
 
         // The database may be busy or the phone short of memory: try again a few times, then wait for the next run
         if (outcome.isFailure && runAttemptCount < MAX_ATTEMPTS) return Result.retry()
-        app.reminderPlanner().plan()
+        // Whatever became of it, this run is over. Its next one is not now again
+        app.reminderPlanner().plan(justRan = inputData.getString(RUN))
         return Result.success()
     }
 

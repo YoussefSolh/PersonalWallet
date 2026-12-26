@@ -116,8 +116,8 @@ class ReminderAnswersTest {
         assertThat(store.transactions).isEmpty()
         assertThat(store.recurring.getValue("power").nextIndex).isEqualTo(0)
         coVerify(exactly = 0) { planner.remindLater(any(), any(), any()) }
-        // One that opens the app takes its place
-        verify { notifier.removeAll() }
-        coVerify { notifier.show(match { (it.single() as Reminder.Bill).daysLeft == -1 }) }
+        // Ones that open the app take its place, and that of all others
+        verify { notifier.coverNames() }
+        verify(exactly = 0) { notifier.removeAll() }
     }
 }

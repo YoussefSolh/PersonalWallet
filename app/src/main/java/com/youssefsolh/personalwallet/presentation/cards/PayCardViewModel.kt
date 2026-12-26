@@ -22,6 +22,7 @@ import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CardOverview
 import com.youssefsolh.personalwallet.domain.usecase.ObserveCardUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SavedEntry
+import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.PickerDates
@@ -242,8 +243,13 @@ class PayCardViewModel @Inject constructor(
             return
         }
 
-        _uiState.value = checked.copy(transfer = checked.transfer.copy(isSaving = true))
         val now = System.currentTimeMillis()
+        // Who pays a part of a bill that is due already has to hear of the rest, also without having come from a reminder
+        val today = LocalDays.number(now)
+        val overdueKey = state.overview.standing.bills
+            .lastOrNull { bill -> bill.isMade(today) && !bill.isPaid && bill.dueDay.let { it != null && it <= today } }
+            ?.let { Reminder.CardBill.keyOf(card.id, it.closingDay) }
+        _uiState.value = checked.copy(transfer = checked.transfer.copy(isSaving = true))
         val payment = Transaction(
             id = UUID.randomUUID().toString(),
             amount = amount.value,
@@ -261,7 +267,7 @@ class PayCardViewModel @Inject constructor(
             addTransactionUseCase(payment).fold(
                 onSuccess = {
                     // The payment is written down. Without this the worst that can happen is another reminder
-                    billKey?.let { key ->
+                    (billKey ?: overdueKey)?.let { key ->
                         resultOf { alerts.setAnswered(key, payment.id) }.onFailure { Log.w(TAG, "Remembering the answer failed", it) }
                     }
                     // It asks for an amount that is not open any more. What is left comes back on its day

@@ -31,7 +31,7 @@ class HideAmountsViewModel @Inject constructor(
     fun setHidden(hidden: Boolean) {
         // At once: somebody may be looking over the user's shoulder
         areAmountsHidden = hidden
-        if (hidden) reminderNotifier.removeAmounts()
+        if (hidden) reminderNotifier.coverNames()
         viewModelScope.launch {
             resultOf { store.setHidden(hidden) }.onFailure { Log.w(TAG, "Saving whether amounts are hidden failed", it) }
         }

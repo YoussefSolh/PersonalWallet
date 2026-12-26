@@ -180,7 +180,7 @@ class GetRemindersUseCaseTest {
             store.transactions["card$index"] = Transaction(
                 id = "card$index", amount = BigDecimal(amount.removePrefix("+")), description = "", categoryId = "c",
                 type = if (isPayment) TransactionType.TRANSFER else TransactionType.EXPENSE,
-                fromWalletId = if (isPayment) "bank" else "card", toWalletId = "card".takeIf { isPayment }, timestamp = time.at(date)
+                fromWalletId = if (isPayment) "bank" else "card", toWalletId = "card".takeIf { isPayment }, timestamp = time.at(date), createdAt = time.at(date)
             )
         }
     }
@@ -257,24 +257,57 @@ class GetRemindersUseCaseTest {
         alerts.setAnswered(Reminder.CardBill.keyOf("card", LocalDays.number(time.at("2026-03-05"))), transactionId)
     }
 
+    private suspend fun daysToldOf(from: Int, until: Int, settings: ReminderSettings) = (from..until).filter { day ->
+        reminders("2026-03-${"%02d".format(day)}T09:00", "2026-03-${"%02d".format(day - 1)}", settings).isNotEmpty()
+    }
+
     @Test
-    fun `after less than the bill was paid, the rest is told of once, on the due day`() = runTest {
+    fun `after less than the bill was paid, the rest is told of on the due day, and not before`() = runTest {
         card(5, 20, "2026-03-01" to "80", "2026-03-10" to "+30")
-        // Another day than the due day, and every day, are what the user has chosen
-        val plan = ReminderSettings(card = CardReminderPlan(daysBefore = setOf(7, 3), untilPaid = true))
-        assertThat(reminders("2026-03-13T09:00", "2026-03-12", plan)).containsExactly("card 50 7")
+        val plan = ReminderSettings(card = CardReminderPlan(newBill = NewBill.NOTIFY, daysBefore = setOf(7, 3)))
+        assertThat(daysToldOf(6, 31, plan)).containsExactly(6, 13, 17, 21).inOrder()
         answer("card1")
-        assertThat(reminders("2026-03-13T09:00", "2026-03-12", plan)).isEmpty()
-        assertThat(reminders("2026-03-17T09:00", "2026-03-16", plan)).isEmpty()
+        assertThat(daysToldOf(6, 31, plan)).containsExactly(20)
         assertThat(reminders("2026-03-20T09:00", "2026-03-19", plan)).containsExactly("card 50 0")
-        assertThat(reminders("2026-03-21T09:00", "2026-03-20", plan)).isEmpty()
-        assertThat(reminders("2026-03-25T09:00", "2026-03-24", plan)).isEmpty()
         // The phone was off on that day
         assertThat(reminders("2026-03-22T09:00", "2026-03-19", plan)).containsExactly("card 50 -2")
 
-        for (silent in listOf(CardReminderPlan(kind = AlertKind.IN_APP), CardReminderPlan(isOn = false))) {
-            assertThat(reminders("2026-03-20T09:00", "2026-03-19", ReminderSettings(card = silent))).isEmpty()
+        for (silent in listOf(CardReminderPlan(untilPaid = true, kind = AlertKind.IN_APP), CardReminderPlan(untilPaid = true, isOn = false))) {
+            assertThat(daysToldOf(6, 31, ReminderSettings(card = silent))).isEmpty()
         }
+    }
+
+    @Test
+    fun `every day until it is paid means the rest as well, from the due day on`() = runTest {
+        card(5, 20, "2026-03-01" to "80", "2026-03-10" to "+30")
+        answer("card1")
+        val daily = ReminderSettings(card = CardReminderPlan(untilPaid = true))
+        assertThat(daysToldOf(6, 31, daily)).containsExactlyElementsIn(20..31).inOrder()
+        card(5, 20, "2026-03-01" to "80", "2026-03-10" to "+30", "2026-03-25" to "+50")
+        assertThat(daysToldOf(26, 31, daily)).isEmpty()
+    }
+
+    @Test
+    fun `a part that is paid on the due day or later is followed by one more reminder on the next day`() = runTest {
+        for ((paidOn, told) in listOf(20 to listOf(20, 21), 24 to listOf(20, 25))) {
+            card(5, 20, "2026-03-01" to "80", "2026-03-$paidOn" to "+30")
+            answer("card1")
+            assertThat(daysToldOf(18, 31, ReminderSettings())).containsExactlyElementsIn(told).inOrder()
+        }
+        // Written down late, with the day on which it was paid
+        store.transactions["card1"] = store.transactions.getValue("card1").copy(timestamp = time.at("2026-03-18"), createdAt = time.at("2026-03-22"))
+        assertThat(daysToldOf(21, 31, ReminderSettings())).containsExactly(23)
+    }
+
+    @Test
+    fun `the rest is in the list although the bill was cleared there before`() = runTest {
+        card(5, 20, "2026-03-01" to "80", "2026-03-17" to "+30")
+        val now = { time.at("2026-03-17T18:00") }
+        val before = cardReminders.observe(now).first().single()
+        answer("card1")
+        val rest = cardReminders.observe(now).first().single()
+        assertThat(rest.day).isEqualTo(before.day)
+        assertThat(rest.key).isNotEqualTo(before.key)
     }
 
     @Test

@@ -32,12 +32,9 @@ class ReminderAnswers @Inject constructor(
 
     suspend fun answer(action: ReminderAction, ruleId: String, index: Int, now: Long = System.currentTimeMillis()) {
         // The notification is from before app lock was switched on. Nothing may be changed without
-        // unlocking, so one that opens the app takes its place
+        // unlocking, so ones that open the app take the place of all
         if (userPreferences.appLockEnabled.first()) {
-            notifier.removeAll()
-            val rule = recurringRepository.get().getById(ruleId) ?: return
-            val daysLeft = LocalDays.number(rule.nextDate) - LocalDays.number(now)
-            notifier.show(listOf(Reminder.Bill(rule, rule.nextIndex, rule.nextDate, daysLeft.toInt())))
+            notifier.coverNames()
             return
         }
         when (action) {

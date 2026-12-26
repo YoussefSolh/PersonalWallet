@@ -71,7 +71,7 @@ class ReminderSettingsViewModelTest {
         val expected = ReminderSettings(debts = false, daysBefore = 3, evening = true, morningTime = 420, eveningTime = 1290)
         assertThat(store.settings.value).isEqualTo(expected)
         assertThat(viewModel.uiState.value.settings).isEqualTo(expected)
-        coVerify(exactly = 5) { planner.plan(any()) }
+        coVerify(exactly = 5) { planner.plan(any(), any()) }
     }
 
     @Test

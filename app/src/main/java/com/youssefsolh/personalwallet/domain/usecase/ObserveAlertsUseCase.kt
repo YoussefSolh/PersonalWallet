@@ -15,10 +15,13 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.transformWhile
 import javax.inject.Inject
 
 /** Something the app has to tell. It is worked out from the data, and gone as soon as there is no reason for it any more. */
@@ -49,6 +52,8 @@ data class Alerts(
     val list: List<Alert> = emptyList(),
     /** Some part of the app is still looking. */
     val isLoading: Boolean = true,
+    /** The number of the day it was worked out for. On another one it can be wrong. */
+    val day: Long? = null,
     /** Every part has said what it has to tell. Otherwise nobody can say that something is not there any more. */
     val isComplete: Boolean = false
 )
@@ -64,8 +69,24 @@ class ObserveAlertsUseCase @Inject constructor(
     private val sources: Set<@JvmSuppressWildcards AlertSource>,
     private val store: AlertStore
 ) {
-    /** Follows every change. A source that fails is told to [onFailure], and nobody waits for a slow one. */
+    /** Follows every change, and looks at everything anew on another day. A source that fails is told to [onFailure], and nobody waits for a slow one. */
     operator fun invoke(now: () -> Long = System::currentTimeMillis, onFailure: (Throwable) -> Unit = {}): Flow<Alerts> {
+        val today = { LocalDays.number(now()) }
+        return flow {
+            do {
+                val day = today()
+                var isOver = false
+                // What the sources have said about yesterday must not be mixed with what has changed since
+                emitAll(on(day, now, onFailure).transformWhile {
+                    isOver = today() != day
+                    if (!isOver) emit(it)
+                    !isOver
+                })
+            } while (isOver)
+        }.distinctUntilChanged()
+    }
+
+    private fun on(day: Long, now: () -> Long, onFailure: (Throwable) -> Unit): Flow<Alerts> {
         val parts: Flow<List<Part>> = if (sources.isEmpty()) {
             flowOf(emptyList())
         } else {
@@ -85,9 +106,10 @@ class ObserveAlertsUseCase @Inject constructor(
             Alerts(
                 list = all.flatMap { it.alerts }.markedBy(marks),
                 isLoading = all.any { it.isLoading },
+                day = day,
                 isComplete = all.none { it.isLoading || it.hasFailed }
             )
-        }.distinctUntilChanged()
+        }
     }
 
     private class Part(val alerts: List<Alert>, val isLoading: Boolean = false, val hasFailed: Boolean = false)

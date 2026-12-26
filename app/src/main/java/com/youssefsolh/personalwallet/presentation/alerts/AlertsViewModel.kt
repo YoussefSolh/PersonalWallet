@@ -11,6 +11,7 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.AlertStore
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.usecase.Alert
+import com.youssefsolh.personalwallet.domain.usecase.Alerts
 import com.youssefsolh.personalwallet.domain.usecase.ObserveAlertsUseCase
 import com.youssefsolh.personalwallet.domain.util.FirstContent
 import com.youssefsolh.personalwallet.domain.util.LocalDays
@@ -63,36 +64,44 @@ class AlertsViewModel @Inject constructor(
     private fun observe(isUrgent: Boolean) {
         viewModelScope.launch {
             if (!isUrgent) firstContent.await()
-            asked.flatMapLatest { loaded() }.flowOn(background).collect { (loaded, isComplete) ->
+            asked.flatMapLatest { loaded() }.flowOn(background).collect { (loaded, alerts) ->
                 // While it looks again, what is on the screen stays there
                 if (loaded.isLoading && !_uiState.value.isLoading) return@collect
                 _uiState.update { loaded.copy(isAllowed = it.isAllowed, newHere = it.newHere) }
-                if (isComplete) {
-                    // What was paid or cleared in the app is not to be found among the notifications of the phone either
-                    val subjects = loaded.alerts.map { it.subject }
-                    notifier.keepOnly(
-                        cardIds = subjects.filterIsInstance<Alert.Subject.CardBill>().map { it.bill.card.id }.toSet(),
-                        lowAccountIds = subjects.filterIsInstance<Alert.Subject.LowBalance>().map { it.account.id }.toSet()
-                    )
-                }
+                if (alerts?.isComplete == true) clearAway(alerts)
             }
         }
     }
 
-    private fun loaded(): Flow<Pair<AlertsUiState, Boolean>> = combine(
+    /** What was paid or cleared in the app is not to be found among the notifications of the phone either. */
+    private fun clearAway(alerts: Alerts) {
+        // Yesterday's list knows nothing of what the phone tells for the first time today
+        if (alerts.day != LocalDays.number(now())) {
+            asked.update { it + 1 }
+            return
+        }
+        val subjects = alerts.list.map { it.subject }
+        notifier.keepOnly(
+            cardIds = subjects.filterIsInstance<Alert.Subject.CardBill>().map { it.bill.card.id }.toSet(),
+            lowAccountIds = subjects.filterIsInstance<Alert.Subject.LowBalance>().map { it.account.id }.toSet()
+        )
+    }
+
+    private fun loaded(): Flow<Pair<AlertsUiState, Alerts?>> = combine(
         observeAlerts(now) { e -> Log.w(TAG, "A part of the notifications failed", e) },
         flow { emitAll(walletRepository.getAllWallets()) }
     ) { alerts, wallets ->
-        AlertsUiState(
+        val shown = AlertsUiState(
             alerts = alerts.list,
             cardsWithoutDays = wallets.filter { it.isCard && (it.statementDay == null || it.dueDay == null) },
             today = now(),
             isLoading = alerts.isLoading,
             hasFailed = !alerts.isLoading && !alerts.isComplete
-        ) to alerts.isComplete
+        )
+        Pair<AlertsUiState, Alerts?>(shown, alerts)
     }.catch { e ->
         Log.w(TAG, "Loading the notifications failed", e)
-        emit(AlertsUiState(today = now(), isLoading = false, hasFailed = true) to false)
+        emit(AlertsUiState(today = now(), isLoading = false, hasFailed = true) to null)
     }
 
     /**
