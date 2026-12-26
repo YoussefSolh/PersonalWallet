@@ -1,0 +1,4 @@
+testDebugUnitTest
+--tests
+*GuideHostTest
+--continue

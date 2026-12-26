@@ -221,7 +221,7 @@ private fun BringIntoView(target: GuideTarget?, targets: GuideTargets, canBeScro
         targets.bringIntoView(target)
         snapshotFlow {
             val isLost = targets.sight == GuideTargets.Sight.NONE || (!canBeScrolled && targets.sight == GuideTargets.Sight.PART)
-            Triple(window.value, keyboard.getBottom(density), isLost)
+            Triple(window.value, keyboard.getBottom(density), isLost && false)
         }.debounce(KEYBOARD_COMES_MS).collect { targets.bringIntoView(target) }
     }
 }
