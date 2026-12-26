@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A look back at a year. %1$s is the year -->
+    <string name="year_open">Look back at %1$s</string>
+    <string name="year_title">%1$s in review</string>
+    <string name="year_title_short">Year in review</string>
+    <!-- %1$s is today's date -->
+    <string name="year_until">Up to %1$s</string>
+    <string name="year_top_month">Month with the most spending</string>
+    <string name="year_categories">Largest categories</string>
+    <!-- %1$s is a percentage -->
+    <string name="year_change_more">%1$s more than the year before</string>
+    <string name="year_change_less">%1$s less than the year before</string>
+    <string name="year_change_same">As much as the year before</string>
+    <string name="year_biggest">Largest expense</string>
+    <string name="year_saved">Savings</string>
+    <string name="year_put_aside">Put into savings goals</string>
+    <string name="year_subscriptions">Subscriptions</string>
+    <string name="year_quiet_days">Days without spending</string>
+    <!-- Example: 120 of 365 -->
+    <string name="year_days_of">%1$s of %2$s</string>
+    <!-- A switch for the page and for the picture that is sent -->
+    <string name="year_with_amounts">Show amounts</string>
+    <string name="year_with_amounts_hint">The picture shows what you see on this page.</string>
+    <string name="year_amounts_hidden">Amounts are hidden in the app, so the picture has none.</string>
+    <string name="year_share">Share as a picture</string>
+    <plurals name="year_subscriptions_count">
+        <item quantity="one">%1$d subscription</item>
+        <item quantity="other">%1$d subscriptions</item>
+    </plurals>
+</resources>

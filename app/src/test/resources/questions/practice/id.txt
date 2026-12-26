@@ -1,0 +1,137 @@
+// Practice, not an exam: written by the author of the rules. See questions/FORM.txt for how this is written.
+@language id
+@zone Asia/Jakarta
+@now 2026-03-18T10:00
+@week monday
+@currency IDR
+@wallet cash IDR Tunai
+@wallet bank IDR BCA
+@wallet gopay IDR GoPay
+@category +salary Gaji
+@category food Makan & minum
+@category groceries Belanja harian
+@category transport Transportasi
+@category shopping Belanja
+@category coffee Kopi & camilan
+@category restaurants Restoran & bar
+@category rent Sewa/KPR
+@category fuel Bensin & BBM
+@tag Liburan Bali
+@person Omar
+@person Budi
+
+Berapa pengeluaran saya untuk kopi di bulan Maret? | sum category=coffee when=2026-03
+Berapa yang saya bayar pakai GoPay minggu lalu? | sum wallet=gopay when=2026-03-09..2026-03-15
+Apa pengeluaran terbesar tahun ini? | biggest when=2026
+Berapa sisa anggaran untuk makan? | budget-left category=food
+berapa yang saya habiskan bulan ini | sum when=2026-03
+pengeluaran kemarin | sum when=2026-03-17
+Berapa saya habiskan di Indomaret bulan lalu? | sum words="Indomaret" when=2026-02
+Berapa pemasukan saya bulan Februari? | sum income when=2026-02
+pemasukan tahun 2025 | sum income when=2025
+Berapa kali saya beli bensin bulan ini? | number category=fuel when=2026-03
+Berapa banyak transaksi minggu lalu? | number any when=2026-03-09..2026-03-15
+Berapa rata-rata pengeluaran per bulan untuk transportasi? | average per=month category=transport
+rata-rata pengeluaran harian tahun ini | average per=day when=2026
+Berapa uang saya? | balance
+Berapa saldo BCA saya? | balance wallet=bank
+Berapa saldo saya sekarang? | balance
+Berapa utang Omar ke saya? | balance person="Omar"
+Berapa utang saya ke Budi? | balance person="Budi"
+Berapa lagi yang bisa saya habiskan bulan ini? | budget-left
+Apakah saya menghabiskan lebih banyak bulan ini dibanding bulan lalu? | compare when=2026-03 with=2026-02
+bandingkan pengeluaran transportasi Januari dan Februari | compare category=transport when=2026-02 with=2026-01
+Berapa pengeluaran dari 1 Maret sampai 10 Maret? | sum when=2026-03-01..2026-03-10
+Berapa pengeluaran dari 1 sampai 10 Maret? | sum when=2026-03-01..2026-03-10
+Berapa pengeluaran sejak Januari? | sum when=2026-01-01..2026-03-18
+Berapa pengeluaran 30 hari terakhir? | sum when=2026-02-17..2026-03-18
+pengeluaran tiga bulan terakhir | sum when=2025-12-19..2026-03-18
+Berapa pengeluaran Maret tahun lalu? | sum when=2025-03
+Berapa pengeluaran bulan November 2025? | sum when=2025-11
+Berapa biaya liburan Bali? | sum tag="Liburan Bali"
+Berapa pengeluaran minggu ini? | sum when=2026-03-16..2026-03-22
+Berapa pengeluaran hari Senin? | sum when=2026-03-16
+berapa pengeluaran untuk taksi | sum words="taksi"
+Berapa pengeluaran saya bulan depan? | none
+Berapa harga mobil? | none
+Paling banyak uang saya habis untuk apa? | none
+Berapa pengeluaran akhir pekan? | none
+Berapa pengeluaran tanpa sewa? | none
+Berapa pengeluaran makan dan transportasi? | none
+Berapa yang saya tabung bulan lalu? | none
+kopi 25000 kemarin | none
+hapus pengeluaran terakhir | none
+Bagaimana cuaca hari ini? | none
+Berapa utang Andi ke saya? | none
+
+Berapa yang saya keluarkan kemarin? | sum when=2026-03-17
+Berapa biaya Netflix tahun ini? | sum words="Netflix" when=2026
+Berapa selisih pengeluaran Januari dan Februari? | compare when=2026-02 with=2026-01
+Berapa sewa yang saya bayar bulan Januari? | sum category=rent when=2026-01
+Berapa kali saya pesan GoFood di bulan Februari? | number words="GoFood" when=2026-02
+Berapa pengeluaran tanggal 5 Maret? | sum when=2026-03-05
+Berapa pengeluaran Jumat lalu? | sum when=2026-03-13
+Apa pemasukan terbesar tahun 2025? | biggest income when=2025
+total pengeluaran minggu ini | sum when=2026-03-16..2026-03-22
+Berapa gaji yang saya terima bulan Februari? | sum income category=salary when=2026-02
+Siapa yang berutang kepada saya? | none
+Berapa pengeluaran sebelum Maret? | none
+Berapa yang saya pinjamkan ke Omar? | none
+Berapa pengeluaran adik saya? | none | sum words="adik"
+halo | none
+Kategori apa yang paling boros? | none
+Berapa pengeluaran sejak Senin? | sum when=2026-03-16..2026-03-18
+Berapa pengeluaran per hari di bulan Februari? | average per=day when=2026-02
+Berapa pengeluaran untuk makan bulan ini? | sum category=food when=2026-03
+Berapa sisa uang saya? | balance | budget-left
+
+Berapa total belanja harian minggu ini? | sum category=groceries when=2026-03-16..2026-03-22
+Habis berapa untuk ojek bulan Februari? | sum words="ojek" when=2026-02
+Berapa pengeluaran baju 6 bulan terakhir? | sum words="baju" when=2025-09-19..2026-03-18
+Berapa rata-rata bulanan untuk makan? | average per=month category=food
+Berapa pengeluaran paling besar di bulan Februari? | biggest when=2026-02
+Berapa kali saya belanja bulan Januari? | number when=2026-01 | number category=shopping when=2026-01
+Berapa uang di rekening BCA? | balance wallet=bank
+Berapa total uang saya? | balance
+Masih ada sisa anggaran untuk restoran? | budget-left category=restaurants
+Apakah pengeluaran kopi tahun ini lebih banyak dari tahun lalu? | compare category=coffee when=2026 with=2025
+bandingkan Januari dengan Februari | compare when=2026-02 with=2026-01
+Berapa uang yang masuk bulan lalu? | sum income when=2026-02
+Berapa pengeluaran saya kemarin lusa? | sum when=2026-03-16
+Berapa yang saya bayar tunai kemarin? | sum wallet=cash when=2026-03-17
+Berapa pengeluaran per hari minggu lalu? | average per=day when=2026-03-09..2026-03-15
+Uang saya habis ke mana? | none
+Berapa pengeluaran saya hari ini? | sum when=2026-03-18
+total pengeluaran Maret | sum when=2026-03
+Berapa pengeluaran bulan ini dibandingkan bulan lalu? | compare when=2026-03 with=2026-02
+Omar utang berapa ke saya? | balance person="Omar"
+Saya utang berapa ke Budi? | balance person="Budi"
+Berapa saya belanja di Alfamart bulan ini? | sum words="Alfamart" when=2026-03
+
+belanja harian bulan ini | sum category=groceries when=2026-03
+Tolong beri tahu saya berapa pengeluaran restoran minggu lalu | sum category=restaurants when=2026-03-09..2026-03-15
+Saya ingin tahu berapa yang saya bayar di Ikea tahun 2025 | sum words="Ikea" when=2025
+Berapa pengeluaran tiga hari yang lalu? | sum when=2026-03-15
+Berapa penghasilan saya rata-rata per bulan? | average income per=month
+Apakah pemasukan Februari lebih besar dari Januari? | compare income when=2026-02 with=2026-01
+Berapa kali saya bayar pakai GoPay bulan lalu? | number wallet=gopay when=2026-02
+Pembayaran terbesar pakai GoPay bulan ini? | biggest wallet=gopay when=2026-03
+Berapa lagi yang bisa saya habiskan untuk belanja harian bulan ini? | budget-left category=groceries
+pengeluaran taksi tahun ini dibandingkan tahun lalu | compare words="taksi" when=2026 with=2025
+Berapa pengeluaran makan hari Senin? | sum category=food when=2026-03-16
+Berapa pengeluaran minggu pertama Maret? | none
+Berapa persen pengeluaran untuk makan? | none
+Berapa habis untuk dokter? | sum words="dokter"
+Kapan terakhir saya bayar sewa? | none
+Uang saya tinggal berapa? | balance | budget-left
+Di BCA ada berapa? | balance wallet=bank
+Kemarin habis berapa? | sum when=2026-03-17
+Bulan lalu saya habis berapa untuk bensin? | sum category=fuel when=2026-02
+
+Apakah saya sudah bayar sewa bulan ini? | none
+Bulan apa yang paling mahal? | none
+Berapa yang harus saya bayar hari Jumat? | none
+Berapa saldo saya bulan lalu? | none
+Berapa penduduk Jakarta? | none
+Berapa pengeluaran saat Lebaran? | none
+terima kasih | none

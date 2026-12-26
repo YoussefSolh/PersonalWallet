@@ -583,6 +583,47 @@ fine, but it should be made on purpose.
 - **The category** comes from the names of the categories first, then from earlier entries with the same or a
   similar description, if these agree.
 
+## Asking a question
+
+- **Never the answer to another question.** A question becomes a small, fixed form: what is asked for (in all, how many, on
+  average, the largest, a balance, what is left of a budget, two periods compared), about what (a category, a wallet or card, a
+  tag, a person, words in the description) and when. The user sees it in their language and can change every part. Every word of
+  the question has to have a meaning. As soon as one is left over, or two things don't fit together, the app says that it has
+  not understood, and offers examples.
+- **The rules are the same for all languages, and the words are data** (`domain/question/words`), as for sentences. Days, months,
+  numbers and currencies come from the reader of sentences. Its rules for amounts are not touched.
+- **An exam decides about each language**: at least 90 percent right, at most 2 percent wrong, the rest not understood. The
+  questions are written by others who have not seen the rules. `QuestionWords.offered` is the list, and it is empty until then:
+  in any other language there is no way to the page. `resources/questions/FORM.txt` says how an exam is written. What lies in
+  `resources/questions/practice` was written by the author of the rules and is no exam.
+- **A word that is no name is looked for in the descriptions**, but only when the question says that it is about money. The names
+  of categories are not searched for it: "car" would find "Personal care". Next to the name of a category such a word leaves
+  the question unanswered, unless the user has written both like that ("dog food").
+- **The numbers are those of the reports and lists.** Spending and income leave out what reports leave out: debts, corrections,
+  circles, loans paid back. Of a shared bill the user's own part counts. "Transactions" means every entry, transfers as well.
+  The way behind an answer leads to a list that is narrowed to just what was counted.
+- **"March" is the month of the calendar, "this month" the user's**, which can begin on another day. The answer shows the days.
+- **"The last 3 months" end today**, and "last month" is the month before this one. Without a period all time is meant.
+- **An average divides by the days until today**, and not by days before the first entry in the app. Half a month is half a month.
+  The app says "about".
+- **A month that goes on is compared in the same days** of both, as in the reports. The whole sums stand below.
+- **A balance is that of now.** The app does not say what it was, or what will be spent.
+- **Names of people count only for what is open with them.** For spending a name is a word in the description.
+
+## Year in review
+
+- **The numbers are those of the report of the year**, a year of the calendar. It can be opened in Reports for every year that is
+  over, and from December on for the one that ends, in January also from the month.
+- **It says nothing where it knows little.** The month with the most spending needs a second month with spending. Days without
+  spending count from the first entry in the app, and only when there are 31 days or more. Categories are compared only with a
+  year that was noted from its first month, and in December with the same days of it.
+- **No judging.** More and less are said in percent, without colours, and nobody is compared with others.
+- **Savings are what went into savings goals**, less what was taken out. Money that is left over at the end is a line of its own.
+- **Subscriptions are "about"**: an entry does not say which rule it came from, so they are found by what both share. Only rules
+  the user has marked as a subscription count.
+- **The picture shows what the page shows.** One switch takes the amounts out of both. While amounts are hidden in the app, none
+  are in the picture.
+
 ## The guide
 
 - **The tour runs on the real pages.** It darkens everything but the button it speaks of, and that button

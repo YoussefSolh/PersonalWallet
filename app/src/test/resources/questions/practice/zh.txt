@@ -1,0 +1,145 @@
+// Practice, not an exam: written by the author of the rules. See questions/FORM.txt for how this is written.
+@language zh
+@zone Asia/Shanghai
+@now 2026-03-18T10:00
+@week monday
+@currency CNY
+@wallet cash CNY 现金
+@wallet wechat CNY 微信
+@wallet bank CNY 招商银行
+@category +salary 工资
+@category food 餐饮
+@category groceries 食品杂货
+@category transport 交通
+@category shopping 购物
+@category coffee 咖啡零食
+@category restaurants 餐厅与酒吧
+@category rent 房租/房贷
+@category fuel 汽车加油
+@category car 汽车保养
+@tag 云南旅行
+@person 小明
+@person 李娜
+
+三月份咖啡花了多少钱？ | sum category=coffee when=2026-03
+上周我用微信付了多少？ | sum wallet=wechat when=2026-03-09..2026-03-15
+今年最大的一笔支出是什么？ | biggest when=2026
+餐饮还剩多少？ | budget-left category=food
+这个月我花了多少钱 | sum when=2026-03
+昨天花了多少 | sum when=2026-03-17
+上个月在盒马花了多少钱？ | sum words="盒马" when=2026-02
+二月我赚了多少？ | sum income when=2026-02
+2025年的收入 | sum income when=2025
+上个月的交通支出 | sum category=transport when=2026-02
+这个月我去了几次餐厅？ | number category=restaurants when=2026-03
+一月有多少笔交易？ | number any when=2026-01
+我每个月在交通上花多少钱？ | average per=month category=transport
+今年平均每天花多少？ | average per=day when=2026
+我有多少钱？ | balance
+招商银行里有多少钱？ | balance wallet=bank
+我的余额是多少？ | balance
+小明欠我多少钱？ | balance person="小明"
+我欠李娜多少钱？ | balance person="李娜"
+购物预算还剩多少？ | budget-left category=shopping
+这个月还能花多少？ | budget-left
+这个月比上个月花得多吗？ | compare when=2026-03 with=2026-02
+比较一月和二月的交通支出 | compare category=transport when=2026-02 with=2026-01
+从3月1日到3月10日花了多少钱？ | sum when=2026-03-01..2026-03-10
+一月以来花了多少钱？ | sum when=2026-01-01..2026-03-18
+最近30天花了多少钱？ | sum when=2026-02-17..2026-03-18
+过去三个月的支出 | sum when=2025-12-19..2026-03-18
+去年3月花了多少钱？ | sum when=2025-03
+2025年11月花了多少？ | sum when=2025-11
+云南旅行花了多少钱？ | sum tag="云南旅行"
+周一花了多少钱？ | sum when=2026-03-16
+打车花了多少钱 | sum words="打车"
+下个月会花多少钱？ | none
+一辆车多少钱？ | none
+钱都花在哪里了？ | none
+周末花了多少钱？ | none
+除了房租花了多少？ | none
+餐饮和交通花了多少？ | none
+上个月存了多少钱？ | none
+咖啡 20 昨天 | none
+删除上一笔支出 | none
+今天天气怎么样？ | none
+春节花了多少钱？ | none
+小红欠我多少钱？ | none
+
+今年奈飞花了多少钱？ | sum words="奈飞" when=2026
+一月和二月的支出相差多少？ | compare when=2026-02 with=2026-01
+一月房租付了多少？ | sum category=rent when=2026-01
+二月我点了几次美团？ | number words="美团" when=2026-02
+3月5日花了多少钱？ | sum when=2026-03-05
+上周五花了多少钱？ | sum when=2026-03-13
+2025年最高的收入是多少？ | biggest income when=2025
+这周的总支出 | sum when=2026-03-16..2026-03-22
+二月收到多少工资？ | sum income category=salary when=2026-02
+谁欠我钱？ | none
+三月之前花了多少钱？ | none
+我借给小明多少钱？ | none
+我弟弟花了多少钱？ | none
+你好 | none
+哪个分类花得最多？ | none
+从周一到现在花了多少钱？ | sum when=2026-03-16..2026-03-18
+二月平均每天花多少？ | average per=day when=2026-02
+在超市花了多少钱 | sum words="超市"
+我今天花了多少钱？ | sum when=2026-03-18
+买咖啡花了多少钱？ | sum category=coffee
+上个月拼多多花了多少钱？ | sum words="拼多多" when=2026-02
+在上海花了多少钱？ | sum words="上海"
+
+这周我们在食品上花了多少钱？ | sum category=groceries when=2026-03-16..2026-03-22
+最近6个月买衣服花了多少钱？ | sum words="衣服" when=2025-09-19..2026-03-18
+餐饮平均每月支出是多少？ | average per=month category=food
+二月最贵的一笔消费是多少？ | biggest when=2026-02
+一月有几笔支出？ | number when=2026-01
+现金还有多少？ | balance wallet=cash
+我一共有多少钱？ | balance
+餐厅的预算还有剩吗？ | budget-left category=restaurants
+今年咖啡的花费比去年多吗？ | compare category=coffee when=2026 with=2025
+对比一月和二月 | compare when=2026-02 with=2026-01
+上个月进账多少？ | sum income when=2026-02
+前天花了多少钱？ | sum when=2026-03-16
+昨天用现金付了多少？ | sum wallet=cash when=2026-03-17
+上周每天花多少钱？ | average per=day when=2026-03-09..2026-03-15
+我的钱都去哪儿了？ | none
+三月总支出 | sum when=2026-03
+一月在药店花了多少？ | sum words="药店" when=2026-01
+小明还欠我多少？ | balance person="小明"
+微信余额是多少？ | balance wallet=wechat
+这个月和上个月比，支出怎么样？ | none | compare when=2026-03 with=2026-02
+星巴克今年一共花了多少？ | sum words="星巴克" when=2026
+今年交通费用是多少 | sum category=transport when=2026
+去年一共赚了多少钱？ | sum income when=2025
+我今年花在旅行上的钱有多少？ | sum words="旅行" when=2026
+
+这个月购物 | sum category=shopping when=2026-03
+请告诉我上周在餐厅花了多少钱 | sum category=restaurants when=2026-03-09..2026-03-15
+我想知道2025年在宜家花了多少 | sum words="宜家" when=2025
+三天前花了多少钱？ | sum when=2026-03-15
+我平均每个月赚多少？ | average income per=month
+二月比一月赚得多吗？ | compare income when=2026-02 with=2026-01
+上个月用微信付了几次？ | number wallet=wechat when=2026-02
+这个月购物还能花多少？ | budget-left category=shopping
+今年打车的支出和去年比怎么样？ | none | compare words="打车" when=2026 with=2025
+周一餐饮花了多少？ | sum category=food when=2026-03-16
+三月第一周花了多少？ | none
+看医生花了多少钱？ | sum words="医生"
+上次付房租是什么时候？ | none
+去年最贵的一次购物是什么？ | biggest when=2025 | biggest category=shopping when=2025
+微信里还有多少钱？ | balance wallet=wechat
+今天一共花了多少？ | sum when=2026-03-18
+滴滴这个月花了多少 | sum words="滴滴" when=2026-03
+我上个月在淘宝买东西花了多少钱？ | sum words="淘宝" when=2026-02
+从一月到三月的支出 | sum when=2026-01-01..2026-03-31
+我每次去超市花多少钱？ | average per=entry words="超市"
+
+这个月我付房租了吗？ | none
+哪个月花得最多？ | none
+夏天花了多少钱？ | none
+周五我要付多少钱？ | none
+一月份我的余额是多少？ | none
+北京有多少人？ | none
+我老婆花了多少钱？ | none
+谢谢 | none

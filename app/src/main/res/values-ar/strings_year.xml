@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="year_open">نظرة على %1$s</string>
+    <string name="year_title">ملخص %1$s</string>
+    <string name="year_title_short">ملخص السنة</string>
+    <string name="year_until">حتى %1$s</string>
+    <string name="year_top_month">الشهر الأكثر إنفاقًا</string>
+    <string name="year_categories">أكبر الفئات</string>
+    <string name="year_change_more">أكثر من السنة السابقة بنسبة %1$s</string>
+    <string name="year_change_less">أقل من السنة السابقة بنسبة %1$s</string>
+    <string name="year_change_same">مثل السنة السابقة</string>
+    <string name="year_biggest">أكبر مصروف</string>
+    <string name="year_saved">الادخار</string>
+    <string name="year_put_aside">وُضع في أهداف الادخار</string>
+    <string name="year_subscriptions">الاشتراكات</string>
+    <string name="year_quiet_days">أيام بلا إنفاق</string>
+    <string name="year_days_of">%1$s من %2$s</string>
+    <string name="year_with_amounts">إظهار المبالغ</string>
+    <string name="year_with_amounts_hint">تعرض الصورة ما تراه في هذه الصفحة.</string>
+    <string name="year_amounts_hidden">المبالغ مخفية في التطبيق، لذلك لا تظهر في الصورة.</string>
+    <string name="year_share">مشاركة كصورة</string>
+    <plurals name="year_subscriptions_count">
+        <item quantity="zero">لا اشتراكات</item>
+        <item quantity="one">اشتراك واحد</item>
+        <item quantity="two">اشتراكان</item>
+        <item quantity="few">%1$d اشتراكات</item>
+        <item quantity="many">%1$d اشتراكًا</item>
+        <item quantity="other">%1$d اشتراك</item>
+    </plurals>
+</resources>

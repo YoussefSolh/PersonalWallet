@@ -9,6 +9,7 @@ import androidx.navigation.toRoute
 import com.youssefsolh.personalwallet.domain.model.BudgetStatus
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
+import com.youssefsolh.personalwallet.presentation.ask.AskRoute
 import com.youssefsolh.personalwallet.presentation.deleted.DeletedRoute
 import com.youssefsolh.personalwallet.presentation.exporting.ExportRoute
 import com.youssefsolh.personalwallet.presentation.navigation.AddTransactionRoute
@@ -40,7 +41,10 @@ data class TransactionListRoute(
     /** The budget these were spent from. The list is its page, with a way to its form. */
     val budgetId: String? = null,
     val tag: String? = null,
-    val debitCardId: String? = null
+    val debitCardId: String? = null,
+    val walletId: String? = null,
+    /** Words in the description, see [ListFilters.words]. */
+    val words: String? = null
 ) {
     internal fun toFilters() = ListFilters(
         type = type?.let { TransactionType.valueOf(it) },
@@ -50,6 +54,8 @@ data class TransactionListRoute(
         withoutSubcategories = withoutSubcategories,
         tag = tag,
         debitCardId = debitCardId,
+        walletId = walletId,
+        words = words,
         onlyInReports = onlyInReports
     )
 }
@@ -88,6 +94,7 @@ internal fun NavGraphBuilder.homeScreens(navController: NavHostController, panes
             onAdd = { navController.from(entry) { navigate(AddTransactionRoute()) } },
             onOpenDeleted = { navController.from(entry) { navigate(DeletedRoute) } },
             onExport = { navController.from(entry) { navigate(ExportRoute) } },
+            onAsk = { text -> navController.from(entry) { navigate(AskRoute(text)) } },
             onEdit = { walletId, id -> navController.from(entry) { navigate(EditTransactionRoute(walletId, id)) } },
             onOpenDetails = { id: String -> navController.from(entry) { navigate(TransactionDetailsRoute(id)) } }.takeIf { hasTwoPanes() },
             onRepeat = { id -> navController.from(entry) { navigate(AddTransactionRoute(repeatId = id)) } },

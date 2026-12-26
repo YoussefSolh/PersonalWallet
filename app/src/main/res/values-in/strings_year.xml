@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="year_open">Lihat kembali %1$s</string>
+    <string name="year_title">Ringkasan %1$s</string>
+    <string name="year_title_short">Ringkasan tahun</string>
+    <string name="year_until">Sampai %1$s</string>
+    <string name="year_top_month">Bulan dengan pengeluaran terbanyak</string>
+    <string name="year_categories">Kategori terbesar</string>
+    <string name="year_change_more">%1$s lebih banyak dari tahun sebelumnya</string>
+    <string name="year_change_less">%1$s lebih sedikit dari tahun sebelumnya</string>
+    <string name="year_change_same">Sama dengan tahun sebelumnya</string>
+    <string name="year_biggest">Pengeluaran terbesar</string>
+    <string name="year_saved">Tabungan</string>
+    <string name="year_put_aside">Dimasukkan ke target tabungan</string>
+    <string name="year_subscriptions">Langganan</string>
+    <string name="year_quiet_days">Hari tanpa pengeluaran</string>
+    <string name="year_days_of">%1$s dari %2$s</string>
+    <string name="year_with_amounts">Tampilkan jumlah uang</string>
+    <string name="year_with_amounts_hint">Gambar menampilkan apa yang Anda lihat di halaman ini.</string>
+    <string name="year_amounts_hidden">Jumlah uang disembunyikan di aplikasi, jadi tidak ada di gambar.</string>
+    <string name="year_share">Bagikan sebagai gambar</string>
+    <plurals name="year_subscriptions_count">
+        <item quantity="other">%1$d langganan</item>
+    </plurals>
+</resources>
