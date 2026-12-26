@@ -400,6 +400,45 @@ class SharedExpenseTest {
         room.assertBalances("cash" to "100.00", "bank" to "999.99")
     }
 
+    /** Ben's part of the dinner is set off against the user's part of a lunch that he has paid. */
+    private suspend fun settleTwoBills() {
+        pay(dinner(mine = "45.00"), friends("Ben" to "15.00"))
+        val lunch = expense("lunch", "10.00").copy(sharedTotal = BigDecimal("20.00"), fromWalletId = null, originalCurrency = "USD")
+        room.shared.save(null, lunch, Sharing.PaidBy("Ben")).getOrThrow()
+        room.people.addPayments(PaymentPlanner.settlement(room.debts.getAll().first(), "USD").parts.filter { it.isSetOff }, 2_000L, null).getOrThrow()
+    }
+
+    private suspend fun openOf(billId: String) = room.shared.debtsOf(billId).associate { it.debt.person to it.remaining.toPlainString() }
+
+    @Test
+    fun `undoing a change of a bill closes again what was set off against another one`() = runBlocking<Unit> {
+        settleTwoBills()
+        val lunch = room.shared.delete(room.stored("lunch")).getOrThrow()!!
+        // As long as the lunch is gone nothing was paid back of the dinner, so Ben can be taken out
+        val changed = change(dinner(mine = "45.00"), friends("Anna" to "15.00")).getOrThrow()
+        room.shared.undoDelete(lunch).getOrThrow()
+        assertThat(openOf("lunch")).containsExactly("Ben", "10.00")
+
+        room.shared.undo(changed).getOrThrow()
+        assertThat(openOf("dinner")).containsExactly("Ben", "5.00")
+        assertThat(openOf("lunch")).containsExactly("Ben", "0.00")
+        room.assertBalances("cash" to "40.00")
+    }
+
+    @Test
+    fun `undoing a change of a bill gives way when the other one was paid in another way`() = runBlocking<Unit> {
+        settleTwoBills()
+        val lunch = room.shared.delete(room.stored("lunch")).getOrThrow()!!
+        val changed = change(dinner(mine = "45.00"), friends("Anna" to "15.00")).getOrThrow()
+        room.shared.undoDelete(lunch).getOrThrow()
+        room.people.addPayment(room.shared.debtsOf("lunch").single().debt.id, BigDecimal("10.00"), 3_000L, "bank").getOrThrow()
+
+        assertThat(errorOf(room.shared.undo(changed))).isEqualTo(DomainError.UNDO_NOT_POSSIBLE)
+        assertThat(openOf("dinner")).containsExactly("Anna", "15.00")
+        assertThat(openOf("lunch")).containsExactly("Ben", "0.00")
+        room.assertBalances("cash" to "40.00", "bank" to "990.00")
+    }
+
     @Test
     fun `a bill that is deleted for good leaves nothing that was set off`() = runBlocking<Unit> {
         settleWithBen()

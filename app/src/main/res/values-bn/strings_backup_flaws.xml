@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_flaws_title">সবকিছু যেমন আছে তেমনভাবে সংরক্ষণ করা যায়নি:</string>
+    <string name="backup_flaws_changed">%1$s: সবচেয়ে কাছের পরিমাণ বা দিন সংরক্ষণ করা হয়েছে</string>
+    <string name="backup_flaws_left_out">%1$s: ব্যাকআপে নেই</string>
+    <string name="backup_flaws_place">%1$s – %2$s</string>
+    <string name="backup_flaws_more">এবং আরও %1$sটি</string>
+    <string name="backup_flaws_text">কোনো পরিমাণ খুব বড়, অথবা কোনো দিন খুব দূরে। বাকি সবকিছু ব্যাকআপে আছে। আপনি এটি ঠিক করলে পরের ব্যাকআপে এটিও থাকবে।</string>
+</resources>

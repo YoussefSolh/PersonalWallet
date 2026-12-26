@@ -27,6 +27,8 @@
     <string name="short_below_zero">Below zero already: %1$s</string>
     <!-- %1$s: names of accounts -->
     <string name="short_no_balance">No balance entered yet: %1$s</string>
+    <!-- %1$s: names of cash wallets or savings accounts -->
+    <string name="short_not_enough">Less in it than is planned to be paid: %1$s</string>
     <!-- After more than three months without the app -->
     <string name="short_unknown_title">The app can\'t say right now</string>
     <string name="short_unknown">The app was not used for more than three months. Go through the open bills and recurring transactions first. After that it can look ahead again.</string>

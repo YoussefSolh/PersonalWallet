@@ -94,10 +94,10 @@ private fun ExportTable.nameRes(): Int = when (this) {
     ExportTable.RECURRING -> R.string.bills_title
     ExportTable.DEBTS -> R.string.debts_title
     ExportTable.DEBT_PAYMENTS -> R.string.export_table_payments
-    ExportTable.CIRCLES -> R.string.export_table_circles
+    ExportTable.CIRCLES -> R.string.circles_title
     ExportTable.CIRCLE_SHARES -> R.string.export_table_circle_shares
     ExportTable.CIRCLE_PAYMENTS -> R.string.export_table_circle_payments
-    ExportTable.LOANS -> R.string.export_table_loans
+    ExportTable.LOANS -> R.string.loans_title
     ExportTable.LOAN_PAYMENTS -> R.string.export_table_loan_payments
     ExportTable.BELONGINGS -> R.string.export_table_belongings
     ExportTable.BELONGING_VALUES -> R.string.export_table_belonging_values

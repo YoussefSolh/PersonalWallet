@@ -13,6 +13,7 @@ import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import java.math.BigDecimal
+import java.math.RoundingMode
 import java.math.MathContext
 import java.time.Instant
 import java.time.LocalDate
@@ -32,16 +33,44 @@ suspend fun Person.newRule(asksFirst: Boolean = oneIn(3)) {
     if (times != null) assertWithMessage("Dates in all").that(datesFrom(0, saved)).isEqualTo(times)
 }
 
+/** Whether a loan asks for its payments with it. Its form changes it, and nobody else does. */
+val Books.Row.isOfLoan: Boolean get() = this["categoryId"] == "loan_repaid"
+
 /** How many dates a rule with an end has. */
 fun Books.datesInAll(rule: Books.Row): Int = datesFrom(0, rule)
 
 /** What date number [index] costs. Of a purchase in instalments, the last one takes what the others leave of the price. */
 fun Books.amountOf(rule: Books.Row, index: Long): BigDecimal {
     val each = rule.number("amount")
+    if (rule.isOfLoan) return loanPlan(rule)?.getOrNull((index - rule.time("nextIndex")).toInt()) ?: each
     val price = rule.numberOrNull("instalmentTotal") ?: return each
     val before = datesInAll(rule) - 1
     return if (index == before.toLong()) price - each * BigDecimal(before) else each
 }
+
+/** What the payments of a loan will be, one month after the other. Null when they would never end. */
+private fun Books.loanPlan(rule: Books.Row): List<BigDecimal>? {
+    val loan = living("loans").firstOrNull { it["recurringId"] == rule["id"] } ?: return null
+    val paid = mine("loan_payments").filter { it["loanId"] == loan["id"] }
+    val decimals = decimalsOf(loan.text("currency"))
+    var left = paid.fold(loan.number("owedAtStart")) { owed, it -> owed - it.number("principal") - it.number("extra") }
+    var toCome = loan["numberOfPayments"]?.let { maxOf(it.toInt() - paid.count { payment -> payment["dueDay"] != null }, 1) }
+    val payments = mutableListOf<BigDecimal>()
+    while (left.signum() > 0) {
+        if (payments.size == 1_200) return null
+        val interest = (left * loan.number("ratePerYear")).divide(BigDecimal(1_200), decimals, RoundingMode.HALF_UP)
+        val planned = if (loan["kind"] == "EQUAL_PRINCIPAL") loan.number("payment") else loan.number("payment") - interest
+        val isLast = if (toCome == null) (left - planned) * BigDecimal(100) <= loan.number("payment") else toCome <= 1
+        val principal = if (isLast) left else minOf(planned, left)
+        if (principal.signum() < 0 || principal.signum() == 0 && toCome == null) return null
+        left -= principal
+        payments += principal + interest
+        toCome = toCome?.minus(1)
+    }
+    return payments
+}
+
+private fun Books.decimalsOf(coin: String): Int = coins.getValue(coin).text("decimals").toInt()
 
 /** How many dates a rule has from number [index] to its end, whether it is paused or not. */
 private fun datesFrom(index: Long, rule: Books.Row): Int {
@@ -91,7 +120,8 @@ private fun Person.anyRule(books: Books, id: String): RecurringTransaction? {
 
 /** The form changes everything at once, only the amount or how often, or it stops or deletes the rule. */
 suspend fun Person.changeRule() {
-    val row = pickOrMake({ books().mine("recurring_transactions") }) { newRule() } ?: return
+    val row = pickOrMake({ books().mine("recurring_transactions").filterNot { it.isOfLoan } }) { newRule() } ?: return
+    if (row.isOfLoan) return
     if (row["instalmentTotal"] != null) return changePurchase(row)
     val books = books()
     val stored = app.recurring.getById(row.text("id"))!!
@@ -224,18 +254,30 @@ suspend fun Person.answerBill() {
     } else {
         val amount = if (oneIn(3)) bill.number("amount") + BigDecimal.TEN else null
         note("add ${amount ?: "it"}")
-        val changes = books.effectOf(bill, amount ?: books.amountOf(bill, index.toLong()))
+        // The form of a loan has worked out what is due next, and that is what is paid
+        val changes = books.effectOf(bill, amount ?: if (bill.isOfLoan) bill.number("amount") else books.amountOf(bill, index.toLong()))
         val refusal = when {
+            changes != null && bill.isOfLoan && books.isMoreThanOwed(bill, amount ?: bill.number("amount")) -> DomainError.PAYMENT_TOO_LARGE
             changes != null -> null
             listOfNotNull(bill["fromWalletId"], bill["toWalletId"]).any { books.wallet(it) == null } -> DomainError.WALLET_NOT_FOUND
             else -> DomainError.NO_RATE_FOR_TRANSFER
         }
+        // The form knows it: another amount is the new price of a subscription
+        val before = app.recurring.getById(id)!!
         var added: Transaction? = null
         assertThat(expect(refusal, changes.orEmpty()) { app.answerBill.add(id, index, clock.now, amount) { added = it } } ?: return).isTrue()
-        if (mayTakeBack(books) { app.undoAddedBill(id, index, added!!, clock.now) }) return
+        if (mayTakeBack(books) { app.undoAddedBill(id, index, added!!, clock.now, before) }) return
     }
     // The notification may be answered as well. That must not count twice
     assertThat(expect { app.answerBill.add(id, index, clock.now) }).isFalse()
+}
+
+/** All but the interest of a payment is paid back, and nobody pays back more than they owe. */
+private fun Books.isMoreThanOwed(bill: Books.Row, amount: BigDecimal): Boolean {
+    val loan = living("loans").first { it["recurringId"] == bill["id"] }
+    val owed = mine("loan_payments").filter { it["loanId"] == loan["id"] }.fold(loan.number("owedAtStart")) { left, it -> left - it.number("principal") - it.number("extra") }
+    val interest = (owed.max(BigDecimal.ZERO) * loan.number("ratePerYear")).divide(BigDecimal(1_200), decimalsOf(loan.text("currency")), RoundingMode.HALF_UP)
+    return amount - minOf(interest, amount) > owed
 }
 
 private fun Books.goalBalances(): MutableMap<String, BigDecimal> =

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_flaws_title">Не всё удалось сохранить как есть:</string>
+    <string name="backup_flaws_changed">%1$s: сохранена ближайшая возможная сумма или дата</string>
+    <string name="backup_flaws_left_out">%1$s: нет в резервной копии</string>
+    <string name="backup_flaws_place">%1$s – %2$s</string>
+    <string name="backup_flaws_more">И ещё %1$s</string>
+    <string name="backup_flaws_text">Сумма слишком большая или дата слишком далёкая. Всё остальное есть в резервной копии. Когда вы это исправите, оно попадёт и в следующую копию.</string>
+</resources>

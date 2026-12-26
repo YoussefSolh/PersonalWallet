@@ -27,14 +27,17 @@ internal object RowKinds {
             "收入, 收, 贷, 贷方, 存入", "आय, आमदनी, जमा, क्रेडिट", "ingreso, ingresos, abono, haber, crédito, entrada",
             "دخل, الدخل, إيراد, إيرادات, إيداع, دائن, وارد", "revenu, revenus, crédit, recette, entrée", "আয়, জমা, ক্রেডিট",
             "receita, receitas", "доход, доходы, приход, поступление, зачисление, пополнение, кредит, прибыль",
-            "pemasukan, pendapatan, kredit, masuk"
+            "pemasukan, pendapatan, kredit, masuk",
+            // German, Dutch and Italian
+            "haben, gutschrift, bij, avere, entrata"
         )
         add(
             RowKind.EXPENSE,
             "expense, expenses, exp, debit, debits, dr, d, e, out, money out, paid out, withdrawal, spent, spending",
             "支出, 支, 借, 借方, 取出", "व्यय, खर्च, खर्चा, निकासी, डेबिट", "gasto, gastos, cargo, débito, debe, salida, egreso",
             "مصروف, المصروف, مصروفات, مصاريف, نفقة, سحب, مدين, صادر, صرف", "dépense, dépenses, débit, sortie", "ব্যয়, খরচ, ডেবিট, উত্তোলন",
-            "despesa, despesas, saída", "расход, расходы, списание, дебет", "pengeluaran, debet, keluar"
+            "despesa, despesas, saída", "расход, расходы, списание, дебет", "pengeluaran, debet, keluar",
+            "soll, lastschrift, belastung, af, dare, uscita"
         )
         add(
             RowKind.TRANSFER,
@@ -68,7 +71,7 @@ internal object PendingWords {
             "معلق, معلقة, قيد الانتظار, قيد التنفيذ, قيد المعالجة, تحت التنفيذ, محجوز, en attente, en cours, à venir, autorisation, " +
             "অপেক্ষমাণ, প্রক্রিয়াধীন, পেন্ডিং, pendente, em processamento, a confirmar, " +
             "в обработке, ожидает, ожидается, в ожидании, холд, не проведено, tertunda, tertahan, dalam proses, menunggu, " +
-            "vorgemerkt, vormerkung, in attesa, in behandeling, bekliyor, oczekująca"
+            "vorgemerkt, vormerkung, umsatz vorgemerkt, in attesa, in behandeling, bekliyor, oczekująca"
         ).split(", ").map { it.fold() }.toSet()
     private val longest = words.maxOf { it.length } + 6
 
@@ -83,4 +86,24 @@ internal object PendingWords {
         val end = text.indexOfFirst { it == '-' || it == ':' || it == '*' || it == '(' }
         return end > 0 && isOne(text.substring(0, end).trim())
     }
+}
+
+/** The words with which banks mark a line that never happened: a card that was refused, a payment that did not go through. */
+internal object DeclinedWords {
+
+    // Nothing that stands for money that came back: then it has gone out before, and has a line of its own
+    private val words: Set<String> = (
+        "declined, reverted, failed, rejected, denied, refused, cancelled, canceled, void, voided, unsuccessful, not completed, expired, " +
+            "交易关闭, 交易失败, 支付失败, 已关闭, 已取消, 已撤销, 已拒绝, 失败, अस्वीकृत, अस्वीकार, रद्द, विफल, असफल, " +
+            "rechazado, rechazada, cancelado, cancelada, anulado, anulada, denegado, denegada, fallido, fallida, " +
+            "مرفوض, مرفوضة, ملغى, ملغي, ملغاة, فشل, فاشل, فاشلة, refusé, refusée, annulé, annulée, rejeté, rejetée, échoué, échouée, échec, " +
+            "বাতিল, প্রত্যাখ্যাত, ব্যর্থ, recusado, recusada, negado, negada, falhou, não autorizado, não autorizada, " +
+            "отклонено, отклонена, отклонен, отменено, отменена, отменен, неуспешно, не выполнено, не выполнена, ошибка, " +
+            "gagal, ditolak, dibatalkan, batal, abgelehnt, fehlgeschlagen, geweigerd, mislukt, rifiutato, rifiutata, reddedildi, odrzucona"
+        ).split(", ").map { it.fold() }.toSet()
+    private val longest = words.maxOf { it.length } + 6
+    private val first: Set<Char> = words.map { it.first() }.toSet()
+
+    fun isOne(text: String): Boolean =
+        text.length in 2..longest && (text.first().lowercaseChar() in first || text.first().code > 0x7F) && text.fold() in words
 }

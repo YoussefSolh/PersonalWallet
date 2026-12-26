@@ -33,6 +33,7 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.importing.Alphabet
 import com.youssefsolh.personalwallet.domain.importing.FileSample
 import com.youssefsolh.personalwallet.domain.importing.ImportField
+import com.youssefsolh.personalwallet.domain.importing.RowKind
 import com.youssefsolh.personalwallet.domain.importing.SourceApp
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
@@ -48,7 +49,7 @@ private val USUAL_FIELDS = listOf(ImportField.TYPE, ImportField.CATEGORY, Import
 
 /** Only shown when the app has found them, so that the others are not in the way. */
 private val EXTRA_FIELDS = listOf(
-    ImportField.TIME, ImportField.SUBCATEGORY, ImportField.MORE_DESCRIPTION, ImportField.OTHER_WALLET, ImportField.TAGS, ImportField.BALANCE
+    ImportField.TIME, ImportField.SUBCATEGORY, ImportField.MORE_DESCRIPTION, ImportField.OTHER_WALLET, ImportField.TAGS, ImportField.BALANCE, ImportField.FEE
 )
 
 /**
@@ -247,7 +248,21 @@ private fun Questions(state: ColumnsUiState, currencies: List<Currency>, actions
             }
         }
     }
-    if (reading.dependsOnMinus && ImportField.AMOUNT in reading.columns) {
+    if ("" in sample.unknownTypes) {
+        // Nothing in the file says it, so nothing is chosen until the user does
+        Question(stringResource(R.string.import_direction_title)) {
+            RadioRow(
+                label = stringResource(R.string.import_direction_in),
+                selected = reading.typeWords[""] == RowKind.INCOME,
+                onClick = { actions.onChooseTypeWord("", RowKind.INCOME) }
+            )
+            RadioRow(
+                label = stringResource(R.string.import_direction_out),
+                selected = reading.typeWords[""] == RowKind.EXPENSE,
+                onClick = { actions.onChooseTypeWord("", RowKind.EXPENSE) }
+            )
+        }
+    } else if (reading.dependsOnMinus && ImportField.AMOUNT in reading.columns) {
         Question(stringResource(R.string.import_direction_title)) {
             RadioRow(
                 label = stringResource(R.string.import_direction_in),
@@ -261,7 +276,7 @@ private fun Questions(state: ColumnsUiState, currencies: List<Currency>, actions
             )
         }
     }
-    sample.unknownTypes.forEach { word -> TypeWordPicker(word, state, actions) }
+    sample.unknownTypes.filter { it.isNotEmpty() }.forEach { word -> TypeWordPicker(word, state, actions) }
 }
 
 @Composable
@@ -284,7 +299,7 @@ private fun TypeWordPicker(word: String, state: ColumnsUiState, actions: ImportA
     if (isOpen) {
         OptionDialog(
             title = title,
-            options = WORD_MEANINGS.map { Option(it, stringResource(it.labelRes())) },
+            options = meaningsOf(word).map { Option(it, stringResource(it.labelRes())) },
             selected = meaning,
             onSelected = {
                 isOpen = false

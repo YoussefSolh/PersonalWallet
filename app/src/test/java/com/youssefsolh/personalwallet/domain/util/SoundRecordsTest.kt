@@ -116,6 +116,16 @@ class SoundRecordsTest {
     }
 
     @Test
+    fun `only an expense has a total that was paid for all`() {
+        val shared = transaction.copy(sharedTotal = BigDecimal("60"))
+        val sound = file {
+            copy(transactions = listOf(shared, shared.copy(id = "i", type = TransactionType.INCOME), shared.copy(id = "m", type = TransactionType.TRANSFER)))
+        }
+        assertThat(sound.transactions.map { it.sharedTotal }).containsExactly(BigDecimal("60"), null, null).inOrder()
+        assertThat(sound.transactions.map { it.amount }).containsExactly(BigDecimal.ONE, BigDecimal.ONE, BigDecimal.ONE)
+    }
+
+    @Test
     fun `half of a price change is none, and a rule for a loan that is gone goes on as an ordinary expense`() {
         val sound = file {
             copy(

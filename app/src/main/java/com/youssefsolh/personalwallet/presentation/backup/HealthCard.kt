@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.backup
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,8 +24,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.model.BackupFlaw
 import com.youssefsolh.personalwallet.domain.model.BackupHealth
 import com.youssefsolh.personalwallet.domain.model.BackupWarning
+import com.youssefsolh.personalwallet.domain.model.RecordKind
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
@@ -41,6 +44,7 @@ internal class HealthAction(val label: UiText, val onClick: () -> Unit)
 @Composable
 internal fun HealthCard(
     health: BackupHealth,
+    flaws: List<BackupFlaw>,
     folderName: String?,
     isOnlyOnThisPhone: Boolean,
     isAutomatic: Boolean,
@@ -48,7 +52,7 @@ internal fun HealthCard(
     enabled: Boolean,
     action: HealthAction?
 ) {
-    val isGood = health.warning == null
+    val isGood = health.warning == null && flaws.isEmpty()
     val colors = MaterialTheme.colorScheme
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -78,6 +82,7 @@ internal fun HealthCard(
                 )
                 details(health, folderName, isAutomatic, now).forEach { Text(it.asString()) }
                 if (isOnlyOnThisPhone) Text(stringResource(R.string.backup_folder_on_device))
+                if (flaws.isNotEmpty()) flawTexts(flaws).forEach { Text(it.asString()) }
                 if (action != null) {
                     Button(onClick = action.onClick, enabled = enabled, modifier = Modifier.heightIn(min = 48.dp)) {
                         Text(action.label.asString(), textAlign = TextAlign.Center)
@@ -86,6 +91,36 @@ internal fun HealthCard(
             }
         }
     }
+}
+
+/** What is not in the backup as it is stored, by the page that it is on, so that the user can find it and put it right. */
+private fun flawTexts(flaws: List<BackupFlaw>): List<UiText> = buildList {
+    add(uiText(R.string.backup_flaws_title))
+    flaws.take(MOST_FLAWS).forEach { flaw ->
+        val page = uiText(flaw.kind.pageRes())
+        val what = if (flaw.name.isBlank()) page else uiText(R.string.backup_flaws_place, page, flaw.name)
+        add(uiText(if (flaw.isLeftOut) R.string.backup_flaws_left_out else R.string.backup_flaws_changed, what))
+    }
+    if (flaws.size > MOST_FLAWS) add(uiText(R.string.backup_flaws_more, (flaws.size - MOST_FLAWS).toString()))
+    add(uiText(R.string.backup_flaws_text))
+}
+
+private const val MOST_FLAWS = 5
+
+@StringRes
+private fun RecordKind.pageRes(): Int = when (this) {
+    RecordKind.WALLET -> R.string.dashboard_wallets
+    RecordKind.TRANSACTION -> R.string.wallet_transactions
+    RecordKind.CATEGORY -> R.string.settings_categories
+    RecordKind.CURRENCY -> R.string.settings_currencies
+    RecordKind.BUDGET -> R.string.budgets_title
+    RecordKind.RECURRING -> R.string.bills_title
+    RecordKind.DEBT -> R.string.debts_title
+    RecordKind.DEBIT_CARD -> R.string.debit_cards_title
+    RecordKind.CIRCLE -> R.string.circles_title
+    RecordKind.LOAN -> R.string.loans_title
+    RecordKind.BELONGING -> R.string.worth_title
+    RecordKind.PHOTO -> R.string.photos_title
 }
 
 private fun headline(health: BackupHealth, folderName: String?, now: Long): UiText {

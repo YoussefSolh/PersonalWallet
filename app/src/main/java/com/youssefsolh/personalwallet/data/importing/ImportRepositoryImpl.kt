@@ -14,6 +14,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import java.math.BigDecimal
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.youssefsolh.personalwallet.domain.util.requireWithinLimits
 
 @Singleton
 class ImportRepositoryImpl @Inject constructor(
@@ -27,6 +28,7 @@ class ImportRepositoryImpl @Inject constructor(
         dao.getEntriesBetween(userId(), start, end).map { it.toDomain() }
 
     override suspend fun insertTransactions(transactions: List<Transaction>) {
+        transactions.forEach { it.requireWithinLimits() }
         val userId = userId()
         dao.insertTransactions(transactions.map { it.toEntity(userId) })
     }
@@ -74,7 +76,8 @@ class ImportRepositoryImpl @Inject constructor(
         toWalletId = toWalletId,
         description = description,
         parts = partsFromText(parts),
-        ownPart = ownPart?.let { BigDecimal(it) }
+        ownPart = ownPart?.let { BigDecimal(it) },
+        currency = currency
     )
 
     private companion object {

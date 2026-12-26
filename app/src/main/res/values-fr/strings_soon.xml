@@ -13,6 +13,7 @@
     <string name="short_none_else">Pour le reste, avec ce qui est prévu, aucun compte du quotidien ne passe sous zéro dans les cinq prochaines semaines.</string>
     <string name="short_below_zero">Déjà sous zéro : %1$s</string>
     <string name="short_no_balance">Solde pas encore indiqué : %1$s</string>
+    <string name="short_not_enough">Moins que ce qui doit en être payé : %1$s</string>
     <string name="short_unknown_title">L\'application ne peut pas le dire pour l\'instant</string>
     <string name="short_unknown">L\'application n\'a pas été utilisée depuis plus de trois mois. Passez d\'abord en revue les factures et transactions récurrentes en attente. Ensuite, elle pourra de nouveau regarder les prochaines semaines.</string>
     <string name="short_explained">Seul compte ce qui est prévu pour les cinq prochaines semaines : les transactions récurrentes, les factures de carte avec une échéance, les dettes que vous devez rembourser et les transactions à une date ultérieure. Les dépenses du quotidien ne sont pas incluses.</string>

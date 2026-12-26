@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="export_table_circles">Grupos de ahorro</string>
     <string name="export_table_circle_shares">Partes en grupos de ahorro</string>
     <string name="export_table_circle_payments">Pagos en grupos de ahorro</string>
-    <string name="export_table_loans">Préstamos</string>
     <string name="export_table_loan_payments">Pagos de préstamos</string>
     <string name="export_table_belongings">Bienes</string>
     <string name="export_table_belonging_values">Valores de los bienes</string>
