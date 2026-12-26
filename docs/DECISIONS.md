@@ -988,6 +988,11 @@ fine, but it should be made on purpose.
   note about the last import, because the words that the user has explained and a checksum of the account belong to it.
 - **"Checked up to" only moves forward**, and only with every question answered. The app suggests it when the
   balances agree, or differ by just what the bank doesn't have. Otherwise the user can still say so.
+- **What the bank has before the last checked day is not added again by itself.** A file that reaches back shows such lines unmarked. A
+  transaction that is ticked and dated right after that day is taken for one of those lines, and a later line has to ask for it.
+- **The day until which a wallet is checked is never in the future**, and it is not suggested while lines in another currency were left out.
+- **A file of another account than last time is asked about**, and so is a file in which most amounts have no minus as long as fewer than three
+  transactions were found: a card can have its purchases without a sign.
 - **A category is never added by a statement.** It is the one of the file if the app has it, else the one that was used for
   that name before.
 - **One "Undo" takes back all of it**: what was added, the marks, the amounts and the day. It is not among the imports, so the last

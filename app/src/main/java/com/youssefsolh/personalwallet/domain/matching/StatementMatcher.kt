@@ -486,8 +486,9 @@ class StatementMatcher(
 
         /** For all lines by their place. Those that are certainly [missing] come first where only one can be a payment. */
         fun of(missing: List<BankLine>, unclear: List<BankLine>): Map<Int, Doubt> {
-            val candidates = (missing + unclear).filter { startDay == null || it.day >= startDay }
-            val payments = paymentsOfThisAmount(missing.filter { it in candidates }, unclear.filter { it in candidates })
+            fun ofThisWallet(lines: List<BankLine>) = lines.filter { startDay == null || it.day >= startDay }
+            val candidates = ofThisWallet(missing + unclear)
+            val payments = paymentsOfThisAmount(ofThisWallet(missing), ofThisWallet(unclear))
             val taken = payments.values.toSet()
             val others = paymentsOfOtherAmounts(candidates.filter { it !in payments }, planned.filter { it !in taken })
             val bills = cardBillsAmong(candidates.filter { it !in payments && it !in others })
@@ -530,9 +531,13 @@ class StatementMatcher(
                 fun make(line: BankLine, seen: HashSet<OpenPayment>): Boolean = paymentsOf[line].orEmpty().any { payment ->
                     seen.add(payment) && (lineOf[payment].let { it == null || it in done && make(it, seen) }).also { if (it) lineOf[payment] = line }
                 }
+                // What a search has seen in vain leads nowhere for the next line either
+                val inVain = HashSet<OpenPayment>()
                 for (line in paymentsOf.keys) {
                     onStep()
-                    if (line !in done && make(line, HashSet())) done += line
+                    if (line in done || paymentsOf.getValue(line).all { it in inVain }) continue
+                    val seen = HashSet(inVain)
+                    if (make(line, seen)) done += line else inVain += seen
                 }
             }
             return lineOf.entries.associate { (payment, line) -> line to payment }

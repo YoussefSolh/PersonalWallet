@@ -527,6 +527,8 @@ class StatementMatcherTest {
         val lines = List(100_000) { BankLine(it, it % 3L, BigDecimal("-1.00"), "word$it same text") }
         val own = List(2_000) { OwnEntry("o$it", it % 3L, BigDecimal("-1.00"), "word$it") }
         assertThat(match(lines, own).unclear).hasSize(1)
+        val plans = List(500) { OpenPayment(LineTarget.RuleDate("rule$it", 0), it % 3L, BigDecimal("-1.00"), "Plan $it") }
+        assertThat(StatementMatcher(lines, emptyList(), planned = plans).match().doubts.values.count { it is Doubt.Planned }).isEqualTo(500)
         val years = List(20_000) { BankLine(it, it / 6L, BigDecimal(-(it % 50) - 1), "SHOP $it EUR 5") }
         val entries = List(20_000) { OwnEntry("o$it", it / 6L, BigDecimal(-(it % 50) - 1), "Shop") }
         assertThat(match(years, entries, foreign = setOf("EUR")).found.size).isAtLeast(19_000)

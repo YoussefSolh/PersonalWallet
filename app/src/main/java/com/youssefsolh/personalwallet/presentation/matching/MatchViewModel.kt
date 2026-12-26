@@ -10,6 +10,8 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.importing.ImportFiles
 import com.youssefsolh.personalwallet.domain.importing.Alphabet
 import com.youssefsolh.personalwallet.domain.importing.DateOrder
+import com.youssefsolh.personalwallet.domain.importing.EntryKind
+import com.youssefsolh.personalwallet.domain.importing.FileContent
 import com.youssefsolh.personalwallet.domain.importing.FileReading
 import com.youssefsolh.personalwallet.domain.importing.FileWallet
 import com.youssefsolh.personalwallet.domain.importing.ImportException
@@ -211,7 +213,11 @@ class MatchViewModel @Inject constructor(
         changeReading { _, reading -> reading.copy(plainIsExpense = isExpense) }
     }
 
-    fun chooseTypeWord(word: String, kind: RowKind) = changeReading { _, reading -> reading.copy(typeWords = reading.typeWords + (word to kind)) }
+    fun chooseTypeWord(word: String, kind: RowKind) {
+        // The empty word stands for the amounts without a sign
+        if (word.isEmpty()) task = task?.copy(hasLookedAtSigns = true)
+        changeReading { _, reading -> reading.copy(typeWords = reading.typeWords + (word to kind)) }
+    }
 
     fun chooseCurrency(code: String) = changeReading { _, reading -> reading.copy(currency = code, isCurrencyKnown = true) }
 
@@ -276,7 +282,7 @@ class MatchViewModel @Inject constructor(
                 val inFile = accounts.keys.map { it.currency }.distinct().take(SHOWN_CODES).joinToString(", ")
                 _uiState.update { it.copy(message = uiText(R.string.match_other_currency, inFile, currency.orEmpty())) }
             } else {
-                _uiState.update { 
+                _uiState.update {
                     it.copy(step = MatchStep.ACCOUNT, accounts = possible, isOtherAccount = possible.keys.all { account -> isOtherAccount(account, current) })
                 }
             }
@@ -297,6 +303,13 @@ class MatchViewModel @Inject constructor(
             showColumns()
             return
         }
+        // A card can have its purchases without a sign and its payments with a minus. Too little was found here to tell
+        if (!current.isPastColumns && !current.hasLookedAtSigns && reading.dependsOnMinus && !reading.plainIsExpense &&
+            account !in read.balances && statement.match.found.size < ENOUGH_FOUND && read.isMostlyIncome(account)
+        ) {
+            showColumns()
+            return
+        }
         // The user may have said something while it was matched again
         val latest = task ?: return
         task = latest.copy(account = account, hasLookedAtSigns = true)
@@ -310,6 +323,11 @@ class MatchViewModel @Inject constructor(
                 )
             )
         }
+    }
+
+    private fun FileContent.isMostlyIncome(account: FileWallet): Boolean {
+        val kinds = entries.filter { it.wallet == account }.map { it.kind }
+        return kinds.count { it == EntryKind.INCOME } * 2 > kinds.size
     }
 
     private fun answer(change: (StatementAnswers) -> StatementAnswers) {
@@ -461,6 +479,8 @@ class MatchViewModel @Inject constructor(
     private fun publish(step: Float) = _uiState.update { it.copy(progress = step) }
 
     private companion object {
+        /** So many transactions that were found show that the signs are right. */
+        const val ENOUGH_FOUND = 3
         const val TAG = "MatchViewModel"
         const val TASK = "statement"
         const val MOST_KEPT = 500
