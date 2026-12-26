@@ -44,7 +44,7 @@ fun BackupData.withoutIds(): List<String> {
                     listOf(it.categoryId, it.fromWalletId, it.toWalletId, it.debitCardId).map(::name)
             } +
             personDebts.map { it.copy(id = "", transactionId = null, expenseId = null).toString() + name(it.transactionId) + link(it.expenseId) } +
-            debtPayments.map { it.copy(id = "", debtId = "", transactionId = null).toString() + name(it.debtId) + name(it.transactionId) } +
+            debtPayments.map { it.copy(id = "", debtId = "", transactionId = null, setOffId = null).toString() + name(it.debtId) + name(it.transactionId) + (it.setOffId != null) } +
             attachments.map { it.copy(id = "", recordId = "").toString() + name(it.recordId) } +
             debitCards.map { it.copy(id = "", walletId = "").toString() + name(it.walletId) } +
             circles.map { it.copy(id = "", walletId = null).toString() + link(it.walletId) } +
