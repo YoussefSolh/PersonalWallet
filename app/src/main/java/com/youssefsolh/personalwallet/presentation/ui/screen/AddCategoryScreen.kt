@@ -1,7 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,10 +15,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -34,8 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -46,9 +41,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Category
-import com.youssefsolh.personalwallet.domain.model.EmojiIconLibrary
 import com.youssefsolh.personalwallet.domain.model.TransactionType
-import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.CategoryDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.ChoiceChip
 import com.youssefsolh.personalwallet.presentation.ui.common.FormButton
@@ -61,8 +54,12 @@ import com.youssefsolh.personalwallet.presentation.ui.common.askBeforeLeaving
 import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import com.youssefsolh.personalwallet.presentation.ui.common.labelRes
 import com.youssefsolh.personalwallet.presentation.ui.common.parseColorOrNull
+import com.youssefsolh.personalwallet.presentation.ui.icons.CategoryAvatar
+import com.youssefsolh.personalwallet.presentation.ui.icons.ChooseIconButton
+import com.youssefsolh.personalwallet.presentation.ui.icons.IconPage
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddCategoryUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddCategoryViewModel
+import com.youssefsolh.personalwallet.ui.theme.Tone
 
 /** What the category form can ask for. */
 class AddCategoryActions(
@@ -119,6 +116,18 @@ fun AddCategoryContent(state: AddCategoryUiState, actions: AddCategoryActions, o
     var choosingColor by rememberSaveable { mutableStateOf(false) }
     var choosingParent by rememberSaveable { mutableStateOf(false) }
 
+    if (choosingIcon) {
+        IconPage(
+            selected = state.icon,
+            onChosen = {
+                choosingIcon = false
+                actions.onIconChanged(it)
+            },
+            onClose = { choosingIcon = false }
+        )
+        return
+    }
+
     FormPage(
         title = stringResource(if (state.isEditMode) R.string.category_edit_title else R.string.category_add_title),
         onNavigateBack = onNavigateBack,
@@ -132,11 +141,10 @@ fun AddCategoryContent(state: AddCategoryUiState, actions: AddCategoryActions, o
         loadError = state.loadError,
         spacing = 16.dp
     ) {
-        // What the category will look like in lists
-        CategoryAvatar(
+        ChooseIconButton(
             icon = state.icon,
             colorHex = state.color,
-            size = 72.dp,
+            onClick = { choosingIcon = true },
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )
         FormTextField(
@@ -189,24 +197,11 @@ fun AddCategoryContent(state: AddCategoryUiState, actions: AddCategoryActions, o
             }
         }
         PickerField(
-            label = stringResource(R.string.category_icon_label),
-            value = state.icon,
-            placeholder = "",
-            onClick = { choosingIcon = true }
-        )
-        PickerField(
             label = stringResource(R.string.category_color_label),
             value = stringResource(colorName(state.color)),
             placeholder = "",
             onClick = { choosingColor = true },
-            leading = {
-                Box(
-                    Modifier
-                        .size(24.dp)
-                        .clip(MaterialTheme.shapes.small)
-                        .background(parseColorOrNull(state.color) ?: MaterialTheme.colorScheme.primaryContainer)
-                )
-            }
+            leading = { CategoryAvatar(icon = state.icon, colorHex = state.color, size = 32.dp) }
         )
     }
 
@@ -228,47 +223,22 @@ fun AddCategoryContent(state: AddCategoryUiState, actions: AddCategoryActions, o
         )
     }
 
-    if (choosingIcon) {
-        GridChooser(title = stringResource(R.string.category_icon_choose), onDismiss = { choosingIcon = false }) {
-            LazyVerticalGrid(columns = GridCells.Adaptive(48.dp), modifier = Modifier.heightIn(max = 400.dp)) {
-                items(ICONS) { emoji ->
-                    val selected = emoji == state.icon
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(MaterialTheme.shapes.small)
-                            .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
-                            .selectable(selected = selected, role = Role.RadioButton) {
-                                actions.onIconChanged(emoji)
-                                choosingIcon = false
-                            },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        // Sized like the box around it, so that a large font setting does not cut it off
-                        Text(text = emoji, fontSize = with(LocalDensity.current) { 24.dp.toSp() })
-                    }
-                }
-            }
-        }
-    }
-
     if (choosingColor) {
         GridChooser(title = stringResource(R.string.category_color_choose), onDismiss = { choosingColor = false }) {
             LazyVerticalGrid(
-                columns = GridCells.Adaptive(48.dp),
+                columns = GridCells.Adaptive(56.dp),
                 modifier = Modifier.heightIn(max = 400.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(CATEGORY_COLORS) { (hex, nameRes) ->
-                    val selected = hex.equals(state.color, ignoreCase = true)
-                    val color = parseColorOrNull(hex) ?: Color.Gray
+                    val selected = toneOf(hex) == toneOf(state.color)
                     val name = stringResource(nameRes)
                     Box(
                         modifier = Modifier
-                            .size(48.dp)
-                            .clip(MaterialTheme.shapes.small)
-                            .background(color)
+                            .size(56.dp)
+                            .clip(MaterialTheme.shapes.medium)
+                            .border(2.dp, if (selected) MaterialTheme.colorScheme.primary else Color.Transparent, MaterialTheme.shapes.medium)
                             .selectable(selected = selected, role = Role.RadioButton) {
                                 actions.onColorChanged(hex)
                                 choosingColor = false
@@ -276,13 +246,7 @@ fun AddCategoryContent(state: AddCategoryUiState, actions: AddCategoryActions, o
                             .semantics { contentDescription = name },
                         contentAlignment = Alignment.Center
                     ) {
-                        if (selected) {
-                            Icon(
-                                imageVector = Icons.Default.Check,
-                                contentDescription = null,
-                                tint = if (color.luminance() > 0.3f) Color.Black else Color.White
-                            )
-                        }
+                        CategoryAvatar(icon = state.icon, colorHex = hex, size = 40.dp)
                     }
                 }
             }
@@ -302,32 +266,22 @@ private fun GridChooser(title: String, onDismiss: () -> Unit, grid: @Composable 
     )
 }
 
-private val ICONS = EmojiIconLibrary.availableIcons.distinct()
-
-/** The colours to choose from, each with a name for screen readers and for telling them apart. */
+/** One for each tone that icons have, so that no two of them look the same. The names are for screen readers. */
 private val CATEGORY_COLORS: List<Pair<String, Int>> = listOf(
     "#F44336" to R.string.color_red,
-    "#E91E63" to R.string.color_pink,
-    "#9C27B0" to R.string.color_purple,
-    "#673AB7" to R.string.color_deep_purple,
-    "#3F51B5" to R.string.color_indigo,
-    "#2196F3" to R.string.color_blue,
-    "#03A9F4" to R.string.color_light_blue,
-    "#00BCD4" to R.string.color_cyan,
-    "#009688" to R.string.color_teal,
-    "#4CAF50" to R.string.color_green,
-    "#8BC34A" to R.string.color_light_green,
-    "#CDDC39" to R.string.color_lime,
-    "#FFEB3B" to R.string.color_yellow,
-    "#FFC107" to R.string.color_amber,
     "#FF9800" to R.string.color_orange,
-    "#FF5722" to R.string.color_deep_orange,
-    "#795548" to R.string.color_brown,
-    "#9E9E9E" to R.string.color_gray,
-    "#607D8B" to R.string.color_blue_gray,
-    "#000000" to R.string.color_black
+    "#FFC107" to R.string.color_yellow,
+    "#4CAF50" to R.string.color_green,
+    "#009688" to R.string.color_teal,
+    "#2196F3" to R.string.color_blue,
+    "#9C27B0" to R.string.color_purple,
+    "#E91E63" to R.string.color_pink,
+    "#9E9E9E" to R.string.color_gray
 )
 
+private fun toneOf(hex: String): Tone? = parseColorOrNull(hex)?.let(Tone::nearest)
+
+/** A category from an earlier version may have another colour. It keeps it, and is called what it looks like. */
 @StringRes
 private fun colorName(hex: String): Int =
-    CATEGORY_COLORS.firstOrNull { it.first.equals(hex, ignoreCase = true) }?.second ?: R.string.color_custom
+    CATEGORY_COLORS.firstOrNull { toneOf(it.first) == toneOf(hex) }?.second ?: R.string.color_custom

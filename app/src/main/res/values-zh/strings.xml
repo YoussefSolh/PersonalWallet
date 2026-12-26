@@ -416,23 +416,12 @@
     <string name="color_red">红色</string>
     <string name="color_pink">粉色</string>
     <string name="color_purple">紫色</string>
-    <string name="color_deep_purple">深紫色</string>
-    <string name="color_indigo">靛蓝色</string>
     <string name="color_blue">蓝色</string>
-    <string name="color_light_blue">浅蓝色</string>
-    <string name="color_cyan">青色</string>
     <string name="color_teal">蓝绿色</string>
     <string name="color_green">绿色</string>
-    <string name="color_light_green">浅绿色</string>
-    <string name="color_lime">青柠色</string>
     <string name="color_yellow">黄色</string>
-    <string name="color_amber">琥珀色</string>
     <string name="color_orange">橙色</string>
-    <string name="color_deep_orange">深橙色</string>
-    <string name="color_brown">棕色</string>
     <string name="color_gray">灰色</string>
-    <string name="color_blue_gray">蓝灰色</string>
-    <string name="color_black">黑色</string>
     <string name="color_custom">自定义</string>
 
     <!-- Currencies -->

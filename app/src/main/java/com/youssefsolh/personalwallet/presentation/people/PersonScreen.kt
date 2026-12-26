@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.people
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,11 +20,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AttachFile
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Handshake
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -45,7 +41,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -148,7 +144,7 @@ fun PersonContent(
                 actions = {
                     if (person != null) {
                         IconButton(onClick = actions.onStartRenaming) {
-                            Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.person_rename))
+                            Icon(painterResource(R.drawable.symbol_edit), contentDescription = stringResource(R.string.person_rename))
                         }
                     }
                 }
@@ -168,7 +164,7 @@ fun PersonContent(
                 state.loadError != null -> ErrorState(message = state.loadError.asString(), onRetry = actions.onRetry)
 
                 person == null -> EmptyState(
-                    icon = Icons.Default.Handshake,
+                    icon = R.drawable.symbol_handshake,
                     title = stringResource(R.string.person_gone_title, state.name),
                     message = stringResource(R.string.person_gone_message),
                     modifier = Modifier.verticalScroll(rememberScrollState())
@@ -291,7 +287,7 @@ private fun ActionButtons(state: PersonUiState, navigation: PersonNavigation) {
         QuietButton(stringResource(R.string.settle_up), modifier, enabled = !state.isBusy) { navigation.onSettleUp(state.name) }
     }
     val send = @Composable { modifier: Modifier ->
-        QuietButton(stringResource(R.string.statement_send), modifier, icon = Icons.Default.Share) {
+        QuietButton(stringResource(R.string.statement_send), modifier, icon = R.drawable.symbol_share) {
             navigation.onSendStatement(state.name)
         }
     }
@@ -321,7 +317,7 @@ private fun QuietButton(
     text: String,
     modifier: Modifier,
     enabled: Boolean = true,
-    icon: ImageVector? = null,
+    @DrawableRes icon: Int? = null,
     onClick: () -> Unit
 ) = FilledTonalButton(
     onClick = onClick,
@@ -330,7 +326,7 @@ private fun QuietButton(
     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
 ) {
     if (icon != null) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+        Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
         Spacer(Modifier.width(ButtonDefaults.IconSpacing))
     }
     Text(text = text, textAlign = TextAlign.Center)
@@ -393,7 +389,7 @@ private fun DebtCard(item: PersonDebtWithPayments, state: PersonUiState, onOpen:
 private fun PhotoMark() {
     val label = stringResource(R.string.cd_transaction_with_photo)
     Icon(
-        imageVector = Icons.Default.AttachFile,
+        painter = painterResource(R.drawable.symbol_attach_file),
         contentDescription = null,
         modifier = Modifier
             .size(16.dp)

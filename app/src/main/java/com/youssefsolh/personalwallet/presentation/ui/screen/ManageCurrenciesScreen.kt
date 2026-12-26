@@ -7,9 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -32,6 +29,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -44,6 +42,7 @@ import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.SkippedRate
 import com.youssefsolh.personalwallet.domain.util.missingSecondRate
 import com.youssefsolh.personalwallet.presentation.rates.MissingSecondRateNote
+import com.youssefsolh.personalwallet.presentation.rates.SecondRateLines
 import com.youssefsolh.personalwallet.presentation.ui.common.AddButton
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
@@ -59,7 +58,6 @@ import com.youssefsolh.personalwallet.presentation.ui.common.SwitchRow
 import com.youssefsolh.personalwallet.presentation.ui.common.TickWhenChanged
 import com.youssefsolh.personalwallet.presentation.ui.common.asButton
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
-import com.youssefsolh.personalwallet.presentation.rates.SecondRateLines
 import com.youssefsolh.personalwallet.presentation.ui.common.currencyLabel
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
@@ -217,7 +215,7 @@ private fun RatesToCheckCard(rates: List<Pair<Currency, SkippedRate>>, onUse: (S
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Default.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                Icon(painterResource(R.drawable.symbol_warning), contentDescription = null, tint = MaterialTheme.colorScheme.error)
                 SectionHeading(stringResource(R.string.rates_skipped_title))
             }
             Text(text = stringResource(R.string.rates_skipped_message), style = MaterialTheme.typography.bodyMedium)
@@ -316,7 +314,7 @@ private fun rateOrigin(currency: Currency): String {
 private fun CurrencyMenu(currency: Currency, onMakeDefault: () -> Unit, onDelete: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     IconButton(onClick = { open = true }) {
-        Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.cd_currency_more, currency.code))
+        Icon(painterResource(R.drawable.symbol_more_vert), contentDescription = stringResource(R.string.cd_currency_more, currency.code))
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.currency_make_default)) },

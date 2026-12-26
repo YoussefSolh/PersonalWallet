@@ -25,6 +25,8 @@ import com.youssefsolh.personalwallet.presentation.accounts.QuietLine
 import com.youssefsolh.personalwallet.presentation.cards.CardFields
 import com.youssefsolh.personalwallet.presentation.cards.CardForm
 import com.youssefsolh.personalwallet.presentation.cards.OnBillQuestion
+import com.youssefsolh.personalwallet.presentation.guide.GuideTarget
+import com.youssefsolh.personalwallet.presentation.guide.guideTarget
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.CurrencySection
 import com.youssefsolh.personalwallet.presentation.ui.common.FORM_WIDTH
@@ -130,7 +132,9 @@ fun AddWalletContent(
         button = FormButton(
             text = stringResource(if (state.isEditMode) R.string.action_save_changes else R.string.add_wallet_submit),
             onClick = onSave,
-            isBusy = state.isSaving || state.isSaved
+            isBusy = state.isSaving || state.isSaved,
+            isSaved = state.isSaved,
+            target = GuideTarget.SAVE_WALLET
         ),
         messages = snackbarHostState,
         isLoading = state.isLoading,
@@ -140,6 +144,7 @@ fun AddWalletContent(
                 modifier
                     .inTheMiddle(FORM_WIDTH)
                     .padding(16.dp)
+                    .guideTarget(GuideTarget.WALLET_KIND)
             ) { KindChoice(state.kind, onKindChosen) }
         }
     ) {
@@ -155,6 +160,7 @@ fun AddWalletContent(
             value = state.name,
             onValueChange = onNameChanged,
             label = stringResource(R.string.wallet_name_label),
+            modifier = Modifier.guideTarget(GuideTarget.WALLET_NAME, done = state.name.ifBlank { null }),
             placeholder = stringResource(R.string.wallet_name_hint),
             error = state.nameError
         )
@@ -169,6 +175,7 @@ fun AddWalletContent(
                 }
             ),
             unit = state.selectedCurrency?.unit,
+            modifier = Modifier.guideTarget(GuideTarget.WALLET_BALANCE, done = state.balance.ifBlank { null }),
             error = state.balanceError,
             allowNegative = true,
             // Locked is what has transactions. Without them this is simply what the wallet starts with
@@ -188,6 +195,7 @@ fun AddWalletContent(
             defaultCode = state.defaultCurrencyCode,
             onRateChanged = onRateChanged,
             onFetchRate = onFetchRate,
+            modifier = Modifier.guideTarget(GuideTarget.WALLET_CURRENCY),
             error = state.currencyError,
             hint = when {
                 state.currencyLocked -> stringResource(R.string.wallet_currency_locked_hint)

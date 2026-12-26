@@ -21,7 +21,6 @@ import com.youssefsolh.personalwallet.domain.usecase.GoalDetails
 import com.youssefsolh.personalwallet.domain.usecase.SavingsGoalUseCase
 import com.youssefsolh.personalwallet.domain.util.CatalogCurrency
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
-import com.youssefsolh.personalwallet.domain.util.Emoji
 import com.youssefsolh.personalwallet.domain.util.GoalPlanner
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
@@ -38,6 +37,8 @@ import com.youssefsolh.personalwallet.presentation.viewmodel.NewCurrency
 import com.youssefsolh.personalwallet.presentation.viewmodel.fetchInto
 import com.youssefsolh.personalwallet.presentation.viewmodel.lengthError
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.math.BigDecimal
+import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -45,8 +46,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.math.BigDecimal
-import javax.inject.Inject
 
 /** The form for a new savings goal, or for changing one. */
 @HiltViewModel
@@ -212,11 +211,6 @@ class GoalFormViewModel @Inject constructor(
     }
 
     fun onSymbolChosen(symbol: String) = change { it.copy(symbol = symbol) }
-
-    /** Takes over the last emoji that was typed. Anything else leaves the symbol as it is. */
-    fun onSymbolTyped(text: String) {
-        Emoji.allIn(text).lastOrNull()?.let(::onSymbolChosen)
-    }
 
     fun onNameChanged(name: String) = change {
         it.copy(name = name.cutTo(GoalLabel.MAX_NAME_LENGTH), nameError = lengthError(name, GoalLabel.MAX_NAME_LENGTH))

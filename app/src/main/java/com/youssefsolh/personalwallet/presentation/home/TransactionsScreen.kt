@@ -7,10 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ReceiptLong
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Scaffold
@@ -160,12 +156,12 @@ fun TransactionsContent(
                 else -> MoneyList(rememberListStateFor(state)) {
                     if (onEditBudget != null) {
                         item(key = "budget") {
-                            ListButton(stringResource(R.string.budget_edit), icon = Icons.Default.Edit, onClick = onEditBudget)
+                            ListButton(stringResource(R.string.budget_edit), icon = R.drawable.symbol_edit, onClick = onEditBudget)
                         }
                     }
                     foundTransactions(state, searchActions, onOpen = { row -> onOpenDetails?.invoke(row.id) ?: openTransaction.open(row) }) {
                         EmptyState(
-                            icon = Icons.AutoMirrored.Filled.ReceiptLong,
+                            icon = R.drawable.symbol_receipt_long,
                             title = stringResource(R.string.wallet_empty_title),
                             message = stringResource(R.string.transactions_empty_message)
                         )
@@ -206,7 +202,7 @@ fun LazyListScope.foundTransactions(
 @Composable
 private fun NothingFound(onClear: () -> Unit) {
     EmptyState(
-        icon = Icons.Default.SearchOff,
+        icon = R.drawable.symbol_search_off,
         title = stringResource(R.string.wallet_no_results_title),
         message = stringResource(R.string.wallet_no_results_message),
         action = { TextButton(onClick = onClear) { Text(stringResource(R.string.wallet_clear_filters)) } }

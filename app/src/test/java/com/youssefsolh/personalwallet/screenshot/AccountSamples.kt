@@ -6,8 +6,7 @@ import com.youssefsolh.personalwallet.domain.model.InterestPeriod
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.usecase.AccountInterest
 import com.youssefsolh.personalwallet.domain.usecase.CardOfAccount
-import com.youssefsolh.personalwallet.domain.util.ExpectedInterest
-import com.youssefsolh.personalwallet.domain.util.InterestOutlook
+import com.youssefsolh.personalwallet.domain.util.Interest
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
 import com.youssefsolh.personalwallet.presentation.accounts.AccountDetails
 import com.youssefsolh.personalwallet.presentation.accounts.AccountForm
@@ -26,15 +25,12 @@ object AccountSamples {
 
     val savings: Wallet = SampleData.wallets[1].copy(
         accountType = AccountType.SAVINGS_ACCOUNT, interestRate = BigDecimal("2.75"), interestEvery = InterestPeriod.QUARTER, interestDay = 31,
-        interestMonth = 12, isEveryday = false
+        interestMonth = 12, isEveryday = false, openingBalance = SampleData.wallets[1].balance, createdAt = 0
     )
     val bank: Wallet = SampleData.wallets[0].copy(accountType = AccountType.BANK, lowBalance = BigDecimal("2500.00"))
 
     val interest = AccountDetails(
-        interest = AccountInterest(
-            savings,
-            InterestOutlook(next = ExpectedInterest(day("2026-06-30"), BigDecimal("87.75")), toEnter = ExpectedInterest(day("2026-03-31"), BigDecimal("86.79")))
-        ),
+        interest = AccountInterest(savings, checkNotNull(Interest.of(savings, changes = emptyList(), entered = emptyList(), today = today))),
         today = today
     )
 

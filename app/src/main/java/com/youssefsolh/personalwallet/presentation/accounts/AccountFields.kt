@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -17,11 +18,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.AccountTerms
@@ -37,15 +39,20 @@ import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.ChoiceChip
+import com.youssefsolh.personalwallet.presentation.ui.common.FieldLabel
 import com.youssefsolh.personalwallet.presentation.ui.common.NumberField
 import com.youssefsolh.personalwallet.presentation.ui.common.SwitchRow
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.presentation.ui.common.below
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
+import com.youssefsolh.personalwallet.presentation.ui.common.rememberLabelRoom
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.presentation.viewmodel.readAmount
 import java.math.BigDecimal
-import java.text.DateFormatSymbols
+import java.text.SimpleDateFormat
+import java.util.GregorianCalendar
+import java.util.Locale
 
 /** What the form of a wallet asks about an account, as plain texts. */
 data class AccountForm(
@@ -195,17 +202,22 @@ private val InterestPeriod.label: Int
 @Composable
 private fun MonthDropdown(every: InterestPeriod, month: Int, onChosen: (Int) -> Unit) {
     var expanded by rememberSaveable { mutableStateOf(false) }
-    val names = DateFormatSymbols.getInstance().months
+    // As they are called by themselves. Some languages, such as Russian, have another form for them in a date
+    val names = remember(LocalConfiguration.current) {
+        val name = SimpleDateFormat("LLLL", Locale.getDefault(Locale.Category.FORMAT))
+        List(12) { name.format(GregorianCalendar(2026, it, 1).time) }
+    }
     @Composable
     fun textOf(month: Int): String = if (every == InterestPeriod.YEAR) names[month - 1] else formatList((month..12 step every.months).map { names[it - 1] })
     val options = (1..every.months).toList()
     val selected = options.first { (it - month) % every.months == 0 }
-    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
+    val room = rememberLabelRoom()
+    ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }, modifier = Modifier.below(room)) {
         OutlinedTextField(
             value = textOf(selected),
             onValueChange = {},
             readOnly = true,
-            label = { Text(stringResource(if (every == InterestPeriod.YEAR) R.string.interest_month_label else R.string.interest_months_label)) },
+            label = { FieldLabel(stringResource(if (every == InterestPeriod.YEAR) R.string.interest_month_label else R.string.interest_months_label), room = room) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             modifier = Modifier
                 .fillMaxWidth()

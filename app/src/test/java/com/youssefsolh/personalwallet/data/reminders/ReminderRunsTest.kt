@@ -1,5 +1,14 @@
 package com.youssefsolh.personalwallet.data.reminders
 
+import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.usecase.TellLowBalancesUseCase
+import com.youssefsolh.personalwallet.domain.usecase.ObserveLowBalancesUseCase
+import com.youssefsolh.personalwallet.domain.usecase.LowBalanceAlerts
+import com.youssefsolh.personalwallet.domain.usecase.CardBillAlerts
+import com.youssefsolh.personalwallet.domain.usecase.CardRemindersUseCase
+import com.youssefsolh.personalwallet.domain.usecase.ObserveAlertsUseCase
+import com.youssefsolh.personalwallet.testutil.FakeAlertStore
+import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
@@ -42,11 +51,17 @@ class ReminderRunsTest {
     private val setUp: SetUpUseCase = mockk { coEvery { isNeeded() } returns false }
     private val chores = ChoreSignal()
 
+    private var isLowLetThrough = true
+
     /** What was shown, in order. */
     private val shown = mutableListOf<String>()
     private val notifier: ReminderNotifier = mockk {
         coEvery { show(any()) } answers { firstArg<List<Reminder>>().mapTo(shown, ::describe) }
         coEvery { showAdded(any()) } answers { shown += "added " + firstArg<List<Transaction>>().joinToString { it.description } }
+        coEvery { showLowBalances(any()) } answers {
+            if (isLowLetThrough) firstArg<List<Wallet>>().mapTo(shown) { "low ${it.id}" }
+            isLowLetThrough
+        }
         every { showEvening() } answers { shown += "evening" }
     }
 
@@ -56,6 +71,11 @@ class ReminderRunsTest {
         is Reminder.CardBill -> "${reminder.card.id} ${reminder.daysLeft}"
     }
 
+    private val alerts = FakeAlertStore()
+    private val cardReminders = CardRemindersUseCase(
+        ObserveCardUseCase(store.walletRepository, store.transactionRepository, store.recurringRepository, mockk()),
+        store.transactionRepository, settings, alerts
+    )
     private val runs = ReminderRuns(
         setUp,
         settings,
@@ -69,8 +89,10 @@ class ReminderRunsTest {
             store.runner,
             FakeDailyWork()
         ),
-        GetRemindersUseCase(store.recurringRepository, store.personDebtRepository, ObserveCardUseCase(store.walletRepository, store.transactionRepository, store.recurringRepository, mockk())),
+        GetRemindersUseCase(store.recurringRepository, store.personDebtRepository, cardReminders),
         WasAnythingEnteredUseCase(store.transactionRepository, store.recurringRepository),
+        ObserveAlertsUseCase(setOf(CardBillAlerts(cardReminders)), alerts),
+        TellLowBalancesUseCase(ObserveLowBalancesUseCase(store.walletRepository), alerts),
         notifier,
         chores,
         mockk<BalanceWidgetUpdater>(relaxed = true)
@@ -111,6 +133,65 @@ class ReminderRunsTest {
         assertThat(shown).containsExactly("added rent", "power 0", "ana 0").inOrder()
         assertThat(store.transactions.values.single().description).isEqualTo("rent")
         assertThat(chores.finished.value).isEqualTo(1)
+    }
+
+    @Test
+    fun `the bill of a card is mentioned once a day, and marks of what is over are forgotten`() = runTest {
+        store.addWallet("visa", "0")
+        store.wallets["visa"] = store.wallets.getValue("visa").copy(
+            kind = WalletKind.CARD, statementDay = 5, dueDay = 20, openingBalance = BigDecimal(-80), createdAt = time.at("2026-03-01")
+        )
+        val today = LocalDays.number(time.at("2026-03-20"))
+        val now = "card/visa/${LocalDays.number(time.at("2026-03-05"))}/$today"
+        alerts.clear(listOf("card/visa/1/2"))
+        alerts.markSeen(listOf("debt/paid/5", now))
+        runs.daily(time.at("2026-03-20T09:00"))
+        runs.daily(time.at("2026-03-20T18:00"))
+        assertThat(shown).containsExactly("visa 0")
+        assertThat(alerts.marks.value.cleared).isEmpty()
+        assertThat(alerts.marks.value.seen).containsExactly(now)
+    }
+
+    private fun holdAtLeast100(balance: String) {
+        store.wallets["bank"] = store.wallets.getValue("bank").copy(balance = BigDecimal(balance), lowBalance = BigDecimal("100"))
+    }
+
+    @Test
+    fun `a low balance is told of once, and again only after there was enough`() = runTest {
+        holdAtLeast100("100")
+        runs.daily(time.at("2026-03-10T09:00"))
+        assertThat(shown).isEmpty()
+        holdAtLeast100("99.99")
+        runs.daily(time.at("2026-03-10T18:00"))
+        assertThat(shown).isEmpty()
+        runs.daily(time.at("2026-03-11T09:00"))
+        holdAtLeast100("20")
+        runs.daily(time.at("2026-03-12T09:00"))
+        assertThat(shown).containsExactly("low bank")
+        holdAtLeast100("500")
+        runs.daily(time.at("2026-03-13T09:00"))
+        holdAtLeast100("50")
+        runs.daily(time.at("2026-03-14T09:00"))
+        assertThat(shown).containsExactly("low bank", "low bank")
+    }
+
+    @Test
+    fun `a low balance stays news while it is switched off or silenced, unless it was cleared in the app`() = runTest {
+        holdAtLeast100("50")
+        settings.update { it.copy(lowBalance = false) }
+        runs.daily(time.at("2026-03-10T09:00"))
+        settings.update { it.copy(lowBalance = true) }
+        isLowLetThrough = false
+        runs.daily(time.at("2026-03-11T09:00"))
+        assertThat(shown).isEmpty()
+        isLowLetThrough = true
+        runs.daily(time.at("2026-03-12T09:00"))
+        assertThat(shown).containsExactly("low bank")
+
+        alerts.setToldLow(emptySet())
+        alerts.clear(listOf(LowBalanceAlerts.keyOf("bank")))
+        runs.daily(time.at("2026-03-13T09:00"))
+        assertThat(shown).hasSize(1)
     }
 
     @Test

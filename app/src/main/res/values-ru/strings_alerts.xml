@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the app has to tell, and the reminders of credit cards -->
+<resources>
+    <!-- The list behind the bell on Home -->
+    <string name="alerts_title">Уведомления</string>
+    <plurals name="cd_alerts_new">
+        <item quantity="one">Уведомления, %1$d новое</item>
+        <item quantity="few">Уведомления, %1$d новых</item>
+        <item quantity="many">Уведомления, %1$d новых</item>
+        <item quantity="other">Уведомления, %1$d новых</item>
+    </plurals>
+    <string name="alerts_all">Все уведомления</string>
+    <string name="alerts_new">Новое</string>
+    <string name="alerts_clear_all">Убрать все</string>
+    <string name="alerts_settings">Настроить напоминания</string>
+    <!-- %1$s is the title of a notification -->
+    <string name="cd_alert_clear">Убрать: %1$s</string>
+    <string name="alerts_cleared">Убрано</string>
+    <string name="alerts_none_title">Сейчас смотреть не на что</string>
+    <string name="alerts_none_message">Здесь появляются выписки по картам, счета, долги, бюджеты и резервные копии, которые требуют внимания.</string>
+    <string name="alerts_failed">Загрузить удалось не всё, поэтому чего-то здесь может не хватать.</string>
+    <!-- %1$s are the names of credit cards -->
+    <string name="alerts_without_days">Приложение не может напомнить об этих выписках, потому что не знает срока оплаты: %1$s</string>
+    <!-- %1$s is the name of a credit card -->
+    <string name="alerts_enter_days">Указать дни: %1$s</string>
+    <string name="alerts_not_allowed">Телефон не разрешает приложению присылать уведомления, поэтому напоминания видны только в приложении.</string>
+    <string name="alerts_due_unknown">День платежа не указан</string>
+    <string name="alerts_check_bank">Сумма совпадает с данными банка?</string>
+    <string name="alerts_rest">Вы оплатили часть. Это остаток.</string>
+    <string name="alerts_weekend">В этот день банки могут не работать.</string>
+    <!-- %1$s is what a budget is for, such as Groceries -->
+    <string name="alerts_budget_close">Почти израсходовано: %1$s</string>
+    <string name="alerts_budget_over">Лимит превышен: %1$s</string>
+    <string name="alerts_backup_look">Нажмите, чтобы узнать, в чём дело.</string>
+    <!-- Buttons on a card bill, in the list and in its notification. The first opens the payment, filled in -->
+    <string name="alerts_already_paid">Уже оплачено</string>
+    <string name="alerts_tomorrow">Напомнить завтра</string>
+    <string name="alerts_put_off">Напомним завтра</string>
+
+    <!-- Notifications. The names of the groups are shown in the phone's settings -->
+    <string name="notify_group_cards_quiet">Выписки по картам, без звука</string>
+    <string name="notify_group_cards_urgent">Выписки по картам, срочные</string>
+    <plurals name="notify_cards_more">
+        <item quantity="one">Нужно оплатить %1$d выписку по карте</item>
+        <item quantity="few">Нужно оплатить %1$d выписки по картам</item>
+        <item quantity="many">Нужно оплатить %1$d выписок по картам</item>
+        <item quantity="other">Нужно оплатить %1$d выписки по картам</item>
+    </plurals>
+    <string name="notify_test">Это проверка</string>
+    <string name="notify_test_text">Так будут приходить напоминания о выписках по картам.</string>
+
+    <!-- When and how to be reminded of the bills of credit cards -->
+    <string name="plan_like_all">Как для всех карт</string>
+    <string name="plan_own">Иначе для этой карты</string>
+    <string name="plan_cards_with_own">Карты с отдельными настройками</string>
+    <string name="plan_on">Напоминать о выписках</string>
+    <string name="plan_on_message">Пока выписка не оплачена. Если срок прошёл, а она открыта, напомним ещё раз.</string>
+    <string name="plan_when">Когда</string>
+    <string name="plan_on_the_day">В день платежа</string>
+    <string name="plan_daily">Каждый день до оплаты</string>
+    <string name="plan_daily_message">Начиная со дня платежа</string>
+    <string name="plan_new_bill">Когда появилась новая выписка</string>
+    <string name="plan_new_bill_nothing">Не сообщать</string>
+    <string name="plan_new_bill_in_app">Показать в приложении</string>
+    <string name="plan_new_bill_notify">Ещё и прислать уведомление</string>
+    <string name="plan_how">Как</string>
+    <string name="plan_in_app">Только в приложении</string>
+    <string name="plan_in_app_message">Вы найдёте его за колокольчиком на вкладке «Главная».</string>
+    <string name="plan_quiet">Без звука</string>
+    <string name="plan_quiet_message">Уведомление, которое не звучит</string>
+    <string name="plan_normal">Обычное</string>
+    <string name="plan_normal_message">Уведомление со звуком вашего телефона</string>
+    <string name="plan_urgent">Срочное</string>
+    <string name="plan_urgent_message">Появляется и поверх того, что вы делаете на телефоне.</string>
+    <string name="plan_off">Выключено</string>
+    <string name="plan_test">Отправить проверочное</string>
+    <string name="plan_test_failed">Телефон не пропускает это уведомление. Проверьте его настройки для приложения.</string>
+    <string name="reminders_late_note">Телефон может показать напоминание немного позже, а если вы не открывали приложение несколько дней — намного позже. Помогает виджет приложения на главном экране.</string>
+
+    <!-- An account with less in it than the user wants to keep there -->
+    <string name="notify_group_low_balance">Низкий остаток</string>
+    <string name="notify_locked_low_balance">На одном из счетов низкий остаток</string>
+    <string name="reminders_low_balance">Низкий остаток</string>
+    <string name="reminders_low_balance_message">Один раз, без звука, сообщает, когда на счёте меньше, чем вы хотите там держать</string>
+</resources>

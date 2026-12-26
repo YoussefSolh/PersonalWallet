@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.presentation.planning
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -10,9 +11,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -28,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -45,6 +44,10 @@ import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.presentation.forecast.ForecastLine
 import com.youssefsolh.personalwallet.presentation.forecast.ForecastRoute
+import com.youssefsolh.personalwallet.presentation.guide.GuideTarget
+import com.youssefsolh.personalwallet.presentation.guide.GuideTip
+import com.youssefsolh.personalwallet.presentation.guide.GuideTipCard
+import com.youssefsolh.personalwallet.presentation.guide.guideTarget
 import com.youssefsolh.personalwallet.presentation.home.transactionsOf
 import com.youssefsolh.personalwallet.presentation.navigation.AddPersonDebtRoute
 import com.youssefsolh.personalwallet.presentation.navigation.AddRecurringRoute
@@ -53,13 +56,13 @@ import com.youssefsolh.personalwallet.presentation.navigation.DebtsRoute
 import com.youssefsolh.personalwallet.presentation.navigation.EditRecurringRoute
 import com.youssefsolh.personalwallet.presentation.navigation.PersonDebtRoute
 import com.youssefsolh.personalwallet.presentation.navigation.RecurringRoute
-import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.PageInTwoParts
 import com.youssefsolh.personalwallet.presentation.ui.common.amountColor
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.markedWhileOpen
 import com.youssefsolh.personalwallet.presentation.ui.common.opening
+import com.youssefsolh.personalwallet.presentation.ui.icons.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetAvatar
 import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetBar
 import com.youssefsolh.personalwallet.presentation.ui.screen.budgetRemainder
@@ -98,7 +101,7 @@ fun PlanningContent(
                 title = { Text(stringResource(R.string.planning_title)) },
                 actions = {
                     IconButton(onClick = { onOpen(RemindersRoute) }) {
-                        Icon(Icons.Default.Notifications, contentDescription = stringResource(R.string.reminders_title))
+                        Icon(painterResource(R.drawable.symbol_tune), contentDescription = stringResource(R.string.reminders_title))
                     }
                     topBarActions()
                 }
@@ -109,11 +112,14 @@ fun PlanningContent(
             modifier = Modifier.padding(padding),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
             first = {
+                GuideTipCard(GuideTip.PLANNING)
                 Part(
                     title = R.string.budgets_title,
                     part = state.budgets,
                     start = R.string.planning_start_budget,
                     onStart = { onOpen(EditBudgetRoute()) },
+                    modifier = if (state.budgets.items.isEmpty()) Modifier else Modifier.guideTarget(GuideTarget.BUDGETS),
+                    startModifier = Modifier.guideTarget(GuideTarget.ADD_BUDGET),
                     // Without budgets there is nothing more to see. The other two may have some that are paused or paid
                     onShowAll = if (state.budgets.items.isEmpty() && !state.areBudgetsLeftOut) null else ({ onOpen(BudgetsRoute) })
                 ) { BudgetLine(it, state.budgetUnit, onClick = { onOpen(transactionsOf(it)) }) }
@@ -157,9 +163,11 @@ private fun <T> Part(
     @StringRes start: Int,
     onStart: () -> Unit,
     onShowAll: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    startModifier: Modifier = Modifier,
     line: @Composable (T) -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         PartHeading(stringResource(title), onShowAll)
         val loading = stringResource(R.string.state_loading)
         Card(modifier = Modifier.fillMaxWidth()) {
@@ -178,7 +186,7 @@ private fun <T> Part(
                     modifier = Modifier.padding(16.dp)
                 )
 
-                part.items.isEmpty() -> StartLine(stringResource(start), onStart)
+                part.items.isEmpty() -> Box(startModifier) { StartLine(stringResource(start), onStart) }
 
                 else -> part.items.forEachIndexed { index, item ->
                     if (index > 0) HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
@@ -191,7 +199,7 @@ private fun <T> Part(
 
 @Composable
 private fun StartLine(text: String, onClick: () -> Unit) = Line(onClick) {
-    Icon(Icons.Default.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+    Icon(painterResource(R.drawable.symbol_add), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
     Text(
         text = text,
         style = MaterialTheme.typography.bodyLarge,

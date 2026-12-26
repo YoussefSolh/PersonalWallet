@@ -29,9 +29,11 @@
     <string name="guide_elsewhere">Você tem dinheiro em outro lugar, como em uma conta no banco, em um cartão ou em outra moeda? Toque aqui para adicionar. O app chama de carteira cada lugar onde você guarda dinheiro.</string>
     <string name="guide_wallet_name">Dê um nome que você reconheça, como o do seu banco.</string>
     <string name="guide_wallet_kind">Que tipo de lugar é? Toque no que combina melhor.</string>
-    <string name="guide_wallet_balance">Quanto há agora? O app não está conectado ao seu banco. Ele só sabe o que você escreve aqui.</string>
+    <string name="guide_wallet_balance">Digite o valor. O app não está conectado ao seu banco. Ele só sabe o que você escreve aqui.</string>
+    <!-- Only for a credit card -->
+    <string name="guide_card_days">Em que dia a fatura fecha, e em que dia vence? Os dois dias estão na sua última fatura. O app precisa deles para avisar a tempo.</string>
     <string name="guide_wallet_currency">Se for em outra moeda, você pode mudar aqui.</string>
-    <string name="guide_wallet_save">Salve, e o valor entra no seu total.</string>
+    <string name="guide_wallet_save">Salve, e o valor conta no seu total.</string>
     <string name="guide_expense">Com o que você gastou por último? Um café, o ônibus, umas compras? Toque aqui para anotar.</string>
     <string name="guide_expense_amount">Quanto foi?</string>
     <string name="guide_expense_category">Foi com o quê? Toque no que combina melhor.</string>
@@ -47,14 +49,20 @@
     <string name="guide_wallets_list">Aqui estão todas as suas carteiras. Toque em uma para ver o que entrou e o que saiu.</string>
     <string name="guide_wallets_transfer">Quando você saca dinheiro no caixa eletrônico, ele só muda de lugar. Toque em “%1$s” e escolha “%2$s” no alto, para não contar como despesa.</string>
     <string name="guide_reminders_open">Os lembretes ficam nos ajustes. Toque aqui.</string>
+    <string name="guide_cards_open">Os cartões de crédito têm uma página própria para isso. Toque aqui.</string>
+    <string name="guide_cards_when">Escolha com quanta antecedência você quer saber de uma fatura. Dá para escolher mais de uma opção.</string>
+    <string name="guide_cards_how">E aqui você escolhe como: só no app, em silêncio, como de costume ou com urgência.</string>
+    <string name="guide_bell">Tudo o que precisa da sua atenção está atrás deste sino, mesmo quando o celular não mostra notificações.</string>
     <string name="guide_backup_open">Tudo o que você anota está só neste dispositivo. Um backup traz tudo de volta se ele quebrar ou for perdido. Começa nos ajustes: toque aqui.</string>
     <string name="guide_backup_state">Aqui você vê de relance se seus dados estão seguros.</string>
     <string name="guide_backup_folder">Escolha uma pasta, e o app salva os backups nela sozinho.</string>
     <string name="guide_backup_drive">Ou deixe que ele salve os backups no seu próprio Google Drive. Assim eles ficam seguros mesmo sem este dispositivo.</string>
     <string name="guide_backup_password">Com uma senha, ninguém mais consegue ler seus backups. Anote a senha em um lugar seguro, porque sem ela você também não consegue abri-los.</string>
     <string name="guide_budget_open">Um orçamento é um limite que você define, por exemplo para comer fora. Toque aqui para adicionar um.</string>
+    <string name="guide_budget_purpose">Para que é o limite? Escolha uma categoria ou todos os seus gastos.</string>
     <string name="guide_budget_amount">Quanto você quer gastar no máximo?</string>
-    <string name="guide_budget_save">Salve. Depois você vê aqui quanto resta. Nada é bloqueado.</string>
+    <string name="guide_budget_save">Salve. O app mostra então quanto resta. Ele nunca bloqueia nada.</string>
+    <string name="guide_budget_list">Aqui você vê quanto resta de cada orçamento. Toque em um para ver com o que foi gasto.</string>
     <string name="guide_entry_open">Há jeitos mais rápidos de anotar. Toque aqui primeiro.</string>
     <!-- %1$s is an example of a sentence: coffee 3.50 yesterday cash -->
     <string name="guide_entry_sentence">Toque aqui para escrever do jeito que você falaria, como “%1$s”. O app preenche o formulário para você.</string>
@@ -87,6 +95,7 @@
     <string name="manual_entries_2">Bastam o valor e a categoria. Se quiser, adicione uma descrição, outro dia, etiquetas ou uma foto do recibo.</string>
     <string name="manual_entries_3">Toque em uma transação na lista para ver tudo sobre ela. Ali você pode editar, repetir ou apagar.</string>
     <string name="manual_entries_4">Apagou algo por engano? Durante 30 dias dá para recuperar: abra “%2$s” no menu de “%1$s”.</string>
+    <string name="manual_entries_5">Cada categoria tem um ícone e uma cor, que você pode mudar em %1$s, em “%2$s”. Se preferir emojis aos ícones desenhados, escolha-os ali, em “%3$s”.</string>
 
     <string name="manual_wallets_title">Contas, cartões e dinheiro</string>
     <string name="manual_wallets_summary">Uma carteira para cada lugar onde você guarda dinheiro</string>
@@ -111,8 +120,10 @@
     <string name="manual_reminders_title">Lembretes</string>
     <string name="manual_reminders_summary">Saber das contas antes do vencimento</string>
     <string name="manual_reminders_1">Em %1$s, abra “%2$s” e escolha do que quer ser lembrado, e quando.</string>
-    <string name="manual_reminders_2">O celular então pergunta se o app pode enviar notificações. Se você não quiser, “%1$s” mostra mesmo assim o que está para vencer.</string>
-    <string name="manual_reminders_3">O Android economiza bateria e pode entregar um lembrete um pouco depois da hora escolhida.</string>
+    <string name="manual_reminders_2">Para as faturas dos cartões de crédito você escolhe quantos dias antes, com que frequência e com que som. Cada cartão pode ser diferente: toque em “%1$s” na página do cartão.</string>
+    <string name="manual_reminders_3">O celular então pergunta se o app pode enviar notificações. Se você não quiser, o sino em “%1$s” mostra mesmo assim tudo o que está para vencer, e também o que falta quando você pagou só uma parte de uma fatura.</string>
+    <string name="manual_reminders_4">O Android economiza bateria e pode entregar um lembrete um pouco depois da hora escolhida.</string>
+    <string name="manual_reminders_5">Para cada conta você pode dizer quanto quer manter nela. Quando houver menos, o app avisa uma vez, em silêncio.</string>
 
     <string name="manual_debts_title">Emprestado e devido</string>
     <string name="manual_debts_summary">Quem deve a quem, e quanto falta</string>

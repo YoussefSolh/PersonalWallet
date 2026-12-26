@@ -17,12 +17,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -47,6 +41,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
@@ -204,13 +199,13 @@ fun CurrencyList(
             value = query,
             onValueChange = onQueryChanged,
             label = { Text(stringResource(R.string.currency_list_search)) },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+            leadingIcon = { Icon(painterResource(R.drawable.symbol_search), contentDescription = null) },
             trailingIcon = if (query.isEmpty()) {
                 null
             } else {
                 {
                     IconButton(onClick = { onQueryChanged("") }) {
-                        Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.cd_clear_search))
+                        Icon(painterResource(R.drawable.symbol_close), contentDescription = stringResource(R.string.cd_clear_search))
                     }
                 }
             },
@@ -238,7 +233,7 @@ fun CurrencyList(
                 if (hits.isEmpty()) {
                     item(key = "empty") {
                         EmptyState(
-                            icon = Icons.Default.SearchOff,
+                            icon = R.drawable.symbol_search_off,
                             title = stringResource(R.string.currency_list_empty_title),
                             message = stringResource(R.string.currency_list_empty_message),
                             action = onAddOwn?.let {
@@ -251,7 +246,7 @@ fun CurrencyList(
             if (onAddOwn != null && (query.isBlank() || hits.isNotEmpty())) {
                 item(key = "own") {
                     TextButton(onClick = onAddOwn, modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
-                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+                        Icon(painterResource(R.drawable.symbol_add), contentDescription = null, modifier = Modifier.padding(end = 8.dp))
                         Text(stringResource(R.string.currency_list_add_own))
                     }
                 }
@@ -296,6 +291,6 @@ private fun CurrencyRow(hit: CurrencySearch.Hit, isSelected: Boolean, onClick: (
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        if (isSelected) Icon(Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        if (isSelected) Icon(painterResource(R.drawable.symbol_check), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
     }
 }

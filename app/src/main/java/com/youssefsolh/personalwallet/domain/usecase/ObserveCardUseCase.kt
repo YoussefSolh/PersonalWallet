@@ -12,9 +12,16 @@ import com.youssefsolh.personalwallet.domain.util.CardBills
 import com.youssefsolh.personalwallet.domain.util.CardStanding
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.isCard
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import java.math.BigDecimal
 import javax.inject.Inject
 
@@ -65,9 +72,17 @@ class ObserveCardUseCase @Inject constructor(
     }
 
     /** Every card with its bills as they are now. */
-    suspend fun standings(now: Long): List<Pair<Wallet, CardStanding>> =
-        walletRepository.getAllWallets().first().filter { it.isCard }.map { card ->
-            val amounts = transactionRepository.amounts(TransactionFilter(walletId = card.id)).first()
-            card to CardBills.of(card, CardBills.changesOf(card.id, amounts), LocalDays.number(now))
+    suspend fun standings(now: Long): List<Pair<Wallet, CardStanding>> = observeStandings { now }.first()
+
+    /** The same, following every change. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun observeStandings(now: () -> Long): Flow<List<Pair<Wallet, CardStanding>>> = flow { emitAll(walletRepository.getAllWallets()) }
+        .map { wallets -> wallets.filter { it.isCard } }
+        .distinctUntilChanged()
+        .flatMapLatest { cards ->
+            if (cards.isEmpty()) return@flatMapLatest flowOf(emptyList())
+            combine(cards.map { transactionRepository.amounts(TransactionFilter(walletId = it.id)) }) { amounts ->
+                cards.zip(amounts) { card, own -> card to CardBills.of(card, CardBills.changesOf(card.id, own), LocalDays.number(now())) }
+            }
         }
 }

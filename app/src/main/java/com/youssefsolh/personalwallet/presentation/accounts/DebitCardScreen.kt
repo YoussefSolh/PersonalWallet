@@ -25,6 +25,7 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.usecase.CardOfAccount
+import com.youssefsolh.personalwallet.presentation.guide.GuideTarget
 import com.youssefsolh.personalwallet.presentation.ui.common.FormButton
 import com.youssefsolh.personalwallet.presentation.ui.common.FormPage
 import com.youssefsolh.personalwallet.presentation.ui.common.FormTextField
@@ -96,7 +97,10 @@ fun DebitCardContent(state: DebitCardUiState, actions: DebitCardActions, onNavig
             text = stringResource(if (state.isEditMode) R.string.action_save_changes else R.string.debit_card_add),
             onClick = actions.onSave,
             isBusy = state.isSaving || state.isSaved,
-            shortText = stringResource(R.string.action_save)
+            shortText = stringResource(R.string.action_save),
+            isSaved = state.isSaved,
+            // A tour that asks for another wallet is content with a card, too
+            target = GuideTarget.SAVE_WALLET
         ),
         messages = snackbarHostState,
         isLoading = state.isLoading,

@@ -1,17 +1,12 @@
 package com.youssefsolh.personalwallet.presentation.entry
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CallSplit
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -23,8 +18,8 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
@@ -35,13 +30,13 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.presentation.guide.GuideTarget
 import com.youssefsolh.personalwallet.presentation.guide.guideTarget
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
-import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.FormTextField
 import com.youssefsolh.personalwallet.presentation.ui.common.PickerField
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.categoryDisplayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatCount
 import com.youssefsolh.personalwallet.presentation.ui.common.showsProblem
+import com.youssefsolh.personalwallet.presentation.ui.icons.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionActions
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionUiState
 
@@ -69,7 +64,7 @@ internal fun CategoryFields(
         modifier = modifier.guideTarget(GuideTarget.CATEGORY, done = state.categoryId)
     )
     if (state.offersSplit) {
-        ButtonWithIcon(Icons.Default.CallSplit, stringResource(R.string.split_action), actions.split.onSplit, modifier.guideTarget(GuideTarget.SPLIT))
+        ButtonWithIcon(R.drawable.symbol_call_split, stringResource(R.string.split_action), actions.split.onSplit, modifier.guideTarget(GuideTarget.SPLIT))
     } else if (state.isKeptWholeByInstalments) {
         Text(
             text = stringResource(R.string.split_not_in_instalments),
@@ -100,7 +95,7 @@ private fun Parts(
         key(place) { Part(state, place, part, actions, onChoose, onSave.takeIf { place == state.parts.lastIndex }) }
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (state.canHaveMoreParts) ButtonWithIcon(Icons.Default.Add, stringResource(R.string.split_add), actions.onAdd)
+        if (state.canHaveMoreParts) ButtonWithIcon(R.drawable.symbol_add, stringResource(R.string.split_add), actions.onAdd)
         TextButton(onClick = actions.onUseOneCategory) { Text(stringResource(R.string.split_stop)) }
     }
 }
@@ -120,7 +115,7 @@ private fun OpenAmount(state: AddTransactionUiState) {
     ) {
         if (isDone || state.splitError != null) {
             Icon(
-                imageVector = if (isDone) Icons.Default.Check else Icons.Default.Warning,
+                painter = painterResource(if (isDone) R.drawable.symbol_check else R.drawable.symbol_warning),
                 contentDescription = null,
                 modifier = Modifier.size(16.dp),
                 tint = color
@@ -159,7 +154,7 @@ private fun Part(
         )
         IconButton(onClick = { actions.onRemove(place) }, modifier = Modifier.padding(top = 12.dp)) {
             Icon(
-                Icons.Default.Close,
+                painterResource(R.drawable.symbol_close),
                 contentDescription = stringResource(R.string.split_remove, spokenPart)
             )
         }
@@ -197,8 +192,8 @@ private fun Part(
 }
 
 @Composable
-private fun ButtonWithIcon(icon: ImageVector, text: String, onClick: () -> Unit, modifier: Modifier = Modifier) =
+private fun ButtonWithIcon(@DrawableRes icon: Int, text: String, onClick: () -> Unit, modifier: Modifier = Modifier) =
     TextButton(onClick = onClick, modifier = modifier) {
-        Icon(icon, contentDescription = null, modifier = Modifier.padding(end = 8.dp).size(ButtonDefaults.IconSize))
+        Icon(painterResource(icon), contentDescription = null, modifier = Modifier.padding(end = 8.dp).size(ButtonDefaults.IconSize))
         Text(text)
     }

@@ -4,6 +4,8 @@ import androidx.annotation.StringRes
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.presentation.accounts.DebitCardRoute
+import com.youssefsolh.personalwallet.presentation.alerts.CardPlanRoute
 import com.youssefsolh.personalwallet.presentation.navigation.AddTransactionRoute
 import com.youssefsolh.personalwallet.presentation.navigation.AddWalletRoute
 import com.youssefsolh.personalwallet.presentation.navigation.BackupRoute
@@ -18,19 +20,19 @@ import com.youssefsolh.personalwallet.presentation.planning.RemindersRoute
 /** What a tour can point at. A screen marks the place with [guideTarget]. */
 enum class GuideTarget {
     // Home
-    FIRST_BALANCE, ADD, ADD_WALLET, LATEST, TOTAL, WALLETS, SETTINGS,
+    FIRST_BALANCE, ADD, ADD_WALLET, LATEST, TOTAL, WALLETS, BELL, SETTINGS,
 
     // The form of a transaction
     AMOUNT, CATEGORY, SENTENCE, SPLIT, SAVE_ENTRY,
 
     // The form of a wallet
-    WALLET_KIND, WALLET_NAME, WALLET_BALANCE, WALLET_CURRENCY, SAVE_WALLET,
+    WALLET_KIND, WALLET_NAME, WALLET_BALANCE, CARD_DAYS, WALLET_CURRENCY, SAVE_WALLET,
 
     // Planning and the form of a budget
-    ADD_BUDGET, BUDGET_AMOUNT, SAVE_BUDGET,
+    ADD_BUDGET, BUDGETS, BUDGET_PURPOSE, BUDGET_AMOUNT, SAVE_BUDGET,
 
     // Settings and the pages behind it
-    REMINDERS_ROW, REMINDER_KINDS, BACKUP_ROW, BACKUP_STATE, BACKUP_FOLDER, BACKUP_DRIVE, BACKUP_PASSWORD
+    REMINDERS_ROW, REMINDER_KINDS, CARD_REMINDERS, PLAN_WHEN, PLAN_HOW, BACKUP_ROW, BACKUP_STATE, BACKUP_FOLDER, BACKUP_DRIVE, BACKUP_PASSWORD
 }
 
 /** The pages a tour leads over. */
@@ -46,10 +48,14 @@ enum class GuidePlace(
     PLANNING(PlanningRoute, tab = TopLevelTab.PLANNING, isAt = { it.hasRoute<PlanningRoute>() }),
     SETTINGS(SettingsRoute, isAt = { it.hasRoute<SettingsRoute>() }),
     REMINDERS(RemindersRoute, isAt = { it.hasRoute<RemindersRoute>() }),
+    CARD_PLAN(CardPlanRoute(), isAt = { it.hasRoute<CardPlanRoute>() }),
     BACKUP(BackupRoute, isAt = { it.hasRoute<BackupRoute>() }),
     ENTRY(AddTransactionRoute(), isForm = true, isAt = { it.hasRoute<AddTransactionRoute>() }),
     NEW_WALLET(AddWalletRoute, isForm = true, isAt = { it.hasRoute<AddWalletRoute>() }),
     WALLET(null, isForm = true, isAt = { it.hasRoute<EditWalletRoute>() }),
+
+    /** Whoever says that the new wallet is a debit card gets here. */
+    DEBIT_CARD(null, isForm = true, isAt = { it.hasRoute<DebitCardRoute>() }),
     BUDGET(EditBudgetRoute(), isForm = true, isAt = { it.hasRoute<EditBudgetRoute>() });
 
     companion object {
@@ -84,7 +90,9 @@ class GuideMove(
     val target: GuideTarget?,
     val action: GuideAction,
     @param:StringRes val text: Int,
-    @param:StringRes vararg val names: Int
+    @param:StringRes vararg val names: Int,
+    /** The form can't be saved without it, so there is no going on before something is there. */
+    val isNeeded: Boolean = false
 )
 
 /** What a tour has to know of the user's data to ask the right things. */
@@ -106,17 +114,18 @@ private val PURSE = GuideStep(
 
 private val ELSEWHERE = GuideStep(
     GuideMove(GuidePlace.HOME, GuideTarget.ADD_WALLET, GuideAction.OPEN, R.string.guide_elsewhere),
-    GuideMove(GuidePlace.NEW_WALLET, GuideTarget.WALLET_KIND, GuideAction.CHOOSE, R.string.guide_wallet_kind),
-    GuideMove(GuidePlace.NEW_WALLET, GuideTarget.WALLET_NAME, GuideAction.FILL, R.string.guide_wallet_name),
+    GuideMove(GuidePlace.NEW_WALLET, GuideTarget.WALLET_KIND, GuideAction.CHOOSE, R.string.guide_wallet_kind, isNeeded = true),
+    GuideMove(GuidePlace.NEW_WALLET, GuideTarget.WALLET_NAME, GuideAction.FILL, R.string.guide_wallet_name, isNeeded = true),
     GuideMove(GuidePlace.NEW_WALLET, GuideTarget.WALLET_BALANCE, GuideAction.FILL, R.string.guide_wallet_balance),
+    GuideMove(GuidePlace.NEW_WALLET, GuideTarget.CARD_DAYS, GuideAction.FILL, R.string.guide_card_days),
     GuideMove(GuidePlace.NEW_WALLET, GuideTarget.WALLET_CURRENCY, GuideAction.LOOK, R.string.guide_wallet_currency),
     GuideMove(GuidePlace.NEW_WALLET, GuideTarget.SAVE_WALLET, GuideAction.SAVE, R.string.guide_wallet_save)
 )
 
 private val EXPENSE = GuideStep(
     GuideMove(GuidePlace.HOME, GuideTarget.ADD, GuideAction.OPEN, R.string.guide_expense),
-    GuideMove(GuidePlace.ENTRY, GuideTarget.AMOUNT, GuideAction.FILL, R.string.guide_expense_amount),
-    GuideMove(GuidePlace.ENTRY, GuideTarget.CATEGORY, GuideAction.CHOOSE, R.string.guide_expense_category),
+    GuideMove(GuidePlace.ENTRY, GuideTarget.AMOUNT, GuideAction.FILL, R.string.guide_expense_amount, isNeeded = true),
+    GuideMove(GuidePlace.ENTRY, GuideTarget.CATEGORY, GuideAction.CHOOSE, R.string.guide_expense_category, isNeeded = true),
     GuideMove(GuidePlace.ENTRY, GuideTarget.SAVE_ENTRY, GuideAction.SAVE, R.string.guide_expense_save, R.string.action_save)
 )
 
@@ -161,7 +170,13 @@ enum class GuideTour(val steps: List<GuideStep>) {
                 GuideMove(GuidePlace.HOME, GuideTarget.SETTINGS, GuideAction.OPEN, R.string.guide_reminders_open),
                 GuideMove(GuidePlace.SETTINGS, GuideTarget.REMINDERS_ROW, GuideAction.OPEN, R.string.guide_tap_here),
                 GuideMove(GuidePlace.REMINDERS, GuideTarget.REMINDER_KINDS, GuideAction.LOOK, R.string.guide_remind_kinds)
-            )
+            ),
+            GuideStep(
+                GuideMove(GuidePlace.REMINDERS, GuideTarget.CARD_REMINDERS, GuideAction.OPEN, R.string.guide_cards_open),
+                GuideMove(GuidePlace.CARD_PLAN, GuideTarget.PLAN_WHEN, GuideAction.LOOK, R.string.guide_cards_when),
+                GuideMove(GuidePlace.CARD_PLAN, GuideTarget.PLAN_HOW, GuideAction.LOOK, R.string.guide_cards_how)
+            ),
+            GuideStep(GuideMove(GuidePlace.HOME, GuideTarget.BELL, GuideAction.LOOK, R.string.guide_bell))
         )
     ),
 
@@ -182,9 +197,11 @@ enum class GuideTour(val steps: List<GuideStep>) {
         listOf(
             GuideStep(
                 GuideMove(GuidePlace.PLANNING, GuideTarget.ADD_BUDGET, GuideAction.OPEN, R.string.guide_budget_open),
-                GuideMove(GuidePlace.BUDGET, GuideTarget.BUDGET_AMOUNT, GuideAction.FILL, R.string.guide_budget_amount),
+                GuideMove(GuidePlace.BUDGET, GuideTarget.BUDGET_PURPOSE, GuideAction.CHOOSE, R.string.guide_budget_purpose, isNeeded = true),
+                GuideMove(GuidePlace.BUDGET, GuideTarget.BUDGET_AMOUNT, GuideAction.FILL, R.string.guide_budget_amount, isNeeded = true),
                 GuideMove(GuidePlace.BUDGET, GuideTarget.SAVE_BUDGET, GuideAction.SAVE, R.string.guide_budget_save)
-            )
+            ),
+            GuideStep(GuideMove(GuidePlace.PLANNING, GuideTarget.BUDGETS, GuideAction.LOOK, R.string.guide_budget_list))
         )
     ),
 

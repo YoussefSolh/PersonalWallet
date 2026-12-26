@@ -18,13 +18,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -44,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -57,12 +51,12 @@ import com.youssefsolh.personalwallet.domain.util.CategoryGroup
 import com.youssefsolh.personalwallet.domain.util.Limits
 import com.youssefsolh.personalwallet.domain.util.cutTo
 import com.youssefsolh.personalwallet.presentation.guide.GuidePause
-import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.builtInCategoryNameRes
 import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 import com.youssefsolh.personalwallet.presentation.ui.common.isWindowLow
+import com.youssefsolh.personalwallet.presentation.ui.icons.CategoryAvatar
 
 /** The name of a category as the screens show it, for sorting and searching. */
 fun Category.displayName(context: Context): String = builtInCategoryNameRes(id)?.let(context::getString) ?: name
@@ -113,13 +107,13 @@ fun CategoryPage(
                 title = { if (isLow) SearchField(query, onQueryChanged = { query = it }, hasLabel = false) else Text(title) },
                 navigationIcon = {
                     IconButton(onClick = onClose) {
-                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.action_close))
+                        Icon(painterResource(R.drawable.symbol_close), contentDescription = stringResource(R.string.action_close))
                     }
                 },
                 actions = {
                     if (onAddCategory != null) {
                         IconButton(onClick = { onAddCategory("") }) {
-                            Icon(Icons.Default.Add, contentDescription = stringResource(R.string.transaction_category_add))
+                            Icon(painterResource(R.drawable.symbol_add), contentDescription = stringResource(R.string.transaction_category_add))
                         }
                     }
                 }
@@ -174,13 +168,13 @@ private fun SearchField(query: String, onQueryChanged: (String) -> Unit, hasLabe
         onValueChange = { onQueryChanged(it.cutTo(Limits.NAME_LENGTH)) },
         label = hint.takeIf { hasLabel },
         placeholder = hint.takeUnless { hasLabel },
-        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+        leadingIcon = { Icon(painterResource(R.drawable.symbol_search), contentDescription = null) },
         trailingIcon = if (query.isEmpty()) {
             null
         } else {
             {
                 IconButton(onClick = { onQueryChanged("") }) {
-                    Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.cd_clear_search))
+                    Icon(painterResource(R.drawable.symbol_close), contentDescription = stringResource(R.string.cd_clear_search))
                 }
             }
         },
@@ -217,7 +211,7 @@ private fun Choices(
                     Text(stringResource(R.string.category_search_nothing))
                     if (onAddCategory != null) {
                         TextButton(onClick = { onAddCategory(query.trim()) }) {
-                            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+                            Icon(painterResource(R.drawable.symbol_add), contentDescription = null, modifier = Modifier.padding(end = 8.dp))
                             Text(stringResource(R.string.transaction_category_add))
                         }
                     }
@@ -245,7 +239,7 @@ private fun Choices(
                         item(key = "all") {
                             TextButton(onClick = { showsAll = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                                 Text(stringResource(R.string.category_all))
-                                Icon(Icons.Default.ExpandMore, contentDescription = null, modifier = Modifier.padding(start = 8.dp))
+                                Icon(painterResource(R.drawable.symbol_keyboard_arrow_down), contentDescription = null, modifier = Modifier.padding(start = 8.dp))
                             }
                         }
                     }
@@ -314,7 +308,7 @@ private fun ChoiceRow(
                 .semantics { if (spokenName != null) contentDescription = spokenName }
         )
         if (isSelected) {
-            Icon(imageVector = Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Icon(painter = painterResource(R.drawable.symbol_check), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         }
     }
 }

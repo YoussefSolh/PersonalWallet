@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the app has to tell, and the reminders of credit cards -->
+<resources>
+    <!-- The list behind the bell on Home -->
+    <string name="alerts_title">सूचनाएँ</string>
+    <plurals name="cd_alerts_new">
+        <item quantity="one">सूचनाएँ, %1$d नई</item>
+        <item quantity="other">सूचनाएँ, %1$d नई</item>
+    </plurals>
+    <string name="alerts_all">सभी सूचनाएँ</string>
+    <string name="alerts_new">नई</string>
+    <string name="alerts_clear_all">सभी हटाएँ</string>
+    <string name="alerts_settings">रिमाइंडर सेट करें</string>
+    <!-- %1$s is the title of a notification -->
+    <string name="cd_alert_clear">हटाएँ: %1$s</string>
+    <string name="alerts_cleared">हटा दिया</string>
+    <string name="alerts_none_title">अभी देखने के लिए कुछ नहीं है</string>
+    <string name="alerts_none_message">कार्ड के बिल, दूसरे बिल, उधार, बजट और बैकअप, जिन पर आपका ध्यान चाहिए, यहाँ दिखते हैं।</string>
+    <string name="alerts_failed">सब कुछ लोड नहीं हो सका, इसलिए यहाँ कुछ छूटा हो सकता है।</string>
+    <!-- %1$s are the names of credit cards -->
+    <string name="alerts_without_days">ऐप इन बिलों की याद नहीं दिला सकता, क्योंकि उसे चुकाने का दिन नहीं पता: %1$s</string>
+    <!-- %1$s is the name of a credit card -->
+    <string name="alerts_enter_days">दिन लिखें: %1$s</string>
+    <string name="alerts_not_allowed">आपका फ़ोन ऐप को सूचनाएँ भेजने नहीं दे रहा है, इसलिए रिमाइंडर आपको सिर्फ़ ऐप में दिखते हैं।</string>
+    <string name="alerts_due_unknown">चुकाने का दिन नहीं लिखा गया है</string>
+    <string name="alerts_check_bank">क्या यह रकम आपके बैंक से मेल खाती है?</string>
+    <string name="alerts_rest">आपने एक हिस्सा चुका दिया है। इतना बाकी है।</string>
+    <string name="alerts_weekend">उस दिन बैंक बंद हो सकते हैं।</string>
+    <!-- %1$s is what a budget is for, such as Groceries -->
+    <string name="alerts_budget_close">लगभग खत्म: %1$s</string>
+    <string name="alerts_budget_over">सीमा से ज़्यादा: %1$s</string>
+    <string name="alerts_backup_look">क्या गड़बड़ है, यह देखने के लिए टैप करें।</string>
+    <!-- Buttons on a card bill, in the list and in its notification. The first opens the payment, filled in -->
+    <string name="alerts_already_paid">चुका दिया है</string>
+    <string name="alerts_tomorrow">कल याद दिलाएँ</string>
+    <string name="alerts_put_off">आपको कल याद दिलाया जाएगा</string>
+
+    <!-- Notifications. The names of the groups are shown in the phone's settings -->
+    <string name="notify_group_cards_quiet">कार्ड के बिल, बिना आवाज़</string>
+    <string name="notify_group_cards_urgent">कार्ड के बिल, ज़रूरी</string>
+    <plurals name="notify_cards_more">
+        <item quantity="one">%1$d कार्ड का बिल चुकाना है</item>
+        <item quantity="other">%1$d कार्ड के बिल चुकाने हैं</item>
+    </plurals>
+    <string name="notify_test">यह एक टेस्ट है</string>
+    <string name="notify_test_text">कार्ड के बिल के रिमाइंडर ऐसे ही आएँगे।</string>
+
+    <!-- When and how to be reminded of the bills of credit cards -->
+    <string name="plan_like_all">जैसे सभी कार्ड के लिए</string>
+    <string name="plan_own">इस कार्ड के लिए अलग</string>
+    <string name="plan_cards_with_own">अपनी अलग सेटिंग वाले कार्ड</string>
+    <string name="plan_on">बिलों की याद दिलाएँ</string>
+    <string name="plan_on_message">बिल चुकाने तक। चुकाने के दिन के बाद भी बाकी रहे, तो एक बार फिर बताया जाएगा।</string>
+    <string name="plan_when">कब</string>
+    <string name="plan_on_the_day">चुकाने के दिन</string>
+    <string name="plan_daily">चुकाने तक हर दिन</string>
+    <string name="plan_daily_message">चुकाने के दिन से</string>
+    <string name="plan_new_bill">नया बिल आने पर</string>
+    <string name="plan_new_bill_nothing">न बताएँ</string>
+    <string name="plan_new_bill_in_app">ऐप में दिखाएँ</string>
+    <string name="plan_new_bill_notify">सूचना भी भेजें</string>
+    <string name="plan_how">कैसे</string>
+    <string name="plan_in_app">सिर्फ़ ऐप में</string>
+    <string name="plan_in_app_message">यह होम पर घंटी के अंदर मिलेगा।</string>
+    <string name="plan_quiet">बिना आवाज़</string>
+    <string name="plan_quiet_message">बिना आवाज़ की सूचना</string>
+    <string name="plan_normal">सामान्य</string>
+    <string name="plan_normal_message">आपके फ़ोन की आवाज़ वाली सूचना</string>
+    <string name="plan_urgent">ज़रूरी</string>
+    <string name="plan_urgent_message">फ़ोन पर आप जो कर रहे हों, उसके ऊपर भी दिखती है।</string>
+    <string name="plan_off">बंद</string>
+    <string name="plan_test">टेस्ट भेजें</string>
+    <string name="plan_test_failed">आपका फ़ोन यह सूचना आने नहीं दे रहा है। फ़ोन में ऐप की सेटिंग देखें।</string>
+    <string name="reminders_late_note">आपका फ़ोन रिमाइंडर थोड़ी देर से दिखा सकता है, और कई दिन ऐप न खोलने पर बहुत देर से। फ़ोन की होम स्क्रीन पर ऐप का विजेट रखने से मदद मिलती है।</string>
+
+    <!-- An account with less in it than the user wants to keep there -->
+    <string name="notify_group_low_balance">कम बैलेंस</string>
+    <string name="notify_locked_low_balance">एक खाते में बैलेंस कम है</string>
+    <string name="reminders_low_balance">कम बैलेंस</string>
+    <string name="reminders_low_balance_message">किसी खाते में आपकी तय रकम से कम होने पर एक बार, बिना आवाज़ बताता है</string>
+</resources>

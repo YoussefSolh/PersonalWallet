@@ -41,9 +41,12 @@
 
     <string name="about_version">Versión %1$s</string>
     <string-array name="whats_new_0_6_0">
+        <item>Iconos nuevos, dibujados en un mismo estilo, para las categorías, los objetivos de ahorro y toda la aplicación. Hay unos 100 para elegir, con búsqueda. Si prefieres los emojis, puedes recuperarlos en los ajustes.</item>
         <item>Indica qué es cada billetera: efectivo, cuenta bancaria, cuenta de ahorro, billetera digital y más.</item>
         <item>Las tarjetas de débito pertenecen a tu cuenta bancaria. Lo que pagas con una sale de la cuenta, y la transacción recuerda la tarjeta.</item>
         <item>Las cuentas de ahorro muestran cuántos intereses esperar, más o menos, y ofrecen registrarlos ese día.</item>
+        <item>Elige cuándo y cómo te recuerda la app el pago de una tarjeta de crédito: días antes, cada día hasta que esté pagado, sin sonido o urgente. Cada tarjeta puede ser diferente.</item>
+        <item>Una campana en Inicio muestra todo lo que conviene revisar: tarjetas, facturas, deudas, presupuestos y copias.</item>
         <item>Un manual en los ajustes, con pasos cortos y búsqueda, y recorridos que te muestran en las páginas reales dónde tocar.</item>
     </string-array>
     <string-array name="whats_new_0_5_0">

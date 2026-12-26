@@ -1,20 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.goals
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -29,21 +15,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
-import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.CurrencySection
 import com.youssefsolh.personalwallet.presentation.ui.common.DayPickerDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.FormButton
@@ -56,11 +36,12 @@ import com.youssefsolh.personalwallet.presentation.ui.common.WithCurrencyPicker
 import com.youssefsolh.personalwallet.presentation.ui.common.askBeforeLeaving
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatOpenly
+import com.youssefsolh.personalwallet.presentation.ui.icons.ChooseIconButton
+import com.youssefsolh.personalwallet.presentation.ui.icons.IconPage
 
 /** What the form of a goal can ask for. */
 class GoalFormActions(
     val onSymbolChosen: (String) -> Unit = {},
-    val onSymbolTyped: (String) -> Unit = {},
     val onNameChanged: (String) -> Unit = {},
     val onTargetChanged: (String) -> Unit = {},
     val onRateChanged: (String) -> Unit = {},
@@ -98,7 +79,6 @@ fun GoalFormScreen(
     val actions = remember(viewModel) {
         GoalFormActions(
             onSymbolChosen = viewModel::onSymbolChosen,
-            onSymbolTyped = viewModel::onSymbolTyped,
             onNameChanged = viewModel::onNameChanged,
             onTargetChanged = viewModel::onTargetChanged,
             onRateChanged = viewModel::onRateChanged,
@@ -135,6 +115,18 @@ fun GoalFormContent(
     var isChoosingSymbol by rememberSaveable { mutableStateOf(false) }
     var isChoosingDate by rememberSaveable { mutableStateOf(false) }
 
+    if (isChoosingSymbol) {
+        IconPage(
+            selected = state.symbol,
+            onChosen = {
+                isChoosingSymbol = false
+                actions.onSymbolChosen(it)
+            },
+            onClose = { isChoosingSymbol = false }
+        )
+        return
+    }
+
     FormPage(
         title = stringResource(if (state.isEditMode) R.string.goal_edit else R.string.goal_add),
         onNavigateBack = onNavigateBack,
@@ -147,8 +139,9 @@ fun GoalFormContent(
         isLoading = state.isLoading,
         loadError = state.loadError
     ) {
-        SymbolButton(
-            symbol = state.symbol,
+        ChooseIconButton(
+            icon = state.symbol,
+            colorHex = null,
             onClick = { isChoosingSymbol = true },
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )
@@ -189,7 +182,7 @@ fun GoalFormContent(
             placeholder = stringResource(R.string.goal_date_none),
             onClick = { isChoosingDate = true },
             error = state.dateError,
-            trailingIcon = Icons.Default.CalendarToday
+            trailingIcon = R.drawable.symbol_calendar_today
         )
         PreviewText(state)
         if (state.date != null) {
@@ -208,9 +201,6 @@ fun GoalFormContent(
         )
     }
 
-    if (isChoosingSymbol) {
-        SymbolDialog(state.symbol, actions, onDismiss = { isChoosingSymbol = false })
-    }
     if (isChoosingDate) {
         DayPickerDialog(
             initial = state.date ?: System.currentTimeMillis(),
@@ -233,71 +223,3 @@ private fun PreviewText(state: GoalFormUiState) {
             .semantics { liveRegion = LiveRegionMode.Polite }
     )
 }
-
-/** The symbol as it will show in lists. A tap opens the choice. */
-@Composable
-private fun SymbolButton(symbol: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .clip(MaterialTheme.shapes.medium)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        CategoryAvatar(icon = symbol, colorHex = null, size = 72.dp)
-        Text(
-            text = stringResource(R.string.goal_symbol_choose),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary
-        )
-    }
-}
-
-@Composable
-private fun SymbolDialog(selected: String, actions: GoalFormActions, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.goal_symbol_choose)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                FormTextField(
-                    // The field always holds the one that is chosen, so typing another one replaces it
-                    value = selected,
-                    onValueChange = actions.onSymbolTyped,
-                    label = stringResource(R.string.goal_symbol_own),
-                    imeAction = ImeAction.Done
-                )
-                LazyVerticalGrid(columns = GridCells.Adaptive(48.dp), modifier = Modifier.heightIn(max = 320.dp)) {
-                    items(SYMBOLS) { symbol ->
-                        val isSelected = symbol == selected
-                        Box(
-                            modifier = Modifier
-                                .size(48.dp)
-                                .clip(MaterialTheme.shapes.small)
-                                .background(if (isSelected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
-                                .selectable(selected = isSelected, role = Role.RadioButton) {
-                                    actions.onSymbolChosen(symbol)
-                                    onDismiss()
-                                },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            // Sized like the box around it, so that a large font setting does not cut it off
-                            Text(text = symbol, fontSize = with(LocalDensity.current) { 24.dp.toSp() })
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_done)) }
-        }
-    )
-}
-
-/** What people save for. All of them are known to the oldest Android the app runs on. */
-private val SYMBOLS = listOf(
-    "🎯", "🏖️", "✈️", "🏕️", "🗺️", "🎉", "🎁", "🎄", "🕋", "🐑", "🎓", "📚",
-    "🏠", "🔑", "🛋️", "🔧", "🚗", "🏍️", "🚲", "⛽", "💻", "📱", "📷", "🎮",
-    "🎸", "⚽", "👗", "💍", "👶", "🐶", "🏥", "☔", "🏦", "💰", "🌱", "⭐"
-)

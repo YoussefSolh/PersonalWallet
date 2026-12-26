@@ -47,6 +47,14 @@ class GuideTargets {
     var timesLeft by mutableStateOf(0)
         private set
 
+    /** Counts the taps on the button that saves a form. */
+    var triesToSave by mutableStateOf(0)
+        private set
+
+    fun onTriedToSave() {
+        triesToSave++
+    }
+
     /** Pages that lie over the marked one for a moment, such as the one with all categories. */
     private var pauses by mutableStateOf(0)
     val isPaused: Boolean get() = pauses > 0

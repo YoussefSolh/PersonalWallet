@@ -41,9 +41,12 @@
 
     <string name="about_version">Versi %1$s</string>
     <string-array name="whats_new_0_6_0">
+        <item>Ikon baru dengan satu gaya untuk kategori, target tabungan, dan seluruh aplikasi. Ada sekitar 100 pilihan, lengkap dengan pencarian. Jika lebih suka emoji, Anda bisa mengembalikannya di setelan.</item>
         <item>Tentukan jenis setiap dompet: tunai, rekening bank, rekening tabungan, dompet digital, dan lainnya.</item>
         <item>Kartu debit termasuk rekening bank Anda. Yang Anda bayar dengannya keluar dari rekening, dan transaksinya mengingat kartu itu.</item>
         <item>Rekening tabungan menunjukkan perkiraan bunga dan menawarkan untuk mencatatnya pada harinya.</item>
+        <item>Pilih kapan dan bagaimana Anda diingatkan soal tagihan kartu kredit: beberapa hari sebelumnya, setiap hari sampai lunas, tanpa suara atau penting. Setiap kartu bisa berbeda.</item>
+        <item>Ikon lonceng di Beranda menampilkan semua yang perlu dilihat: tagihan kartu, tagihan lain, utang, anggaran, dan cadangan.</item>
         <item>Panduan di pengaturan dengan langkah singkat dan pencarian, serta tur yang menunjukkan di halaman sebenarnya di mana harus mengetuk.</item>
     </string-array>
     <string-array name="whats_new_0_5_0">

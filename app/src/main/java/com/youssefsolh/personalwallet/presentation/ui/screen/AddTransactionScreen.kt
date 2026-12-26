@@ -19,9 +19,6 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -47,6 +44,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
@@ -73,15 +71,16 @@ import com.youssefsolh.personalwallet.presentation.entry.SentenceActions
 import com.youssefsolh.personalwallet.presentation.entry.SentenceChip
 import com.youssefsolh.personalwallet.presentation.entry.SentenceField
 import com.youssefsolh.personalwallet.presentation.entry.SplitActions
-import com.youssefsolh.personalwallet.presentation.entry.offersSentence
-import com.youssefsolh.personalwallet.presentation.entry.rememberSentenceWording
 import com.youssefsolh.personalwallet.presentation.entry.SuggestionChips
 import com.youssefsolh.personalwallet.presentation.entry.TransferFields
 import com.youssefsolh.personalwallet.presentation.entry.TypeTitle
 import com.youssefsolh.personalwallet.presentation.entry.WalletAndDay
 import com.youssefsolh.personalwallet.presentation.entry.canBeDebt
+import com.youssefsolh.personalwallet.presentation.entry.offersSentence
 import com.youssefsolh.personalwallet.presentation.entry.rememberEntryKeyboard
+import com.youssefsolh.personalwallet.presentation.entry.rememberSentenceWording
 import com.youssefsolh.personalwallet.presentation.guide.GuideTarget
+import com.youssefsolh.personalwallet.presentation.guide.LocalGuideTargets
 import com.youssefsolh.personalwallet.presentation.guide.guideTarget
 import com.youssefsolh.personalwallet.presentation.photos.RecordPhotos
 import com.youssefsolh.personalwallet.presentation.tags.EntryTags
@@ -286,8 +285,10 @@ private fun EntryForm(
 ) {
     val showsForm = state.loadError == null && !state.isLoading && !state.needsWallet
     val problems = remember { FormProblems() }
+    val guide = LocalGuideTargets.current
     val onSave = {
         problems.onTryToSave()
+        guide?.onTriedToSave()
         actions.onSave()
     }
     val leave = stayWhileSaving(state.isSaving || state.isSaved, onNavigateBack)
@@ -344,7 +345,7 @@ private fun EntryForm(
             state.isLoading -> LoadingState(Modifier.padding(padding))
 
             state.needsWallet -> EmptyState(
-                icon = Icons.Default.AccountBalanceWallet,
+                icon = R.drawable.symbol_account_balance_wallet,
                 title = stringResource(R.string.entry_no_wallet_title),
                 message = stringResource(R.string.entry_no_wallet_message),
                 modifier = Modifier.padding(padding).verticalScroll(rememberScrollState()),
@@ -524,7 +525,7 @@ private fun RepeatButton(onClick: () -> Unit) {
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .heightIn(min = 48.dp)
     ) {
-        Icon(Icons.Default.Replay, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+        Icon(painterResource(R.drawable.symbol_replay), contentDescription = null, modifier = Modifier.padding(end = 8.dp))
         Text(stringResource(R.string.action_repeat))
     }
 }

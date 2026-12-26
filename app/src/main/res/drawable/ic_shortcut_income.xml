@@ -9,6 +9,8 @@
         android:fillColor="@color/window_background"
         android:pathData="M24,2a22,22 0,1 1,0 44a22,22 0,1 1,0 -44z" />
     <path
-        android:fillColor="@color/accent"
-        android:pathData="M22.4,16h3.2v6.4h6.4v3.2h-6.4v6.4h-3.2v-6.4h-6.4v-3.2h6.4z" />
+        android:pathData="M24,17.6 V30.4 M17.6,24 H30.4"
+        android:strokeWidth="3.2"
+        android:strokeColor="@color/accent"
+        android:strokeLineCap="round" />
 </vector>
