@@ -57,6 +57,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffe
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.formatNumber
+import com.youssefsolh.personalwallet.presentation.ui.common.unlessHidden
 import com.youssefsolh.personalwallet.presentation.ui.window.DropdownMenu
 
 /** What the page of a thing can ask for. */
@@ -188,7 +189,8 @@ private fun NowCard(item: BelongingWithValues, state: BelongingUiState) = Card(m
             )
         }
         thing.quantity?.let {
-            Text(text = listOfNotNull(formatNumber(it), thing.unit).joinToString(" "), style = MaterialTheme.typography.bodyLarge)
+            // So much gold tells what it is worth
+            Text(text = listOfNotNull(unlessHidden { formatNumber(it) }, thing.unit).joinToString(" "), style = MaterialTheme.typography.bodyLarge)
         }
         if (thing.note.isNotEmpty()) Text(text = thing.note, style = MaterialTheme.typography.bodyMedium, color = quiet)
     }

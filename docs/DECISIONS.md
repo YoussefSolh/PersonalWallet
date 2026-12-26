@@ -299,6 +299,9 @@ fine, but it should be made on purpose.
 - **A budget for the interest counts it once.** In "Left until pay day" the whole payment is planned, and its interest is set aside in the
   budget it falls into, as with any bill in a category with a budget.
 - **A date that is left out moves the end by a month.** What is owed stays the same until the bank's figure is entered.
+- **A loan whose wallet was deleted goes on**, and its payments can come from another wallet or from none. The dates are counted all the same.
+- **The form of a loan changes only what the user has changed.** A payment can be answered from a notification while it is open. How many
+  payments are left was counted when it was opened, and those made since then are taken off. The form for a payment pays only the date it was opened for.
 - **Without a wallet** a loan books nothing and reminds of nothing. Its payments are only written down.
 - **Deleting a loan deletes its transactions**, as with a debt between people, so there is a question before it. One that is paid off stays as a memory.
 - **Monthly payments only.** That is what almost every loan has, and a form with one question less.

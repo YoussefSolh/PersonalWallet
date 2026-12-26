@@ -18,6 +18,7 @@ import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.entry.Undo
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.presentation.ui.common.areAmountsHidden
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -88,7 +89,8 @@ class LoanViewModel @Inject constructor(
 
     fun startCorrecting() = _uiState.update { state ->
         val loan = state.loan ?: return@update state
-        val owed = MoneyFormatter.plain(loan.standing.owed, loan.unit.decimals)
+        // Nobody has typed it yet, so it is hidden with all others
+        val owed = if (areAmountsHidden) "" else MoneyFormatter.plain(loan.standing.owed, loan.unit.decimals)
         state.copy(correction = Correction(owed, atFirst = owed))
     }
 
@@ -99,6 +101,8 @@ class LoanViewModel @Inject constructor(
         val state = _uiState.value
         val loan = state.loan ?: return
         val correction = state.correction ?: return
+        // What is left may have changed below the dialog, and nobody has said anything against it
+        if (correction.atFirst.isNotEmpty() && correction.text == correction.atFirst) return stopCorrecting()
         when (val owed = MoneyParser.parsePlain(correction.text, loan.unit.decimals, allowZero = true)) {
             is MoneyParser.Result.Error -> _uiState.update { it.copy(correction = correction.copy(error = owed.toUiText(loan.unit.decimals))) }
             is MoneyParser.Result.Ok -> act(R.string.loan_corrected, R.string.loan_save_failed) {

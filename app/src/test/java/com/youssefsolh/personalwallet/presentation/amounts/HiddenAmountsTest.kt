@@ -54,6 +54,14 @@ import com.youssefsolh.personalwallet.presentation.left.LeftActions
 import com.youssefsolh.personalwallet.presentation.left.LeftCard
 import com.youssefsolh.personalwallet.presentation.left.LeftContent
 import com.youssefsolh.personalwallet.presentation.left.LeftUiState
+import com.youssefsolh.personalwallet.presentation.loans.Correction
+import com.youssefsolh.personalwallet.presentation.loans.LoanActions
+import com.youssefsolh.personalwallet.presentation.loans.LoanContent
+import com.youssefsolh.personalwallet.presentation.loans.LoanFormActions
+import com.youssefsolh.personalwallet.presentation.loans.LoanFormContent
+import com.youssefsolh.personalwallet.presentation.loans.LoanPaymentActions
+import com.youssefsolh.personalwallet.presentation.loans.LoanPaymentContent
+import com.youssefsolh.personalwallet.presentation.loans.LoansContent
 import com.youssefsolh.personalwallet.presentation.people.PersonActions
 import com.youssefsolh.personalwallet.presentation.people.PersonContent
 import com.youssefsolh.personalwallet.presentation.people.PersonNavigation
@@ -84,12 +92,18 @@ import com.youssefsolh.personalwallet.presentation.ui.screen.ReportsContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailContent
 import com.youssefsolh.personalwallet.presentation.viewmodel.ReportsUiState
+import com.youssefsolh.personalwallet.presentation.worth.BelongingActions
+import com.youssefsolh.personalwallet.presentation.worth.BelongingContent
+import com.youssefsolh.personalwallet.presentation.worth.LoansPart
+import com.youssefsolh.personalwallet.presentation.worth.NewValue
+import com.youssefsolh.personalwallet.presentation.worth.WorthContent
 import com.youssefsolh.personalwallet.screenshot.CompareSamples
 import com.youssefsolh.personalwallet.screenshot.DeletedSamples
 import com.youssefsolh.personalwallet.screenshot.EntrySampleData
 import com.youssefsolh.personalwallet.screenshot.GoalSampleData
 import com.youssefsolh.personalwallet.screenshot.HomeSamples
 import com.youssefsolh.personalwallet.screenshot.LeftSamples
+import com.youssefsolh.personalwallet.screenshot.LoanSamples
 import com.youssefsolh.personalwallet.screenshot.PeopleSamples
 import com.youssefsolh.personalwallet.screenshot.PlanningSampleData
 import com.youssefsolh.personalwallet.screenshot.SampleData
@@ -165,6 +179,8 @@ class HiddenAmountsTest {
 
     private fun List<String>.withDigits(): List<String> = filter { text -> withoutOtherNumbers(text).any { it.isDigit() } }
 
+    private val loans = LoanSamples()
+
     private val screens: Map<String, @Composable () -> Unit> = mapOf(
         "Home" to { Home(HomeSamples.home) },
         "Home with everything" to { Home(HomeSamples.homeFull) },
@@ -214,8 +230,22 @@ class HiddenAmountsTest {
         "A debt" to { PersonDebtContent(SampleData.personDebt, PersonDebtActions(), onNavigateBack = {}, onEdit = {}) },
         "Goals" to { GoalsContent(GoalSampleData.list, onNavigateBack = {}, onAddGoal = {}, onOpenGoal = {}, onRetry = {}) },
         "A goal" to { Goal(GoalSampleData.detail) },
-        "A goal that is reached" to { Goal(GoalSampleData.reached) }
+        "A goal that is reached" to { Goal(GoalSampleData.reached) },
+        "Loans" to { LoansContent(loans.list, onNavigateBack = {}, onAdd = {}, onOpen = {}, onRetry = {}) },
+        "Loans on the Planning tab" to { LoansPart(loans.list, onOpen = {}) },
+        "A loan with all its payments and what more would change" to {
+            LoanContent(loans.page.copy(effect = loans.pageWithMore.effect), LoanActions(), startsWithPlan = true)
+        },
+        "A new loan" to { LoanContent(loans.new, LoanActions()) },
+        "A loan that is paid off" to { LoanContent(loans.paidOff, LoanActions()) },
+        "Everything the user owns" to { Worth(asTable = false) },
+        "Everything the user owns, month by month" to { Worth(asTable = true) },
+        "Something the user owns" to { BelongingContent(loans.belonging, BelongingActions()) }
     )
+
+    @Composable
+    private fun Worth(asTable: Boolean) =
+        WorthContent(loans.worth, onNavigateBack = {}, onAdd = {}, onOpen = { _, _ -> }, onRetry = {}, startsWithTable = asTable)
 
     @Composable
     private fun Home(state: HomeUiState) = HomeContent(state, HomeActions(), TransactionActions())
@@ -339,6 +369,39 @@ class HiddenAmountsTest {
         assertThat(texts().filter { HIDDEN_AMOUNT in it }).isNotEmpty()
     }
 
+    @Test
+    fun `the forms of a loan tell nothing but what is in their fields and comes of it`() {
+        setHidden(true)
+        show("A payment") { LoanPaymentContent(loans.payment, LoanPaymentActions(), onNavigateBack = {}) }
+        assertThat(texts().withDigits()).containsExactly("350.37", "54.52", "Pays back \$295.85. After that, ••• is left.")
+
+        show("An extra payment") { LoanPaymentContent(loans.payment.copy(isExtra = true, amount = "500"), LoanPaymentActions(), onNavigateBack = {}) }
+        assertThat(texts().withDigits()).containsExactly("500", "Pays back \$500.00. After that, ••• is left.")
+
+        show("What more would change") { LoanContent(loans.pageWithMore, LoanActions()) }
+        assertThat(texts().withDigits()).containsExactly("50", "1,000")
+        assertThat(texts()).contains("About ••• less interest")
+
+        show("A new loan") { LoanFormContent(loans.form, LoanFormActions(), onChooseCurrency = {}, onNavigateBack = {}) }
+        assertThat(texts()).contains("About \$350.37 a month")
+
+        // Of a running loan the debt is not on the form, and its plan would tell it
+        show("A running loan") { LoanFormContent(loans.form.copy(isEditMode = true), LoanFormActions(), onChooseCurrency = {}, onNavigateBack = {}) }
+        assertThat(texts().withDigits()).containsExactly("350.37", "36")
+        assertThat(texts()).containsAtLeast("About ••• a month", "Interest still to pay: about •••", "Balance: •••")
+    }
+
+    @Test
+    fun `the dialogs of a loan and of a thing have only what is typed in them`() {
+        setHidden(true)
+        show("What is left of a loan") { LoanContent(loans.page.copy(correction = Correction("10700")), LoanActions()) }
+        assertThat(texts().withDigits()).containsExactly("10,700")
+        show("A new value") {
+            BelongingContent(loans.belonging.copy(newValue = NewValue("1310", day = loans.belonging.today)), BelongingActions())
+        }
+        assertThat(texts().withDigits()).containsExactly("1,310")
+    }
+
     /** It is for somebody else, who could do nothing with dots. */
     @Test
     fun `a summary that is sent to somebody has its amounts`() {
@@ -428,7 +491,7 @@ class HiddenAmountsTest {
             """^20\d\d$""",
             """\d{1,2}:\d{2}""",
             """Days before pay day: \d+ of \d+""",
-            """\b\d+ (of \d+ done|times?|transactions?|days?|active|settled|finished|more( days?)?|open debts?|earlier (payments?|debts?)|people|person)\b""",
+            """\b\d+ (of \d+ done|times?|transactions?|days?|active|settled|finished|more( days?)?|open debts?|earlier (payments?|debts?)|people|person|payments left|months sooner)\b""",
             // On the button for the filters
             """^\d$"""
             // The spaces around the dash of a date are narrower than others
