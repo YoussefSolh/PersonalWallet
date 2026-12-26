@@ -62,7 +62,9 @@ suspend fun Person.putBack() {
         val debt = before.entries.firstOrNull { it["id"] == debtId }
         if (debt == null) chosen.any { it.id == debtId } else debt.isSet("isDebt") && !debt.isSet("debtSettled")
     }
-    val returning = coming.flatMap { listOfNotNull(it.id, it.fee?.id) }.map(rows::getValue)
+    val returning = coming.flatMap { listOfNotNull(it.id, it.fee?.id) + before.deletedWithBill(it.id) }.map(rows::getValue)
+        // What a friend has paid back into a wallet that is gone went with that
+        .filter { it["categoryId"] !in SystemCategories.personDebtIds || before.wallet(it["fromWalletId"] ?: it["toWalletId"]) != null }
     val changes = before.wallets.associate { wallet ->
         val id = wallet.text("id")
         id to returning.fold(BigDecimal.ZERO) { sum, row -> sum + before.effect(row, id) }
@@ -90,5 +92,7 @@ suspend fun Person.deleteForGood() {
     val after = books()
     before.requireSame(after, "Deleting for good")
     val fees = page.entries.filter { it.id in ids }.mapNotNull { it.fee?.id }
-    assertThat(after.all("transactions").map { it["id"] }).containsExactlyElementsIn(before.all("transactions").map { it["id"] } - ids - fees.toSet())
+    val ofBills = ids.flatMap(before::deletedWithBill).toSet()
+    assertThat(after.all("transactions").map { it["id"] })
+        .containsExactlyElementsIn(before.all("transactions").map { it["id"] } - ids - fees.toSet() - ofBills)
 }
