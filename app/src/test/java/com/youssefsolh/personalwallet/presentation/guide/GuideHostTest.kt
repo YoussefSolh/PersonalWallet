@@ -93,6 +93,7 @@ class GuideHostTest {
 
     // What the sample pages show
     private var hasPurse by mutableStateOf(true)
+    private var isHomeLoading by mutableStateOf(false)
     private var hasEntries by mutableStateOf(false)
     private var linesBefore by mutableStateOf(0)
     private var direction by mutableStateOf(LayoutDirection.Ltr)
@@ -125,6 +126,10 @@ class GuideHostTest {
 
     @Composable
     private fun Home() {
+        if (isHomeLoading) {
+            Text("Loading")
+            return
+        }
         val list = rememberLazyListState()
         GuideList(list)
         Column {
@@ -224,6 +229,19 @@ class GuideHostTest {
     /** Whether a screen reader gets to it. For what is covered there is no answer. */
     private fun isReachable(node: SemanticsNodeInteraction): Boolean =
         view.accessibilityNodeProvider.createAccessibilityNodeInfo(node.fetchSemanticsNode().id) != null
+
+    @Test
+    fun `a page may take two seconds to load`() {
+        isHomeLoading = true
+        open()
+        rule.runOnUiThread { guide.start(GuideTour.FIRST_STEPS) }
+        rule.mainClock.advanceTimeBy(2200)
+        rule.waitForIdle()
+        isHomeLoading = false
+        rule.mainClock.advanceTimeBy(PATIENCE)
+        rule.waitForIdle()
+        assertThat(target).isEqualTo(GuideTarget.FIRST_BALANCE)
+    }
 
     @Test
     fun `the tour goes on when the user does what it says`() {
