@@ -64,7 +64,16 @@ class AlertMarksStore @Inject constructor(private val store: DataStore<Preferenc
     override suspend fun wasAsked(): Boolean = store.data.first()[ASKED] == true
 
     override suspend fun setAsked() {
-        store.edit { it[ASKED] = true }
+        store.edit {
+            it[ASKED] = true
+            it.remove(TO_ASK)
+        }
+    }
+
+    override val isToAsk: Flow<Boolean> = store.data.map { it[TO_ASK] == true }.distinctUntilChanged()
+
+    override suspend fun setToAsk() {
+        store.edit { it[TO_ASK] = true }
     }
 
     private suspend fun change(key: Preferences.Key<Set<String>>, change: (Set<String>) -> Set<String>) {
@@ -82,6 +91,7 @@ class AlertMarksStore @Inject constructor(private val store: DataStore<Preferenc
         val ANSWERED = stringSetPreferencesKey("alerts_answered")
         val TOLD_LOW = stringSetPreferencesKey("alerts_told_low")
         val ASKED = booleanPreferencesKey("alerts_permission_asked")
+        val TO_ASK = booleanPreferencesKey("alerts_permission_to_ask")
 
         /** In no id and in no number. */
         const val BETWEEN = '|'

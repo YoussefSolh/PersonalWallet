@@ -44,6 +44,8 @@ import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.presentation.forecast.ForecastLine
 import com.youssefsolh.personalwallet.presentation.forecast.ForecastRoute
+import com.youssefsolh.personalwallet.presentation.guide.GuidePlace
+import com.youssefsolh.personalwallet.presentation.guide.GuideReady
 import com.youssefsolh.personalwallet.presentation.guide.GuideTarget
 import com.youssefsolh.personalwallet.presentation.guide.GuideTip
 import com.youssefsolh.personalwallet.presentation.guide.GuideTipCard
@@ -95,6 +97,7 @@ fun PlanningContent(
     goals: @Composable () -> Unit = {},
     topBarActions: @Composable RowScope.() -> Unit = {}
 ) {
+    if (!state.budgets.isLoading) GuideReady(GuidePlace.PLANNING)
     Scaffold(
         topBar = {
             TopAppBar(

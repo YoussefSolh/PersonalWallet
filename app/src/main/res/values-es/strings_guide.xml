@@ -38,34 +38,34 @@
     <string name="guide_expense_amount">¿Cuánto fue?</string>
     <string name="guide_expense_category">¿En qué fue? Toca lo que mejor encaje.</string>
     <string name="guide_expense_save">Eso es todo. Toca “%1$s”.</string>
-    <string name="guide_latest">Aquí está lo último que anotaste. Tócalo cuando quieras cambiarlo o eliminarlo.</string>
+    <string name="guide_latest">Aquí está lo último que anotaste. Se puede corregir o eliminar en cualquier momento.</string>
     <string name="guide_total">Esto es lo que tienes en total.</string>
     <string name="guide_remind">Parte de lo que anotaste se paga en una fecha fija. ¿Quieres que la app te avise antes?</string>
-    <string name="guide_remind_kinds">Aquí eliges qué quieres que te recuerde la app, y cuándo.</string>
+    <string name="guide_remind_kinds">Esta página trata de qué te recuerda la app, y cuándo.</string>
     <!-- %1$s is the name of the manual -->
-    <string name="guide_manual">Con esto ya puedes empezar. Si más adelante tienes una pregunta, abre aquí los ajustes y busca “%1$s”.</string>
+    <string name="guide_manual">Con esto ya puedes empezar. Si más adelante tienes una pregunta, “%1$s” tiene la respuesta. Está en los ajustes, detrás de este botón.</string>
 
     <!-- The other tours, which start from the manual -->
-    <string name="guide_wallets_list">Aquí están todas tus billeteras. Toca una para ver qué entró y qué salió.</string>
-    <string name="guide_wallets_transfer">Cuando sacas efectivo del cajero, el dinero solo pasa de un lugar a otro. Toca “%1$s” y elige “%2$s” arriba, para que no cuente como gasto.</string>
+    <string name="guide_wallets_list">Aquí están todas tus billeteras. Cada una tiene una página con lo que entró y lo que salió.</string>
+    <string name="guide_wallets_transfer">Cuando sacas efectivo del cajero, el dinero solo pasa de un lugar a otro. Para eso, detrás de “%1$s” está “%2$s”, en el título de arriba. Así no cuenta como gasto.</string>
     <string name="guide_reminders_open">Los recordatorios están en los ajustes. Toca aquí.</string>
     <string name="guide_cards_open">Las tarjetas de crédito tienen una página propia para esto. Toca aquí.</string>
     <string name="guide_cards_when">Elige con cuánta antelación quieres enterarte de un pago. Puedes elegir varias opciones.</string>
-    <string name="guide_cards_how">Y aquí eliges cómo: solo en la app, en silencio, como siempre o con urgencia.</string>
+    <string name="guide_cards_how">Y esto trata de cómo te avisa: solo en la app, en silencio, como siempre o con urgencia.</string>
     <string name="guide_bell">Todo lo que necesita tu atención está detrás de esta campana, también cuando el teléfono no muestra notificaciones.</string>
     <string name="guide_backup_open">Todo lo que anotas está solo en este dispositivo. Una copia de seguridad lo recupera si se rompe o lo pierdes. Se empieza en los ajustes: toca aquí.</string>
     <string name="guide_backup_state">Aquí ves de un vistazo si tus datos están a salvo.</string>
     <string name="guide_backup_folder">Elige una carpeta y la app guardará allí las copias por sí sola.</string>
-    <string name="guide_backup_drive">O deja que guarde las copias en tu propio Google Drive. Así estarán a salvo aunque ya no tengas este dispositivo.</string>
+    <string name="guide_backup_drive">La app también puede guardar las copias en tu propio Google Drive. Así estarán a salvo aunque ya no tengas este dispositivo.</string>
     <string name="guide_backup_password">Con una contraseña, nadie más puede leer tus copias. Anótala en un lugar seguro, porque sin ella tú tampoco podrás abrirlas.</string>
     <string name="guide_budget_open">Un presupuesto es un límite que te pones, por ejemplo para comer fuera. Toca aquí para agregar uno.</string>
     <string name="guide_budget_purpose">¿Para qué es el límite? Elige una categoría o todos tus gastos.</string>
     <string name="guide_budget_amount">¿Cuánto quieres gastar como máximo?</string>
     <string name="guide_budget_save">Guárdalo. Después la app te muestra cuánto queda. Nunca bloquea nada.</string>
-    <string name="guide_budget_list">Aquí ves cuánto queda de cada presupuesto. Toca uno para ver en qué se gastó.</string>
+    <string name="guide_budget_list">Aquí ves cuánto queda de cada presupuesto.</string>
     <string name="guide_entry_open">Hay formas más rápidas de anotar algo. Primero toca aquí.</string>
     <!-- %1$s is an example of a sentence: coffee 3.50 yesterday cash -->
-    <string name="guide_entry_sentence">Toca esto para escribirlo como lo dirías, por ejemplo “%1$s”. La app rellena el formulario por ti.</string>
+    <string name="guide_entry_sentence">Con este botón lo escribes como lo dirías, por ejemplo “%1$s”. La app rellena el formulario por ti.</string>
     <string name="guide_entry_split">¿Comida y jabón en el mismo recibo? Con “%1$s” indicas cuánto fue para cada cosa.</string>
 
     <!-- Once on a page, for someone who sees it for the first time -->

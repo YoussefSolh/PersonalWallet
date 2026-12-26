@@ -33,7 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -63,20 +63,23 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object ManualRoute
 
+/** With the name of the chapter. The navigation would look for an enum by the name of its class, which the release build changes. */
 @Serializable
-data class ManualChapterRoute(val chapter: ManualChapter)
+data class ManualChapterRoute(val chapter: String)
 
 /** The manual, behind Settings > About. [onShowTour] begins a tour, which finds its way from there by itself. */
 fun NavGraphBuilder.manualScreens(navController: NavHostController, onShowTour: (GuideTour) -> Unit) {
     composable<ManualRoute> { entry ->
         ManualScreen(
             onNavigateBack = { navController.from(entry) { popBackStack() } },
-            onOpenChapter = { chapter -> navController.from(entry) { navigate(ManualChapterRoute(chapter)) } },
+            onOpenChapter = { chapter -> navController.from(entry) { navigate(ManualChapterRoute(chapter.name)) } },
             onOpenReport = { navController.from(entry) { navigate(CrashReportRoute) } }
         )
     }
     composable<ManualChapterRoute> { entry ->
-        val chapter = entry.toRoute<ManualChapterRoute>().chapter
+        val name = entry.toRoute<ManualChapterRoute>().chapter
+        // Another version of the app may have kept a page that is gone
+        val chapter = ManualChapter.entries.find { it.name == name } ?: ManualChapter.START
         var open by rememberSaveable { mutableStateOf(emptySet<HelpTopic>()) }
         ManualChapterContent(
             chapter = chapter,
@@ -109,10 +112,10 @@ private fun shownQuestions(): List<HelpTopic> = HelpTopic.shownIn(LocalConfigura
 
 @Composable
 private fun rememberManualIndex(): ManualIndex {
-    val context = LocalContext.current
+    val resources = LocalResources.current
     val questions = shownQuestions()
-    return remember(context, LocalConfiguration.current) {
-        fun text(id: Int, names: IntArray = intArrayOf()) = context.getString(id, *names.map { context.getString(it) }.toTypedArray())
+    return remember(resources, LocalConfiguration.current) {
+        fun text(id: Int, names: IntArray = intArrayOf()) = resources.getString(id, *names.map { resources.getString(it) }.toTypedArray())
         ManualIndex(
             chapters = ManualChapter.entries.associateWith { chapter ->
                 listOf(text(chapter.title), text(chapter.summary)) + chapter.steps.map { text(it.text, it.names) }

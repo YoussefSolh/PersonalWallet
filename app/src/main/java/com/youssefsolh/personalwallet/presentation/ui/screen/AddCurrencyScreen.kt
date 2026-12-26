@@ -27,6 +27,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
+import com.youssefsolh.personalwallet.presentation.guide.GuidePause
 import com.youssefsolh.personalwallet.presentation.rates.SecondRateSection
 import com.youssefsolh.personalwallet.presentation.ui.common.ChoiceChip
 import com.youssefsolh.personalwallet.presentation.ui.common.CurrencyPicker
@@ -76,6 +77,8 @@ fun AddCurrencyScreen(
     onSaved: (code: String) -> Unit = {},
     viewModel: AddCurrencyViewModel = hiltViewModel()
 ) {
+    // A wallet's form leads here for a currency of one's own, and a tour goes on there
+    GuidePause()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val hasChanges by viewModel.hasChanges.collectAsStateWithLifecycle(initialValue = false)
 

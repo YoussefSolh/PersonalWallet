@@ -28,6 +28,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.presentation.guide.GuidePlace
+import com.youssefsolh.personalwallet.presentation.guide.GuideReady
 import com.youssefsolh.personalwallet.presentation.guide.GuideTarget
 import com.youssefsolh.personalwallet.presentation.guide.LocalGuideTargets
 import com.youssefsolh.personalwallet.presentation.guide.guideTarget
@@ -90,6 +92,7 @@ fun FormPage(
     val leave = stayWhileSaving(button.isBusy && !button.goesOnAlone, onNavigateBack)
     val hasForm = loadError == null && !isLoading && insteadOfForm == null
     val isLow = isWindowLow()
+    if (!isLoading && button.target != null) GuideReady(remember(button.target) { GuidePlace.entries.filter { it.save == button.target } })
     Scaffold(
         topBar = {
             TopAppBar(

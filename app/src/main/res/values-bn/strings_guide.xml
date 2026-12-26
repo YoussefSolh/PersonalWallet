@@ -38,34 +38,34 @@
     <string name="guide_expense_amount">কত লেগেছিল?</string>
     <string name="guide_expense_category">কিসের জন্য? যেটি সবচেয়ে মেলে সেটিতে ট্যাপ করুন।</string>
     <string name="guide_expense_save">এটুকুই। “%1$s”-এ ট্যাপ করুন।</string>
-    <string name="guide_latest">সবশেষে যা লিখেছেন তা এখানে। বদলাতে বা মুছতে চাইলে এতে ট্যাপ করুন।</string>
+    <string name="guide_latest">সবশেষে যা লিখেছেন তা এখানে। যেকোনো সময় এটি ঠিক করা বা মোছা যায়।</string>
     <string name="guide_total">সব মিলিয়ে আপনার এত টাকা আছে।</string>
     <string name="guide_remind">আপনি যা লিখেছেন তার কিছু নির্দিষ্ট দিনে দিতে হবে। আগে থেকে জানানো হোক, চান?</string>
-    <string name="guide_remind_kinds">কী মনে করিয়ে দেওয়া হবে এবং কখন, তা এখানে বেছে নিন।</string>
+    <string name="guide_remind_kinds">কী মনে করিয়ে দেওয়া হয় এবং কখন, এই পেজটি তা নিয়ে।</string>
     <!-- %1$s is the name of the manual -->
-    <string name="guide_manual">শুরু করতে এটুকুই যথেষ্ট। পরে কোনো প্রশ্ন থাকলে এখান থেকে সেটিংস খুলে “%1$s” খুঁজুন।</string>
+    <string name="guide_manual">শুরু করতে এটুকুই যথেষ্ট। পরে কোনো প্রশ্ন থাকলে উত্তর আছে “%1$s”-এ। এটি সেটিংসে, এই বোতামের পেছনে।</string>
 
     <!-- The other tours, which start from the manual -->
-    <string name="guide_wallets_list">এখানে আপনার সব ওয়ালেট। একটিতে ট্যাপ করলে দেখবেন কী এসেছে আর কী গেছে।</string>
-    <string name="guide_wallets_transfer">মেশিন থেকে নগদ তুললে টাকা শুধু এক জায়গা থেকে আরেক জায়গায় যায়। “%1$s”-এ ট্যাপ করে ওপরে “%2$s” বেছে নিন, যাতে এটি খরচ হিসেবে ধরা না হয়।</string>
+    <string name="guide_wallets_list">এখানে আপনার সব ওয়ালেট। প্রতিটির নিজের পেজ আছে, যেখানে দেখা যায় কী এসেছে আর কী গেছে।</string>
+    <string name="guide_wallets_transfer">মেশিন থেকে নগদ তুললে টাকা শুধু এক জায়গা থেকে আরেক জায়গায় যায়। এর জন্য “%1$s”-এর পেছনে, ওপরের শিরোনামে “%2$s” আছে। তাহলে এটি খরচ হিসেবে ধরা হয় না।</string>
     <string name="guide_reminders_open">রিমাইন্ডার সেটিংসে আছে। এখানে ট্যাপ করুন।</string>
     <string name="guide_cards_open">ক্রেডিট কার্ডের জন্য এর আলাদা পেজ আছে। এখানে ট্যাপ করুন।</string>
     <string name="guide_cards_when">শেষ দিনের কত আগে বিলের কথা জানতে চান, বেছে নিন। একাধিক বেছে নেওয়া যায়।</string>
-    <string name="guide_cards_how">আর কীভাবে জানবেন তা এখানে বেছে নিন: শুধু অ্যাপে, নিঃশব্দে, সাধারণভাবে বা জরুরি হিসেবে।</string>
+    <string name="guide_cards_how">আর এটি আপনাকে জানানোর ধরন নিয়ে: শুধু অ্যাপে, নিঃশব্দে, সাধারণভাবে বা জরুরি হিসেবে।</string>
     <string name="guide_bell">যা কিছু দেখা দরকার সব এই ঘণ্টার পেছনে আছে, ফোন নোটিফিকেশন না দেখালেও।</string>
     <string name="guide_backup_open">আপনি যা লেখেন সবই শুধু এই ডিভাইসে থাকে। ডিভাইস নষ্ট হলে বা হারালে ব্যাকআপ থেকে সব ফিরে আসে। শুরুটা সেটিংসে: এখানে ট্যাপ করুন।</string>
     <string name="guide_backup_state">আপনার ডেটা নিরাপদ কি না, এখানে এক নজরে দেখা যায়।</string>
     <string name="guide_backup_folder">একটি ফোল্ডার বেছে নিন, অ্যাপটি নিজে থেকেই সেখানে ব্যাকআপ রাখবে।</string>
-    <string name="guide_backup_drive">অথবা আপনার নিজের Google Drive-এ ব্যাকআপ রাখতে দিন। এই ডিভাইস না থাকলেও সেগুলো নিরাপদ থাকবে।</string>
+    <string name="guide_backup_drive">অ্যাপটি আপনার নিজের Google Drive-এও ব্যাকআপ রাখতে পারে। এই ডিভাইস না থাকলেও সেগুলো নিরাপদ থাকবে।</string>
     <string name="guide_backup_password">পাসওয়ার্ড দিলে অন্য কেউ আপনার ব্যাকআপ পড়তে পারবে না। এটি নিরাপদ কোথাও লিখে রাখুন, কারণ এটি ছাড়া আপনিও খুলতে পারবেন না।</string>
     <string name="guide_budget_open">বাজেট হলো একটি সীমা যা আপনি নিজেই ঠিক করেন, যেমন বাইরে খাওয়ার জন্য। একটি যোগ করতে এখানে ট্যাপ করুন।</string>
     <string name="guide_budget_purpose">সীমাটি কিসের জন্য? একটি ক্যাটাগরি বা সব খরচ বেছে নিন।</string>
     <string name="guide_budget_amount">সর্বোচ্চ কত খরচ করতে চান?</string>
     <string name="guide_budget_save">এটি সেভ করুন। এরপর অ্যাপটি দেখাবে কত বাকি আছে। এটি কখনো কিছু আটকায় না।</string>
-    <string name="guide_budget_list">প্রতিটি বাজেটে কত বাকি আছে তা এখানে দেখা যায়। একটিতে ট্যাপ করলে দেখবেন কিসে খরচ হয়েছে।</string>
+    <string name="guide_budget_list">প্রতিটি বাজেটে কত বাকি আছে তা এখানে দেখা যায়।</string>
     <string name="guide_entry_open">আরও দ্রুত লেখার উপায় আছে। আগে এখানে ট্যাপ করুন।</string>
     <!-- %1$s is an example of a sentence: coffee 3.50 yesterday cash -->
-    <string name="guide_entry_sentence">মুখে যেভাবে বলেন সেভাবে লিখতে এখানে ট্যাপ করুন, যেমন “%1$s”। ফর্মটি অ্যাপ পূরণ করে দেবে।</string>
+    <string name="guide_entry_sentence">এই বোতাম দিয়ে মুখে যেভাবে বলেন সেভাবে লিখতে পারেন, যেমন “%1$s”। ফর্মটি অ্যাপ পূরণ করে দেবে।</string>
     <string name="guide_entry_split">এক রসিদে খাবার আর সাবান? “%1$s” দিয়ে জানাতে পারেন কোনটিতে কত গেছে।</string>
 
     <!-- Once on a page, for someone who sees it for the first time -->

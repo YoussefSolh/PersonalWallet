@@ -52,6 +52,7 @@ import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.util.CatalogCurrency
 import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
 import com.youssefsolh.personalwallet.domain.util.CurrencySearch
+import com.youssefsolh.personalwallet.presentation.guide.GuidePause
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -71,6 +72,7 @@ fun WithCurrencyPicker(
     // Keeps how far the form was scrolled
     val stateHolder = rememberSaveableStateHolder()
     if (isChoosing) {
+        GuidePause()
         CurrencyPicker(
             inApp = inApp,
             selectedCode = selectedCode,

@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
@@ -20,7 +21,9 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
 import androidx.compose.ui.node.GlobalPositionAwareModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.ObserverModifierNode
 import androidx.compose.ui.node.currentValueOf
+import androidx.compose.ui.node.observeReads
 import androidx.compose.ui.node.requireLayoutCoordinates
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.relocation.bringIntoView
@@ -59,13 +62,27 @@ class GuideTargets {
     private var pauses by mutableStateOf(0)
     val isPaused: Boolean get() = pauses > 0
 
-    val hasList: Boolean get() = lists.isNotEmpty()
+    private val ready = mutableStateListOf<GuidePlace>()
+
+    /** Whether the page has its data. Before that nobody can say that something is missing on it. */
+    fun isReady(place: GuidePlace): Boolean = place in ready
+
+    internal fun setReady(places: List<GuidePlace>) {
+        ready += places
+    }
+
+    internal fun setClosed(places: List<GuidePlace>) = places.forEach { ready -= it }
 
     fun isThere(target: GuideTarget): Boolean = target in places
 
     fun hasFocus(target: GuideTarget): Boolean = places[target]?.hasFocus == true
 
     fun doneAt(target: GuideTarget): Any? = done[target]
+
+    /** A step begins anew, whatever was saved before it. */
+    fun forgetDone(target: GuideTarget) {
+        done.remove(target)
+    }
 
     fun want(target: GuideTarget?) {
         wanted = target
@@ -75,7 +92,8 @@ class GuideTargets {
     /** Looks for the target, also further down in the list of the page. False when it is nowhere. */
     suspend fun find(target: GuideTarget, inList: Boolean): Boolean {
         if (target in places) return true
-        val list = lists.lastOrNull()?.takeIf { inList } ?: return false
+        // One that was never laid out can't be scrolled
+        val list = lists.lastOrNull()?.takeIf { inList && it.layoutInfo.totalItemsCount > 0 } ?: return false
         list.scrollToItem(0)
         withFrameNanos { }
         while (target !in places && list.canScrollForward) {
@@ -157,6 +175,19 @@ fun GuideList(state: LazyListState) {
     }
 }
 
+/** For a page as soon as it has its data, or has to say that there is none. Until then a tour is patient with it. */
+@Composable
+fun GuideReady(places: List<GuidePlace>) {
+    val targets = LocalGuideTargets.current ?: return
+    DisposableEffect(targets, places) {
+        targets.setReady(places)
+        onDispose { targets.setClosed(places) }
+    }
+}
+
+@Composable
+fun GuideReady(place: GuidePlace) = GuideReady(remember(place) { listOf(place) })
+
 /** For a page that takes the place of another one for a moment, to choose something. A tour waits as long as it is there. */
 @Composable
 fun GuidePause() {
@@ -177,14 +208,23 @@ private data class GuideTargetElement(val target: GuideTarget, val done: Any?) :
 }
 
 internal class GuideTargetNode(var target: GuideTarget, private var done: Any?) :
-    Modifier.Node(), GlobalPositionAwareModifierNode, FocusEventModifierNode, CompositionLocalConsumerModifierNode {
+    Modifier.Node(),
+    GlobalPositionAwareModifierNode,
+    FocusEventModifierNode,
+    CompositionLocalConsumerModifierNode,
+    ObserverModifierNode {
 
     private var targets: GuideTargets? = null
     var hasFocus = false
         private set
 
-    override fun onAttach() {
-        targets = currentValueOf(LocalGuideTargets)
+    override fun onAttach() = findTargets()
+
+    override fun onObservedReadsChanged() = findTargets()
+
+    private fun findTargets() {
+        targets?.remove(this)
+        observeReads { targets = currentValueOf(LocalGuideTargets) }
         targets?.add(this)
         targets?.onDone(this, done)
     }

@@ -38,34 +38,34 @@
     <string name="guide_expense_amount">How much was it?</string>
     <string name="guide_expense_category">What was it for? Tap what fits best.</string>
     <string name="guide_expense_save">That is all it takes. Tap “%1$s”.</string>
-    <string name="guide_latest">Here is what you wrote down last. Tap it whenever you want to change or delete it.</string>
+    <string name="guide_latest">Here is what you wrote down last. It can be corrected or deleted at any time.</string>
     <string name="guide_total">This is how much you have in total.</string>
     <string name="guide_remind">Some of what you have written down has to be paid on a certain day. Would you like to be told before it is due?</string>
-    <string name="guide_remind_kinds">Here you choose what you want to be reminded of, and when.</string>
+    <string name="guide_remind_kinds">This page is about what you are reminded of, and when.</string>
     <!-- %1$s is the name of the manual -->
-    <string name="guide_manual">That is all you need to begin. If you have a question later, open the settings here and look for “%1$s”.</string>
+    <string name="guide_manual">That is all you need to begin. If you have a question later, “%1$s” has the answer. It is in the settings, behind this button.</string>
 
     <!-- The other tours, which start from the manual -->
-    <string name="guide_wallets_list">Here are all your wallets. Tap one to see what came in and what went out.</string>
-    <string name="guide_wallets_transfer">When you get cash from a machine, the money only moves from one place to another. Tap “%1$s” and choose “%2$s” at the top, so that it does not count as an expense.</string>
+    <string name="guide_wallets_list">Here are all your wallets. Each has a page with what came in and what went out.</string>
+    <string name="guide_wallets_transfer">When you get cash from a machine, the money only moves from one place to another. Behind “%1$s” there is “%2$s” for that, in the title at the top. Then it does not count as an expense.</string>
     <string name="guide_reminders_open">The reminders are in the settings. Tap here.</string>
     <string name="guide_cards_open">Credit cards have a page of their own for this. Tap here.</string>
     <string name="guide_cards_when">Choose how long before the due day you want to hear of a bill. You can choose several.</string>
-    <string name="guide_cards_how">And here you choose how: only in the app, quietly, as usual or urgently.</string>
+    <string name="guide_cards_how">And this is about how you are told: only in the app, quietly, as usual or urgently.</string>
     <string name="guide_bell">Whatever needs a look is behind this bell, also when your phone shows no notifications.</string>
     <string name="guide_backup_open">Everything you write down is only on this device. A backup brings it back if the device breaks or gets lost. It starts in the settings: tap here.</string>
     <string name="guide_backup_state">Here you see at a glance whether your data is safe.</string>
     <string name="guide_backup_folder">Choose a folder, and the app saves a backup there by itself.</string>
-    <string name="guide_backup_drive">Or let it save the backups to your own Google Drive. Then they are safe even if this device is gone.</string>
+    <string name="guide_backup_drive">The app can also save the backups to your own Google Drive. Then they are safe even if this device is gone.</string>
     <string name="guide_backup_password">With a password, nobody else can read your backups. Write it down somewhere safe, because without it you can\'t open them either.</string>
     <string name="guide_budget_open">A budget is a limit you set for yourself, for example for eating out. Tap here to add one.</string>
     <string name="guide_budget_purpose">What is the limit for? Choose one category, or all your spending.</string>
     <string name="guide_budget_amount">How much do you want to spend at most?</string>
     <string name="guide_budget_save">Save it. The app then shows how much is left. It never blocks anything.</string>
-    <string name="guide_budget_list">Here you see how much of each budget is left. Tap one to see what it was spent on.</string>
+    <string name="guide_budget_list">Here you see how much of each budget is left.</string>
     <string name="guide_entry_open">There are quicker ways to write something down. Tap here first.</string>
     <!-- %1$s is an example of a sentence: coffee 3.50 yesterday cash -->
-    <string name="guide_entry_sentence">Tap this to write it the way you would say it, such as “%1$s”. The app fills in the form for you.</string>
+    <string name="guide_entry_sentence">With this button you write it the way you would say it, such as “%1$s”. The app fills in the form for you.</string>
     <string name="guide_entry_split">Food and soap on one receipt? “%1$s” lets you say how much was for what.</string>
 
     <!-- Once on a page, for someone who sees it for the first time -->
