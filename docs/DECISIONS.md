@@ -918,10 +918,19 @@ fine, but it should be made on purpose.
   friends, a loan payment with its interest, a transfer with its fee. The fee can also have a line of its own.
 - **Another exchange rate is always asked about**, never assumed, and only where another currency is involved and the amounts are
   within five percent. "The same" takes over the amount of the bank.
-- **What is missing is marked to be added, unless there is a doubt**: another wallet has the amount that day, it is here in the
+- **What is planned is answered where it is planned.** A line with the amount of an open date of a recurring transaction, a bill, a loan or a savings
+  group, up to five days before that date or ten after it, is offered as that payment. Saying yes, or only marking the line, answers the
+  date as the app does elsewhere, so nothing is booked again on its day. An unanswered date before it is answered first,
+  because a bill only knows how many were paid. "Undo" opens the dates again.
+- **What was found on an earlier statement is no later line.** That goes for what is dated up to the day until which the wallet was checked, and
+  not for transfers, whose mark may come from the other wallet. If the wallet was never called checked, the app asks.
+- **What another wallet has in the other direction becomes one transfer**, if the user says so. The entry there is changed
+  and no second one added, so the other wallet keeps its balance and nothing counts as income or spending.
+- **What is missing is marked to be added, unless there is a doubt**: it is planned, another wallet has the amount around that day, it is here in the
   other direction, it is still pending, it names another wallet of the user, or it is from the day the wallet began. Then the user
   marks it.
-- **Lines from before the wallet began are not offered.** They are in the balance it began with, and would count twice.
+- **Lines from before the wallet began are not offered.** They are in the balance it began with, and would count twice. No answer
+  to a question changes that.
 - **What only the app has is shown and never touched.** Only what lies within the days of the file is listed, and close to
   its first and last day the app says that it may be on another statement.
 - **The file is not kept**, and neither are its lines. How the columns are to be read is remembered for each wallet, encrypted like the
@@ -932,6 +941,7 @@ fine, but it should be made on purpose.
   that name before.
 - **One "Undo" takes back all of it**: what was added, the marks, the amounts and the day. It is not among the imports, so the last
   import can still be undone.
+- **In OFX and QIF a minus is money that went out**, always. A file with nothing but deposits is one of income.
 - **OFX and QIF are read as tables.** The app looks for the marks it knows, one after the other, without a reader for XML. A file with
   definitions of its own is refused. Of the number of an account only the last four characters are read, to tell two apart.
 

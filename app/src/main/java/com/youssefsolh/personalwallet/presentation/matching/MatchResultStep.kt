@@ -370,7 +370,7 @@ private fun MissingRow(missing: MissingLine, result: MatchResult, actions: Match
                 }
             }
             TextButton(onClick = onChange, contentPadding = PaddingValues(vertical = 8.dp)) {
-                Text(targetText(result.settled.targetOf(line), statement, isIn))
+                Text(targetText(result.settled.targetOf(line), statement, isIn), modifier = Modifier.weight(1f, fill = false))
                 Icon(painterResource(R.drawable.symbol_arrow_drop_down), contentDescription = null)
             }
         }
