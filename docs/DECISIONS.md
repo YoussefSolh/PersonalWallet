@@ -291,10 +291,13 @@ fine, but it should be made on purpose.
 - **An extra payment makes the loan shorter** and leaves the payments as they are. What it would change is shown for what the user types,
   without advice, and says that a fee of the bank is not counted.
 - **A recurring transaction asks for the payments** and never adds one by itself. So reminders, the bills on Home, "Left until pay day" and
-  the next twelve months know them. It is hidden behind the loan: wherever its line is tapped, the pages of the loan open. For
-  payments that get smaller, a look ahead counts all of them like the next one, which is a little too much.
-- **"Left until pay day" may count the interest twice** when there is a budget it falls into: as a part of the payment and in the
-  budget. Too little is safer than too much.
+  the next twelve months know them. It is hidden behind the loan: wherever its line is tapped, the pages of the loan open.
+- **Looking ahead goes by the plan of the loan**, payment by payment (`RuleOwner.withPlans`), because they are not all the same. The
+  recurring transaction itself only holds the next one.
+- **In the details of its transactions there is only a way to the loan**, also for the interest. Edit and Delete would leave the loan and the
+  wallet with different stories.
+- **A budget for the interest counts it once.** In "Left until pay day" the whole payment is planned, and its interest is set aside in the
+  budget it falls into, as with any bill in a category with a budget.
 - **A date that is left out moves the end by a month.** What is owed stays the same until the bank's figure is entered.
 - **Without a wallet** a loan books nothing and reminds of nothing. Its payments are only written down.
 - **Deleting a loan deletes its transactions**, as with a debt between people, so there is a question before it. One that is paid off stays as a memory.

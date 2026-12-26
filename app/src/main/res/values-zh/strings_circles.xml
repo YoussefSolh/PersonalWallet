@@ -42,7 +42,7 @@
     <string name="circle_nothing_open">这里没有需要记录的了。</string>
     <string name="circle_kept_back_title">我这一轮的存款已扣除</string>
     <string name="circle_kept_back_text">%1$s 会同时记为已存入。</string>
-    <string name="circle_no_expense">在报告中，这既不算支出，也不算收入。</string>
+    <string name="circle_no_expense">在报表中，这既不算支出，也不算收入。</string>
     <string name="circle_payment_failed">无法记录这笔付款。</string>
     <string name="circle_paid_notice">付款已记录</string>
     <string name="circle_got_notice">领取已记录</string>
@@ -153,4 +153,8 @@
     <string name="notify_circle_got">%1$s：轮到你领取 %2$s</string>
     <string name="notify_circle_list">%1$s：还有 %2$s 未付</string>
     <string name="notify_locked_circle">储蓄小组有待办事项</string>
+
+    <!-- On other pages, only for somebody who saves in a group -->
+    <string name="reminders_bills_and_circles">账单或储蓄小组存款到期当天，以及轮到你领取时</string>
+    <string name="circles_count_too">你存入储蓄小组和从中领取的钱也计算在内。</string>
 </resources>

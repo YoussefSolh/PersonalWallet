@@ -7,7 +7,7 @@
     <string name="import_reading">Чтение файла</string>
     <string name="import_steps_title">Как это сделать</string>
     <string name="import_step_export">В другом приложении найдите в настройках «Экспорт». На сайте банка найдите «Скачать» рядом с вашими операциями.</string>
-    <string name="import_step_format">Если можно выбрать формат, выберите «CSV». Это простая таблица, которую умеют сохранять почти все программы.</string>
+    <string name="import_step_format">Если можно выбрать формат, выберите «CSV». Это простая таблица, которую умеют сохранять почти все программы. Подойдут и форматы OFX и QIF, которые предлагают некоторые банки.</string>
     <string name="import_step_choose">Сохраните файл на этом телефоне и выберите его здесь.</string>
     <string name="import_apps_title">Знакомые файлы</string>
     <string name="import_apps_message">Приложение узнаёт файлы из %1$s. Для любого другого файла вы укажете, что в каком столбце.</string>

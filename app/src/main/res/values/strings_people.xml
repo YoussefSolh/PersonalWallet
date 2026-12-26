@@ -105,6 +105,6 @@
     </plurals>
 
     <!-- Privacy: one more section for the texts in strings.xml. A short version of docs/PRIVACY.md. -->
-    <string name="privacy_statement_title">Summaries of debts</string>
-    <string name="privacy_statement_text">A summary that you send to someone goes only to the app you choose. If it is a picture, the app keeps a copy for a day, where other apps can\'t reach it. The names are the ones you typed: the app does not read your contacts.</string>
+    <string name="privacy_statement_title">What you send to others</string>
+    <string name="privacy_statement_text">A summary of debts, the list of a savings group or the picture of a year goes only to the app you choose. Of a picture, this app keeps a copy for a day, where other apps can\'t reach it. The names of other people are the ones you typed: the app does not read your contacts.</string>
 </resources>

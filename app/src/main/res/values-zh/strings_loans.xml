@@ -98,6 +98,8 @@
     <string name="error_loan_day">请选择今天或更早的日期。</string>
     <string name="loan_thing_message">如果你用这笔钱买了东西并且仍然拥有，请一并添加。否则“%1$s”只会显示你的欠款。</string>
     <string name="loan_thing_add">添加所购物品</string>
+    <string name="owner_open_loan">打开贷款</string>
+    <string name="owner_open_circle">打开小组</string>
     <plurals name="loan_preview_count">
         <item quantity="other">约剩 %1$d 次还款</item>
     </plurals>

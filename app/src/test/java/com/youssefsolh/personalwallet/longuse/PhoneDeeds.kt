@@ -72,7 +72,9 @@ suspend fun Person.importFile() {
                 .isEquivalentAccordingToCompareTo(wallet.number("openingBalance"))
         }
     }
-    undoableImport = Undoable("the import", books, clock.now, check = ::check) { app.undoImport(import.id) }
+    // With their wallet its entries go too, and for good after a month
+    fun isGone(now: Books) = now.mine("transactions").none { it["importId"] == import.id }
+    undoableImport = Undoable("the import", books, clock.now, check = ::check, isGone = ::isGone) { app.undoImport(import.id) }
 }
 
 /** Only what the database knows of a photo. It goes into backups and comes back with them. */

@@ -5,6 +5,7 @@ import com.google.common.truth.Truth.assertWithMessage
 import com.youssefsolh.personalwallet.domain.left.PayDay
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.model.transactionCount
 import com.youssefsolh.personalwallet.domain.util.TotalBalance
 import com.youssefsolh.personalwallet.testutil.AppWithoutScreens
 import java.math.BigDecimal
@@ -99,13 +100,21 @@ class Audit(private val app: AppWithoutScreens, private val clock: PhoneClock) {
 
     private suspend fun checkLists(books: Books, random: Random) {
         val all = app.listTransactions(TransactionFilter()).first()
-        assertThat(all.rows.map { it.id }).containsExactlyElementsIn(books.entries.map { it["id"] })
+        assertThat(all.rows.flatMap { row -> listOf(row.id) + row.sharing?.lentRows.orEmpty().map { it.id } }).containsExactlyElementsIn(books.entries.map { it["id"] })
         assertThat(all.rows.map { it.item.transaction.timestamp }).isInOrder(reverseOrder<Long>())
+        // One that the user has paid for others as well is one row, with all that has left the wallet
+        for (bill in books.entries.filter { it["sharedTotal"] != null && it["fromWalletId"] != null }) {
+            val row = all.rows.single { it.id == bill["id"] }
+            val lent = books.mine("person_debts").filter { it["expenseId"] == bill["id"] }.map { it["transactionId"] }
+            assertThat(row.sharing!!.lentRows.map { it.id }).containsExactlyElementsIn(lent)
+            assertSame("Paid for ${bill["description"]}", row.amount, bill.number("sharedTotal"))
+            assertSame("One's own part of ${bill["description"]}", row.item.amountInWallet, bill.number("amount"))
+        }
         for (day in all.days) {
             val date = dayOf(day.start)
             assertThat(day.start).isEqualTo(date.start())
             val entries = books.entries.filter { dayOf(it.time("timestamp")) == date }
-            assertWithMessage("Entries of $date").that(day.rows).hasSize(entries.size)
+            assertWithMessage("Entries of $date").that(day.rows.asSequence().transactionCount()).isEqualTo(entries.size)
             val counted = entries.filter { it["type"] != "TRANSFER" }
             val (sumIn, unknown) = books.sum(counted.filter { it["type"] == "INCOME" })
             val (sumOut, alsoUnknown) = books.sum(counted.filter { it["type"] == "EXPENSE" })
@@ -113,7 +122,7 @@ class Audit(private val app: AppWithoutScreens, private val clock: PhoneClock) {
             assertWithMessage("Total of $date").that(day.total?.stripTrailingZeros()).isEqualTo(total?.stripTrailingZeros())
         }
         val limit = random.nextInt(1, 30)
-        assertThat(app.listTransactions(TransactionFilter(), limit).first().rows).hasSize(minOf(limit, books.entries.size))
+        assertThat(app.listTransactions(TransactionFilter(), limit).first().rows.asSequence().transactionCount()).isEqualTo(minOf(limit, books.entries.size))
 
         val sums = app.sumTransactions(TransactionFilter()).first()
         assertSame("Everything that came in", sums.moneyIn, books.sum(books.entries.filter { it["type"] == "INCOME" }).first)
@@ -136,7 +145,8 @@ class Audit(private val app: AppWithoutScreens, private val clock: PhoneClock) {
         val ofWallet = app.sumTransactions(filter).first()
         assertSame("Sums of ${wallet["name"]}", ofWallet.moneyIn - ofWallet.moneyOut, change)
         val type = TransactionType.entries[random.nextInt(3)]
-        assertThat(app.listTransactions(TransactionFilter(type = type)).first().rows).hasSize(books.entries.count { it["type"] == type.name })
+        assertThat(app.listTransactions(TransactionFilter(type = type)).first().rows.asSequence().transactionCount())
+            .isEqualTo(books.entries.count { it["type"] == type.name })
     }
 
     /** What was found at the bank, and what it would be with all that can be there. */
@@ -157,7 +167,7 @@ class Audit(private val app: AppWithoutScreens, private val clock: PhoneClock) {
     private suspend fun checkDeleted(books: Books) {
         val shown = app.recentlyDeleted.observe(clock.now).first()
         val kept = books.mine("transactions").filter { it.isSet("isDeleted") && it.time("updatedAt") >= clock.now - 30 * DAY }
-        assertThat(shown.entries.flatMap { listOfNotNull(it.id, it.fee?.id) } + shown.lostIds).containsExactlyElementsIn(kept.map { it["id"] })
+        assertThat(shown.entries.flatMap { listOfNotNull(it.id, it.fee?.id) + books.deletedWithBill(it.id) } + shown.lostIds).containsExactlyElementsIn(kept.map { it["id"] })
         for (entry in shown.entries) {
             val row = kept.single { it["id"] == entry.id }
             // The clock may have been set back since

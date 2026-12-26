@@ -40,6 +40,16 @@
     <string name="contact_no_mail_message">Puedes escribir a esta dirección desde otro dispositivo:</string>
 
     <string name="about_version">Versión %1$s</string>
+    <string-array name="whats_new_0_8_0">
+        <item>Divide un gasto con amigos. Solo tu parte cuenta como gasto, y lo que te deben los demás está en Deudas. También funciona si pagó otra persona.</item>
+        <item>La app te avisa si los pagos previstos pueden dejar una cuenta por debajo de cero en las próximas cinco semanas.</item>
+        <item>Marca gastos recurrentes como suscripciones y mira cuánto cuestan al mes y al año.</item>
+        <item>Compara una billetera con un archivo CSV, OFX o QIF de tu banco. Ves lo que falta en cada lado antes de que se agregue algo.</item>
+        <item>Préstamos: mira más o menos cuándo terminarás de pagar uno, a cuánto ascienden los intereses y qué cambiaría si pagas más.</item>
+        <item>Todo lo que tienes en una página: dinero, bienes como un coche u oro y lo que te deben, menos lo que debes. Los valores los escribes tú.</item>
+        <item>Ahorro en grupo: todos aportan la misma cantidad y cada vez una persona recibe todo. La app sabe cuándo te toca.</item>
+        <item>Repasa un año entero en Informes y compártelo como imagen, con o sin importes.</item>
+    </string-array>
     <string-array name="whats_new_0_7_0">
         <item>Una transacción recurrente puede indicar la tarjeta de débito con la que se paga, como cualquier otra.</item>
         <item>Filtra tus transacciones por tarjeta de débito.</item>

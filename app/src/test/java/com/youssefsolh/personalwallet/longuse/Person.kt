@@ -296,6 +296,8 @@ class Undoable(
     val refusal: (Books) -> DomainError? = { null },
     /** What has to be true afterwards, whatever else was done in between: how it was right before, and how it is now. */
     val check: (Books, Books) -> Unit = { _, _ -> },
+    /** Whether there is nothing left of it that could be undone. */
+    val isGone: (Books) -> Boolean = { false },
     val undo: suspend () -> Result<Any?>
 )
 

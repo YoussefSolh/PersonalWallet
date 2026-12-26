@@ -4,22 +4,25 @@ Catat dengan cepat
 Satu pengeluaran cukup tiga ketukan: buka aplikasi, ketik jumlahnya, pilih kategori. Aplikasi menyarankan apa yang pernah Anda catat. Foto struk juga bisa ditambahkan.
 
 Lihat bulan Anda
-Laporan membandingkan pemasukan dan pengeluaran per minggu, bulan, atau tahun, dan menunjukkan ke kategori mana uang Anda pergi. Pencarian menemukan kembali transaksi mana pun. Anda bisa membagi satu struk ke beberapa kategori, melihat biaya sebuah liburan dengan tag, dan menyimpan satu bulan atau satu tahun sebagai PDF.
+Laporan membandingkan pemasukan dan pengeluaran per minggu, bulan, atau tahun, dan menunjukkan ke kategori mana uang Anda pergi. Pencarian menemukan kembali transaksi mana pun. Anda bisa membagi satu struk ke beberapa kategori, melihat biaya sebuah liburan dengan tag, dan menyimpan satu bulan atau satu tahun sebagai PDF. Anda juga bisa melihat kembali satu tahun penuh dan membagikannya sebagai gambar.
 
 Rencanakan
-Anggaran bisa dimulai pada hari gajian, atau berlaku satu atau dua minggu. Sewa, gaji, dan langganan berulang dengan sendirinya, dan pengingat muncul sebelum tagihan jatuh tempo. Target tabungan menunjukkan berapa yang masih kurang. Aplikasi juga menunjukkan sisa uang sampai hari gajian, setelah tagihan dan anggaran. Dua belas bulan ke depan menunjukkan bagaimana saldo Anda bisa berkembang.
+Anggaran bisa dimulai pada hari gajian, atau berlaku satu atau dua minggu. Sewa, gaji, dan langganan berulang dengan sendirinya, dan pengingat muncul sebelum tagihan jatuh tempo. Target tabungan menunjukkan berapa yang masih kurang. Aplikasi juga menunjukkan sisa uang sampai hari gajian, setelah tagihan dan anggaran. Dua belas bulan ke depan menunjukkan bagaimana saldo Anda bisa berkembang. Untuk lima minggu ke depan, aplikasi memberi tahu kapan uang mungkin tidak cukup. Satu halaman menunjukkan biaya langganan Anda per bulan dan per tahun.
 
 Kartu kredit
 Lihat utang Anda, limit yang masih tersedia, dan kapan tagihan berikutnya jatuh tempo. Pembelian bisa dibayar dengan cicilan. Aplikasi tidak pernah meminta nomor kartu Anda.
 
+Pinjaman dan semua yang Anda miliki
+Lihat kira-kira kapan pinjaman lunas, berapa bunganya, dan apa yang berubah jika Anda membayar lebih. Satu halaman menjumlahkan uang Anda, barang seperti mobil atau emas, dan utang orang lain kepada Anda, dikurangi utang Anda. Anda sendiri yang memasukkan nilainya.
+
 Siapa berutang kepada siapa
-Catat uang yang Anda berikan kepada seseorang atau yang Anda pinjam, lengkap dengan pembayaran sebagian dan tanggal pengembaliannya. Setiap orang punya halaman sendiri, dan Anda bisa mengiriminya ringkasan.
+Catat uang yang Anda berikan kepada seseorang atau yang Anda pinjam, lengkap dengan pembayaran sebagian dan tanggal pengembaliannya. Setiap orang punya halaman sendiri, dan Anda bisa mengiriminya ringkasan. Bagi pengeluaran dengan teman, dan hanya bagian Anda yang dihitung sebagai pengeluaran. Jika Anda ikut arisan, aplikasi tahu kapan giliran Anda.
 
 Semua mata uang
 Semua mata uang dunia tersedia, masing-masing dengan jumlah desimal yang benar. Untuk transfer antarmata uang, ketik kursnya sendiri atau biarkan aplikasi mengambilnya sekali sehari.
 
 Data Anda milik Anda
-Aplikasi menyimpan cadangan ke folder pilihan Anda, ke sebuah file, atau ke folder tersembunyi di Google Drive™ Anda sendiri, dengan kata sandi jika Anda mau. Anda bisa membawa transaksi dari aplikasi lain dalam file CSV dan mengekspor semuanya kapan saja. Aplikasi bisa dikunci dengan sidik jari, wajah, atau PIN ponsel Anda. Satu ketukan menyembunyikan semua jumlah.
+Aplikasi menyimpan cadangan ke folder pilihan Anda, ke sebuah file, atau ke folder tersembunyi di Google Drive™ Anda sendiri, dengan kata sandi jika Anda mau. Anda bisa membawa transaksi dari aplikasi lain atau dari bank dalam file CSV, OFX, atau QIF, mencocokkan dompet dengan file seperti itu, dan mengekspor semuanya kapan saja. Aplikasi bisa dikunci dengan sidik jari, wajah, atau PIN ponsel Anda. Satu ketukan menyembunyikan semua jumlah.
 
 Perlu diketahui
 Aplikasi ini tidak terhubung ke bank Anda, tidak memindahkan uang, dan tidak memberi nasihat keuangan. Mencatat, melihat, melindungi, dan mengekspor data Anda gratis dan akan tetap gratis. Kode sumbernya terbuka dengan lisensi GPL-3.0.

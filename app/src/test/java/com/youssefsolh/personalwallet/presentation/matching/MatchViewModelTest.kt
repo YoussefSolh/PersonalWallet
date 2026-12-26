@@ -10,7 +10,6 @@ import com.youssefsolh.personalwallet.data.importing.PickedFile
 import com.youssefsolh.personalwallet.data.importing.ReadingMemoryStore
 import com.youssefsolh.personalwallet.data.repository.EntryHistoryImpl
 import com.youssefsolh.personalwallet.data.repository.LoanRepositoryImpl
-import com.youssefsolh.personalwallet.data.repository.PersonDebtRepositoryImpl
 import com.youssefsolh.personalwallet.domain.importing.FileWallet
 import com.youssefsolh.personalwallet.domain.importing.ImportField
 import com.youssefsolh.personalwallet.domain.importing.ImportSamples
@@ -22,15 +21,15 @@ import com.youssefsolh.personalwallet.domain.matching.MatchStatementUseCase
 import com.youssefsolh.personalwallet.domain.matching.SaveStatementUseCase
 import com.youssefsolh.personalwallet.domain.matching.UndoStatementUseCase
 import com.youssefsolh.personalwallet.domain.matching.UnclearGroup
-import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.Loan
 import com.youssefsolh.personalwallet.domain.model.LoanKind
 import com.youssefsolh.personalwallet.domain.model.LoanPayment
-import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.sharing.FriendPart
+import com.youssefsolh.personalwallet.domain.usecase.Sharing
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
@@ -73,7 +72,7 @@ class MatchViewModelTest {
     private val files: ImportFiles = mockk()
     private val savedEntries = SavedEntries()
     private val settings = MemorySettings()
-    private val debts = PersonDebtRepositoryImpl(room.database.personDebtDao(), room.owner, room.runner)
+    private val debts = room.debts
     private val loans = LoanRepositoryImpl(room.database.loanDao(), room.owner, room.runner)
     private val opened = mutableListOf<MatchViewModel>()
     private val uri = Uri.parse("content://files/statement.csv")
@@ -281,16 +280,12 @@ class MatchViewModelTest {
     @Test
     fun `a shared bill and a loan payment are one line each`() = runBlocking<Unit> {
         wallet()
-        save(expense("Dinner", "15.00", from = "bank", time = at(10)).copy(sharedTotal = BigDecimal("45.00")))
-        for (friend in listOf("Ali", "Mona")) {
-            save(expense("lent-$friend", "15.00", from = "bank", time = at(10)).copy(categoryId = SystemCategories.DEBT_LENT))
-            debts.insertDebt(
-                PersonDebt(
-                    id = "debt-$friend", person = friend, direction = DebtDirection.LENT, amount = BigDecimal("15.00"), currency = "USD",
-                    date = at(10), transactionId = "lent-$friend", expenseId = "Dinner"
-                )
-            )
-        }
+        room.shared.save(
+            existing = null,
+            expense = expense("Dinner", "15.00", from = "bank", time = at(10)).copy(sharedTotal = BigDecimal("45.00")),
+            sharing = Sharing.PaidByMe(listOf(FriendPart("Ali", BigDecimal("15.00")), FriendPart("Mona", BigDecimal("15.00"))))
+        ).getOrThrow()
+        val lent = debts.getOfExpense("Dinner").map { it.debt.transactionId!! }
         save(expense("principal", "200.00", from = "bank", time = at(11)).copy(categoryId = SystemCategories.LOAN_REPAID))
         save(expense("interest", "20.00", from = "bank", time = at(11)))
         loans.insert(
@@ -308,11 +303,14 @@ class MatchViewModelTest {
         val viewModel = open()
         val state = viewModel.read("Date,Description,Amount\n2026-03-02,LIDL,-30.00\n2026-03-11,RESTAURANT,-45.00\n2026-03-12,CAR LOAN,-220.00\n")
         assertThat(state.found().map { it.split("+").sorted() }).containsExactly(
-            listOf("Lidl"), listOf("Dinner", "lent-Ali", "lent-Mona"), listOf("interest", "principal")
+            listOf("Lidl"), (lent + "Dinner").sorted(), listOf("interest", "principal")
         )
         viewModel.save()
         viewModel.waitFor { it.isSaved }
         assertThat(all().filter { it.isChecked }).hasSize(6)
+
+        viewModel.undo()
+        assertThat(all().none { it.isChecked }).isTrue()
     }
 
     @Test

@@ -153,4 +153,8 @@
     <string name="notify_circle_got">%1$s: এবার আপনার %2$s পাওয়ার পালা</string>
     <string name="notify_circle_list">%1$s: %2$s এখনও বাকি</string>
     <string name="notify_locked_circle">সঞ্চয় দলে কিছু বাকি আছে</string>
+
+    <!-- On other pages, only for somebody who saves in a group -->
+    <string name="reminders_bills_and_circles">বিল বা সঞ্চয় দলের জমার নির্ধারিত দিনে, আর যখন আপনার পালা আসে</string>
+    <string name="circles_count_too">সঞ্চয় দলে আপনি যা জমা দেন ও সেখান থেকে যা পান, তা-ও ধরা হয়।</string>
 </resources>

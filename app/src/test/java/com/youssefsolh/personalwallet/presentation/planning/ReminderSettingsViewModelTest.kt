@@ -6,14 +6,20 @@ import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.reminders.ReminderKind
 import com.youssefsolh.personalwallet.data.reminders.ReminderNotifier
 import com.youssefsolh.personalwallet.data.reminders.ReminderPlanner
+import com.youssefsolh.personalwallet.domain.circles.HasCirclesUseCase
 import com.youssefsolh.personalwallet.domain.model.AlertKind
+import com.youssefsolh.personalwallet.domain.model.CircleMember
+import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.ReminderSettings
+import com.youssefsolh.personalwallet.domain.model.SavingsCircle
 import com.youssefsolh.personalwallet.domain.repository.ReminderStore
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
+import com.youssefsolh.personalwallet.testutil.FakeCircles
 import com.youssefsolh.personalwallet.testutil.FakeReminderStore
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import java.math.BigDecimal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,10 +39,12 @@ class ReminderSettingsViewModelTest {
     private val store = FakeReminderStore()
     private val planner: ReminderPlanner = mockk(relaxed = true)
     private val notifier: ReminderNotifier = mockk(relaxed = true)
+    private val circles = FakeCircles()
     private val appLock = MutableStateFlow(false)
     private val preferences: UserPreferences = mockk { every { appLockEnabled } returns appLock }
 
-    private fun viewModel(store: ReminderStore = this.store) = ReminderSettingsViewModel(store, planner, notifier, preferences)
+    private fun viewModel(store: ReminderStore = this.store) = 
+        ReminderSettingsViewModel(store, planner, notifier, preferences, HasCirclesUseCase(circles))
 
     @Before
     fun setup() {
@@ -47,6 +55,21 @@ class ReminderSettingsViewModelTest {
 
     @After
     fun tearDown() = Dispatchers.resetMain()
+
+    @Test
+    fun `savings groups are named only to somebody who has one`() = runTest(testDispatcher) {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.hasCircles).isFalse()
+        val circle = SavingsCircle("c", "Family", "USD", BigDecimal.TEN, RecurrenceFrequency.MONTHLY, startDay = 20_000, rounds = 3)
+        circles.insert(circle, listOf(CircleMember("me", "c", "", isMe = true, place = 1)))
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.hasCircles).isTrue()
+        // Stopped, and nothing is open
+        circles.update(circle.copy(closedDay = 20_001))
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.hasCircles).isFalse()
+    }
 
     @Test
     fun `everything but the question in the evening is on at first`() = runTest(testDispatcher) {
