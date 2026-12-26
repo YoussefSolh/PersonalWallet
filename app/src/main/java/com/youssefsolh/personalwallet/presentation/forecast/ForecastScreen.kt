@@ -42,6 +42,7 @@ import com.youssefsolh.personalwallet.domain.model.Forecast
 import com.youssefsolh.personalwallet.domain.model.ForecastMonth
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.ReportGranularity
+import com.youssefsolh.personalwallet.presentation.alerts.LinkRow
 import com.youssefsolh.personalwallet.presentation.home.isTextLarge
 import com.youssefsolh.personalwallet.presentation.ui.chart.BalanceChart
 import com.youssefsolh.personalwallet.presentation.ui.chart.ChartPoint
@@ -63,17 +64,18 @@ import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 
 /** What the page can ask for. */
 class ForecastActions(
+    val onOpenShortfalls: () -> Unit = {},
     val onEstimateCounted: (Boolean) -> Unit = {},
     val onRetry: () -> Unit = {},
     val onMessageShown: () -> Unit = {}
 )
 
 @Composable
-fun ForecastScreen(onNavigateBack: () -> Unit, viewModel: ForecastViewModel = hiltViewModel()) {
+fun ForecastScreen(onNavigateBack: () -> Unit, onOpenShortfalls: () -> Unit, viewModel: ForecastViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     ForecastContent(
         state = state,
-        actions = ForecastActions(viewModel::countEstimate, viewModel::retry, viewModel::clearMessage),
+        actions = ForecastActions(onOpenShortfalls, viewModel::countEstimate, viewModel::retry, viewModel::clearMessage),
         onNavigateBack = onNavigateBack
     )
 }
@@ -108,6 +110,10 @@ fun ForecastContent(state: ForecastUiState, actions: ForecastActions, onNavigate
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     item(key = "end") { EndCard(forecast) }
+                    // The ends of months say nothing about the days between them
+                    item(key = "weeks") {
+                        LinkRow(stringResource(R.string.short_title), stringResource(R.string.forecast_weeks), onClick = actions.onOpenShortfalls)
+                    }
                     item(key = "months") { MonthsCard(forecast, startsWithTable) }
                     item(key = "estimate") { Estimate(forecast, actions.onEstimateCounted) }
                     item(key = "explained") { Explained(forecast) }

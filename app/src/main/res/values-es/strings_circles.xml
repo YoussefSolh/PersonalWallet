@@ -57,6 +57,7 @@
 
     <!-- The list of the one who keeps it for all -->
     <string name="circle_list_title">Quién ha pagado</string>
+    <string name="circle_list_note">Lo que pagan los demás no es tu dinero, aunque lo tengas en la mano. No se cuenta en tus billeteras.</string>
     <string name="circle_gets">Recibe el dinero: %1$s</string>
     <string name="circle_gets_nobody">Nadie tiene este turno todavía.</string>
     <string name="circle_hand_over">Marcar como entregado</string>

@@ -57,6 +57,7 @@
 
     <!-- The list of the one who keeps it for all -->
     <string name="circle_list_title">Who has paid</string>
+    <string name="circle_list_note">What the others pay is not your money, even while you hold it. It is not counted in your wallets.</string>
     <string name="circle_gets">Gets the money: %1$s</string>
     <string name="circle_gets_nobody">Nobody has this turn yet.</string>
     <string name="circle_hand_over">Mark as handed over</string>

@@ -124,6 +124,11 @@ internal fun RoundList(book: CircleBook, state: CircleUiState, actions: CircleAc
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
         SectionHeading(stringResource(R.string.circle_list_title))
+        Text(
+            text = stringResource(R.string.circle_list_note),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { actions.onRoundShown(round - 1) }, enabled = round > 1) {
                 Icon(painterResource(R.drawable.symbol_keyboard_arrow_left), contentDescription = stringResource(R.string.cd_circle_round_before))

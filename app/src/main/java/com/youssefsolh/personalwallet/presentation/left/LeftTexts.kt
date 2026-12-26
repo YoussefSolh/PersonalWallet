@@ -64,6 +64,7 @@ internal val PlannedMoney.name: UiText
         is PlannedMoney.Source.Entry -> entryName(source.transaction, source.category, source.toWallet)
         is PlannedMoney.Source.Debt -> UiText.Plain(source.debt.person)
         is PlannedMoney.Source.Card -> UiText.Plain(source.card.name)
+        is PlannedMoney.Source.Item -> UiText.Plain(source.item.name)
     }
 
 /** When something is planned, and how much it is when that is in another currency. */

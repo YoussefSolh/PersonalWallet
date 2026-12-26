@@ -1,5 +1,8 @@
 package com.youssefsolh.personalwallet.data.reminders
 
+import com.youssefsolh.personalwallet.domain.model.MoneyUnit
+import com.youssefsolh.personalwallet.domain.shortfall.Shortfall
+import com.youssefsolh.personalwallet.screenshot.SoonSamples
 import io.mockk.verifyOrder
 import io.mockk.verify
 import io.mockk.unmockkStatic
@@ -318,6 +321,47 @@ class ReminderNotifierTest {
     }
 
     @Test
+    fun `money that runs short is told of quietly, and stays as long as it does`() = runBlocking<Unit> {
+        assertThat(notifier.showRunsShort(listOf(SoonSamples.account))).isTrue()
+        val notification = shown().single()
+        assertThat(notification.title()).isEqualTo("Everyday account may fall below zero")
+        assertThat(notification.lines()).hasSize(3)
+        assertThat(notification.lines().first()).endsWith("230.00")
+        assertThat(notification.lines().last()).isEqualTo("Planned that day: Rent")
+        assertThat(notification.contentIntent.opens()).isEqualTo("RUNS_SHORT")
+        assertThat(manager.getNotificationChannel(notification.channelId).importance).isEqualTo(NotificationManager.IMPORTANCE_LOW)
+        for (secret in listOf("Everyday", "230", "Rent")) assertThat(everythingIn(notification.publicVersion)).doesNotContain(secret)
+        notifier.keepOnly(emptySet(), emptySet(), shortIds = setOf(SoonSamples.account.subject.id))
+        assertThat(shown()).hasSize(1)
+        notifier.keepOnly(emptySet(), emptySet())
+        assertThat(shown()).isEmpty()
+    }
+
+    @Test
+    fun `with app lock on neither a shortfall nor a free trial names anything`() = runBlocking<Unit> {
+        appLock.value = true
+        val other = SoonSamples.account.copy(subject = Shortfall.Subject.Everyday("EUR", MoneyUnit("€"), emptyList()))
+        notifier.showRunsShort(listOf(SoonSamples.account, other))
+        notifier.showTrials(listOf(SoonSamples.trial.copy(id = "r1")))
+        assertThat(shown().map { it.title() }).containsExactly("An account may run short of money", "A free trial ends soon")
+        for (secret in listOf("Everyday", "230", "Rent", "Audiobooks", "14.95")) shown().forEach { assertThat(everythingIn(it)).doesNotContain(secret) }
+        // One of the two is over
+        notifier.keepOnly(emptySet(), emptySet(), shortIds = setOf(other.subject.id), trialIds = setOf("r1"))
+        assertThat(shown()).hasSize(2)
+        notifier.keepOnly(emptySet(), emptySet())
+        assertThat(shown()).isEmpty()
+    }
+
+    @Test
+    fun `when app lock is switched on, what names a shortfall or a trial is covered`() = runBlocking<Unit> {
+        notifier.showRunsShort(listOf(SoonSamples.account))
+        notifier.showTrials(listOf(SoonSamples.trial))
+        assertThat(shown().map { it.title() }).containsExactly("Everyday account may fall below zero", "Free trial ends: Audiobooks")
+        notifier.coverNames()
+        assertThat(shown().map { it.title() }).containsExactly("An account may run short of money", "A free trial ends soon")
+    }
+
+    @Test
     fun `with app lock on, the one for all cards stays until the last of them is dealt with`() = runBlocking<Unit> {
         appLock.value = true
         notifier.show(listOf(cardBill("a", "A"), cardBill("b", "B", AlertKind.URGENT)))
@@ -633,7 +677,7 @@ class ReminderNotifierTest {
         // What the phone's settings do when a kind is switched off there
         manager.createNotificationChannel(NotificationChannel("debts", "Debts", NotificationManager.IMPORTANCE_NONE))
         assertThat(notifier.blockedKinds()).containsExactly(ReminderKind.DEBTS)
-        assertThat(manager.notificationChannels.map { it.id }).containsExactly("bills", "debts", "cards", "cards_quiet", "cards_urgent", "low_balance", "added", "evening")
+        assertThat(manager.notificationChannels.map { it.id }).containsExactly("bills", "debts", "cards", "cards_quiet", "cards_urgent", "low_balance", "runs_short", "added", "evening")
     }
 
     @Test

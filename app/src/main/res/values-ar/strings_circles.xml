@@ -57,6 +57,7 @@
 
     <!-- The list of the one who keeps it for all -->
     <string name="circle_list_title">من دفع</string>
+    <string name="circle_list_note">ما يدفعه الآخرون ليس مالك، حتى وهو معك. لا يُحسب ضمن محافظك.</string>
     <string name="circle_gets">يقبض المبلغ: %1$s</string>
     <string name="circle_gets_nobody">لم يُحدَّد صاحب هذا الدور بعد.</string>
     <string name="circle_hand_over">تسجيل أنه قبض</string>
