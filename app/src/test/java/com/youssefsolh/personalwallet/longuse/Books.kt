@@ -60,6 +60,15 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
     val default: Row? = coins.values.firstOrNull { it.isSet("is_default") }
 
     fun wallet(id: String?): Row? = wallets.firstOrNull { it["id"] == id }
+
+    /** What was lent and paid back with a deleted bill, and is still kept. */
+    fun deletedWithBill(id: String): List<String> {
+        val debts = all("person_debts").filter { it["userId"] == owner && it["expenseId"] == id && it.isSet("isDeleted") }
+        val paid = all("debt_payments").filter { payment -> debts.any { it["id"] == payment["debtId"] } }
+        val ids = (debts + paid).mapNotNull { it["transactionId"] }
+        return mine("transactions").filter { it.isSet("isDeleted") }.map { it.text("id") }.filter { it in ids }
+    }
+
     fun entry(id: String): Row = entries.first { it["id"] == id }
 
     /** What a transfer has cost is an expense that names it. */
