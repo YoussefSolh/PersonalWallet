@@ -153,4 +153,8 @@
     <string name="notify_circle_got">%1$s\u00a0: c\'est votre tour de recevoir %2$s</string>
     <string name="notify_circle_list">%1$s\u00a0: %2$s pas encore payés</string>
     <string name="notify_locked_circle">Une échéance dans un groupe d\'épargne</string>
+
+    <!-- On other pages, only for somebody who saves in a group -->
+    <string name="reminders_bills_and_circles">Le jour de l\'échéance d\'une facture ou d\'un versement à votre groupe d\'épargne, et quand vient votre tour</string>
+    <string name="circles_count_too">Ce que vous versez à vos groupes d\'épargne et ce que vous en recevez compte aussi.</string>
 </resources>

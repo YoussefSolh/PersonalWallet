@@ -250,7 +250,7 @@ private fun PaidLine(
 /** When and how somebody has paid. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun CorrectDialog(payments: List<CirclePayment>, actions: CircleActions, onClose: () -> Unit) {
+internal fun CorrectDialog(payments: List<CirclePayment>, actions: CircleActions, onClose: () -> Unit) {
     val last = payments.last()
     val ids = payments.mapTo(HashSet()) { it.id }
     var day by rememberSaveable { mutableLongStateOf(last.day) }
@@ -275,6 +275,8 @@ private fun CorrectDialog(payments: List<CirclePayment>, actions: CircleActions,
             value = dayText(day),
             placeholder = "",
             onClick = { isChoosing = true },
+            // Large text would lose the top of the label
+            modifier = Modifier.padding(top = 8.dp),
             trailingIcon = R.drawable.symbol_calendar_today
         )
         FlowRow(modifier = Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -330,7 +332,7 @@ internal fun MoveDialog(book: CircleBook, member: CircleMember, today: Long, onM
 
 /** The message for the group exactly as it will be sent. */
 @Composable
-private fun MessageDialog(book: CircleBook, round: Int, unit: MoneyUnit, onClose: () -> Unit) {
+internal fun MessageDialog(book: CircleBook, round: Int, unit: MoneyUnit, onClose: () -> Unit) {
     val context = LocalContext.current
     val text = remember(book, round, unit, context, LocalConfiguration.current) { book.message(round, unit, context) }
     AlertDialog(

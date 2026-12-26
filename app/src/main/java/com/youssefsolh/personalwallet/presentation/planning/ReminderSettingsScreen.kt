@@ -173,7 +173,8 @@ fun ReminderSettingsContent(state: ReminderSettingsUiState, actions: ReminderSet
                     modifier = Modifier.guideTarget(GuideTarget.CARD_REMINDERS),
                     onClick = actions.onOpenCards
                 )
-                KindSwitch(ReminderKind.BILLS, R.string.reminders_bills, R.string.reminders_bills_message, state, actions)
+                val billsMessage = if (state.hasCircles) R.string.reminders_bills_and_circles else R.string.reminders_bills_message
+                KindSwitch(ReminderKind.BILLS, R.string.reminders_bills, billsMessage, state, actions)
                 KindSwitch(ReminderKind.DEBTS, R.string.reminders_debts, R.string.reminders_debts_message, state, actions)
             }
             if (settings.bills || settings.debts) {

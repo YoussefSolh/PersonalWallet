@@ -153,4 +153,8 @@
     <string name="notify_circle_got">%1$s: حان دورك لقبض %2$s</string>
     <string name="notify_circle_list">%1$s: لم يُدفع بعد %2$s</string>
     <string name="notify_locked_circle">يوجد استحقاق في جمعية</string>
+
+    <!-- On other pages, only for somebody who saves in a group -->
+    <string name="reminders_bills_and_circles">في يوم استحقاق الفاتورة أو قسط الجمعية، وعندما يحين دورك</string>
+    <string name="circles_count_too">ويُحسب أيضًا ما تدفعه في الجمعيات وما تقبضه منها.</string>
 </resources>
