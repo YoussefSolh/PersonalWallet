@@ -29,6 +29,7 @@
     <string name="other_data_delete">Удалить эти данные</string>
     <string name="other_data_delete_title">Удалить данные другого аккаунта?</string>
     <string name="other_data_delete_message">Его кошельки, операции, долги, бюджеты, регулярные операции и категории будут навсегда удалены с этого устройства. Ваши собственные данные останутся.</string>
+    <string name="other_data_flaws">Сумма слишком большая или дата слишком далёкая. Чего нет в файле, то пропадёт, если удалить эти данные.</string>
     <string name="other_data_deleted">Данные другого аккаунта удалены</string>
     <string name="other_data_delete_failed">Не удалось удалить данные другого аккаунта.</string>
 

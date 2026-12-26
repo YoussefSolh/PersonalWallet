@@ -29,6 +29,8 @@
     <string name="other_data_delete">Delete this data</string>
     <string name="other_data_delete_title">Delete the data of the other account?</string>
     <string name="other_data_delete_message">Its wallets, transactions, debts, budgets, recurring transactions and categories are deleted from this device for good. Your own data stays.</string>
+    <!-- Below the list of what could not be saved to the file, and once more before the data is deleted. -->
+    <string name="other_data_flaws">An amount is too large, or a day is too far away. What is missing from the file is gone once you delete this data.</string>
     <string name="other_data_deleted">Data of the other account deleted</string>
     <string name="other_data_delete_failed">Couldn\'t delete the data of the other account.</string>
 

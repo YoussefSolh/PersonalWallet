@@ -140,6 +140,9 @@ fine, but it should be made on purpose.
 - **One value never keeps a backup from being made.** The app stores no amount with more than 18 digits before the point, no day outside
   1900 to 2200 and nothing else that a backup has no room for. If something like that is there all the same, from an early version for example, it
   is brought to the nearest value there is room for, or its record is left out. The backup screen names what it was. The balances stay what they are.
+- **What an earlier version has stored is never refused later.** A rule that 0.7.0 counted from before 1900, or let run beyond 2200, is put right
+  whenever it is read: the next date stays, and the count starts anew. The checks at the door are only for what is new. A test fills every table with
+  what the forms of 0.7.0 could make at their limits, and then does with it what people do every day.
 - **In the export they are tables of their own**, only for those who have any. In the table of transactions their money counts as
   "Debt", because that is neither income nor spending either, and the category says what it was.
 - **An export of some wallets has no belongings**, because they are in none.

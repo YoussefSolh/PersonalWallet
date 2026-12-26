@@ -38,7 +38,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -50,6 +53,7 @@ import com.youssefsolh.personalwallet.data.backup.BackupFiles
 import com.youssefsolh.personalwallet.data.backup.folder.ChosenFolder
 import com.youssefsolh.personalwallet.data.backup.lock.LockedCopy
 import com.youssefsolh.personalwallet.domain.error.DomainError
+import com.youssefsolh.personalwallet.domain.model.BackupFlaw
 import com.youssefsolh.personalwallet.domain.model.BackupPlace
 import com.youssefsolh.personalwallet.domain.model.BackupWarning
 import com.youssefsolh.personalwallet.domain.model.OtherAccount
@@ -60,6 +64,7 @@ import com.youssefsolh.personalwallet.presentation.backup.DrivePermission
 import com.youssefsolh.personalwallet.presentation.backup.GoogleScreenEffect
 import com.youssefsolh.personalwallet.presentation.backup.HealthAction
 import com.youssefsolh.personalwallet.presentation.backup.HealthCard
+import com.youssefsolh.personalwallet.presentation.backup.flawTexts
 import com.youssefsolh.personalwallet.presentation.backup.rememberFolderPicker
 import com.youssefsolh.personalwallet.presentation.guide.GuidePlace
 import com.youssefsolh.personalwallet.presentation.guide.GuideReady
@@ -75,6 +80,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.InlineError
 import com.youssefsolh.personalwallet.presentation.ui.common.ProgressRow
 import com.youssefsolh.personalwallet.presentation.ui.common.QuietButton
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
+import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
 import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
@@ -253,7 +259,7 @@ fun BackupContent(
                 }
             }
 
-            OtherAccountCards(state.otherAccounts, enabled, actions)
+            OtherAccountCards(state.otherAccounts, state.otherFlaws, enabled, actions)
         }
     }
 }
@@ -548,11 +554,20 @@ private fun FileCard(state: BackupUiState, enabled: Boolean, onSave: () -> Unit)
 
 /** The data an earlier version of the app left of other accounts. */
 @Composable
-private fun OtherAccountCards(accounts: List<OtherAccount>, enabled: Boolean, actions: BackupActions) {
+private fun OtherAccountCards(accounts: List<OtherAccount>, flaws: Map<String, List<BackupFlaw>>, enabled: Boolean, actions: BackupActions) {
     var deletingOwner by rememberSaveable { mutableStateOf<String?>(null) }
     accounts.forEach { account ->
         BackupCard(stringResource(R.string.other_data_title)) {
             Text(stringResource(R.string.other_data_message, account.walletCount, formatDate(account.lastChange)))
+            val missing = flaws[account.owner].orEmpty()
+            if (missing.isNotEmpty()) {
+                Column(
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    flawTexts(missing, advice = R.string.other_data_flaws).forEach { Text(it.asString()) }
+                }
+            }
             QuietButton(onClick = { actions.onSaveOtherData(account.owner) }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
                 ButtonLabel(R.string.other_data_save)
             }
@@ -567,7 +582,10 @@ private fun OtherAccountCards(accounts: List<OtherAccount>, enabled: Boolean, ac
     deletingOwner?.let { owner ->
         ConfirmDialog(
             title = stringResource(R.string.other_data_delete_title),
-            message = stringResource(R.string.other_data_delete_message),
+            message = listOfNotNull(
+                stringResource(R.string.other_data_delete_message),
+                if (flaws[owner].isNullOrEmpty()) null else stringResource(R.string.other_data_flaws)
+            ).joinToString("\n\n"),
             confirmLabel = stringResource(R.string.action_delete),
             destructive = true,
             onConfirm = {

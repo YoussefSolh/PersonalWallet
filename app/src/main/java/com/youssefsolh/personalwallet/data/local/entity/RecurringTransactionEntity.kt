@@ -6,6 +6,7 @@ import androidx.room.PrimaryKey
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.util.withStorableDates
 import java.math.BigDecimal
 
 @Entity(tableName = "recurring_transactions", indices = [Index("userId")])
@@ -35,6 +36,7 @@ data class RecurringTransactionEntity(
     val amountChangedOn: Long? = null
 )
 
+/** The database can still hold a rule with dates too far away that 0.7.0 has made, see [withStorableDates]. */
 fun RecurringTransactionEntity.toDomain() = RecurringTransaction(
     id = id,
     amount = BigDecimal(amount),
@@ -57,7 +59,7 @@ fun RecurringTransactionEntity.toDomain() = RecurringTransaction(
     trialEndsOn = trialEndsOn,
     previousAmount = previousAmount?.let { BigDecimal(it) },
     amountChangedOn = amountChangedOn
-)
+).withStorableDates()
 
 fun RecurringTransaction.toEntity(userId: String) = RecurringTransactionEntity(
     id = id,

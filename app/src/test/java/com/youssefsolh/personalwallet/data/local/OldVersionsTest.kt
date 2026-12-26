@@ -7,15 +7,24 @@ import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import com.youssefsolh.personalwallet.domain.model.DefaultCategories
 import com.youssefsolh.personalwallet.domain.model.RecordKind
+import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
+import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.BackupFormat
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
+import com.youssefsolh.personalwallet.domain.util.Limits
+import com.youssefsolh.personalwallet.domain.util.Recurrence
+import com.youssefsolh.personalwallet.domain.util.RuleSchedule
+import com.youssefsolh.personalwallet.domain.util.isStorableDate
 import com.youssefsolh.personalwallet.longuse.Books
 import com.youssefsolh.personalwallet.longuse.currenciesAsText
 import com.youssefsolh.personalwallet.longuse.withoutIds
 import com.youssefsolh.personalwallet.testutil.AppWithoutScreens
+import java.io.File
+import java.math.BigDecimal
+import java.util.Calendar
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
@@ -24,8 +33,6 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.io.File
-import java.math.BigDecimal
 
 /**
  * Databases of every earlier version, as that version wrote them, with what can be in them after a
@@ -421,6 +428,188 @@ class OldVersionsTest {
         Unit
     }
 
+    // What the forms of 0.7.0 could make at their limits
+
+    private val firstDay = 0L.atYear(1900, Calendar.JANUARY, 1)
+    private val lastDay = 0L.atYear(2100, Calendar.DECEMBER, 31)
+    private val mostTyped = "9".repeat(Limits.TYPED_DIGITS)
+
+    private fun Long.atYear(year: Int, month: Int, day: Int): Long =
+        Calendar.getInstance().apply { timeInMillis = this@atYear; set(year, month, day, 12, 0, 0) }.timeInMillis
+
+    /** As 0.7.0 counted the dates of a rule back when its frequency was changed. It asked for no limit. */
+    private fun ruleOfSeven(next: Long, frequency: RecurrenceFrequency, done: Int, rest: Int?): RecurringTransaction {
+        val counted = Recurrence.date(next, frequency, -done)
+        val isPossible = Recurrence.date(counted, frequency, done) == next
+        return RecurringTransaction(
+            id = "$next $frequency $done $rest", amount = BigDecimal("1.00"), type = TransactionType.EXPENSE, description = "", categoryId = "expense_food",
+            fromWalletId = "bank", toWalletId = null, frequency = frequency, startDate = if (isPossible) counted else next, nextIndex = if (isPossible) done else 0,
+            createdAt = 1L, updatedAt = 1L, endDate = rest?.let { Recurrence.date(next, frequency, it - 1) }
+        )
+    }
+
+    private fun rulesOfSeven(now: Long): List<RecurringTransaction> {
+        val paused = listOf(firstDay, lastDay).flatMap { next ->
+            RecurrenceFrequency.entries.flatMap { frequency ->
+                listOf(0, 3, 127, 200, 999).flatMap { done ->
+                    listOf(null, 1, RuleSchedule.mostTimes(frequency)).map { ruleOfSeven(next, frequency, done, it).copy(isPaused = next == firstDay) }
+                }
+            }
+        }
+        val due = RecurrenceFrequency.entries.flatMap { frequency ->
+            listOf(3, 200, 999).flatMap { done -> listOf(null, 1, 10).map { ruleOfSeven(now, frequency, done, it) } }
+        }
+        return paused + due + listOf(
+            // It took over the number of a daily one as well
+            ruleOfSeven(lastDay, RecurrenceFrequency.YEARLY, 0, 1_000).copy(id = LONG), ruleOfSeven(now, RecurrenceFrequency.YEARLY, 200, 1_000).copy(id = LONG_TOO),
+            ruleOfSeven(now, RecurrenceFrequency.YEARLY, 200, 10).copy(id = "bill", asksFirst = true),
+            ruleOfSeven(lastDay, RecurrenceFrequency.MONTHLY, 0, 99).copy(id = "instalments", amount = BigDecimal(mostTyped), instalmentTotal = BigDecimal(mostTyped) * BigDecimal(99))
+        )
+    }
+
+    private fun OldDatabase.atTheLimits(rules: List<RecurringTransaction>) {
+        builtIn()
+        category("c", "n".repeat(Limits.NAME_LENGTH))
+        currency("USD", "1.0", isDefault = true)
+        currency("KWD", "0." + "0".repeat(Limits.STORED_DECIMALS - 1) + "1")
+        insert(
+            "currencies", "code" to "XYZ", "name" to "n".repeat(Limits.NAME_LENGTH), "symbol" to "n".repeat(Limits.SYMBOL_LENGTH), "exchange_rate_to_default" to mostTyped,
+            "is_default" to 0, "is_system_currency" to 0, "is_manual_rate" to 1, "created_at" to 1L, "updated_at" to 1L, "last_rate_update" to null,
+            "decimals" to CurrencyDecimals.CHOICES.last, "second_rate" to mostTyped, "uses_second_rate" to 1
+        )
+        wallet("bank", "1000.00")
+        wallet("rich", "$mostTyped.99")
+        wallet("poor", "-$mostTyped.99")
+        wallet("odd", "$mostTyped.9999", "XYZ")
+        for ((id, day) in listOf("first" to firstDay, "last" to lastDay)) {
+            insert(
+                "wallets", "id" to "goal $id", "userId" to ME, "name" to "n", "balance" to "0", "currency" to "USD", "createdAt" to 1L, "updatedAt" to 1L,
+                "isDeleted" to 0, "openingBalance" to "0", "kind" to "SAVINGS", "goalAmount" to "$mostTyped.99", "goalDate" to day, "isInTotal" to 0, "isEveryday" to 0
+            )
+            entry(id, "EXPENSE", "$mostTyped.99", "rich", null, category = "c", description = "n".repeat(Limits.DESCRIPTION_LENGTH), time = day)
+            insert(
+                "person_debts", "id" to id, "userId" to ME, "person" to "n".repeat(Limits.NAME_LENGTH), "direction" to "LENT", "amount" to "$mostTyped.99",
+                "currency" to "USD", "description" to "n".repeat(Limits.DESCRIPTION_LENGTH), "date" to day, "dueDate" to day, "transactionId" to null,
+                "createdAt" to 1L, "updatedAt" to 1L
+            )
+            insert("debt_payments", "id" to id, "userId" to ME, "debtId" to id, "amount" to "0.01", "date" to day, "transactionId" to null, "createdAt" to 1L)
+            insert(
+                "budgets", "id" to id, "userId" to ME, "categoryId" to if (id == "first") "c" else "expense_food", "amount" to "$mostTyped.99", "currency" to "USD",
+                "createdAt" to 1L, "updatedAt" to 1L, "period" to "TWO_WEEKS", "startDate" to day, "carriesOver" to 1
+            )
+            insert(
+                "debit_cards", "id" to id, "userId" to ME, "walletId" to "bank", "name" to "n".repeat(Limits.NAME_LENGTH), "expiry" to if (id == "first") 200001 else 209912,
+                "isActive" to 1, "createdAt" to 1L, "updatedAt" to 1L, "isDeleted" to 0
+            )
+        }
+        // The last date that is read from the file of a bank, and the smallest amount
+        entry("imported", "INCOME", "0.0001", null, "odd", currency = "XYZ", category = "income_other", time = 0L.atYear(2199, Calendar.DECEMBER, 31))
+        insert(
+            "wallets", "id" to "card", "userId" to ME, "name" to "n", "balance" to "0", "currency" to "USD", "createdAt" to 1L, "updatedAt" to 1L, "isDeleted" to 0,
+            "openingBalance" to "0", "kind" to "CARD", "isInTotal" to 1, "creditLimit" to "$mostTyped.99", "statementDay" to 31, "dueDay" to 1, "isEveryday" to 0,
+            "openingOnBill" to "$mostTyped.99"
+        )
+        insert(
+            "wallets", "id" to "savings", "userId" to ME, "name" to "n", "balance" to "0", "currency" to "USD", "createdAt" to 1L, "updatedAt" to 1L, "isDeleted" to 0,
+            "openingBalance" to "0", "kind" to "NORMAL", "isInTotal" to 1, "accountType" to "SAVINGS_ACCOUNT", "interestRate" to "100", "interestEvery" to "YEAR",
+            "interestDay" to 31, "interestMonth" to 12, "isEveryday" to 0, "lowBalance" to "$mostTyped.99"
+        )
+        insert(
+            "attachments", "id" to "photo", "userId" to ME, "recordId" to "first", "fileName" to "photo", "fileKey" to "k".repeat(44), "checksum" to "c".repeat(64),
+            "size" to 1L, "createdAt" to 1L
+        )
+        for (rule in rules) insert(
+            "recurring_transactions", "id" to rule.id, "userId" to ME, "amount" to rule.amount.toPlainString(), "type" to rule.type.name, "description" to rule.description,
+            "categoryId" to rule.categoryId, "fromWalletId" to rule.fromWalletId, "toWalletId" to null, "frequency" to rule.frequency.name, "startDate" to rule.startDate,
+            "nextIndex" to rule.nextIndex, "isPaused" to if (rule.isPaused) 1 else 0, "createdAt" to 1L, "updatedAt" to 1L, "endDate" to rule.endDate,
+            "asksFirst" to if (rule.asksFirst) 1 else 0, "instalmentTotal" to rule.instalmentTotal?.toPlainString()
+        )
+    }
+
+    /** What a user can see of it: when it comes next and for how long. */
+    private fun RecurringTransaction.course() = listOf(frequency, nextDate, times?.minus(nextIndex), endDate, isPaused, hasEnded)
+
+    /** The checks at the door came with 0.8.0. What has been in for long must not be stopped by them later, in the middle of something else. */
+    @Test
+    fun `whatever the forms of the last version could make, everything goes on with it`() = runBlocking<Unit> {
+        val now = System.currentTimeMillis()
+        val made = rulesOfSeven(now)
+        assertThat(made.count { !it.startDate.isStorableDate() }).isAtLeast(20)
+        val old = OldDatabase(14).apply { make { atTheLimits(made) } }
+        // So that a table that is new to it is not forgotten
+        assertThat(old.rows().filterValues { it.isEmpty() }.keys).isEmpty()
+        update(old).use { app ->
+            app.owner.id()
+            suspend fun rules() = app.recurring.getAll().first()
+            suspend fun courses() = rules().associate { it.id to it.course() }
+            val long = listOf(LONG, LONG_TOO).associateWith { id -> checkNotNull(app.recurring.getById(id)) }
+            for ((id, rule) in long) {
+                assertThat(rule.nextDate).isEqualTo(made.single { it.id == id }.nextDate)
+                assertThat(rule.runsNumberOfTimes).isTrue()
+                assertThat(rule.endDate).isGreaterThan(0L.atYear(2198, Calendar.JANUARY, 1))
+            }
+            val expected = made.associate { it.id to (long[it.id] ?: it).course() }
+            assertThat(courses()).isEqualTo(expected)
+
+            // Another phone sees the same, and there is nothing to put right
+            val backup = app.backups.createBackup().getOrThrow()
+            assertThat(backup.flaws).isEmpty()
+            AppWithoutScreens(folder.newFolder(), "other_phone").use { other ->
+                other.backups.restoreBackup(BackupFormat.decode(BackupFormat.encode(backup))).getOrThrow()
+                assertThat(other.recurring.getAll().first().map { it.course() }).containsExactlyElementsIn(expected.values)
+            }
+
+            val skipped = app.answerBacklog.skipAll(now).getOrThrow()
+            assertThat(skipped.byRule).hasSize(made.count { it.isDue(now) && !it.asksFirst })
+            app.answerBacklog.undoSkipAll(skipped, now).getOrThrow()
+            assertThat(courses()).isEqualTo(expected)
+            assertThat(app.addDue(now).getOrThrow()).isAtLeast(skipped.byRule.size)
+            assertThat(app.answerBill.skip("bill", app.recurring.getById("bill")!!.nextIndex, now).getOrThrow()).isTrue()
+
+            for (rule in rules()) {
+                suspend fun stored() = app.recurring.getById(rule.id)!!
+                suspend fun save(change: RecurringTransaction, keepSchedule: Boolean) {
+                    // As the form shows them: the dates are those of the rule before the change
+                    val shown = stored()
+                    val most = shown.nextIndex + RuleSchedule.mostTimes(change.frequency)
+                    val times = shown.times?.takeIf { shown.runsNumberOfTimes }?.let { if (change.frequency == shown.frequency) it else minOf(it, most) }
+                    app.saveRule.update(change.copy(startDate = shown.nextDate), keepSchedule, now, times, isDateKept = true)
+                        .getOrElse { throw AssertionError("${rule.id} to ${change.frequency}, paused: ${change.isPaused}", it) }
+                }
+                save(stored().copy(description = "renamed"), keepSchedule = true)
+                assertWithMessage(rule.id).that(stored().course()).isEqualTo(rule.course())
+                save(stored().copy(isPaused = true), keepSchedule = true)
+                if (rule.instalmentTotal == null) RecurrenceFrequency.entries.forEach { save(stored().copy(frequency = it), keepSchedule = false) }
+                if (rule.nextDate > now - 1) save(stored().copy(isPaused = false), keepSchedule = true)
+                val last = stored()
+                app.recurring.delete(rule.id)
+                app.recurring.insert(last)
+                assertWithMessage(rule.id).that(stored().course()).isEqualTo(last.course())
+            }
+
+            for (wallet in app.wallets.getAllWallets().first()) app.editWallet(wallet.id, "renamed", null, wallet.currency).getOrThrow()
+            for (category in app.categories.getAllCategoriesIncludingDeleted().first().filter { it.id == "c" }) app.updateCategory(category.copy(name = "renamed"))
+            for (currency in app.currencies.getAllCurrencies().first()) app.currencies.updateCurrency(currency.copy(symbol = "s"))
+            for (budget in app.budgets.getBudgets().first()) app.saveBudget(budget.copy(carriesOver = false), now).getOrThrow()
+            for (card in app.debitCards.observe().first()) app.debitCards.edit(card.id, "renamed", card.expiry, isActive = false).getOrThrow()
+            for (debt in app.debts.getAll().first().map { it.debt }) {
+                app.personDebts.edit(debt.id, "renamed", "", debt.dueDate).getOrThrow()
+                val payment = app.personDebts.addPayment(debt.id, BigDecimal("0.01"), debt.date, "bank").getOrThrow()
+                app.personDebts.restorePayment(app.personDebts.deletePayment(debt.id, payment.id).getOrThrow()!!).getOrThrow()
+            }
+            for (entry in app.transactions.getAllTransactions().first().filter { it.id in setOf("first", "last", "imported") }) {
+                app.updateTransaction(entry, entry.copy(description = "renamed")).getOrThrow()
+                val changed = app.transactions.getTransactionById(entry.id)!!
+                app.undoDelete(app.deleteTransaction(changed).getOrThrow()!!).getOrThrow()
+                app.updateTransaction(changed, changed.copy(amount = BigDecimal("1.00"))).getOrThrow()
+            }
+            assertThat(app.checkBalances().getOrThrow()).isEmpty()
+            val after = app.backups.createBackup().getOrThrow()
+            assertThat(after.flaws).isEmpty()
+            BackupFormat.decode(BackupFormat.encode(after))
+        }
+    }
+
     /** Before there were releases a restore gave the built-in categories to whoever restored. */
     @Test
     fun `the built-in categories stay, whoever they belonged to`() = runBlocking {
@@ -469,5 +658,7 @@ class OldVersionsTest {
         const val FIRST_WITH_SCHEMA = 4
         const val ME = "109876543210987654321"
         const val GUEST = "guest_5f0c"
+        const val LONG = "long"
+        const val LONG_TOO = "long too"
     }
 }

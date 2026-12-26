@@ -29,6 +29,7 @@
     <string name="other_data_delete">Hapus data ini</string>
     <string name="other_data_delete_title">Hapus data akun lain?</string>
     <string name="other_data_delete_message">Dompet, transaksi, utang, anggaran, transaksi berulang, dan kategorinya akan dihapus dari perangkat ini secara permanen. Data Anda sendiri tetap ada.</string>
+    <string name="other_data_flaws">Ada jumlah yang terlalu besar, atau hari yang terlalu jauh. Yang tidak ada dalam file akan hilang jika Anda menghapus data ini.</string>
     <string name="other_data_deleted">Data akun lain dihapus</string>
     <string name="other_data_delete_failed">Tidak dapat menghapus data akun lain.</string>
 

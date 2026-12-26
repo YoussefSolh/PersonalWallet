@@ -37,27 +37,27 @@ private class BackupMender(private val data: BackupData) {
 
     fun mend(): BackupData {
         val transactions = data.transactions.mend(RecordKind.TRANSACTION, { it.description }, { it.requireWithinLimits() }) { it.mended() }
-        val categories = data.categories.newest { it.updatedAt }.alsoNameMissing(RecordKind.CATEGORY, data.categories) { it.name }
-            .mend(RecordKind.CATEGORY, { it.name }, { it.requireWithinLimits() }) {
+        val categories = data.categories
+            .mendNewest(RecordKind.CATEGORY, { it.name }, { it.updatedAt }, { it.requireWithinLimits() }) {
                 it.copy(createdAt = it.createdAt.toNearestDate(), updatedAt = it.updatedAt.toNearestDate())
             }
-        val debts = data.personDebts.newest(isFrequent = true) { it.updatedAt }.alsoNameMissing(RecordKind.DEBT, data.personDebts) { it.person }
-            .mend(RecordKind.DEBT, { it.person }, { it.requireWithinLimits() }) {
+        val debts = data.personDebts
+            .mendNewest(RecordKind.DEBT, { it.person }, { it.updatedAt }, { it.requireWithinLimits() }, isFrequent = true) {
                 it.copy(
                     amount = it.amount.rounded(), date = it.date.toNearestDate(), dueDate = it.dueDate?.toNearestDate(),
                     createdAt = it.createdAt.toNearestDate(), updatedAt = it.updatedAt.toNearestDate()
                 )
             }
         val personOf = debts.associate { it.id to it.person }
-        val debtPayments = data.debtPayments.filter { it.debtId in personOf }.newest(isFrequent = true) { it.date }
-            .mend(RecordKind.DEBT, { personOf[it.debtId].orEmpty() }, { it.requireWithinLimits() }) {
+        val debtPayments = data.debtPayments.filter { it.debtId in personOf }
+            .mendNewest(RecordKind.DEBT, { personOf[it.debtId].orEmpty() }, { it.date }, { it.requireWithinLimits() }, isFrequent = true) {
                 it.copy(amount = it.amount.rounded(), date = it.date.toNearestDate(), createdAt = it.createdAt.toNearestDate())
             }.withoutLostHalves()
         val mended = withCircles().withLoans().withBelongings().copy(
             categories = categories,
             personDebts = debts,
             debtPayments = debtPayments,
-            currencies = data.currencies.newest { it.updatedAt }.mend(RecordKind.CURRENCY, { it.code }, { it.requireWithinLimits() }) {
+            currencies = data.currencies.mendNewest(RecordKind.CURRENCY, { it.code }, { it.updatedAt }, { it.requireWithinLimits() }) {
                 val rate = it.exchangeRateToDefault.rounded().takeIf(BigDecimal::isStorable)
                 val second = it.secondRate?.rounded()?.takeIf(BigDecimal::isStorable)
                 it.copy(
@@ -67,23 +67,27 @@ private class BackupMender(private val data: BackupData) {
                     createdAt = it.createdAt.toNearestDate(), updatedAt = it.updatedAt.toNearestDate(), lastRateUpdate = it.lastRateUpdate?.toNearestDate()
                 )
             },
-            budgets = data.budgets.newest { it.updatedAt }.mend(RecordKind.BUDGET, { "" }, { it.requireWithinLimits() }) {
+            budgets = data.budgets.mendNewest(RecordKind.BUDGET, { "" }, { it.updatedAt }, { it.requireWithinLimits() }) {
                 it.copy(
                     amount = it.amount.rounded(), startDate = it.startDate?.toNearestDate(),
                     createdAt = it.createdAt.toNearestDate(), updatedAt = it.updatedAt.toNearestDate()
                 )
             },
-            recurring = data.recurring.newest { it.updatedAt }.alsoNameMissing(RecordKind.RECURRING, data.recurring) { it.description }
-                .mend(RecordKind.RECURRING, { it.description }, { it.requireWithinLimits() }) {
-                    it.copy(
-                        amount = it.amount.rounded(), instalmentTotal = it.instalmentTotal?.rounded(),
-                        previousAmount = it.previousAmount?.rounded()?.takeIf(BigDecimal::isStorable),
-                        startDate = it.startDate.toNearestDate(), endDate = it.endDate?.toNearestDate(), nextIndex = it.nextIndex.toNearestCounter(),
-                        trialEndsOn = it.trialEndsOn?.toNearestDay(), amountChangedOn = it.amountChangedOn?.toNearestDay(),
-                        createdAt = it.createdAt.toNearestDate(), updatedAt = it.updatedAt.toNearestDate()
-                    )
+            recurring = data.recurring.map { it.withStorableDates() }
+                .mendNewest(RecordKind.RECURRING, { it.description }, { it.updatedAt }, { it.requireWithinLimits() }) { stored ->
+                    val sound = stored.copy(nextIndex = stored.nextIndex.toNearestCounter())
+                    // The next date is what counts, and not how many there were before it
+                    (if (sound.startDate.isStorableDate()) sound else sound.countedFromNext()).let {
+                        it.copy(
+                            amount = it.amount.rounded(), instalmentTotal = it.instalmentTotal?.rounded(),
+                            previousAmount = it.previousAmount?.rounded()?.takeIf(BigDecimal::isStorable),
+                            startDate = it.startDate.toNearestDate(), endDate = it.endDate?.toNearestDate(),
+                            trialEndsOn = it.trialEndsOn?.toNearestDay(), amountChangedOn = it.amountChangedOn?.toNearestDay(),
+                            createdAt = it.createdAt.toNearestDate(), updatedAt = it.updatedAt.toNearestDate()
+                        )
+                    }
                 },
-            debitCards = data.debitCards.newest { it.updatedAt }.mend(RecordKind.DEBIT_CARD, { it.name }, { it.requireWithinLimits() }) {
+            debitCards = data.debitCards.mendNewest(RecordKind.DEBIT_CARD, { it.name }, { it.updatedAt }, { it.requireWithinLimits() }) {
                 it.copy(createdAt = it.createdAt.toNearestDate(), updatedAt = it.updatedAt.toNearestDate())
             },
             attachments = data.attachments.mend(RecordKind.PHOTO, { "" }, { it.requireWithinLimits() }) { it.copy(createdAt = it.createdAt.toNearestDate()) },
@@ -103,9 +107,15 @@ private class BackupMender(private val data: BackupData) {
         changed.takeIf { isSound }
     }
 
-    private inline fun <T> List<T>.alsoNameMissing(kind: RecordKind, all: List<T>, name: (T) -> String): List<T> {
-        if (size < all.size) (all - toSet()).forEach { flaws += BackupFlaw(kind, name(it), isLeftOut = true) }
-        return this
+    /** The same for the newest of them, as many as there is room for. The others are named too: nothing is left out in silence. */
+    private inline fun <T> List<T>.mendNewest(
+        kind: RecordKind, name: (T) -> String, noinline changedAt: (T) -> Long, check: (T) -> Unit, isFrequent: Boolean = false, change: (T) -> T
+    ): List<T> = newestOf(kind, name, isFrequent, changedAt).mend(kind, name, check, change)
+
+    private inline fun <T> List<T>.newestOf(kind: RecordKind, name: (T) -> String, isFrequent: Boolean = false, noinline changedAt: (T) -> Long): List<T> {
+        val kept = newest(isFrequent, changedAt)
+        if (kept.size < size) (this - kept.toSet()).forEach { flaws += BackupFlaw(kind, name(it), isLeftOut = true) }
+        return kept
     }
 
     private fun Transaction.mended(): Transaction {
@@ -126,7 +136,7 @@ private class BackupMender(private val data: BackupData) {
     private fun withCircles(): BackupData {
         val usual = data.circlePayments.filter { it.direction == CirclePaymentDirection.PAID_IN && it.amount.signum() > 0 && it.amount.isStorable() }
             .associate { it.circleId to it.amount }
-        val circles = data.circles.newest { it.updatedAt }.mend(RecordKind.CIRCLE, { it.name }, { it.requireWithinLimits() }) {
+        val circles = data.circles.mendNewest(RecordKind.CIRCLE, { it.name }, { it.updatedAt }, { it.requireWithinLimits() }) {
             val contribution = it.contribution.rounded().takeIf { amount -> amount.isStorable() && amount.signum() > 0 }
             it.copy(
                 // What was paid last is the best that anybody can say
@@ -138,17 +148,17 @@ private class BackupMender(private val data: BackupData) {
         val nameOf = circles.associate { it.id to it.name }
         return data.copy(
             circles = circles,
-            circleMembers = data.circleMembers.filter { it.circleId in nameOf }.newest(isFrequent = true) { it.createdAt }
-                .mend(RecordKind.CIRCLE, { nameOf[it.circleId].orEmpty() }, { it.requireWithinLimits() }) { it.copy(createdAt = it.createdAt.toNearestDate()) },
-            circlePayments = data.circlePayments.filter { it.circleId in nameOf }.newest(isFrequent = true) { it.day }
-                .mend(RecordKind.CIRCLE, { nameOf[it.circleId].orEmpty() }, { it.requireWithinLimits() }) {
+            circleMembers = data.circleMembers.filter { it.circleId in nameOf }
+                .mendNewest(RecordKind.CIRCLE, { nameOf[it.circleId].orEmpty() }, { it.createdAt }, { it.requireWithinLimits() }, isFrequent = true) { it.copy(createdAt = it.createdAt.toNearestDate()) },
+            circlePayments = data.circlePayments.filter { it.circleId in nameOf }
+                .mendNewest(RecordKind.CIRCLE, { nameOf[it.circleId].orEmpty() }, { it.day }, { it.requireWithinLimits() }, isFrequent = true) {
                     it.copy(amount = it.amount.rounded(), day = it.day.toNearestDay(), createdAt = it.createdAt.toNearestDate())
                 }
         )
     }
 
     private fun BackupData.withLoans(): BackupData {
-        val loans = loans.newest { it.updatedAt }.mend(RecordKind.LOAN, { it.name }, { it.requireWithinLimits() }) {
+        val loans = loans.mendNewest(RecordKind.LOAN, { it.name }, { it.updatedAt }, { it.requireWithinLimits() }) {
             it.copy(
                 borrowed = it.borrowed?.rounded()?.takeIf(BigDecimal::isStorable),
                 owedAtStart = it.owedAtStart.rounded().max(BigDecimal.ZERO), payment = it.payment.rounded().max(BigDecimal.ZERO),
@@ -160,8 +170,8 @@ private class BackupMender(private val data: BackupData) {
         val nameOf = loans.associate { it.id to it.name }
         return copy(
             loans = loans,
-            loanPayments = loanPayments.filter { it.loanId in nameOf }.newest(isFrequent = true) { it.day }
-                .mend(RecordKind.LOAN, { nameOf[it.loanId].orEmpty() }, { it.requireWithinLimits() }) {
+            loanPayments = loanPayments.filter { it.loanId in nameOf }
+                .mendNewest(RecordKind.LOAN, { nameOf[it.loanId].orEmpty() }, { it.day }, { it.requireWithinLimits() }, isFrequent = true) {
                     it.copy(
                         principal = it.principal.rounded(), interest = it.interest.rounded(), extra = it.extra.rounded(),
                         day = it.day.toNearestDay(), dueDay = it.dueDay?.toNearestDay(), createdAt = it.createdAt.toNearestDate()
@@ -171,7 +181,7 @@ private class BackupMender(private val data: BackupData) {
     }
 
     private fun BackupData.withBelongings(): BackupData {
-        val belongings = belongings.newest { it.updatedAt }.mend(RecordKind.BELONGING, { it.name }, { it.requireWithinLimits() }) {
+        val belongings = belongings.mendNewest(RecordKind.BELONGING, { it.name }, { it.updatedAt }, { it.requireWithinLimits() }) {
             it.copy(
                 quantity = it.quantity?.rounded()?.takeIf(BigDecimal::isStorable),
                 createdAt = it.createdAt.toNearestDate(), updatedAt = it.updatedAt.toNearestDate()
@@ -180,8 +190,8 @@ private class BackupMender(private val data: BackupData) {
         val nameOf = belongings.associate { it.id to it.name }
         return copy(
             belongings = belongings,
-            belongingValues = belongingValues.filter { it.belongingId in nameOf }.newest(isFrequent = true) { it.day }
-                .mend(RecordKind.BELONGING, { nameOf[it.belongingId].orEmpty() }, { it.requireWithinLimits() }) {
+            belongingValues = belongingValues.filter { it.belongingId in nameOf }
+                .mendNewest(RecordKind.BELONGING, { nameOf[it.belongingId].orEmpty() }, { it.day }, { it.requireWithinLimits() }, isFrequent = true) {
                     it.copy(value = it.value.rounded(), day = it.day.toNearestDay(), createdAt = it.createdAt.toNearestDate())
                 }
         )
@@ -191,7 +201,7 @@ private class BackupMender(private val data: BackupData) {
 
     /** The wallets, each with a start from which the [transactions] lead to its balance, and the transactions that are left. */
     private fun balanced(transactions: List<Transaction>): Pair<List<Wallet>, List<Transaction>> {
-        val stored = data.wallets.newest { it.updatedAt }.alsoNameMissing(RecordKind.WALLET, data.wallets) { it.name }
+        val stored = data.wallets.newestOf(RecordKind.WALLET, { it.name }) { it.updatedAt }
         var counted = transactions
         var changes = counted.changes()
         // Many large amounts can come to more than there is room for, although each of them is storable
@@ -207,7 +217,7 @@ private class BackupMender(private val data: BackupData) {
         val touched = data.transactions.filter { byId[it.id]?.amount != it.amount || byId[it.id]?.destinationAmount != it.destinationAmount }
             .flatMapTo(HashSet()) { listOfNotNull(it.fromWalletId, it.toWalletId) }
         // Nobody knows which wallets those were in that could not even be read
-        val isIncomplete = data.flaws.any { it.kind == RecordKind.TRANSACTION }
+        val isIncomplete = hasUnreadable(RecordKind.TRANSACTION)
         val wallets = stored.mapNotNull { wallet ->
             val change = changes[wallet.id] ?: BigDecimal.ZERO
             val isUntouched = !isIncomplete && wallet.id !in touched
@@ -236,16 +246,24 @@ private class BackupMender(private val data: BackupData) {
         // Not even added up with others: a number with a billion digits takes forever
         filter { !it.isDeleted && it.amount.isCountable() && it.destinationAmount?.isCountable() != false }.changesByWallet()
 
-    /** A fee without its transfer is an ordinary expense, and a debt between two wallets without its settlement is open again. */
+    /**
+     * A fee without its transfer is an ordinary expense, and a debt between two wallets without its settlement is open again.
+     * What could not even be read is known only from those that name it. Otherwise such a link is nothing new, and stays.
+     */
     private fun List<Transaction>.withoutLostPartners(): List<Transaction> {
-        val lost = data.transactions.mapTo(HashSet()) { it.id } - mapTo(HashSet()) { it.id }
+        val named = if (hasUnreadable(RecordKind.TRANSACTION)) mapNotNull { it.relatedTransactionId } else data.transactions.map { it.id }
+        val lost = named.toHashSet() - mapTo(HashSet()) { it.id }
         if (lost.isEmpty()) return this
         return map { if (it.relatedTransactionId in lost) it.copy(relatedTransactionId = null, debtSettled = false) else it }
     }
 
-    /** What nobody names any more could not be deleted by anybody either. It only changes the balance from now on. */
+    /**
+     * What nobody names any more could not be deleted by anybody either. It only changes the balance from now on.
+     * An owner that could not even be read has not said what it had booked, so then it is all that nobody names.
+     */
     private fun List<Transaction>.withoutLostOwners(kept: BackupData): List<Transaction> {
-        val lost = data.bookings() - kept.bookings()
+        val isAnyUnreadable = hasUnreadable(RecordKind.DEBT, RecordKind.CIRCLE, RecordKind.LOAN)
+        val lost = (if (isAnyUnreadable) mapTo(HashSet()) { it.id } else data.bookings()) - kept.bookings()
         if (lost.isEmpty()) return this
         return map {
             if (it.id !in lost || it.categoryId !in SystemCategories.bookedElsewhereIds) return@map it
@@ -258,6 +276,9 @@ private class BackupMender(private val data: BackupData) {
         val halves = mapNotNull { it.setOffId }.groupingBy { it }.eachCount()
         return map { if (it.setOffId == null || halves[it.setOffId] == 2) it else it.copy(setOffId = null) }
     }
+
+    /** Those that were lost before anything was mended, while they were read. */
+    private fun hasUnreadable(vararg kinds: RecordKind): Boolean = data.flaws.any { it.kind in kinds }
 
     private fun BackupData.bookings(): Set<String> = buildSet {
         personDebts.mapNotNullTo(this) { it.transactionId }

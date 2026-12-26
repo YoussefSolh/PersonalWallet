@@ -51,6 +51,11 @@ What each version means for the people who use the app. The form follows
   or left out.
 - The manual has a chapter about savings groups and explains the other new pages. The privacy texts name what is new.
 
+### Fixed
+
+- A daily or weekly transaction with many dates behind it can become a yearly one with a last day. Before, it was counted from
+  centuries ago, and no backup could be made with it. Those that are stored like this keep their next date and go on.
+
 ## [0.7.0] - 2026-12-26
 
 ### Added

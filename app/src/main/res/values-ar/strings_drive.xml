@@ -29,6 +29,7 @@
     <string name="other_data_delete">حذف هذه البيانات</string>
     <string name="other_data_delete_title">حذف بيانات الحساب الآخر؟</string>
     <string name="other_data_delete_message">ستُحذف نهائيًا من هذا الجهاز محافظه ومعاملاته وديونه وميزانياته ومعاملاته المتكررة وفئاته. تبقى بياناتك أنت كما هي.</string>
+    <string name="other_data_flaws">أحد المبالغ كبير جدًا أو أحد الأيام بعيد جدًا. ما ينقص الملف يضيع نهائيًا إذا حذفت هذه البيانات.</string>
     <string name="other_data_deleted">حُذفت بيانات الحساب الآخر</string>
     <string name="other_data_delete_failed">تعذّر حذف بيانات الحساب الآخر.</string>
 

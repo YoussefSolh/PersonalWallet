@@ -261,9 +261,14 @@ class BackupViewModel @Inject constructor(
         if (missing == 0) uiText(R.string.backup_file_saved) else uiText(R.string.backup_file_saved_photos_missing, missing)
     }
 
-    /** The same for the data that an earlier version left of another account. That one had no photos. */
-    fun saveOtherToFile(uri: Uri, otherOwner: String) =
-        saveToFile(uri, { backupRepository.createBackupOf(otherOwner) }) { uiText(R.string.backup_file_saved) }
+    /**
+     * The same for the data that an earlier version left of another account. That one had no photos. What the file could not
+     * take is said, because the next step here is to delete that data.
+     */
+    fun saveOtherToFile(uri: Uri, otherOwner: String) = saveToFile(uri, { backupRepository.createBackupOf(otherOwner) }) { backup ->
+        _uiState.update { it.copy(otherFlaws = it.otherFlaws + (otherOwner to backup.flaws)) }
+        uiText(R.string.backup_file_saved)
+    }
 
     private fun saveToFile(uri: Uri, create: suspend () -> Result<BackupData>, onSaved: suspend (BackupData) -> UiText) =
         run(BackupJob.SAVING_FILE, R.string.backup_file_save_failed) {
@@ -380,6 +385,8 @@ data class BackupUiState(
     val photoReturn: PhotoReturn.State = PhotoReturn.State(),
     /** Accounts an earlier version of the app left data of on this phone. */
     val otherAccounts: List<OtherAccount> = emptyList(),
+    /** What was not saved the way it is stored, for each of them that was saved to a file. */
+    val otherFlaws: Map<String, List<BackupFlaw>> = emptyMap(),
     /** What is going on right now; everything else waits. */
     val job: BackupJob? = null,
     val message: UiText? = null

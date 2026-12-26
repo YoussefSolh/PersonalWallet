@@ -27,9 +27,11 @@ import com.youssefsolh.personalwallet.data.remote.drive.DriveStorage
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.BackupData
+import com.youssefsolh.personalwallet.domain.model.BackupFlaw
 import com.youssefsolh.personalwallet.domain.model.BackupHealth
 import com.youssefsolh.personalwallet.domain.model.BackupWarning
 import com.youssefsolh.personalwallet.domain.model.OtherAccount
+import com.youssefsolh.personalwallet.domain.model.RecordKind
 import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.BackupLock
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
@@ -44,6 +46,7 @@ import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.registerInstanceFactory
+import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -63,7 +66,6 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
-import java.io.IOException
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class BackupViewModelTest {
@@ -531,6 +533,22 @@ class BackupViewModelTest {
         assertThat(state.message).isEqualTo(UiText.Resource(R.string.backup_file_saved))
         assertThat(state.otherAccounts).containsExactly(other)
         assertThat(runBlocking { records.times(BackupRecords.FILE).first().madeAt }).isNull()
+
+        assertThat(state.otherFlaws["google-2"]).isEmpty()
+
+        // What the file could not take is said, because the data itself can be deleted next
+        val flaw = BackupFlaw(RecordKind.TRANSACTION, "Rent", isLeftOut = true)
+        val flawed = backup.copy(flaws = listOf(flaw))
+        coEvery { backupRepository.createBackupOf("google-2") } returns Result.success(flawed)
+        coEvery { backupFiles.write(file, flawed) } returns Result.failure(IOException())
+        viewModel.saveOtherToFile(file, "google-2")
+        advanceUntilIdle()
+        assertThat(state.otherFlaws["google-2"]).isEmpty()
+        coEvery { backupFiles.write(file, flawed) } returns Result.success(Unit)
+        viewModel.saveOtherToFile(file, "google-2")
+        advanceUntilIdle()
+        assertThat(state.otherFlaws).containsExactly("google-2", listOf(flaw))
+        assertThat(state.flaws).isEmpty()
 
         coEvery { backupRepository.deleteDataOf("google-2") } answers {
             coEvery { backupRepository.otherAccounts() } returns emptyList()

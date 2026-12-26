@@ -113,6 +113,14 @@ class BackupPicturesTest : ScreenPictures() {
     @Config(qualifiers = "+h1700dp")
     fun notConnectedAnyMore() = capture("backup_not_connected") { Backup(BackupSampleData.notConnectedAnyMore) }
 
+    @Test
+    @Config(qualifiers = "+h2100dp")
+    fun otherWithFlaws() = capture("backup_other_flaws") { Backup(BackupSampleData.otherWithFlaws) }
+
+    @Test
+    @Config(qualifiers = "+h1900dp")
+    fun otherWithFlawsArabic() = captureArabic("backup_other_flaws") { Backup(BackupSampleData.otherWithFlaws) }
+
     // Restoring
 
     @Composable

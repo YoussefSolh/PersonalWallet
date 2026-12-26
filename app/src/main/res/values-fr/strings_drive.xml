@@ -29,6 +29,7 @@
     <string name="other_data_delete">Supprimer ces données</string>
     <string name="other_data_delete_title">Supprimer les données de l\'autre compte ?</string>
     <string name="other_data_delete_message">Ses portefeuilles, transactions, dettes, budgets, transactions récurrentes et catégories seront définitivement supprimés de cet appareil. Vos propres données restent.</string>
+    <string name="other_data_flaws">Un montant est trop grand ou un jour est trop éloigné. Ce qui manque dans le fichier sera perdu si vous supprimez ces données.</string>
     <string name="other_data_deleted">Données de l\'autre compte supprimées</string>
     <string name="other_data_delete_failed">Impossible de supprimer les données de l\'autre compte.</string>
 

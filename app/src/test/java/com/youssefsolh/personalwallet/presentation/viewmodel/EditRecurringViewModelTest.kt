@@ -443,6 +443,20 @@ class EditRecurringViewModelTest {
     }
 
     @Test
+    fun `the number of a daily rule is too high for a yearly one`() = runTest(testDispatcher) {
+        coEvery { repository.getById("r1") } returns rent.copy(frequency = RecurrenceFrequency.DAILY).let { it.copy(endDate = it.dateOf(999)) }
+        viewModel.start("r1")
+        advanceUntilIdle()
+        assertThat(state.times).isEqualTo("1000")
+        // It would run for a thousand years
+        viewModel.onFrequencySelected(RecurrenceFrequency.YEARLY)
+        viewModel.save()
+        assertThat(state.timesError).isEqualTo(UiText.Resource(R.string.error_recurring_times, listOf(3, 100)))
+        advanceUntilIdle()
+        coVerify(exactly = 0) { repository.update(any()) }
+    }
+
+    @Test
     fun `without a number it goes on for good`() = runTest(testDispatcher) {
         coEvery { repository.getById("r1") } returns rent.copy(endDate = rent.dateOf(11))
         viewModel.start("r1")

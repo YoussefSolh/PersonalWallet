@@ -39,11 +39,11 @@ import com.youssefsolh.personalwallet.presentation.viewmodel.BackupJob
 import com.youssefsolh.personalwallet.screenshot.BackupSampleData
 import com.youssefsolh.personalwallet.screenshot.SampleData
 import com.youssefsolh.personalwallet.testutil.FixedTime
+import java.util.Locale
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.util.Locale
 
 /** What can be done on the screens about backups, and what is asked first. */
 @RunWith(RobolectricTestRunner::class)
@@ -144,6 +144,20 @@ class BackupScreensTest {
         assertThat(done).containsExactly(
             "choose folder", "choose folder", "choose folder", "to folder", "password", "connect Drive", "restore"
         ).inOrder()
+    }
+
+    @Test
+    fun `what the file of another account lacks is said before its data is deleted`() {
+        val lost = "What is missing from the file is gone once you delete this data."
+        backup = BackupSampleData.notConnectedAnyMore
+        showBackup()
+        rule.onAllNodesWithText(lost, substring = true).assertCountEquals(0)
+
+        backup = BackupSampleData.otherWithFlaws
+        rule.onNodeWithText("Transactions – Rent: not in the backup").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText(lost, substring = true).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("Delete this data").performScrollTo().performClick()
+        rule.onNode(hasText(lost, substring = true) and hasAnyAncestor(isDialog())).assertIsDisplayed()
     }
 
     private fun notWorking(problem: DomainError) =

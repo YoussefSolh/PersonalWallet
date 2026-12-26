@@ -29,6 +29,7 @@
     <string name="other_data_delete">यह डेटा डिलीट करें</string>
     <string name="other_data_delete_title">दूसरे खाते का डेटा डिलीट करें?</string>
     <string name="other_data_delete_message">उसके वॉलेट, लेन-देन, उधार, बजट, नियमित लेन-देन और कैटेगरी इस डिवाइस से हमेशा के लिए डिलीट हो जाएँगे। आपका अपना डेटा बना रहेगा।</string>
+    <string name="other_data_flaws">कोई रकम बहुत बड़ी है या कोई दिन बहुत दूर है। यह डेटा डिलीट करने पर जो फ़ाइल में नहीं है वह हमेशा के लिए चला जाएगा।</string>
     <string name="other_data_deleted">दूसरे खाते का डेटा डिलीट हो गया</string>
     <string name="other_data_delete_failed">दूसरे खाते का डेटा डिलीट नहीं हो सका।</string>
 
