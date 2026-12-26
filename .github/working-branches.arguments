@@ -1,0 +1,4 @@
+lintDebug
+testDebugUnitTest
+--tests
+*domain.matching*
