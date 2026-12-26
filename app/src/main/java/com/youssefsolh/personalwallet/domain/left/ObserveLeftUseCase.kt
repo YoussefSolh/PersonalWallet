@@ -21,6 +21,7 @@ import com.youssefsolh.personalwallet.domain.usecase.GetBudgetStatusUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
 import com.youssefsolh.personalwallet.domain.util.CardBills
 import com.youssefsolh.personalwallet.domain.util.CardChange
+import com.youssefsolh.personalwallet.domain.usecase.RuleOwner
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.isCard
 import javax.inject.Inject
@@ -75,7 +76,8 @@ class ObserveLeftUseCase @Inject constructor(
     private val getPeriods: GetPeriodsUseCase,
     private val periodSettings: PeriodSettings,
     private val payDaySettings: PayDaySettings,
-    private val plannedItems: PlannedItems = PlannedItems.NONE
+    private val plannedItems: PlannedItems = PlannedItems.NONE,
+    private val ruleOwner: RuleOwner = RuleOwner.None
 ) {
     @OptIn(ExperimentalCoroutinesApi::class)
     operator fun invoke(now: () -> Long = System::currentTimeMillis): Flow<LeftOverview> = everyDay(now)
@@ -100,7 +102,7 @@ class ObserveLeftUseCase @Inject constructor(
             walletRepository.getAllWallets(),
             currencyRepository.getAllCurrencies(),
             categoryRepository.getAllCategoriesIncludingDeleted(),
-            recurringRepository.getAll(),
+            ruleOwner.withPlans(recurringRepository.getAll()),
             debtRepository.getAll()
         ) { wallets, currencies, categories, rules, debts -> Records(wallets, currencies, categories, rules, debts) },
         // From tomorrow on. It also emits when any other transaction has changed, and with it a budget

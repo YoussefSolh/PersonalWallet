@@ -11,6 +11,7 @@ import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepo
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.util.CardBills
+import com.youssefsolh.personalwallet.domain.usecase.RuleOwner
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.isCard
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -33,7 +34,8 @@ class ObserveShortfallsUseCase @Inject constructor(
     private val debtRepository: PersonDebtRepository,
     private val transactionRepository: TransactionRepository,
     private val dailyWork: DailyWorkStore,
-    private val plannedItems: PlannedItems = PlannedItems.NONE
+    private val plannedItems: PlannedItems = PlannedItems.NONE,
+    private val ruleOwner: RuleOwner = RuleOwner.None
 ) {
     @OptIn(ExperimentalCoroutinesApi::class)
     operator fun invoke(now: () -> Long = System::currentTimeMillis): Flow<List<Shortfall>> = everyDay(now)
@@ -52,7 +54,7 @@ class ObserveShortfallsUseCase @Inject constructor(
             combine(
                 walletRepository.getAllWallets(),
                 currencyRepository.getAllCurrencies(),
-                recurringRepository.getAll(),
+                ruleOwner.withPlans(recurringRepository.getAll()),
                 debtRepository.getAll()
             ) { wallets, currencies, rules, debts -> ShortfallSources(moment, wallets, currencies, rules = rules, debts = debts) },
             transactionRepository.search(TransactionFilter(start = LocalDays.start(ShortfallCalculator.firstDay(today)))),

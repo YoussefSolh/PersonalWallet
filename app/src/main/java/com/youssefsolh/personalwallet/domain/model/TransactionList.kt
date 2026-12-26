@@ -19,7 +19,9 @@ data class ListedTransaction(
     /** In a list of some categories: what counts of a transaction that is only partly in them, in the currency of its wallet. */
     val countedAmount: BigDecimal? = null,
     /** For an expense that is shared with friends. */
-    val sharing: ListedSharing? = null
+    val sharing: ListedSharing? = null,
+    /** The record that has booked it, and the only one that may change it. Null for any other transaction. */
+    val owner: RecordOwner? = null
 ) {
     val id: String get() = item.transaction.id
 
@@ -29,6 +31,12 @@ data class ListedTransaction(
 
 /** How many transactions these rows stand for: a shared expense is one row, but what was lent with it are transactions as well. */
 fun Sequence<ListedTransaction>.transactionCount(): Int = sumOf { 1 + (it.sharing?.lentRows?.size ?: 0) }
+
+/** A loan or a savings circle whose money went through a wallet. */
+sealed interface RecordOwner {
+    data class Loan(val id: String) : RecordOwner
+    data class Circle(val id: String) : RecordOwner
+}
 
 /** What a row says about a shared expense. */
 data class ListedSharing(

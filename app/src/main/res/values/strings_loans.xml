@@ -125,6 +125,10 @@
     <!-- On the page of a new loan. %1$s: the name of the page "Everything you own" -->
     <string name="loan_thing_message">If you bought something with it that you still have, add it too. Otherwise “%1$s” only shows what you owe.</string>
     <string name="loan_thing_add">Add what you bought</string>
+    <!-- A button in the details of a transaction that belongs to a loan -->
+    <string name="owner_open_loan">Open the loan</string>
+    <!-- The same for a savings group -->
+    <string name="owner_open_circle">Open the group</string>
     <!-- About so many payments are left -->
     <plurals name="loan_preview_count">
         <item quantity="one">About %1$d payment left</item>
