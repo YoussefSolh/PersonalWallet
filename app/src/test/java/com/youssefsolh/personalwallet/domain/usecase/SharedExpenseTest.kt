@@ -12,10 +12,14 @@ import com.youssefsolh.personalwallet.domain.model.TransactionPart
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.sharing.FriendPart
+import com.youssefsolh.personalwallet.domain.sharing.FriendShares
+import com.youssefsolh.personalwallet.domain.sharing.divideByShares
 import com.youssefsolh.personalwallet.testutil.RoomWallet
 import com.youssefsolh.personalwallet.testutil.RoomWallet.Companion.expense
 import com.youssefsolh.personalwallet.testutil.photosOf
 import java.math.BigDecimal
+import java.math.RoundingMode
+import kotlin.random.Random
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -323,5 +327,70 @@ class SharedExpenseTest {
         recentlyDeleted.deleteForGood(setOf("dinner")).getOrThrow()
         assertThat(room.transactions.search(TransactionFilter(deletedSince = 0L)).first()).isEmpty()
         assertThat(room.debts.getOfExpense("dinner", deleted = true)).isEmpty()
+    }
+
+    /** Whatever is done, in whatever order: the balances are the history, and a bill with its debts is what was paid. */
+    @Test
+    fun `any order of changes leaves everything in agreement`() = runBlocking<Unit> {
+        val random = Random(20261226)
+        val names = listOf("Anna", "Ben", "Cem", "Dora")
+        repeat(250) { step ->
+            val bills = history().filter { it.sharedTotal != null }
+            val bill = bills.randomOrNull(random)
+            val debt = debts(all = true).randomOrNull(random)
+            when (random.nextInt(8)) {
+                0, 1, 2 -> {
+                    val existing = bill?.takeIf { random.nextBoolean() }
+                    val total = BigDecimal(random.nextInt(10, 20_000)).movePointLeft(2)
+                    val people = names.shuffled(random).take(random.nextInt(1, 4))
+                    val divided = divideByShares(total, 2, random.nextInt(1, 3), people.map { FriendShares(it, random.nextInt(1, 4)) })
+                    val base = expense(existing?.id ?: "bill $step", "1.00", listOf("cash", "bank").random(random), time = random.nextLong(1_000L, 9_000_000_000L))
+                    val saved = if (random.nextInt(4) == 0) {
+                        val entered = base.copy(amount = divided.mine, sharedTotal = total, fromWalletId = null, originalCurrency = "USD")
+                        room.shared.save(existing, entered, Sharing.PaidBy(people.first()))
+                    } else {
+                        room.shared.save(existing, base.copy(amount = divided.mine, sharedTotal = total), Sharing.PaidByMe(divided.friends))
+                    }
+                    if (saved.isFailure) assertThat(errorOf(saved)).isEqualTo(DomainError.SHARED_PART_PAID_BACK)
+                    if (saved.isSuccess && random.nextInt(3) == 0) room.shared.undo(saved.getOrThrow()).getOrThrow()
+                }
+                3 -> bill?.let {
+                    val deleted = room.shared.delete(it).getOrThrow()!!
+                    if (random.nextBoolean()) room.shared.undoDelete(deleted).getOrThrow()
+                }
+                4 -> debt?.takeIf { !it.isSettled }?.let { room.shared.giveUp(it.debt.id).getOrThrow() }
+                5, 6 -> debt?.takeIf { !it.isSettled }?.let {
+                    val part = it.remaining.multiply(BigDecimal(random.nextInt(1, 101))).movePointLeft(2).setScale(2, RoundingMode.UP)
+                    room.people.addPayment(it.debt.id, part, 1L, listOf("cash", "bank", null).random(random)).getOrThrow()
+                }
+                else -> debt?.payments?.firstOrNull()?.let { room.people.deletePayment(debt.debt.id, it.id).getOrThrow() }
+            }
+            requireAgreement()
+        }
+        assertThat(history()).isNotEmpty()
+    }
+
+    private suspend fun debts(all: Boolean): List<PersonDebtWithPayments> = room.debts.getAll().first().filter { all || !it.isSettled }
+
+    private suspend fun requireAgreement() {
+        assertThat(CheckBalancesUseCase(room.wallets, room.transactions, room.runner)().getOrThrow()).isEmpty()
+        val history = history().associateBy { it.id }
+        val byBill = debts(all = true).groupBy { it.debt.expenseId }
+        assertThat(history.keys).containsAtLeastElementsIn(byBill.keys)
+        for (bill in history.values.filter { it.sharedTotal != null }) {
+            val debts = byBill.getValue(bill.id)
+            if (bill.fromWalletId == null) {
+                assertThat(debts.single().debt.amount).isEquivalentAccordingToCompareTo(bill.amount)
+            } else {
+                val lent = debts.map { history.getValue(it.debt.transactionId!!) }
+                assertThat(lent.map { it.amount.toDouble() }).isEqualTo(debts.map { it.debt.amount.toDouble() })
+                assertThat(lent.map { it.fromWalletId }.toSet()).containsExactly(bill.fromWalletId)
+                assertThat(lent.fold(bill.amount) { sum, part -> sum + part.amount }).isEquivalentAccordingToCompareTo(bill.sharedTotal)
+            }
+            assertThat(debts.all { it.paid <= it.debt.amount }).isTrue()
+        }
+        // Nothing was lent without a debt
+        val lent = history.values.filter { it.categoryId == SystemCategories.DEBT_LENT }.map { it.id }
+        assertThat(lent).containsExactlyElementsIn(byBill.values.flatten().mapNotNull { it.debt.transactionId })
     }
 }
