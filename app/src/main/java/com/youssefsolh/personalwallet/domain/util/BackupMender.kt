@@ -73,7 +73,7 @@ private class BackupMender(private val data: BackupData) {
                     createdAt = it.createdAt.toNearestDate(), updatedAt = it.updatedAt.toNearestDate()
                 )
             },
-            recurring = data.recurring.map { it.withStorableStart() }
+            recurring = data.recurring.map { it.withStorableDates() }
                 .mendNewest(RecordKind.RECURRING, { it.description }, { it.updatedAt }, { it.requireWithinLimits() }) { stored ->
                     val sound = stored.copy(nextIndex = stored.nextIndex.toNearestCounter())
                     // The next date is what counts, and not how many there were before it

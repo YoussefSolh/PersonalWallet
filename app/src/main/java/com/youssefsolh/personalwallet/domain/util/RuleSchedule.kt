@@ -39,12 +39,25 @@ data class RuleSchedule(
 }
 
 /**
- * With a first date that can be stored. Up to 0.7.0 a daily rule with two hundred dates behind it that became a yearly one was
- * counted from two hundred years ago. It goes on with the same next date and as many to come, only the count starts anew.
+ * With a first and a last date that can be stored. The form of 0.7.0 could make two kinds of rules without them. Both keep their next date.
  * Anything else that is wrong with a rule is left as it is.
  */
-fun RecurringTransaction.withStorableStart(): RecurringTransaction =
+fun RecurringTransaction.withStorableDates(): RecurringTransaction = withStorableEnd().withStorableStart()
+
+/** A daily rule with two hundred dates behind it that became a yearly one was counted from two hundred years ago. Now the count starts anew. */
+private fun RecurringTransaction.withStorableStart(): RecurringTransaction =
     if (startDate.isStorableDate() || nextIndex != nextIndex.toNearestCounter() || !nextDate.isStorableDate()) this else countedFromNext()
+
+/** A daily rule that ran a thousand times and became a yearly one still did, and would end in a thousand years. Now it runs as often as there is room for. */
+private fun RecurringTransaction.withStorableEnd(): RecurringTransaction {
+    val end = endDate ?: return this
+    val isFromForm = frequency == RecurrenceFrequency.YEARLY && end > LAST_STORABLE_DATE && end < LAST_STORABLE_DATE + TWO_THOUSAND_YEARS &&
+        nextDate.isStorableDate() && runsNumberOfTimes
+    return if (isFromForm) copy(endDate = dateOf(Recurrence.count(startDate, frequency, LAST_STORABLE_DATE) - 2)) else this
+}
+
+/** No number of times that could be typed comes to more. */
+private const val TWO_THOUSAND_YEARS = 2_000 * 366 * LocalDays.DAY_MILLIS
 
 /** Its next date becomes its first one. Of a purchase in instalments only what is still to come is left. */
 internal fun RecurringTransaction.countedFromNext(): RecurringTransaction = copy(

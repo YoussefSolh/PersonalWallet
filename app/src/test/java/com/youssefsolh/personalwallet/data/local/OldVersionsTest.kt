@@ -460,6 +460,8 @@ class OldVersionsTest {
             listOf(3, 200, 999).flatMap { done -> listOf(null, 1, 10).map { ruleOfSeven(now, frequency, done, it) } }
         }
         return paused + due + listOf(
+            // It took over the number of a daily one as well
+            ruleOfSeven(lastDay, RecurrenceFrequency.YEARLY, 0, 1_000).copy(id = LONG), ruleOfSeven(now, RecurrenceFrequency.YEARLY, 200, 1_000).copy(id = LONG_TOO),
             ruleOfSeven(now, RecurrenceFrequency.YEARLY, 200, 10).copy(id = "bill", asksFirst = true),
             ruleOfSeven(lastDay, RecurrenceFrequency.MONTHLY, 0, 99).copy(id = "instalments", amount = BigDecimal(mostTyped), instalmentTotal = BigDecimal(mostTyped) * BigDecimal(99))
         )
@@ -540,7 +542,13 @@ class OldVersionsTest {
             app.owner.id()
             suspend fun rules() = app.recurring.getAll().first()
             suspend fun courses() = rules().associate { it.id to it.course() }
-            val expected = made.associate { it.id to it.course() }
+            val long = listOf(LONG, LONG_TOO).associateWith { id -> checkNotNull(app.recurring.getById(id)) }
+            for ((id, rule) in long) {
+                assertThat(rule.nextDate).isEqualTo(made.single { it.id == id }.nextDate)
+                assertThat(rule.runsNumberOfTimes).isTrue()
+                assertThat(rule.endDate).isGreaterThan(0L.atYear(2198, Calendar.JANUARY, 1))
+            }
+            val expected = made.associate { it.id to (long[it.id] ?: it).course() }
             assertThat(courses()).isEqualTo(expected)
 
             // Another phone sees the same, and there is nothing to put right
@@ -563,7 +571,8 @@ class OldVersionsTest {
                 suspend fun save(change: RecurringTransaction, keepSchedule: Boolean) {
                     // As the form shows them: the dates are those of the rule before the change
                     val shown = stored()
-                    val times = shown.times?.takeIf { shown.runsNumberOfTimes }
+                    val most = shown.nextIndex + RuleSchedule.mostTimes(change.frequency)
+                    val times = shown.times?.takeIf { shown.runsNumberOfTimes }?.let { if (change.frequency == shown.frequency) it else minOf(it, most) }
                     app.saveRule.update(change.copy(startDate = shown.nextDate), keepSchedule, now, times, isDateKept = true)
                         .getOrElse { throw AssertionError("${rule.id} to ${change.frequency}, paused: ${change.isPaused}", it) }
                 }
@@ -649,5 +658,7 @@ class OldVersionsTest {
         const val FIRST_WITH_SCHEMA = 4
         const val ME = "109876543210987654321"
         const val GUEST = "guest_5f0c"
+        const val LONG = "long"
+        const val LONG_TOO = "long too"
     }
 }

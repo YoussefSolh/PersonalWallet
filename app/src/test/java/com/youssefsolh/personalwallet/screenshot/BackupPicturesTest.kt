@@ -114,7 +114,7 @@ class BackupPicturesTest : ScreenPictures() {
     fun notConnectedAnyMore() = capture("backup_not_connected") { Backup(BackupSampleData.notConnectedAnyMore) }
 
     @Test
-    @Config(qualifiers = "+h1900dp")
+    @Config(qualifiers = "+h2100dp")
     fun otherWithFlaws() = capture("backup_other_flaws") { Backup(BackupSampleData.otherWithFlaws) }
 
     @Test
