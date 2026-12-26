@@ -29,6 +29,8 @@ import com.youssefsolh.personalwallet.testutil.AppWithoutScreens
 import kotlinx.coroutines.flow.first
 import java.io.ByteArrayOutputStream
 import java.math.BigDecimal
+import java.time.Instant
+import java.time.ZoneId
 import java.util.Locale
 import java.util.TimeZone
 import kotlin.random.Random
@@ -239,7 +241,8 @@ class ExportCheck(private val app: AppWithoutScreens, private val clock: PhoneCl
         val kind = if (entry["categoryId"] in Books.NOT_REPORTED) "balance" else entry.text("type")
         val arrived = if (entry["type"] == "TRANSFER") entry.arrived().plain() else ""
         return listOf(
-            entry.time("timestamp") / 1_000, kind, entry.number("amount").plain(), coinOf(entry), arrived, shares(entry).map { it.second.plain() },
+            // As in the table: in the night in which the clocks go back, one hour comes twice there, and nobody can tell which one it was
+            Instant.ofEpochSecond(entry.time("timestamp") / 1_000).atZone(ZoneId.systemDefault()).toLocalDateTime(), kind, entry.number("amount").plain(), coinOf(entry), arrived, shares(entry).map { it.second.plain() },
             tagsFromText(entry["tags"])
         ).joinToString(" ")
     }
