@@ -21,8 +21,8 @@ import javax.inject.Inject
 
 /** A bill of a card, and the day on which it was mentioned last. */
 data class MentionedBill(val bill: Reminder.CardBill, val day: Long) {
-    /** Another one for each day, so that a bill comes back after it was cleared. */
-    val key: String get() = "${bill.key}/$day"
+    /** Another one for each day, so that a bill comes back after it was cleared, and another one for what is left of it. */
+    val key: String get() = "${bill.key}/$day" + if (bill.isRest) "/rest" else ""
 }
 
 /**
@@ -35,20 +35,18 @@ class CardRemindersUseCase @Inject constructor(
     private val settings: ReminderStore,
     private val alerts: AlertStore
 ) {
-    /** For the list in the app. Follows every change. */
+    /** For the list in the app. Follows every change. The day is the one on which something changes, whatever it is. */
     @OptIn(ExperimentalCoroutinesApi::class)
     fun observe(now: () -> Long): Flow<List<MentionedBill>> =
-        combine(observeCard.observeStandings(now), settings.settings, alerts.marks) { standings, settings, marks ->
-            Known(standings, settings.card, marks)
+        combine(observeCard.observeAll(), settings.settings, alerts.marks) { cards, settings, marks ->
+            Known(cards.map { it.card to it.standingOn(now()) }, settings.card, marks)
         }.mapLatest { known -> known.mentioned { true } }
 
     /** What a notification has to say today: what belongs to one of these [days], the last of which is today. */
     suspend fun notified(now: Long, days: LongRange): List<Reminder.CardBill> {
         val known = Known(observeCard.standings(now), settings.settings.first().card, alerts.marks.first())
-        return known.mentioned { it.onPhone && it.day in days }
-            // Who has cleared it in the app this morning knows about it
-            .filter { it.key !in known.marks.cleared }
-            .map { it.bill }
+        // Who has cleared it in the app this morning knows about it
+        return known.mentioned(known.marks.cleared) { it.onPhone && it.day in days }.map { it.bill }
     }
 
     private class Known(
@@ -57,35 +55,39 @@ class CardRemindersUseCase @Inject constructor(
         val marks: AlertMarks
     )
 
-    private suspend fun Known.mentioned(counts: (Mention) -> Boolean): List<MentionedBill> = standings.mapNotNull { (card, standing) ->
-        val plan = CardReminderPlan.from(card.cardReminders) ?: general
-        val made = standing.bills.filter { it.isMade(standing.today) }
-        val answered = made.filter { isAnswered(Reminder.CardBill.keyOf(card.id, it.closingDay)) }.toSet()
-        made.mapNotNull { bill ->
-            val putOffTo = marks.putOff[Reminder.CardBill.keyOf(card.id, bill.closingDay)]
-            CardReminderDays.of(bill, plan, standing.today, putOffTo, isRest = bill in answered)
-                .filter(counts).maxOfOrNull { it.day }?.let { bill to it }
-        }
-            // On the same day the newer one, which speaks of what is open from before as well
-            .maxWithOrNull(compareBy({ (_, day) -> day }, { (bill, _) -> bill.closingDay }))
-            ?.let { (bill, day) ->
-                val open = made.filter { it.closingDay <= bill.closingDay }.fold(BigDecimal.ZERO) { sum, it -> sum + it.open }
-                MentionedBill(
-                    bill = Reminder.CardBill(
-                        card = card,
-                        amount = open,
-                        closingDay = bill.closingDay,
-                        date = bill.dueDay?.let { LocalDays.start(it) },
-                        daysLeft = bill.dueDay?.let { (it - standing.today).toInt() },
-                        kind = plan.kind,
-                        isRest = bill in answered
-                    ),
-                    day = day
-                )
+    /** Without those whose key is in [known]. */
+    private suspend fun Known.mentioned(known: Set<String> = emptySet(), counts: (Mention) -> Boolean): List<MentionedBill> =
+        standings.mapNotNull { (card, standing) ->
+            val plan = CardReminderPlan.from(card.cardReminders) ?: general
+            val made = standing.bills.filter { it.isMade(standing.today) }
+            made.mapNotNull { bill ->
+                val billKey = Reminder.CardBill.keyOf(card.id, bill.closingDay)
+                val answeredOn = answeredOn(billKey)
+                CardReminderDays.of(bill, plan, standing.today, marks.putOff[billKey], answeredOn).filter(counts).maxOfOrNull { it.day }?.let { day ->
+                    val open = made.filter { it.closingDay <= bill.closingDay }.fold(BigDecimal.ZERO) { sum, it -> sum + it.open }
+                    MentionedBill(
+                        bill = Reminder.CardBill(
+                            card = card,
+                            amount = open,
+                            closingDay = bill.closingDay,
+                            date = bill.dueDay?.let { LocalDays.start(it) },
+                            daysLeft = bill.dueDay?.let { (it - standing.today).toInt() },
+                            kind = plan.kind,
+                            isRest = answeredOn != null
+                        ),
+                        day = day
+                    )
+                }
             }
-    }
+                .filter { it.key !in known }
+                // On the same day the newer one, which speaks of what is open from before as well
+                .maxWithOrNull(compareBy({ it.day }, { it.bill.closingDay }))
+        }
 
-    /** Only as long as the transfer is there: when it is deleted or undone, the bill is as open as before. */
-    private suspend fun Known.isAnswered(billKey: String): Boolean =
-        marks.answered[billKey]?.let { transactionRepository.getTransactionById(it) != null } == true
+    /**
+     * The day on which a payment was written down as an answer to the bill, whatever day the user has given it. Only as long
+     * as the transfer is there: when it is deleted or undone, the bill is as open as before.
+     */
+    private suspend fun Known.answeredOn(billKey: String): Long? =
+        marks.answered[billKey]?.let { transactionRepository.getTransactionById(it) }?.let { LocalDays.number(it.createdAt) }
 }

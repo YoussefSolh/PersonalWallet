@@ -37,6 +37,8 @@
     <string name="interest_next">下次利息，%1$s</string>
     <string name="interest_about">约 %1$s</string>
     <string name="interest_enter">记录利息</string>
+    <string name="interest_is_there">已经记录</string>
+    <string name="interest_settled">%1$s 的利息已在账户中</string>
     <string name="interest_explained">约数，税前。银行的算法可能不同。应用取每天结束时的余额，乘以利率，再除以 365。</string>
     <string name="debit_card_title">借记卡</string>
     <string name="debit_cards_title">借记卡</string>

@@ -125,6 +125,23 @@ class AlertViewModelsTest {
     }
 
     @Test
+    fun `a list from yesterday takes no notification of today away`() = runTest(dispatcher) {
+        settings.update { it.copy(card = CardReminderPlan.asBefore(isOn = true, daysBefore = 0)) }
+        now = time.at("2026-03-19T20:00")
+        list
+        advanceUntilIdle()
+        verify(exactly = 1) { notifier.keepOnly(emptySet(), emptySet()) }
+        // The bill is told of for the first time. After that only the wallets change, and then only the marks
+        now = time.at("2026-03-20T09:00")
+        store.addWallet("cash", "5")
+        wallets.value = store.wallets.values.toList()
+        alerts.markSeen(listOf("something"))
+        advanceUntilIdle()
+        verify(exactly = 1) { notifier.keepOnly(emptySet(), emptySet()) }
+        verify(atLeast = 1) { notifier.keepOnly(setOf("visa"), emptySet()) }
+    }
+
+    @Test
     fun `clearing can be undone, and takes the notification away as well`() = runTest(dispatcher) {
         list
         advanceUntilIdle()

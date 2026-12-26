@@ -25,7 +25,8 @@ fun enterInterest(walletId: String, interest: ExpectedInterest) = AddTransaction
     type = TransactionType.INCOME.name,
     amount = interest.amount.toPlainString(),
     categoryId = DefaultCategories.INTEREST,
-    day = interest.day
+    day = interest.day,
+    isInterest = true
 )
 
 /** Money that is only moved, from the account to the cash, with the card it was taken out with. */

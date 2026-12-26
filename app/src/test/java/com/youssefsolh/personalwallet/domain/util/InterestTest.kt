@@ -100,4 +100,29 @@ class InterestTest {
         // What nobody has said is the end of each month
         assertThat(next(null, null, null, "2026-04-04")).isEqualTo("2026-04-30")
     }
+
+    @Test
+    fun `what is settled is not asked for, and the next time is`() {
+        val settled = account().copy(interestSettledUntil = day("2026-04-30"))
+        assertThat(settled.on("2026-04-30")!!.toEnter).isNull()
+        assertThat(settled.on("2026-05-30")!!.toEnter).isNull()
+        assertThat(settled.on("2026-05-31")!!.toEnter!!.text()).isEqualTo("2026-05-31: 3.10")
+        // The estimate has nothing to do with it
+        assertThat(settled.on("2026-04-30")!!.next).isEqualTo(account().on("2026-04-30")!!.next)
+    }
+
+    @Test
+    fun `interest is watched from the day a rate is said`() {
+        val today = day("2026-04-30")
+        val before = account(rate = null)
+        val now = account().watchedSince(today, before)
+        // Today's may still come, and all that came before is in the balance
+        assertThat(now.interestSettledUntil).isEqualTo(today - 1)
+        // Another rate changes nothing about that, and neither does an answer that was given today
+        assertThat(now.copy(interestRate = BigDecimal("4")).watchedSince(today + 90, now)).isEqualTo(now.copy(interestRate = BigDecimal("4")))
+        assertThat(account().copy(interestSettledUntil = today).watchedSince(today, before).interestSettledUntil).isEqualTo(today)
+        // Without a rate for a while, nobody knows what came in that time
+        assertThat(now.watchedSince(today + 90, before).interestSettledUntil).isEqualTo(today + 89)
+        assertThat(before.watchedSince(today, null)).isEqualTo(before)
+    }
 }

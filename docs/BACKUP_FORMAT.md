@@ -167,4 +167,5 @@ has nothing to do with that of the lock, and `timestamp` the time of the backup.
 - A debit card has no money of its own. A transaction with a `debitCardId` was paid with that card, from the wallet that is the
   `walletId` of the card. Its `expiry` is a year and a month: 202811 is November 2028.
 - `interestRate` is percent a year. `interestMonth` is one of the months in which interest is paid, when that is not every month.
+  `interestSettledUntil` is a day, counted from 1 January 1970. The app does not ask for interest up to it any more.
 - A program should skip what it does not know. Newer versions of the app add to the records.

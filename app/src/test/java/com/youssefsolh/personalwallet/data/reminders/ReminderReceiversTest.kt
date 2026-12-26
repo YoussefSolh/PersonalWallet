@@ -56,7 +56,7 @@ class ReminderReceiversTest {
 
             app.sendBroadcast(Intent(action))
             shadowOf(Looper.getMainLooper()).idle()
-            eventually { coVerify(exactly = index + 1) { app.planner.plan(any()) } }
+            eventually { coVerify(exactly = index + 1) { app.planner.plan(any(), any()) } }
         }
     }
 
@@ -65,7 +65,7 @@ class ReminderReceiversTest {
         ClockChangeReceiver().onReceive(app, Intent("something.else"))
         ReminderActionReceiver().onReceive(app, Intent("something.else"))
         ReminderActionReceiver().onReceive(app, Intent(ReminderAction.ADD.name))
-        coVerify(exactly = 0) { app.planner.plan(any()) }
+        coVerify(exactly = 0) { app.planner.plan(any(), any()) }
         coVerify(exactly = 0) { app.answers.answer(any(), any(), any(), any()) }
     }
 
@@ -101,7 +101,16 @@ class ReminderReceiversTest {
         coVerify(exactly = 1) { app.runs.evening(any()) }
         worker(ReminderWorker.LATER, ruleId = "power", index = 3).doWork()
         coVerify(exactly = 1) { app.runs.later("power", 3, any()) }
-        coVerify(exactly = 3) { app.planner.plan(any()) }
+        coVerify(exactly = 3) { app.planner.plan(any(), any()) }
+    }
+
+    @Test
+    fun `a run that is over is not planned for the same day again, also when it has failed`() = runBlocking<Unit> {
+        coEvery { app.runs.daily(any()) } throws IllegalStateException("busy")
+        worker(ReminderWorker.DAILY, attempt = 3).doWork()
+        coVerify(exactly = 1) { app.planner.plan(any(), ReminderWorker.DAILY) }
+        worker(ReminderWorker.EVENING).doWork()
+        coVerify(exactly = 1) { app.planner.plan(any(), ReminderWorker.EVENING) }
     }
 
     @Test
@@ -109,9 +118,9 @@ class ReminderReceiversTest {
         coEvery { app.runs.daily(any()) } throws IllegalStateException("busy")
         assertThat(worker(ReminderWorker.DAILY).doWork()).isEqualTo(ListenableWorker.Result.retry())
         assertThat(worker(ReminderWorker.DAILY, attempt = 2).doWork()).isEqualTo(ListenableWorker.Result.retry())
-        coVerify(exactly = 0) { app.planner.plan(any()) }
+        coVerify(exactly = 0) { app.planner.plan(any(), any()) }
 
         assertThat(worker(ReminderWorker.DAILY, attempt = 3).doWork()).isEqualTo(ListenableWorker.Result.success())
-        coVerify(exactly = 1) { app.planner.plan(any()) }
+        coVerify(exactly = 1) { app.planner.plan(any(), any()) }
     }
 }

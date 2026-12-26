@@ -7,6 +7,7 @@ import com.youssefsolh.personalwallet.domain.model.DebitCard
 import com.youssefsolh.personalwallet.domain.model.InterestPeriod
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.usecase.AnswerInterestUseCase
 import com.youssefsolh.personalwallet.domain.usecase.DebitCardsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ObserveAccountCardsUseCase
@@ -148,7 +149,7 @@ class AccountViewModelsTest {
             openingBalance = BigDecimal("1000"), lowBalance = BigDecimal("1000.01"), createdAt = 0
         )
         val interest = ObserveInterestUseCase(store.walletRepository, store.transactionRepository)
-        val page = AccountViewModel(interest, ofAccount)
+        val page = AccountViewModel(interest, ofAccount, AnswerInterestUseCase(store.walletRepository, store.runner), savedEntries)
         page.onShown("bank")
         advanceUntilIdle()
         assertThat(page.details.value.cards.single().spent).isEqualTo(BigDecimal("12.50"))
@@ -159,5 +160,24 @@ class AccountViewModelsTest {
         assertThat(page.details.value.interest!!.outlook.toEnter).isNotNull()
         assertThat(interest.all().first().map { it.account.id }).containsExactly("savings")
         assertThat(ObserveLowBalancesUseCase(store.walletRepository)().first().map { it.id }).containsExactly("savings")
+    }
+
+    @Test
+    fun `who says that the interest is there is not asked again, unless it is undone`() = runTest(dispatcher) {
+        store.addWallet("savings", "1000")
+        store.wallets["savings"] = store.wallets.getValue("savings").copy(
+            accountType = AccountType.SAVINGS_ACCOUNT, interestRate = BigDecimal("3.65"), openingBalance = BigDecimal("1000"), createdAt = 0
+        )
+        val interest = ObserveInterestUseCase(store.walletRepository, store.transactionRepository)
+        val page = AccountViewModel(interest, ofAccount, AnswerInterestUseCase(store.walletRepository, store.runner), savedEntries)
+        page.onShown("savings")
+        advanceUntilIdle()
+        val shown = page.details.value.interest!!
+        page.onInterestIsThere(shown, shown.outlook.toEnter!!)
+        advanceUntilIdle()
+        // Home and the notifications ask the same rule
+        assertThat(interest.all().first().single().outlook.toEnter).isNull()
+        assertThat(savedEntries.notice.value!!.undo!!.act()).isTrue()
+        assertThat(interest.all().first().single().outlook.toEnter).isEqualTo(shown.outlook.toEnter)
     }
 }

@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 13,
-    "identityHash": "d518555cc56f530637d219bcbdc68c18",
+    "identityHash": "c54fb35916ddd6a8b0b50655cc2426b6",
     "entities": [
       {
         "tableName": "wallets",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `userId` TEXT NOT NULL, `name` TEXT NOT NULL, `balance` TEXT NOT NULL, `currency` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `isDeleted` INTEGER NOT NULL, `openingBalance` TEXT NOT NULL, `kind` TEXT NOT NULL, `goalAmount` TEXT, `goalDate` INTEGER, `isInTotal` INTEGER NOT NULL, `creditLimit` TEXT, `statementDay` INTEGER, `dueDay` INTEGER, `accountType` TEXT, `interestRate` TEXT, `interestEvery` TEXT, `interestDay` INTEGER, `interestMonth` INTEGER, `isEveryday` INTEGER NOT NULL, `lowBalance` TEXT, `cardReminders` TEXT, `openingOnBill` TEXT, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `userId` TEXT NOT NULL, `name` TEXT NOT NULL, `balance` TEXT NOT NULL, `currency` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `isDeleted` INTEGER NOT NULL, `openingBalance` TEXT NOT NULL, `kind` TEXT NOT NULL, `goalAmount` TEXT, `goalDate` INTEGER, `isInTotal` INTEGER NOT NULL, `creditLimit` TEXT, `statementDay` INTEGER, `dueDay` INTEGER, `accountType` TEXT, `interestRate` TEXT, `interestEvery` TEXT, `interestDay` INTEGER, `interestMonth` INTEGER, `interestSettledUntil` INTEGER, `isEveryday` INTEGER NOT NULL, `lowBalance` TEXT, `cardReminders` TEXT, `openingOnBill` TEXT, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -122,6 +122,11 @@
           {
             "fieldPath": "interestMonth",
             "columnName": "interestMonth",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "interestSettledUntil",
+            "columnName": "interestSettledUntil",
             "affinity": "INTEGER"
           },
           {
@@ -1101,7 +1106,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'd518555cc56f530637d219bcbdc68c18')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'c54fb35916ddd6a8b0b50655cc2426b6')"
     ]
   }
 }

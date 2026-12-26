@@ -259,6 +259,26 @@ class EntryFormOnRoomTest {
         room.assertBalances("bank" to "963.20", "cash" to "140.00")
     }
 
+    @Test
+    fun `the form for interest settles it, whatever has become of it`() = runBlocking<Unit> {
+        val day = LocalDays.number(System.currentTimeMillis()) - 3
+        form { start("bank", TransactionType.INCOME, prepared = PreparedEntry("4.20", "income_interest", day, isInterest = true)) }.apply {
+            onCategorySelected(category("income_other"))
+            onWalletSelected(wallets.getValue("cash"))
+            saveIt()
+        }
+        assertThat(room.wallets.getWalletById("bank")!!.interestSettledUntil).isEqualTo(day)
+        undoLast()
+        assertThat(room.wallets.getWalletById("bank")!!.interestSettledUntil).isNull()
+        room.assertBalances("bank" to "1000.00", "cash" to "100.00")
+        // Any other income says nothing about interest
+        form { start("bank", TransactionType.INCOME) }.apply {
+            onAmountChanged("5")
+            saveIt()
+        }
+        assertThat(room.wallets.getWalletById("bank")!!.interestSettledUntil).isNull()
+    }
+
     // Tags
 
     @Test

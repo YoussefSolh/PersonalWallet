@@ -9,6 +9,8 @@ import com.youssefsolh.personalwallet.domain.model.InterestPeriod
 import com.youssefsolh.personalwallet.domain.model.InterestTerms
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.usecase.AnswerInterestUseCase
+import com.youssefsolh.personalwallet.domain.usecase.AnsweredInterest
 import com.youssefsolh.personalwallet.domain.usecase.WalletUse
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import java.math.BigDecimal
@@ -36,6 +38,9 @@ suspend fun Person.changeAccount() {
     expect { app.editWallet(wallet.text("id"), wallet.text("name"), null, wallet.text("currency"), use = WalletUse.Account(terms)) }
     val now = books().wallet(wallet["id"])!!
     assertThat(now["accountType"]).isEqualTo(terms.type?.name)
+    val yesterday = LocalDays.number(clock.now) - 1
+    val earned = wallet["kind"] == "NORMAL" && wallet["accountType"] == "SAVINGS_ACCOUNT" && wallet["interestRate"] != null
+    if (terms.interest != null && !earned) assertThat(now.time("interestSettledUntil")).isAtLeast(yesterday)
     for (column in listOf("balance", "openingBalance", "createdAt", "isInTotal")) assertThat(now[column]).isEqualTo(wallet[column])
 }
 
@@ -80,15 +85,23 @@ suspend fun Person.enterInterest() {
     val books = books()
     val coin = interest.account.currency
     val amount = if (oneIn(3)) anyAmount(books.decimals(coin)) else due.amount
+    val answered = AnsweredInterest.of(interest.account, due.day)
+    if (oneIn(4)) {
+        note("${interest.account.name}: is there already")
+        val answer = AnswerInterestUseCase(app.wallets, app.runner)
+        expect { answer(interest.account, due.day) }
+        if (!mayTakeBack(books) { answer.undo(answered) }) assertThat(waiting().map { it.account.id }).doesNotContain(interest.account.id)
+        return
+    }
     note("$amount $coin of ${interest.account.name}, ${LocalDate.ofEpochDay(due.day)}")
     val entry = Transaction(
-        id = newId(), amount = amount, type = TransactionType.INCOME, description = "", categoryId = DefaultCategories.INTEREST,
+        id = newId(), amount = amount, type = TransactionType.INCOME, description = "", categoryId = if (oneIn(3)) books.categoriesFor(TransactionType.INCOME).pick()!! else DefaultCategories.INTEREST,
         fromWalletId = null, toWalletId = interest.account.id, timestamp = LocalDays.start(due.day), createdAt = clock.now, updatedAt = clock.now
     )
     val changes = mapOf(interest.account.id to amount)
-    expect(books.refusesAmount(amount, coin, changes), changes) { app.addTransaction(entry) } ?: return
+    expect(books.refusesAmount(amount, coin, changes), changes) { app.addTransaction(entry, answers = answered) } ?: return
     assertWithMessage("Entered, and still waiting").that(waiting().map { it.account.id }).doesNotContain(interest.account.id)
-    offerUndo(entry.id, books, previous = null)
+    offerUndo(entry.id, books, previous = null, answered = answered)
 }
 
 // The interest, worked out a second time with java.time

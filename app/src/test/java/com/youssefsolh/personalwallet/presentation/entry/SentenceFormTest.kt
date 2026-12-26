@@ -127,4 +127,21 @@ class SentenceFormTest {
         assertThat(read("lunch 12.50 with my visa", both).debitCard!!.id).isEqualTo("v2")
         assertThat(read("lunch 12.50 euros with my visa", both).debitCard!!.id).isEqualTo("v")
     }
+
+    @Test
+    fun `a card made in place of a wallet wins over that wallet, and a credit card of the same name leaves it open`() {
+        val card = DebitCard("v", "euros", "Visa")
+        val old = wallet("old", "USD").copy(name = "Visa")
+        fun read(vararg more: Wallet): AddTransactionUiState {
+            val said = form.copy(allWallets = form.allWallets + more, allDebitCards = listOf(card), sentence = "lunch 12.50 with my visa")
+            val read = said.readSentence(SentenceReader(), SentenceWording("en"), emptyList(), now = 0)
+            assertThat(said.whatElse(read)).isNull()
+            return said.filledWith(read, categoryId = null)
+        }
+        assertThat(read(old).run { sourceWalletId to debitCard }).isEqualTo("euros" to card)
+        with(read(old, old.copy(id = "credit", kind = WalletKind.CARD))) {
+            assertThat(sourceWalletId to debitCard).isEqualTo("cash" to null)
+            assertThat(filledIn!!.parts).doesNotContain(SentencePart.WALLET)
+        }
+    }
 }

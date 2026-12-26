@@ -37,6 +37,8 @@
     <string name="interest_next">পরের সুদ, %1$s তারিখে</string>
     <string name="interest_about">আনুমানিক %1$s</string>
     <string name="interest_enter">সুদ লিখুন</string>
+    <string name="interest_is_there">আগেই লেখা হয়েছে</string>
+    <string name="interest_settled">%1$s তারিখের সুদ অ্যাকাউন্টে আছে</string>
     <string name="interest_explained">আনুমানিক, কর কাটার আগে। আপনার ব্যাংক অন্যভাবে হিসাব করতে পারে। অ্যাপ প্রতিদিনের শেষের ব্যালেন্সকে হার দিয়ে গুণ করে ৩৬৫ দিয়ে ভাগ করে।</string>
     <string name="debit_card_title">ডেবিট কার্ড</string>
     <string name="debit_cards_title">ডেবিট কার্ড</string>

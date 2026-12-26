@@ -142,6 +142,59 @@ class ReminderPlannerTest {
     }
 
     @Test
+    fun `a run that could not note its day comes on the next one, and not at once again and again`() = runTest {
+        store.update { it.copy(evening = true) }
+        // The app is not set up yet, or its data could not be read: no day is noted
+        val now = time.at("2026-03-15T21:30")
+        planner().plan(now)
+        assertThat(planned).containsExactly("reminders_daily", now, "reminders_evening", now)
+        planner().plan(now, justRan = ReminderWorker.DAILY)
+        assertThat(planned["reminders_daily"]).isEqualTo(time.at("2026-03-16T09:00"))
+        planner().plan(now, justRan = ReminderWorker.EVENING)
+        assertThat(planned["reminders_evening"]).isEqualTo(time.at("2026-03-16T20:00"))
+        // Opened again, the app tries once more
+        planner().plan(now)
+        assertThat(planned["reminders_daily"]).isEqualTo(now)
+    }
+
+    @Test
+    fun `when notifications are allowed later on a day, what was not told comes at once`() = runTest {
+        val now = time.at("2026-03-15T14:00")
+        store.dailyRun = day("2026-03-15")
+        store.told = day("2026-03-14")
+        planner().plan(now)
+        assertThat(planned["reminders_daily"]).isEqualTo(time.at("2026-03-16T09:00"))
+        every { notifier.isAllowed() } returns true
+        planner().plan(now)
+        assertThat(planned["reminders_daily"]).isEqualTo(now)
+        // But that run is not followed by the next at once
+        planner().plan(now, justRan = ReminderWorker.DAILY)
+        assertThat(planned["reminders_daily"]).isEqualTo(time.at("2026-03-16T09:00"))
+        store.told = day("2026-03-15")
+        planner().plan(now)
+        assertThat(planned["reminders_daily"]).isEqualTo(time.at("2026-03-16T09:00"))
+        // Before the time of the day the run is still to come
+        store.dailyRun = day("2026-03-15")
+        planner().plan(time.at("2026-03-16T07:00"))
+        assertThat(planned["reminders_daily"]).isEqualTo(time.at("2026-03-16T09:00"))
+    }
+
+    @Test
+    fun `the answer to Android's question is noticed when the app is in front again`() = runTest {
+        val planner = planner()
+        every { notifier.isAllowed() } returns true
+        planner.onAppInFront()
+        every { notifier.isAllowed() } returns false
+        planner.onAppInFront()
+        planner.onAppInFront()
+        Thread.sleep(50)
+        verify(exactly = 0) { workManager.enqueueUniquePeriodicWork(any(), any(), any<PeriodicWorkRequest>()) }
+        every { notifier.isAllowed() } returns true
+        planner.onAppInFront()
+        eventually { verify(exactly = 1) { workManager.enqueueUniquePeriodicWork("reminders_daily", any(), any<PeriodicWorkRequest>()) } }
+    }
+
+    @Test
     fun `later is in three hours, or in the morning when that would be at night`() = runTest {
         val noon = time.at("2026-03-15T12:00")
         assertThat(planner().remindLater("power", 2, noon)).isEqualTo(time.at("2026-03-15T15:00"))
@@ -178,14 +231,14 @@ class ReminderPlannerTest {
         planner.onAppShown()
         planner.onAppShown()
         eventually { verify(atLeast = 2) { workManager.enqueueUniquePeriodicWork("reminders_daily", any(), any<PeriodicWorkRequest>()) } }
-        verify(exactly = 0) { notifier.removeAll() }
+        verify(exactly = 0) { notifier.coverNames() }
 
         // The first value has to be seen before the change, or it would look like the state at the start
         while (appLock.subscriptionCount.value == 0) Thread.sleep(5)
         appLock.value = true
-        eventually { verify(exactly = 1) { notifier.removeAll() } }
+        eventually { verify(exactly = 1) { notifier.coverNames() } }
         appLock.value = false
         appLock.value = true
-        eventually { verify(atLeast = 1) { notifier.removeAll() } }
+        eventually { verify(atLeast = 1) { notifier.coverNames() } }
     }
 }

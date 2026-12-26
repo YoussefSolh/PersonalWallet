@@ -224,9 +224,12 @@ class ReminderNotifierTest {
         assertThat(others).hasSize(3)
         for (notification in others) assertThat(notification.groupAlertBehavior).isEqualTo(Notification.GROUP_ALERT_SUMMARY)
 
-        // The rest of the group stays until the last one is gone
+        // The rest of the group stays until the last one is gone, and nothing is heard of that
         notifier.removeCard("a")
-        assertThat(shown().map { it.title() }).containsExactly("2 card bills to pay", "B: $88.80 to pay", "Electricity")
+        assertThat(shown().map { it.title() }).containsExactly("1 card bill to pay", "B: $88.80 to pay", "Electricity")
+        val rest = shown().single { it.flags and Notification.FLAG_GROUP_SUMMARY != 0 }
+        assertThat(rest.flags and Notification.FLAG_ONLY_ALERT_ONCE).isNotEqualTo(0)
+        assertThat(rest.channelId).isEqualTo("cards_urgent")
         notifier.keepOnly(emptySet(), emptySet())
         assertThat(shown().map { it.title() }).containsExactly("Electricity")
     }
@@ -250,14 +253,14 @@ class ReminderNotifierTest {
             // The same with a whole group, and nothing that is new is taken away again
             notifier.show(listOf(cardBill("a", "A"), cardBill("b", "B")))
             verifyOrder {
-                phone.cancel("cards", 1)
                 phone.cancel("card:a", 1)
                 phone.notify("card:a", 1, any())
                 phone.cancel("card:b", 1)
                 phone.notify("card:b", 1, any())
-                phone.notify("cards", 1, any())
+                phone.notify("cards_summary", 1, match { it.flags and Notification.FLAG_ONLY_ALERT_ONCE == 0 })
             }
-            verify(exactly = 1) { phone.cancel("cards", 1) }
+            // Together with it Android would take away the bills
+            verify(exactly = 0) { phone.cancel("cards_summary", 1) }
         } finally {
             unmockkStatic(NotificationManagerCompat::class)
         }
@@ -297,6 +300,78 @@ class ReminderNotifierTest {
         manager.cancelAll()
         manager.createNotificationChannel(NotificationChannel("low_balance", "Low", NotificationManager.IMPORTANCE_NONE))
         assertThat(notifier.showLowBalances(listOf(account("bank", "My bank")))).isFalse()
+        assertThat(shown()).isEmpty()
+    }
+
+    @Test
+    fun `with app lock on, the one for all cards stays until the last of them is dealt with`() = runBlocking<Unit> {
+        appLock.value = true
+        notifier.show(listOf(cardBill("a", "A"), cardBill("b", "B", AlertKind.URGENT)))
+        // Nothing has changed, as whenever the app is opened
+        notifier.keepOnly(setOf("a", "b", "other"), emptySet())
+        assertThat(shown().single().contentIntent.opens()).isEqualTo("ALERTS")
+        notifier.removeCard("other")
+        assertThat(shown()).hasSize(1)
+
+        notifier.removeCard("a")
+        with(shown().single()) {
+            assertThat(contentIntent.opens()).isEqualTo("WALLET b")
+            assertThat(actions.map { it.actionIntent.opens() }).containsExactly("PAY_CARD b/20510", "CARDS_LATER").inOrder()
+            assertThat(channelId).isEqualTo("cards_urgent")
+            assertThat(flags and Notification.FLAG_ONLY_ALERT_ONCE).isNotEqualTo(0)
+        }
+        notifier.keepOnly(setOf("other"), emptySet())
+        assertThat(shown()).isEmpty()
+    }
+
+    @Test
+    fun `with app lock on, what is still open from yesterday is not lost when another one comes`() = runBlocking<Unit> {
+        appLock.value = true
+        notifier.show(listOf(cardBill("a", "A"), bill("power", "Electricity", "84.2")))
+        notifier.show(listOf(cardBill("b", "B"), bill("rent", "Rent", "1200")))
+        notifier.removeCard("b")
+        notifier.removeBill("rent")
+        assertThat(shown().map { it.contentIntent.opens() }).containsExactly("WALLET a", "BILL power")
+        notifier.removeCard("a")
+        notifier.removeBill("power")
+        assertThat(shown()).isEmpty()
+    }
+
+    @Test
+    fun `a card from yesterday stays when another one comes today`() = runBlocking<Unit> {
+        notifier.show(listOf(cardBill("a", "A"), cardBill("b", "B")))
+        notifier.show(listOf(cardBill("c", "C")))
+        assertThat(shown().map { it.title() })
+            .containsExactly("3 card bills to pay", "A: $88.80 to pay", "B: $88.80 to pay", "C: $88.80 to pay")
+    }
+
+    @Test
+    fun `a group that is silenced takes the sound from nobody`() = runBlocking<Unit> {
+        manager.createNotificationChannel(NotificationChannel("cards_urgent", "Urgent", NotificationManager.IMPORTANCE_NONE))
+        manager.createNotificationChannel(NotificationChannel("bills", "Bills", NotificationManager.IMPORTANCE_NONE))
+        notifier.show(listOf(cardBill("a", "A", AlertKind.URGENT), cardBill("b", "B")))
+        with(shown().single()) {
+            assertThat(title()).startsWith("B:")
+            assertThat(channelId).isEqualTo("cards")
+            assertThat(groupAlertBehavior).isNotEqualTo(Notification.GROUP_ALERT_SUMMARY)
+        }
+        manager.cancelAll()
+        notifier.show(listOf(cardBill("a", "A", AlertKind.URGENT), bill("power", "Electricity", "84.2"), debt("d1", "Ana")))
+        assertThat(shown().single { it.channelId == "debts" }.group).isNull()
+    }
+
+    @Test
+    fun `when app lock is switched on, cards that are due are still told of, without their names`() = runBlocking<Unit> {
+        notifier.show(listOf(cardBill("a", "My card"), cardBill("b", "Other card")))
+        notifier.showLowBalances(listOf(account("bank", "My bank")))
+        notifier.coverNames()
+        assertThat(shown().map { it.title() }).containsExactly("A card bill is due", "An account has a low balance")
+        for (secret in listOf("My card", "Other card", "My bank", "88.8", "41.5")) {
+            assertThat(shown().joinToString { everythingIn(it) }).doesNotContain(secret)
+        }
+        notifier.removeCard("a")
+        assertThat(shown().single { it.channelId == "cards" }.contentIntent.opens()).isEqualTo("WALLET b")
+        notifier.keepOnly(emptySet(), emptySet())
         assertThat(shown()).isEmpty()
     }
 
@@ -407,14 +482,21 @@ class ReminderNotifierTest {
     }
 
     @Test
-    fun `when the amounts are hidden, what shows one is taken away`() = runBlocking<Unit> {
+    fun `when the amounts are hidden, what shows one gives way to one that names nothing`() = runBlocking<Unit> {
         notifier.show(listOf(bill("power", "Electricity", "84.2"), debt("d1", "Ana")))
         notifier.showAdded(listOf(added("Phone", "15.5")))
         notifier.showEvening()
 
-        notifier.removeAmounts()
+        notifier.coverNames()
 
-        assertThat(shown().map { it.title() }).containsExactly("Anything to write down for today?")
+        assertThat(shown().map { it.title() }).containsExactly(
+            "A bill is due", "A debt is due", "Recurring transactions were added", "Anything to write down for today?"
+        )
+        val everything = shown().joinToString { everythingIn(it) }
+        for (secret in listOf("Electricity", "84.2", "Ana", "67.7", "Phone", "15.5")) assertThat(everything).doesNotContain(secret)
+        // Still about the same bill, and without a sound
+        assertThat(shown().single { it.channelId == "bills" }.contentIntent.opens()).isEqualTo("BILL power")
+        assertThat(shown().filter { it.channelId != "evening" }.all { it.group != null }).isTrue()
     }
 
     @Test

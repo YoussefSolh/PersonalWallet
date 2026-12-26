@@ -10,6 +10,7 @@ import androidx.work.WorkManager
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.domain.repository.ReminderStore
 import com.youssefsolh.personalwallet.domain.util.FirstContent
+import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.ReminderTimes
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -47,6 +48,9 @@ class ReminderPlanner @Inject constructor(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var lockWatch: Job? = null
 
+    /** When the app was in front last, the phone did not allow it to show notifications. */
+    private var wasDenied = false
+
     /** Tests set it. */
     internal var workManager: () -> WorkManager = { WorkManager.getInstance(context) }
 
@@ -58,22 +62,41 @@ class ReminderPlanner @Inject constructor(
         }
         // What is shown when app lock is switched on may name people and amounts
         lockWatch = lockWatch ?: scope.launch {
-            userPreferences.appLockEnabled.distinctUntilChanged().drop(1).collect { isOn -> if (isOn) notifier.removeAll() }
+            userPreferences.appLockEnabled.distinctUntilChanged().drop(1).collect { isOn -> if (isOn) notifier.coverNames() }
         }
     }
 
-    /** The daily run is always planned, because it also adds what is due. */
-    suspend fun plan(now: Long = System.currentTimeMillis()) {
+    /**
+     * The activity calls it when the app comes to the front, also after a question of Android's over it. When notifications
+     * have been allowed just now, what the phone could not tell before is made up for.
+     */
+    fun onAppInFront() {
+        val isAllowed = notifier.isAllowed()
+        if (isAllowed && wasDenied) scope.launch { plan() }
+        wasDenied = !isAllowed
+    }
+
+    /**
+     * The daily run is always planned, because it also adds what is due. The one that [justRan] is planned for its next day,
+     * also when it could not do or note anything: it would otherwise come again at once, and again.
+     */
+    suspend fun plan(now: Long = System.currentTimeMillis(), justRan: String? = null) {
         resultOf {
             val settings = store.settings.first()
-            planRun(ReminderWorker.DAILY, ReminderTimes.next(now, settings.morningTime, store.lastDailyRun()))
+            val today = LocalDays.number(now)
+            val lastRun = if (justRan == ReminderWorker.DAILY) today else store.lastDailyRun().takeUnless { canTellNow(today, it) }
+            planRun(ReminderWorker.DAILY, ReminderTimes.next(now, settings.morningTime, lastRun))
             if (settings.evening) {
-                planRun(ReminderWorker.EVENING, ReminderTimes.next(now, settings.eveningTime, store.lastEvening()))
+                planRun(ReminderWorker.EVENING, ReminderTimes.next(now, settings.eveningTime, if (justRan == ReminderWorker.EVENING) today else store.lastEvening()))
             } else {
                 workManager().cancelUniqueWork(ReminderWorker.EVENING)
             }
         }.onFailure { Log.w("ReminderPlanner", "Planning the reminders failed", it) }
     }
+
+    /** The run of today is over, but only now the phone allows what it had to say. */
+    private suspend fun canTellNow(today: Long, lastRun: Long?): Boolean =
+        ReminderTimes.wasDoneOn(today, lastRun) && store.lastTold().let { it != null && !ReminderTimes.wasDoneOn(today, it) } && notifier.isAllowed()
 
     private fun planRun(name: String, at: Long) {
         val request = PeriodicWorkRequestBuilder<ReminderWorker>(1, TimeUnit.DAYS)

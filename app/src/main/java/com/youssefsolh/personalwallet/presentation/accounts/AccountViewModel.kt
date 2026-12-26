@@ -3,11 +3,19 @@ package com.youssefsolh.personalwallet.presentation.accounts
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.usecase.AccountInterest
+import com.youssefsolh.personalwallet.domain.usecase.AnswerInterestUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CardOfAccount
 import com.youssefsolh.personalwallet.domain.usecase.ObserveAccountCardsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ObserveInterestUseCase
+import com.youssefsolh.personalwallet.domain.util.ExpectedInterest
 import com.youssefsolh.personalwallet.domain.util.LocalDays
+import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.presentation.entry.Undo
+import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
+import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
+import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -34,7 +42,9 @@ data class AccountDetails(
 @HiltViewModel
 class AccountViewModel @Inject constructor(
     private val observeInterest: ObserveInterestUseCase,
-    private val observeCards: ObserveAccountCardsUseCase
+    private val observeCards: ObserveAccountCardsUseCase,
+    private val answerInterest: AnswerInterestUseCase,
+    private val savedEntries: SavedEntries
 ) : ViewModel() {
 
     private val _details = MutableStateFlow(AccountDetails())
@@ -67,6 +77,23 @@ class AccountViewModel @Inject constructor(
         // The page still has the balance and the transactions
         Log.w("AccountViewModel", "Reading the details of an account failed", e)
         emit(AccountDetails())
+    }
+
+    /** Interest that is in the account already. Neither this page nor a notice asks for it again. */
+    fun onInterestIsThere(interest: AccountInterest, due: ExpectedInterest) {
+        // The message that offers to undo it outlives this page
+        val useCase = answerInterest
+        viewModelScope.launch {
+            useCase(interest.account, due.day).fold(
+                onSuccess = { answered ->
+                    savedEntries.announce(uiText(R.string.interest_settled, formatDate(LocalDays.start(due.day))), Undo { useCase.undo(answered).isSuccess })
+                },
+                onFailure = { e ->
+                    Log.w("AccountViewModel", "Settling interest failed", e)
+                    savedEntries.announce(e.toUiText(R.string.wallet_save_failed))
+                }
+            )
+        }
     }
 
     /** The page came to the front. Since the last time a new day may have begun. */

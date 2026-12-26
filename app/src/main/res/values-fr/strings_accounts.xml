@@ -37,6 +37,8 @@
     <string name="interest_next">Prochains intérêts, le %1$s</string>
     <string name="interest_about">Environ %1$s</string>
     <string name="interest_enter">Saisir les intérêts</string>
+    <string name="interest_is_there">Déjà saisis</string>
+    <string name="interest_settled">Intérêts du %1$s : déjà sur le compte</string>
     <string name="interest_explained">Montant approximatif, avant impôts. Votre banque peut calculer autrement. L\'application prend le solde à la fin de chaque jour, multiplié par le taux et divisé par 365.</string>
     <string name="debit_card_title">Carte de débit</string>
     <string name="debit_cards_title">Cartes de débit</string>

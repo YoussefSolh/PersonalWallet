@@ -58,11 +58,20 @@ class ReminderRuns @Inject constructor(
 
         val today = LocalDays.number(now)
         val lastRun = store.lastDailyRun()
+        val lastTold = store.lastTold() ?: lastRun
+        if (!ReminderTimes.wasDoneOn(today, lastTold)) {
+            if (notifier.isAllowed()) {
+                notifier.show(getReminders(now, lastTold, settings).getOrThrow())
+                store.setLastTold(today)
+                resultOf { tellLowBalances(settings.lowBalance) { notifier.showLowBalances(it) } }
+                    .onFailure { Log.w("ReminderRuns", "Looking for low balances failed", it) }
+            } else if (store.lastTold() == null) {
+                // From here on the days that nobody was told of count
+                store.setLastTold(lastRun?.takeIf { it < today } ?: (today - 1))
+            }
+        }
         if (!ReminderTimes.wasDoneOn(today, lastRun)) {
-            notifier.show(getReminders(now, lastRun, settings).getOrThrow())
             store.setLastDailyRun(today)
-            resultOf { tellLowBalances(settings.lowBalance) { notifier.showLowBalances(it) } }
-                .onFailure { Log.w("ReminderRuns", "Looking for low balances failed", it) }
             resultOf { observeAlerts.tidyUp(now) }.onFailure { Log.w("ReminderRuns", "Tidying up the alerts failed", it) }
         }
         // Only now, so that a rule that can not be added does not keep the reminders away

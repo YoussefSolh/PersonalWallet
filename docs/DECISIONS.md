@@ -138,8 +138,12 @@ fine, but it should be made on purpose.
 - **Nothing before the day the account was added counts**, because the app does not know it. So the first time is often too little.
 - **Without a rate there is nothing**: no estimate and nothing to enter. How often and on which day is only asked once there is one.
 - **The app never books interest by itself.** It offers the form, filled in, and the bank knows the right amount.
-- **It counts as entered when there is income in the category "Interest"** in this account, from a week before its day until a week
-  before the next one. Only the last time is offered: somebody who was away for months corrects the balance.
+- **Only interest after the day the rate was entered is asked for.** What came before is in the account already, under whatever
+  category, and nobody should enter it twice. The app stores until which day interest is settled.
+- **Three things settle it**: saving the form that the app has filled in, whatever the user made of it; income in the category
+  "Interest" in this account, from a week before its day until a week before the next one; and "Already entered". Home, the
+  notifications and the page of the account all go by the same day, and undoing takes it back. Only the last time is offered:
+  somebody who was away for months corrects the balance.
 
 ## Credit cards and instalments
 
@@ -180,8 +184,11 @@ fine, but it should be made on purpose.
 - **Every day until it is paid begins on the due day**, not with the first reminder. Otherwise the days chosen before it
   would mean nothing.
 - **A paid bill is told of no more.** "Already paid" opens the transfer, filled in. If less was paid than
-  the bill asks for, the rest stays in the list, and the phone tells of it once more, on the due day: it can cost a fee. That
-  holds as long as the transfer is there. If it is deleted or undone, all the reminders are back.
+  the bill asks for, the rest stays in the list. The phone says nothing about it before the due day, because the user has just
+  dealt with it. From that day on it is like any bill, because it can cost a fee: told of on that day, and every day until it
+  is paid if the user wants that. A part that is paid on the due day or later is followed by one more reminder on the day
+  after it was written down. All that holds as long as the transfer is there. If it is deleted or undone, the bill is as
+  open as before.
 - **Nothing is booked from the notification of a card.** The app can't know when and from where it was paid.
 - **"Remind me tomorrow"** brings the bill back with the other reminders of that day. It adds one and takes none away.
 - **Only in the app, quiet, normal, urgent** are groups of their own, because Android lets the app decide only once how
@@ -189,6 +196,13 @@ fine, but it should be made on purpose.
   no card bill through another. Urgent comes up over other apps, but never fills the screen.
 - **No exact alarm.** A reminder may come late, and much later when the app has not been opened for days, because Android
   saves the battery. The settings say so, and that a widget helps.
+- **With app lock on there is one notification for all card bills**, and it stays until the last of them is dealt with. It
+  notes the ids of the bills, which name nothing. When app lock is switched on, or the amounts are hidden, such ones take the
+  place of those that name something: a bill that is due must not fall silent because of that.
+- **What the phone does not allow is not counted as told.** When notifications are allowed later, what was missed since then is
+  told of once, on the same day if its time has passed.
+- **A silenced group takes the sound from nobody.** Several reminders at once make one sound, and one that can't be heard is
+  left out when the app decides which of them makes it.
 - **The days are counted by the calendar of the phone.** What was missed while it was off is told once, with what holds
   now, and nothing is told twice on one day, whatever the clock or the time zone does.
 - **A weekend moves no date.** The notification only says that banks may be closed. Which days are the weekend depends on

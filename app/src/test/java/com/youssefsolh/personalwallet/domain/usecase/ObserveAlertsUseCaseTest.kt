@@ -1,5 +1,9 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.domain.model.AccountType
 import com.youssefsolh.personalwallet.domain.model.Budget
@@ -34,6 +38,7 @@ import org.junit.Test
 import java.math.BigDecimal
 
 /** What stands in the list behind the bell. */
+@OptIn(ExperimentalCoroutinesApi::class)
 class ObserveAlertsUseCaseTest {
 
     @get:Rule
@@ -157,6 +162,34 @@ class ObserveAlertsUseCaseTest {
         assertThat(alerts("2026-05-02T12:00", accounts).list.map { it.key }).contains("expiry/debit/${day("2026-05-01")}")
         store.wallets["bank"] = store.wallets.getValue("bank").copy(balance = BigDecimal("100"))
         assertThat(alerts("2026-03-30T12:00", accounts).list.map { it.key }).doesNotContain("low/bank")
+    }
+
+    @Test
+    fun `a list that is still followed on the next day is worked out for that day`() = runTest {
+        card()
+        store.personDebts["ana"] = PersonDebt(
+            id = "ana", person = "Ana", direction = DebtDirection.LENT, amount = BigDecimal("50"), currency = "USD",
+            date = time.at("2026-01-01"), dueDate = time.at("2026-03-20")
+        )
+        val expiring = CardExpiryAlerts(
+            mockk { coEvery { observe() } returns flowOf(listOf(DebitCard(id = "debit", walletId = "bank", name = "Debit", expiry = 202603))) }
+        )
+        var now = time.at("2026-03-19T20:00")
+        val seen = mutableListOf<Alerts>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            ObserveAlertsUseCase(setOf(cards, debts, expiring), marks)({ now }).filter { it.isComplete }.collect { seen += it }
+        }
+        fun days() = seen.last().list.associate { it.key.substringBefore('/') to java.time.LocalDate.ofEpochDay(it.day).toString() }
+        assertThat(days()).containsExactly("card", "2026-03-17", "expiry", "2026-03-01")
+        // Nothing but a mark is changed
+        now = time.at("2026-03-20T09:00")
+        marks.markSeen(listOf("something"))
+        assertThat(days()).containsExactly("card", "2026-03-20", "expiry", "2026-03-01", "debt", "2026-03-20")
+        assertThat(seen.last().day).isEqualTo(LocalDays.number(now))
+        assertThat((seen.last().list.first { it.subject is Alert.Subject.Debt }.subject as Alert.Subject.Debt).daysLeft).isEqualTo(0)
+        now = time.at("2026-04-01T09:00")
+        marks.markSeen(listOf("something else"))
+        assertThat(days()).containsEntry("expiry", "2026-04-01")
     }
 
     @Test

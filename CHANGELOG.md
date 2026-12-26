@@ -37,16 +37,14 @@ What each version means for the people who use the app. The form follows
 - A bell on Home shows how many notifications are new. Behind it are card bills, bills, debts, budgets that are nearly
   used up, accounts with too little in them, interest to enter, debit cards that expire and backups that need a look, day
   by day. Each can be opened or cleared.
-- After a part of a card bill was paid, what is left stays in the list, and there is one more reminder on the due day.
+- After a part of a card bill was paid, what is left stays in the list, and you are reminded of it from the due day on: once,
+  or every day until it is paid if you have chosen that.
 - A quiet notification, once, when there is less in an account than you want to keep there. It has a switch of its own.
 - "Send a test" in the settings of the reminders shows what a reminder looks and sounds like.
 
 ### Changed
 
 - If you have never changed the reminders, card bills are now announced three days before as well.
-
-### Changed
-
 - New icons. Categories and savings goals have drawn icons in quiet colors instead of emoji, which looked
   different on every phone, and the icons of the whole app have one style. Nothing in your data changes. If
   you prefer emoji, choose them in the settings under "Icons of categories".
@@ -56,6 +54,10 @@ What each version means for the people who use the app. The form follows
 
 ### Fixed
 
+- With app lock on, or after hiding the amounts, a reminder of something that is due no longer disappears before it is dealt
+  with.
+- When you allow notifications later on a day, the reminders of that day still come.
+- The app no longer tries its daily work again and again on a phone where it is not set up yet.
 - When you add a credit card on which you already owe something, the app asks how much of it is on the bill that has been
   made. Before, all of it was on the next bill, and the first due day was missed.
 

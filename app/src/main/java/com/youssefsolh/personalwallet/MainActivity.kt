@@ -210,6 +210,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         AppLock.onAppInFront()
+        reminderPlanner.onAppInFront()
     }
 
     override fun onStop() {

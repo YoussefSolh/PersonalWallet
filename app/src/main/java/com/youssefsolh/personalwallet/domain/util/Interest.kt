@@ -13,6 +13,13 @@ import java.util.TimeZone
 val Wallet.earnsInterest: Boolean
     get() = kind == WalletKind.NORMAL && accountType == AccountType.SAVINGS_ACCOUNT && (interestRate?.signum() ?: 0) > 0
 
+/**
+ * From the day on which the user first says a rate, the app looks out for interest. What was paid before that is in the
+ * balance already, under whatever name. [before] is the wallet as it was, null for a new one.
+ */
+fun Wallet.watchedSince(today: Long, before: Wallet?): Wallet =
+    if (earnsInterest && before?.earnsInterest != true) copy(interestSettledUntil = maxOf(today - 1, minOf(interestSettledUntil ?: 0, today))) else this
+
 /** The days on which a savings account gets its interest. Days are numbers, see [LocalDays]. */
 class InterestCalendar(
     private val every: InterestPeriod,
@@ -59,7 +66,7 @@ data class ExpectedInterest(val day: Long, val amount: BigDecimal)
 data class InterestOutlook(
     /** The next time interest is paid, if nothing changes until then. */
     val next: ExpectedInterest,
-    /** The last time it was paid, unless it has been entered or would be nothing. */
+    /** The last time it was paid, unless that is settled, see [Wallet.interestSettledUntil], or would be nothing. */
     val toEnter: ExpectedInterest?
 )
 
@@ -84,7 +91,7 @@ object Interest {
         val balances = Balances(account, changes)
         val next = calendar.after(today)
         val last = calendar.before(next)
-        val isEntered = entered.any { it >= last - EARLY_DAYS && it < next - EARLY_DAYS }
+        val isEntered = entered.any { it >= last - EARLY_DAYS && it < next - EARLY_DAYS } || account.interestSettledUntil.let { it != null && it >= last }
         return InterestOutlook(
             next = ExpectedInterest(next, balances.interest(from = last, until = next - 1)),
             toEnter = ExpectedInterest(last, balances.interest(from = calendar.before(last), until = last - 1))
