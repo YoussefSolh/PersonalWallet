@@ -3,9 +3,11 @@ package com.youssefsolh.personalwallet.presentation.forecast
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.circles.HasCirclesUseCase
 import com.youssefsolh.personalwallet.domain.left.Household
 import com.youssefsolh.personalwallet.domain.usecase.ObserveForecastUseCase
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
+import com.youssefsolh.personalwallet.testutil.FakeCircles
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import io.mockk.every
 import io.mockk.mockk
@@ -42,7 +44,7 @@ class ForecastViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     private fun viewModel(observe: ObserveForecastUseCase = home.observeForecast) =
-        ForecastViewModel(observe, home.forecastSettings, dispatcher).apply { now = { time.at("2026-03-15T10:30") } }
+        ForecastViewModel(observe, home.forecastSettings, HasCirclesUseCase(FakeCircles()), dispatcher).apply { now = { time.at("2026-03-15T10:30") } }
 
     @Test
     fun `everyday spending is counted until somebody turns it off`() = runTest(dispatcher) {

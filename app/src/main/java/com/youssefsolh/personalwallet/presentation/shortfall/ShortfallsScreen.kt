@@ -60,6 +60,9 @@ fun ShortfallsContent(state: ShortfallsUiState, onNavigateBack: () -> Unit, onOp
 ) { padding ->
     Box(modifier = Modifier.padding(padding)) {
         val shortfalls = state.shortfalls
+        val explained = listOfNotNull(
+            stringResource(R.string.short_explained), if (state.hasCircles) stringResource(R.string.circles_count_too) else null
+        ).joinToString(" ")
         when {
             state.loadError != null -> ErrorState(message = state.loadError.asString(), onRetry = onRetry)
 
@@ -68,7 +71,7 @@ fun ShortfallsContent(state: ShortfallsUiState, onNavigateBack: () -> Unit, onOp
             shortfalls.isEmpty() -> EmptyState(
                 icon = R.drawable.symbol_task_alt,
                 title = stringResource(R.string.short_none),
-                message = stringResource(R.string.short_explained)
+                message = explained
             )
 
             else -> PageList(
@@ -76,7 +79,7 @@ fun ShortfallsContent(state: ShortfallsUiState, onNavigateBack: () -> Unit, onOp
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 items(shortfalls, key = { it.subject.id }) { ShortfallCard(it, state.today, onOpen) }
-                item(key = "explained") { Quiet(stringResource(R.string.short_explained)) }
+                item(key = "explained") { Quiet(explained) }
             }
         }
     }
