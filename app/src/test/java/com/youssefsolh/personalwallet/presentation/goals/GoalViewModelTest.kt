@@ -10,6 +10,7 @@ import com.youssefsolh.personalwallet.domain.usecase.ObserveGoalsUseCase
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntryNotice
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.presentation.ui.common.nameText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import io.mockk.coEvery
 import io.mockk.every
@@ -135,7 +136,7 @@ class GoalViewModelTest {
     @Test
     fun `deleting closes the page`() = runTest(testDispatcher) {
         data.goal("Trip", saved = "340")
-        val name = store.wallets.getValue("Trip").name
+        val name = store.wallets.getValue("Trip").nameText
         show()
         viewModel.startDeleting()
         advanceUntilIdle()

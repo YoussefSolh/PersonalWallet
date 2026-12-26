@@ -340,7 +340,9 @@ fun WalletDropdown(
             onValueChange = {},
             readOnly = true,
             enabled = enabled,
-            singleLine = true,
+            // With large text the card, which comes last, would not be there to see
+            singleLine = selectedCard == null,
+            maxLines = if (selectedCard == null) 1 else 3,
             label = { FieldLabel(label, room = room) },
             isError = error != null,
             supportingText = supportingLine(

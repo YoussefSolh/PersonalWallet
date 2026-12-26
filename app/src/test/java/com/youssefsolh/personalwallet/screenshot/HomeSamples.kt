@@ -215,7 +215,8 @@ object HomeSamples {
     /** What was paid with one of two cards. */
     val paidWithCard = run {
         val visa = DebitCard("visa", "w1", "Visa debit")
-        allTransactions.copy(filters = ListFilters(debitCardId = visa.id), debitCards = listOf(visa, DebitCard("master", "w1", "Travel card")))
+        val rows = list(TransactionFilter(type = TransactionType.EXPENSE, walletId = "w1"))
+        allTransactions.copy(days = rows.days, filters = ListFilters(debitCardId = visa.id), debitCards = listOf(visa, DebitCard("master", "w1", "Travel card")))
     }
 
     val walletDetail = list(TransactionFilter(walletId = "w1")).let { all ->

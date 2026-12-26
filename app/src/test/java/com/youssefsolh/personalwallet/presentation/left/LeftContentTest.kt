@@ -206,7 +206,7 @@ class LeftContentTest {
         )) {
             list.performScrollToNode(hasContentDescription(part) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
         }
-        list.performScrollToNode(hasText("Not counted: 🏔️ Summer in Norway and Market stall"))
+        list.performScrollToNode(hasText("Not counted: Summer in Norway and Market stall"))
         list.performScrollToNode(hasText("Nothing more in: Restaurants & bars"))
         list.performScrollToNode(hasText("Amounts in other currencies are converted to USD at the saved exchange rates."))
     }
