@@ -140,11 +140,16 @@ class LoanPaymentViewModel @Inject constructor(
             val result = if (state.isExtra) {
                 loans.payExtra(loan.id, split.principal, state.day, state.wallet?.id, now())
             } else {
-                loans.pay(loan.id, split, state.day, state.wallet?.id, now())
+                loans.payDue(loan.id, loan.standing.nextDueDay, split, state.day, state.wallet?.id, now())
             }
             result.fold(
                 onSuccess = { change ->
-                    savedEntries.announce(uiText(R.string.debt_payment_saved), Undo { loans.undo(change, now()).isSuccess })
+                    if (change == null) {
+                        // Answered in its notification while this was open: then there is nothing left to do
+                        savedEntries.announce(uiText(R.string.bill_answered_already))
+                    } else {
+                        savedEntries.announce(uiText(R.string.debt_payment_saved), Undo { loans.undo(change, now()).isSuccess })
+                    }
                     if (!state.isExtra) loan.standing.loan.recurringId?.let { reminderNotifier.removeBill(it) }
                     _uiState.update { it.copy(isSaving = false, isSaved = true) }
                 },

@@ -20,6 +20,9 @@ data class LoanStanding(
     val isPaidOff: Boolean get() = item.owed.signum() <= 0
     val terms: LoanTerms get() = item.terms
 
+    /** The day of the next date, also of a loan that is paid off. */
+    val nextDueDay: Long get() = LoanPlanner.dueDay(loan.firstDueDay, nextIndex)
+
     /** Null when it would never end, which can be after a correction or another rate. */
     val plan: LoanPlan? by lazy { LoanPlanner.plan(owed, terms, loan.firstDueDay, nextIndex, decimals) }
 
@@ -46,9 +49,15 @@ data class LoanStanding(
         LoanPlanner.effect(owed, terms, loan.firstDueDay, nextIndex, decimals, extraEach, extraOnce)
 
     companion object {
-        /** The [rule] counts the dates, also those that were left out. Without one the payments do. */
+        /** The [rule] counts the dates, also those that were left out. Without one it goes on after the last date that was paid. */
         fun of(item: LoanWithPayments, rule: RecurringTransaction?, decimals: Int) =
-            LoanStanding(item, rule?.nextIndex ?: item.regular.count { payment -> payment.dueDay.let { it != null && it >= item.loan.firstDueDay } }, decimals)
+            LoanStanding(item, rule?.nextIndex ?: afterLastPaid(item), decimals)
+
+        private fun afterLastPaid(item: LoanWithPayments): Int {
+            val first = item.loan.firstDueDay
+            val last = item.regular.mapNotNull { it.dueDay }.filter { it >= first }.maxOrNull() ?: return 0
+            return generateSequence(0) { it + 1 }.first { LoanPlanner.dueDay(first, it) > last }
+        }
     }
 }
 

@@ -47,6 +47,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown
 import com.youssefsolh.personalwallet.presentation.ui.common.WithCurrencyPicker
 import com.youssefsolh.personalwallet.presentation.ui.common.askBeforeLeaving
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.formatOpenly
 import com.youssefsolh.personalwallet.presentation.worth.formatDay
 import com.youssefsolh.personalwallet.presentation.worth.momentOf
@@ -256,17 +257,19 @@ private fun PreviewText(state: LoanFormUiState) {
     val unit = state.unit ?: return
     val plan = preview.plan
     val terms = preview.terms
+    // Of a new loan everything here comes of what is typed. Of a running one it comes of the debt, which is not on the form
+    fun money(amount: BigDecimal) = if (state.isEditMode) formatMoney(amount, unit) else formatOpenly(amount, unit)
     val lines = if (plan == null || terms == null) {
         listOfNotNull(preview.problem?.takeIf { state.termsError == null }?.text(state.kind)?.asString())
     } else {
         val payment = plan.steps.firstOrNull()?.total ?: return
         listOfNotNull(
-            stringResource(R.string.loan_preview_payment, formatOpenly(payment, unit)),
+            stringResource(R.string.loan_preview_payment, money(payment)),
             pluralStringResource(R.plurals.loan_preview_count, plan.steps.size, plan.steps.size),
             stringResource(R.string.loan_preview_rate, formatRateOf(terms.ratePerYear, isEstimated = true)).takeIf { terms.isRateEstimated },
-            stringResource(R.string.loan_preview_interest, formatOpenly(plan.interest, unit)).takeIf { state.kind != LoanKind.NO_INTEREST },
+            stringResource(R.string.loan_preview_interest, money(plan.interest)).takeIf { state.kind != LoanKind.NO_INTEREST },
             // A large rest at the end is agreed on for some cars, and otherwise a sign that something was mistyped
-            plan.steps.last().total.takeIf { it > payment * LARGE }?.let { stringResource(R.string.loan_preview_last, formatOpenly(it, unit)) }
+            plan.steps.last().total.takeIf { it > payment * LARGE }?.let { stringResource(R.string.loan_preview_last, money(it)) }
         )
     }
     Column(modifier = Modifier.padding(horizontal = 16.dp).semantics { liveRegion = LiveRegionMode.Polite }) {
