@@ -561,8 +561,10 @@ class OldVersionsTest {
             for (rule in rules()) {
                 suspend fun stored() = app.recurring.getById(rule.id)!!
                 suspend fun save(change: RecurringTransaction, keepSchedule: Boolean) {
-                    val times = change.times?.takeIf { stored().runsNumberOfTimes }
-                    app.saveRule.update(change.copy(startDate = change.nextDate), keepSchedule, now, times, isDateKept = true)
+                    // As the form shows them: the dates are those of the rule before the change
+                    val shown = stored()
+                    val times = shown.times?.takeIf { shown.runsNumberOfTimes }
+                    app.saveRule.update(change.copy(startDate = shown.nextDate), keepSchedule, now, times, isDateKept = true)
                         .getOrElse { throw AssertionError("${rule.id} to ${change.frequency}, paused: ${change.isPaused}", it) }
                 }
                 save(stored().copy(description = "renamed"), keepSchedule = true)
