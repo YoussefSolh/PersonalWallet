@@ -2,6 +2,8 @@ package com.youssefsolh.personalwallet.data.repository
 
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
+import com.youssefsolh.personalwallet.domain.error.DomainError
+import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.exporting.CsvStyle
 import com.youssefsolh.personalwallet.domain.exporting.ExportCell
 import com.youssefsolh.personalwallet.domain.exporting.ExportChoice
@@ -11,6 +13,7 @@ import com.youssefsolh.personalwallet.domain.exporting.ExportTarget
 import com.youssefsolh.personalwallet.domain.exporting.PlainWords
 import com.youssefsolh.personalwallet.domain.model.Budget
 import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
@@ -19,6 +22,7 @@ import com.youssefsolh.personalwallet.domain.pdf.PdfChoice
 import com.youssefsolh.personalwallet.domain.pdf.PdfReportTarget
 import com.youssefsolh.personalwallet.domain.pdf.PdfSummary
 import com.youssefsolh.personalwallet.domain.pdf.PdfTransaction
+import com.youssefsolh.personalwallet.domain.usecase.Sharing
 import com.youssefsolh.personalwallet.domain.util.BackupFormat
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
 import com.youssefsolh.personalwallet.testutil.AppWithoutScreens
@@ -88,11 +92,33 @@ class ExpenseWithoutWalletTest {
 
     @Test
     fun `changing and deleting it changes no balance`() = runBlocking<Unit> {
-        val deleted = app.deleteTransaction(dinner).getOrThrow()!!
-        assertThat(deleted.transaction.originalCurrency).isEqualTo("EUR")
-        assertWorth("Cash", app.wallets.getWalletById("w")!!.balance, "100")
-        app.maintenance.clearDeleted(now + 31L * 24 * 60 * 60 * 1000)
-        assertThat(app.rows("SELECT id FROM transactions")).isEmpty()
+        fun assertUntouched(what: String) = runBlocking {
+            assertWorth(what, app.wallets.getWalletById("w")!!.balance, "100")
+            assertThat(app.checkBalances().getOrThrow()).isEmpty()
+        }
+        // Whoever does not know about the debt that belongs to it may not do either
+        for (refused in listOf(app.deleteTransaction(dinner), app.updateTransaction(dinner, dinner.copy(amount = BigDecimal("20.00"))))) {
+            assertThat((refused.exceptionOrNull() as DomainException).error).isEqualTo(DomainError.EXPENSE_IS_SHARED)
+        }
+
+        val saved = app.sharedExpense.save(dinner, dinner.copy(amount = BigDecimal("20.00")), Sharing.PaidBy("Sam")).getOrThrow()
+        assertThat(saved.expense.originalCurrency).isEqualTo("EUR")
+        assertWorth("Worth in dollars", saved.expense.amountInDefaultCurrency, "40")
+        assertThat(saved.debts.single().debt.run { listOf(direction, amount, currency) })
+            .containsExactly(DebtDirection.BORROWED, BigDecimal("20.00"), "EUR").inOrder()
+        assertUntouched("After a change")
+
+        val deleted = app.sharedExpense.delete(saved.expense).getOrThrow()!!
+        assertThat(app.debts.getAll().first()).isEmpty()
+        assertUntouched("After deleting it")
+        app.sharedExpense.undoDelete(deleted).getOrThrow()
+        assertThat(app.transactions.getTransactionById("dinner")!!.originalCurrency).isEqualTo("EUR")
+        assertThat(app.debts.getOfExpense("dinner")).hasSize(1)
+        assertUntouched("After bringing it back")
+
+        app.sharedExpense.delete(saved.expense).getOrThrow()
+        app.maintenance.clearDeleted(System.currentTimeMillis() + 31L * 24 * 60 * 60 * 1000)
+        assertThat(app.rows("SELECT id FROM transactions") + app.rows("SELECT id FROM person_debts")).isEmpty()
     }
 
     @Test
