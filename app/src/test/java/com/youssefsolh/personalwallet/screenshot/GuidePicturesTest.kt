@@ -169,15 +169,15 @@ class GuidePicturesTest : ScreenPictures() {
     )
 
     @Test
-    @Config(qualifiers = "+h1100dp")
+    @Config(qualifiers = "+h1200dp")
     fun manual() = capture("manual") { Manual() }
 
     @Test
-    @Config(qualifiers = "+h1100dp")
+    @Config(qualifiers = "+h1200dp")
     fun manualInArabic() = captureArabic("manual") { Manual() }
 
     @Test
-    @Config(qualifiers = "+h1700dp")
+    @Config(qualifiers = "+h1950dp")
     fun manualWithLargeText() = captureLargeText("manual") { Manual() }
 
     @Test
@@ -204,15 +204,15 @@ class GuidePicturesTest : ScreenPictures() {
     fun chapterWithLargeText() = captureLargeText("manual_chapter") { Chapter(ManualChapter.BACKUP) }
 
     @Test
-    @Config(qualifiers = "+h1300dp")
+    @Config(qualifiers = "+h1100dp")
     fun chapterAboutGroups() = capture("manual_chapter_groups") { Chapter(ManualChapter.GROUPS) }
 
     @Test
-    @Config(qualifiers = "+h1300dp")
+    @Config(qualifiers = "+h1100dp")
     fun chapterAboutGroupsInArabic() = captureArabic("manual_chapter_groups") { Chapter(ManualChapter.GROUPS) }
 
     @Test
-    @Config(qualifiers = "+h1300dp")
+    @Config(qualifiers = "+h1500dp")
     fun chapterAboutPlanning() = capture("manual_chapter_planning") { Chapter(ManualChapter.PLANNING) }
 
     /** The small drawings side by side. */
