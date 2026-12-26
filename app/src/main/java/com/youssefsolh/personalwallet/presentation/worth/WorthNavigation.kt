@@ -23,8 +23,9 @@ data object WorthRoute
 @Serializable
 data class BelongingRoute(val belongingId: String)
 
+/** With a [name] and a [currency] to start with, when it was bought with a loan. */
 @Serializable
-data object AddBelongingRoute
+data class AddBelongingRoute(val name: String? = null, val currency: String? = null)
 
 @Serializable
 data class EditBelongingRoute(val belongingId: String)
@@ -33,7 +34,7 @@ fun NavGraphBuilder.worthScreens(navController: NavHostController) {
     composable<WorthRoute> { entry ->
         WorthScreen(
             onNavigateBack = { navController.from(entry) { popBackStack() } },
-            onAdd = { navController.from(entry) { navigate(AddBelongingRoute) } },
+            onAdd = { navController.from(entry) { navigate(AddBelongingRoute()) } },
             onOpen = { kind, id -> navController.from(entry) { navigate(routeOf(kind, id)) } }
         )
     }
@@ -49,8 +50,11 @@ fun NavGraphBuilder.worthScreens(navController: NavHostController) {
 
     composable<AddBelongingRoute> { entry ->
         val newCurrencyCode by entry.savedStateHandle.getStateFlow<String?>(NEW_CURRENCY, null).collectAsState()
+        val route = entry.toRoute<AddBelongingRoute>()
         BelongingFormScreen(
             onNavigateBack = { navController.from(entry) { popBackStack() } },
+            name = route.name,
+            currency = route.currency,
             onAddOwnCurrency = { navController.from(entry) { navigate(AddCurrencyRoute(isOwn = true)) } },
             newCurrencyCode = newCurrencyCode,
             onNewCurrencyUsed = { entry.savedStateHandle[NEW_CURRENCY] = null }

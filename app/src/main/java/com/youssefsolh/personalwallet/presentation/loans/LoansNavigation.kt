@@ -14,6 +14,7 @@ import androidx.navigation.toRoute
 import com.youssefsolh.personalwallet.presentation.navigation.AddCurrencyRoute
 import com.youssefsolh.personalwallet.presentation.navigation.NEW_CURRENCY
 import com.youssefsolh.personalwallet.presentation.navigation.from
+import com.youssefsolh.personalwallet.presentation.worth.AddBelongingRoute
 import kotlinx.serialization.Serializable
 
 /** Opens the loans from a transaction that belongs to one. Null where nothing can be opened. */
@@ -52,7 +53,8 @@ fun NavGraphBuilder.loanScreens(navController: NavHostController) {
             onNavigateBack = { navController.from(entry) { popBackStack() } },
             onEdit = { navController.from(entry) { navigate(EditLoanRoute(loanId)) } },
             onPay = { navController.from(entry) { navigate(PayLoanRoute(loanId)) } },
-            onPayExtra = { navController.from(entry) { navigate(PayLoanRoute(loanId, isExtra = true)) } }
+            onPayExtra = { navController.from(entry) { navigate(PayLoanRoute(loanId, isExtra = true)) } },
+            onAddThing = { name, currency -> navController.from(entry) { navigate(AddBelongingRoute(name, currency)) } }
         )
     }
 

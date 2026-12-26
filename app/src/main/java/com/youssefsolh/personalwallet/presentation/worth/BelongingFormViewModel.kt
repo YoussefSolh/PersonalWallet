@@ -64,8 +64,8 @@ class BelongingFormViewModel @Inject constructor(
     private var started = false
     private var stored: Belonging? = null
 
-    /** Loads the form for a new thing, or for [belongingId] when editing. Safe to call again. */
-    fun start(belongingId: String?) {
+    /** Loads the form for a new thing, called [name] at first, or for [belongingId] when editing. Safe to call again. */
+    fun start(belongingId: String?, name: String? = null, currencyCode: String? = null) {
         if (started) return
         started = true
         _uiState.update { it.copy(isEditMode = belongingId != null, isLoading = true) }
@@ -76,7 +76,8 @@ class BelongingFormViewModel @Inject constructor(
                 stored = thing
                 val empty = BelongingFormUiState(isEditMode = thing != null, currency = currency)
                 if (thing == null) {
-                    empty
+                    val known = currencyCode?.takeIf { code -> currency.currencies.any { it.code == code } }
+                    empty.copy(name = name.orEmpty(), currency = known?.let(currency::added) ?: currency)
                 } else {
                     empty.copy(
                         name = thing.name, kind = thing.kind, note = thing.note, unitName = thing.unit.orEmpty(),

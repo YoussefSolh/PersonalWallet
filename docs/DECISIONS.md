@@ -221,6 +221,8 @@ fine, but it should be made on purpose.
 - **What is sold gets the value zero** and keeps its past. Deleting takes it out of the past as well.
 - **The line begins where the app knows something**: a wallet with the day it was added or its first transaction, a debt with its date, a
   thing with its first value. It has the ends of the months, at today's exchange rates, so that it shows what the user did and not what currencies did.
+- **A new loan asks for what was bought with it**, on its page and only until the first payment. Without the car a loan for a car looks like
+  a loss of all that money. The line is not smoothed for it: nobody knows what the user has bought.
 - **Interest that is still to come is not owed yet**, so it is not taken off.
 
 ## Notifications

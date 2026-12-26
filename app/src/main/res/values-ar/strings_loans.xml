@@ -96,6 +96,8 @@
     <string name="error_loan_too_long">بهذه الدفعة سيستغرق السداد أكثر من مئة سنة. راجع الأرقام.</string>
     <string name="error_loan_interest_above">هذا أكثر من إجمالي المدفوع.</string>
     <string name="error_loan_day">اختر اليوم أو يومًا سابقًا.</string>
+    <string name="loan_thing_message">إذا اشتريت به شيئًا ما زال لديك، فأضفه أيضًا. وإلا فلن يُظهر «%1$s» إلا ما عليك.</string>
+    <string name="loan_thing_add">إضافة ما اشتريته</string>
     <plurals name="loan_preview_count">
         <item quantity="zero">لم تبقَ دفعات</item>
         <item quantity="one">بقيت دفعة واحدة تقريبًا</item>

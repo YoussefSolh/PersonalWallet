@@ -48,6 +48,9 @@ class BelongingFormActions(
 fun BelongingFormScreen(
     onNavigateBack: () -> Unit,
     belongingId: String? = null,
+    /** What a new one is called and which currency it is in, as far as that is known. */
+    name: String? = null,
+    currency: String? = null,
     onAddOwnCurrency: () -> Unit = {},
     /** A currency that was added on the way, to be chosen now. */
     newCurrencyCode: String? = null,
@@ -57,7 +60,7 @@ fun BelongingFormScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val hasChanges by viewModel.hasChanges.collectAsStateWithLifecycle(initialValue = false)
     val currentOnNewCurrencyUsed by rememberUpdatedState(onNewCurrencyUsed)
-    LaunchedEffect(belongingId) { viewModel.start(belongingId) }
+    LaunchedEffect(belongingId) { viewModel.start(belongingId, name, currency) }
     LaunchedEffect(newCurrencyCode, state.isLoading) {
         if (newCurrencyCode != null && !state.isLoading) {
             viewModel.onCurrencyAdded(newCurrencyCode)

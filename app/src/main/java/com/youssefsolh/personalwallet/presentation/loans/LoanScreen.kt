@@ -77,6 +77,7 @@ class LoanActions(
     val onEdit: () -> Unit = {},
     val onPay: () -> Unit = {},
     val onPayExtra: () -> Unit = {},
+    val onAddThing: () -> Unit = {},
     val onExtraEachChanged: (String) -> Unit = {},
     val onExtraOnceChanged: (String) -> Unit = {},
     val onStartCorrecting: () -> Unit = {},
@@ -91,7 +92,8 @@ class LoanActions(
 
 @Composable
 fun LoanScreen(
-    loanId: String, onNavigateBack: () -> Unit, onEdit: () -> Unit, onPay: () -> Unit, onPayExtra: () -> Unit, viewModel: LoanViewModel = hiltViewModel()
+    loanId: String, onNavigateBack: () -> Unit, onEdit: () -> Unit, onPay: () -> Unit, onPayExtra: () -> Unit,
+    onAddThing: (name: String, currency: String) -> Unit, viewModel: LoanViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.watch(loanId) }
@@ -103,6 +105,7 @@ fun LoanScreen(
             onEdit = onEdit,
             onPay = onPay,
             onPayExtra = onPayExtra,
+            onAddThing = { state.loan?.standing?.loan?.let { onAddThing(it.name, it.currency) } },
             onExtraEachChanged = viewModel::onExtraEachChanged,
             onExtraOnceChanged = viewModel::onExtraOnceChanged,
             onStartCorrecting = viewModel::startCorrecting,
@@ -150,6 +153,7 @@ fun LoanContent(state: LoanUiState, actions: LoanActions, startsWithPlan: Boolea
                 item(key = "standing") { StandingCard(loan, state.today) }
                 if (!loan.standing.isPaidOff) {
                     item(key = "pay") { PayButtons(actions) }
+                    if (state.offersThing) item(key = "thing") { ThingCard(actions.onAddThing) }
                     item(key = "plan") { PlanCard(loan, showsPlan, onShowPlan = { showsPlan = !showsPlan }) }
                     if (showsPlan) plan(loan)
                     if (loan.standing.plan != null) item(key = "more") { MoreCard(state, loan, actions) }
@@ -227,6 +231,13 @@ private fun PayButtons(actions: LoanActions) = Column(verticalArrangement = Arra
     val size = Modifier.fillMaxWidth().heightIn(min = 48.dp)
     Button(onClick = actions.onPay, modifier = size) { Text(stringResource(R.string.loan_pay)) }
     QuietButton(onClick = actions.onPayExtra, modifier = size) { Text(stringResource(R.string.loan_extra)) }
+}
+
+/** Without the car a loan for a car looks like nothing but a debt on the page about everything the user owns. */
+@Composable
+private fun ThingCard(onAdd: () -> Unit) = PartCard {
+    Note(stringResource(R.string.loan_thing_message, stringResource(R.string.worth_title)))
+    TextButton(onClick = onAdd, modifier = Modifier.align(Alignment.End)) { Text(stringResource(R.string.loan_thing_add)) }
 }
 
 /** How it goes on, if nothing changes. */

@@ -79,10 +79,16 @@ class LoanPicturesTest : ScreenPictures() {
     fun loanWithPlan() = capture("loan_plan", loan(samples.page, withPlan = true))
 
     @Test
+    fun newLoan() = capture("loan_new", loan(samples.new))
+
+    @Test
+    fun newLoanInArabic() = captureArabic("loan_new", loan(arabic.new))
+
+    @Test
     fun loanPaidOff() = capture("loan_paid_off", loan(samples.paidOff))
 
     @Test
-    fun loanCorrection() = capture("loan_correction", loan(samples.page.copy(correction = Correction("10702.19"))))
+    fun loanCorrection() = capture("loan_correction", loan(samples.page.copy(correction = Correction("10700"))))
 
     @Test
     @Config(qualifiers = "+w900dp-h700dp-land")

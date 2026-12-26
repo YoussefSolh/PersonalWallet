@@ -6,6 +6,8 @@ import com.youssefsolh.personalwallet.data.reminders.ReminderNotifier
 import com.youssefsolh.personalwallet.domain.loans.LoanProblem
 import com.youssefsolh.personalwallet.domain.loans.LoanUseCase
 import com.youssefsolh.personalwallet.domain.loans.ObserveLoansUseCase
+import com.youssefsolh.personalwallet.domain.model.Belonging
+import com.youssefsolh.personalwallet.domain.model.BelongingKind
 import com.youssefsolh.personalwallet.domain.model.DefaultCategories
 import com.youssefsolh.personalwallet.domain.model.LoanKind
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
@@ -21,6 +23,7 @@ import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.presentation.worth.CurrencyChooser
+import com.youssefsolh.personalwallet.testutil.FakeBelongingRepository
 import com.youssefsolh.personalwallet.testutil.FakeLoanRepository
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
@@ -50,6 +53,7 @@ class LoanViewModelsTest {
     private val dispatcher = StandardTestDispatcher()
     private val store = InMemoryWalletStore()
     private val loans = FakeLoanRepository()
+    private val things = FakeBelongingRepository()
     private val notifier: ReminderNotifier = mockk(relaxed = true)
     private val savedEntries = SavedEntries()
     private val updater = WalletBalanceUpdater(store.walletRepository, store.currencyRepository)
@@ -67,7 +71,7 @@ class LoanViewModelsTest {
         CurrencyChooser(AddCurrencyUseCase(store.currencyRepository, store.runner), mockk()), savedEntries
     ).apply { now = { moment } }
 
-    private fun pageViewModel() = LoanViewModel(useCase, observe, savedEntries).apply { now = { moment } }
+    private fun pageViewModel() = LoanViewModel(useCase, observe, things, savedEntries).apply { now = { moment } }
     private fun paymentViewModel(at: String = "2026-01-31T10:00") =
         LoanPaymentViewModel(useCase, observe, store.walletRepository, notifier, savedEntries).apply { now = { time.at(at) } }
 
@@ -289,6 +293,23 @@ class LoanViewModelsTest {
         assertThat(viewModel.uiState.value.isGone).isTrue()
         assertThat(undoLast()).isTrue()
         assertThat(loans.getById(id)!!.owed.toPlainString()).isEqualTo("990.50")
+    }
+
+    @Test
+    fun `what was bought with a new loan is asked for until it is there`() = runTest(dispatcher) {
+        val id = loan()
+        val viewModel = pageViewModel()
+        viewModel.watch(id)
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.offersThing).isTrue()
+        things.insert(Belonging("car", "car ", BelongingKind.CAR, "USD"))
+        advanceUntilIdle()
+        assertThat(viewModel.uiState.value.offersThing).isFalse()
+        things.update(Belonging("car", "Bike", BelongingKind.OTHER, "USD"))
+        useCase.payExtra(id, BigDecimal(1), 20_500, null, moment).getOrThrow()
+        advanceUntilIdle()
+        // Somebody who has got that far without it does not want it
+        assertThat(viewModel.uiState.value.offersThing).isFalse()
     }
 
     @Test

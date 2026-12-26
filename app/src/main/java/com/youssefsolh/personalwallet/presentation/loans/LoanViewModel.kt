@@ -11,6 +11,7 @@ import com.youssefsolh.personalwallet.domain.loans.LoanOverview
 import com.youssefsolh.personalwallet.domain.loans.LoanUseCase
 import com.youssefsolh.personalwallet.domain.loans.ObserveLoansUseCase
 import com.youssefsolh.personalwallet.domain.model.LoanPayment
+import com.youssefsolh.personalwallet.domain.repository.BelongingRepository
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
@@ -27,6 +28,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -35,6 +37,7 @@ import kotlinx.coroutines.launch
 class LoanViewModel @Inject constructor(
     private val loans: LoanUseCase,
     private val observeLoans: ObserveLoansUseCase,
+    private val belongings: BelongingRepository,
     private val savedEntries: SavedEntries
 ) : ViewModel() {
 
@@ -51,15 +54,23 @@ class LoanViewModel @Inject constructor(
         job?.cancel()
         _uiState.update { it.copy(today = LocalDays.number(now()), loadError = null) }
         job = viewModelScope.launch {
-            observeLoans()
+            combine(observeLoans(), belongings.observeAll()) { loans, things -> loans to things.map { it.belonging.name.trim().lowercase() } }
                 .catch { e ->
                     Log.w(TAG, "Loading a loan failed", e)
                     _uiState.update { it.copy(loadError = e.toUiText(R.string.loans_load_failed)) }
                 }
-                .collect { all ->
+                .collect { (all, things) ->
                     val loan = all.find { it.id == loanId }
                     // Deleted, here or by an undo: there is nothing left to show
-                    _uiState.update { if (loan == null) it.copy(isGone = true) else it.copy(loan = loan, isGone = false).withEffect() }
+                    _uiState.update {
+                        if (loan == null) {
+                            it.copy(isGone = true)
+                        } else {
+                            // Only at the beginning, and only until it is there
+                            val offersThing = loan.standing.item.payments.isEmpty() && loan.standing.loan.name.trim().lowercase() !in things
+                            it.copy(loan = loan, offersThing = offersThing, isGone = false).withEffect()
+                        }
+                    }
                 }
         }
     }
@@ -139,6 +150,8 @@ data class LoanUiState(
     val extraEach: String = "",
     val extraOnce: String = "",
     val effect: ExtraEffect? = null,
+    /** What was bought with a new loan is not among the things the user owns, as far as the app can tell. */
+    val offersThing: Boolean = false,
     val correction: Correction? = null,
     val isBusy: Boolean = false,
     /** The screen should close. */
