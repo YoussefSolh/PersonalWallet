@@ -67,6 +67,7 @@ data class PdfShare(
 )
 
 data class PdfChange(
+    /** Empty for the user's part of a bill that somebody else has paid. */
     val wallet: String,
     /** Negative for money that left the wallet. */
     val amount: BigDecimal,
