@@ -1,0 +1,10 @@
+testDebugUnitTest
+--tests
+*Loan*
+--tests
+*HiddenAmounts*
+--tests
+*Belonging*
+--tests
+*Bill*
+--continue
