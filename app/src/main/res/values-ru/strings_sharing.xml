@@ -31,7 +31,7 @@
     <string name="share_error_too_much">Доли в сумме больше, чем вся сумма.</string>
     <string name="share_error_nothing_for_me">Вам ничего не остаётся. Если вы платили только за других, добавьте это в «Долги».</string>
     <string name="share_error_paid_back">%1$s: уже возвращено %2$s. Доля не может быть меньше.</string>
-    <string name="error_shared_part_paid_back">Уже возвращено больше новой доли. Сначала удалите платёж в «Долгах».</string>
+    <string name="error_shared_part_paid_back">Уже возвращено больше новой доли. Сначала удалите платёж в разделе «Долги».</string>
     <string name="error_expense_is_shared">Этот расход разделён с друзьями. Откройте его, чтобы изменить.</string>
     <string name="share_delete_title">Удалить этот расход?</string>
     <string name="share_delete_message">Часть уже возвращена. Долги и эти платежи будут удалены вместе с расходом, а балансы кошельков станут такими, как будто ничего этого не было.</string>
@@ -45,5 +45,5 @@
     <string name="share_give_up_borrowed_message">%2$s, которые вы ещё должны (%1$s), вычитаются из вашего расхода, ведь вы их не платите. Уже возвращённое остаётся.</string>
     <string name="share_give_up_borrowed">Вычесть</string>
     <string name="share_given_up">Расход изменён</string>
-    <string name="share_wallet_delete">То, что друзья ещё должны за разделённые расходы, останется в «Долгах».</string>
+    <string name="share_wallet_delete">То, что друзья ещё должны за разделённые расходы, останется в разделе «Долги».</string>
 </resources>
