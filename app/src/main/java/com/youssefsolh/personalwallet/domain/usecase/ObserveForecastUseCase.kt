@@ -35,7 +35,8 @@ class ObserveForecastUseCase @Inject constructor(
     private val transactionRepository: TransactionRepository,
     private val getPeriods: GetPeriodsUseCase,
     private val settings: ForecastSettings,
-    private val plannedItems: PlannedItems = PlannedItems.NONE
+    private val plannedItems: PlannedItems = PlannedItems.NONE,
+    private val ruleOwner: RuleOwner = RuleOwner.None
 ) {
     @OptIn(ExperimentalCoroutinesApi::class)
     operator fun invoke(now: () -> Long = System::currentTimeMillis): Flow<Forecast> = everyDay(now)
@@ -48,7 +49,7 @@ class ObserveForecastUseCase @Inject constructor(
         combine(
             walletRepository.getAllWallets(),
             currencyRepository.getAllCurrencies(),
-            recurringRepository.getAll(),
+            ruleOwner.withPlans(recurringRepository.getAll()),
             debtRepository.getAll()
         ) { wallets, currencies, rules, debts -> ForecastSources(moment, Periods(), wallets, currencies, rules, debts) },
         transactionRepository.search(TransactionFilter(start = LocalDays.start(LocalDays.number(moment) + 1))),

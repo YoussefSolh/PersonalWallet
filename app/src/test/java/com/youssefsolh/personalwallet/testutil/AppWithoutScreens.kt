@@ -43,6 +43,7 @@ import com.youssefsolh.personalwallet.domain.loans.LoanUseCase
 import com.youssefsolh.personalwallet.domain.loans.ObserveLoansUseCase
 import com.youssefsolh.personalwallet.domain.pdf.WritePdfReportUseCase
 import com.youssefsolh.personalwallet.domain.repository.ExchangeRateSource
+import com.youssefsolh.personalwallet.domain.shortfall.ObserveShortfallsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AddCurrencyUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
@@ -80,6 +81,7 @@ import com.youssefsolh.personalwallet.domain.usecase.SavingsGoalUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SetDefaultCurrencyUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SettleDebtUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SharedExpenseUseCase
+import com.youssefsolh.personalwallet.domain.usecase.StoredTransactionOwners
 import com.youssefsolh.personalwallet.domain.usecase.SumTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UndoAddedBillUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UndoDeleteTransactionUseCase
@@ -206,14 +208,17 @@ class AppWithoutScreens(private val folder: File, val name: String = "app") : Cl
     val saveBudget = SaveBudgetUseCase(budgets)
     val deleteBudget = DeleteBudgetUseCase(budgets, runner)
     val budgetStatus = GetBudgetStatusUseCase(budgets, categories, currencies, reportAmounts, periods)
-    val listTransactions = ListTransactionsUseCase(transactions, categories, wallets, currencies, photos, debts)
+    val listTransactions = ListTransactionsUseCase(transactions, categories, wallets, currencies, photos, debts, StoredTransactionOwners(loans, circles))
     val sumTransactions = SumTransactionsUseCase(transactions, wallets, currencies)
     val payDaySettings = FakePayDaySettings()
     val observeLeft = ObserveLeftUseCase(
-        wallets, currencies, categories, recurring, debts, budgets, transactions, budgetStatus, periods, periodSettings, payDaySettings
+        wallets, currencies, categories, recurring, debts, budgets, transactions, budgetStatus, periods, periodSettings, payDaySettings,
+        ruleOwner = loanUseCase
     )
     val observeForecast =
-        ObserveForecastUseCase(wallets, currencies, recurring, debts, transactions, periods, ForecastSettingsStore(settings))
+        ObserveForecastUseCase(wallets, currencies, recurring, debts, transactions, periods, ForecastSettingsStore(settings), ruleOwner = loanUseCase)
+    val observeShortfalls =
+        ObserveShortfallsUseCase(wallets, currencies, categories, recurring, debts, transactions, dailyWork, ruleOwner = loanUseCase)
     val checkBalances = CheckBalancesUseCase(wallets, transactions, runner)
     val compare = CompareBalanceUseCase(wallets, transactions, listTransactions, sumTransactions, addTransaction, runner, debts)
     val recentlyDeleted = RecentlyDeletedUseCase(transactions, wallets, photos, listTransactions, sharedExpense, runner)
