@@ -80,6 +80,40 @@ fine, but it should be made on purpose.
 - A transfer between one's own wallets can be marked as a debt. A settled one can't be deleted
   before its settlement.
 
+## Splitting a bill with friends
+
+- **Each amount stands where it belongs, so nothing has to be counted differently.** Whoever pays 60.00 for four has an expense
+  of 15.00 and has lent 15.00 to each of the three others. These are four transactions in the same wallet, on the same day. The wallet has lost
+  60.00, reports and budgets count 15.00, and every rule for balances, card bills and debts is the one that was there before.
+- **What was paid for all is kept with the expense only to be shown**, and to fill in the form. No sum is made with it.
+- **When somebody else has paid, no wallet is involved.** The user's part is an expense without a wallet, and a debt to whoever paid. It is
+  the only kind of expense without a wallet. It counts in reports and budgets on its day, and paying it back later is no second expense.
+  A report about some wallets leaves it out.
+- **A debt names its expense** (`expenseId`), which is something else than the transaction the money was handed over with. They are made,
+  changed, deleted and brought back together.
+- **The user's part takes what rounding leaves**: 10.00 for three is 3.33 for each friend and 3.34 for the user. If somebody else has paid, that person has the
+  rest. Parts are always rounded down, so nobody ever owes more than their part. All of them together are always the total.
+- **Equally, by shares, or by amounts.** With amounts the user types what the others owe, and has the rest. A tip is part of what was paid.
+- **The user has a part, and so has everybody else.** Who only pays for others lends money, and that has a form of its own. So the
+  form does not save a part of zero, not even one that is zero only because it was rounded.
+- **One name twice is one person**, with both parts in one debt.
+- **Only the user's part is split into categories**, because only that is spent. Parts that made up the whole before are made smaller
+  in proportion.
+- **A credit card** has the whole price on its bill. **A debit card** is named by the expense and by what was lent with it.
+- **Another currency**: the debts are in the currency of the wallet that paid. If somebody else has paid, the user chooses one.
+- **Not in instalments**, because nobody could say whether the friends owe everything now or a part each month. Recurring transactions
+  have no friends either; one that was added can be split afterwards.
+- **Repeating takes the same people along**, on the form, where they can be taken out before anything is saved.
+- **A friend pays back** as with any debt: less leaves the rest open, and more than is open is refused.
+- **Changing the expense changes the debts**, also when somebody has paid back already, as long as the new part is not less than that.
+  Otherwise the payment has to be deleted first: the app can't know what became of that money, and never changes a payment.
+- **Deleting the expense deletes its debts**, and undoing brings all of it back, for 30 days. There is a question before it only when something was paid back,
+  because those payments go too.
+- **Deleting such a debt doesn't delete money that was spent.** What is still open goes to whoever has paid: a friend's
+  part becomes the user's own, and what the user doesn't have to pay back any more was no expense. What has been paid back stays. The question before it says so.
+- **Deleting the wallet leaves the debts**, because the friends still owe the money. They are ordinary debts from then on.
+- **A bank has one line of 60.00.** So a tick on the expense is a tick on what was lent with it, and an import compares the whole amount.
+
 ## A clock that may be wrong
 
 - **When the last daily work is more than 92 days ago**, nothing that recurs is added by itself
