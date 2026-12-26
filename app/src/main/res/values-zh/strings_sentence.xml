@@ -13,6 +13,7 @@
     <string name="sentence_in_future">这句话提到的日期还没到，日期没有更改。请检查。</string>
     <string name="sentence_type_unsure">这可能是收入，而表单填写的是支出。请在顶部检查。</string>
     <string name="sentence_other_currency">金额的货币是 %1$s，与钱包的货币不同。请输入金额。</string>
+    <string name="sentence_unclear_currency">无法确定金额是哪种货币。请选择钱包并输入金额。</string>
     <string name="sentence_is_transfer">这看起来是钱包之间的转账。一句话只能填写收入和支出。如需转账，请在顶部选择“%1$s”。</string>
     <string name="sentence_is_debt">这看起来是债务。一句话只能填写收入和支出。债务请在“%1$s”中添加。</string>
 

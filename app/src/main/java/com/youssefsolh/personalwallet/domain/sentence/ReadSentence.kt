@@ -55,5 +55,7 @@ data class ReadSentence(
     /** The sentence speaks of a day to come: "tomorrow". Then [day] is null. */
     val isInFuture: Boolean = false,
     /** There is a word for pay, but it is not clear whether the user got it or paid it. Then [type] is null. */
-    val isTypeUnsure: Boolean = false
+    val isTypeUnsure: Boolean = false,
+    /** The sentence names a currency, but not which of several: "3000 dinars". Then [currency] is null, and the [amount] may be in another one. */
+    val isCurrencyUnclear: Boolean = false
 )

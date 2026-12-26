@@ -254,6 +254,50 @@ class UnclearSentencesTest {
         }
     }
 
+    /** The names that several currencies share. Only the user's own say which, or the word for the country. */
+    @Test
+    fun `a name that several currencies share names none that the user has not`() {
+        val sentences = mapOf(
+            "en" to listOf("taxi 3000 dinars", "taxi 20 pounds", "taxi 20 pesos", "taxi 20 crowns", "taxi 20 francs", "taxi 20 rupees", "taxi $20"),
+            "es" to listOf("taxi 3000 dinares", "taxi 20 pesos", "taxi 20 francos"), "fr" to listOf("taxi 3000 dinars", "taxi 20 dollars"),
+            "pt" to listOf("táxi 20 pesos", "táxi 20 dólares"), "ru" to listOf("такси из аэропорта белграда 3000 динар", "такси 200 лир", "такси 20 крон", "такси 20 фунтов"),
+            "ar" to listOf("تاكسي 20 دينار", "تاكسي 20 ريال"), "id" to listOf("taksi 20 dolar"), "hi" to listOf("टैक्सी 20 डॉलर"), "bn" to listOf("ট্যাক্সি 20 ডলার"), "zh" to listOf("打车20美元", "打车$20")
+        )
+        for ((language, list) in sentences) for (sentence in list) {
+            val read = SentenceReader().read(sentence, language, context(NamedCurrency("EUR", "€")).copy(wallets = listOf(NamedWallet("home", "Main", "EUR")), defaultWalletId = "home"))
+            if (sentence == "打车20美元") {
+                assertWithMessage(sentence).that(read.run { currency to isCurrencyUnclear }).isEqualTo("USD" to false)
+            } else {
+                assertWithMessage(sentence).that(read.run { currency to isCurrencyUnclear }).isEqualTo(null to true)
+            }
+        }
+    }
+
+    @Test
+    fun `the wallet or the only one in use says which currency it is`() {
+        fun read(sentence: String, default: String, vararg codes: String, added: List<String> = emptyList()) = SentenceReader().read(
+            sentence, "en",
+            SentenceContext(
+                now = SentenceCheck.NOW, wallets = codes.map { NamedWallet(it, "My ${it.lowercase()}", it) }, defaultWalletId = default,
+                currencies = (codes.toList() + added).distinct().map { NamedCurrency(it, it) }
+            )
+        ).run { currency to isCurrencyUnclear }
+
+        // The wallet on the form, the only one there is, and the only currency that is added without a wallet
+        assertThat(read("taxi 20 dollars", "CAD", "CAD", "USD")).isEqualTo("CAD" to false)
+        assertThat(read("taxi 20 dollars", "EUR", "EUR", "AUD")).isEqualTo("AUD" to false)
+        assertThat(read("taxi 20 dinars", "EUR", "EUR", added = listOf("RSD"))).isEqualTo("RSD" to false)
+        // The wallet that is named comes before the one on the form
+        assertThat(read("taxi 20 dollars with my usd", "CAD", "CAD", "USD")).isEqualTo("USD" to false)
+        // Two of them, and nothing says which
+        assertThat(read("taxi 20 dollars", "EUR", "EUR", "CAD", "USD")).isEqualTo(null to true)
+        assertThat(read("taxi 20 dinars", "EUR", "EUR", added = listOf("RSD", "KWD"))).isEqualTo(null to true)
+        // The words say it, and so does a name that only one currency has
+        assertThat(read("taxi 20 kuwaiti dinars", "EUR", "EUR")).isEqualTo("KWD" to false)
+        assertThat(read("taxi 20 euros", "USD", "USD")).isEqualTo("EUR" to false)
+        assertThat(read("taxi 20", "EUR", "EUR", "CAD", "USD")).isEqualTo(null to false)
+    }
+
     @Test
     fun `names of foreign currencies leave the description`() {
         val sentences = mapOf(
@@ -338,7 +382,7 @@ class UnclearSentencesTest {
     fun `no text makes the reader stumble`() {
         val random = Random(7)
         val signs = listOf("5", "12", "3.50", "1,200", "0", "00", "999999999", "2026", ".5", ",9", "1 000", "$", "€", "#", "-", "/", ":", "x", "%", "+", "(", "٣", "५", "'", "½", "😀", "\uD83D", "\u200F", "\u0301")
-        for (language in LANGUAGES_WITH_WORDS) {
+        for (language in SentenceWords.offered) {
             val words = SentenceWords.of(language)!!
             val lists = with(words) {
                 listOf(numbers, numberJoins, fractionsAfter, fractionsBefore, dayWords, afterAgo, beforeAgo, dayNumbers, smallCoins, pointWords, countedThings, sharedBy, settling, tomorrow, more, or, times, wages, received) +

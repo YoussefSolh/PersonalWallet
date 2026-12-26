@@ -1,8 +1,8 @@
 package com.youssefsolh.personalwallet.domain.sentence
 
 /**
- * Currencies that share a name or a sign. Which of them is meant: the one of the wallet, else one
- * that is in use in the app, else the first.
+ * Currencies that share a name or a sign. Which of them is meant: the one of the wallet, else the only one
+ * that is in use in the app, else nobody can tell.
  */
 internal object CurrencyFamilies {
 
@@ -52,6 +52,9 @@ internal object CurrencyFamilies {
         // Names that are the same in all languages with Latin letters
         "zloty" to "PLN", "zlotys" to "PLN", "zlotych" to "PLN", "baht" to "THB", "naira" to "NGN", "forint" to "HUF", "forints" to "HUF"
     )
+
+    /** Of these 4 buy nothing. A number up to that is how many beside a price, whatever stands behind it: "в пекарне 2 слойки 285". */
+    val withoutSmallPrices = setOf("RUB", "KZT", "AMD", "UZS", "KGS")
 
     /** The codes that [name] can stand for: those of a family, or the code itself. */
     fun codesOf(name: String): List<String> = families[name] ?: listOf(name)

@@ -13,6 +13,7 @@
     <string name="sentence_in_future">Kalimatnya menyebut hari yang belum tiba. Tanggal tidak diubah. Silakan periksa.</string>
     <string name="sentence_type_unsure">Ini mungkin pemasukan. Formulir ini untuk pengeluaran. Silakan periksa di atas.</string>
     <string name="sentence_other_currency">Jumlahnya dalam %1$s, tetapi mata uang dompet berbeda. Silakan masukkan jumlahnya.</string>
+    <string name="sentence_unclear_currency">Mata uang jumlah ini belum jelas. Silakan pilih dompet dan masukkan jumlahnya.</string>
     <string name="sentence_is_transfer">Ini sepertinya transfer antar dompet. Kalimat hanya bisa mengisi pemasukan dan pengeluaran. Untuk transfer, pilih “%1$s” di atas.</string>
     <string name="sentence_is_debt">Ini sepertinya utang. Kalimat hanya bisa mengisi pemasukan dan pengeluaran. Utang ditambahkan di “%1$s”.</string>
 

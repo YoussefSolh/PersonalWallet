@@ -10,7 +10,7 @@ import org.junit.Test
 /** The names of the built-in categories, as the app writes them, in every language that has words. */
 class CategoryNamesTest {
 
-    private val folders = LANGUAGES_WITH_WORDS.associateWith { language ->
+    private val folders = SentenceWords.offered.associateWith { language ->
         when (language) {
             "en" -> "values"
             "id" -> "values-in"

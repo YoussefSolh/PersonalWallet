@@ -33,8 +33,8 @@ enum class WhatsNew(val version: String, @ArrayRes val points: Int) {
     companion object {
         val newest: WhatsNew get() = entries.first()
 
-        /** The entries for a phone in [language]. What the app does not offer in it is no news there. */
-        fun shownIn(language: String): List<WhatsNew> = entries.filter { it != V0_5_0 || SentenceWords.isOffered(language) }
+        /** The entries for a phone in [language]. What a version did not offer in it is no news there: Russian sentences came later. */
+        fun shownIn(language: String): List<WhatsNew> = entries.filter { it != V0_5_0 || SentenceWords.isOffered(language) && language != "ru" }
     }
 }
 

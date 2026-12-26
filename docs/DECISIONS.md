@@ -346,7 +346,7 @@ fine, but it should be made on purpose.
   each. A language is offered only when it reaches the goal on sentences that the author of the rules has not
   seen: at least 95 percent of the amounts right and no more than 1 percent wrong. `SentenceWords.offered` is
   that list; in any other language the button is not there.
-- **Three exams have judged the rules**, each with new sentences that their author had not seen. They are tests since
+- **Four exams have judged the rules**, each with new sentences that their author had not seen. They are tests since
   then (`SentenceExamTest`), so they only show that nothing gets worse. A later version takes new ones.
   - The first at commit 89eb9aa, 200 sentences in each of ten languages: 1,983 amounts right, 11 empty, 6 wrong. All passed.
   - The second at c34aeac, 60 in each, most of them with several numbers, because two bare numbers now leave the
@@ -355,10 +355,24 @@ fine, but it should be made on purpose.
   - Since then two bare numbers stay empty more often, by decision. Of the 60 amounts for each language of the second exam 51
     to 56 are right (56 to 59 before), and of the third 55 for Indonesian (56 before). None is wrong. The limits for right
     amounts in the tests went down with that, those for wrong ones and for ordinary sentences did not.
+  - The fourth at 4c3897f, for Russian alone: 300 ordinary sentences and 60 with several numbers. Two authors wrote it who had seen
+    neither the rules nor the practice sentences. What counts was fixed before: of the ordinary ones at least 95 percent right
+    and at most 1 percent wrong, of the others at most 2 wrong. An amount in a currency the user has no wallet for may be read or
+    left empty. Result: 292 right, 8 empty, none wrong; without those 23 in another currency 269 of 277, 97 percent. Of the 60
+    with several numbers 27 right, 32 empty, 1 wrong. Four of the ordinary ones happen to be practice sentences as well.
   - About 40 fresh sentences in each of five languages came from a review of commit 19edb9d. They are in the tests too.
-- **Russian is not offered yet.** Its words and exams stay, and a new exam decides. What still goes wrong: two purchases
-  joined by "and", the price of one piece when "each" follows the number of pieces, the abbreviation for watt, which
-  is also the one for Tuesday, and a space between thousands in some places.
+- **Russian took four exams, and is offered since the last one.** What is special about it:
+  - The form of a Russian word says how many there are. "Свечи" goes with 2, 3 and 4, so in "цветы 500 свечи 200" the 500
+    counts nothing and there are two prices, while "пирожков" can only be counted. Words that merely end like that are listed.
+  - "Вт" is a watt behind something electrical, right behind the digits, or with another number behind it. Else it is a Tuesday.
+  - A space separates thousands wherever a Russian speaker lives. "Каждый" in front of a number makes it the price of one.
+  - Nothing costs up to 4 roubles, so beside a price fifty times as large such a number is how many (`withoutSmallPrices`).
+  - Left empty on purpose: "полторы" and "две с половиной" without "тысячи", "пару тысяч", "больше 500", old and new prices,
+    and what was handed over. In the fourth exam that and "на руки 78 300", "с меня 1200" or a first instalment were most of the
+    empty ones. Of the ordinary ones it was a number that is a name: "автобус 77, проезд 45", "чехол на айфон 15" behind the price.
+  - Known to be wrong: "обои 6 рулонов по 1390 плюс клей 450 всего на кассе 8790" gives 450, because words stand between the total
+    and its amount. The rules for amounts stay as they were judged; whoever changes them needs a new exam.
+  - `sentences/practice/ru.txt` is practice by the author of the rules (`RussianPracticeTest`). It is no exam.
 - **The sentence fills in the form and saves nothing.** The app says what it has understood, and one tap brings
   back the form and the sentence, until something else is changed.
 - **A transfer or a debt is named, not guessed.** Both need two sides, and a form of their own asks for them.
@@ -368,6 +382,9 @@ fine, but it should be made on purpose.
 - **Pay is income only when the sentence is about nothing else** but usual words such as "monthly" or "Christmas".
   "Maid salary 200" stays an expense, and the form asks for a look at the type.
 - **A day to come is named, not taken.** What was paid was paid already, so the form says that the date needs a look.
+- **A name that several currencies share names none of them by itself**: dinars, dollars, pounds, pesos, "$". It is the currency of
+  the wallet that was named or is on the form, else the only one of them that the user has, else what a word such as "Kuwaiti"
+  says. Otherwise the amount stays empty, and the app says that the currency is not clear. This is the same for all languages.
 - **"5 euros" chooses a wallet in euros** when the sentence names none. Without one the amount stays empty: the
   same number in another currency is another amount.
 - **The app does not listen.** The speech key of the keyboard types into the field like any other. A recogniser

@@ -32,6 +32,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
@@ -241,9 +242,19 @@ class EntryFormTest {
 
     @Test
     @Config(qualifiers = "ru")
-    fun `there is no sentence in a language that has not reached the goal`() {
+    fun `a Russian sentence fills in the form`() {
         open()
-        button(R.string.sentence_open).assertDoesNotExist()
+        button(R.string.sentence_open).performClick()
+        sentence.performTextInput("вчера купил 2 билета за 640 рублей")
+        fillIn()
+        assertThat(viewModel.uiState.value.description).isEqualTo("2 билета")
+        // The wallet is in dollars, and roubles must not pass for them
+        assertThat(viewModel.uiState.value.amount).isEmpty()
+        button(R.string.action_undo).performClick()
+        rule.waitForIdle()
+        sentence.performTextReplacement("такси 640 вчера")
+        fillIn()
+        assertThat(viewModel.uiState.value.run { amount to description }).isEqualTo("640.00" to "такси")
     }
 
     @Test

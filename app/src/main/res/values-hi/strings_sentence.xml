@@ -13,6 +13,7 @@
     <string name="sentence_in_future">वाक्य में आने वाले दिन की बात है। तारीख नहीं बदली गई। कृपया उसे जाँच लें।</string>
     <string name="sentence_type_unsure">यह आय हो सकती है। फ़ॉर्म खर्च के लिए है। कृपया ऊपर जाँच लें।</string>
     <string name="sentence_other_currency">रकम %1$s में है, लेकिन वॉलेट की मुद्रा अलग है। कृपया रकम लिखें।</string>
+    <string name="sentence_unclear_currency">यह साफ़ नहीं है कि रकम किस मुद्रा में है। कृपया वॉलेट चुनें और रकम लिखें।</string>
     <string name="sentence_is_transfer">यह वॉलेट के बीच ट्रांसफ़र लगता है। वाक्य से केवल आय और खर्च भरे जा सकते हैं। ट्रांसफ़र के लिए ऊपर “%1$s” चुनें।</string>
     <string name="sentence_is_debt">यह उधार लगता है। वाक्य से केवल आय और खर्च भरे जा सकते हैं। उधार “%1$s” में जोड़े जाते हैं।</string>
 

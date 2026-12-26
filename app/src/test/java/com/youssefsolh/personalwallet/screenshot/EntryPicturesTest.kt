@@ -8,7 +8,9 @@ import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionActio
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddTransactionContent
 import com.youssefsolh.personalwallet.presentation.ui.screen.CategoryListContent
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionUiState
+import java.util.Locale
 import org.junit.Test
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 /** The form of a transaction in its different states, the page with all categories, and the list of categories. */
@@ -79,6 +81,24 @@ class EntryPicturesTest : ScreenPictures() {
 
     @Test
     fun sentenceAboutATransfer() = capture("entry_sentence_transfer") { Form(EntrySampleData.sentenceAboutTransfer) }
+
+    private fun captureRussian(name: String, content: @Composable () -> Unit) {
+        RuntimeEnvironment.setQualifiers("+ru")
+        Locale.setDefault(Locale.forLanguageTag("ru"))
+        capture("${name}_ru", content)
+    }
+
+    @Test
+    fun sentenceInRussian() = captureRussian("entry_sentence") { Form(EntrySampleData.russianSentence) }
+
+    @Test
+    fun sentenceOfferedInRussian() = captureRussian("entry_suggestions") { Form(EntrySampleData.withSuggestions) }
+
+    @Test
+    fun sentenceUnderstoodInRussian() = captureRussian("entry_sentence_understood") { Form(EntrySampleData.russianUnderstood) }
+
+    @Test
+    fun sentenceWithAnUnclearCurrency() = captureRussian("entry_sentence_currency") { Form(EntrySampleData.unclearCurrency) }
 
     @Test
     fun typing() = capture("entry_typing") { Form(EntrySampleData.typing) }
