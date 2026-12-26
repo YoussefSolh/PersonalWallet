@@ -156,7 +156,9 @@ locked one ends in `.backup`, and `.unfinished` is what an interrupted backup ha
 ## The records
 
 One JSON object in UTF-8 with a list for each kind of record: `wallets`, `transactions`, `categories`, `currencies`,
-`budgets`, `recurring`, `personDebts`, `debtPayments`, `attachments` and `debitCards`, and one object, `reminders`. `version` is the version of the records, which
+`budgets`, `recurring`, `personDebts`, `debtPayments`, `attachments`, `debitCards`, `circles`, `circleMembers`, `circlePayments`,
+`loans`, `loanPayments`, `belongings` and `belongingValues`, and one object, `reminders`. The seven from `circles` on are there since
+version 8, and missing in older backups. `version` is the version of the records, which
 has nothing to do with that of the lock, and `timestamp` the time of the backup.
 
 - Amounts and rates are texts such as `"12.50"`, so that no program rounds them.
@@ -177,6 +179,16 @@ has nothing to do with that of the lock, and `timestamp` the time of the backup.
   settings can be missing or unreadable: then a phone keeps its own. The times are minutes since midnight by the clock on the wall.
   `cardReminders` is JSON in a text, for all credit cards. A wallet has a field of the same name when that card has a plan of
   its own.
-- One in `recurring` with `isSubscription` is a subscription. `trialEndsOn`, the last day that costs nothing, and `amountChangedOn`, the
-  first day on which it costs its `amount` instead of `previousAmount`, are days counted from 1 January 1970.
+- A transaction with a `sharedTotal` is a bill that was shared with friends. Its `amount` is only the user's own part, and `sharedTotal`
+  what was paid for all. The debts that came from it name it in `expenseId`. One without a wallet was paid by somebody else, and its
+  currency is in `originalCurrency`.
+- In `recurring`, `isSubscription` marks what the user calls a subscription, `trialEndsOn` is the last day that costs nothing, and
+  `previousAmount` what it cost before `amountChangedOn`, the first day on which it costs its `amount`.
+- `circles` are groups in which everybody pays `contribution` in each round, and one place gets all of it. `circleMembers` has one
+  record for each share, with the round in which it gets the money as its `place`, and `isMe` for the user's own. `circlePayments`
+  says what a share has paid or got.
+- `loans` begin with `owedAtStart` on the day `startedOn`. What is left is that, less `principal` and `extra` of all its `loanPayments`.
+- A record in `belongings` was worth `value` on the `day` of its `belongingValues`, and that much until the next one.
+- A payment for a circle or a loan can name its transactions. The money is in the transactions, so don't count it twice.
+- `checkedUntil` in a wallet, and every other field in this list that is about a day, is a number of days since 1 January 1970.
 - A program should skip what it does not know. Newer versions of the app add to the records.

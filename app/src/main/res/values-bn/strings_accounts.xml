@@ -81,7 +81,7 @@
     <string name="export_column_account_type">ওয়ালেটের ধরন</string>
     <string name="export_column_everyday">দৈনন্দিন খরচের টাকা</string>
     <string name="export_column_low_balance">কম ব্যালেন্সের সীমা</string>
-    <string name="export_column_interest_rate">বছরে সুদের হার, শতাংশে</string>
+    <string name="export_column_interest_rate">বছরে সুদের হার (শতাংশে)</string>
     <string name="help_debit_card_question">আমার ডেবিট কার্ড কোথায় রাখব?</string>
     <string name="help_debit_card_answer">আপনার ব্যাংক অ্যাকাউন্ট খুলে মেনু থেকে “%1$s” বেছে নিন। কার্ডের নিজের কোনো টাকা নেই: এটি দিয়ে যা দেন তা সঙ্গে সঙ্গে অ্যাকাউন্ট থেকে যায়, আর লেনদেনে কার্ডটি মনে রাখা হয়। খরচ লেখার সময় কার্ডটি অ্যাকাউন্টের নিচে থাকে। নগদ তোলা মানে অ্যাকাউন্ট থেকে নগদে ট্রান্সফার। আগে কার্ডের জন্য ওয়ালেট বানিয়ে থাকলে, সেই ওয়ালেটের মেনুতে “%2$s” আছে।</string>
     <string name="help_savings_question">সঞ্চয়ী অ্যাকাউন্টের জন্য অ্যাপ কী করে?</string>

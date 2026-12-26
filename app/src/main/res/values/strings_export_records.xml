@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Export: tables, columns and words for savings circles, loans, belongings, subscriptions and shared bills.
+     No comma, semicolon or quotation mark in them. Of a circle: a member has one share or half of one, and a place in the order. -->
+<resources>
+    <string name="export_table_circles">Savings circles</string>
+    <string name="export_table_circle_shares">Shares in savings circles</string>
+    <string name="export_table_circle_payments">Payments in savings circles</string>
+    <string name="export_table_loans">Loans</string>
+    <string name="export_table_loan_payments">Loan payments</string>
+    <string name="export_table_belongings">Belongings</string>
+    <string name="export_table_belonging_values">Values of belongings</string>
+    <string name="export_column_circle">Savings circle</string>
+    <string name="export_column_contribution">One share per round</string>
+    <string name="export_column_rounds">Number of rounds</string>
+    <string name="export_column_paid_in">You paid in</string>
+    <string name="export_column_received">You received</string>
+    <string name="export_column_is_me">Your own</string>
+    <string name="export_column_place">Place</string>
+    <string name="export_column_half">Half a share</string>
+    <string name="export_column_round">Round</string>
+    <string name="export_column_loan">Loan</string>
+    <string name="export_column_lender">Lender</string>
+    <string name="export_column_borrowed">Amount borrowed</string>
+    <string name="export_column_owed_at_start">Owed at the start</string>
+    <string name="export_column_payment">Payment</string>
+    <string name="export_column_payment_count">Number of payments</string>
+    <string name="export_column_first_payment">First payment</string>
+    <string name="export_column_principal">Paid off</string>
+    <string name="export_column_interest">Interest</string>
+    <string name="export_column_extra">Paid extra</string>
+    <string name="export_column_correction">Correction</string>
+    <string name="export_column_belonging">Belonging</string>
+    <string name="export_column_quantity">Quantity</string>
+    <string name="export_column_unit">Unit</string>
+    <string name="export_column_value">Value</string>
+    <string name="export_column_subscription">Subscription</string>
+    <string name="export_column_trial_until">Free until</string>
+    <string name="export_column_previous_price">Price before</string>
+    <string name="export_column_price_since">Price since</string>
+    <string name="export_column_paid_for_all">Paid for everyone</string>
+    <string name="export_column_checked_until">Compared with the bank up to</string>
+    <string name="export_loan_equal_payments">Equal payments</string>
+    <string name="export_loan_equal_principal">Payments that get smaller</string>
+    <string name="export_loan_no_interest">Without interest</string>
+    <string name="export_belonging_gold">Gold</string>
+    <string name="export_belonging_car">Car</string>
+    <string name="export_belonging_property">Property</string>
+    <string name="export_belonging_investment">Investment</string>
+</resources>

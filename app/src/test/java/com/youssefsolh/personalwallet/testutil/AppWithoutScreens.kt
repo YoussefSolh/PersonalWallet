@@ -117,7 +117,7 @@ class AppWithoutScreens(private val folder: File, val name: String = "app") : Cl
 
     val userData = UserDataRepositoryImpl(
         database.walletDao(), database.transactionDao(), database.categoryDao(), database.currencyDao(), database.budgetDao(),
-        database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), database.debitCardDao(), database.ownerDao()
+        database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), database.debitCardDao(), database.savingsCircleDao(), database.loanDao(), database.belongingDao(), database.ownerDao()
     )
     val owner = DataOwner(
         settings, File(folder, name).apply { mkdirs() }, FormerAccounts(context, settings, userData, database)
@@ -140,7 +140,7 @@ class AppWithoutScreens(private val folder: File, val name: String = "app") : Cl
     val lastImport = LastImportStoreImpl(settings, owner, FakeKeyVault())
     val backups = BackupRepositoryImpl(
         database.walletDao(), database.transactionDao(), database.categoryDao(), database.currencyDao(), database.budgetDao(),
-        database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), database.debitCardDao(), userData, mockk(), mockk(), owner,
+        database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), database.debitCardDao(), database.savingsCircleDao(), database.loanDao(), database.belongingDao(), userData, mockk(), mockk(), owner,
         runner, preferences, reminders
     )
     val debitCardRepository = DebitCardRepositoryImpl(database.debitCardDao(), owner)
@@ -212,7 +212,7 @@ class AppWithoutScreens(private val folder: File, val name: String = "app") : Cl
     val exportWords = TranslatedExportWords(context)
     val exportRepository = ExportRepositoryImpl(database.exportDao(), database.attachmentDao(), owner)
     val exportEverything = ExportEverythingUseCase(
-        exportRepository, categories, currencies, budgets, recurring, debts, photos, debitCardRepository,
+        exportRepository, categories, currencies, budgets, recurring, debts, photos, debitCardRepository, circles, loans, belongings,
         runner
     )
 

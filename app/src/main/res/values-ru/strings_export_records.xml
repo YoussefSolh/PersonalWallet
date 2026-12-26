@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="export_table_circles">Группы накоплений</string>
+    <string name="export_table_circle_shares">Доли в группах накоплений</string>
+    <string name="export_table_circle_payments">Платежи в группах накоплений</string>
+    <string name="export_table_loans">Кредиты</string>
+    <string name="export_table_loan_payments">Платежи по кредитам</string>
+    <string name="export_table_belongings">Имущество</string>
+    <string name="export_table_belonging_values">Стоимость имущества</string>
+    <string name="export_column_circle">Группа накоплений</string>
+    <string name="export_column_contribution">Одна доля за раунд</string>
+    <string name="export_column_rounds">Число раундов</string>
+    <string name="export_column_paid_in">Вы внесли</string>
+    <string name="export_column_received">Вы получили</string>
+    <string name="export_column_is_me">Ваша доля</string>
+    <string name="export_column_place">Очередь</string>
+    <string name="export_column_half">Половина доли</string>
+    <string name="export_column_round">Раунд</string>
+    <string name="export_column_loan">Кредит</string>
+    <string name="export_column_lender">Кто выдал</string>
+    <string name="export_column_borrowed">Сумма кредита</string>
+    <string name="export_column_owed_at_start">Долг в начале</string>
+    <string name="export_column_payment">Платёж</string>
+    <string name="export_column_payment_count">Число платежей</string>
+    <string name="export_column_first_payment">Первый платёж</string>
+    <string name="export_column_principal">Погашено</string>
+    <string name="export_column_interest">Проценты</string>
+    <string name="export_column_extra">Внесено сверх плана</string>
+    <string name="export_column_correction">Исправление</string>
+    <string name="export_column_belonging">Предмет</string>
+    <string name="export_column_quantity">Количество</string>
+    <string name="export_column_unit">Единица</string>
+    <string name="export_column_value">Стоимость</string>
+    <string name="export_column_subscription">Подписка</string>
+    <string name="export_column_trial_until">Бесплатно до</string>
+    <string name="export_column_previous_price">Прежняя цена</string>
+    <string name="export_column_price_since">Цена с</string>
+    <string name="export_column_paid_for_all">Заплачено за всех</string>
+    <string name="export_column_checked_until">Сверено с банком до</string>
+    <string name="export_loan_equal_payments">Равные платежи</string>
+    <string name="export_loan_equal_principal">Уменьшающиеся платежи</string>
+    <string name="export_loan_no_interest">Без процентов</string>
+    <string name="export_belonging_gold">Золото</string>
+    <string name="export_belonging_car">Машина</string>
+    <string name="export_belonging_property">Недвижимость</string>
+    <string name="export_belonging_investment">Вложения</string>
+</resources>

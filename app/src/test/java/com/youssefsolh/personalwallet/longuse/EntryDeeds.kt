@@ -173,7 +173,7 @@ private suspend fun Person.requireFeeOf(entryId: String, amount: BigDecimal?) {
 suspend fun Person.changeEntry() {
     // What a transfer has cost is changed with the transfer
     suspend fun choices() = books().let { books ->
-        books.entries.filterNot { it.text("categoryId") in SystemCategories.personDebtIds || books.isFee(it) }
+        books.entries.filterNot { it.text("categoryId") in SystemCategories.bookedElsewhereIds || books.isFee(it) || books.isInterest(it) }
     }
     val row = pickOrMake(::choices) { write(TransactionType.EXPENSE) } ?: return
     val books = books()
@@ -320,6 +320,8 @@ suspend fun Person.deleteEntry() {
     val refusal = when {
         row.isSet("debtSettled") -> DomainError.DEBT_SETTLED_CANNOT_DELETE
         row.text("categoryId") in SystemCategories.personDebtIds -> DomainError.TRANSACTION_BELONGS_TO_DEBT
+        row.text("categoryId") in SystemCategories.circleIds -> DomainError.TRANSACTION_BELONGS_TO_CIRCLE
+        row.text("categoryId") in SystemCategories.loanIds || books.isInterest(row) -> DomainError.TRANSACTION_BELONGS_TO_LOAN
         else -> null
     }
     // What a transfer has cost goes with it

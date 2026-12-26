@@ -17,7 +17,14 @@ fun BackupData.withoutIds(): List<String> {
     transactions.forEach { names[it.id] = "[entry ${it.createdAt} ${it.amount} ${it.description}]" }
     personDebts.forEach { names[it.id] = "[debt ${it.createdAt} ${it.person}]" }
     debitCards.forEach { names[it.id] = "[debit card ${it.createdAt} ${it.name}]" }
+    recurring.forEach { names[it.id] = "[rule ${it.createdAt} ${it.amount} ${it.description}]" }
+    circles.forEach { names[it.id] = "[circle ${it.createdAt} ${it.name}]" }
+    circleMembers.forEach { names[it.id] = "[share ${it.createdAt} ${it.name} ${it.place}]" }
+    loans.forEach { names[it.id] = "[loan ${it.createdAt} ${it.name}]" }
+    belongings.forEach { names[it.id] = "[belonging ${it.createdAt} ${it.name}]" }
     fun name(id: String?): String = names[id] ?: "[$id]"
+    /** Nothing at all where the record is gone: a restore leaves such a link out. */
+    fun link(id: String?): String = names[id].orEmpty()
     fun main(category: Category): String = name(category.parentId?.takeIf { it in categoriesById })
 
     return (
@@ -36,10 +43,25 @@ fun BackupData.withoutIds(): List<String> {
                 it.copy(id = "", categoryId = "", fromWalletId = null, toWalletId = null, debitCardId = null).toString() +
                     listOf(it.categoryId, it.fromWalletId, it.toWalletId, it.debitCardId).map(::name)
             } +
-            personDebts.map { it.copy(id = "", transactionId = null).toString() + name(it.transactionId) } +
+            personDebts.map { it.copy(id = "", transactionId = null, expenseId = null).toString() + name(it.transactionId) + link(it.expenseId) } +
             debtPayments.map { it.copy(id = "", debtId = "", transactionId = null).toString() + name(it.debtId) + name(it.transactionId) } +
             attachments.map { it.copy(id = "", recordId = "").toString() + name(it.recordId) } +
-            debitCards.map { it.copy(id = "", walletId = "").toString() + name(it.walletId) }
+            debitCards.map { it.copy(id = "", walletId = "").toString() + name(it.walletId) } +
+            circles.map { it.copy(id = "", walletId = null).toString() + link(it.walletId) } +
+            circleMembers.map { it.copy(id = "", circleId = "").toString() + name(it.circleId) } +
+            circlePayments.map {
+                it.copy(id = "", circleId = "", memberId = "", transactionId = null).toString() + name(it.circleId) + name(it.memberId) + link(it.transactionId)
+            } +
+            loans.map {
+                it.copy(id = "", walletId = null, recurringId = null, receivedTransactionId = null).toString() +
+                    listOf(it.walletId, it.recurringId, it.receivedTransactionId).map(::link)
+            } +
+            loanPayments.map {
+                it.copy(id = "", loanId = "", transactionId = null, interestTransactionId = null).toString() + name(it.loanId) +
+                    link(it.transactionId) + link(it.interestTransactionId)
+            } +
+            belongings.map { it.copy(id = "").toString() } +
+            belongingValues.map { it.copy(id = "", belongingId = "").toString() + name(it.belongingId) }
         ).sorted()
 }
 

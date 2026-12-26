@@ -31,11 +31,14 @@ interface CurrencyDao {
     @Query("DELETE FROM currencies")
     suspend fun deleteAll()
 
-    /** Wallets, budgets and debts with people that are in this currency. */
+    /** Wallets, budgets, debts with people, savings circles, loans and belongings that are in this currency. */
     @Query("""
         SELECT (SELECT COUNT(*) FROM wallets WHERE currency = :code AND isDeleted = 0)
             + (SELECT COUNT(*) FROM budgets WHERE currency = :code)
             + (SELECT COUNT(*) FROM person_debts WHERE currency = :code AND isDeleted = 0)
+            + (SELECT COUNT(*) FROM savings_circles WHERE currency = :code AND isDeleted = 0)
+            + (SELECT COUNT(*) FROM loans WHERE currency = :code AND isDeleted = 0)
+            + (SELECT COUNT(*) FROM belongings WHERE currency = :code AND isDeleted = 0)
     """)
     suspend fun countUsesOfCurrency(code: String): Int
 }
