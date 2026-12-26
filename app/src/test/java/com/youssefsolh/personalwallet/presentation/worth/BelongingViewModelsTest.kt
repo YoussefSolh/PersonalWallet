@@ -91,6 +91,17 @@ class BelongingViewModelsTest {
     }
 
     @Test
+    fun `what was bought with a loan starts with its name and currency`() = runTest(dispatcher) {
+        store.addCurrency("EUR", "0.5")
+        val form = form()
+        form.start(null, "Car", "EUR")
+        advanceUntilIdle()
+        assertThat(form.uiState.value.name).isEqualTo("Car")
+        assertThat(form.uiState.value.currency.code).isEqualTo("EUR")
+        assertThat(form.hasChanges.first()).isFalse()
+    }
+
+    @Test
     fun `editing leaves the values alone`() = runTest(dispatcher) {
         add()
         val before = all().single()

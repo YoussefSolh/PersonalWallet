@@ -122,6 +122,9 @@
     <string name="error_loan_too_long">With this payment it would take more than a hundred years. Check the numbers.</string>
     <string name="error_loan_interest_above">This is more than was paid altogether.</string>
     <string name="error_loan_day">Choose today or an earlier day.</string>
+    <!-- On the page of a new loan. %1$s: the name of the page "Everything you own" -->
+    <string name="loan_thing_message">If you bought something with it that you still have, add it too. Otherwise “%1$s” only shows what you owe.</string>
+    <string name="loan_thing_add">Add what you bought</string>
     <!-- About so many payments are left -->
     <plurals name="loan_preview_count">
         <item quantity="one">About %1$d payment left</item>

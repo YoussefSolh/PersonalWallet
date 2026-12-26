@@ -96,6 +96,8 @@
     <string name="error_loan_too_long">এই কিস্তিতে একশ বছরের বেশি লাগবে। সংখ্যাগুলো দেখে নিন।</string>
     <string name="error_loan_interest_above">এটি মোট দেওয়া টাকার চেয়ে বেশি।</string>
     <string name="error_loan_day">আজ বা তার আগের কোনো দিন বাছুন।</string>
+    <string name="loan_thing_message">এটি দিয়ে কেনা কিছু যদি এখনো আপনার থাকে, সেটিও যোগ করুন। নইলে “%1$s” পাতায় শুধু আপনার দেনা দেখা যাবে।</string>
+    <string name="loan_thing_add">যা কিনেছেন তা যোগ করুন</string>
     <plurals name="loan_preview_count">
         <item quantity="one">প্রায় %1$dটি কিস্তি বাকি</item>
         <item quantity="other">প্রায় %1$dটি কিস্তি বাকি</item>

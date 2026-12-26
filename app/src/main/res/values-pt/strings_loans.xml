@@ -96,6 +96,8 @@
     <string name="error_loan_too_long">Com esta parcela levaria mais de cem anos. Confira os números.</string>
     <string name="error_loan_interest_above">É mais do que o total pago.</string>
     <string name="error_loan_day">Escolha hoje ou um dia anterior.</string>
+    <string name="loan_thing_message">Se você comprou com ele algo que ainda tem, adicione também. Senão, “%1$s” só mostra o que você deve.</string>
+    <string name="loan_thing_add">Adicionar o que você comprou</string>
     <plurals name="loan_preview_count">
         <item quantity="one">Falta cerca de %1$d parcela</item>
         <item quantity="many">Faltam cerca de %1$d parcelas</item>

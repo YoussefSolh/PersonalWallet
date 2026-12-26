@@ -96,6 +96,8 @@
     <string name="error_loan_too_long">Dengan angsuran ini butuh lebih dari seratus tahun. Periksa angkanya.</string>
     <string name="error_loan_interest_above">Ini lebih besar dari total yang dibayar.</string>
     <string name="error_loan_day">Pilih hari ini atau hari sebelumnya.</string>
+    <string name="loan_thing_message">Jika Anda membeli sesuatu dengannya dan masih memilikinya, tambahkan juga. Jika tidak, “%1$s” hanya menampilkan utang Anda.</string>
+    <string name="loan_thing_add">Tambahkan yang Anda beli</string>
     <plurals name="loan_preview_count">
         <item quantity="other">Sisa sekitar %1$d angsuran</item>
     </plurals>

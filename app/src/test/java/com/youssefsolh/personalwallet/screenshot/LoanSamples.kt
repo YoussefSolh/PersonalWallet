@@ -1,9 +1,9 @@
 package com.youssefsolh.personalwallet.screenshot
 
+import com.youssefsolh.personalwallet.domain.loans.LoanAnswer
 import com.youssefsolh.personalwallet.domain.loans.LoanOverview
 import com.youssefsolh.personalwallet.domain.loans.LoanPlanner
 import com.youssefsolh.personalwallet.domain.loans.LoanStanding
-import com.youssefsolh.personalwallet.domain.loans.LoanTerms
 import com.youssefsolh.personalwallet.domain.model.Belonging
 import com.youssefsolh.personalwallet.domain.model.BelongingKind
 import com.youssefsolh.personalwallet.domain.model.BelongingValue
@@ -52,15 +52,16 @@ class LoanSamples(private val isArabic: Boolean = false) {
     private fun payment(id: String, day: Long, due: Long?, principal: String, interest: String = "0", extra: String = "0", isCorrection: Boolean = false) =
         LoanPayment(id, "car", day, due, BigDecimal(principal), BigDecimal(interest), BigDecimal(extra), isCorrection = isCorrection, createdAt = 1)
 
-    val car = overview(
-        carLoan,
-        listOf(
-            payment("1", today - 62, today - 62, "291.91", "58.46"),
-            payment("2", today - 45, null, "0", extra = "200.00"),
-            payment("3", today - 31, today - 31, "294.40", "55.97"),
-            payment("4", today - 20, null, "-12.50", isCorrection = true)
-        )
-    )
+    /** What the app itself makes of a payment, so that no picture shows a number that it would not. */
+    private fun regular(id: String, day: Long, before: List<LoanPayment>): LoanPayment {
+        val split = LoanPlanner.split(carLoan.payment, LoanWithPayments(carLoan, before).owed, carLoan.ratePerYear, decimals = 2)
+        return payment(id, day, day, split.principal.toPlainString(), split.interest.toPlainString())
+    }
+
+    val car = run {
+        val first = listOf(regular("1", today - 62, emptyList()), payment("2", today - 45, null, "0", extra = "200.00"))
+        overview(carLoan, first + regular("3", today - 31, first) + payment("4", today - 20, null, "-12.50", isCorrection = true))
+    }
 
     private val sofa = overview(
         carLoan.copy(
@@ -77,6 +78,7 @@ class LoanSamples(private val isArabic: Boolean = false) {
     val list = LoansUiState(listOf(sofa, car, laptop), today, isLoading = false)
     val page = LoanUiState(loan = car, today = today)
     val pageWithMore = page.copy(extraEach = "50", extraOnce = "1000", effect = car.standing.effect(BigDecimal(50), BigDecimal(1000)))
+    val new = LoanUiState(loan = overview(carLoan.copy(firstDueDay = today + 16)), today = today, offersThing = true)
     val paidOff = LoanUiState(loan = laptop, today = today)
 
     private val currency = CurrencyChoice(currencies = listOf(SampleData.usd, SampleData.eur), code = "USD")
@@ -85,13 +87,16 @@ class LoanSamples(private val isArabic: Boolean = false) {
         name = car.standing.loan.name, owed = "11500", payment = "350.37", count = "36", nextDue = today + 16, walletId = bank.id, wallets = listOf(bank),
         currency = currency, existingPayment = name("Car payment", "دفعة السيارة")
     ).let {
-        val terms = carLoan.run { LoanTerms(kind, BigDecimal("6.0992"), payment, 36, isRateEstimated = true) }
+        val answer = LoanPlanner.terms(carLoan.owedAtStart, LoanKind.EQUAL_PAYMENTS, null, carLoan.payment, 36, decimals = 2)
+        val terms = (answer as LoanAnswer.Terms).terms
         it.copy(preview = LoanPreview(terms, LoanPlanner.plan(carLoan.owedAtStart, terms, today + 16, 0, 2)))
     }
 
-    val payment = LoanPaymentUiState(
-        loan = car, wallets = listOf(bank), walletId = bank.id, amount = "350.37", interest = "54.55", day = today
-    )
+    val payment = checkNotNull(car.standing.next).let { next ->
+        LoanPaymentUiState(
+            loan = car, wallets = listOf(bank), walletId = bank.id, amount = next.total.toPlainString(), interest = next.interest.toPlainString(), day = today
+        )
+    }
 
     private val necklace = BelongingWithValues(
         Belonging(

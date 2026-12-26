@@ -21,6 +21,7 @@ import com.youssefsolh.personalwallet.presentation.navigation.from
 import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetsScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.EditRecurringScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.RecurringListScreen
+import com.youssefsolh.personalwallet.presentation.worth.AddBelongingRoute
 import kotlinx.serialization.Serializable
 
 /** The form for a budget: a new one, or the one with this id. */
@@ -110,7 +111,8 @@ fun NavGraphBuilder.planningScreens(navController: NavHostController) {
                     onNavigateBack = { back() },
                     onEdit = { navController.from(entry) { navigate(EditLoanRoute(loanId)) } },
                     onPay = { navController.from(entry) { navigate(PayLoanRoute(loanId)) } },
-                    onPayExtra = { navController.from(entry) { navigate(PayLoanRoute(loanId, isExtra = true)) } }
+                    onPayExtra = { navController.from(entry) { navigate(PayLoanRoute(loanId, isExtra = true)) } },
+                    onAddThing = { name, currency -> navController.from(entry) { navigate(AddBelongingRoute(name, currency)) } }
                 )
             }
         ) {
