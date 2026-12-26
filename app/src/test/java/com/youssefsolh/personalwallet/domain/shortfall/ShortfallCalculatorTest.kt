@@ -614,4 +614,24 @@ class ShortfallCalculatorTest {
         assertThat(warned).isAtLeast(50)
         assertThat(calm).isAtLeast(50)
     }
+
+
+    @Test
+    fun `x two accounts without balance and a card`() = runTest {
+        account("bank", "0")
+        account("second", "0")
+        visa("740")
+        home.debt("ana", "60", due = "2026-03-30")
+        val outlook = home.outlook(now)
+        assertWithMessage(outlook.toString()).that(outlook.isAllClear).isFalse()
+    }
+
+    @Test
+    fun `x one account without balance and a card`() = runTest {
+        account("bank", "0")
+        visa("740")
+        val outlook = home.outlook(now)
+        assertWithMessage(outlook.toString()).that(outlook.isAllClear).isFalse()
+    }
+
 }

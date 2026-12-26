@@ -1,0 +1,12 @@
+testDebugUnitTest
+--continue
+--tests
+*Rev8dTest
+--tests
+*LoanUseCaseTest
+--tests
+*LoanViewModelsTest
+--tests
+*ExportAndImportTest
+--tests
+*ShortfallCalculatorTest

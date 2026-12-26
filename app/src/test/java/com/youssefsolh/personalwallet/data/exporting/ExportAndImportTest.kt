@@ -240,4 +240,21 @@ class ExportAndImportTest {
             }
         }
     }
+
+
+    @Test
+    fun `x the same table a second time brings nothing new`() = runBlocking<Unit> {
+        speak(AppLanguage.ENGLISH, "US")
+        val table = transactionsTable()
+        val new = ExportExample(context, time)
+        try {
+            new.setUp()
+            import(new, table)
+            val again = import(new, table)
+            assertThat(again.entries.map { "${it.kind} ${it.amount} ${it.wallet} ${it.description} others=${it.isPaidByOthers}" }).isEmpty()
+        } finally {
+            new.close()
+        }
+    }
+
 }
