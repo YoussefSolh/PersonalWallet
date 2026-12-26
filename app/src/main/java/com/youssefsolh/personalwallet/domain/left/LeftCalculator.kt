@@ -13,6 +13,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.converted
 import com.youssefsolh.personalwallet.domain.model.shares
+import com.youssefsolh.personalwallet.domain.planned.PlannedItem
 import com.youssefsolh.personalwallet.domain.usecase.BacklogRule
 import com.youssefsolh.personalwallet.domain.util.CardBill
 import com.youssefsolh.personalwallet.domain.util.CardBills
@@ -41,6 +42,8 @@ data class Finances(
     val budgetsWithoutRate: List<String> = emptyList(),
     /** What was bought with each credit card and paid back, by the id of the card. Also what is written down for later. */
     val cards: Map<String, List<CardChange>> = emptyMap(),
+    /** What other parts of the app have planned. */
+    val items: List<PlannedItem> = emptyList(),
     val periods: Periods
 )
 
@@ -140,7 +143,7 @@ class LeftCalculator(private val finances: Finances) {
     // What is planned
 
     private fun planned(direction: Direction, until: Long): List<PlannedMoney> =
-        (ofRules(direction, until) + ofEntries(direction, until) + ofDebts(direction, until) + ofCards(direction, until))
+        (ofRules(direction, until) + ofEntries(direction, until) + ofDebts(direction, until) + ofCards(direction, until) + ofItems(direction, until))
             .sortedBy { it.days.first() }
 
     private fun ofRules(direction: Direction, until: Long): List<PlannedMoney> = rules
@@ -180,6 +183,10 @@ class LeftCalculator(private val finances: Finances) {
             val day = item.debt.dueDate?.let { LocalDays.number(it) }?.takeIf { it <= until } ?: return@mapNotNull null
             money(PlannedMoney.Source.Debt(item.debt), listOf(day), listOf(item.remaining), item.debt.currency)
         }
+
+    private fun ofItems(direction: Direction, until: Long): List<PlannedMoney> = finances.items
+        .filter { it.isIncome == (direction == Direction.IN) && it.day <= until && (it.walletId !in wallets || counts(it.walletId)) }
+        .map { money(PlannedMoney.Source.Item(it), listOf(it.day), listOf(it.amount), it.currency) }
 
     /**
      * The bills of the credit cards that have to be paid until the day [until], those that are overdue included. A bill
