@@ -52,9 +52,9 @@ class LoanPaymentViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(LoanPaymentUiState())
     val uiState: StateFlow<LoanPaymentUiState> = _uiState.asStateFlow()
 
-    private val form = FormMemory(savedState, _uiState) { state ->
+    private val form = FormMemory(savedState, _uiState, notes = setOf("due")) { state ->
         state.takeUnless { it.loan == null || it.isSaved }?.let {
-            mapOf("amount" to it.amount, "interest" to it.interest, "day" to it.day.toString(), "wallet" to it.walletId)
+            mapOf("amount" to it.amount, "interest" to it.interest, "day" to it.day.toString(), "wallet" to it.walletId, "due" to it.dueDay?.toString())
         }
     }
     val hasChanges: Flow<Boolean> = form.hasChanges
@@ -76,13 +76,16 @@ class LoanPaymentViewModel @Inject constructor(
             }.fold(
                 onSuccess = { (loan, wallets) ->
                     val next = loan.standing.next
+                    val today = LocalDays.number(now())
+                    val dueDay = loan.standing.nextDueDay.takeUnless { isExtra }
                     fun BigDecimal?.text() = this?.takeIf { it.signum() > 0 && !isExtra }?.let { MoneyFormatter.plain(it, loan.unit.decimals) }.orEmpty()
                     form.filledIn {
                         _uiState.update {
                             it.copy(
                                 loan = loan, wallets = wallets, walletId = loan.wallet?.id, amount = next?.total.text(), interest = next?.interest.text(),
                                 // One that is paid early leaves the wallet today
-                                day = LocalDays.number(now()).let { today -> if (isExtra || next == null) today else minOf(next.day, today) }
+                                day = if (isExtra || next == null) today else minOf(next.day, today),
+                                dueDay = dueDay, daysLeft = dueDay?.let { day -> (day - today).toInt() } ?: 0
                             )
                         }
                     }
@@ -90,7 +93,7 @@ class LoanPaymentViewModel @Inject constructor(
                         _uiState.update {
                             it.copy(
                                 amount = kept["amount"].orEmpty(), interest = kept["interest"].orEmpty(), day = kept["day"]?.toLongOrNull() ?: it.day,
-                                walletId = kept["wallet"]
+                                walletId = kept["wallet"], dueDay = kept["due"]?.toLongOrNull() ?: it.dueDay
                             )
                         }
                     }
@@ -112,7 +115,7 @@ class LoanPaymentViewModel @Inject constructor(
     fun save() {
         val state = _uiState.value
         val loan = state.loan ?: return
-        if (state.isSaving || state.isSaved) return
+        if (state.isSaving || state.isSaved || state.isAnswered) return
         val decimals = loan.unit.decimals
         val amount = MoneyParser.parsePlain(state.amount, decimals)
         val interest = MoneyParser.parsePlain(state.interest.ifBlank { "0" }, decimals, allowZero = true)
@@ -137,10 +140,10 @@ class LoanPaymentViewModel @Inject constructor(
         }
         _uiState.value = checked.copy(isSaving = true)
         viewModelScope.launch {
-            val result = if (state.isExtra) {
+            val result = if (state.dueDay == null) {
                 loans.payExtra(loan.id, split.principal, state.day, state.wallet?.id, now())
             } else {
-                loans.payDue(loan.id, loan.standing.nextDueDay, split, state.day, state.wallet?.id, now())
+                loans.payDue(loan.id, state.dueDay, split, state.day, state.wallet?.id, now())
             }
             result.fold(
                 onSuccess = { change ->
@@ -178,6 +181,9 @@ data class LoanPaymentUiState(
     val interest: String = "",
     /** A number as in LocalDays. */
     val day: Long = 0,
+    /** The date of the plan that the form was opened for. Null for an extra payment. */
+    val dueDay: Long? = null,
+    val daysLeft: Int = 0,
     val amountError: UiText? = null,
     val interestError: UiText? = null,
     val dateError: UiText? = null,
@@ -187,6 +193,9 @@ data class LoanPaymentUiState(
     val message: UiText? = null
 ) {
     val wallet: Wallet? get() = wallets.find { it.id == walletId }
+
+    /** Dealt with in its notification, while Android had closed the app with this form open. */
+    val isAnswered: Boolean get() = dueDay != null && loan != null && (loan.standing.isPaidOff || dueDay != loan.standing.nextDueDay)
     val asksForInterest: Boolean get() = !isExtra && loan != null && loan.standing.loan.kind != LoanKind.NO_INTEREST
 
     /** What the two fields come to. Null while one of them can't be read. */

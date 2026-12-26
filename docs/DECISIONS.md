@@ -308,8 +308,11 @@ fine, but it should be made on purpose.
 - **A date that is left out moves the end by a month.** What is owed stays the same until the bank's figure is entered.
 - **A loan whose wallet was deleted goes on**, and its payments can come from another wallet or from none. The dates are counted all the same.
 - **The form of a loan changes only what the user has changed.** A payment can be answered from a notification while it is open. How many
-  payments are left was counted when it was opened, and those made since then are taken off. The form for a payment pays only the date it was opened for.
-- **Without a wallet** a loan books nothing and reminds of nothing. Its payments are only written down.
+  payments are left was counted when it was opened, and those made since then are taken off. The form for a payment pays only the date it was opened for, which it names. Both also
+  hold for a form that Android puts back after it had closed the app.
+- **Without a wallet** a loan books nothing and reminds of nothing. Its payments are only written down. They also count the dates,
+  so a date that was left out before the wallet went is written down too, as a correction of nothing. A new first date in its place would
+  move a loan from the 31st to the 28th for good.
 - **Deleting a loan deletes its transactions**, as with a debt between people, so there is a question before it. One that is paid off stays as a memory.
 - **Monthly payments only.** That is what almost every loan has, and a form with one question less.
 

@@ -331,7 +331,9 @@ private fun PaymentLine(payment: LoanPayment, loan: LoanOverview, isBusy: Boolea
         fun money(amount: BigDecimal) = formatMoney(amount, loan.unit)
         val day = formatDay(payment.day)
         Column(modifier = Modifier.weight(1f).semantics(mergeDescendants = true) { }) {
-            if (payment.isCorrection) {
+            if (payment.isCorrection && payment.dueDay != null) {
+                Text(text = stringResource(R.string.bill_skipped, formatDay(payment.dueDay)), style = MaterialTheme.typography.bodyLarge)
+            } else if (payment.isCorrection) {
                 Text(text = stringResource(R.string.loan_correction_line), style = MaterialTheme.typography.bodyLarge)
                 Note(
                     listOf(

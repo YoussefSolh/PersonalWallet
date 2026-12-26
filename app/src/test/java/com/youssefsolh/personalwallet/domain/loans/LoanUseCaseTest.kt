@@ -324,8 +324,35 @@ class LoanUseCaseTest {
             assertThat(item(id).loan.recurringId).isNull()
             assertThat(standing(id).nextDueDay).isEqualTo(next)
             useCase.pay(id, PaymentSplit("100".amount(), "8".amount()), day("2026-04-01"), null, at("2026-04-01")).getOrThrow()
-            assertThat(dayText(standing(id).nextDueDay)).isEqualTo(if (isLastPaid) "2026-04-30" else "2026-05-30")
+            assertThat(dayText(standing(id).nextDueDay)).isEqualTo(if (isLastPaid) "2026-04-30" else "2026-05-31")
         }
+    }
+
+    @Test
+    fun `without a wallet a date that was left out is not asked for again, and is no payment`() = runTest {
+        val id = created()
+        val left = standing(id).terms.paymentsLeft
+        answer.skip(rule(id).id, 0, at("2026-01-31")).getOrThrow()
+        val before = item(id)
+        val change = useCase.edit(id, unchanged(standing(id)).copy(walletId = null), at("2026-02-02")).getOrThrow()
+        assertThat(dayText(standing(id).nextDueDay)).isEqualTo("2026-02-28")
+        assertThat(item(id).owed).isEqualTo(before.owed)
+        assertThat(standing(id).terms.paymentsLeft).isEqualTo(left)
+        val note = item(id).payments.single()
+        assertThat(dayText(note.dueDay!!)).isEqualTo("2026-01-31")
+
+        useCase.undo(change, at("2026-02-02")).getOrThrow()
+        assertThat(item(id).payments).isEmpty()
+        assertThat(dayText(standing(id).nextDueDay)).isEqualTo("2026-02-28")
+
+        // The form can ask for the date after all, and so can the list of payments
+        useCase.edit(id, unchanged(standing(id)).copy(walletId = null), at("2026-02-03")).getOrThrow()
+        val gone = useCase.edit(id, unchanged(standing(id)).copy(nextDueDay = day("2026-01-31")), at("2026-02-03")).getOrThrow()
+        assertThat(dayText(standing(id).nextDueDay)).isEqualTo("2026-01-31")
+        useCase.undo(gone, at("2026-02-03")).getOrThrow()
+        assertThat(dayText(standing(id).nextDueDay)).isEqualTo("2026-02-28")
+        useCase.removePayment(id, item(id).payments.single().id, at("2026-02-03")).getOrThrow()
+        assertThat(dayText(standing(id).nextDueDay)).isEqualTo("2026-01-31")
     }
 
     @Test
