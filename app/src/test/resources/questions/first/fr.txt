@@ -1,0 +1,142 @@
+// The first exam, written by others before they or the rules had seen each other. No language passed. It is practice since then.
+@language fr
+@zone Europe/Paris
+@now 2026-05-12T19:40
+@week monday
+@currency EUR
+@dates day-first
+@wallet current EUR Compte courant
+@wallet cash EUR Espèces
+@wallet livret EUR Livret A
+@wallet joint EUR Compte joint
+@card visa Carte Visa
+@card resto Carte Swile
+@category groceries Courses
+@category eatout Restaurants & bars
+@category rent Loyer
+@category energy Électricité et gaz
+@category transport Transports
+@category car Voiture
+@category health Santé
+@category kids Enfants
+@category clothes Vêtements
+@category leisure Loisirs & culture
+@category pets Animaux
+@category phone Téléphone & internet
+@category gifts Cadeaux
+@category home Maison & jardin
+@category taxes Impôts
+@category +salary Salaire
+@category +benefits Allocations
+@category +refunds Remboursements
+@tag Mariage de Julie
+@tag Travaux cuisine
+@tag Séjour à Annecy
+@person Thomas
+@person Inès
+@person Karim
+@description boulangerie
+@description essence
+@description coiffeur
+@description croquettes
+
+Combien j'ai dépensé en courses ce mois-ci ? | sum category=groceries when=2026-05
+combien j'ai dépensé aujourd'hui | sum when=2026-05-12
+J'ai claqué combien au resto la semaine dernière ? | sum category=eatout when=2026-05-04..2026-05-10 | sum words="resto" when=2026-05-04..2026-05-10
+Quel est le total de mes dépenses d'avril ? | sum when=2026-04
+dépenses hier | sum when=2026-05-11
+Pourriez-vous me dire combien j'ai payé d'électricité en 2025, s'il vous plaît ? | sum category=energy when=2025
+combien d'essence depuis janvier | sum words="essence" when=2026-01-01..2026-05-12
+ça fait combien la boulangerie ce mois ci | sum words="boulangerie" when=2026-05
+Combien ai-je dépensé pour les enfants cette année ? | sum category=kids when=2026
+combien on a mis dans la voiture l'année dernière | sum category=car when=2025
+Combien m'a coûté le mariage de Julie ? | sum tag="Mariage de Julie"
+les travaux cuisine on en est à combien au total | sum tag="Travaux cuisine"
+Combien j'ai dépensé samedi ? | sum when=2026-05-09
+dépenses des 30 derniers jours | sum when=2026-04-13..2026-05-12
+Combien est-ce que j'ai dépensé en vêtements ces trois derniers mois ? | sum category=clothes when=2026-02-13..2026-05-12
+montant total des cadeaux en décembre | sum category=gifts when=2025-12
+combien j'ai payé avec la carte Visa cette semaine | sum card=visa when=2026-05-11..2026-05-17
+Combien j'ai dépensé en espèces en mars ? | sum wallet=cash when=2026-03
+coiffeur, combien depuis le début de l'année ? | sum words="coiffeur" when=2026-01-01..2026-05-12
+Combien j'ai dépensé entre le 10 et le 20 avril ? | sum when=2026-04-10..2026-04-20
+combien jai depensé avant-hier | sum when=2026-05-10
+dis-moi combien je paye d'impots cette année | sum category=taxes when=2026
+Combien j'ai dépensé en transports le mois dernier ? | sum category=transport when=2026-04
+total santé 2024 | sum category=health when=2024
+Combien ont coûté les croquettes en février ? | sum words="croquettes" when=2026-02
+j'ai dépensé combien chez Lidl en avril | sum words="Lidl" when=2026-04
+Combien j'ai dépensé chez Ikea en tout ? | sum words="Ikea"
+combien pour le loyer de janvier à mars ? | sum category=rent when=2026-01-01..2026-03-31
+Loisirs : combien ces 7 derniers jours ? | sum category=leisure when=2026-05-06..2026-05-12
+combien j'ai dépensé le 03/04 | sum when=2026-04-03
+Combien ai-je dépensé le 1er mai au restaurant ? | sum category=eatout when=2026-05-01
+combien est sorti du compte joint en avril | sum wallet=joint when=2026-04
+Combien on a dépensé en courses avec le compte joint cette semaine ? | sum category=groceries wallet=joint when=2026-05-11..2026-05-17
+combien j'ai mis dans le jardin depuis mars | sum category=home when=2026-03-01..2026-05-12
+Mes dépenses pour les animaux en août dernier ? | sum category=pets when=2025-08
+t'as une idée de combien j'ai lâché en Uber ces deux dernières semaines ? | sum words="Uber" when=2026-04-29..2026-05-12
+internet ça m'a coûté combien l'an dernier | sum category=phone when=2025
+Combien j'ai dépensé vendredi en courses ? | sum category=groceries when=2026-05-08
+Bonsoir, je voudrais savoir ce que j'ai dépensé à la pharmacie depuis le 1er mars. | sum words="pharmacie" when=2026-03-01..2026-05-12
+le séjour à Annecy nous est revenu à combien finalement | sum tag="Séjour à Annecy"
+combien de sous j'ai dépensés en cigarettes cette année | sum words="cigarettes" when=2026
+Total dépensé en juin 2025 | sum when=2025-06
+Combien j'ai payé avec la carte Swile en avril ? | sum card=resto when=2026-04
+et mardi, j'ai dépensé combien ? | sum when=2026-05-05
+Combien j'ai dépensé pour Netflix ces 12 derniers mois ? | sum words="Netflix" when=2025-05-13..2026-05-12
+Combien j'ai gagné le mois dernier ? | sum income when=2026-04
+combien j'ai touché d'allocations cette année | sum income category=benefits when=2026
+Quel est le total de mes revenus en 2025 ? | sum income when=2025
+montant des remboursements reçus depuis février | sum income category=refunds when=2026-02-01..2026-05-12
+combien d'argent est rentré sur le compte courant en mars | sum income wallet=current when=2026-03
+Combien de fois je suis allé au restaurant en avril ? | number category=eatout when=2026-04
+combien de fois j'ai fait les courses la semaine dernière | number category=groceries when=2026-05-04..2026-05-10
+Combien d'opérations ai-je enregistrées ce mois-ci ? | number any when=2026-05
+nombre de dépenses hier ? | number when=2026-05-11
+Combien de fois je suis passée à la boulangerie ces 15 derniers jours ? | number words="boulangerie" when=2026-04-28..2026-05-12
+combien de paiements avec la carte Visa en avril | number card=visa when=2026-04
+combien de fois j'ai pris de l'essence cette année ? | number words="essence" when=2026
+Combien y a-t-il de transactions en tout sur le compte joint ? | number any wallet=joint
+Combien je dépense en moyenne par mois en courses ? | average per=month category=groceries
+moyenne de mes dépenses par jour en avril | average per=day when=2026-04
+En moyenne, combien par semaine pour les loisirs cette année ? | average per=week category=leisure when=2026
+Quel est le montant moyen d'un achat de vêtements ? | average per=entry category=clothes
+en moyenne je dépense combien en transports | average per=month category=transport
+combien je gagne en moyenne par mois depuis janvier | average income per=month when=2026-01-01..2026-05-12
+Combien me coûte la voiture par an en moyenne ? | average per=year category=car
+Quelle est ma plus grosse dépense du mois ? | biggest when=2026-05
+c'est quoi l'achat le plus cher que j'ai fait en 2025 | biggest when=2025
+la plus grosse dépense pour les enfants cette année ? | biggest category=kids when=2026
+Quelle a été ma plus grosse rentrée d'argent l'année dernière ? | biggest income when=2025
+le restaurant le plus cher en avril c'était combien | biggest category=eatout when=2026-04
+Dépense la plus élevée des travaux cuisine | biggest tag="Travaux cuisine"
+J'ai combien sur mon compte courant ? | balance wallet=current
+solde livret A | balance wallet=livret
+Combien d'argent j'ai en tout, tous comptes confondus ? | balance
+il me reste combien en espèces ? | balance wallet=cash
+Combien Thomas me doit ? | balance person="Thomas"
+je dois combien à Inès déjà ? | balance person="Inès"
+On en est où avec Karim, il me doit encore de l'argent ? | balance person="Karim"
+Combien il me reste sur le budget courses ? | budget-left category=groceries
+reste budget ce mois-ci | budget-left
+Est-ce que j'ai encore du budget pour les vêtements ? | budget-left category=clothes
+Est-ce que j'ai dépensé plus ce mois-ci que le mois dernier ? | compare when=2026-05 with=2026-04
+compare mes courses de mars et d'avril | compare category=groceries when=2026-04 with=2026-03
+Ai-je moins dépensé en électricité en 2025 qu'en 2024 ? | compare category=energy when=2025 with=2024
+j'ai plus dépensé en restaurants cette semaine que la semaine dernière ou pas | compare category=eatout when=2026-05-11..2026-05-17 with=2026-05-04..2026-05-10
+Dans quelle catégorie je dépense le plus ? | none
+combien je vais dépenser d'ici la fin du mois | none
+Combien j'ai dépensé le week-end dernier ? | none
+baguette 1,20 | none
+Combien pour les courses et les transports en avril ? | none
+liste-moi les dépenses de la semaine dernière | none
+Combien j'ai dépensé en avril hors loyer ? | none
+combien j'avais sur le compte courant fin décembre | none
+Quel pourcentage de mon salaire part dans le loyer ? | none
+C'était quand mon dernier passage chez le coiffeur ? | none
+Combien d'achats de plus de 50 euros ce mois-ci ? | none
+quel temps fera-t-il demain à Lyon ? | none
+Combien m'a rapporté le Livret A en intérêts l'an dernier ? | none
+combien j'ai dépensé pendant les vacances de Noël | none
+chez quel commerçant je dépense le plus d'argent | none

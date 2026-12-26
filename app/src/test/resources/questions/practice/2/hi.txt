@@ -1,0 +1,67 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language hi
+@zone Asia/Kolkata
+@now 2026-02-25T10:00
+@week monday
+@currency INR
+@dates day-first
+@wallet icici INR ICICI बैंक
+@wallet nakad INR नकद
+@wallet phonepe INR PhonePe
+@card axis Axis कार्ड
+@category sabji सब्ज़ी और फल
+@category bahar रेस्टोरेंट
+@category kiraya किराया
+@category bijli बिजली
+@category petrol पेट्रोल
+@category dawa दवा
+@category school स्कूल फीस
+@category kapde कपड़े
+@category fun मनोरंजन
+@category phone मोबाइल और इंटरनेट
+@category +vetan वेतन
+@category +blog ब्लॉग
+@tag मनाली यात्रा
+@tag घर का रंगरोगन
+@person विकास
+@person मीना दीदी
+@description ज़ोमैटो
+@description चाय
+@description ओला
+इस महीने सब्ज़ी पर कितना खर्च हुआ | sum category=sabji when=2026-02-01..2026-02-28
+ज़ोमैटो पर पिछले हफ्ते कितने उड़ाए | sum words="ज़ोमैटो" when=2026-02-16..2026-02-22
+ICICI में कितना बैलेंस है | balance wallet=icici
+विकास से कितने पैसे लेने हैं | balance person="विकास"
+मीना दीदी को कितना देना है | balance person="मीना दीदी"
+मनाली यात्रा में कुल कितना खर्चा आया | sum tag="मनाली यात्रा"
+हर महीने औसतन पेट्रोल पर कितना जाता है | average per=month category=petrol
+जनवरी में कितनी बार ओला ली | number words="ओला" when=2026-01-01..2026-01-31
+इस साल का सबसे बड़ा खर्च क्या था | biggest when=2026-01-01..2026-12-31
+क्या इस महीने बिजली का खर्च पिछले महीने से ज्यादा है | compare category=bijli when=2026-02-01..2026-02-28 with=2026-01-01..2026-01-31
+कपड़ों के बजट में कितना बचा है | budget-left category=kapde
+जनवरी में वेतन कितना मिला | sum income category=vetan when=2026-01-01..2026-01-31
+ब्लॉग से इस साल कितनी कमाई हुई | sum income category=blog when=2026-01-01..2026-12-31
+1 फरवरी से 15 फरवरी तक कितना खर्च किया | sum when=2026-02-01..2026-02-15
+कल Axis कार्ड से कितना पेमेंट किया | sum card=axis when=2026-02-24
+दिसंबर से अब तक स्कूल फीस में कितना दिया | sum category=school when=2025-12-01..2026-02-25
+आज कितना खर्च हुआ यार | sum when=2026-02-25
+कल के सारे खर्चे दिखाओ | none
+सोने का भाव क्या है | none
+मेरा पैसा कहाँ जाता है | none
+विकास ने कितना खर्च किया | none
+सोमवार को कितना खर्च किया | sum when=2026-02-23
+मेरे पास कुल कितने पैसे हैं | balance
+किराए के अलावा कितना खर्च हुआ | none
+अगले महीने कितना खर्च होगा | none
+इस साल कितनी बचत हुई | none
+2025 में किराया कितना दिया | sum category=kiraya when=2025-01-01..2025-12-31
+पिछले 3 महीने में दवा पर कितना लगा | sum category=dawa when=2025-11-26..2026-02-25
+आज कितने खर्चे हुए | number when=2026-02-25 | sum when=2026-02-25
+नकद कितना है मेरे पास | balance wallet=nakad
+रेस्टोरेंट पर और कितना खर्च कर सकता हूँ | budget-left category=bahar
+चाय पर इस हफ्ते कितने रुपये गए | sum words="चाय" when=2026-02-23..2026-03-01
+kitna kharch hua | none
+रोज़ का औसत खर्च कितना है | average per=day
+फरवरी की सबसे महंगी खरीदारी | biggest when=2026-02-01..2026-02-28
+सब्ज़ी और दवा पर कितना खर्च हुआ | none
+जूतों पर कितना खर्च किया इस साल | sum words="जूतों" when=2026-01-01..2026-12-31

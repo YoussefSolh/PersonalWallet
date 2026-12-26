@@ -1,0 +1,54 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language ru
+@zone Asia/Yekaterinburg
+@now 2026-10-14T19:20
+@week monday
+@currency RUB
+@dates day-first
+@wallet cash RUB Наличные
+@wallet sber RUB Сбербанк
+@wallet tbank RUB Т-Банк
+@wallet dollars USD Доллары
+@card mir Карта Мир
+@card black Чёрная карта
+@category groceries Продукты
+@category cafe Кафе и рестораны
+@category transport Транспорт
+@category car Машина
+@category utilities Коммуналка
+@category clothes Одежда и обувь
+@category health Аптека и врачи
+@category kids Дети
+@category phone Связь и интернет
+@category fun Развлечения
+@category gifts Подарки
+@category pets Питомцы
+@category repair Ремонт
+@category sport Спорт
+@category +salary Зарплата
+@category +side Подработка
+@category +cashback Кэшбэк
+@tag Отпуск в Сочи
+@tag Дача
+@tag Свадьба
+@person Серёга
+@person Лена
+@person Дядя Коля
+@description такси
+@description бензин
+@description корм для кота
+@description кофе с собой
+сколько трачу по выходным | none
+сколько я одолжил Серёге | none
+в каком месяце больше всего потратил | none
+сколько перевёл на Т-Банк | none
+сколько трат больше 1000 рублей | none
+сколько процентов зарплаты уходит на еду | none
+кто мне должен | none
+сколько потратил утром | none
+сколько потрачу завтра | none
+сколько зарабатывает Лена | none
+сколько потратил на продукты и транспорт | none
+на сколько подорожали продукты | none
+сколько потратил в Турции | sum words="Турция" | none
+сколько осталось до зарплаты | none

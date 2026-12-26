@@ -1,0 +1,64 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language zh
+@zone Asia/Shanghai
+@now 2026-10-15T18:00
+@week monday
+@currency CNY
+@dates day-first
+@wallet gsyh CNY 工商银行
+@wallet zfb CNY 支付宝
+@wallet cash CNY 现金
+@card jd 京东白条卡
+@category cai 买菜
+@category waimai 外卖聚餐
+@category jt 地铁打车
+@category sd 水电煤
+@category fz 房租
+@category yy 看病买药
+@category yf 衣服鞋包
+@category hz 孩子教育
+@category wan 娱乐
+@category +gz 工资
+@category +fy 副业
+@tag 三亚旅游
+@tag 装修
+@person 老王
+@person 表姐
+@description 瑞幸
+@description 理发
+@description 猫粮
+哎这个月外卖花了多少了 | sum category=waimai when=2026-10
+上周买菜一共用了多少钱 | sum category=cai when=2026-10-05..2026-10-11
+九月水电煤交了多少 | sum category=sd when=2026-09
+三亚旅游总共花了多少啊 | sum tag="三亚旅游"
+上个月喝瑞幸花了多少 | sum words="瑞幸" when=2026-09
+昨天花了多少呀 | sum when=2026-10-14
+8月1号到20号花了多少钱 | sum when=2026-08-01..2026-08-20
+今年给孩子教育花了多少 | sum category=hz when=2026
+今年买猫粮花了多少钱来着 | sum words="猫粮" when=2026
+周一用支付宝付了多少钱 | sum wallet=zfb when=2026-10-12
+九月从工商银行出去多少钱 | sum wallet=gsyh when=2026-09
+上个月工资到账多少 | sum income category=gz when=2026-09
+副业今年赚了多少钱 | sum income category=fy when=2026
+今年理了几次发 | number words="理发" when=2026
+昨天有多少笔交易 | number any when=2026-10-14
+上个月点了几次瑞幸 | number words="瑞幸" when=2026-09
+平均一个月看病买药要多少钱 | average per=month category=yy
+每周买菜大概花多少 | average per=week category=cai
+平均每次点外卖多少钱 | average per=entry category=waimai
+今年单笔最大的开销是多少 | biggest when=2026
+买过最贵的衣服多少钱 | biggest category=yf
+支付宝余额还有多少 | balance wallet=zfb
+我手上现金有多少 | balance wallet=cash
+老王还欠我钱吗 | balance person="老王"
+我还欠表姐多少 | balance person="表姐"
+这个月娱乐预算还有多少 | budget-left category=wan
+衣服这个月还可以花多少不超预算 | budget-left category=yf
+这个月打车比上个月花得多吗 | compare category=jt when=2026-10 with=2026-09
+八月和九月买菜对比 | compare category=cai when=2026-09 with=2026-08
+把昨天的支出都列出来 | none
+看看瑞幸的所有订单 | none
+老王买菜花了多少 | none
+现在猫粮多少钱一斤 | none
+周一我买了什么 | none
+每个月应该存多少 | none

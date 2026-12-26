@@ -1,0 +1,54 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language es
+@zone America/Bogota
+@now 2026-10-22T19:35
+@week sunday
+@currency COP
+@dates day-first
+@wallet cash COP Efectivo
+@wallet nequi COP Nequi
+@wallet bank COP Bancolombia
+@wallet usd USD Cuenta en dólares
+@card davi Tarjeta Davivienda
+@category market Mercado
+@category eatout Restaurantes
+@category rent Arriendo
+@category utilities Servicios públicos
+@category transport Transporte
+@category gas Gasolina
+@category health Salud y medicamentos
+@category school Educación
+@category clothes Ropa y calzado
+@category pets Mascotas
+@category phone Celular e internet
+@category fun Entretenimiento
+@category gifts Regalos
+@category beauty Belleza
+@category home Hogar
+@category +salary Salario
+@category +sales Ventas
+@category +extra Trabajos extra
+@tag Paseo a Santa Marta
+@tag Cumpleaños de Sofía
+@tag Trasteo
+@person Camila
+@person Andrés
+@person Doña Rosa
+@description tinto
+@description taxi
+@description Rappi
+@description peluquería
+cuánto gasto los domingos | none
+cuánto gasté por la noche | none
+cuánto le presté a Camila | none
+cuál fue el mes en que más gasté | none
+cuánto gasté más de 100000 | none
+cuánto subió el arriendo | none
+cuánto me deben en total | none
+cuánto gasté por culpa de Andrés | none
+cuánto pasé de Nequi a Bancolombia | none
+qué porcentaje gasto en mercado | none
+cuánto gasté en mercado y en transporte el mes pasado | none
+cuánto voy a gastar en diciembre | none
+cuánto gana Camila | none
+cuánto gasté la próxima semana | none

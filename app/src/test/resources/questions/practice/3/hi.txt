@@ -1,0 +1,71 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language hi
+@zone Asia/Kolkata
+@now 2026-08-19T20:40
+@week monday
+@currency INR
+@dates day-first
+@wallet cash INR कैश
+@wallet sbi INR SBI बैंक
+@wallet hdfc INR HDFC
+@wallet paytm INR Paytm
+@card rupay RuPay कार्ड
+@category grocery राशन और किराना
+@category food बाहर खाना
+@category petrol पेट्रोल
+@category rent मकान किराया
+@category power बिजली और पानी
+@category mobile मोबाइल रिचार्ज
+@category health दवाई और डॉक्टर
+@category school बच्चों की पढ़ाई
+@category clothes कपड़े
+@category fun मनोरंजन
+@category ride ऑटो और मेट्रो
+@category gift गिफ्ट
+@category maid कामवाली
+@category salon सैलून
+@category emi EMI
+@category puja पूजा और दान
+@category +salary सैलरी
+@category +tuition ट्यूशन
+@tag गोवा ट्रिप
+@tag दीदी की शादी
+@tag घर की मरम्मत
+@person राहुल
+@person सुनीता भाभी
+@person शर्मा जी
+@person अमित
+@description स्विगी
+@description चाय
+@description दूध
+@description जिम
+कल कितने पैसे खर्च किए मैंने | sum when=2026-08-18
+स्विगी पे इस महीने कितना गया | sum words="स्विगी" when=2026-08-01..2026-08-31
+Paytm में कितने पैसे बचे हैं | balance wallet=paytm
+अमित पर मेरे कितने पैसे बाकी हैं | balance person="अमित"
+शर्मा जी को कितना लौटाना है | balance person="शर्मा जी"
+दीदी की शादी में कितना लगा | sum tag="दीदी की शादी"
+महीने का राशन औसतन कितने का पड़ता है | average per=month category=grocery
+पिछले साल कितनी बार जिम की फीस दी | number words="जिम" when=2025-01-01..2025-12-31
+जुलाई का सबसे महंगा खर्च | biggest when=2026-07-01..2026-07-31
+इस महीने बाहर खाना पिछले महीने से कम है क्या | compare category=food when=2026-08-01..2026-08-31 with=2026-07-01..2026-07-31
+मनोरंजन का बजट कितना बचा | budget-left category=fun
+इस महीने की सैलरी कितनी आई | sum income category=salary when=2026-08-01..2026-08-31
+ट्यूशन से जून में कितना कमाया | sum income category=tuition when=2026-06-01..2026-06-30
+RuPay कार्ड से सोमवार को कितना खर्च किया | sum card=rupay when=2026-08-17
+सारे लेनदेन की लिस्ट दो | none
+पेट्रोल का रेट क्या है | none
+राहुल ने कितना उड़ाया | none
+कितना बचाऊं हर महीने | none
+इतना खर्च कैसे हो गया | none
+मकान किराया मार्च से कितना दिया | sum category=rent when=2026-03-01..2026-08-19
+पिछले 10 दिनों में दूध पर कितना खर्च हुआ | sum words="दूध" when=2026-08-10..2026-08-19
+टोटल बैलेंस बताओ | balance
+गोवा ट्रिप का कुल खर्च | sum tag="गोवा ट्रिप"
+मोबाइल रिचार्ज पर 2025 में कितना खर्च | sum category=mobile when=2025-01-01..2025-12-31
+कामवाली को इस साल कितना दिया | sum category=maid when=2026-01-01..2026-12-31
+एक दिन में औसतन कितना खर्च करता हूँ | average per=day
+आज कितने लेनदेन हुए | number any when=2026-08-19
+5 अगस्त से 12 अगस्त के बीच कितना खर्च हुआ | sum when=2026-08-05..2026-08-12
+पिछले शुक्रवार को कितना खर्च हुआ | sum when=2026-08-14
+सैलून में कितना खर्च हो गया इस साल | sum category=salon when=2026-01-01..2026-12-31

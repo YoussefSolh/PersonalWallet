@@ -1,0 +1,68 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language en
+@zone Europe/Dublin
+@now 2026-10-15T18:00
+@week monday
+@currency EUR
+@dates day-first
+@wallet main EUR AIB current account
+@wallet rev EUR Revolut
+@wallet cash EUR Cash
+@wallet pot EUR Rainy day pot
+@card deb AIB debit card
+@category food Food shop
+@category out Pubs & restaurants
+@category fuel Diesel & parking
+@category bills Electricity & gas
+@category kids Childcare & school
+@category fun Days out
+@category clothes Clothing
+@category home Home & DIY
+@category vet Vet & pet food
+@category +pay Wages
+@category +side Side jobs
+@tag Spain 2026
+@tag Aoife's wedding
+@person Conor
+@person Auntie Mary
+@description Lidl
+@description barber
+@description bus pass
+well how much have I spent in the pub since the start of the month | sum category=out when=2026-10-01..2026-10-15
+whats the damage for diesel last month | sum category=fuel when=2026-09
+how much did spain 2026 come to in the end | sum tag="Spain 2026"
+hey how much did I blow in Lidl last week haha | sum words="Lidl" when=2026-10-05..2026-10-11
+how much have I put on the debit card this month | sum card=deb when=2026-10
+How much went out of Revolut yesterday? | sum wallet=rev when=2026-10-14
+childcare so far this year | sum category=kids when=2026-01-01..2026-10-15
+how much did we spend on clothes last august | sum category=clothes when=2026-08 | sum words="clothes" when=2026-08
+electricity between 1st and 20th september | sum category=bills when=2026-09-01..2026-09-20
+what did the vet cost me this year | sum category=vet when=2026
+hwo much did i spend yesterday | sum when=2026-10-14
+how much did I spedn on diesel in September | sum category=fuel when=2026-09
+how much came in last month | sum income when=2026-09
+what were my wages in September | sum income category=pay when=2026-09
+How much have I made from side jobs this year? | sum income category=side when=2026
+how many times did I fill up last month | none | number when=2026-09
+How many times did I go to the barber this year? | number words="barber" when=2026
+number of payments with revolut in september | number wallet=rev when=2026-09
+What do I usually spend in the pub in a week? | average per=week category=out
+average lidl shop | average per=entry words="Lidl" | none
+How much is a typical month of electricity? | average per=month category=bills | none
+priciest day out this year | biggest category=fun when=2026
+What's the most I've paid at Lidl in one go? | biggest words="Lidl"
+how much is in the rainy day pot | balance wallet=pot
+how much money have i got left in the current account | balance wallet=main
+Does Conor still owe me money? | balance person="Conor"
+how much do i owe auntie mary now | balance person="Auntie Mary"
+have I any budget left for clothing | budget-left category=clothes
+how much can I still spend on food shopping without going over budget | budget-left category=food
+am I spending more on diesel than last year | compare category=fuel when=2026 with=2025
+September vs August for pubs and restaurants | compare category=out when=2026-09 with=2026-08
+show me all my payments to Lidl | none
+list my expenses from yesterday | none
+remind me to pay the electricity tomorrow | none
+how much did Conor spend at the wedding | none
+what did I buy at Lidl on Monday | none
+How much should I put aside every month? | none
+how much was the average house price last year | none
