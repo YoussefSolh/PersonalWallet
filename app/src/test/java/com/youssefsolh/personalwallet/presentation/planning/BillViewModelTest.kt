@@ -66,7 +66,7 @@ class BillViewModelTest {
             store.walletRepository,
             DebitCardsUseCase(store.debitCards, store.walletRepository, store.runner),
             answerBill,
-            UndoAddedBillUseCase(answerBill, undoSavedEntry, store.runner),
+            UndoAddedBillUseCase(answerBill, undoSavedEntry, store.runner, store.recurringRepository),
             notifier,
             savedEntries
         ).apply { now = { this@BillViewModelTest.now } }
