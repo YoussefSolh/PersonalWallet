@@ -20,15 +20,23 @@ internal class TextEvidence(lines: List<BankLine>) {
     }
 
     /** The words that [own] is known by, or null when it has none. */
-    inner class Own(written: List<String>) {
+    inner class Own(written: List<String>, takesGeneral: Boolean = false) {
         constructor(own: OwnUnit) : this(own.entries.map { it.text })
         constructor(text: String) : this(listOf(text))
 
         private val texts = written.map { foldedStart(it) }.filter { it.isNotEmpty() }.distinct()
-        private val words = texts.map { text -> words(text).filter { it !in common && it !in GENERAL } }.filter { it.isNotEmpty() }
+        private val words = texts.map { text -> words(text).filter { it !in common && (takesGeneral || it !in GENERAL) } }.filter { it.isNotEmpty() }
 
         fun isIn(line: Bank): Boolean = texts.any { it == line.text && it.any(Char::isLetter) && line.words.any { word -> word !in common } } ||
             words.any { wanted -> wanted.all { word -> line.has(word) } }
+    }
+
+    /** Whether two lines are from the same place: they share at least half of the words that say something. */
+    fun areAlike(line: Bank, other: Bank): Boolean {
+        val words = line.words.filter { it !in common && it !in GENERAL }
+        val others = other.words.filter { it !in common && it !in GENERAL }
+        val shared = words.count { it in others }
+        return shared > 0 && shared * 2 >= minOf(words.size, others.size)
     }
 
     class Bank(line: BankLine) {

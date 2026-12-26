@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.domain.matching
 
+import com.youssefsolh.personalwallet.domain.model.DefaultCategories
+import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import java.math.BigDecimal
 import kotlinx.serialization.Serializable
@@ -65,7 +67,7 @@ class Addition(val line: BankLine, val target: LineTarget)
 
 /** A [match] with the answers of the user: what will be done. */
 class SettledStatement(
-    match: StatementMatch,
+    private val match: StatementMatch,
     private val answers: StatementAnswers,
     private val suggestions: Map<Int, LineTarget>,
     /** Lines that the user has to look at for another reason than a [Doubt]. */
@@ -97,7 +99,7 @@ class SettledStatement(
             val (lines, otherLines) = group.lines.partition { it.index in answer.lines }
             val (units, otherUnits) = group.units.partition { it.ids.first() in answer.units }
             lines.sortedBy { it.day }.zip(units.sortedBy { it.day }) { line, unit ->
-                if (group.reason == UnclearGroup.Reason.OTHER_RATE) corrections += Correction(unit, line) else found += FoundLine(line, unit)
+                if (group.corrects) corrections += Correction(unit, line) else found += FoundLine(line, unit)
             }
             for (line in otherLines) {
                 // No answer makes a line newer than the wallet
@@ -114,12 +116,27 @@ class SettledStatement(
     }
 
     /** What a line becomes. A payment that is no longer open can't be answered, whatever was said before. */
-    fun targetOf(line: BankLine): LineTarget {
-        val suggested = suggestions.getValue(line.index)
-        return when (val chosen = answers.lines[line.index]?.target) {
-            is LineTarget.Category, is LineTarget.Transfer -> chosen
-            else -> suggested
-        }
+    fun targetOf(line: BankLine): LineTarget = chosenPayment(line) ?: when (val chosen = answers.lines[line.index]?.target) {
+        is LineTarget.Category, is LineTarget.Transfer -> chosen
+        else -> suggestions.getValue(line.index).let { if (it is LineTarget.Planned || it is LineTarget.OtherHalf) freeOne(line, it) else it }
+    }
+
+    /** What the user has said that a line is, if that is still possible. */
+    private fun chosenPayment(line: BankLine): LineTarget? {
+        val chosen = answers.lines[line.index]?.target ?: return null
+        return chosen.takeIf { it in possiblePayments(line) }
+    }
+
+    private fun possiblePayments(line: BankLine): List<LineTarget> {
+        val doubt = match.doubts[line.index]
+        return listOfNotNull(doubt?.answer) + (doubt as? Doubt.Planned)?.others.orEmpty().map { it.target }
+    }
+
+    /** The [suggested] one, unless the user has given it to another line. Then the one that is left over. */
+    private fun freeOne(line: BankLine, suggested: LineTarget): LineTarget {
+        val taken = match.doubts.keys.filter { it != line.index }.mapNotNullTo(HashSet()) { answers.lines[it]?.target }
+        return (listOf(suggested) + possiblePayments(line)).firstOrNull { it !in taken }
+            ?: LineTarget.Category(DefaultCategories.otherFor(if (line.change.signum() > 0) TransactionType.INCOME else TransactionType.EXPENSE))
     }
 
     /** What the app is sure about is chosen to be added. The user has to choose the rest. */
@@ -178,8 +195,5 @@ class StatementBalance(
             }
             return StatementBalance(here, bank, settled.onlyHere.fold(zero) { sum, it -> sum + it.unit.change })
         }
-
-        private operator fun FoundLine.component1() = line
-        private operator fun FoundLine.component2() = unit
     }
 }

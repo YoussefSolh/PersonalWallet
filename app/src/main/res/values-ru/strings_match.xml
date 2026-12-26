@@ -29,6 +29,13 @@
     <string name="match_pending">ещё в обработке</string>
     <string name="match_question_rate">Суммы почти равны. Это одна и та же операция по курсу банка?</string>
     <string name="match_doubt_planned">Платёж «%1$s» запланирован на %2$s на ту же сумму.</string>
+    <string name="match_doubt_planned_other">Платёж «%1$s» запланирован на %2$s на сумму %3$s. Это он?</string>
+    <string name="match_doubt_card">Возможно, это оплата вашей карты «%1$s».</string>
+    <string name="match_doubt_card_due">Возможно, это оплата вашей карты «%1$s» со сроком %2$s.</string>
+    <string name="match_question_amount">Это записано с запланированной суммой. Это тот же платёж?</string>
+    <string name="match_doubt_checked">Это из периода, который вы уже проверили.</string>
+    <string name="match_account_other">Прошлый файл для этого кошелька был о другом счёте.</string>
+    <string name="match_currency_message">Кошелёк ведётся в %1$s, поэтому здесь они не сверяются.</string>
     <string name="match_planned_yes">Это тот самый платёж</string>
     <string name="match_target_planned">Запланированный платёж «%1$s»</string>
     <string name="match_doubt_half">В «%1$s» есть такая же сумма в другую сторону, %2$s. Вероятно, это один перевод.</string>
@@ -62,6 +69,12 @@
     <string name="match_before_message">Начальный баланс кошелька уже учитывает их, поэтому они не добавляются.</string>
     <string name="match_checked_title">Проверено по %1$s</string>
     <string name="match_checked_hint">Кошелёк запомнит этот день, и в следующий раз вы будете знать, откуда продолжить.</string>
+    <plurals name="match_currency_title">
+        <item quantity="one">Пропущена %1$s строка в %2$s</item>
+        <item quantity="few">Пропущены %1$s строки в %2$s</item>
+        <item quantity="many">Пропущено %1$s строк в %2$s</item>
+        <item quantity="other">Пропущено %1$s строки в %2$s</item>
+    </plurals>
     <plurals name="match_saved_added">
         <item quantity="one">Выписка сверена, добавлена %1$d операция</item>
         <item quantity="few">Выписка сверена, добавлены %1$d операции</item>

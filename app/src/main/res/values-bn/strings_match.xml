@@ -29,6 +29,13 @@
     <string name="match_pending">এখনও অপেক্ষমাণ</string>
     <string name="match_question_rate">পরিমাণ প্রায় সমান। ব্যাংকের বিনিময় হারে এটি কি একই লেনদেন?</string>
     <string name="match_doubt_planned">“%1$s” একই পরিমাণে %2$s তারিখে নির্ধারিত আছে।</string>
+    <string name="match_doubt_planned_other">“%1$s” %2$s তারিখে %3$s পরিমাণে নির্ধারিত আছে। এটি কি সেই পেমেন্ট?</string>
+    <string name="match_doubt_card">এটি আপনার কার্ড “%1$s”-এর বিল পরিশোধ হতে পারে।</string>
+    <string name="match_doubt_card_due">এটি আপনার কার্ড “%1$s”-এর বিল পরিশোধ হতে পারে, যার শেষ তারিখ %2$s।</string>
+    <string name="match_question_amount">এটি নির্ধারিত পরিমাণে লেখা হয়েছিল। এটি কি একই পেমেন্ট?</string>
+    <string name="match_doubt_checked">এটি সেই সময়ের, যা আপনি আগেই মিলিয়ে নিয়েছেন।</string>
+    <string name="match_account_other">এই ওয়ালেটের আগের ফাইলটি অন্য অ্যাকাউন্টের ছিল।</string>
+    <string name="match_currency_message">এই ওয়ালেট %1$s-এ, তাই এগুলো এখানে মেলানো হয় না।</string>
     <string name="match_planned_yes">এটিই সেই পেমেন্ট</string>
     <string name="match_target_planned">নির্ধারিত পেমেন্ট “%1$s”</string>
     <string name="match_doubt_half">“%1$s” ওয়ালেটে %2$s তারিখে একই পরিমাণ উল্টো দিকে আছে। সম্ভবত এটি একটিই ট্রান্সফার।</string>
@@ -62,6 +69,10 @@
     <string name="match_before_message">এই ওয়ালেটের শুরুর ব্যালেন্সে এগুলো আছে, তাই যোগ করা হয় না।</string>
     <string name="match_checked_title">%1$s পর্যন্ত মেলানো</string>
     <string name="match_checked_hint">ওয়ালেট দিনটি মনে রাখে, যাতে পরের বার কোথা থেকে শুরু করবেন তা জানেন।</string>
+    <plurals name="match_currency_title">
+        <item quantity="one">%2$s-এর %1$sটি লাইন বাদ গেছে</item>
+        <item quantity="other">%2$s-এর %1$sটি লাইন বাদ গেছে</item>
+    </plurals>
     <plurals name="match_saved_added">
         <item quantity="one">স্টেটমেন্ট মেলানো হয়েছে, %1$dটি লেনদেন যোগ হয়েছে</item>
         <item quantity="other">স্টেটমেন্ট মেলানো হয়েছে, %1$dটি লেনদেন যোগ হয়েছে</item>

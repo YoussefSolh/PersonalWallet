@@ -27,8 +27,13 @@ class OwnEntry(
     /** Found at the bank before, by the user or on an earlier statement. Of a transfer nobody knows in which of its wallets. */
     val isTicked: Boolean = false,
     /** For one of another wallet: income or an expense that could just as well be half of a transfer. */
-    val canBeHalf: Boolean = false
+    val canBeHalf: Boolean = false,
+    /** The rule that has booked it with the amount that was planned, which is not always what the bank took. */
+    val bookedBy: BookedBy? = null
 )
+
+/** A rule by its id, and what its category is called. */
+class BookedBy(val ruleId: String, val categoryNames: List<String>)
 
 /** A payment that is planned in this wallet and was not dealt with yet. */
 class OpenPayment(
@@ -37,7 +42,28 @@ class OpenPayment(
     val change: BigDecimal,
     /** As the user has named it, which can be nothing. */
     val name: String,
-    val categoryId: String? = null
+    val categoryId: String? = null,
+    val categoryNames: List<String> = emptyList(),
+    /** More than this can't be paid, because no more is owed. */
+    val most: BigDecimal? = null
+) {
+    /** All dates of one rule, and all rounds of one circle, have the same. */
+    val source: String
+        get() = when (target) {
+            is LineTarget.RuleDate -> target.ruleId
+            is LineTarget.CircleRound -> "${target.circleId} ${target.isPot}"
+        }
+}
+
+/** Bills of a credit card that are paid from the wallet that is compared, but not yet as far as the app knows. */
+class OpenCardBill(
+    val cardId: String,
+    val cardName: String,
+    /** When it can be paid: from the day after it was made until some days after it is due. */
+    val days: LongRange,
+    /** What one would pay: this bill, or all that is due. */
+    val amounts: List<BigDecimal>,
+    val dueDay: Long?
 )
 
 /**
@@ -71,15 +97,35 @@ class StatementMatch(
     fun isBeforeStart(line: BankLine): Boolean = startDay != null && line.day < startDay
 }
 
-class FoundLine(val line: BankLine, val unit: OwnUnit)
+data class FoundLine(val line: BankLine, val unit: OwnUnit)
 
 /** On the statement, and not here. With a [doubt] the user has to look before it is added. */
 class MissingLine(val line: BankLine, val doubt: Doubt? = null)
 
 /** Why a line that was not found may be here all the same. */
 sealed interface Doubt {
-    /** It is planned, and the app would add it by itself or ask for it. */
-    data class Planned(val payment: OpenPayment) : Doubt
+    /**
+     * It is planned, and the app would add it by itself or ask for it. The amount can be another one when the texts agree. Not
+     * [isLikely] when something speaks against it: then the user has to say so, and only marking the line means nothing.
+     */
+    data class Planned(
+        val payment: OpenPayment,
+        val isLikely: Boolean = true,
+        /** Other payments that it could be as well. */
+        val others: List<OpenPayment> = emptyList()
+    ) : Doubt
+
+    /** A bill of a credit card that is due around that day. */
+    data class CardBill(val bill: OpenCardBill) : Doubt
+
+    /** What the line becomes when the user agrees. Null when there is nothing to agree to. */
+    val answer: LineTarget?
+        get() = when (this) {
+            is Planned -> payment.target
+            is CardBill -> LineTarget.Transfer(bill.cardId)
+            is OtherHalf -> LineTarget.OtherHalf(entryId)
+            else -> null
+        }
 
     /** Another wallet has the amount in the other direction: probably the other half of a transfer. */
     data class OtherHalf(val entryId: String) : Doubt
@@ -95,6 +141,9 @@ sealed interface Doubt {
 
     /** From the day the wallet began, so it may be in the balance it began with. */
     data object FirstDay : Doubt
+
+    /** From the time that was checked with an earlier statement. */
+    data object CheckedBefore : Doubt
     data object Pending : Doubt
 }
 
@@ -118,9 +167,15 @@ class UnclearGroup(val reason: Reason, val lines: List<BankLine>, val units: Lis
         /** Nearly the same amount: probably the exchange rate of the bank. */
         OTHER_RATE,
 
+        /** The app has booked the payment with the amount that was planned, and the bank has another one. */
+        OTHER_AMOUNT,
+
         /** The transaction was found before, and maybe with a line of another statement. */
         FOUND_BEFORE
     }
+
+    /** The transaction takes over the amount of the line. */
+    val corrects: Boolean get() = reason == Reason.OTHER_RATE || reason == Reason.OTHER_AMOUNT
 
     /** One line and one transaction, so there is only yes or no. */
     val isPair: Boolean get() = lines.size == 1 && units.size == 1

@@ -956,6 +956,12 @@ fine, but it should be made on purpose.
   group, up to five days before that date or ten after it, is offered as that payment. Saying yes, or only marking the line, answers the
   date as the app does elsewhere, so nothing is booked again on its day. An unanswered date before it is answered first,
   because a bill only knows how many were paid. "Undo" opens the dates again.
+- **A bill may cost something else than planned.** Then the text has to agree: the name of the payment, its category, or the line of the month before in the
+  same file. The date is answered with the amount of the bank. By the amount or the date alone nothing is suggested. With more than
+  twice or less than half of the amount, or when two fit, the app asks and marking the line means nothing by itself. If the app had booked the
+  payment on its day already, it asks whether it is the same, and "The same" takes over the amount.
+- **The bill of a credit card is a transfer to the card.** A line is offered as that when it is what is due, or the only one around that
+  time with the name of the card.
 - **What was found on an earlier statement is no later line.** That goes for what is dated up to the day until which the wallet was checked, and
   not for transfers, whose mark may come from the other wallet. If the wallet was never called checked, the app asks.
 - **What another wallet has in the other direction becomes one transfer**, if the user says so. The entry there is changed

@@ -29,6 +29,13 @@
     <string name="match_pending">仍待处理</string>
     <string name="match_question_rate">金额几乎相同。这是按银行汇率计算的同一笔吗？</string>
     <string name="match_doubt_planned">“%1$s”计划于 %2$s，金额相同。</string>
+    <string name="match_doubt_planned_other">“%1$s”计划于 %2$s，金额 %3$s。是这笔付款吗？</string>
+    <string name="match_doubt_card">这可能是您的卡“%1$s”的还款。</string>
+    <string name="match_doubt_card_due">这可能是您的卡“%1$s”的还款，到期日为 %2$s。</string>
+    <string name="match_question_amount">这是按计划金额记录的。是同一笔付款吗？</string>
+    <string name="match_doubt_checked">这来自您已核对过的时间段。</string>
+    <string name="match_account_other">此钱包上次使用的文件属于另一个账户。</string>
+    <string name="match_currency_message">此钱包使用 %1$s，因此不在这里核对。</string>
     <string name="match_planned_yes">就是这笔付款</string>
     <string name="match_target_planned">计划付款“%1$s”</string>
     <string name="match_doubt_half">“%1$s”在 %2$s 有方向相反的相同金额。这很可能是同一笔转账。</string>
@@ -62,6 +69,9 @@
     <string name="match_before_message">这个钱包的初始余额已包含它们，因此不会添加。</string>
     <string name="match_checked_title">已核对至 %1$s</string>
     <string name="match_checked_hint">钱包会记住这一天，下次您就知道从哪里继续。</string>
+    <plurals name="match_currency_title">
+        <item quantity="other">已略过 %1$s 行 %2$s 记录</item>
+    </plurals>
     <plurals name="match_saved_added">
         <item quantity="other">账单已核对，添加了 %1$d 笔交易</item>
     </plurals>

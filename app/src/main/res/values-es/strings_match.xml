@@ -29,6 +29,13 @@
     <string name="match_pending">aún pendiente</string>
     <string name="match_question_rate">El importe es casi el mismo. ¿Es la misma con el tipo de cambio del banco?</string>
     <string name="match_doubt_planned">El pago “%1$s” está previsto para el %2$s con el mismo importe.</string>
+    <string name="match_doubt_planned_other">El pago “%1$s” está previsto para el %2$s con %3$s. ¿Es este?</string>
+    <string name="match_doubt_card">Puede ser el pago de tu tarjeta “%1$s”.</string>
+    <string name="match_doubt_card_due">Puede ser el pago de tu tarjeta “%1$s”, que vence el %2$s.</string>
+    <string name="match_question_amount">Esto se anotó con el importe previsto. ¿Es el mismo pago?</string>
+    <string name="match_doubt_checked">Es del periodo que ya revisaste.</string>
+    <string name="match_account_other">El último archivo de esta billetera era de otra cuenta.</string>
+    <string name="match_currency_message">Esta billetera está en %1$s, por eso no se comparan aquí.</string>
     <string name="match_planned_yes">Es ese pago</string>
     <string name="match_target_planned">Pago previsto “%1$s”</string>
     <string name="match_doubt_half">“%1$s” tiene el mismo importe en sentido contrario el %2$s. Probablemente es una sola transferencia.</string>
@@ -62,6 +69,11 @@
     <string name="match_before_message">El saldo inicial de esta billetera ya las incluye, por eso no se agregan.</string>
     <string name="match_checked_title">Revisado hasta el %1$s</string>
     <string name="match_checked_hint">La billetera recuerda este día, para que sepas por dónde seguir la próxima vez.</string>
+    <plurals name="match_currency_title">
+        <item quantity="one">Se omitió %1$s línea en %2$s</item>
+        <item quantity="many">Se omitieron %1$s de líneas en %2$s</item>
+        <item quantity="other">Se omitieron %1$s líneas en %2$s</item>
+    </plurals>
     <plurals name="match_saved_added">
         <item quantity="one">Extracto comparado, %1$d transacción agregada</item>
         <item quantity="many">Extracto comparado, %1$d de transacciones agregadas</item>

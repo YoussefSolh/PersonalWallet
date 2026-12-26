@@ -40,6 +40,8 @@ data class MatchUiState(
     val columns: ColumnsUiState? = null,
     /** The accounts of the file with the number of their lines. */
     val accounts: Map<FileWallet, Int> = emptyMap(),
+    /** None of them is the one of the last statement. */
+    val isOtherAccount: Boolean = false,
     val result: MatchResult? = null,
     /** The user has said something that would be lost. */
     val hasAnswers: Boolean = false,
@@ -55,7 +57,9 @@ data class MatchResult(
     val statement: Statement,
     val answers: StatementAnswers = StatementAnswers(),
     val unreadable: List<UnreadableRow> = emptyList(),
-    val unreadableCount: Int = 0
+    val unreadableCount: Int = 0,
+    /** Lines of this account that are in other currencies, by their codes. A wallet has one currency, so they are left out. */
+    val otherCurrencies: Map<String, Int> = emptyMap()
 ) {
     val settled = SettledStatement(statement.match, answers, statement.suggestions, statement.namedWallets.keys)
 
@@ -70,7 +74,7 @@ data class MatchResult(
 
     /** Without another word it counts as checked once everything is answered and the balances don't speak against it. */
     val isChecked: Boolean = checkedDay != null && settled.isComplete &&
-        (answers.isChecked ?: (balance.bank == null || balance.isEqual || balance.isExplained))
+        (answers.isChecked ?: (otherCurrencies.isEmpty() && (balance.bank == null || balance.isEqual || balance.isExplained)))
 
     val canBeSaved: Boolean get() = settled.hasNews || isChecked
 }
