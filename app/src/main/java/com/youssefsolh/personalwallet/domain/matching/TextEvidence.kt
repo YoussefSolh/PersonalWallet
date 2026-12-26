@@ -19,8 +19,11 @@ internal class TextEvidence(lines: List<BankLine>) {
     }
 
     /** The words that [own] is known by, or null when it has none. */
-    inner class Own(own: OwnUnit) {
-        private val texts = own.entries.map { it.text.fold() }.filter { it.isNotEmpty() }.distinct()
+    inner class Own(written: List<String>) {
+        constructor(own: OwnUnit) : this(own.entries.map { it.text })
+        constructor(text: String) : this(listOf(text))
+
+        private val texts = written.map { it.fold() }.filter { it.isNotEmpty() }.distinct()
         private val words = texts.map { text -> words(text).filter { it !in common && it !in GENERAL } }.filter { it.isNotEmpty() }
 
         fun isIn(line: Bank): Boolean = texts.any { it == line.text && it.any(Char::isLetter) && line.words.any { word -> word !in common } } ||

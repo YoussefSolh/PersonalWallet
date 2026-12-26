@@ -282,7 +282,7 @@ class StatementMatcher(
         val candidates = lines.associateWith { line ->
             val isForeign = namesForeignCurrency(line.text)
             units.filter { unit ->
-                unit.entries.size == 1 && (unit.isConverted || isForeign || namesForeignCurrency(unit.entries.single().text)) &&
+                unit.entries.size == 1 && !unit.entries.single().isFixed && (unit.isConverted || isForeign || namesForeignCurrency(unit.entries.single().text)) &&
                     line.day - unit.day in NEAR && isSimilar(line.change, unit.change)
             }
         }.filterValues { it.isNotEmpty() }

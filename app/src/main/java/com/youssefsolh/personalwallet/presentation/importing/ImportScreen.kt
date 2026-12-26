@@ -282,7 +282,7 @@ private fun StartStep(state: ImportUiState, actions: ImportActions, modifier: Mo
 
 /** Why a file can't be used, and what to do about it. */
 @Composable
-private fun FailureCard(text: UiText) {
+internal fun FailureCard(text: UiText) {
     Card(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.errorContainer,

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Matching a wallet with a file from the bank. Counts and dates in parameters are written in the language already. -->
+<resources>
+    <string name="match_title">Cocokkan dengan file dari bank</string>
+    <string name="match_use_file">Gunakan file dari bank Anda</string>
+    <string name="match_intro">Aplikasi mencari setiap baris rekening koran Anda di dompet ini dan menunjukkan apa yang kurang di tiap sisi. Tidak ada yang berubah sebelum Anda melihatnya, dan file tetap di ponsel ini.</string>
+    <string name="match_file_hint">Di situs web bank Anda, cari “Unduh” di dekat daftar transaksi. File CSV, OFX, atau QIF bisa dipakai.</string>
+    <string name="match_account_title">Rekening mana di file ini yang merupakan “%1$s”?</string>
+    <string name="match_account_unnamed">Rekening tanpa nama</string>
+    <string name="match_other_currency">Jumlah di file ini dalam %1$s, sedangkan dompet ini dalam %2$s. Periksa mata uang di bawah atau pilih file lain.</string>
+    <string name="match_outdated">Ada yang berubah sementara itu. Silakan periksa sekali lagi.</string>
+    <string name="match_saving">Menyimpan</string>
+    <string name="match_save_failed">Tidak dapat menyimpan. Tidak ada yang berubah.</string>
+    <string name="match_saved">Rekening koran sudah dicocokkan.</string>
+    <string name="match_finish">Selesai</string>
+    <string name="match_unclear_title">Perlu Anda periksa</string>
+    <string name="match_unclear_message">Di sini ada lebih dari satu kemungkinan jawaban. Yang tidak Anda jawab tetap seperti semula.</string>
+    <string name="match_missing_title">Belum ada di sini</string>
+    <string name="match_missing_message">Transaksi ini ada di bank. Yang dicentang akan ditambahkan.</string>
+    <string name="match_here_title">Hanya di sini</string>
+    <string name="match_here_message">Rekening koran tidak memuatnya. Tidak ada yang terjadi padanya. Ketuk untuk mengubah atau menghapus.</string>
+    <string name="match_here_edge">Mungkin ada di rekening koran lain</string>
+    <string name="match_found_title">Ditemukan di kedua sisi: %1$s</string>
+    <string name="match_count_found">Ditemukan</string>
+    <string name="match_all_found">Semua ditemukan</string>
+    <string name="match_ask_again">Ubah jawaban saya</string>
+    <string name="match_at_bank">Bank: %1$s, %2$s</string>
+    <string name="match_at_bank_day">Bank: %1$s</string>
+    <string name="match_pending">masih tertunda</string>
+    <string name="match_question_rate">Jumlahnya hampir sama. Apakah ini transaksi yang sama dengan kurs bank?</string>
+    <string name="match_question_far">Jumlahnya sama, tetapi selisih beberapa hari. Apakah ini transaksi yang sama?</string>
+    <string name="match_question_several">Jumlah yang sama beberapa kali. Centang yang berpasangan, sama banyak di kedua sisi.</string>
+    <string name="match_twice">Mungkin salah satunya dicatat dua kali.</string>
+    <string name="match_side_bank">Di bank</string>
+    <string name="match_side_here">Di dompet ini</string>
+    <string name="match_no_text">Tanpa keterangan</string>
+    <string name="match_same">Sama</string>
+    <string name="match_same_rate">Sama, ubah menjadi %1$s</string>
+    <string name="match_not_same">Tidak sama</string>
+    <string name="match_open">Buka</string>
+    <string name="cd_match_open">Buka: %1$s</string>
+    <string name="cd_match_add">Tambahkan: %1$s, %2$s</string>
+    <string name="match_doubt_wallet">“%1$s” punya jumlah yang sama pada %2$s. Mungkin sudah tercatat di sana.</string>
+    <string name="match_doubt_direction">Jumlah yang sama pada %1$s ada di sini dengan arah sebaliknya. Mungkin pemasukan dan pengeluaran tertukar.</string>
+    <string name="match_doubt_similar">Di sini ada jumlah yang hampir sama pada %1$s. Mungkin hanya kursnya yang berbeda.</string>
+    <string name="match_doubt_first_day">Ini dari hari dompet ditambahkan. Mungkin sudah termasuk dalam saldo awal.</string>
+    <string name="match_doubt_pending">Masih tertunda. Jumlahnya bisa berubah, atau transaksi ini bisa hilang.</string>
+    <string name="match_doubt_transfer">Ini mungkin transfer dengan “%1$s”.</string>
+    <string name="match_transfer_from">Transfer dari %1$s</string>
+    <string name="match_target_title">Apa ini?</string>
+    <string name="match_balance_title">Saldo pada %1$s</string>
+    <string name="match_bank_label">Saldo di bank pada hari itu</string>
+    <string name="match_balance_explained">Selisihnya %1$s. Itu persis sejumlah yang tidak ada di bank.</string>
+    <string name="match_balance_differs">Selisihnya %1$s.</string>
+    <string name="match_before_message">Saldo awal dompet ini sudah mencakupnya, jadi tidak ditambahkan.</string>
+    <string name="match_checked_title">Sudah diperiksa hingga %1$s</string>
+    <string name="match_checked_hint">Dompet mengingat hari ini agar Anda tahu harus lanjut dari mana lain kali.</string>
+    <plurals name="match_saved_added">
+        <item quantity="other">Rekening koran dicocokkan, %1$d transaksi ditambahkan</item>
+    </plurals>
+    <plurals name="match_finish_adding">
+        <item quantity="other">Tambahkan %1$s transaksi dan selesai</item>
+    </plurals>
+    <plurals name="match_before_title">
+        <item quantity="other">%1$s baris berasal dari sebelum dompet ini</item>
+    </plurals>
+    <plurals name="match_unreadable_title">
+        <item quantity="other">%1$s baris tidak dapat dibaca</item>
+    </plurals>
+</resources>

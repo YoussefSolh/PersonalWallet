@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Matching a wallet with a file from the bank. Counts and dates in parameters are written in the language already. -->
+<resources>
+    <string name="match_title">المطابقة مع ملف من البنك</string>
+    <string name="match_use_file">استخدام ملف من بنكك</string>
+    <string name="match_intro">يبحث التطبيق عن كل سطر من كشف حسابك في هذه المحفظة، ويعرض ما ينقص في كل جانب. لا يتغير شيء قبل أن تراه، ويبقى الملف على هذا الهاتف.</string>
+    <string name="match_file_hint">في موقع بنكك، ابحث عن «تنزيل» بجانب معاملاتك. يصلح ملف بصيغة CSV أو OFX أو QIF.</string>
+    <string name="match_account_title">أي حساب في الملف هو «%1$s»؟</string>
+    <string name="match_account_unnamed">حساب بلا اسم</string>
+    <string name="match_other_currency">المبالغ في هذا الملف بعملة %1$s، وهذه المحفظة بعملة %2$s. راجع العملة أدناه أو اختر ملفًا آخر.</string>
+    <string name="match_outdated">تغيّر شيء في هذه الأثناء. ألقِ نظرة أخرى من فضلك.</string>
+    <string name="match_saving">جارٍ الحفظ</string>
+    <string name="match_save_failed">تعذّر الحفظ. لم يتغير شيء.</string>
+    <string name="match_saved">تمت مطابقة كشف الحساب.</string>
+    <string name="match_finish">إنهاء</string>
+    <string name="match_unclear_title">يحتاج إلى نظرة منك</string>
+    <string name="match_unclear_message">هنا أكثر من إجابة ممكنة. ما تتركه مفتوحًا يبقى كما هو.</string>
+    <string name="match_missing_title">غير موجودة هنا</string>
+    <string name="match_missing_message">هذه موجودة لدى البنك. ستُضاف المعاملات المحددة بعلامة.</string>
+    <string name="match_here_title">هنا فقط</string>
+    <string name="match_here_message">هذه غير موجودة في كشف الحساب. لن يحدث لها شيء. اضغط على إحداها لتغييرها أو حذفها.</string>
+    <string name="match_here_edge">قد تكون في كشف حساب آخر</string>
+    <string name="match_found_title">موجودة في الجانبين: %1$s</string>
+    <string name="match_count_found">موجودة</string>
+    <string name="match_all_found">عُثر على كل شيء</string>
+    <string name="match_ask_again">تغيير إجاباتي</string>
+    <string name="match_at_bank">البنك: %1$s، %2$s</string>
+    <string name="match_at_bank_day">البنك: %1$s</string>
+    <string name="match_pending">ما زالت معلّقة</string>
+    <string name="match_question_rate">المبلغ متقارب جدًا. هل هي نفسها بسعر صرف البنك؟</string>
+    <string name="match_question_far">المبلغ نفسه، لكن بفارق عدة أيام. هل هي نفسها؟</string>
+    <string name="match_question_several">المبلغ نفسه عدة مرات. ضع علامة على ما ينتمي بعضه إلى بعض، بالعدد نفسه في كل جانب.</string>
+    <string name="match_twice">ربما أُدخلت إحداها مرتين.</string>
+    <string name="match_side_bank">لدى البنك</string>
+    <string name="match_side_here">في هذه المحفظة</string>
+    <string name="match_no_text">بلا وصف</string>
+    <string name="match_same">نعم، هي نفسها</string>
+    <string name="match_same_rate">هي نفسها، غيّر المبلغ إلى %1$s</string>
+    <string name="match_not_same">ليست نفسها</string>
+    <string name="match_open">فتح</string>
+    <string name="cd_match_open">فتح: %1$s</string>
+    <string name="cd_match_add">إضافة: %1$s، %2$s</string>
+    <string name="match_doubt_wallet">في «%1$s» المبلغ نفسه بتاريخ %2$s. ربما سُجّلت هناك.</string>
+    <string name="match_doubt_direction">المبلغ نفسه بتاريخ %1$s موجود هنا بالاتجاه المعاكس. ربما اختلط الدخل بالمصروف.</string>
+    <string name="match_doubt_similar">يوجد هنا مبلغ متقارب جدًا بتاريخ %1$s. ربما يختلف سعر الصرف فقط.</string>
+    <string name="match_doubt_first_day">هذه من يوم إضافة المحفظة. ربما يشملها رصيد البداية.</string>
+    <string name="match_doubt_pending">ما زالت معلّقة. قد يتغير المبلغ أو تختفي.</string>
+    <string name="match_doubt_transfer">قد يكون هذا تحويلًا مع «%1$s».</string>
+    <string name="match_transfer_from">تحويل من %1$s</string>
+    <string name="match_target_title">ما هذه؟</string>
+    <string name="match_balance_title">الرصيد في %1$s</string>
+    <string name="match_bank_label">رصيد البنك في ذلك اليوم</string>
+    <string name="match_balance_explained">الفرق %1$s، وهو بالضبط مجموع ما لا يوجد لدى البنك.</string>
+    <string name="match_balance_differs">الفرق %1$s.</string>
+    <string name="match_before_message">الرصيد الذي بدأت به المحفظة يشملها، لذلك لا تُضاف.</string>
+    <string name="match_checked_title">تمت المراجعة حتى %1$s</string>
+    <string name="match_checked_hint">تتذكر المحفظة هذا اليوم، فتعرف من أين تتابع في المرة القادمة.</string>
+    <plurals name="match_saved_added">
+        <item quantity="zero">تمت مطابقة كشف الحساب</item>
+        <item quantity="one">تمت المطابقة وأُضيفت معاملة واحدة</item>
+        <item quantity="two">تمت المطابقة وأُضيفت معاملتان</item>
+        <item quantity="few">تمت المطابقة وأُضيفت %1$d معاملات</item>
+        <item quantity="many">تمت المطابقة وأُضيفت %1$d معاملة</item>
+        <item quantity="other">تمت المطابقة وأُضيفت %1$d معاملة</item>
+    </plurals>
+    <plurals name="match_finish_adding">
+        <item quantity="zero">إنهاء</item>
+        <item quantity="one">إضافة معاملة واحدة وإنهاء</item>
+        <item quantity="two">إضافة معاملتين وإنهاء</item>
+        <item quantity="few">إضافة %1$s معاملات وإنهاء</item>
+        <item quantity="many">إضافة %1$s معاملة وإنهاء</item>
+        <item quantity="other">إضافة %1$s معاملة وإنهاء</item>
+    </plurals>
+    <plurals name="match_before_title">
+        <item quantity="zero">لا أسطر من قبل هذه المحفظة</item>
+        <item quantity="one">سطر واحد من قبل بداية هذه المحفظة</item>
+        <item quantity="two">سطران من قبل بداية هذه المحفظة</item>
+        <item quantity="few">%1$s أسطر من قبل بداية هذه المحفظة</item>
+        <item quantity="many">%1$s سطرًا من قبل بداية هذه المحفظة</item>
+        <item quantity="other">%1$s سطر من قبل بداية هذه المحفظة</item>
+    </plurals>
+    <plurals name="match_unreadable_title">
+        <item quantity="zero">كل الأسطر قابلة للقراءة</item>
+        <item quantity="one">تعذّرت قراءة سطر واحد</item>
+        <item quantity="two">تعذّرت قراءة سطرين</item>
+        <item quantity="few">تعذّرت قراءة %1$s أسطر</item>
+        <item quantity="many">تعذّرت قراءة %1$s سطرًا</item>
+        <item quantity="other">تعذّرت قراءة %1$s سطر</item>
+    </plurals>
+</resources>

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Matching a wallet with a file from the bank. Counts and dates in parameters are written in the language already. -->
+<resources>
+    <string name="match_title">与银行文件核对</string>
+    <string name="match_use_file">使用银行的文件</string>
+    <string name="match_intro">应用会在这个钱包里查找银行账单的每一行，并显示两边各缺少什么。在您看过之前不会有任何改动，文件也只留在这部手机上。</string>
+    <string name="match_file_hint">在银行网站的交易记录旁找到“下载”。CSV、OFX 或 QIF 文件都可以。</string>
+    <string name="match_account_title">文件中的哪个账户是“%1$s”？</string>
+    <string name="match_account_unnamed">未命名的账户</string>
+    <string name="match_other_currency">此文件中的金额为 %1$s，而这个钱包为 %2$s。请检查下方的货币，或选择其他文件。</string>
+    <string name="match_outdated">期间有内容发生了变化，请再看一遍。</string>
+    <string name="match_saving">正在保存</string>
+    <string name="match_save_failed">无法保存。没有任何改动。</string>
+    <string name="match_saved">账单已核对。</string>
+    <string name="match_finish">完成</string>
+    <string name="match_unclear_title">请看一下</string>
+    <string name="match_unclear_message">这里可能有多个答案。未回答的会保持原样。</string>
+    <string name="match_missing_title">这里缺少</string>
+    <string name="match_missing_message">这些银行有记录。勾选的会被添加。</string>
+    <string name="match_here_title">仅在这里</string>
+    <string name="match_here_message">账单上没有这些。它们不会有任何变化。点按即可修改或删除。</string>
+    <string name="match_here_edge">可能在另一份账单上</string>
+    <string name="match_found_title">两边都找到：%1$s</string>
+    <string name="match_count_found">已找到</string>
+    <string name="match_all_found">全部找到</string>
+    <string name="match_ask_again">更改我的回答</string>
+    <string name="match_at_bank">银行：%1$s，%2$s</string>
+    <string name="match_at_bank_day">银行：%1$s</string>
+    <string name="match_pending">仍待处理</string>
+    <string name="match_question_rate">金额几乎相同。这是按银行汇率计算的同一笔吗？</string>
+    <string name="match_question_far">金额相同，但相隔几天。是同一笔吗？</string>
+    <string name="match_question_several">同一金额出现多次。请勾选相对应的项，两边数量要相同。</string>
+    <string name="match_twice">也许其中一笔记了两次。</string>
+    <string name="match_side_bank">银行</string>
+    <string name="match_side_here">这个钱包</string>
+    <string name="match_no_text">无说明</string>
+    <string name="match_same">是同一笔</string>
+    <string name="match_same_rate">是同一笔，改为 %1$s</string>
+    <string name="match_not_same">不是同一笔</string>
+    <string name="match_open">打开</string>
+    <string name="cd_match_open">打开：%1$s</string>
+    <string name="cd_match_add">添加：%1$s，%2$s</string>
+    <string name="match_doubt_wallet">“%1$s”在 %2$s 有相同金额。也许已经记在那里了。</string>
+    <string name="match_doubt_direction">%1$s 的相同金额在这里方向相反。也许把收入和支出弄反了。</string>
+    <string name="match_doubt_similar">这里在 %1$s 有几乎相同的金额。也许只是汇率不同。</string>
+    <string name="match_doubt_first_day">这是添加钱包当天的交易，可能已包含在初始余额中。</string>
+    <string name="match_doubt_pending">仍待处理。金额可能会变，也可能会消失。</string>
+    <string name="match_doubt_transfer">这可能是与“%1$s”之间的转账。</string>
+    <string name="match_transfer_from">从 %1$s 转入</string>
+    <string name="match_target_title">这是什么？</string>
+    <string name="match_balance_title">%1$s 的余额</string>
+    <string name="match_bank_label">当天的银行余额</string>
+    <string name="match_balance_explained">相差 %1$s，正好是银行没有的那些。</string>
+    <string name="match_balance_differs">相差 %1$s。</string>
+    <string name="match_before_message">这个钱包的初始余额已包含它们，因此不会添加。</string>
+    <string name="match_checked_title">已核对至 %1$s</string>
+    <string name="match_checked_hint">钱包会记住这一天，下次您就知道从哪里继续。</string>
+    <plurals name="match_saved_added">
+        <item quantity="other">账单已核对，添加了 %1$d 笔交易</item>
+    </plurals>
+    <plurals name="match_finish_adding">
+        <item quantity="other">添加 %1$s 笔交易并完成</item>
+    </plurals>
+    <plurals name="match_before_title">
+        <item quantity="other">%1$s 行早于这个钱包</item>
+    </plurals>
+    <plurals name="match_unreadable_title">
+        <item quantity="other">%1$s 行无法读取</item>
+    </plurals>
+</resources>

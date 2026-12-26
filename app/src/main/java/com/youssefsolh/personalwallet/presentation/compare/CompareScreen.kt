@@ -57,6 +57,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.model.AccountType
 import com.youssefsolh.personalwallet.domain.model.ListedTransaction
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.TransactionType
@@ -64,6 +65,7 @@ import com.youssefsolh.personalwallet.domain.usecase.Comparison
 import com.youssefsolh.personalwallet.domain.usecase.TickedBalance
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.isCard
+import com.youssefsolh.personalwallet.domain.util.isGoal
 import com.youssefsolh.personalwallet.presentation.amounts.HideAmountsButton
 import com.youssefsolh.personalwallet.presentation.amounts.HideAmountsViewModel
 import com.youssefsolh.personalwallet.presentation.home.DayHeader
@@ -106,6 +108,8 @@ class CompareActions(
     /** Opens the form for what the bank has and the wallet has not. */
     val onAddMissing: (type: TransactionType, amount: String) -> Unit = { _, _ -> },
     val onAdjust: () -> Unit = {},
+    /** Opens the comparison with a file from the bank. */
+    val onMatchFile: () -> Unit = {},
     val onAmountsHidden: (hidden: Boolean) -> Unit = {},
     val onRetry: () -> Unit = {},
     val onMessageShown: () -> Unit = {}
@@ -115,6 +119,7 @@ class CompareActions(
 fun CompareScreen(
     walletId: String,
     onNavigateBack: () -> Unit,
+    onMatchFile: () -> Unit,
     onAddMissing: (type: TransactionType, amount: String) -> Unit,
     onEdit: (walletId: String, transactionId: String) -> Unit,
     onRepeat: (transactionId: String) -> Unit,
@@ -137,6 +142,7 @@ fun CompareScreen(
             onLoadMore = viewModel::loadMore,
             onAddMissing = onAddMissing,
             onAdjust = viewModel::adjust,
+            onMatchFile = onMatchFile,
             onAmountsHidden = hideAmountsViewModel::setHidden,
             onRetry = viewModel::retry,
             onMessageShown = viewModel::onMessageShown
@@ -220,6 +226,10 @@ private fun Bank(ticked: TickedBalance, bank: String, actions: CompareActions) {
             allowNegative = true,
             imeAction = ImeAction.Done
         )
+        // Cash has no statement
+        if (ticked.wallet.accountType != AccountType.CASH && !ticked.wallet.isGoal) {
+            QuietButton(onClick = actions.onMatchFile) { Text(stringResource(R.string.match_use_file)) }
+        }
     }
 }
 

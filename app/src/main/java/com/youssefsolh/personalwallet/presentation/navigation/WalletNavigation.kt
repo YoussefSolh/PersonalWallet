@@ -95,6 +95,7 @@ import com.youssefsolh.personalwallet.presentation.home.TransactionListRoute
 import com.youssefsolh.personalwallet.presentation.home.homeScreens
 import com.youssefsolh.personalwallet.presentation.importing.ImportRoute
 import com.youssefsolh.personalwallet.presentation.importing.importScreens
+import com.youssefsolh.personalwallet.presentation.matching.matchScreens
 import com.youssefsolh.personalwallet.presentation.left.LeftRoute
 import com.youssefsolh.personalwallet.presentation.left.leftScreens
 import com.youssefsolh.personalwallet.presentation.lockedcopy.backupLockScreens
@@ -572,6 +573,7 @@ private fun NavHostController.walletGraph(
         }
 
         compareScreens(navController)
+        matchScreens(navController)
 
         deletedScreens(navController)
         tagScreens(navController)

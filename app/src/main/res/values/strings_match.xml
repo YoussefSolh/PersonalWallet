@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Matching a wallet with a file from the bank. Counts and dates in parameters are written in the language already. -->
+<resources>
+    <!-- The title of the page -->
+    <string name="match_title">Match with a bank file</string>
+    <!-- The button on the page for comparing by hand -->
+    <string name="match_use_file">Use a file from your bank</string>
+    <string name="match_intro">The app looks for every line of your bank statement in this wallet and shows what is missing on either side. Nothing is changed before you have seen it, and the file stays on this phone.</string>
+    <string name="match_file_hint">On the website of your bank, look for “Download” next to your transactions. A file as CSV, OFX or QIF works.</string>
+    <!-- %1$s: the name of the wallet -->
+    <string name="match_account_title">Which account in the file is “%1$s”?</string>
+    <string name="match_account_unnamed">Account without a name</string>
+    <!-- %1$s: the currencies in the file, %2$s: that of the wallet -->
+    <string name="match_other_currency">The amounts in this file are in %1$s, and this wallet is in %2$s. Please check the currency below, or choose another file.</string>
+    <string name="match_outdated">Something has changed in the meantime. Please take another look.</string>
+    <string name="match_saving">Saving</string>
+    <string name="match_save_failed">Couldn\'t save this. Nothing was changed.</string>
+    <string name="match_saved">The statement is matched.</string>
+    <string name="match_finish">Finish</string>
+    <string name="match_unclear_title">Please have a look</string>
+    <string name="match_unclear_message">More than one answer is possible here. What you leave open stays as it is.</string>
+    <string name="match_missing_title">Missing here</string>
+    <string name="match_missing_message">The bank has these. What is marked will be added.</string>
+    <string name="match_here_title">Only here</string>
+    <string name="match_here_message">The statement doesn\'t have these. Nothing happens to them. Tap one to change or delete it.</string>
+    <string name="match_here_edge">May be on another statement</string>
+    <!-- %1$s: how many -->
+    <string name="match_found_title">Found on both sides: %1$s</string>
+    <!-- A row with a number behind it -->
+    <string name="match_count_found">Found</string>
+    <string name="match_all_found">Everything was found</string>
+    <string name="match_ask_again">Change my answers</string>
+    <!-- %1$s: the text of the bank, %2$s: a date -->
+    <string name="match_at_bank">Bank: %1$s, %2$s</string>
+    <string name="match_at_bank_day">Bank: %1$s</string>
+    <string name="match_pending">still pending</string>
+    <string name="match_question_rate">Nearly the same amount. Is it the same at the exchange rate of the bank?</string>
+    <string name="match_question_far">The same amount, but some days apart. Is it the same?</string>
+    <string name="match_question_several">The same amount several times. Mark what belongs together, as many on one side as on the other.</string>
+    <string name="match_twice">Maybe one of them was entered twice.</string>
+    <string name="match_side_bank">At the bank</string>
+    <string name="match_side_here">In this wallet</string>
+    <!-- A line without any text -->
+    <string name="match_no_text">Without a description</string>
+    <string name="match_same">The same</string>
+    <!-- %1$s: an amount -->
+    <string name="match_same_rate">The same, change it to %1$s</string>
+    <string name="match_not_same">Not the same</string>
+    <!-- Opens a transaction -->
+    <string name="match_open">Open</string>
+    <!-- %1$s: what the transaction is -->
+    <string name="cd_match_open">Open: %1$s</string>
+    <!-- %1$s: the text of the bank, %2$s: an amount -->
+    <string name="cd_match_add">Add: %1$s, %2$s</string>
+    <!-- %1$s: a wallet, %2$s: a date -->
+    <string name="match_doubt_wallet">“%1$s” has the same amount on %2$s. Maybe it is there already.</string>
+    <!-- %1$s: a date -->
+    <string name="match_doubt_direction">The same amount of %1$s is here in the other direction. Maybe income and expense were mixed up.</string>
+    <!-- %1$s: a date -->
+    <string name="match_doubt_similar">Here is nearly the same amount on %1$s. Maybe only the exchange rate differs.</string>
+    <string name="match_doubt_first_day">This is from the day the wallet was added. It may be in its starting balance already.</string>
+    <string name="match_doubt_pending">Still pending. The amount can change, or it can disappear.</string>
+    <!-- %1$s: a wallet -->
+    <string name="match_doubt_transfer">This may be a transfer with “%1$s”.</string>
+    <!-- %1$s: a wallet -->
+    <string name="match_transfer_from">Transfer from %1$s</string>
+    <string name="match_target_title">What is it?</string>
+    <!-- %1$s: a date -->
+    <string name="match_balance_title">Balance on %1$s</string>
+    <string name="match_bank_label">Balance at the bank on that day</string>
+    <!-- %1$s: an amount -->
+    <string name="match_balance_explained">They differ by %1$s. That is just what the bank doesn\'t have.</string>
+    <!-- %1$s: an amount -->
+    <string name="match_balance_differs">They differ by %1$s.</string>
+    <string name="match_before_message">The balance this wallet started with has them already, so they are not added.</string>
+    <!-- %1$s: a date -->
+    <string name="match_checked_title">Checked up to %1$s</string>
+    <string name="match_checked_hint">The wallet remembers this day, so you know where to go on next time.</string>
+    <!-- Counts are written in the language already -->
+    <plurals name="match_saved_added">
+        <item quantity="one">Statement matched, %1$d transaction added</item>
+        <item quantity="other">Statement matched, %1$d transactions added</item>
+    </plurals>
+    <plurals name="match_finish_adding">
+        <item quantity="one">Add %1$s transaction and finish</item>
+        <item quantity="other">Add %1$s transactions and finish</item>
+    </plurals>
+    <!-- Lines from before the wallet was added -->
+    <plurals name="match_before_title">
+        <item quantity="one">%1$s line is from before this wallet</item>
+        <item quantity="other">%1$s lines are from before this wallet</item>
+    </plurals>
+    <plurals name="match_unreadable_title">
+        <item quantity="one">%1$s line can\'t be read</item>
+        <item quantity="other">%1$s lines can\'t be read</item>
+    </plurals>
+</resources>

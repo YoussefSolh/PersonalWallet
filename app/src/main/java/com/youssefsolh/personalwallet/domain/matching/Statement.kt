@@ -21,7 +21,9 @@ class OwnEntry(
     val change: BigDecimal,
     val text: String = "",
     /** The app has worked the amount out with its own rate, and the bank has another one. */
-    val isConverted: Boolean = false
+    val isConverted: Boolean = false,
+    /** Its amount can't simply be changed to that of the bank, because it has parts or belongs to something else. */
+    val isFixed: Boolean = false
 )
 
 /**
