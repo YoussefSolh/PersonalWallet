@@ -9,6 +9,9 @@ import com.youssefsolh.personalwallet.data.remote.rates.OpenExchangeRateSource
 import com.youssefsolh.personalwallet.data.repository.BudgetRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.CategoryRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.CurrencyRepositoryImpl
+import com.youssefsolh.personalwallet.data.repository.CircleRepositoryImpl
+import com.youssefsolh.personalwallet.data.repository.LoanRepositoryImpl
+import com.youssefsolh.personalwallet.data.repository.BelongingRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.DebitCardRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.PersonDebtRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.RecurringTransactionRepositoryImpl
@@ -22,6 +25,9 @@ import com.youssefsolh.personalwallet.domain.repository.DataMaintenance
 import com.youssefsolh.personalwallet.domain.repository.DeletionNote
 import com.youssefsolh.personalwallet.domain.repository.DeviceDataCleaner
 import com.youssefsolh.personalwallet.domain.repository.ExchangeRateSource
+import com.youssefsolh.personalwallet.domain.repository.CircleRepository
+import com.youssefsolh.personalwallet.domain.repository.LoanRepository
+import com.youssefsolh.personalwallet.domain.repository.BelongingRepository
 import com.youssefsolh.personalwallet.domain.repository.DebitCardRepository
 import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
@@ -95,6 +101,18 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindDebitCardRepository(impl: DebitCardRepositoryImpl): DebitCardRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindCircleRepository(impl: CircleRepositoryImpl): CircleRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindLoanRepository(impl: LoanRepositoryImpl): LoanRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindBelongingRepository(impl: BelongingRepositoryImpl): BelongingRepository
 
     @Binds
     @Singleton

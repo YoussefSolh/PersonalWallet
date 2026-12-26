@@ -128,7 +128,7 @@ class OldVersionsTest {
         fun builtIn(owner: String = "default") {
             DefaultCategories.getDefaultCategories().filter { it.id != DefaultCategories.INTEREST }.forEach { category(it.id, it.name, owner, isBuiltIn = true, type = it.type.name) }
             if (number >= 8) {
-                SystemCategories.all().filter { number >= 10 || it.id !in SystemCategories.personDebtIds }
+                SystemCategories.all().filter { it.id !in SystemCategories.bookedElsewhereIds || number >= 10 && it.id in SystemCategories.personDebtIds }
                     .forEach { category(it.id, it.name, "default", isBuiltIn = true, type = it.type.name) }
             }
         }
@@ -215,7 +215,7 @@ class OldVersionsTest {
 
     @Test
     fun `whatever was there arrives, and every balance follows from its history`() {
-        for (version in 1..13) {
+        for (version in 1..14) {
             val old = OldDatabase(version).apply { make { aYear() } }
             val before = old.rows()
             update(old).use { app ->
@@ -253,7 +253,7 @@ class OldVersionsTest {
 
     @Test
     fun `every entry can be changed and deleted afterwards, and every balance is right`() = runBlocking {
-        for (version in 1..13) {
+        for (version in 1..14) {
             val old = OldDatabase(version).apply { make { aYear() } }
             update(old).use { app ->
                 app.owner.id()
@@ -289,7 +289,7 @@ class OldVersionsTest {
 
     @Test
     fun `a backup of it brings the same into another phone and back`() = runBlocking {
-        for (version in 1..13) {
+        for (version in 1..14) {
             val old = OldDatabase(version).apply { make { aYear() } }
             update(old).use { app ->
                 val backup = BackupFormat.encode(app.backups.createBackup().getOrThrow())
@@ -352,18 +352,22 @@ class OldVersionsTest {
             "transactions" to listOf("debitCardId")
         )
         val seventh = mapOf("recurring" to listOf("debitCardId"))
+        val eighth = mapOf(
+            "wallets" to listOf("checkedUntil"), "transactions" to listOf("sharedTotal"), "personDebts" to listOf("expenseId", "isDeleted"),
+            "recurring" to listOf("isSubscription", "trialEndsOn", "previousAmount", "amountChangedOn")
+        )
         val lists = listOf("budgets", "recurring", "personDebts", "debtPayments")
         // The app of the eighth database wrote the second format, that of the tenth the third, and so on
-        for ((version, format) in listOf(8 to "2", 10 to "3", 11 to "4", 12 to "5", 13 to "6")) {
+        for ((version, format) in listOf(8 to "2", 10 to "3", 11 to "4", 12 to "5", 13 to "6", 14 to "7")) {
             val old = OldDatabase(version).apply { make { aYear() } }
             update(old).use { app ->
                 val backup = app.backups.createBackup().getOrThrow()
                 val file = JSONObject(BackupFormat.encode(backup)).put("version", format).apply {
-                    remove("reminders")
+                    if (format < "7") remove("reminders")
                     if (format < "6") remove("debitCards")
                     if (format < "4") remove("attachments")
                     if (format == "2") lists.forEach(::remove)
-                    val unknown = seventh.entries + (if (format < "6") sixth.entries else emptySet()) + (if (format < "5") fifth.entries else emptySet()) + if (format < "4") later.entries else emptySet()
+                    val unknown = eighth.entries + (if (format < "7") seventh.entries else emptySet()) + (if (format < "6") sixth.entries else emptySet()) + (if (format < "5") fifth.entries else emptySet()) + if (format < "4") later.entries else emptySet()
                     for ((list, fields) in unknown) {
                         val rows = optJSONArray(list) ?: continue
                         for (i in 0 until rows.length()) fields.forEach(rows.getJSONObject(i)::remove)

@@ -98,7 +98,7 @@ interface ImportDao {
         DELETE FROM currencies WHERE code = :code AND is_default = 0 AND is_system_currency = 0 AND updated_at = created_at
         AND NOT EXISTS (SELECT 1 FROM wallets WHERE currency = :code AND isDeleted = 0)
         AND NOT EXISTS (SELECT 1 FROM budgets WHERE currency = :code)
-        AND NOT EXISTS (SELECT 1 FROM person_debts WHERE currency = :code)
+        AND NOT EXISTS (SELECT 1 FROM person_debts WHERE currency = :code AND isDeleted = 0)
     """)
     suspend fun deleteUnusedCurrency(code: String)
 }
