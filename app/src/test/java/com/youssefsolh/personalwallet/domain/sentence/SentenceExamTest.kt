@@ -60,6 +60,14 @@ class SentenceExamTest {
         examOfSixty("third", THIRD_LEAST_RIGHT)
     }
 
+    @Test
+    fun fourth() {
+        val exam = read("fourth_ru")
+        val text = exam.questions.groupBy { it.kind }.map { (kind, q) -> Score().also { grade(Exam(exam.language, exam.context, q), it) }.report("FOURTH $kind") }
+        val given = exam.questions.filter { "other" in it.kind }.map { "OTHER ${it.text} -> ${SentenceReader().read(it.text, exam.language, exam.context).let { a -> "${a.amount} ${a.currency} ${a.walletId}" }}" }
+        throw AssertionError((text + given).joinToString("\n"))
+    }
+
     private fun examOfSixty(name: String, leastRight: Map<String, Int>) {
         val missed = leastRight.mapNotNull { (language, least) ->
             val exam = read("$name/$language")
