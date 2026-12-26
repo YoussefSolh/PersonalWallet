@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restore_reminders_off">बैकअप की तरह, आपके फ़ोन पर ये रिमाइंडर अब बंद हैं: %1$s। आप इन्हें सेटिंग में “%2$s” में जाकर फिर से चालू कर सकते हैं।</string>
+    <string name="restore_confirm_reminders">आपके रिमाइंडर भी वैसे ही सेट हो जाएँगे जैसे बैकअप में हैं।</string>
+    <string name="restore_undo_reminders">आपके रिमाइंडर भी वैसे ही हो जाएँगे जैसे तब थे।</string>
+    <string name="restore_reminders_changed">रिमाइंडर की ये सेटिंग अब बैकअप जैसी हैं: %1$s।</string>
+    <string name="restore_reminders_blocked">रिमाइंडर चालू हैं, लेकिन आपका फ़ोन ऐप को सूचनाएँ भेजने नहीं दे रहा है।</string>
+    <string name="recurring_card_off">%1$s बंद है। जब तक आप इसे फिर से चालू नहीं करते, यह लेन-देन कार्ड के बिना चलता रहेगा।</string>
+</resources>

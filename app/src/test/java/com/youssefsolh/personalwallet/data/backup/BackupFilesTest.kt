@@ -30,7 +30,7 @@ class BackupFilesTest {
 
     private val resolver: ContentResolver = mockk()
     private val context: Context = mockk { every { contentResolver } returns resolver }
-    private val file: Uri = mockk { every { scheme } returns "content" }
+    private val file: Uri = mockk { every { scheme } returns "content"; every { authority } returns "files" }
     private val photoFiles: PhotoFiles = mockk()
 
     @get:Rule
@@ -165,5 +165,15 @@ class BackupFilesTest {
         every { resolver.openOutputStream(file, "wt") } returns null
         assertThat(runBlocking { files.read(file) }.isFailure).isTrue()
         assertThat(runBlocking { files.write(file, backup) }.isFailure).isTrue()
+    }
+
+    @Test
+    fun `it says of a backup whether it is locked`() = runBlocking<Unit> {
+        for (isLocked in listOf(false, true)) {
+            if (isLocked) lock.turnOn("a password".toCharArray())
+            val content = java.io.ByteArrayOutputStream().also { out -> lock.seal(out).use { BackupFormat.write(backupOf(1), it) } }.toByteArray()
+            assertThat(files.isLocked(content)).isEqualTo(isLocked)
+            assertThat(files.open(content, "a password".toCharArray()).getOrThrow().isLocked).isEqualTo(isLocked)
+        }
     }
 }

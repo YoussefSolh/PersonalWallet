@@ -136,7 +136,10 @@ class StartupViewModelTest {
         }
 
         coEvery { deletion.finish() } returns Result.failure(IOException("No space left on device"))
-        assertThat(start().state.value).isEqualTo(StartupState.Ready(needsSetUp = false))
+        val viewModel = start()
+        assertThat(viewModel.state.value).isEqualTo(StartupState.Ready(needsSetUp = false, isSomethingLeft = true))
+        viewModel.onUnfinishedDeletionSeen()
+        assertThat(viewModel.state.value).isEqualTo(StartupState.Ready(needsSetUp = false))
     }
 
     @Test

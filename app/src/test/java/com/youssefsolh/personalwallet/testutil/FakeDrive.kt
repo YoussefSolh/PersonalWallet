@@ -40,6 +40,11 @@ class FakeDrive : DriveFiles {
         return files.getValue(fileId).content
     }
 
+    override suspend fun downloadBeginning(token: String, fileId: String, count: Int): ByteArray {
+        before("download beginning")
+        return files.getValue(fileId).content.let { it.copyOf(minOf(count, it.size)) }
+    }
+
     override suspend fun delete(token: String, fileId: String) {
         before("delete")
         files.remove(fileId)

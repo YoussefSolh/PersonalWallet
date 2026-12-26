@@ -16,9 +16,12 @@ import com.youssefsolh.personalwallet.domain.model.SkippedRate
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 
 /**
  * Theme mode options for the app
@@ -51,6 +54,7 @@ class UserPreferences @Inject constructor(
 
         internal fun lastBackupTimeKey(userId: String) = longPreferencesKey("last_backup_time_$userId")
         private fun restoreTimeKey(userId: String) = longPreferencesKey("restore_time_$userId")
+        private fun remindersBeforeKey(userId: String) = stringPreferencesKey("restore_reminders_before_$userId")
         private fun autoBackupIntervalKey(userId: String) = stringPreferencesKey("auto_backup_interval_$userId")
         private fun autoBackupWifiKey(userId: String) = booleanPreferencesKey("auto_backup_wifi_only_$userId")
         private fun autoBackupFailedKey(userId: String) = booleanPreferencesKey("auto_backup_failed_$userId")
@@ -63,7 +67,7 @@ class UserPreferences @Inject constructor(
         private val APP_LOCK_KEY = booleanPreferencesKey("app_lock_enabled")
     }
 
-    private val appLock = AppLockSetting(store, APP_LOCK_KEY, note = File(context.noBackupFilesDir, "app_lock"))
+    private val appLock = NotedSwitch(store, APP_LOCK_KEY, note = File(context.noBackupFilesDir, "app_lock"))
 
     /** Whether the app asks for fingerprint, face or the device PIN when opened. */
     val appLockEnabled: Flow<Boolean> = appLock.enabled
@@ -146,6 +150,8 @@ class UserPreferences @Inject constructor(
 
     /** Removes all settings, except for how the app looks and whether it is locked. */
     suspend fun forgetEverything() {
+        // First, or it would count as soon as the settings have no answer
+        withContext(Dispatchers.IO) { HiddenAmountsStore.noteIn(context).delete() }
         val staying = setOf<Preferences.Key<*>>(THEME_MODE_KEY, LookSettings.WALLPAPER_COLORS, LookSettings.DRAWN_ICONS, APP_LOCK_KEY)
         store.edit { settings -> (settings.asMap().keys - staying).forEach { settings.remove(it) } }
     }
@@ -163,13 +169,17 @@ class UserPreferences @Inject constructor(
 
     override suspend fun setRestoreTime(userId: String, time: Long?) = setRestoreTimes(mapOf(userId to time))
 
-    override suspend fun setRestoreTimes(times: Map<String, Long?>) {
+    override suspend fun setRestoreTimes(times: Map<String, Long?>, remindersBefore: Map<String, String?>) {
         store.edit { preferences ->
             times.forEach { (userId, time) ->
                 if (time == null) preferences.remove(restoreTimeKey(userId)) else preferences[restoreTimeKey(userId)] = time
+                val reminders = remindersBefore[userId].takeIf { time != null }
+                if (reminders == null) preferences.remove(remindersBeforeKey(userId)) else preferences[remindersBeforeKey(userId)] = reminders
             }
         }
     }
+
+    override suspend fun remindersBefore(userId: String): String? = store.data.first()[remindersBeforeKey(userId)]
 
     /**
      * Get the current theme mode as a Flow

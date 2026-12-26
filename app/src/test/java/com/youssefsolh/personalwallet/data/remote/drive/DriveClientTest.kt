@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.data.remote.drive
 
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import com.youssefsolh.personalwallet.BuildConfig
 import com.youssefsolh.personalwallet.data.backup.StoredPhoto
 import com.youssefsolh.personalwallet.domain.error.DomainError
@@ -259,6 +260,27 @@ class DriveClientTest {
     }
 
     @Test
+    fun `a backup is sent to Google and nowhere else`() {
+        LocalServer().use { elsewhere ->
+            for (address in listOf("${elsewhere.address}/upload", "${server.address}0/upload", "/upload", "http://www.googleapis.com/upload")) {
+                server.answer(200, headers = mapOf("Location" to address))
+                assertThat(errorOf { client.upload("t", "a", content) }).isEqualTo(DomainError.DRIVE_NO_ANSWER)
+            }
+            assertThat(elsewhere.requests).isEmpty()
+        }
+
+        for (address in listOf("https://www.googleapis.com/upload/drive/v3/files?upload_id=1", "https://content.googleapis.com:443/upload")) {
+            assertWithMessage(address).that(isGoogleAddress(address)).isTrue()
+        }
+        val others = listOf(
+            "http://www.googleapis.com/upload", "https://googleapis.com.example.org/upload", "https://examplegoogleapis.com/upload",
+            "https://www.googleapis.com@example.org/upload", "https://example.org\\.googleapis.com/upload", "https://example.org/www.googleapis.com",
+            "https://example.org#.googleapis.com", "https://www.googleapis.com:8443/upload", "ftp://www.googleapis.com/upload", "upload", ""
+        )
+        for (address in others) assertWithMessage(address).that(isGoogleAddress(address)).isFalse()
+    }
+
+    @Test
     fun `an error tells nothing about the user, because it ends up in the log`() {
         val secrets = listOf("secret-token", "secret-file", "secret-session", "Secret savings", server.address)
         server.answer(200, """{"files": "Secret savings"}""")
@@ -273,5 +295,20 @@ class DriveClientTest {
             val text = failure.stackTraceToString()
             secrets.forEach { assertThat(text).doesNotContain(it) }
         }
+    }
+
+    @Test
+    fun `of the beginning of a file only that much is asked for and read`() = runBlocking {
+        server.answer(206, "locked")
+        assertThat(client.downloadBeginning("t", "a", 6).decodeToString()).isEqualTo("locked")
+        assertThat(server.requests.single().header("Range")).isEqualTo("bytes=0-5")
+
+        // Also when all of a file comes that is larger than a backup may be
+        server.answer(200, "x".repeat(5_000))
+        assertThat(client.downloadBeginning("t", "b", 6).decodeToString()).isEqualTo("xxxxxx")
+        server.answer(200, "abc")
+        assertThat(client.downloadBeginning("t", "c", 6).decodeToString()).isEqualTo("abc")
+        server.answer(404, refusal("notFound"))
+        assertThat(errorOf { client.downloadBeginning("t", "gone", 6) }).isEqualTo(DomainError.BACKUP_GONE)
     }
 }

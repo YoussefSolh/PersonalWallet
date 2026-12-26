@@ -6,6 +6,7 @@ import com.youssefsolh.personalwallet.domain.model.BudgetPeriod
 import com.youssefsolh.personalwallet.domain.model.BudgetStatus
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.DailyWorkTimes
+import com.youssefsolh.personalwallet.domain.model.DebitCard
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
@@ -159,6 +160,16 @@ object PlanningSampleData {
     val bill by lazy {
         BillUiState(row = recurring.due.first(), index = 0, amount = "84.20", date = NOW - 35 * DAY, isLoading = false)
     }
+
+    private val debitCard = DebitCard("visa", account.id, "Visa debit", 202811)
+
+    val editRecurringWithCard by lazy { editRecurring.copy(debitCards = listOf(debitCard), debitCardId = debitCard.id) }
+
+    val editRecurringWithCardOff by lazy {
+        editRecurring.copy(unusableCard = debitCard.copy(isActive = false), debitCardId = debitCard.id)
+    }
+
+    val billWithCard by lazy { bill.copy(row = bill.row?.copy(debitCard = debitCard)) }
 
     private fun debt(person: String, direction: DebtDirection, amount: String, daysLeft: Int?) = PlanningDebt(
         item = PersonDebtWithPayments(

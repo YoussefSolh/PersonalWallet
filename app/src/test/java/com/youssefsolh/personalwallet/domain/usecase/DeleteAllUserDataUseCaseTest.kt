@@ -209,6 +209,22 @@ class DeleteAllUserDataUseCaseTest {
     }
 
     @Test
+    fun `what fails keeps nothing else from going, and the first failure is told`() = runTest {
+        coEvery { userDataRepository.deleteEverything() } throws IOException("The records")
+        coEvery { driveAccount.giveBackPermission() } throws IOException("The permission")
+        coEvery { deviceDataCleaner.forgetEverything(any()) } throws IOException("The settings")
+
+        assertThat(deleteAll(alsoDeleteDriveBackups = true).exceptionOrNull()).hasMessageThat().isEqualTo("The records")
+        coVerify(exactly = 1) { driveAccount.giveBackPermission() }
+        coVerify(exactly = 1) { deviceDataCleaner.forgetEverything(areRecordsGone = false) }
+        assertThat(noted).isNull()
+
+        coEvery { userDataRepository.deleteEverything() } returns Unit
+        assertThat(deleteAll(alsoDeleteDriveBackups = true).exceptionOrNull()).hasMessageThat().isEqualTo("The permission")
+        coVerify(exactly = 1) { deviceDataCleaner.forgetEverything(areRecordsGone = true) }
+    }
+
+    @Test
     fun `after a failure nothing is deleted at the next start, which could be something new`() = runTest {
         coEvery { deviceDataCleaner.forgetEverything() } throws IllegalStateException("The settings can't be written")
         assertThat(deleteAll(alsoDeleteDriveBackups = false).isFailure).isTrue()

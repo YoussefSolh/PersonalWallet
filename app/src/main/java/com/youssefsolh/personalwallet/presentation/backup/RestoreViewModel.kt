@@ -21,14 +21,17 @@ import com.youssefsolh.personalwallet.data.backup.StoredBackup
 import com.youssefsolh.personalwallet.data.backup.folder.BackupFolder
 import com.youssefsolh.personalwallet.data.backup.folder.FolderStorage
 import com.youssefsolh.personalwallet.data.local.UserPreferences
+import com.youssefsolh.personalwallet.data.reminders.ReminderNotifier
 import com.youssefsolh.personalwallet.data.remote.drive.DriveConnection
 import com.youssefsolh.personalwallet.data.remote.drive.DriveStorage
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.BackupPlace
+import com.youssefsolh.personalwallet.domain.repository.AlertStore
 import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.BackupLockControl
 import com.youssefsolh.personalwallet.domain.repository.BackupLockState
+import com.youssefsolh.personalwallet.domain.repository.ReminderStore
 import com.youssefsolh.personalwallet.domain.usecase.SetUpUseCase
 import com.youssefsolh.personalwallet.domain.util.everyday
 import com.youssefsolh.personalwallet.domain.util.resultOf
@@ -62,6 +65,9 @@ class RestoreViewModel @Inject constructor(
     private val userPreferences: UserPreferences,
     private val attachmentRepository: AttachmentRepository,
     private val lockControl: BackupLockControl,
+    private val reminderStore: ReminderStore,
+    private val notifier: ReminderNotifier,
+    private val alerts: AlertStore,
     private val setUp: SetUpUseCase
 ) : ViewModel() {
 
@@ -81,6 +87,9 @@ class RestoreViewModel @Inject constructor(
                 field?.fill('\u0000')
                 field = value
             }
+
+        /** There was data on this phone, and the user has allowed the backup to take its place. */
+        var replacesData = false
 
         /** New backups on this phone are to be locked with the same password. */
         var locksNew = false
@@ -216,10 +225,14 @@ class RestoreViewModel @Inject constructor(
             return@run
         }
         restored.opened = opened
-        if (setUp.isNeeded()) {
-            restore(restored, replacesData = false)
+        restored.replacesData = !setUp.isNeeded()
+        val isUnexpected = !opened.isLocked && (lockControl.state.first() != BackupLockState.OFF || restorer.hasLockedNeighbors(restored.source))
+        if (pending !== restored) return@run
+        if (restored.replacesData || isUnexpected) {
+            val picked = describe(opened, restored.source).copy(replacesData = restored.replacesData, isUnexpectedlyOpen = isUnexpected)
+            _uiState.update { it.copy(question = null, opened = picked) }
         } else {
-            _uiState.update { it.copy(question = null, opened = describe(opened, restored.source)) }
+            restore(restored)
         }
     }
 
@@ -235,7 +248,8 @@ class RestoreViewModel @Inject constructor(
         transactionCount = opened.backup.transactions.size,
         photoCount = opened.backup.attachments.size,
         // In a folder and in Google Drive they lie next to it
-        photosComeAlong = opened.isArchive || source is BackupSource.Kept
+        photosComeAlong = opened.isArchive || source is BackupSource.Kept,
+        setsReminders = opened.backup.reminders != null
     )
 
     /** The answer to [RestoreUiState.question]. */
@@ -252,21 +266,25 @@ class RestoreViewModel @Inject constructor(
         _uiState.update { it.copy(question = null) }
     }
 
-    /** The answer to whether the backup in [RestoreUiState.opened] may take the place of the data on this phone. */
+    /** The answer to whether the backup in [RestoreUiState.opened] is to be restored. */
     fun onReplaceAnswered(replace: Boolean) {
         val restored = pending
         _uiState.update { it.copy(opened = null) }
         if (replace && restored != null) {
-            run(RestoreJob.RESTORING, R.string.restore_failed) { restore(restored, replacesData = true) }
+            run(RestoreJob.RESTORING, R.string.restore_failed) { restore(restored) }
         } else {
             pending = null
         }
     }
 
-    private suspend fun restore(restored: Pending, replacesData: Boolean) {
+    private suspend fun restore(restored: Pending) {
         val opened = restored.opened ?: return
+        val replacesData = restored.replacesData
         _uiState.update { it.copy(job = RestoreJob.RESTORING) }
+        val remindersBefore = resultOf { reminderStore.settings.first() }.getOrNull()
         val photosToCome = restorer.restore(restored.source, opened.backup, restored.password).getOrThrow()
+        val remindersNow = resultOf { reminderStore.settings.first() }.getOrNull()
+        val changes = ReminderChanges.between(remindersBefore, remindersNow, opened.backup.wallets)
         val password = restored.password
         // The data is back in any case. But whoever wanted a lock has to know that there is none
         val isNotLocked = restored.locksNew && password != null &&
@@ -276,12 +294,31 @@ class RestoreViewModel @Inject constructor(
             photosMissing = if (photosToCome > 0) 0 else attachmentRepository.countMissing(),
             isFileWithoutPhotos = restored.source is BackupSource.File && !opened.isArchive,
             isNotLocked = isNotLocked,
+            silencedReminders = changes.silenced,
+            // On a new phone nobody has set anything yet that could be missed
+            changedReminders = if (replacesData) changes.changed else emptyList(),
+            areRemindersBlocked = remindersNow?.tellsAnything(opened.backup.wallets) == true && !notifier.isAllowed(),
             goOnIn = if (replacesData) null else placeToGoOn(restored.source)
         )
         pending = null
         // On a new phone the data itself says that it is back. Only what is worth a word comes before it
-        val isWorthAWord = replacesData || photosToCome > 0 || finished.photosMissing > 0 || isNotLocked || finished.goOnIn != null
+        val isWorthAWord = replacesData || photosToCome > 0 || finished.photosMissing > 0 || isNotLocked ||
+            finished.silencedReminders.isNotEmpty() || finished.areRemindersBlocked || finished.goOnIn != null
         _uiState.update { it.copy(question = null, finished = finished, isDone = !isWorthAWord) }
+    }
+
+    /** The phone's settings may have been changed since. The screen calls it each time it comes to the front. */
+    fun checkPhone() = _uiState.update { state ->
+        val finished = state.finished?.takeIf { it.areRemindersBlocked && notifier.isAllowed() } ?: return@update state
+        state.copy(finished = finished.copy(areRemindersBlocked = false))
+    }
+
+    /** The answer to Android's question, which was asked with a button here. */
+    fun onNotificationsAnswered() {
+        _uiState.update { it.copy(finished = it.finished?.copy(wasRefused = true)) }
+        checkPhone()
+        // Otherwise it would come again with the first due day
+        viewModelScope.launch { resultOf { alerts.setAsked() }.onFailure { Log.w(TAG, "Remembering the question failed", it) } }
     }
 
     /** On a new phone nothing makes backups yet, and the place that the data has come from is the one to go on with. */
@@ -346,7 +383,13 @@ data class PickedBackup(
     val walletCount: Int,
     val transactionCount: Int,
     val photoCount: Int = 0,
-    val photosComeAlong: Boolean = true
+    val photosComeAlong: Boolean = true,
+    /** It has settings of the reminders, which take the place of those on this phone. */
+    val setsReminders: Boolean = false,
+    /** False on a phone without data, where nothing is lost. */
+    val replacesData: Boolean = true,
+    /** It is not locked, although this phone locks its backups or others in the same place are locked. */
+    val isUnexpectedlyOpen: Boolean = false
 )
 
 /** What is left to say when the data is back. */
@@ -357,6 +400,14 @@ data class FinishedRestore(
     val isFileWithoutPhotos: Boolean = false,
     /** New backups were to be locked with the same password, and that did not work. */
     val isNotLocked: Boolean = false,
+    /** The names of the reminders that were on here and are off in the backup. */
+    val silencedReminders: List<Int> = emptyList(),
+    /** The names of the other settings of the reminders that are different now. */
+    val changedReminders: List<Int> = emptyList(),
+    /** Something is to be reminded of, but the phone lets no notification through. */
+    val areRemindersBlocked: Boolean = false,
+    /** The user was asked about that here and has not allowed it. */
+    val wasRefused: Boolean = false,
     /** Where the app could go on making backups: the place that the data has come from. */
     val goOnIn: BackupPlace? = null
 )
@@ -379,7 +430,7 @@ data class RestoreUiState(
     val job: RestoreJob? = null,
     /** The backup is locked and waits for its password. */
     val question: PasswordQuestion? = null,
-    /** A backup that was read and waits for a yes or no, because it replaces the data on this phone. */
+    /** A backup that was read and waits for a yes or no, because it replaces the data on this phone or should be locked. */
     val opened: PickedBackup? = null,
     /** Set when the data is back and there is something left to say. */
     val finished: FinishedRestore? = null,

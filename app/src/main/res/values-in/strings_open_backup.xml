@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restore_open_warning">Cadangan ini tidak terkunci, padahal cadangan Anda dikunci dengan sandi. Itu wajar jika dibuat sebelum ada sandi. Jika tidak, mungkin orang lain yang membuat atau mengubahnya.</string>
+    <string name="restore_open_contents">Cadangan ini dari %1$s. Dompet: %2$d. Transaksi: %3$d.</string>
+</resources>

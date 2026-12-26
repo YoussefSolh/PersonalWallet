@@ -73,7 +73,7 @@ class SavedEntryMessageTest {
     }
 
     private fun save() = runBlocking {
-        AddTransactionUseCase(store.transactionRepository, updater, store.runner)(coffee).getOrThrow()
+        AddTransactionUseCase(store.transactionRepository, updater, store.runner, store.debitCards)(coffee).getOrThrow()
         savedEntries.announce(savedEntryText(coffee, category, cash, null), SavedEntry(store.transactions.getValue("t")))
     }
 
@@ -177,7 +177,7 @@ class SavedEntryMessageTest {
 
     @Test
     fun `without a description it names the category or the transfer, and a long one is cut`() {
-        fun text(transaction: Transaction, to: Wallet? = null) = savedEntryText(transaction, category, cash, to).asString(context)
+        fun text(transaction: Transaction, to: Wallet? = null) = savedEntryText(transaction, category, cash, to).asString(context, drawnIcons = true)
         assertThat(text(coffee.copy(description = ""))).isEqualTo(message("Snacks"))
         assertThat(text(coffee.copy(description = "", categoryId = "expense_other")))
             .isEqualTo(message(context.getString(R.string.category_expense_other)))

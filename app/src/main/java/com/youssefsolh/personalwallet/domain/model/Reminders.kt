@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.domain.model
 
 import java.math.BigDecimal
+import java.security.MessageDigest
 
 /** What the user wants to be reminded of, and at what time of the day. */
 data class ReminderSettings(
@@ -36,6 +37,22 @@ sealed interface Reminder {
 
     /** 0 when it is due today, more when it is still to come, less when its day has passed. */
     val daysLeft: Int?
+
+    /**
+     * The same for the same bill or debt, also after a restore has given it another id. It is
+     * kept for that day, sealed.
+     */
+    val content: String
+        get() {
+            val what = when (this) {
+                is Bill -> listOf("bill", rule.description, rule.type, rule.nextAmount.plain(), rule.dateOf(index))
+                is Debt -> listOf("debt", debt.debt.person, debt.debt.direction, debt.debt.currency, debt.remaining.plain(), date)
+                is CardBill -> listOf("card", card.name, card.currency, closingDay, amount.plain())
+            }
+            return MessageDigest.getInstance("SHA-256").digest(what.joinToString("\n").toByteArray()).joinToString("") { "%02x".format(it) }
+        }
+
+    private fun BigDecimal.plain(): String = stripTrailingZeros().toPlainString()
 
     /** Date number [index] of a bill that is not answered yet. */
     data class Bill(

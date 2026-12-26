@@ -151,7 +151,8 @@ fun BackupData.withFreshIds(newId: () -> String = { UUID.randomUUID().toString()
                 id = newId(),
                 categoryId = categoryIds[rule.categoryId] ?: rule.categoryId,
                 fromWalletId = rule.fromWalletId?.let { walletIds[it] ?: it },
-                toWalletId = rule.toWalletId?.let { walletIds[it] ?: it }
+                toWalletId = rule.toWalletId?.let { walletIds[it] ?: it },
+                debitCardId = rule.debitCardId?.let { debitCardIds[it] ?: it }
             )
         }
     )

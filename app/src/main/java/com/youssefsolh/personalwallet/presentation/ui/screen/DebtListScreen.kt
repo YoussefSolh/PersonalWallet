@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -56,8 +55,10 @@ import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.WithoutRateNote
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
+import com.youssefsolh.personalwallet.presentation.ui.window.AlertDialog
 import com.youssefsolh.personalwallet.presentation.viewmodel.DebtRow
 import com.youssefsolh.personalwallet.presentation.viewmodel.DebtUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.DebtViewModel
@@ -317,8 +318,8 @@ private fun DebtCard(row: DebtRow, settleEnabled: Boolean, onSettle: () -> Unit)
                     Text(
                         text = stringResource(
                             R.string.debts_route,
-                            row.fromWallet?.name ?: deletedWallet,
-                            row.toWallet?.name ?: deletedWallet
+                            row.fromWallet?.displayName() ?: deletedWallet,
+                            row.toWallet?.displayName() ?: deletedWallet
                         ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -373,8 +374,8 @@ private fun SettleDialog(row: DebtRow, onConfirm: () -> Unit, onDismiss: () -> U
                 stringResource(
                     R.string.debts_settle_message,
                     formatMoney(row.amountToReturn, row.returnUnit),
-                    row.toWallet?.name ?: deletedWallet,
-                    row.fromWallet?.name ?: deletedWallet
+                    row.toWallet?.displayName() ?: deletedWallet,
+                    row.fromWallet?.displayName() ?: deletedWallet
                 )
             )
         },

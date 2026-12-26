@@ -32,6 +32,7 @@ import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import com.youssefsolh.personalwallet.widget.BalanceWidgetUpdater
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import java.math.BigDecimal
@@ -58,7 +59,9 @@ class ReminderRunsTest {
     private var isAllowed = true
     private val notifier: ReminderNotifier = mockk {
         every { isAllowed() } answers { this@ReminderRunsTest.isAllowed }
-        coEvery { show(any()) } answers { firstArg<List<Reminder>>().mapTo(shown, ::describe) }
+        coEvery { show(any(), any()) } answers {
+            firstArg<List<Reminder>>().mapTo(shown) { describe(it) + if (it in secondArg<Set<Reminder>>()) ", silent" else "" }
+        }
         coEvery { showAdded(any()) } answers { shown += "added " + firstArg<List<Transaction>>().joinToString { it.description } }
         coEvery { showLowBalances(any()) } answers {
             if (isLowLetThrough) firstArg<List<Wallet>>().mapTo(shown) { "low ${it.id}" }
@@ -78,6 +81,7 @@ class ReminderRunsTest {
         ObserveCardUseCase(store.walletRepository, store.transactionRepository, store.recurringRepository, mockk()),
         store.transactionRepository, settings, alerts
     )
+    private val widgets: BalanceWidgetUpdater = mockk(relaxed = true)
     private val runs = ReminderRuns(
         setUp,
         settings,
@@ -86,7 +90,7 @@ class ReminderRunsTest {
             store.recurringRepository,
             store.walletRepository,
             AddTransactionUseCase(
-                store.transactionRepository, WalletBalanceUpdater(store.walletRepository, store.currencyRepository), store.runner
+                store.transactionRepository, WalletBalanceUpdater(store.walletRepository, store.currencyRepository), store.runner, store.debitCards
             ),
             store.runner,
             FakeDailyWork()
@@ -97,7 +101,7 @@ class ReminderRunsTest {
         TellLowBalancesUseCase(ObserveLowBalancesUseCase(store.walletRepository), alerts),
         notifier,
         chores,
-        mockk<BalanceWidgetUpdater>(relaxed = true)
+        widgets
     ).apply { isAppInFront = { false } }
 
     @Before
@@ -350,5 +354,57 @@ class ReminderRunsTest {
         runs.later("power", 1, time.at("2026-04-15T12:00"))
         runs.later("deleted", 0, time.at("2026-04-15T12:00"))
         assertThat(shown).hasSize(1)
+    }
+
+    /** What a restore does: the same things have other ids, and the planner has the day begin once more. */
+    private fun startOver(at: String) {
+        settings.dailyRun = LocalDays.number(time.at(at)) - 1
+        settings.told = settings.dailyRun
+    }
+
+    @Test
+    fun `after a restore on the same day only what is new makes a sound`() = runTest {
+        store.addWallet("visa", "0")
+        store.wallets["visa"] = store.wallets.getValue("visa").copy(
+            kind = WalletKind.CARD, statementDay = 5, dueDay = 15, openingBalance = BigDecimal(-80), createdAt = time.at("2026-03-01")
+        )
+        rule("power", "2026-03-15", asksFirst = true)
+        runs.daily(time.at("2026-03-15T09:00"))
+        assertThat(shown).containsExactly("power 0", "visa 0")
+
+        shown.clear()
+        store.recurring["restored"] = store.recurring.remove("power")!!.copy(id = "restored")
+        store.wallets["restored visa"] = store.wallets.remove("visa")!!.copy(id = "restored visa")
+        rule("water", "2026-03-15", asksFirst = true)
+        startOver("2026-03-15")
+        runs.daily(time.at("2026-03-15T14:00"))
+        assertThat(shown).containsExactly("restored 0, silent", "restored visa 0, silent", "water 0")
+
+        // The next day everything is news again
+        shown.clear()
+        startOver("2026-03-16")
+        runs.daily(time.at("2026-03-16T09:00"))
+        assertThat(shown).containsExactly("restored visa -1")
+    }
+
+    @Test
+    fun `what was due is told of once also when it can't be noted down what was said`() = runTest {
+        settings.isNoteBroken = true
+        rule("power", "2026-03-15", asksFirst = true)
+        runs.daily(time.at("2026-03-15T09:00"))
+        runs.daily(time.at("2026-03-15T09:10"))
+        assertThat(shown).containsExactly("power 0")
+        assertThat(settings.dailyRun).isEqualTo(LocalDays.number(time.at("2026-03-15")))
+    }
+
+    @Test
+    fun `bills are told of also when it can't be told what was added`() = runTest {
+        coEvery { notifier.showAdded(any()) } throws IllegalStateException("busy")
+        coEvery { widgets.update() } throws IllegalStateException("busy")
+        rule("rent", "2026-03-15", asksFirst = false)
+        rule("power", "2026-03-15", asksFirst = true)
+        runs.daily(time.at("2026-03-15T09:00"))
+        assertThat(shown).containsExactly("power 0")
+        coVerify(exactly = 1) { notifier.showAdded(any()) }
     }
 }

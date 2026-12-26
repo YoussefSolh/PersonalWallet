@@ -6,4 +6,7 @@
     <string name="startup_start_empty_title">Commencer avec une application vide ?</string>
     <string name="startup_start_empty_message">Vous commencerez sans portefeuille. Vos données ne sont pas supprimées, mais l\'application ne les affichera plus. Tant qu\'elle est vide, l\'application essaiera de les récupérer à chaque ouverture. Si vous avez une sauvegarde, vous pouvez la restaurer sur l\'écran suivant.</string>
     <string name="recovery_brought_back">L\'application a de nouveau pu lire vos anciennes données et les a récupérées.</string>
+
+    <string name="deletion_unfinished_title">Tout n\'a pas pu être supprimé</string>
+    <string name="deletion_unfinished_message">L\'application a été fermée pendant qu\'elle supprimait toutes vos données, et une partie n\'a pas pu être supprimée ensuite. Pour réessayer, choisissez « %1$s » dans « %2$s ».</string>
 </resources>

@@ -5,9 +5,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -22,7 +20,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Category
@@ -31,6 +28,9 @@ import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.presentation.entry.CategoryChooser
 import com.youssefsolh.personalwallet.presentation.entry.CategoryPage
 import com.youssefsolh.personalwallet.presentation.entry.ENTRY_TYPES
+import com.youssefsolh.personalwallet.presentation.ui.window.AlertDialog
+import com.youssefsolh.personalwallet.presentation.ui.window.DatePickerDialog
+import com.youssefsolh.personalwallet.presentation.ui.window.Dialog
 import com.youssefsolh.personalwallet.ui.theme.moneyColors
 
 /** The colour of an amount with a sign, the same wherever it is shown. */

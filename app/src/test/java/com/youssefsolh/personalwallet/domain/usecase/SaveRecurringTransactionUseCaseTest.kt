@@ -21,7 +21,7 @@ class SaveRecurringTransactionUseCaseTest {
     private val addDue = AddDueTransactionsUseCase(
         store.recurringRepository,
         store.walletRepository,
-        AddTransactionUseCase(store.transactionRepository, updater, store.runner),
+        AddTransactionUseCase(store.transactionRepository, updater, store.runner, store.debitCards),
         store.runner,
         FakeDailyWork()
     )

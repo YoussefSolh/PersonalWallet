@@ -40,7 +40,8 @@ class FolderStorage(private val folder: DocumentFolder, private val deviceId: St
             size = entry.size ?: name.length,
             isOwn = FolderBackupName.parse(entry.name)?.isFrom(deviceId) == true,
             // A folder that does not tell the length gets the benefit of the doubt. Reading the file shows it
-            isWhole = entry.size == null || entry.size == name.length
+            isWhole = entry.size == null || entry.size == name.length,
+            isLocked = name.extension == LockedCopy.EXTENSION
         )
     }
 
@@ -95,6 +96,8 @@ class FolderStorage(private val folder: DocumentFolder, private val deviceId: St
     override suspend fun read(backup: StoredBackup): ByteArray = folder.use {
         read(Uri.parse(backup.key), MAX_BYTES) ?: throw DomainException(DomainError.BACKUP_TOO_LARGE, "More than $MAX_BYTES bytes")
     }
+
+    override suspend fun readBeginning(backup: StoredBackup, count: Int): ByteArray = folder.use { readBeginning(Uri.parse(backup.key), count) }
 
     override suspend fun delete(backup: StoredBackup) = folder.use { delete(Uri.parse(backup.key)) }
 

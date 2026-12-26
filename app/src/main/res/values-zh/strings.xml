@@ -564,7 +564,7 @@
 
     <!-- Privacy. A short version of docs/PRIVACY.md. -->
     <string name="privacy_device_title">在你的设备上</string>
-    <string name="privacy_device_text">你的钱包、储蓄目标、交易、预算、分类和债务（包括你为债务填写的姓名）保存在此设备上的加密数据库中。主屏幕小部件会显示你的总余额、发薪日前可用的金额和预算，除非已开启应用锁或隐藏了金额。应用没有账号，也绝不会询问你的姓名。</string>
+    <string name="privacy_device_text">你的钱包、储蓄目标、交易、预算、分类和债务（包括你为债务填写的姓名）保存在此设备上的加密数据库中。你的设置（例如发薪日）保存在数据库旁边，其他应用无法访问。主屏幕小部件会显示你的总余额、发薪日前可用的金额和预算，除非已开启应用锁或隐藏了金额。应用没有账号，也绝不会询问你的姓名。</string>
     <string name="privacy_drive_title">Google 云端硬盘备份</string>
     <string name="privacy_drive_text">仅在你连接 Google 云端硬盘后：当你手动创建备份或开启自动备份时，备份会保存到你自己的 Google 云端硬盘中的隐藏应用文件夹。备份包含你输入的所有内容，也包括照片。Google 会将其随你的账号一起保存。如果你为备份设置了密码，应用会先加密，没有密码谁也无法读取，包括 Google。否则，任何能使用你的 Google 账号的人都可以读取。应用无法查看你云端硬盘中的其他文件。在此设备上，它会记住所连接账号的地址，但不会保存你的姓名或照片。断开连接后，应用会忘记该地址。备份仍会保留在你的 Google 云端硬盘中，应用的权限也会保留。你可以在 myaccount.google.com/permissions 收回该权限，但 Google 随后可能会删除这些备份。</string>
     <string name="privacy_files_title">导出文件和备份文件</string>
@@ -574,5 +574,5 @@
     <string name="privacy_nothing_title">仅此而已</string>
     <string name="privacy_nothing_text">没有广告，没有跟踪，也没有自动崩溃报告。你的数据不会被出售或共享。</string>
     <string name="privacy_delete_title">删除你的数据</string>
-    <string name="privacy_delete_text">“设置”中的“删除我的所有数据”会移除应用保存在此设备上的所有内容。只有主题、语言和应用锁的设置会保留。如果你选择，还会一并删除你的 Google 云端硬盘备份，并交还应用的权限。卸载应用会移除应用在此设备上保存的所有内容。Google 云端硬盘或文件夹中的备份以及你保存的文件不会被删除。</string>
+    <string name="privacy_delete_text">“设置”中的“删除我的所有数据”会移除应用保存在此设备上的所有内容。只有主题、壁纸配色、图标、语言和应用锁的设置会保留。如果你选择，还会一并删除你的 Google 云端硬盘备份，并交还应用的权限。卸载应用会移除应用在此设备上保存的所有内容。Google 云端硬盘或文件夹中的备份以及你保存的文件不会被删除。</string>
 </resources>

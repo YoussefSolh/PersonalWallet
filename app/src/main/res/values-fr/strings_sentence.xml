@@ -13,6 +13,7 @@
     <string name="sentence_in_future">La phrase parle d\'un jour à venir. La date n\'a pas changé. Veuillez la vérifier.</string>
     <string name="sentence_type_unsure">Il s\'agit peut-être d\'un revenu. Le formulaire est pour une dépense. Veuillez vérifier en haut.</string>
     <string name="sentence_other_currency">Le montant est en %1$s, mais le portefeuille a une autre devise. Veuillez saisir le montant.</string>
+    <string name="sentence_unclear_currency">La devise du montant n\'est pas claire. Veuillez choisir le portefeuille et saisir le montant.</string>
     <string name="sentence_is_transfer">Cela ressemble à un transfert entre portefeuilles. Une phrase ne peut remplir que des revenus et des dépenses. Pour un transfert, choisissez « %1$s » en haut.</string>
     <string name="sentence_is_debt">Cela ressemble à une dette. Une phrase ne peut remplir que des revenus et des dépenses. Les dettes s\'ajoutent sous « %1$s ».</string>
 

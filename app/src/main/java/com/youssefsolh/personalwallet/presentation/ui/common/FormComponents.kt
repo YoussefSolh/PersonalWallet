@@ -19,7 +19,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
@@ -76,6 +75,7 @@ import com.youssefsolh.personalwallet.domain.util.isGoal
 import com.youssefsolh.personalwallet.presentation.accounts.DebitCardItem
 import com.youssefsolh.personalwallet.presentation.accounts.walletAndCard
 import com.youssefsolh.personalwallet.presentation.amounts.SpokenAmounts
+import com.youssefsolh.personalwallet.presentation.ui.window.FieldMenu
 
 /** The line under a field: the error when there is one, otherwise the hint. An error is read out when it appears. */
 @Composable
@@ -336,11 +336,13 @@ fun WalletDropdown(
         modifier = modifier.below(room).showsProblem(error)
     ) {
         OutlinedTextField(
-            value = selected?.let { walletAndCard(it.name, selectedCard?.name) } ?: noneLabel ?: stringResource(R.string.wallet_select),
+            value = selected?.let { walletAndCard(it.displayName(), selectedCard?.name) } ?: noneLabel ?: stringResource(R.string.wallet_select),
             onValueChange = {},
             readOnly = true,
             enabled = enabled,
-            singleLine = true,
+            // With large text the card, which comes last, would not be there to see
+            singleLine = selectedCard == null,
+            maxLines = if (selectedCard == null) 1 else 3,
             label = { FieldLabel(label, room = room) },
             isError = error != null,
             supportingText = supportingLine(
@@ -352,7 +354,7 @@ fun WalletDropdown(
                 .fillMaxWidth()
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled)
         )
-        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        FieldMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             SpokenAmounts()
             if (noneLabel != null) {
                 DropdownMenuItem(
@@ -367,7 +369,7 @@ fun WalletDropdown(
                 DropdownMenuItem(
                     text = {
                         Column {
-                            Text(wallet.name)
+                            Text(wallet.displayName())
                             Text(
                                 text = walletLine(wallet),
                                 style = MaterialTheme.typography.bodySmall,

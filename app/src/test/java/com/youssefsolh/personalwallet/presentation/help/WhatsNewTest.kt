@@ -62,12 +62,18 @@ class WhatsNewTest {
     @Test
     fun `where sentences are not read, neither the news nor help nor the privacy page speak of them`() {
         assertThat(WhatsNew.shownIn("en")).isEqualTo(WhatsNew.entries)
-        for (language in listOf("ru", "de")) {
-            assertThat(WhatsNew.shownIn(language)).isEqualTo(WhatsNew.entries - WhatsNew.V0_5_0)
-            assertThat(HelpTopic.shownIn(language)).isEqualTo(HelpTopic.entries - HelpTopic.SENTENCE)
-            assertThat(sectionsIn("en") - sectionsIn(language).toSet()).containsExactly(R.string.privacy_sentence_title to R.string.privacy_sentence_text)
+        assertThat(WhatsNew.shownIn("de")).isEqualTo(WhatsNew.entries - WhatsNew.V0_5_0)
+        assertThat(HelpTopic.shownIn("de")).isEqualTo(HelpTopic.entries - HelpTopic.SENTENCE)
+        assertThat(sectionsIn("en") - sectionsIn("de").toSet()).containsExactly(R.string.privacy_sentence_title to R.string.privacy_sentence_text)
+        for (language in listOf("en", "ru", "in")) {
+            assertThat(HelpTopic.shownIn(language)).isEqualTo(HelpTopic.entries)
+            assertThat(sectionsIn(language)).isEqualTo(sectionsIn("en"))
         }
-        assertThat(HelpTopic.shownIn("en")).isEqualTo(HelpTopic.entries)
+    }
+
+    @Test
+    fun `sentences were no news of 0_5_0 in Russian, because they came later`() {
+        assertThat(WhatsNew.shownIn("ru")).isEqualTo(WhatsNew.entries - WhatsNew.V0_5_0)
     }
 
     /** What Home shows someone who knew the news up to [known], on a phone in [language]. */
@@ -88,7 +94,7 @@ class WhatsNewTest {
             assertThat(isShown(known = WhatsNew.V0_4_0, language = language)).isTrue()
             // The entry of 0.5.0 is not for Russian. Whoever knows it has still not seen the one after it
             assertThat(isShown(known = WhatsNew.V0_5_0, language = language)).isTrue()
-            assertThat(isShown(known = WhatsNew.V0_6_0, language = language)).isFalse()
+            assertThat(isShown(known = WhatsNew.newest, language = language)).isFalse()
         }
     }
 

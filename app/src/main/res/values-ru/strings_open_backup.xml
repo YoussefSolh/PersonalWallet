@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restore_open_warning">Эта копия не защищена, хотя ваши копии защищены паролем. Это нормально, если она старше пароля. Если нет, её мог создать или изменить кто-то другой.</string>
+    <string name="restore_open_contents">Копия от %1$s. Кошельков: %2$d. Операций: %3$d.</string>
+</resources>

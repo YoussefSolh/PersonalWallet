@@ -2,7 +2,6 @@ package com.youssefsolh.personalwallet.presentation.home
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DatePickerDefaults
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.DateRangePickerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -17,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.presentation.ui.common.calendarFits
+import com.youssefsolh.personalwallet.presentation.ui.window.DatePickerDialog
 
 /** A calendar to pick the first and the last day of a period. With one day picked, the second value is null. */
 @OptIn(ExperimentalMaterial3Api::class)

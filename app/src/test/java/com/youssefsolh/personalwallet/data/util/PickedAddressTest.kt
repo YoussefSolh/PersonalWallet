@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.data.util
 
 import android.app.Application
+import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
@@ -55,9 +56,18 @@ class PickedAddressTest {
     }
 
     @Test
-    fun `a path is not, because it could lead to a file of the app itself`() = runBlocking {
+    fun `a path is not, because it could lead to a file of the app itself`() = areRefused("file://${file.path}", file.path)
+
+    @Test
+    fun `an address of the app itself is not either`() {
+        val own = context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_PROVIDERS).providers!!.map { it.authority }
+        assertThat(own).containsAtLeast("${context.packageName}.fileprovider", "${context.packageName}.photos")
+        areRefused(*own.flatMap { listOf("content://$it/something", "content://0@$it/something") }.toTypedArray())
+    }
+
+    private fun areRefused(vararg addresses: String) = runBlocking {
         val before = file.readText()
-        for (path in listOf(provide("file://${file.path}"), provide(file.path))) {
+        for (path in addresses.map(::provide)) {
             assertThat(backupFiles.read(path).isFailure).isTrue()
             assertThat(backupFiles.write(path, backup.copy(timestamp = 2)).isFailure).isTrue()
             assertThat(ExportFolder(context).copyTo(path, export).isFailure).isTrue()

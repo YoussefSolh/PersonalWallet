@@ -6,4 +6,7 @@
     <string name="startup_start_empty_title">¿Empezar con la app vacía?</string>
     <string name="startup_start_empty_message">Empezarás sin billeteras. Tus datos no se eliminan, pero la app dejará de mostrarlos. Mientras la app esté vacía, intentará recuperarlos cada vez que se abra. Si tienes una copia de seguridad, puedes restaurarla en la siguiente pantalla.</string>
     <string name="recovery_brought_back">La app pudo volver a leer tus datos anteriores y los recuperó.</string>
+
+    <string name="deletion_unfinished_title">No se pudo eliminar todo</string>
+    <string name="deletion_unfinished_message">La app se cerró mientras eliminaba todos tus datos, y después no se pudo eliminar una parte. Para intentarlo de nuevo, elige “%1$s” en “%2$s”.</string>
 </resources>

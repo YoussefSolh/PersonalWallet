@@ -28,7 +28,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -75,6 +74,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.labelRes
 import com.youssefsolh.personalwallet.presentation.ui.icons.AccountIcon
 import com.youssefsolh.personalwallet.presentation.ui.icons.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.icons.CategoryMark
+import com.youssefsolh.personalwallet.presentation.ui.window.DropdownMenu
 import com.youssefsolh.personalwallet.presentation.viewmodel.EntrySuggestion
 
 /** The types in the order in which people need them. */

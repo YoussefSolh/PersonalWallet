@@ -14,6 +14,7 @@ import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.testutil.FakeReminderStore
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.eventually
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -240,5 +241,57 @@ class ReminderPlannerTest {
         appLock.value = false
         appLock.value = true
         eventually { verify(atLeast = 1) { notifier.coverNames() } }
+    }
+
+    @Test
+    fun `after a restore a run of today is done again at once, and one that is still to come stays`() = runTest {
+        val yesterday = day("2026-03-14")
+        store.dailyRun = day("2026-03-15")
+        store.told = day("2026-03-15")
+        planner().startOver(time.at("2026-03-15T14:00"))
+        assertThat(planned["reminders_daily"]).isEqualTo(time.at("2026-03-15T14:00"))
+        assertThat(listOf(store.dailyRun, store.told)).containsExactly(yesterday, yesterday)
+        verify { notifier.removeAll() }
+
+        // The days on which nothing could be told are still made up for
+        store.told = day("2026-03-10")
+        store.dailyRun = yesterday
+        planner().startOver(time.at("2026-03-15T07:00"))
+        assertThat(planned["reminders_daily"]).isEqualTo(time.at("2026-03-15T09:00"))
+        assertThat(listOf(store.dailyRun, store.told)).containsExactly(yesterday, day("2026-03-10")).inOrder()
+    }
+
+    @Test
+    fun `what was told is forgotten on the next day, also while the phone shows nothing`() = runTest {
+        every { notifier.isAllowed() } returns false
+        store.setToldOn(day("2026-03-15"), setOf("a"))
+        planner().plan(time.at("2026-03-15T20:00"))
+        assertThat(store.toldContents).isNotNull()
+        planner().plan(time.at("2026-03-16T09:00"), justRan = ReminderWorker.DAILY)
+        assertThat(store.toldContents).isNull()
+    }
+
+    @Test
+    fun `at the start it is looked for what must not be shown any more`() = runTest {
+        appLock.value = true
+        planner().run { onAppShown(); onAppShown() }
+        eventually { coVerify(exactly = 1) { notifier.coverLeftovers() } }
+    }
+
+    @Test
+    fun `the runs are planned also when what was told can't be forgotten`() = runTest {
+        store.isNoteBroken = true
+        store.update { it.copy(evening = true, eveningTime = 21 * 60) }
+        planner().plan(time.at("2026-03-15T07:00"))
+        assertThat(planned).containsExactly("reminders_daily", time.at("2026-03-15T09:00"), "reminders_evening", time.at("2026-03-15T21:00"))
+    }
+
+    @Test
+    fun `after a restore a run of today is done again also when the notifications can't be removed`() = runTest {
+        every { notifier.removeAll() } throws IllegalStateException("busy")
+        store.dailyRun = day("2026-03-15")
+        val now = time.at("2026-03-15T14:00")
+        planner().startOver(now)
+        assertThat(planned["reminders_daily"]).isEqualTo(now)
     }
 }

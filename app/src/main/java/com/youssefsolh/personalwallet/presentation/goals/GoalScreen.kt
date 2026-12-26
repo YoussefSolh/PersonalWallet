@@ -13,10 +13,8 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -73,9 +71,12 @@ import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffe
 import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown
 import com.youssefsolh.personalwallet.presentation.ui.common.asButton
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.icons.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.screen.labelRes
+import com.youssefsolh.personalwallet.presentation.ui.window.AlertDialog
+import com.youssefsolh.personalwallet.presentation.ui.window.DropdownMenu
 
 /** Where the page of a goal leads. */
 class GoalNavigation(
@@ -370,7 +371,7 @@ private fun LazyListScope.regularTransfers(state: GoalUiState, navigation: GoalN
 private fun regularTransferText(transfer: RegularTransfer): String = listOfNotNull(
     transfer.wallet?.money(transfer.rule.amount),
     stringResource(transfer.rule.frequency.labelRes()),
-    transfer.wallet?.name ?: stringResource(R.string.wallet_deleted_name)
+    transfer.wallet?.displayName() ?: stringResource(R.string.wallet_deleted_name)
 ).joinToString(" · ")
 
 private fun LazyListScope.history(goal: SavingsGoal, state: GoalUiState, onOpen: (ListedTransaction) -> Unit) {

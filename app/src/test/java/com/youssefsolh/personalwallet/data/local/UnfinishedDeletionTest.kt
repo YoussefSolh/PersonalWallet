@@ -20,6 +20,7 @@ import com.youssefsolh.personalwallet.data.local.entity.toEntity
 import com.youssefsolh.personalwallet.data.photos.PhotoFilesImpl
 import com.youssefsolh.personalwallet.data.photos.PhotoStore
 import com.youssefsolh.personalwallet.data.photos.PictureInbox
+import com.youssefsolh.personalwallet.data.reminders.ReminderSettingsStore
 import com.youssefsolh.personalwallet.data.repository.AttachmentRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.UserDataRepositoryImpl
 import com.youssefsolh.personalwallet.domain.model.Currency
@@ -54,6 +55,7 @@ import org.robolectric.RobolectricTestRunner
 import java.io.File
 import java.io.IOException
 import java.math.BigDecimal
+import java.time.LocalDate
 
 /**
  * "Delete all my data", when the app is closed in the middle of it: by the user, by Android, or because the phone was
@@ -121,6 +123,7 @@ class UnfinishedDeletionTest {
         private val photoReturn =
             PhotoReturn(context, settings, database.attachmentDao(), owner, PhotoFilesImpl(photoStore), mockk(), folder, preferences, traffic)
         private val note = DeletionNoteFile(context)
+        private val reminders = ReminderSettingsStore(settings, phone.vault)
 
         // The real parts do the work. Only calling them through a mock lets the app end in between
         private val cleaner = DeviceDataCleanerImpl(
@@ -134,6 +137,7 @@ class UnfinishedDeletionTest {
             csvExporter = mockk { every { deleteAll() } answers { step(); ExportFolder(context).deleteAll() } },
             reminderNotifier = mockk { every { removeAll() } answers { step() } },
             reminderPlanner = mockk { every { forgetLater() } answers { step() } },
+            reminderSettings = mockk { coEvery { forgetNoteKey() } coAnswers { step(); reminders.forgetNoteKey() } },
             pictureInbox = spyk(inbox) { every { clear(any()) } answers { step(); callOriginal() } },
             attachmentRepository = object : AttachmentRepository by photos {
                 override suspend fun clearAway(now: Long) = step().also { photos.clearAway(now) }
@@ -188,6 +192,8 @@ class UnfinishedDeletionTest {
             CrashNotes.of(context).record(IllegalStateException())
             ExportFolder(context).create("Everything.csv") { it.write(1) }
             inbox.prepareShot()
+            reminders.setToldOn(LocalDate.now().toEpochDay(), setOf("a checksum"))
+            assertThat(phone.vault.keys).containsKey("told_reminders")
         }
 
         suspend fun addWallet(name: String) {
@@ -272,6 +278,27 @@ class UnfinishedDeletionTest {
         assertThat(step).isAtLeast(17)
     }
 
+    /** The first two are the backups in Google Drive and the note, the last two the size of the file and the note again. */
+    @Test
+    fun `a step that fails keeps no other from being done`() = runBlocking {
+        suspend fun stepsWhen(failing: Int?): Triple<Int, Result<Boolean>, Phone> {
+            val phone = Phone()
+            App(phone).use()
+            var count = 0
+            val result = App(phone) { count++; if (it == failing) throw IOException("No space left on device") }.deleteEverything()!!
+            return Triple(count, result, phone)
+        }
+        val (all, result, _) = stepsWhen(failing = null)
+        assertThat(result.isSuccess).isTrue()
+        for (failing in RECORDS until all - 2) {
+            val (count, failure, phone) = stepsWhen(failing)
+            // The records that are left keep their owner, and the app goes on showing them
+            assertWithMessage("$failing").that(count).isEqualTo(if (failing == RECORDS) all - 1 else all)
+            assertWithMessage("$failing").that(failure.exceptionOrNull()).hasMessageThat().isEqualTo("No space left on device")
+            assertWithMessage("$failing").that(App(phone).countWallets()).isEqualTo(if (failing == RECORDS) 1 else 0)
+        }
+    }
+
     @Test
     fun `what is entered afterwards stays, also when something could not be deleted`() = runBlocking {
         for (failing in listOf(null, 1, 3, 9, 15)) {
@@ -287,5 +314,10 @@ class UnfinishedDeletionTest {
             assertWithMessage("$failing").that(next.countWallets()).isEqualTo(1)
             assertThat(next.deleteEverything()!!.getOrThrow()).isTrue()
         }
+    }
+
+    private companion object {
+        /** The step that deletes the records. */
+        const val RECORDS = 2
     }
 }

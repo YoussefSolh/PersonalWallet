@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restore_reminders_off">Comme dans la sauvegarde, ces rappels sont maintenant désactivés sur votre téléphone : %1$s. Vous pouvez les réactiver dans les paramètres, sous « %2$s ».</string>
+    <string name="restore_confirm_reminders">Vos rappels seront aussi réglés comme dans la sauvegarde.</string>
+    <string name="restore_undo_reminders">Vos rappels seront aussi réglés comme ils l\'étaient alors.</string>
+    <string name="restore_reminders_changed">Ces réglages de vos rappels sont maintenant comme dans la sauvegarde : %1$s.</string>
+    <string name="restore_reminders_blocked">Les rappels sont activés, mais votre téléphone n\'autorise pas l\'application à vous envoyer des notifications.</string>
+    <string name="recurring_card_off">%1$s est désactivée. Tant que vous ne la réactivez pas, cette transaction continue sans la carte.</string>
+</resources>

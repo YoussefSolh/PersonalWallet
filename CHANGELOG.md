@@ -5,6 +5,35 @@ What each version means for the people who use the app. The form follows
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-26
+
+### Added
+
+- A recurring transaction can name the debit card it is paid with, as any other transaction can. If the card is deleted or
+  switched off later, the transaction goes on without it, and uses it again once it is back.
+- The filters of the transactions have your debit cards, if you have any. The list says which card it is narrowed to.
+- Backups hold the settings of your reminders: which ones, the plan for credit card bills, the times and the low balance. They
+  come back with a restore. If a reminder is off after that, the app says which one, and it asks for notifications
+  when the phone lets none through. Older backups change nothing about them.
+- Enter an income or an expense in one sentence in Russian, too. It now works in all ten languages of the app.
+
+### Changed
+
+- A backup that is not locked, although this phone or the place it comes from has locked ones, is only restored after a question.
+- Before Android 12, "Add" in the notification of a bill opens the bill in the app. "Later" asks for the phone to be unlocked
+  from Android 12 on.
+- Hidden amounts stay hidden when the settings of the app can't be read.
+- With drawn icons, the names of savings goals no longer begin with an emoji, on the screens and in notifications. If you
+  have chosen emoji, they stay.
+- If a sentence names a currency that several countries have, such as dinars or dollars, and it isn't clear which one you
+  mean, the app leaves the amount empty and asks.
+- Dialogs, sheets and menus take no tap while another app lies over the place, as the screens do.
+- 30 days after you deleted a wallet, only an empty entry is left of it, with its currency and the dates it was made and deleted. Its
+  limit, its days and its interest go too.
+- "Delete all my data" goes on to its end when something can't be deleted, and tells you. It does so too when the app was closed
+  meanwhile and does the rest at the next start.
+- The privacy texts say what stays after 30 days, and which settings "Delete all my data" keeps.
+
 ## [0.6.0] - 2026-12-26
 
 ### Added
@@ -338,6 +367,7 @@ The first complete version. It was not published in a store.
 - Ten languages, light and dark theme, and labels for screen readers.
 
 [Unreleased]: https://github.com/YoussefSolh/PersonalWallet/commits/main
+[0.7.0]: https://github.com/YoussefSolh/PersonalWallet/commits/main
 [0.6.0]: https://github.com/YoussefSolh/PersonalWallet/commits/main
 [0.5.0]: https://github.com/YoussefSolh/PersonalWallet/commits/main
 [0.4.0]: https://github.com/YoussefSolh/PersonalWallet/commits/main

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restore_reminders_off">Seperti di cadangan, pengingat ini sekarang nonaktif di ponsel Anda: %1$s. Anda dapat mengaktifkannya lagi di setelan, di “%2$s”.</string>
+    <string name="restore_confirm_reminders">Pengingat Anda juga akan diatur seperti di cadangan.</string>
+    <string name="restore_undo_reminders">Pengingat Anda juga akan kembali seperti saat itu.</string>
+    <string name="restore_reminders_changed">Setelan pengingat ini sekarang seperti di cadangan: %1$s.</string>
+    <string name="restore_reminders_blocked">Pengingat aktif, tetapi ponsel Anda tidak mengizinkan aplikasi mengirim notifikasi.</string>
+    <string name="recurring_card_off">%1$s nonaktif. Sampai Anda mengaktifkannya lagi, transaksi ini berjalan tanpa kartu.</string>
+</resources>

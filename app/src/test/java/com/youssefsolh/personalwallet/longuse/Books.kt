@@ -252,6 +252,8 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
             requireThere(budget, budget["currency"] in coins, "its currency")
         }
         for (rule in mine("recurring_transactions")) requireThere(rule, rule["categoryId"] in categories, "its category")
+        // It may be deleted or of an account that was changed since, but there is one to come back to
+        for (rule in mine("recurring_transactions")) rule["debitCardId"]?.let { requireThere(rule, it in cards, "its debit card") }
 
         val debts = mine("person_debts").associateBy { it["id"] }
         for (debt in debts.values) requireThere(debt, debt["currency"] in coins, "its currency")

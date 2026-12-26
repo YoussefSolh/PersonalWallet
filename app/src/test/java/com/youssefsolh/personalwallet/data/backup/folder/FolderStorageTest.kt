@@ -423,4 +423,21 @@ class FolderStorageTest {
         const val DAY = 86_400_000L
         const val TIME = 1_798_101_015_000L
     }
+
+    @Test
+    fun `the name of a backup tells whether it is locked`() = runBlocking<Unit> {
+        val storage = storage(folder())
+        for ((time, isLocked) in listOf(TIME to false, TIME + 60_000 to true)) {
+            storage.add("content".toByteArray(), time, isLocked)
+            assertThat(storage.backups().maxBy { it.time }.isLocked).isEqualTo(isLocked)
+        }
+    }
+
+    @Test
+    fun `the beginning of a backup can be read without the rest`() = runBlocking<Unit> {
+        val documents = folder()
+        val backup = add(storage(documents)).getOrThrow()
+        assertThat(storage(documents).readBeginning(backup, 4)).isEqualTo(content.copyOf(4))
+        assertThat(storage(documents).readBeginning(backup, content.size + 10)).isEqualTo(content)
+    }
 }

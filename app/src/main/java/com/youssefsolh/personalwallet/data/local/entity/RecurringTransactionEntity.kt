@@ -27,7 +27,8 @@ data class RecurringTransactionEntity(
     val updatedAt: Long,
     val endDate: Long? = null,
     val asksFirst: Boolean = false,
-    val instalmentTotal: String? = null
+    val instalmentTotal: String? = null,
+    val debitCardId: String? = null
 )
 
 fun RecurringTransactionEntity.toDomain() = RecurringTransaction(
@@ -46,7 +47,8 @@ fun RecurringTransactionEntity.toDomain() = RecurringTransaction(
     updatedAt = updatedAt,
     endDate = endDate,
     asksFirst = asksFirst,
-    instalmentTotal = instalmentTotal?.let { BigDecimal(it) }
+    instalmentTotal = instalmentTotal?.let { BigDecimal(it) },
+    debitCardId = debitCardId
 )
 
 fun RecurringTransaction.toEntity(userId: String) = RecurringTransactionEntity(
@@ -66,5 +68,6 @@ fun RecurringTransaction.toEntity(userId: String) = RecurringTransactionEntity(
     updatedAt = updatedAt,
     endDate = endDate,
     asksFirst = asksFirst,
-    instalmentTotal = instalmentTotal?.toPlainString()
+    instalmentTotal = instalmentTotal?.toPlainString(),
+    debitCardId = debitCardId
 )

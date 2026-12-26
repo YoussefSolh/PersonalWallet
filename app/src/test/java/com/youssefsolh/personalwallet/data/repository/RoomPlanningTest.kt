@@ -17,6 +17,7 @@ import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AnswerBillUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
 import com.youssefsolh.personalwallet.testutil.FakeDailyWork
+import com.youssefsolh.personalwallet.testutil.FakeDebitCards
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -49,7 +50,7 @@ class RoomPlanningTest {
     private val currencies = CurrencyRepositoryImpl(database.currencyDao(), runner)
     private val recurring = RecurringTransactionRepositoryImpl(database.recurringTransactionDao(), owner)
 
-    private fun addTransaction() = AddTransactionUseCase(transactions, WalletBalanceUpdater(wallets, currencies), runner)
+    private fun addTransaction() = AddTransactionUseCase(transactions, WalletBalanceUpdater(wallets, currencies), runner, FakeDebitCards())
 
     /** The worker and the open app each have their own. */
     private fun addDue() = AddDueTransactionsUseCase(recurring, wallets, addTransaction(), runner, FakeDailyWork())

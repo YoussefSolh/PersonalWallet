@@ -12,6 +12,7 @@ import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 
 /**
  * The debit cards. They have no money of their own, so nothing here changes a balance: deleting one leaves its
@@ -28,6 +29,9 @@ class DebitCardsUseCase @Inject constructor(
             val accounts = wallets.filter { it.canHaveDebitCards }.map { it.id }.toSet()
             cards.filter { !it.isDeleted && it.walletId in accounts }
         }
+
+    /** Those that something new can be paid with. */
+    suspend fun usable(): List<DebitCard> = observe().first().filter { it.isUsable }
 
     suspend fun find(id: String): DebitCard? = cardRepository.getEvenIfDeleted(id)?.takeUnless { it.isDeleted }
 

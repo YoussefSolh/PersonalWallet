@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restore_reminders_off">与备份中一样，你手机上的这些提醒现已关闭：%1$s。你可以在设置的“%2$s”中重新开启。</string>
+    <string name="restore_confirm_reminders">你的提醒也会设置为与备份中一样。</string>
+    <string name="restore_undo_reminders">你的提醒也会恢复为当时的设置。</string>
+    <string name="restore_reminders_changed">这些提醒设置现在与备份中一样：%1$s。</string>
+    <string name="restore_reminders_blocked">提醒已开启，但你的手机不允许此应用发送通知。</string>
+    <string name="recurring_card_off">%1$s 已停用。在你重新启用之前，此交易将继续，但不使用这张卡。</string>
+</resources>

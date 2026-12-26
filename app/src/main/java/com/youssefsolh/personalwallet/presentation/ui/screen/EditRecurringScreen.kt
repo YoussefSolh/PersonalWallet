@@ -6,12 +6,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
@@ -37,6 +37,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.DebitCard
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
@@ -59,6 +60,8 @@ import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown
 import com.youssefsolh.personalwallet.presentation.ui.common.askBeforeLeaving
 import com.youssefsolh.personalwallet.presentation.ui.common.categoryDisplayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
+import com.youssefsolh.personalwallet.presentation.ui.common.ownDirection
+import com.youssefsolh.personalwallet.presentation.ui.window.FieldMenu
 import com.youssefsolh.personalwallet.presentation.viewmodel.EditRecurringUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.EditRecurringViewModel
 import kotlinx.coroutines.launch
@@ -69,7 +72,7 @@ class EditRecurringActions(
     val onAmountChanged: (String) -> Unit = {},
     val onDescriptionChanged: (String) -> Unit = {},
     val onCategorySelected: (Category) -> Unit = {},
-    val onWalletSelected: (Wallet) -> Unit = {},
+    val onPaidWith: (Wallet, DebitCard?) -> Unit = { _, _ -> },
     val onDestinationSelected: (Wallet) -> Unit = {},
     val onFrequencySelected: (RecurrenceFrequency) -> Unit = {},
     val onDatePicked: (pickerMillis: Long) -> Unit = {},
@@ -104,7 +107,7 @@ fun EditRecurringScreen(
             onAmountChanged = viewModel::onAmountChanged,
             onDescriptionChanged = viewModel::onDescriptionChanged,
             onCategorySelected = viewModel::onCategorySelected,
-            onWalletSelected = viewModel::onWalletSelected,
+            onPaidWith = viewModel::onPaidWith,
             onDestinationSelected = viewModel::onDestinationSelected,
             onFrequencySelected = viewModel::onFrequencySelected,
             onDatePicked = viewModel::onDatePicked,
@@ -178,10 +181,20 @@ fun EditRecurringContent(state: EditRecurringUiState, actions: EditRecurringActi
             ),
             selected = state.wallet,
             wallets = state.walletChoices,
-            onSelected = actions.onWalletSelected,
+            onSelected = { actions.onPaidWith(it, null) },
             modifier = Modifier.fillMaxWidth(),
-            error = state.walletError
+            error = state.walletError,
+            selectedCard = state.debitCard,
+            cards = state.debitCardChoices,
+            onCardSelected = actions.onPaidWith
         )
+        state.debitCard?.takeIf { !it.isActive }?.let { card ->
+            Text(
+                text = stringResource(R.string.recurring_card_off, ownDirection(card.name)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
         if (state.type == TransactionType.TRANSFER) {
             WalletDropdown(
                 label = stringResource(R.string.transaction_destination_label),
@@ -307,7 +320,7 @@ private fun FrequencyDropdown(selected: RecurrenceFrequency, onSelected: (Recurr
                 .fillMaxWidth()
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, true)
         )
-        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        FieldMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             RecurrenceFrequency.entries.forEach { frequency ->
                 DropdownMenuItem(
                     text = { Text(stringResource(frequency.labelRes())) },

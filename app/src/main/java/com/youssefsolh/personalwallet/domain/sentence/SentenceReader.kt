@@ -64,12 +64,14 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
         val categories = names.categories(tokens, isFree)
         val isInName = { place: Int -> categories.any { it.isWhole && place in it.first until it.end } }
 
-        val decimals = decimalsOf(spokenCurrency() ?: currencyOf(wallet?.id ?: context.defaultWalletId))
+        val likelyCurrency = spokenCurrency()?.let(::likelyCodeOf) ?: currencyOf(wallet?.id ?: context.defaultWalletId)
+        val decimals = decimalsOf(likelyCurrency)
         val style = MoneyStyle(decimalSeparator = context.decimalSeparator, groupingSeparator = context.groupingSeparator)
         val numbers = NumberFinder(vocabulary) { readDigits(it, decimals, style) }.find(tokens, isFree)
         val amount = AmountFinder(vocabulary, tokens, currencies, decimals, isFree,
             isInName = { place -> isInName(place) || future.any { place in it } },
-            spacesInThousands = isSpaceUsual
+            spacesInThousands = isSpaceUsual,
+            hasSmallPrices = likelyCurrency !in CurrencyFamilies.withoutSmallPrices
         ).find(numbers)
         // Money that went over the counter and back is no transfer, no debt and no income
         val isSettling = numbers.count { it.value != null } > 1 &&
@@ -79,10 +81,13 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
         val type = typeOf(amount, isSettling)
         val category = categoryOf(categories.filter { amount == null || it.end <= amount.first || it.first >= amount.end }, type)
         if (amount != null) takeAmount(amount)
+        val named = amount?.currency?.takeIf { it != AmountFinder.SMALL_COINS }
+        val currency = named?.let { codeOf(it, wallet) }
 
         return ReadSentence(
             amount = amount?.value,
-            currency = amount?.currency?.takeIf { it != AmountFinder.SMALL_COINS }?.let(::codeOf),
+            currency = currency,
+            isCurrencyUnclear = named != null && currency == null,
             type = type,
             day = day,
             walletId = wallet?.id,
@@ -95,8 +100,8 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
         )
     }
 
-    /** Whether the user's region writes 1 200. */
-    private val isSpaceUsual get() = context.groupingSeparator?.isWhitespace() == true
+    /** Whether the language or the user's region writes 1 200. */
+    private val isSpaceUsual get() = vocabulary.words.spacesInThousands || context.groupingSeparator?.isWhitespace() == true
 
     /** "1 200" is one number, whatever separates thousands in the region. In "line 42 350" and "at 8 120" they are two. */
     private fun joinThousands(tokens: List<Token>): List<Token> {
@@ -106,7 +111,7 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
             val last = joined.lastOrNull()
             val isNext = last != null && last.isNumber && token.isNumber && !token.isGlued && THOUSANDS_BEGIN.matches(last.text) && THOUSANDS_GO_ON.matches(token.text) &&
                 !(last.isGlued && joined.getOrNull(joined.lastIndex - 1)?.kind == TokenKind.SIGN && joined[joined.lastIndex - 1].text !in OPENING)
-            if (isNext && areThousands(joined, token, hasCurrency = currency.at(tokens, place + 1) != null || currency.before(joined, joined.lastIndex) != null)) {
+            if (isNext && areThousands(joined, token, hasCurrency = currency.at(tokens, place + 1) != null || currency.before(joined, joined.lastIndex) != null, isEverything = tokens.size == 2)) {
                 val text = last!!.text + " " + token.text
                 joined[joined.lastIndex] = Token(last.start, token.end, text, TokenKind.NUMBER, last.isGlued, listOf(text))
             } else {
@@ -117,21 +122,36 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
     }
 
     /** Whether [next] goes on with the number at the end of [before]. */
-    private fun areThousands(before: List<Token>, next: Token, hasCurrency: Boolean): Boolean {
+    private fun areThousands(before: List<Token>, next: Token, hasCurrency: Boolean, isEverything: Boolean): Boolean {
         val place = before.lastIndex
         val first = before[place].text
         if (first.any { !it.isDigit() }) return true
         val value = first.fold(0) { number, char -> number * 10 + char.digitToInt() }
         // Nothing but thousands looks like this
         val isRound = next.text.startsWith("000") || next.text.all { it.isDigit() } && next.text.length > 3
-        if (vocabulary.numberedThings.before(before, place) != null || before.getOrNull(place - 1)?.isCode() == true) return false
+        if (vocabulary.numberNames.before(before, place + 1) != null) return false
+        // In "42 размер 2 300" the size has its number already
+        fun hasItsNumber(length: Int) = before.getOrNull(place - length - 1)?.isNumber == true && vocabulary.countedThings.at(before, place - length) != null
+        if (vocabulary.numberedThings.before(before, place)?.let { !hasItsNumber(it.length) } == true) return false
+        if (before.getOrNull(place - 1)?.isCode() == true) return false
+        // The road "м4"
+        if (before[place].isGlued && before[place - 1].let { it.kind == TokenKind.WORD && it.text.length <= SHORT_CODE } && !hasCurrencyBefore(before, place)) return false
         if (isRound) return true
         val mayBeTime = value <= 24 && with(vocabulary) { listOf(beforeTime, unclearBeforeTime) }.any { it.before(before, place) != null }
         val mayBeDay = value <= 31 && (vocabulary.beforeDayNumber.before(before, place) != null || vocabulary.words.dayAfterMonth && vocabulary.months.before(before, place) != null)
-        if (mayBeTime || mayBeDay || vocabulary.sometimesNumbered.before(before, place) != null) return false
+        // "пирожков 5 300": five of them, for 300
+        if (place > 0 && vocabulary.isSeveral(before[place - 1]) && (0 until place - 1).all { vocabulary.spending.at(before, it) != null }) return false
+        // No phone is called "89 990"
+        if (isSpaceUsual && value in MOST_MODELS..199 && next.text.endsWith("0") && vocabulary.models.before(before, place) != null) return true
+        val mayBeName = vocabulary.sometimesNumbered.before(before, place)?.let { !hasItsNumber(it.length) } == true
+        if (mayBeTime || mayBeDay || mayBeName && vocabulary.numberedOrBought.before(before, place) == null) return false
+        // "500 300" and nothing else
+        if (first.length == 3 && isEverything) return false
         // "245 350" may as well be a flight and its price
         return first.length < 3 || isSpaceUsual && (hasCurrency || next.text.take(3).endsWith("00"))
     }
+
+    private fun hasCurrencyBefore(tokens: List<Token>, place: Int) = CurrencyFinder(tokens, vocabulary, context.currencies).before(place) != null
 
     private fun take(first: Int, end: Int) = (first until end).forEach { taken[it] = true }
 
@@ -195,10 +215,10 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
         return found.map { it.day }.distinct().singleOrNull() ?: found.filter { it.isExact }.map { it.day }.distinct().singleOrNull()
     }
 
-    /** The currency next to a number. It says how many decimals to expect. */
+    /** The name of the currency next to a number. It says how many decimals to expect. */
     private fun spokenCurrency(): String? = tokens.indices.firstNotNullOfOrNull { place ->
         currencies.at(place)?.takeIf { isFree(place) && (isNumeric(place - 1) || isNumeric(place + it.length)) }?.value
-    }?.let(::codeOf)
+    }
 
     /** Whether the tokens belong to the name of a currency beside a number: "dollars" in "20 Canadian dollars". */
     private fun isInCurrency(place: Int, length: Int): Boolean = (maxOf(0, place - MOST_BETWEEN)..place).any { start ->
@@ -210,8 +230,25 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
 
     private fun currencyOf(walletId: String?): String? = context.wallets.find { it.id == walletId }?.currencyCode
 
-    /** Which of the currencies with this name: the one of the usual wallet, or one that is in use. */
-    private fun codeOf(name: String): String {
+    /**
+     * Which of the currencies with this name, in every language: the one of the wallet that was named or that is on the
+     * form, or the only one that the user has. Null when it can be several: "3000 dinars" may be those of Serbia or Kuwait.
+     */
+    private fun codeOf(name: String, wallet: FoundName?): String? {
+        val codes = CurrencyFamilies.codesOf(name)
+        codes.singleOrNull()?.let { return it }
+        // Two cards, or a card with two accounts, can have the same name
+        val title = context.wallets.find { it.id == wallet?.id }?.name
+        val ofWallet = context.wallets.filter { it.name == title }.map { it.currencyCode }.distinct().filter { it in codes }
+        val usual = currencyOf(context.defaultWalletId)?.takeIf { it in codes }
+        if (ofWallet.isNotEmpty()) return ofWallet.singleOrNull() ?: usual?.takeIf { it in ofWallet }
+        if (usual != null) return usual
+        val ofUser = context.wallets.map { it.currencyCode }.filter { it in codes }.ifEmpty { context.currencies.map { it.code }.filter { it in codes } }
+        return ofUser.distinct().singleOrNull()
+    }
+
+    /** A guess for how many decimals to expect, which is all it is good for. */
+    private fun likelyCodeOf(name: String): String {
         val codes = CurrencyFamilies.codesOf(name)
         return currencyOf(context.defaultWalletId)?.takeIf { it in codes }
             ?: codes.firstOrNull { code -> context.wallets.any { it.currencyCode == code } }
@@ -370,6 +407,12 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
 
         /** Groups of three, and maybe decimals. */
         val THOUSANDS_GO_ON = Regex("\\d{3}(\\s\\d{3})*([.,٫]\\d{1,2})?")
+
+        /** Letters in front of the number of a road, a flight or a place to park. */
+        const val SHORT_CODE = 3
+
+        /** Phones and tablets have smaller numbers. */
+        const val MOST_MODELS = 30
 
         /** Signs that can stand right before an amount. */
         val OPENING = setOf("$", "€", "£", "₽", "₹", "¥", "৳", "(", "+", "=")

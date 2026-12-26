@@ -52,6 +52,11 @@ class FakeStorage(private val id: String = "somewhere", override val place: Back
         return backups.entries.first { it.key.key == backup.key }.value
     }
 
+    override suspend fun readBeginning(backup: StoredBackup, count: Int): ByteArray {
+        call("begin ${backup.name}")
+        return backups.entries.first { it.key.key == backup.key }.value.let { it.copyOf(minOf(count, it.size)) }
+    }
+
     override suspend fun delete(backup: StoredBackup) {
         call("delete ${backup.name}")
         backups.keys.removeAll { it.key == backup.key }

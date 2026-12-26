@@ -9,6 +9,7 @@ import com.youssefsolh.personalwallet.domain.model.BudgetPeriod
 import com.youssefsolh.personalwallet.domain.model.BudgetStatus
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.model.DebitCard
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.DebtPayment
 import com.youssefsolh.personalwallet.domain.model.GoalLabel
@@ -163,6 +164,7 @@ class UnsavedChangesTest {
         fromWalletId = "bank", toWalletId = null, frequency = RecurrenceFrequency.MONTHLY, startDate = 1_000L
     )
     private var storedRule = rent
+    private val visa = DebitCard("visa", walletId = "cash", name = "Visa")
 
     private fun openRecurring(handle: SavedStateHandle, ruleId: String?): EditRecurringViewModel {
         val rules: RecurringTransactionRepository = mockk { coEvery { getById("r") } answers { storedRule } }
@@ -170,6 +172,7 @@ class UnsavedChangesTest {
             recurringRepository = rules,
             getCategoriesUseCase = getCategories,
             getAllWalletsUseCase = getWallets,
+            debitCards = mockk { coEvery { usable() } returns listOf(visa) },
             saveRecurringTransactionUseCase = mockk {
                 coEvery { create(any(), any(), any()) } returns Result.success(Unit)
                 coEvery { update(any(), any(), any(), any(), any()) } returns Result.success(Unit)
@@ -185,13 +188,14 @@ class UnsavedChangesTest {
     fun `the form for a new recurring transaction`() = check(
         open = { openRecurring(it, ruleId = null) },
         hasChanges = { hasChanges },
-        held = { uiState.value.run { listOf(type, amount, description, wallet, frequency, asksFirst, endDate, times) } },
+        held = { uiState.value.run { listOf(type, amount, description, wallet, debitCard, frequency, asksFirst, endDate, times) } },
         change = {
             onAmountChanged("500")
             onTimesChanged("12")
             onDescriptionChanged("Flat")
             onFrequencySelected(RecurrenceFrequency.YEARLY)
             onAsksFirstChanged(true)
+            onPaidWith(cash, visa)
         },
         takeBack = {
             onAmountChanged("")
@@ -199,6 +203,7 @@ class UnsavedChangesTest {
             onDescriptionChanged("")
             onFrequencySelected(RecurrenceFrequency.MONTHLY)
             onAsksFirstChanged(false)
+            onPaidWith(cash, null)
         },
         save = {
             onCategorySelected(food)
@@ -630,6 +635,7 @@ class UnsavedChangesTest {
             recurringRepository = rules,
             categoryRepository = mockk { coEvery { getAllCategoriesIncludingDeleted() } returns flowOf(listOf(food)) },
             walletRepository = mockk { coEvery { getAllWallets() } returns flowOf(listOf(cash, bank)) },
+            debitCards = mockk { coEvery { usable() } returns emptyList() },
             answerBill = mockk { coEvery { add(any(), any(), any(), any(), any(), any()) } returns Result.success(true) },
             undoAddedBill = mockk(),
             reminderNotifier = mockk(relaxed = true),

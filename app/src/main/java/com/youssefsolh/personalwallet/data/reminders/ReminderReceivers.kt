@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.data.reminders
 
+import android.app.KeyguardManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -13,7 +14,9 @@ import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** What the buttons of a bill's notification do. */
 enum class ReminderAction { ADD, LATER }
@@ -70,10 +73,27 @@ class ReminderActionReceiver : BroadcastReceiver() {
         val action = ReminderAction.entries.firstOrNull { it.name == intent.action } ?: return
         val ruleId = intent.getStringExtra(RULE) ?: return
         val index = intent.getIntExtra(INDEX, -1)
-        finishAfter { dependencies(context).reminderAnswers().answer(action, ruleId, index) }
+        finishAfter {
+            val answers = dependencies(context).reminderAnswers()
+            // Nothing is booked on a locked phone, whatever notification the button belongs to
+            if (action != ReminderAction.ADD || isUnlockedSoon(context)) answers.answer(action, ruleId, index) else answers.addInTheApp(ruleId, index)
+        }
+    }
+
+    /** Android sends the tap as soon as the phone's owner has proved who they are, a moment before the phone counts as unlocked. */
+    private suspend fun isUnlockedSoon(context: Context): Boolean {
+        val keyguard = context.getSystemService(KeyguardManager::class.java)
+        return withTimeoutOrNull(UNLOCKS_WITHIN_MILLIS) {
+            while (keyguard.isDeviceLocked) delay(LOOKS_EVERY_MILLIS)
+            true
+        } ?: false
     }
 
     companion object {
+        /** About half of the time that Android gives a receiver at least. */
+        private const val UNLOCKS_WITHIN_MILLIS = 5_000L
+        private const val LOOKS_EVERY_MILLIS = 100L
+
         private const val RULE = "rule"
         private const val INDEX = "index"
         private const val CARD_TOMORROW = "CARD_TOMORROW"

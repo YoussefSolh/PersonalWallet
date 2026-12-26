@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restore_open_warning">Esta copia no está bloqueada, aunque tus copias se bloquean con una contraseña. Es normal si es anterior a la contraseña. Si no, puede que otra persona la haya creado o cambiado.</string>
+    <string name="restore_open_contents">La copia de seguridad es del %1$s. Billeteras: %2$d. Transacciones: %3$d.</string>
+</resources>

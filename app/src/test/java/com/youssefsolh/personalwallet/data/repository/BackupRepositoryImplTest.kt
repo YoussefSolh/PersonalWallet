@@ -35,6 +35,7 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.DriveBackupInfo
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.util.BackupNames
+import com.youssefsolh.personalwallet.testutil.FakeReminderStore
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.coVerifyOrder
@@ -194,7 +195,8 @@ class BackupRepositoryImplTest {
             DriveConnection(google, driveFiles, owner, userPreferences),
             owner,
             transactionRunner,
-            backupTimeStore
+            backupTimeStore,
+            FakeReminderStore()
         )
     }
 

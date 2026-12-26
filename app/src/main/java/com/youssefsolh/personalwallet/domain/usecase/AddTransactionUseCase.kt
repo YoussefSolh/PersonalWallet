@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.domain.model.debitCardWalletId
+import com.youssefsolh.personalwallet.domain.repository.DebitCardRepository
 import com.youssefsolh.personalwallet.domain.util.requireStorable
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
@@ -14,7 +16,8 @@ import javax.inject.Inject
 class AddTransactionUseCase @Inject constructor(
     private val transactionRepository: TransactionRepository,
     private val balanceUpdater: WalletBalanceUpdater,
-    private val transactionRunner: TransactionRunner
+    private val transactionRunner: TransactionRunner,
+    private val debitCardRepository: DebitCardRepository
 ) {
     private val fees = TransferFees(transactionRepository, balanceUpdater)
 
@@ -36,9 +39,19 @@ class AddTransactionUseCase @Inject constructor(
     /**
      * Adds [transaction], the next one of [rule], and returns it. An instalment gets the tags of the one before, so that a
      * tag finds the whole price of a purchase. A recurring transaction has none of its own.
+     *
+     * Nobody looks at it, so a debit card that can't be paid with any more is left out.
      */
     suspend fun next(rule: RecurringTransaction, transaction: Transaction): Transaction = transactionRunner.runInTransaction {
-        transaction.copy(tags = tagsOfInstalmentBefore(rule)).also { invoke(it).getOrThrow() }
+        transaction.copy(
+            tags = tagsOfInstalmentBefore(rule),
+            debitCardId = transaction.debitCardId?.takeIf { canPay(it, transaction.debitCardWalletId) }
+        ).also { invoke(it).getOrThrow() }
+    }
+
+    private suspend fun canPay(debitCardId: String, walletId: String?): Boolean {
+        val card = debitCardRepository.getEvenIfDeleted(debitCardId) ?: return false
+        return card.isUsable && card.walletId == walletId && balanceUpdater.canHaveDebitCards(card.walletId)
     }
 
     private suspend fun tagsOfInstalmentBefore(rule: RecurringTransaction): List<String> {

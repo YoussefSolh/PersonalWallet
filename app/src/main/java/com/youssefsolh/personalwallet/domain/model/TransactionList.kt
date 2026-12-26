@@ -8,6 +8,9 @@ data class ListedTransaction(
     /** The wallets on both sides. Null when there is none on that side, or when it was deleted. */
     val fromWalletName: String? = null,
     val toWalletName: String? = null,
+    /** The name is that of a savings goal, which begins with its emoji. */
+    val isFromGoal: Boolean = false,
+    val isToGoal: Boolean = false,
     /** How the amount that arrived is written, for a transfer that arrived in another currency. */
     val arrivedUnit: MoneyUnit? = null,
     /** False for a transfer in a list of all wallets: the money only moved, so it is neither in nor out. */

@@ -522,14 +522,30 @@ class WalletDatabaseMigrationTest {
 
     @Test
     @Throws(IOException::class)
+    fun testMigration13To14_changesNothingThatIsThere() {
+        helper.createDatabase(TEST_DB, 13).apply {
+            execSQL(
+                "INSERT INTO recurring_transactions (id, userId, amount, type, description, categoryId, fromWalletId, toWalletId, frequency, startDate, " +
+                    "nextIndex, isPaused, createdAt, updatedAt, endDate, asksFirst, instalmentTotal) " +
+                    "VALUES ('r', 'u', '12.50', 'EXPENSE', 'Phone', 'c', 'w', NULL, 'MONTHLY', 5, 3, 0, 1, 1, NULL, 1, NULL)"
+            )
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(TEST_DB, 14, true, WalletDatabase.MIGRATION_13_14)
+        assertEquals("12.50", queryString(db, "SELECT amount FROM recurring_transactions WHERE nextIndex = 3 AND asksFirst = 1 AND debitCardId IS NULL"))
+        db.close()
+    }
+
+    @Test
+    @Throws(IOException::class)
     fun testMigratedDatabaseOpensWithRoom() {
         helper.createDatabase(TEST_DB, 6).close()
         val migrations = arrayOf(
             WalletDatabase.MIGRATION_6_7, WalletDatabase.MIGRATION_7_8,
             WalletDatabase.MIGRATION_8_9, WalletDatabase.MIGRATION_9_10, WalletDatabase.MIGRATION_10_11,
-            WalletDatabase.MIGRATION_11_12, WalletDatabase.MIGRATION_12_13
+            WalletDatabase.MIGRATION_11_12, WalletDatabase.MIGRATION_12_13, WalletDatabase.MIGRATION_13_14
         )
-        helper.runMigrationsAndValidate(TEST_DB, 13, true, *migrations).close()
+        helper.runMigrationsAndValidate(TEST_DB, 14, true, *migrations).close()
 
         // Room validates the final schema against the entities when it opens the file
         val database = Room.databaseBuilder(context, WalletDatabase::class.java, TEST_DB)

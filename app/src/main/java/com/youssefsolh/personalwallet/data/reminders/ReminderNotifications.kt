@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.data.reminders
 import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
+import android.os.Build
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
@@ -29,7 +30,11 @@ import java.util.Locale
  * no amounts, so none can end up anywhere in a notification, and their buttons open the app
  * instead of doing something themselves.
  */
-class ReminderNotifications(private val context: Context) {
+class ReminderNotifications(
+    private val context: Context,
+    /** Whether the names of savings goals come without their emoji. It has to be said for what names one. */
+    private val drawnIcons: Boolean = true
+) {
 
     // Outside an activity the language chosen in the app has to be asked for
     private val localized = ContextCompat.getContextForLanguage(context)
@@ -37,28 +42,27 @@ class ReminderNotifications(private val context: Context) {
 
     fun bill(reminder: Reminder.Bill, name: UiText, amount: String): NotificationCompat.Builder {
         val ruleId = reminder.rule.id
-        return builder(ReminderKind.BILLS, name.asString(localized), "${due(reminder.date, reminder.daysLeft)} · $amount", hidden = R.string.notify_locked_bill)
+        return builder(ReminderKind.BILLS, name.asString(localized, drawnIcons), "${due(reminder.date, reminder.daysLeft)} · $amount", hidden = R.string.notify_locked_bill)
             .about(listOf(ruleId))
             .setContentIntent(open(OutsideScreen.BILL, ruleId))
+            // Books something, so only the owner of the phone may do it. Before Android 12 a button can't ask for the phone to
+            // be unlocked, and the bill opens in the app instead
             .addAction(
-                NotificationCompat.Action.Builder(
-                    0, text(R.string.bill_add), ReminderActionReceiver.pendingIntent(context, ReminderAction.ADD, ruleId, reminder.index)
-                )
-                    // Nobody else who holds the locked phone can add something
-                    .setAuthenticationRequired(true)
-                    .build()
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    unlocked(R.string.bill_add, ReminderActionReceiver.pendingIntent(context, ReminderAction.ADD, ruleId, reminder.index))
+                } else {
+                    NotificationCompat.Action.Builder(0, text(R.string.bill_add), open(OutsideScreen.BILL, ruleId)).build()
+                }
             )
-            .addAction(
-                0, text(R.string.notify_later), ReminderActionReceiver.pendingIntent(context, ReminderAction.LATER, ruleId, reminder.index)
-            )
+            .addAction(unlocked(R.string.notify_later, ReminderActionReceiver.pendingIntent(context, ReminderAction.LATER, ruleId, reminder.index)))
     }
 
-    /** Takes the place of a bill's notification when "Add" did not work. */
-    fun billFailed(ruleId: String, name: UiText): NotificationCompat.Builder =
+    /** Takes the place of a bill's notification when "Add" did not work, with [wasLocked] because the phone was not unlocked. */
+    fun billFailed(ruleId: String, name: UiText, wasLocked: Boolean): NotificationCompat.Builder =
         builder(
             ReminderKind.BILLS,
-            localized.getString(R.string.notify_add_failed, name.asString(localized)),
-            text(R.string.notify_add_failed_text),
+            localized.getString(R.string.notify_add_failed, name.asString(localized, drawnIcons)),
+            text(if (wasLocked) R.string.notify_add_locked_text else R.string.notify_add_failed_text),
             hidden = R.string.notify_locked_bill
         ).about(listOf(ruleId)).setContentIntent(open(OutsideScreen.BILL, ruleId))
 
@@ -74,7 +78,7 @@ class ReminderNotifications(private val context: Context) {
     }
 
     fun card(reminder: Reminder.CardBill, amount: String): NotificationCompat.Builder {
-        val due = cardDueText(reminder, locale).asString(localized)
+        val due = cardDueText(reminder, locale).asString(localized, drawnIcons)
         return builder(cardGroup(reminder), cardTitle(reminder, amount), due, hidden = R.string.notify_locked_card)
             .setStyle(
                 NotificationCompat.BigTextStyle()
@@ -83,14 +87,12 @@ class ReminderNotifications(private val context: Context) {
             .about(listOf(PayCardRoute.idOf(reminder)))
             .setContentIntent(open(OutsideScreen.WALLET, reminder.card.id))
             .addAction(0, text(R.string.alerts_already_paid), open(OutsideScreen.PAY_CARD, PayCardRoute.idOf(reminder)))
-            .addAction(
-                NotificationCompat.Action.Builder(
-                    0, text(R.string.alerts_tomorrow), ReminderActionReceiver.tomorrowIntent(context, reminder.card.id, reminder.closingDay)
-                )
-                    .setAuthenticationRequired(true)
-                    .build()
-            )
+            .addAction(unlocked(R.string.alerts_tomorrow, ReminderActionReceiver.tomorrowIntent(context, reminder.card.id, reminder.closingDay)))
     }
+
+    /** A button that works from Android 12 on only after the phone was unlocked. Before that it works right away. */
+    private fun unlocked(@StringRes name: Int, intent: PendingIntent): NotificationCompat.Action =
+        NotificationCompat.Action.Builder(0, text(name), intent).setAuthenticationRequired(true).build()
 
     /** Holds the bills of several cards together, and makes the one sound for all of them. [titles] are those of the bills. */
     fun cardSummary(titles: List<String>, group: ReminderKind): NotificationCompat.Builder =
@@ -130,10 +132,10 @@ class ReminderNotifications(private val context: Context) {
 
     /** [entries] are the names and amounts of what was added by itself. */
     fun added(entries: List<Pair<UiText, String>>): NotificationCompat.Builder {
-        val lines = entries.map { (name, amount) -> "${name.asString(localized)} · $amount" }
+        val lines = entries.map { (name, amount) -> "${name.asString(localized, drawnIcons)} · $amount" }
         val single = entries.singleOrNull()
         val title = if (single != null) {
-            localized.getString(R.string.notify_added_one, single.first.asString(localized))
+            localized.getString(R.string.notify_added_one, single.first.asString(localized, drawnIcons))
         } else {
             plural(R.plurals.notify_added_more, entries.size)
         }
@@ -208,7 +210,7 @@ class ReminderNotifications(private val context: Context) {
                 }
             }
 
-    private fun due(date: Long, daysLeft: Int): String = dueText(date, daysLeft, locale).asString(localized)
+    private fun due(date: Long, daysLeft: Int): String = dueText(date, daysLeft, locale).asString(localized, drawnIcons)
 
     private fun text(@StringRes id: Int): String = localized.getString(id)
 

@@ -17,7 +17,7 @@ private const val MAX_REMINDERS_LENGTH = 2_000
 
 /**
  * The backup without rates and days that can't be, and without debit cards that don't belong to the account of a
- * transaction. The money is right without them, so nothing else is left out.
+ * transaction or a recurring one. The money is right without them, so nothing else is left out.
  */
 fun BackupData.withSoundAccounts(): BackupData {
     val accountOf = debitCards.associate { it.id to it.walletId }
@@ -34,6 +34,10 @@ fun BackupData.withSoundAccounts(): BackupData {
         },
         debitCards = debitCards.map { card -> card.copy(expiry = card.expiry?.takeIf(DebitCard::isExpiry)) },
         transactions = transactions.map {
+            val isSound = it.debitCardId == null || it.debitCardWalletId != null && accountOf[it.debitCardId] == it.debitCardWalletId
+            if (isSound) it else it.copy(debitCardId = null)
+        },
+        recurring = recurring.map {
             val isSound = it.debitCardId == null || it.debitCardWalletId != null && accountOf[it.debitCardId] == it.debitCardWalletId
             if (isSound) it else it.copy(debitCardId = null)
         }

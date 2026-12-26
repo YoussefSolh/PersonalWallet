@@ -8,7 +8,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -27,6 +26,7 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.UsedTag
 import com.youssefsolh.personalwallet.domain.util.tagKey
 import com.youssefsolh.personalwallet.presentation.ui.common.PickerField
+import com.youssefsolh.personalwallet.presentation.ui.window.AlertDialog
 
 /** Narrows a list to a tag. It is not there for people who have none. */
 @Composable

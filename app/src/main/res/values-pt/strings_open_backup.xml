@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restore_open_warning">Este backup não está bloqueado, embora seus backups sejam bloqueados com uma senha. Tudo bem se ele for mais antigo que a senha. Caso contrário, outra pessoa pode tê-lo criado ou alterado.</string>
+    <string name="restore_open_contents">O backup é de %1$s. Carteiras: %2$d. Transações: %3$d.</string>
+</resources>

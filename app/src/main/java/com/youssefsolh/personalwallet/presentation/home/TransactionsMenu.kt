@@ -2,7 +2,6 @@ package com.youssefsolh.personalwallet.presentation.home
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -15,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.presentation.ui.window.DropdownMenu
 
 /**
  * For the top bar of the list with all transactions: whoever wants them out of the app, or misses

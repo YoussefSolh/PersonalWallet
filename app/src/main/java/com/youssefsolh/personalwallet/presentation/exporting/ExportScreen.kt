@@ -22,7 +22,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -71,6 +70,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.QuietButton
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.SubmitButton
 import com.youssefsolh.personalwallet.presentation.ui.common.SwitchRow
+import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatCount
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
 import com.youssefsolh.personalwallet.presentation.ui.common.formatPercent
@@ -78,6 +78,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.formatPeriod
 import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 import com.youssefsolh.personalwallet.presentation.ui.common.ownDirection
 import com.youssefsolh.personalwallet.presentation.ui.lock.leaving
+import com.youssefsolh.personalwallet.presentation.ui.window.AlertDialog
 
 /** What the export screen can ask for. */
 class ExportActions(
@@ -291,7 +292,7 @@ internal fun WalletCard(chosen: List<Wallet>?, note: String, onChooseAll: () -> 
                 label = stringResource(R.string.export_wallets_some),
                 selected = chosen != null,
                 onClick = onPickWallets,
-                detail = chosen?.let { wallets -> formatList(wallets.map { ownDirection(it.name) }) }
+                detail = chosen?.let { wallets -> formatList(wallets.map { ownDirection(it.displayName()) }) }
             )
         }
         if (chosen != null) Note(note)
@@ -344,7 +345,7 @@ private fun WalletRow(wallet: Wallet, isChosen: Boolean, onChange: (Boolean) -> 
     ) {
         Checkbox(checked = isChosen, onCheckedChange = null)
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = wallet.name, style = MaterialTheme.typography.bodyLarge)
+            Text(text = wallet.displayName(), style = MaterialTheme.typography.bodyLarge)
             // The currency tells two wallets with the same name apart
             Text(
                 text = if (wallet.isGoal) stringResource(R.string.goal_wallet_line, wallet.currency) else wallet.currency,

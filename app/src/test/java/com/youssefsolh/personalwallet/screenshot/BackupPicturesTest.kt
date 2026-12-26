@@ -145,6 +145,15 @@ class BackupPicturesTest : ScreenPictures() {
     fun restoreQuestionLargeText() = captureLargeText("restore_question") { Restore(BackupSampleData.restoreQuestion, hasData = true) }
 
     @Test
+    fun restoreOpen() = capture("restore_open_backup") { Restore(BackupSampleData.restoreOpen) }
+
+    @Test
+    fun restoreOpenArabic() = captureArabic("restore_open_backup") { Restore(BackupSampleData.restoreOpen) }
+
+    @Test
+    fun restoreOpenLargeText() = captureLargeText("restore_open_backup") { Restore(BackupSampleData.restoreOpen) }
+
+    @Test
     fun restored() = capture("restore_finished") { Restore(BackupSampleData.restored) }
 
     @Test
@@ -155,6 +164,24 @@ class BackupPicturesTest : ScreenPictures() {
 
     @Test
     fun restoredWithoutPhotos() = capture("restore_without_photos") { Restore(BackupSampleData.restoredWithoutPhotos) }
+
+    @Test
+    fun restoredQuieter() = capture("restore_reminders_off") { Restore(BackupSampleData.restoredQuieter) }
+
+    @Test
+    fun restoredQuieterArabic() = captureArabic("restore_reminders_off") { Restore(BackupSampleData.restoredQuieter) }
+
+    @Test
+    fun restoredQuieterLargeText() = captureLargeText("restore_reminders_off") { Restore(BackupSampleData.restoredQuieter) }
+
+    @Test
+    fun restoredBlocked() = capture("restore_reminders_blocked") { Restore(BackupSampleData.restoredBlocked) }
+
+    @Test
+    fun restoredBlockedArabic() = captureArabic("restore_reminders_blocked") { Restore(BackupSampleData.restoredBlocked) }
+
+    @Test
+    fun restoredBlockedLargeText() = captureLargeText("restore_reminders_blocked") { Restore(BackupSampleData.restoredBlocked) }
 
     // Home
 

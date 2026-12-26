@@ -77,8 +77,11 @@ internal class NumberFinder(
             }
             val word = vocabulary.numbers.at(tokens, place)
             // "5 k": thousands, or something else. Only not five
-            if (word != null && !sum.isEmpty && word.value.value >= THOUSAND && !canStandAt(tokens, place, word.length)) {
-                return FoundNumber(first, place + word.length, null, hasDecimals = false, isWord = !hasDigits)
+            val isScaleApart = word != null && !sum.isEmpty && word.value.value >= THOUSAND && !canStandAt(tokens, place, word.length)
+            // "Такси 510 к 9 утра": there it is "to"
+            if (isScaleApart && tokens.getOrNull(place + 1)?.isNumber == true) break
+            if (isScaleApart) {
+                return FoundNumber(first, place + word!!.length, null, hasDecimals = false, isWord = !hasDigits)
             }
             // "3 thousand 500"
             val digits = tokens[place].takeIf { it.isNumber && sum.hasScale && end == place }?.let { readDigits(it.text) }
@@ -120,7 +123,11 @@ internal class NumberFinder(
     /** "k" and other short ones only count right behind their digits, or they would be anything. */
     private fun canStandAt(tokens: List<Token>, place: Int, length: Int): Boolean {
         val token = tokens[place]
-        return length > 1 || token.kind != TokenKind.WORD || token.key.length > 1 || token.isGlued && place > 0 && tokens[place - 1].isNumber
+        if (length > 1 || token.kind != TokenKind.WORD || token.key.length > 2) return true
+        val isBehindDigits = place > 0 && tokens[place - 1].isNumber
+        if (token.key.length == 1) return token.isGlued && isBehindDigits
+        // "38 тр", but not "тр 38"
+        return isBehindDigits || (vocabulary.numbers.at(tokens, place)?.value?.value ?: BigDecimal.ZERO) < THOUSAND
     }
 
     /** "And twenty" as one word, as Arabic writes it. */
@@ -239,6 +246,8 @@ internal class NumberFinder(
             val isPlainScale = value.stripTrailingZeros().unscaledValue().toInt() == 1
             val last = smallestScale
             if (!isPlainScale && group.signum() != 0) return false
+            // "Стол 11 500 тысяча двести замок"
+            if (isDigits && group >= THOUSAND) return false
             // "Two thousand", but not "thousand million"
             if (last != null && value >= last) return false
             done += (if (group.signum() == 0) value else group * value) + more

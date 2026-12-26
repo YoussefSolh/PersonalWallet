@@ -5,6 +5,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.DebitCard
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
@@ -63,7 +64,7 @@ class TransactionSearchTest {
     private fun search() = TransactionSearch(
         ListTransactionsUseCase(transactions, categories, store.walletRepository, store.currencyRepository, photosOf()),
         SumTransactionsUseCase(transactions, store.walletRepository, store.currencyRepository),
-        categories, store.walletRepository, store.tagRepository, periods, names, dispatcher
+        categories, store.walletRepository, store.tagRepository, store.debitCards, periods, names, dispatcher
     ).apply { now = { this@TransactionSearchTest.now } }
 
     private val search = search()
@@ -297,5 +298,45 @@ class TransactionSearchTest {
         assertThat(after.state.value.text).isEqualTo("birth")
         assertThat(after.state.value.filters).isEqualTo(ListFilters(categoryId = "cafes"))
         assertThat(after.state.value.rows.map { it.id }.toList()).containsExactly("dinner")
+    }
+
+    // Debit cards
+
+    private val visa = DebitCard("visa", walletId = "bank", name = "Visa")
+
+    @Test
+    fun `what was paid with a card is found, and added up`() = test {
+        store.debitCards.insert(visa)
+        store.transactions["dinner"] = store.transactions.getValue("dinner").copy(debitCardId = "visa")
+        start()
+        settle()
+        search.onFiltersChanged(state.filters.copy(debitCardId = "visa"))
+        settle()
+        assertThat(found).containsExactly("dinner")
+        assertThat(state.sums?.count).isEqualTo(1)
+        assertThat(state.debitCardsToChoose).containsExactly(visa)
+    }
+
+    @Test
+    fun `the list of a wallet offers its own cards only`() = test {
+        store.debitCards.insert(visa)
+        start(wallet = "cash")
+        settle()
+        assertThat(state.debitCardsToChoose).isEmpty()
+    }
+
+    @Test
+    fun `cards that are not used any more are offered, deleted ones are not, and the chosen one always is`() {
+        val old = visa.copy(id = "old", isActive = false)
+        val deleted = visa.copy(id = "deleted", isDeleted = true)
+        val ofGone = visa.copy(id = "of gone", walletId = "gone")
+        val other = visa.copy(id = "other", walletId = "cash")
+        val state = TransactionSearchState(
+            wallets = listOf(store.wallets.getValue("bank"), store.wallets.getValue("cash")), debitCards = listOf(visa, old, deleted, ofGone, other)
+        )
+        fun offered(filters: ListFilters) = state.copy(filters = filters).debitCardsToChoose.map { it.id }
+        assertThat(offered(ListFilters())).containsExactly("visa", "old", "other").inOrder()
+        assertThat(offered(ListFilters(walletId = "bank"))).containsExactly("visa", "old").inOrder()
+        assertThat(offered(ListFilters(debitCardId = "deleted"))).containsExactly("visa", "old", "deleted", "other").inOrder()
     }
 }

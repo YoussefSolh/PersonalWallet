@@ -30,6 +30,7 @@ import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.data.local.entity.toDomain
 import com.youssefsolh.personalwallet.data.local.entity.toEntity
 import com.youssefsolh.personalwallet.data.photos.PhotoFilesImpl
+import com.youssefsolh.personalwallet.data.reminders.ReminderSettingsStore
 import com.youssefsolh.personalwallet.data.remote.drive.DriveConnection
 import com.youssefsolh.personalwallet.data.remote.drive.DriveStorage
 import com.youssefsolh.personalwallet.data.repository.BackupRepositoryImpl
@@ -76,6 +77,7 @@ class TestPhone(private val name: String, private val space: File, startsAt: Lon
     private val runner = RoomTransactionRunner(database, owner)
     private val settings = MemorySettings()
     val preferences = UserPreferences(context, settings)
+    val reminders = ReminderSettingsStore(settings, FakeKeyVault())
     val records = BackupRecords(settings)
     val checkRecord = CheckRecordStore(settings)
     val photoStore = photoStoreIn(File(space, "photos"))
@@ -92,7 +94,7 @@ class TestPhone(private val name: String, private val space: File, startsAt: Lon
     private val realRepository = BackupRepositoryImpl(
         database.walletDao(), database.transactionDao(), database.categoryDao(), database.currencyDao(),
         database.budgetDao(), database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), database.debitCardDao(),
-        userData, drive, driveConnection, owner, runner, preferences
+        userData, drive, driveConnection, owner, runner, preferences, reminders
     )
     val repository = object : BackupRepository by realRepository {
         // By the clock of this phone
@@ -104,7 +106,7 @@ class TestPhone(private val name: String, private val space: File, startsAt: Lon
     val keeper = BackupKeeper(records, preferences, checkRecord, lock, photoFiles).also { it.now = { now } }
     val watch = BackupWatch(records, preferences, owner, userData, checkRecord).also { it.now = { now } }
     val photoReturn = PhotoReturn(context, settings, database.attachmentDao(), owner, photoFiles, driveStorage, folder, preferences, traffic)
-    val restorer = BackupRestorer(BackupFiles(context, photoFiles, lock), repository, records, photoReturn).also { it.now = { now } }
+    val restorer = BackupRestorer(BackupFiles(context, photoFiles, lock), repository, records, photoReturn, mockk(relaxUnitFun = true)).also { it.now = { now } }
     private val run = AutoBackupRun(owner, userData, repository, preferences, records, keeper, traffic)
 
     private val currencies = CurrencyRepositoryImpl(database.currencyDao(), runner)
@@ -158,7 +160,7 @@ class TestPhone(private val name: String, private val space: File, startsAt: Lon
     /** "Delete all my data" in the settings. */
     suspend fun deleteEverything(alsoInDrive: Boolean): Result<Boolean> {
         val cleaner = object : DeviceDataCleaner {
-            override suspend fun forgetEverything() {
+            override suspend fun forgetEverything(areRecordsGone: Boolean) {
                 photoReturn.cancel()
                 folder.forget()
                 preferences.forgetEverything()

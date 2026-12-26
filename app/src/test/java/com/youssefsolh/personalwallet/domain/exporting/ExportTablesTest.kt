@@ -79,8 +79,9 @@ class ExportTablesTest {
         debts: List<PersonDebtWithPayments> = emptyList(),
         walletOfTransaction: Map<String, String> = emptyMap(),
         photos: List<Attachment> = emptyList(),
-        currencies: List<Currency> = this.currencies
-    ) = ExportData(listOf(cash, bank, holiday, bicycle, gone), categories, currencies, budgets, recurring, debts, walletOfTransaction, photos)
+        currencies: List<Currency> = this.currencies,
+        debitCards: List<DebitCard> = emptyList()
+    ) = ExportData(listOf(cash, bank, holiday, bicycle, gone), categories, currencies, budgets, recurring, debts, walletOfTransaction, photos, debitCards)
 
     private fun tables(data: ExportData, choice: ExportChoice = ExportChoice(), history: List<Transaction> = this.history) =
         ExportTables(data, choice, PlainWords).also { it.rowsOf(history) }
@@ -209,6 +210,21 @@ class ExportTablesTest {
             fromWalletId = from, toWalletId = to, frequency = RecurrenceFrequency.MONTHLY, startDate = time.at(start), nextIndex = index,
             endDate = end?.let(time::at), asksFirst = id == "bill", isPaused = id == "paused"
         )
+
+    @Test
+    fun `a recurring entry names the card it is going to be paid with`() {
+        val phone = RecurringTransaction(
+            id = "r", amount = BigDecimal("5"), type = TransactionType.EXPENSE, description = "Phone", categoryId = "expense_bills",
+            fromWalletId = "w1", toWalletId = null, frequency = RecurrenceFrequency.MONTHLY, startDate = 1L, debitCardId = "v"
+        )
+        val card = DebitCard("v", "w1", "Visa")
+        fun table(vararg cards: DebitCard) =
+            tables(data(recurring = listOf(phone, phone.copy(debitCardId = null)), debitCards = cards.toList())).find(ExportTable.RECURRING)
+        assertThat(table(card).column(ExportColumn.DEBIT_CARD)).containsExactly("Visa", null).inOrder()
+        for (gone in listOf(emptyArray(), arrayOf(card.copy(isDeleted = true)), arrayOf(card.copy(isActive = false)))) {
+            assertThat(table(*gone).columns).doesNotContain(ExportColumn.DEBIT_CARD)
+        }
+    }
 
     @Test
     fun `recurring entries have an amount with a sign and their dates`() {

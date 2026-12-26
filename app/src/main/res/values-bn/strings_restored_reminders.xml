@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restore_reminders_off">ব্যাকআপে যেমন ছিল, আপনার ফোনে এই রিমাইন্ডারগুলো এখন বন্ধ: %1$s। সেটিংসে “%2$s”-এ গিয়ে এগুলো আবার চালু করতে পারেন।</string>
+    <string name="restore_confirm_reminders">রিমাইন্ডারগুলোও ব্যাকআপে যেমন আছে তেমনভাবে সেট হবে।</string>
+    <string name="restore_undo_reminders">রিমাইন্ডারগুলোও তখন যেমন ছিল তেমন হয়ে যাবে।</string>
+    <string name="restore_reminders_changed">রিমাইন্ডারের এই সেটিংসগুলো এখন ব্যাকআপের মতো: %1$s।</string>
+    <string name="restore_reminders_blocked">রিমাইন্ডার চালু আছে, কিন্তু আপনার ফোন অ্যাপটিকে নোটিফিকেশন দিতে দিচ্ছে না।</string>
+    <string name="recurring_card_off">%1$s বন্ধ আছে। আবার চালু না করা পর্যন্ত এটি কার্ড ছাড়াই চলবে।</string>
+</resources>

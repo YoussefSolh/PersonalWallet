@@ -162,8 +162,24 @@ object BackupSampleData {
         opened = PickedBackup(NOW - 9 * DAY, walletCount = 4, transactionCount = 1_240, photoCount = 86, photosComeAlong = false)
     )
 
+    /** On a new phone, from a folder with locked backups. */
+    val restoreOpen = restoreFound.copy(
+        opened = PickedBackup(NOW - 9 * DAY, walletCount = 4, transactionCount = 1_240, replacesData = false, isUnexpectedlyOpen = true)
+    )
+
     /** On a new phone, whose photos wait for Wi-Fi. */
     val restored = restoreFound.copy(finished = FinishedRestore(goOnIn = BackupPlace.FOLDER), photosToCome = 86, photosWaitForWifi = true)
+
+    val restoredQuieter = restoreFound.copy(
+        finished = FinishedRestore(silencedReminders = listOf(R.string.reminders_bills, R.string.reminders_low_balance, R.string.reminders_added))
+    )
+
+    /** On a new phone that has not been asked for notifications yet. */
+    val restoredBlocked = restoreFound.copy(
+        finished = FinishedRestore(
+            changedReminders = listOf(R.string.reminders_cards, R.string.reminders_time), areRemindersBlocked = true, goOnIn = BackupPlace.FOLDER
+        )
+    )
 
     val restoredWithoutPhotos = restoreFound.copy(finished = FinishedRestore(photosMissing = 86, isFileWithoutPhotos = true))
 }

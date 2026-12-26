@@ -27,7 +27,7 @@ class EditWalletUseCaseTest {
         store.addCurrency("EUR", "0.92")
         store.addWallet("w", "100.00", "USD")
         val updater = WalletBalanceUpdater(store.walletRepository, store.currencyRepository)
-        add = AddTransactionUseCase(store.transactionRepository, updater, store.runner)
+        add = AddTransactionUseCase(store.transactionRepository, updater, store.runner, store.debitCards)
         edit = EditWalletUseCase(store.walletRepository, store.transactionRepository, add, store.runner)
     }
 

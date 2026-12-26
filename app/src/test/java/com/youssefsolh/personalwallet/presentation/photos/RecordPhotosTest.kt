@@ -127,6 +127,15 @@ class RecordPhotosTest {
 
     private fun stored(): List<Attachment> = runBlocking { attachments.observePhotos("t").first() }
 
+    /**
+     * The screen shows a deletion before it is written, so it says nothing about the database. The main thread works only
+     * while the test waits for the screen, and what it still has to do would otherwise never be done.
+     */
+    private fun waitForStored(count: Int) = rule.waitUntil(WAIT_MILLIS) {
+        rule.waitForIdle()
+        stored().size == count
+    }
+
     /** What the app asked another app for. */
     private fun request(): Intent = shadowOf(rule.activity).nextStartedActivityForResult.intent
 
@@ -192,12 +201,12 @@ class RecordPhotosTest {
         tap(button(R.string.photos_delete))
         waitFor(hasText(context.getString(R.string.photos_deleted)))
         assertThat(rule.onAllNodes(isDialog()).fetchSemanticsNodes()).isEmpty()
-        rule.waitUntil(WAIT_MILLIS) { stored().isEmpty() }
+        waitForStored(count = 0)
         assertThat(hasPhotos).isFalse()
         assertThat(file.exists()).isTrue()
         tap(button(R.string.action_undo))
         waitFor(photo(1, 1))
-        rule.waitUntil(WAIT_MILLIS) { stored().size == 1 }
+        waitForStored(count = 1)
     }
 
     /** Whoever takes longer in the camera has to unlock the app first. */

@@ -25,6 +25,7 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.testutil.FakeBackupLockControl
+import com.youssefsolh.personalwallet.testutil.FakeReminderStore
 import com.youssefsolh.personalwallet.testutil.TestPictures
 import com.youssefsolh.personalwallet.testutil.photoStoreIn
 import io.mockk.coEvery
@@ -76,7 +77,7 @@ class AttachmentRepositoryTest {
     private val backups = BackupRepositoryImpl(
         database.walletDao(), database.transactionDao(), database.categoryDao(), database.currencyDao(),
         database.budgetDao(), database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), database.debitCardDao(),
-        userData, mockk(), mockk(), owner, runner, times
+        userData, mockk(), mockk(), owner, runner, times, FakeReminderStore()
     )
     private val databaseSetAside =
         File(context.getDatabasePath(WalletDatabase.DATABASE_NAME).parentFile, "wallet_database.unreadable-1766000000000")
@@ -387,7 +388,8 @@ class AttachmentRepositoryTest {
         val cleaner = DeviceDataCleanerImpl(
             context, crashNotes = mockk(relaxed = true), userPreferences = mockk(relaxed = true), owner = mockk(relaxed = true),
             autoBackupScheduler = mockk(relaxed = true), csvExporter = mockk(relaxed = true), reminderNotifier = mockk(relaxed = true),
-            reminderPlanner = mockk(relaxed = true), pictureInbox = inbox, attachmentRepository = photos, backupLock = backupLock,
+            reminderPlanner = mockk(relaxed = true), reminderSettings = mockk(relaxed = true), pictureInbox = inbox,
+            attachmentRepository = photos, backupLock = backupLock,
             maintenance = mockk(relaxed = true), photoReturn = mockk(relaxed = true), backupFolder = mockk(relaxed = true)
         )
 

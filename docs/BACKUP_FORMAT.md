@@ -103,6 +103,10 @@ first day prove it.
 - It does not save a password that is easy to guess. The rounds make each try slow, and nothing else stops whoever
   has the file.
 
+- It does not say of a file without a lock whether there should be one. The app goes by what it knows: when it has a
+  password itself, or when another backup in the same place is locked, it says that this one is not, and asks before it
+  restores it. When no locked backup is left there and the phone is new, nothing tells it.
+
 ### What the phone keeps
 
 Nobody needs this to open a backup. It is for those who want to check how the app locks them by itself. While there is
@@ -152,7 +156,7 @@ locked one ends in `.backup`, and `.unfinished` is what an interrupted backup ha
 ## The records
 
 One JSON object in UTF-8 with a list for each kind of record: `wallets`, `transactions`, `categories`, `currencies`,
-`budgets`, `recurring`, `personDebts`, `debtPayments`, `attachments` and `debitCards`. `version` is the version of the records, which
+`budgets`, `recurring`, `personDebts`, `debtPayments`, `attachments` and `debitCards`, and one object, `reminders`. `version` is the version of the records, which
 has nothing to do with that of the lock, and `timestamp` the time of the backup.
 
 - Amounts and rates are texts such as `"12.50"`, so that no program rounds them.
@@ -165,7 +169,12 @@ has nothing to do with that of the lock, and `timestamp` the time of the backup.
 - `tags` are the names a transaction was given: at most ten, of 30 characters each. Two that differ only in capitals or
   accents are the same tag.
 - A debit card has no money of its own. A transaction with a `debitCardId` was paid with that card, from the wallet that is the
-  `walletId` of the card. Its `expiry` is a year and a month: 202811 is November 2028.
+  `walletId` of the card. One in `recurring` with a `debitCardId` is going to be paid with that card, as long as it is not deleted
+  and `isActive`. The `expiry` of a card is a year and a month: 202811 is November 2028.
 - `interestRate` is percent a year. `interestMonth` is one of the months in which interest is paid, when that is not every month.
   `interestSettledUntil` is a day, counted from 1 January 1970. The app does not ask for interest up to it any more.
+- `reminders` says what the user wants to be reminded of, since version 7. It is missing or `null` in older backups, and each of its
+  settings can be missing or unreadable: then a phone keeps its own. The times are minutes since midnight by the clock on the wall.
+  `cardReminders` is JSON in a text, for all credit cards. A wallet has a field of the same name when that card has a plan of
+  its own.
 - A program should skip what it does not know. Newer versions of the app add to the records.

@@ -122,6 +122,11 @@ fine, but it should be made on purpose.
   can't have paid it is not.
 - **Deleting a card changes no transaction**, and they still name it. So there is no question before it, only a way back. A
   card that is only blocked can be switched off instead.
+- **A recurring transaction keeps its card, and each date looks whether it can be used.** While the card is deleted, switched
+  off or of another account, the date is added without it, because the money leaves the account all the same. So deleting a
+  card needs no question here either, and one that comes back is used again. The form shows a
+  card that is switched off as well, says so, and keeps it until the user chooses another way to pay. Only a deleted one is
+  no longer shown, and goes when the form is saved.
 - **Taking out cash is a transfer** that names the card, and so does its fee. What was spent with a card this month is
   its expenses, as in the reports.
 - **A wallet that is a debit card in truth is not converted.** Moving its transactions into the account would change balances
@@ -191,6 +196,12 @@ fine, but it should be made on purpose.
   is paid if the user wants that. A part that is paid on the due day or later is followed by one more reminder on the day
   after it was written down. All that holds as long as the transfer is there. If it is deleted or undone, the bill is as
   open as before.
+- **"Add" in the notification of a bill needs an unlocked phone.** From Android 12 on the button asks for that, before that
+  it opens the bill in the app. The app itself looks as well, before it books anything. Android passes the tap on a moment
+  before the phone counts as unlocked, so the app waits up to five seconds for that. If the phone stays locked, the
+  notification gives way to one that says that nothing was added and opens the bill.
+- **What names something doesn't stay when it must not.** At every start the app replaces notifications that app lock would
+  not let through, and those with amounts while these are hidden.
 - **Nothing is booked from the notification of a card.** The app can't know when and from where it was paid.
 - **"Remind me tomorrow"** brings the bill back with the other reminders of that day. It adds one and takes none away.
 - **Only in the app, quiet, normal, urgent** are groups of their own, because Android lets the app decide only once how
@@ -342,7 +353,7 @@ fine, but it should be made on purpose.
   each. A language is offered only when it reaches the goal on sentences that the author of the rules has not
   seen: at least 95 percent of the amounts right and no more than 1 percent wrong. `SentenceWords.offered` is
   that list; in any other language the button is not there.
-- **Three exams have judged the rules**, each with new sentences that their author had not seen. They are tests since
+- **Four exams have judged the rules**, each with new sentences that their author had not seen. They are tests since
   then (`SentenceExamTest`), so they only show that nothing gets worse. A later version takes new ones.
   - The first at commit 89eb9aa, 200 sentences in each of ten languages: 1,983 amounts right, 11 empty, 6 wrong. All passed.
   - The second at c34aeac, 60 in each, most of them with several numbers, because two bare numbers now leave the
@@ -351,10 +362,24 @@ fine, but it should be made on purpose.
   - Since then two bare numbers stay empty more often, by decision. Of the 60 amounts for each language of the second exam 51
     to 56 are right (56 to 59 before), and of the third 55 for Indonesian (56 before). None is wrong. The limits for right
     amounts in the tests went down with that, those for wrong ones and for ordinary sentences did not.
+  - The fourth at 4c3897f, for Russian alone: 300 ordinary sentences and 60 with several numbers. Two authors wrote it who had seen
+    neither the rules nor the practice sentences. What counts was fixed before: of the ordinary ones at least 95 percent right
+    and at most 1 percent wrong, of the others at most 2 wrong. An amount in a currency the user has no wallet for may be read or
+    left empty. Result: 292 right, 8 empty, none wrong; without those 23 in another currency 269 of 277, 97 percent. Of the 60
+    with several numbers 27 right, 32 empty, 1 wrong. Four of the ordinary ones happen to be practice sentences as well.
   - About 40 fresh sentences in each of five languages came from a review of commit 19edb9d. They are in the tests too.
-- **Russian is not offered yet.** Its words and exams stay, and a new exam decides. What still goes wrong: two purchases
-  joined by "and", the price of one piece when "each" follows the number of pieces, the abbreviation for watt, which
-  is also the one for Tuesday, and a space between thousands in some places.
+- **Russian took four exams, and is offered since the last one.** What is special about it:
+  - The form of a Russian word says how many there are. "Свечи" goes with 2, 3 and 4, so in "цветы 500 свечи 200" the 500
+    counts nothing and there are two prices, while "пирожков" can only be counted. Words that merely end like that are listed.
+  - "Вт" is a watt behind something electrical, right behind the digits, or with another number behind it. Else it is a Tuesday.
+  - A space separates thousands wherever a Russian speaker lives. "Каждый" in front of a number makes it the price of one.
+  - Nothing costs up to 4 roubles, so beside a price fifty times as large such a number is how many (`withoutSmallPrices`).
+  - Left empty on purpose: "полторы" and "две с половиной" without "тысячи", "пару тысяч", "больше 500", old and new prices,
+    and what was handed over. In the fourth exam that and "на руки 78 300", "с меня 1200" or a first instalment were most of the
+    empty ones. Of the ordinary ones it was a number that is a name: "автобус 77, проезд 45", "чехол на айфон 15" behind the price.
+  - Known to be wrong: "обои 6 рулонов по 1390 плюс клей 450 всего на кассе 8790" gives 450, because words stand between the total
+    and its amount. The rules for amounts stay as they were judged; whoever changes them needs a new exam.
+  - `sentences/practice/ru.txt` is practice by the author of the rules (`RussianPracticeTest`). It is no exam.
 - **The sentence fills in the form and saves nothing.** The app says what it has understood, and one tap brings
   back the form and the sentence, until something else is changed.
 - **A transfer or a debt is named, not guessed.** Both need two sides, and a form of their own asks for them.
@@ -364,6 +389,9 @@ fine, but it should be made on purpose.
 - **Pay is income only when the sentence is about nothing else** but usual words such as "monthly" or "Christmas".
   "Maid salary 200" stays an expense, and the form asks for a look at the type.
 - **A day to come is named, not taken.** What was paid was paid already, so the form says that the date needs a look.
+- **A name that several currencies share names none of them by itself**: dinars, dollars, pounds, pesos, "$". It is the currency of
+  the wallet that was named or is on the form, else the only one of them that the user has, else what a word such as "Kuwaiti"
+  says. Otherwise the amount stays empty, and the app says that the currency is not clear. This is the same for all languages.
 - **"5 euros" chooses a wallet in euros** when the sentence names none. Without one the amount stays empty: the
   same number in another currency is another amount.
 - **The app does not listen.** The speech key of the keyboard types into the field like any other. A recogniser
@@ -420,7 +448,11 @@ fine, but it should be made on purpose.
 - **Nine tones instead of any color.** A category keeps the color it is saved with and is shown in the nearest
   tone. All tones are equally strong, and an icon has a contrast of at least 4.5 to its ground in both themes.
   They don't follow the wallpaper, so a category always looks the same. Goals have no color and do follow it.
-- **The name of a goal's wallet begins with its emoji** wherever only the name is shown, as in a choice of wallets.
+- **The name of a goal's wallet is stored with its emoji**, "🏖️ Holiday". Where icons are drawn no text shows it, neither on
+  a screen nor in a notification (`Wallet.displayName`): the drawn icon stands where a goal has a picture. Where icons are
+  emoji, the name begins with it.
+- **Exported tables and PDF reports keep the name as it is stored.** They are for other programs and other people, and two
+  files must not differ because of a setting for the look.
 
 ## Forms and deleting
 
@@ -474,7 +506,12 @@ fine, but it should be made on purpose.
   app that has none. Only "Delete all my data" gives it back, and only after deleting the copies.
 - **"Delete all my data"** keeps the look of the app, its language and the app lock, and ends on the
   first screen, as if the app had just been installed. Backups in a folder stay, and the question before
-  it says so.
+  it says so. Each step is done on its own: what can't be deleted keeps nothing else from going, and the first
+  failure is told at the end. If the records themselves are what is left, the app goes on showing them.
+- **A deletion that the app was closed in** is finished at the next start. If that fails too, the app says so and
+  asks to do it again. It doesn't try by itself a third time, because there may be new entries by then.
+- **An upload goes only to Google**: the address that Drive names for the content has to be one of
+  `googleapis.com`, over https.
 
 ## Backups
 
@@ -519,6 +556,17 @@ fine, but it should be made on purpose.
 - **A restore asks only where there is something to lose**, and after it has read the backup, so that it
   can say what is in it. The data is back at once, and the photos follow. On a new phone the app asks
   whether it should go on in the place that the backup came from.
+- **The settings of the reminders come with the data**: which kinds, the plan for all cards, the times and the low balance.
+  They are about what is due, and on a new phone nobody would notice that a reminder is missing. A restore takes the
+  place of what is set here, as with the data. The question before it says so, and afterwards the app names which reminders
+  are off since then, on a new phone too, and where data was replaced also what else is set differently. The plan for all
+  cards is left out when each card has its own. Undoing it brings the earlier ones back. All other settings belong to the phone.
+- **One setting of the reminders that can't be read is left out**, not the whole backup.
+- **After a restore the app asks for notifications** when a reminder is on and the phone lets none through. That is with a
+  button in its last message, because on a new phone nothing else would ever ask.
+- **After a restore or its undo the reminders of the day start over**, because what is due today in the other data was not
+  told of. What had made its sound that day is shown again without one. It is known by a checksum, because a restore gives
+  everything other ids. The checksums are encrypted with a key in the Keystore and go when the day is over.
 
 ## The password for backups
 
@@ -531,6 +579,10 @@ fine, but it should be made on purpose.
   are safer.
 - **Letters count as the user sees them.** The same letters, composed in another way by another
   keyboard, are the same password (Unicode NFKC). Spaces at both ends don't count.
+- **A backup without a lock is not restored without a question** when this phone has a password, or when other backups in
+  the same place are locked. It can be from before the password, so the user decides. In Google Drive the names don't tell,
+  so the app reads the first few bytes of the three backups that are nearest in time. One that can't be looked at
+  doesn't count as locked, because a restore must not depend on it.
 - **Automatic backups don't ask for it.** The app keeps a random key, protected by Android's key
   store, and puts it into each backup, locked with the password. When the key store loses it, the
   app makes no backup at all rather than a readable one. It says so on Home and asks for the password.
@@ -573,7 +625,8 @@ fine, but it should be made on purpose.
 - **The import knows the names of the columns in all ten languages** and reads the transactions back
   as they were. A new name goes into `OwnTables.kt` next to the old one: there are files with that.
 - **What was deleted is not in the file.** Only the names of deleted wallets and categories are, where
-  the history has them. The app forgets the name of a wallet 30 days after it was deleted. Then
+  the history has them. The app forgets the name of a wallet 30 days after it was deleted, and all else but its currency, which a
+  transfer to it needs here, and its dates, which tell since when the app is used and what changed last. Then
   "Deleted wallet" stands there.
 - **Two wallets with the same name** are told apart by their currency or a number, "Cash (EUR)".
 - **A choice of wallets makes a file about them and nothing else**: their transactions and recurring
@@ -650,6 +703,11 @@ fine, but it should be made on purpose.
 - **App lock is a curtain, not a safe.** It uses the phone's own lock, is off until switched on,
   and closes as soon as the app is left. It does not protect against someone who knows the
   phone's PIN.
+- **Taps count only where nothing of another app lies over the place.** Android looks at each window separately, so
+  the screens, the dialogs, the sheets and the menus all ask for it (`presentation/ui/window`), and `WindowsTest`
+  fails for a window from anywhere else. Menus are part of it because they hold "Delete". The screens say why a tap did not
+  count. Something that lies only next to the finger does not matter: bubbles and small videos do so all the time,
+  and what is tapped can be seen.
 - **Hidden amounts** read "•••", also in the widget and in notifications, and without a sign: a
   minus would tell of a debt. Percentages, bars and exchange rates stay, because they don't say how
   much there is, and so does what is being typed. It is meant against looks from the side, not as a
@@ -708,7 +766,7 @@ fine, but it should be made on purpose.
   have the same.
 - **With another id it is another app.** Android installs it beside the old one, empty, and lets neither see
   the data of the other. The way over is a backup, as a file or in a folder; `BackupOfAnotherAppIdTest` restores one
-  that version 0.4.0 has written. Settings are not part of it. Both apps can keep backups in the same folder, because
+  that version 0.4.0 has written. Settings are not part of it, except for the reminders. Both apps can keep backups in the same folder, because
   each clears away only its own. In Google Drive the hidden folder belongs to the project in Google Cloud and not to
   the id, so the new app sees the old backups only if it belongs to the same project.
 - **The update from the first version is still tested under the first id**, because Android only installs an

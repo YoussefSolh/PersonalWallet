@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restore_reminders_off">Как и в резервной копии, эти напоминания на телефоне теперь выключены: %1$s. Их можно снова включить в настройках, в разделе «%2$s».</string>
+    <string name="restore_confirm_reminders">Напоминания тоже будут настроены так, как в копии.</string>
+    <string name="restore_undo_reminders">Напоминания тоже будут настроены так, как тогда.</string>
+    <string name="restore_reminders_changed">Эти настройки напоминаний теперь такие же, как в копии: %1$s.</string>
+    <string name="restore_reminders_blocked">Напоминания включены, но телефон не разрешает приложению присылать уведомления.</string>
+    <string name="recurring_card_off">Карта %1$s выключена. Пока вы не включите её снова, операция будет проходить без карты.</string>
+</resources>

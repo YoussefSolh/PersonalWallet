@@ -26,6 +26,7 @@ class ForgottenSettingsTest {
         look.setWallpaperColors(true)
         look.setDrawnIcons(false)
         preferences.setAppLockEnabled(true)
+        HiddenAmountsStore(context, store).setHidden(true)
         preferences.setAutoRates(true)
         preferences.setRatesUpdatedAt(5L, emptyList())
 
@@ -33,6 +34,7 @@ class ForgottenSettingsTest {
 
         assertThat(look.look.first { it != null }).isEqualTo(Look(ThemeMode.DARK, wallpaperColors = true, drawnIcons = false))
         assertThat(preferences.appLockEnabled.first()).isTrue()
+        assertThat(HiddenAmountsStore(context, store).areHidden.first()).isFalse()
         assertThat(store.data.first().asMap()).hasSize(4)
     }
 }

@@ -33,8 +33,8 @@ fun BackupData.withoutIds(): List<String> {
             } +
             budgets.map { it.copy(id = "", categoryId = "").toString() + name(it.categoryId) } +
             recurring.map {
-                it.copy(id = "", categoryId = "", fromWalletId = null, toWalletId = null).toString() +
-                    listOf(it.categoryId, it.fromWalletId, it.toWalletId).map(::name)
+                it.copy(id = "", categoryId = "", fromWalletId = null, toWalletId = null, debitCardId = null).toString() +
+                    listOf(it.categoryId, it.fromWalletId, it.toWalletId, it.debitCardId).map(::name)
             } +
             personDebts.map { it.copy(id = "", transactionId = null).toString() + name(it.transactionId) } +
             debtPayments.map { it.copy(id = "", debtId = "", transactionId = null).toString() + name(it.debtId) + name(it.transactionId) } +

@@ -94,6 +94,8 @@ class BackupScreensTest {
                 onDeleteFromDrive = { done += "delete ${it.name}" },
                 onReplaceAnswered = { done += "replace $it" },
                 onGoOnAnswered = { done += "go on $it" },
+                onAllowNotifications = { done += "allow" },
+                onOpenPhoneSettings = { done += "settings" },
                 onFinish = { done += "finish" }
             ),
             onNavigateBack = { done += "back" }
@@ -300,5 +302,52 @@ class BackupScreensTest {
         showRestore()
         inDialog("OK").performClick()
         assertThat(done).containsExactly("finish")
+    }
+
+    // Reminders
+
+    @Test
+    fun `a finished restore has a way to notifications, which leads to the settings after a no`() {
+        restore = BackupSampleData.restoredBlocked
+        showRestore()
+        inDialog("Allow notifications").performScrollTo().performClick()
+        restore = restore.copy(finished = restore.finished?.copy(wasRefused = true))
+        inDialog("Open phone settings").performScrollTo().performClick()
+        assertThat(done).containsExactly("allow", "settings").inOrder()
+    }
+
+    @Test
+    fun `the questions before a restore and before undoing it speak of the reminders when these change`() {
+        restore = BackupSampleData.restoreQuestion
+        showRestore()
+        fun lines(text: String) = rule.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().size
+        assertThat(lines("It also sets your reminders")).isEqualTo(0)
+        restore = restore.copy(opened = restore.opened?.copy(setsReminders = true))
+        rule.waitForIdle()
+        assertThat(lines("It also sets your reminders")).isEqualTo(1)
+    }
+
+    @Test
+    fun `undoing says that the reminders go back only when they do`() {
+        backup = BackupSampleData.allWell.copy(undoableRestore = SampleData.NOW, undoSetsReminders = false)
+        showBackup()
+        tap("Undo restore")
+        fun lines() = rule.onAllNodesWithText("Your reminders are set as they were then", substring = true).fetchSemanticsNodes().size
+        assertThat(lines()).isEqualTo(0)
+        backup = backup.copy(undoSetsReminders = true)
+        rule.waitForIdle()
+        assertThat(lines()).isEqualTo(1)
+    }
+
+    @Test
+    fun `a backup that should be locked is asked about, and on a new phone nothing is said about data that goes`() {
+        restore = BackupSampleData.restoreOpen
+        hasData = false
+        showRestore()
+        fun lines(text: String) = rule.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().size
+        assertThat(lines("This backup is not locked")).isEqualTo(1)
+        assertThat(lines("It replaces your wallets")).isEqualTo(0)
+        inDialog("Restore").performClick()
+        assertThat(done).containsExactly("replace true")
     }
 }

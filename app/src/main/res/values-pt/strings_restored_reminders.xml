@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restore_reminders_off">Como no backup, estes lembretes agora estão desativados no seu celular: %1$s. Você pode ativá-los de novo nas configurações, em “%2$s”.</string>
+    <string name="restore_confirm_reminders">Ele também ajusta seus lembretes como estão no backup.</string>
+    <string name="restore_undo_reminders">Seus lembretes também voltam a ficar como estavam.</string>
+    <string name="restore_reminders_changed">Estes ajustes dos seus lembretes agora estão como no backup: %1$s.</string>
+    <string name="restore_reminders_blocked">Os lembretes estão ativados, mas seu celular não permite que o app envie notificações.</string>
+    <string name="recurring_card_off">%1$s está desativado. Até você ativá-lo de novo, esta transação continua sem o cartão.</string>
+</resources>

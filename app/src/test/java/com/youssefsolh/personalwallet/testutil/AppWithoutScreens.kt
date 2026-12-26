@@ -18,6 +18,7 @@ import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.data.photos.PhotoStore
 import com.youssefsolh.personalwallet.data.photos.PictureInbox
+import com.youssefsolh.personalwallet.data.reminders.ReminderSettingsStore
 import com.youssefsolh.personalwallet.data.repository.AttachmentRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.BackupRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.BudgetRepositoryImpl
@@ -119,6 +120,7 @@ class AppWithoutScreens(private val folder: File, val name: String = "app") : Cl
         settings, File(folder, name).apply { mkdirs() }, FormerAccounts(context, settings, userData, database)
     )
     val preferences = UserPreferences(context, settings)
+    val reminders = ReminderSettingsStore(settings, FakeKeyVault())
     val runner = RoomTransactionRunner(database, owner)
 
     val wallets = WalletRepositoryImpl(database.walletDao(), database.currencyDao(), owner)
@@ -136,13 +138,13 @@ class AppWithoutScreens(private val folder: File, val name: String = "app") : Cl
     val backups = BackupRepositoryImpl(
         database.walletDao(), database.transactionDao(), database.categoryDao(), database.currencyDao(), database.budgetDao(),
         database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), database.debitCardDao(), userData, mockk(), mockk(), owner,
-        runner, preferences
+        runner, preferences, reminders
     )
     val debitCardRepository = DebitCardRepositoryImpl(database.debitCardDao(), owner)
     val maintenance = RoomDataMaintenance(database)
 
     val balances = WalletBalanceUpdater(wallets, currencies)
-    val addTransaction = AddTransactionUseCase(transactions, balances, runner)
+    val addTransaction = AddTransactionUseCase(transactions, balances, runner, debitCardRepository)
     val updateTransaction = UpdateTransactionUseCase(transactions, balances, runner)
     val deleteTransaction = DeleteTransactionUseCase(transactions, balances, runner)
     val undoDelete = UndoDeleteTransactionUseCase(transactions, balances, runner)

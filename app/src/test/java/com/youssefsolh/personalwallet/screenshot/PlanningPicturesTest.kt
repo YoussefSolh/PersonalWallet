@@ -113,6 +113,38 @@ class PlanningPicturesTest : ScreenPictures() {
     @Test
     fun billLargeText() = captureLargeText("bill") { Bill() }
 
+    /** Both name the card with its account. */
+    @Composable
+    private fun RecurringWithCard() =
+        EditRecurringContent(state = PlanningSampleData.editRecurringWithCard, actions = EditRecurringActions(), onNavigateBack = {})
+
+    @Test
+    fun recurringWithCard() = capture("edit_recurring_debit_card") { RecurringWithCard() }
+
+    @Test
+    fun recurringWithCardArabic() = captureArabic("edit_recurring_debit_card") { RecurringWithCard() }
+
+    @Test
+    fun recurringWithCardLargeText() = captureLargeText("edit_recurring_debit_card") { RecurringWithCard() }
+
+    @Composable
+    private fun RecurringWithCardOff() =
+        EditRecurringContent(state = PlanningSampleData.editRecurringWithCardOff, actions = EditRecurringActions(), onNavigateBack = {})
+
+    @Test
+    fun recurringWithCardOff() = capture("edit_recurring_card_off") { RecurringWithCardOff() }
+
+    @Test
+    fun recurringWithCardOffArabic() = captureArabic("edit_recurring_card_off") { RecurringWithCardOff() }
+
+    @Test
+    fun recurringWithCardOffLargeText() = captureLargeText("edit_recurring_card_off") { RecurringWithCardOff() }
+
+    @Test
+    fun billWithCard() = capture("bill_debit_card") {
+        BillContent(state = PlanningSampleData.billWithCard, actions = BillActions(), onNavigateBack = {})
+    }
+
     @Composable
     private fun Reminders() =
         ReminderSettingsContent(state = PlanningSampleData.reminders, actions = ReminderSettingsActions(), onNavigateBack = {})

@@ -8,10 +8,12 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.reminders.ReminderNotifier
 import com.youssefsolh.personalwallet.domain.model.ReminderSettings
 import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.debitCardWalletId
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.usecase.AnswerBillUseCase
+import com.youssefsolh.personalwallet.domain.usecase.DebitCardsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UndoAddedBillUseCase
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.LocalDays
@@ -44,6 +46,7 @@ class BillViewModel @Inject constructor(
     private val recurringRepository: RecurringTransactionRepository,
     private val categoryRepository: CategoryRepository,
     private val walletRepository: WalletRepository,
+    private val debitCards: DebitCardsUseCase,
     private val answerBill: AnswerBillUseCase,
     private val undoAddedBill: UndoAddedBillUseCase,
     private val reminderNotifier: ReminderNotifier,
@@ -103,6 +106,7 @@ class BillViewModel @Inject constructor(
             category = categories[rule.categoryId],
             fromWallet = wallets[rule.fromWalletId],
             toWallet = wallets[rule.toWalletId],
+            debitCard = debitCards.usable().find { it.id == rule.debitCardId && it.walletId == rule.debitCardWalletId },
             openDates = rule.openDates(until = moment).size,
             daysLeft = daysLeft
         )

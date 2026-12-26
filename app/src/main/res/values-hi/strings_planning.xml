@@ -138,6 +138,7 @@
     <!-- %1$s is a bill, such as Rent -->
     <string name="notify_add_failed">जोड़ा नहीं जा सका: %1$s</string>
     <string name="notify_add_failed_text">कारण जानने के लिए ऐप खोलें।</string>
+    <string name="notify_add_locked_text">फ़ोन अनलॉक करें, फिर ऐप में जोड़ें।</string>
 
     <!-- On Home, about bills that are due. %1$s is a bill, such as Rent -->
     <string name="notice_bill_title">देय: %1$s</string>

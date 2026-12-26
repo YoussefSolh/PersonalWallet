@@ -7,7 +7,10 @@ import io.mockk.spyk
 import io.mockk.mockkStatic
 import io.mockk.clearMocks
 import androidx.core.app.NotificationManagerCompat
+import com.youssefsolh.personalwallet.data.local.Look
+import com.youssefsolh.personalwallet.data.local.LookSettings
 import com.youssefsolh.personalwallet.domain.model.AlertKind
+import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.presentation.cards.PayCardRoute
 import android.Manifest
 import android.app.Application
@@ -16,6 +19,8 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.ComponentName
+import android.content.pm.ApplicationInfo
+import android.os.Build
 import android.os.Bundle
 import android.text.Spanned
 import android.text.style.TtsSpan
@@ -54,6 +59,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.util.ReflectionHelpers
 
 /** What notifications say, with and without app lock, and what their buttons do. */
 @RunWith(RobolectricTestRunner::class)
@@ -67,11 +73,13 @@ class ReminderNotifierTest {
     private val appLock = MutableStateFlow(false)
     private val preferences: UserPreferences = mockk { every { appLockEnabled } returns appLock }
     private val areHidden = MutableStateFlow(false)
+    private val lookState = MutableStateFlow<Look?>(Look())
     private val hiddenAmounts: HiddenAmountsStore = mockk { every { areHidden } returns this@ReminderNotifierTest.areHidden }
+    private val look: LookSettings = mockk { every { look } returns lookState }
     private val store = InMemoryWalletStore()
     private val categories: CategoryRepository = mockk()
     private val notifier = ReminderNotifier(
-        app, preferences, hiddenAmounts, { store.walletRepository }, { categories }, { store.currencyRepository }
+        app, preferences, hiddenAmounts, look, { store.walletRepository }, { categories }, { store.currencyRepository }
     )
 
     @Before
@@ -123,6 +131,8 @@ class ReminderNotifierTest {
                 is Array<*> -> value.forEach(::add)
                 is PendingIntent -> shadowOf(value).savedIntent.let { append(it.toUri(0)).append(' ') }
                 is Notification -> append(everythingIn(value))
+                // Which app it is. As text it has a random number, in which any amount can turn up by chance
+                is ApplicationInfo -> append(value.packageName).append(' ')
                 else -> append(value).append(' ')
             }
         }
@@ -165,6 +175,7 @@ class ReminderNotifierTest {
         assertThat(add.isAuthenticationRequired).isTrue()
         assertThat(later.title.toString()).isEqualTo("Later")
         assertThat(later.actionIntent.isDoneByTheApp()).isTrue()
+        assertThat(later.isAuthenticationRequired).isTrue()
     }
 
     /** Due on a Sunday. */
@@ -444,6 +455,16 @@ class ReminderNotifierTest {
     }
 
     @Test
+    fun `a bill that could not be added says what to do, and that the phone was locked if it was`() = runBlocking<Unit> {
+        val rule = bill("power", "Electricity", "84.2").rule
+        notifier.showBillFailed(rule)
+        assertThat(everythingIn(shown().single())).contains("Open the app to see why.")
+
+        notifier.showBillFailed(rule, wasLocked = true)
+        assertThat(everythingIn(shown().single())).contains("Unlock the phone, then add it in the app.")
+    }
+
+    @Test
     fun `with app lock on every button opens the app instead of doing something`() = runBlocking<Unit> {
         appLock.value = true
         notifier.show(listOf(bill("power", "Electricity", "84.2"), debt("d1", "Ana")))
@@ -604,5 +625,84 @@ class ReminderNotifierTest {
     private companion object {
         /** Mar 15, 2026 at noon in UTC. */
         const val DATE = 1_773_576_000_000L
+    }
+
+    @Test
+    fun `the emoji of a savings goal is in a notification only when somebody has chosen emoji`() = runBlocking<Unit> {
+        store.wallets["trip"] = store.wallets.getValue("bank").copy(id = "trip", name = "🏖️ Holiday", kind = WalletKind.SAVINGS)
+        val saved = added("", "50").copy(type = TransactionType.TRANSFER, categoryId = SystemCategories.TRANSFER, toWalletId = "trip")
+        for ((drawn, name) in listOf(true to "Holiday", false to "🏖️ Holiday")) {
+            lookState.value = Look(drawnIcons = drawn)
+            notifier.showAdded(listOf(saved))
+            assertThat(everythingIn(shown().single())).contains("Transfer to $name")
+        }
+    }
+
+    /** A notification in a group that leaves the sound to a summary which is not there. */
+    private val Notification.isSilent get() = group == "silent" && groupAlertBehavior == Notification.GROUP_ALERT_SUMMARY
+
+    @Test
+    fun `what has made its sound is shown again without one, and takes it from nothing new`() = runBlocking<Unit> {
+        val (old, new) = bill("power", "Electricity", "84.2") to bill("water", "Water", "20")
+        notifier.show(listOf(old, new), silent = setOf(old))
+        assertThat(shown().filterNot { it.isSilent }.map { it.title() }).containsExactly("Water")
+        manager.cancelAll()
+        notifier.show(listOf(old, new), silent = setOf(old, new))
+        assertThat(shown().filterNot { it.isSilent }).isEmpty()
+        manager.cancelAll()
+        notifier.show(listOf(old, new))
+        assertThat(shown().filterNot { it.isSilent }.map { it.title() }).containsExactly("Electricity")
+
+        manager.cancelAll()
+        appLock.value = true
+        notifier.show(listOf(old), silent = setOf(old))
+        assertThat(shown().single().isSilent).isTrue()
+    }
+
+    @Test
+    fun `where a button can't ask for the phone to be unlocked, the bill opens in the app`() = runBlocking<Unit> {
+        val version = Build.VERSION.SDK_INT
+        ReflectionHelpers.setStaticField(Build.VERSION::class.java, "SDK_INT", Build.VERSION_CODES.R)
+        try {
+            notifier.show(listOf(bill("power", "Electricity", "84.2")))
+        } finally {
+            ReflectionHelpers.setStaticField(Build.VERSION::class.java, "SDK_INT", version)
+        }
+        val (add, later) = shown().single().actions.toList()
+        assertThat(add.title.toString()).isEqualTo("Add")
+        assertThat(add.actionIntent.opens()).isEqualTo("BILL power")
+        assertThat(later.actionIntent.isDoneByTheApp()).isTrue()
+    }
+
+    @Test
+    fun `what app lock would not let through is replaced, and nothing else`() = runBlocking<Unit> {
+        notifier.show(listOf(bill("power", "Electricity", "84.2")))
+        notifier.coverLeftovers()
+        assertThat(shown().single().title()).isEqualTo("Electricity")
+
+        appLock.value = true
+        notifier.coverLeftovers()
+        val covered = manager.activeNotifications.single()
+        assertThat(everythingIn(covered.notification)).doesNotContain("Electricity")
+        // From then on there is nothing to replace
+        manager.cancelAll()
+        notifier.showEvening()
+        notifier.coverLeftovers()
+        assertThat(shown()).hasSize(1)
+    }
+
+    @Test
+    fun `while amounts are hidden only a notification with an amount is replaced`() = runBlocking<Unit> {
+        areHidden.value = true
+        notifier.show(listOf(bill("power", "Electricity", "84.2")))
+        notifier.coverLeftovers()
+        assertThat(shown().single().title()).isEqualTo("Electricity")
+        manager.cancelAll()
+
+        areHidden.value = false
+        notifier.show(listOf(bill("power", "Electricity", "84.2")))
+        areHidden.value = true
+        notifier.coverLeftovers()
+        assertThat(everythingIn(shown().single())).doesNotContain("84.2")
     }
 }

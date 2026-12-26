@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restore_open_warning">Cette sauvegarde n\'est pas verrouillée, alors que vos sauvegardes le sont avec un mot de passe. C\'est normal si elle est plus ancienne que le mot de passe. Sinon, quelqu\'un d\'autre l\'a peut-être créée ou modifiée.</string>
+    <string name="restore_open_contents">La sauvegarde date du %1$s. Portefeuilles : %2$d. Transactions : %3$d.</string>
+</resources>

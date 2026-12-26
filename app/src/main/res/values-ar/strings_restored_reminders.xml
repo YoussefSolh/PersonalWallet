@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restore_reminders_off">كما في النسخة الاحتياطية، أصبحت هذه التذكيرات متوقفة على هاتفك: %1$s. يمكنك تشغيلها من جديد في الإعدادات ضمن «%2$s».</string>
+    <string name="restore_confirm_reminders">كما تُضبط تذكيراتك كما هي في النسخة الاحتياطية.</string>
+    <string name="restore_undo_reminders">وتعود تذكيراتك أيضًا إلى ما كانت عليه حينها.</string>
+    <string name="restore_reminders_changed">أصبحت إعدادات التذكيرات هذه كما في النسخة الاحتياطية: %1$s.</string>
+    <string name="restore_reminders_blocked">التذكيرات قيد التشغيل، لكن هاتفك لا يسمح للتطبيق بإرسال إشعارات.</string>
+    <string name="recurring_card_off">البطاقة %1$s متوقفة. إلى أن تشغّلها من جديد، تستمر هذه المعاملة من دون البطاقة.</string>
+</resources>

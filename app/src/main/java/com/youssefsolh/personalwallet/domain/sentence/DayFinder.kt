@@ -21,6 +21,7 @@ internal class DayFinder(private val vocabulary: Vocabulary, context: SentenceCo
     private val words = vocabulary.words
     private val today = LocalDays.number(context.now, context.zone)
     private val monthFirst: Boolean? = context.monthFirst ?: vocabulary.words.monthFirst
+    private val pointIsDecimal = context.decimalSeparator == '.'
     private val thisYear: Int
     private val thisMonth: Int
 
@@ -75,6 +76,7 @@ internal class DayFinder(private val vocabulary: Vocabulary, context: SentenceCo
             ?: vocabulary.daysAgo.at(tokens, place)?.takeUnless { isNextDay(tokens, place) }?.let { FoundDay(place, place + it.length, today - it.value) }
             ?: written(tokens, place)
             ?: writtenBehindWord(tokens, place)
+            ?: writtenWithPoint(tokens, place, isCurrencyAt)
             ?: withYearFirst(tokens, place, isCurrencyAt)
             ?: withMonth(tokens, place, isCurrencyAt)
             ?: ofThisMonth(tokens, place, isFree, isCurrencyAt)
@@ -105,6 +107,15 @@ internal class DayFinder(private val vocabulary: Vocabulary, context: SentenceCo
     private fun writtenBehindWord(tokens: List<Token>, place: Int): FoundDay? {
         val start = place + (vocabulary.beforeDayNumber.at(tokens, place)?.length ?: return null)
         return if (start < tokens.size) written(tokens, start)?.let { FoundDay(place, it.end, it.day) } else null
+    }
+
+    /** "25.12" where prices have a comma: at the beginning or beside another number, which is the price then. */
+    private fun writtenWithPoint(tokens: List<Token>, place: Int, isCurrencyAt: (Int) -> Boolean): FoundDay? {
+        if (!words.pointInDays || pointIsDecimal || !DAY_WITH_POINT.matches(tokens[place].text) || isCurrencyAt(place + 1)) return null
+        val isBesideNumber = tokens.getOrNull(place - 1)?.isNumber == true || tokens.getOrNull(place + 1)?.isNumber == true
+        if (!isBesideNumber && (place > 0 || tokens.count { it.isNumber } < 2)) return null
+        val (day, month) = tokens[place].text.split('.').map { it.toInt() }
+        return dayIn(null, month, day)?.let { FoundDay(place, place + 1, it) }
     }
 
     /** "5/12", "05.12.2026" and "2026-12-05". */
@@ -231,6 +242,7 @@ internal class DayFinder(private val vocabulary: Vocabulary, context: SentenceCo
     private fun dayNumberAt(tokens: List<Token>, place: Int): DayNumber? {
         val token = tokens.getOrNull(place) ?: return null
         val word = vocabulary.dayNumbers.at(tokens, place)
+        if (word != null && vocabulary.beforeHour.before(tokens, place) != null) return null
         if (word != null) return DayNumber(word.value, place + word.length, isClear = true)
         if (!token.isNumber || token.text.length > 2) return null
         val number = token.toSmallNumber()?.takeIf { it in 1..31 } ?: return null
@@ -240,6 +252,7 @@ internal class DayFinder(private val vocabulary: Vocabulary, context: SentenceCo
     }
 
     private fun weekday(tokens: List<Token>, place: Int, isFree: (Int) -> Boolean): FoundDay? {
+        if (isUnit(tokens, place)) return null
         val clear = vocabulary.weekdays.at(tokens, place)
         val found = clear ?: vocabulary.unclearWeekdays.at(tokens, place) ?: return null
         val end = place + found.length
@@ -253,6 +266,14 @@ internal class DayFinder(private val vocabulary: Vocabulary, context: SentenceCo
         }
         val daysBack = Math.floorMod(weekdayOf(today) - found.value, 7)
         return FoundDay(place, end, today - if (daysBack == 0) 7 else daysBack, isExact = false)
+    }
+
+    /** "Лампа 60 вт", "60вт" and "60 вт 120" speak of watts, and "обед 60 вт" of a Tuesday. */
+    private fun isUnit(tokens: List<Token>, place: Int): Boolean {
+        if (tokens.getOrNull(place - 1)?.isNumber != true) return false
+        if (words.measuredThings.isEmpty() || vocabulary.countedThings.at(tokens, place) == null || vocabulary.weekdays.at(tokens, place) == null) return false
+        return tokens[place].isGlued || tokens[place].text.first().isUpperCase() || tokens.getOrNull(place + 1)?.isNumber == true ||
+            tokens.indices.any { vocabulary.measuredThings.at(tokens, it) != null }
     }
 
     /** Takes "on" and "last" along, which mean nothing without the day. */
@@ -286,6 +307,7 @@ internal class DayFinder(private val vocabulary: Vocabulary, context: SentenceCo
 
     private companion object {
         const val MOST_DAYS = 99
+        val DAY_WITH_POINT = Regex("\\d{1,2}[.]\\d{2}")
         const val MONTHS_BACK = 3
         val YEARS = 1990..2100
 

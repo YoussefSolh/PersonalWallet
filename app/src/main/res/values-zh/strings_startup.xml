@@ -6,4 +6,7 @@
     <string name="startup_start_empty_title">以空白应用开始？</string>
     <string name="startup_start_empty_message">开始时将没有任何钱包。你的数据不会被删除，但应用不再显示。只要应用仍是空的，每次打开时都会尝试找回你的数据。如果你有备份，可以在下一个屏幕恢复。</string>
     <string name="recovery_brought_back">你之前的数据又可以读取了，应用已将其找回。</string>
+
+    <string name="deletion_unfinished_title">未能删除全部内容</string>
+    <string name="deletion_unfinished_message">应用在删除你的所有数据时被关闭，之后有一部分未能删除。要重试，请在“%2$s”中选择“%1$s”。</string>
 </resources>

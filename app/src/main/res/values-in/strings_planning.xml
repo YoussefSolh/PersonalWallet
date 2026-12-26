@@ -133,6 +133,7 @@
     <!-- %1$s is a bill, such as Rent -->
     <string name="notify_add_failed">Tidak dapat menambahkan: %1$s</string>
     <string name="notify_add_failed_text">Buka aplikasi untuk melihat alasannya.</string>
+    <string name="notify_add_locked_text">Buka kunci ponsel, lalu tambahkan di aplikasi.</string>
 
     <!-- On Home, about bills that are due. %1$s is a bill, such as Rent -->
     <string name="notice_bill_title">Jatuh tempo: %1$s</string>

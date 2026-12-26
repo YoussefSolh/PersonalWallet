@@ -62,7 +62,11 @@ class ReminderPlanner @Inject constructor(
         }
         // What is shown when app lock is switched on may name people and amounts
         lockWatch = lockWatch ?: scope.launch {
-            userPreferences.appLockEnabled.distinctUntilChanged().drop(1).collect { isOn -> if (isOn) notifier.coverNames() }
+            // It may have been on for long, with something still there from before
+            resultOf { notifier.coverLeftovers() }.onFailure { Log.w("ReminderPlanner", "Looking through the notifications failed", it) }
+            userPreferences.appLockEnabled.distinctUntilChanged().drop(1).collect { isOn ->
+                if (isOn) resultOf { notifier.coverNames() }.onFailure { Log.w("ReminderPlanner", "Covering the notifications failed", it) }
+            }
         }
     }
 
@@ -92,6 +96,23 @@ class ReminderPlanner @Inject constructor(
                 workManager().cancelUniqueWork(ReminderWorker.EVENING)
             }
         }.onFailure { Log.w("ReminderPlanner", "Planning the reminders failed", it) }
+        // Here, because no other place is passed every day, also while the phone shows nothing
+        resultOf { store.forgetTold(LocalDays.number(now)) }
+            .onFailure { Log.w("ReminderPlanner", "What was told could not be forgotten", it) }
+    }
+
+    /**
+     * After a restore, or when one was undone: what is shown speaks of data that is gone, and what is due today in the other
+     * data has not been told of. So a run of today that is over is done again.
+     */
+    suspend fun startOver(now: Long = System.currentTimeMillis()) {
+        resultOf { notifier.removeAll() }.onFailure { Log.w("ReminderPlanner", "The notifications could not be removed", it) }
+        resultOf {
+            val today = LocalDays.number(now)
+            if (ReminderTimes.wasDoneOn(today, store.lastTold())) store.setLastTold(today - 1)
+            if (ReminderTimes.wasDoneOn(today, store.lastDailyRun())) store.setLastDailyRun(today - 1)
+        }.onFailure { Log.w("ReminderPlanner", "The reminders could not start over", it) }
+        plan(now)
     }
 
     /** The run of today is over, but only now the phone allows what it had to say. */

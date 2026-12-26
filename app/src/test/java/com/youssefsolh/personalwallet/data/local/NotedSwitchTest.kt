@@ -20,7 +20,7 @@ import org.junit.rules.TemporaryFolder
 import java.io.File
 
 /** With a real settings file, which starts empty again when it is damaged, like the one of the app. */
-class AppLockSettingTest {
+class NotedSwitchTest {
 
     @get:Rule
     val folder = TemporaryFolder()
@@ -35,13 +35,13 @@ class AppLockSettingTest {
     }
 
     /** One run of the app. The settings are read from the file once and then kept in memory. */
-    private fun <T> start(block: suspend AppLockSetting.() -> T): T = runBlocking {
+    private fun <T> start(block: suspend NotedSwitch.() -> T): T = runBlocking {
         val job = Job()
         val settings: DataStore<Preferences> = PreferenceDataStoreFactory.create(
             corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
             scope = CoroutineScope(Dispatchers.IO + job)
         ) { settingsFile }
-        AppLockSetting(settings, booleanPreferencesKey("lock"), note).block().also { job.cancelAndJoin() }
+        NotedSwitch(settings, booleanPreferencesKey("lock"), note).block().also { job.cancelAndJoin() }
     }
 
     private fun isOn(): Boolean = start { enabled.first() }

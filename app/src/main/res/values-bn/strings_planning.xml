@@ -138,6 +138,7 @@
     <!-- %1$s is a bill, such as Rent -->
     <string name="notify_add_failed">যোগ করা যায়নি: %1$s</string>
     <string name="notify_add_failed_text">কারণ জানতে অ্যাপটি খুলুন।</string>
+    <string name="notify_add_locked_text">ফোনের লক খুলে অ্যাপ থেকে যোগ করুন।</string>
 
     <!-- On Home, about bills that are due. %1$s is a bill, such as Rent -->
     <string name="notice_bill_title">সময় হয়েছে: %1$s</string>

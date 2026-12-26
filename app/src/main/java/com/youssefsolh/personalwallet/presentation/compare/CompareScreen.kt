@@ -88,6 +88,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffe
 import com.youssefsolh.personalwallet.presentation.ui.common.areAmountsHidden
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.confirmTick
+import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.isWindowLow
@@ -209,7 +210,7 @@ private fun Bank(ticked: TickedBalance, bank: String, actions: CompareActions) {
         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        SectionHeading(ticked.wallet.name)
+        SectionHeading(ticked.wallet.displayName())
         Text(stringResource(R.string.compare_message), style = MaterialTheme.typography.bodyMedium)
         AmountField(
             value = bank,

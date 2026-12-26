@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.domain.util
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import com.youssefsolh.personalwallet.domain.model.Attachment
+import com.youssefsolh.personalwallet.domain.model.BackedUpReminders
 import com.youssefsolh.personalwallet.domain.model.BackupData
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.Transaction
@@ -49,7 +50,8 @@ class BackupFingerprintTest {
             "a new currency" to backup.copy(currencies = listOf(usd, eur, eur.copy(code = "GBP"))),
             "another symbol" to backup.copy(currencies = listOf(usd, eur.copy(symbol = "EUR"))),
             "a rate typed by hand" to backup.copy(currencies = listOf(usd, typed)),
-            "a photo" to backup.copy(attachments = listOf(photo))
+            "a photo" to backup.copy(attachments = listOf(photo)),
+            "a reminder" to backup.copy(reminders = BackedUpReminders(bills = false))
         )
         changes.forEach { (what, after) -> assertWithMessage(what).that(BackupFingerprint.of(after)).isNotEqualTo(before) }
 

@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.home
 
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.DebitCard
 import com.youssefsolh.personalwallet.domain.model.ReportGranularity
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
@@ -56,6 +57,12 @@ data class ListFilters(
     val count: Int
         get() = listOf(type != null, period != TransactionPeriod.ALL, walletId != null, categoryId != null, tag != null, debitCardId != null, onlyUnchecked)
             .count { it }
+
+    /** Only what is in this wallet, or in any. A debit card pays from one wallet, so another one takes it away. */
+    fun withWallet(id: String?, cards: List<DebitCard>): ListFilters {
+        val fits = id == null || cards.find { it.id == debitCardId }?.walletId == id
+        return copy(walletId = id, debitCardId = debitCardId.takeIf { fits })
+    }
 
     fun toFilter(
         text: String,

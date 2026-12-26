@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.usecase.ObserveGoalsUseCase
 import com.youssefsolh.personalwallet.presentation.home.HomeNotice
 import com.youssefsolh.personalwallet.presentation.home.HomeNoticeSource
+import com.youssefsolh.personalwallet.presentation.ui.common.nameText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -30,7 +31,7 @@ class GoalReachedNotice @Inject constructor(
             HomeNotice(
                 importance = HomeNotice.Importance.HINT,
                 title = uiText(R.string.goal_reached),
-                text = uiText(R.string.goal_notice_text, goal.wallet.name),
+                text = uiText(R.string.goal_notice_text, goal.wallet.nameText),
                 actionLabel = uiText(R.string.goal_notice_action),
                 destination = GoalRoute(goal.id)
             )

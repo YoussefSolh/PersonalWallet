@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.presentation.viewmodel
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.DebitCard
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
@@ -10,6 +11,7 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
+import com.youssefsolh.personalwallet.domain.usecase.DebitCardsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SaveRecurringTransactionUseCase
@@ -29,6 +31,7 @@ import io.mockk.mockk
 import java.math.BigDecimal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -58,9 +61,10 @@ class EditRecurringViewModelTest {
     private val save = SaveRecurringTransactionUseCase(
         repository, store.runner, WalletBalanceUpdater(store.walletRepository, store.currencyRepository)
     )
+    private val cards = DebitCardsUseCase(store.debitCards, store.walletRepository, store.runner)
     private val reminders = FakeReminderStore()
     private val savedEntries = SavedEntries()
-    private val viewModel by lazy { EditRecurringViewModel(repository, getCategories, getWallets, save, addDue, reminders, savedEntries) }
+    private val viewModel by lazy { EditRecurringViewModel(repository, getCategories, getWallets, cards, save, addDue, reminders, savedEntries) }
     private val state get() = viewModel.uiState.value
 
     private val bank = Wallet(id = "bank", name = "Bank", balance = BigDecimal("1000"))
@@ -465,5 +469,65 @@ class EditRecurringViewModelTest {
         viewModel.save()
         advanceUntilIdle()
         coVerify(exactly = 1) { repository.update(match { it.copy(updatedAt = 0) == purchase.copy(description = "Bicycle", updatedAt = 0) }) }
+    }
+
+    @Test
+    fun `it can be paid with a card of the wallet, which another wallet takes away`() = runTest(testDispatcher) {
+        store.debitCards.insert(DebitCard("visa", walletId = "bank", name = "Visa"))
+        store.debitCards.insert(DebitCard("blocked", walletId = "bank", name = "Old card", isActive = false))
+        store.addWallet("bank", "1000")
+        store.addWallet("cash", "10")
+        viewModel.start(null)
+        advanceUntilIdle()
+        assertThat(state.debitCard).isNull()
+        assertThat(state.debitCards.map { it.id }).containsExactly("visa")
+        val visa = state.debitCards.single()
+
+        viewModel.onPaidWith(bank, visa)
+        assertThat(state.debitCard).isEqualTo(visa)
+        viewModel.onPaidWith(cash, null)
+        assertThat(state.debitCard).isNull()
+
+        viewModel.onPaidWith(bank, visa)
+        viewModel.onAmountChanged("5")
+        viewModel.save()
+        advanceUntilIdle()
+        coVerify(exactly = 1) { repository.insert(match { it.fromWalletId == "bank" && it.debitCardId == "visa" }) }
+    }
+
+    @Test
+    fun `a deleted card does not show, and goes with the next change`() = runTest(testDispatcher) {
+        store.debitCards.insert(DebitCard("visa", walletId = "bank", name = "Visa"))
+        store.addWallet("bank", "1000")
+        coEvery { repository.getById("r1") } returns rent.copy(debitCardId = "deleted")
+        viewModel.start("r1")
+        advanceUntilIdle()
+        assertThat(state.debitCard).isNull()
+        assertThat(viewModel.hasChanges.first()).isFalse()
+        viewModel.onAmountChanged("550")
+        viewModel.save()
+        advanceUntilIdle()
+        coVerify { repository.update(match { it.debitCardId == null && it.amount.toInt() == 550 }) }
+    }
+
+    @Test
+    fun `a card that is switched off stays until another way to pay is chosen`() = runTest(testDispatcher) {
+        val off = DebitCard("visa", walletId = "bank", name = "Visa", isActive = false)
+        store.debitCards.insert(off)
+        store.addWallet("bank", "1000")
+        store.addWallet("cash", "10")
+        coEvery { repository.getById("r1") } returns rent.copy(debitCardId = "visa")
+        viewModel.start("r1")
+        advanceUntilIdle()
+        assertThat(state.debitCard).isEqualTo(off)
+        assertThat(state.debitCardChoices).containsExactly(off)
+        assertThat(viewModel.hasChanges.first()).isFalse()
+
+        viewModel.onPaidWith(bank, null)
+        assertThat(state.debitCard).isNull()
+        assertThat(state.debitCardChoices).isEmpty()
+        viewModel.save()
+        advanceUntilIdle()
+        coVerify(exactly = 1) { repository.update(match { it.debitCardId == null }) }
     }
 }

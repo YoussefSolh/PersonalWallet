@@ -13,15 +13,18 @@ import androidx.annotation.StringRes
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.waitUntilDoesNotExist
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.lifecycle.Lifecycle
@@ -38,6 +41,7 @@ import androidx.work.WorkManager
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.local.DeletionNoteFile
 import com.youssefsolh.personalwallet.data.local.HiddenAmountsStore
+import com.youssefsolh.personalwallet.data.local.ThemeMode
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.local.WalletDatabase
 import com.youssefsolh.personalwallet.data.local.dataStore
@@ -57,6 +61,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.areAmountsHidden
 import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
 import com.youssefsolh.personalwallet.testutil.ShownAmounts
 import com.youssefsolh.personalwallet.testutil.put
+import com.youssefsolh.personalwallet.testutil.tapInItsWindow
 import com.youssefsolh.personalwallet.widget.BalanceWidgetState
 import com.youssefsolh.personalwallet.widget.BalanceWidgetViews
 import io.mockk.every
@@ -114,7 +119,7 @@ class MainActivityTest {
         runBlocking {
             database.currencyDao().insertCurrency(Currency("USD", "US Dollar", "$", isDefault = true).toEntity())
             preferences.setAppLockEnabled(false)
-            HiddenAmountsStore(app.dataStore).setHidden(false)
+            HiddenAmountsStore(app, app.dataStore).setHidden(false)
         }
     }
 
@@ -243,6 +248,22 @@ class MainActivityTest {
         assertThat(runBlocking { database.ownerDao().lastChanges() }).isEmpty()
         assertThat(runBlocking { app.dataStore.data.first() }.asMap().keys).doesNotContain(lastImport)
         assertThat(runBlocking { DeletionNoteFile(app).read() }).isNull()
+    }
+
+    @Test
+    fun `when the rest can't be deleted either, the app says so once and goes on with what is left`() {
+        runBlocking {
+            database.walletDao().insertWallet(Wallet(id = "w", name = "Pocket", balance = BigDecimal.TEN).toEntity("someone"))
+            DeletionNoteFile(app).write(UnfinishedDeletion(givesBackPermission = false))
+        }
+        database.openHelper.writableDatabase.execSQL("CREATE TRIGGER full BEFORE DELETE ON wallets BEGIN SELECT RAISE(ABORT, 'disk full'); END")
+        start(launcherIcon)
+        waitFor(hasText(name(R.string.deletion_unfinished_title)))
+        tap(R.string.action_ok)
+        waitFor(home)
+        rule.waitUntilDoesNotExist(hasText(name(R.string.deletion_unfinished_title)), TIMEOUT_MS)
+        assertThat(runBlocking { DeletionNoteFile(app).read() }).isNull()
+        assertThat(runBlocking { database.walletDao().countWallets("someone") }).isEqualTo(1)
     }
 
     /** By way of the settings, until the first screen is there. */
@@ -480,6 +501,27 @@ class MainActivityTest {
         activity.get().touch(gear, flags = 0)
         waitFor(settings)
         assertThat(ShadowToast.shownToastCount()).isEqualTo(1)
+    }
+
+    @Test
+    fun `nor does it in a dialog`() {
+        start(launcherIcon)
+        tap(R.string.nav_settings)
+        waitFor(settings)
+        rule.onNode(hasText(name(R.string.settings_theme)) and hasClickAction()).performScrollTo().performClick()
+        val dark = hasText(name(R.string.theme_dark)) and hasAnyAncestor(isDialog())
+        waitFor(dark)
+
+        fun touch(flags: Int) {
+            val choice = rule.onNode(dark).fetchSemanticsNode()
+            rule.runOnUiThread { choice.tapInItsWindow(flags) }
+            rule.waitForIdle()
+        }
+        touch(MotionEvent.FLAG_WINDOW_IS_OBSCURED)
+        rule.onNode(dark).assertExists()
+        assertThat(runBlocking { preferences.themeMode.first() }).isNotEqualTo(ThemeMode.DARK)
+        touch(flags = 0)
+        rule.waitUntil(TIMEOUT_MS) { runBlocking { preferences.themeMode.first() } == ThemeMode.DARK }
     }
 
     private fun MainActivity.touch(at: Offset, flags: Int) {

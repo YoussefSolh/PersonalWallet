@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restore_reminders_off">Como en la copia, estos recordatorios están ahora desactivados en tu teléfono: %1$s. Puedes volver a activarlos en los ajustes, en «%2$s».</string>
+    <string name="restore_confirm_reminders">También ajusta tus recordatorios tal como están en la copia.</string>
+    <string name="restore_undo_reminders">Tus recordatorios también quedarán como estaban entonces.</string>
+    <string name="restore_reminders_changed">Estos ajustes de tus recordatorios están ahora como en la copia: %1$s.</string>
+    <string name="restore_reminders_blocked">Los recordatorios están activados, pero tu teléfono no permite que la app te envíe notificaciones.</string>
+    <string name="recurring_card_off">%1$s está desactivada. Hasta que vuelvas a activarla, esta transacción sigue sin la tarjeta.</string>
+</resources>

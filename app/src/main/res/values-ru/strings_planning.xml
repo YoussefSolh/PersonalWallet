@@ -148,6 +148,7 @@
     <!-- %1$s is a bill, such as Rent -->
     <string name="notify_add_failed">Не удалось добавить: %1$s</string>
     <string name="notify_add_failed_text">Откройте приложение, чтобы узнать причину.</string>
+    <string name="notify_add_locked_text">Разблокируйте телефон и добавьте в приложении.</string>
 
     <!-- On Home, about bills that are due. %1$s is a bill, such as Rent -->
     <string name="notice_bill_title">Срок наступил: %1$s</string>

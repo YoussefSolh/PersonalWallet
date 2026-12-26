@@ -91,6 +91,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.WithoutRateNote
 import com.youssefsolh.personalwallet.presentation.ui.common.amountColor
 import com.youssefsolh.personalwallet.presentation.ui.common.asButton
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.formatSignedMoney
@@ -317,13 +318,13 @@ private fun TotalCard(state: HomeUiState, actions: HomeActions) = Box {
             }
             if (total.notCounted.isNotEmpty()) {
                 Text(
-                    text = stringResource(R.string.home_not_counted, formatList(total.notCounted.map { it.name })),
+                    text = stringResource(R.string.home_not_counted, formatList(total.notCounted.map { it.displayName() })),
                     style = MaterialTheme.typography.bodySmall
                 )
             }
             if (total.leftOut.isNotEmpty()) {
                 WithoutRateNote(
-                    names = total.leftOut.map { "${it.name} (${it.currency})" },
+                    names = total.leftOut.map { "${it.displayName()} (${it.currency})" },
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
                 TotalCardLink(text = stringResource(R.string.home_set_rate), onClick = { onOpen(CurrenciesRoute) })

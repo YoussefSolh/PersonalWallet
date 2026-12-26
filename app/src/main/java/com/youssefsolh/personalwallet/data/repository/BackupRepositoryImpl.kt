@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.data.repository
 
+import android.util.Log
 import com.youssefsolh.personalwallet.data.local.BackupTimeStore
 import com.youssefsolh.personalwallet.data.local.DataOwner
 import com.youssefsolh.personalwallet.data.local.dao.AttachmentDao
@@ -18,10 +19,12 @@ import com.youssefsolh.personalwallet.data.remote.drive.DriveFiles
 import com.youssefsolh.personalwallet.data.remote.drive.DriveStorage
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.model.BackedUpReminders
 import com.youssefsolh.personalwallet.domain.model.BackupData
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.OtherAccount
 import com.youssefsolh.personalwallet.domain.repository.BackupRepository
+import com.youssefsolh.personalwallet.domain.repository.ReminderStore
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.repository.UserDataRepository
 import com.youssefsolh.personalwallet.domain.util.BackupFormat
@@ -46,6 +49,8 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
 import java.math.BigDecimal
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -66,10 +71,12 @@ class BackupRepositoryImpl @Inject constructor(
     private val driveConnection: DriveConnection,
     private val owner: DataOwner,
     private val transactionRunner: TransactionRunner,
-    private val backupTimeStore: BackupTimeStore
+    private val backupTimeStore: BackupTimeStore,
+    private val reminderStore: ReminderStore
 ) : BackupRepository {
 
     companion object {
+        private const val TAG = "BackupRepository"
         private const val DAY_MILLIS = 24L * 60 * 60 * 1000
 
         /** So many transactions are written at a time. */
@@ -79,7 +86,10 @@ class BackupRepositoryImpl @Inject constructor(
         private const val FIRST_CURRENCY = "USD"
     }
 
-    override suspend fun createBackup(): Result<BackupData> = resultWithinMemory { backupOf(owner.id()) }
+    override suspend fun createBackup(): Result<BackupData> = resultWithinMemory {
+        // Settings belong to the phone, so only the data that is shown there comes with them
+        backupOf(owner.id()).copy(reminders = BackedUpReminders.of(reminderStore.settings.first()))
+    }
 
     private suspend fun backupOf(userId: String): BackupData {
         // One look at the database: a transaction saved half way through would be in the history
@@ -124,16 +134,23 @@ class BackupRepositoryImpl @Inject constructor(
      */
     private suspend fun replaceUserData(userId: String, backupData: BackupData) {
         // Noted before the data is moved: replaced data without a time counts as expired
-        val earlierTimes = restoreTimes(userId)
-        setRestoreTimes(userId, listOf(System.currentTimeMillis()) + earlierTimes)
+        val earlier = restores(userId)
+        val reminders = backupData.reminders?.let { reminderStore.settings.first() }
+        setRestores(userId, listOf(Restore(System.currentTimeMillis(), reminders?.let { BackedUpReminders.of(it) })) + earlier)
         var keptReplacedData = false
         try {
             replaceInTransaction(userId, backupData) { keptReplacedData = it }
         } catch (e: Throwable) {
-            withContext(NonCancellable) { setRestoreTimes(userId, earlierTimes) }
+            withContext(NonCancellable) { setRestores(userId, earlier) }
             throw e
         }
-        if (!keptReplacedData) setRestoreTimes(userId, earlierTimes)
+        if (!keptReplacedData) setRestores(userId, earlier)
+        backupData.reminders?.let { setReminders(it) }
+    }
+
+    /** The data is where it belongs already. Reminders that can't be saved are no reason to say that it is not. */
+    private suspend fun setReminders(reminders: BackedUpReminders) {
+        resultOf { reminderStore.update(reminders::over) }.onFailure { Log.w(TAG, "The settings of the reminders could not be saved", it) }
     }
 
     private suspend fun replaceInTransaction(userId: String, data: BackupData, onKept: (Boolean) -> Unit) {
@@ -189,40 +206,56 @@ class BackupRepositoryImpl @Inject constructor(
         }
     }
 
-    /** When these restores were, in the same order. Each time is noted for whoever's data was replaced then. */
-    private suspend fun restoreTimes(userId: String): List<Long> = buildList {
+    /** When a restore was, and how the reminders were set before it, if it has changed that. */
+    private class Restore(val time: Long, val remindersBefore: BackedUpReminders?)
+
+    /** These restores, in the same order. Each is noted for whoever's data was replaced then. */
+    private suspend fun restores(userId: String): List<Restore> = buildList {
         var owner = userId
         while (true) {
-            add(backupTimeStore.restoreTime(owner).first() ?: break)
+            val time = backupTimeStore.restoreTime(owner).first() ?: break
+            add(Restore(time, backupTimeStore.remindersBefore(owner)?.let(::readReminders)))
             owner = replacedDataId(owner)
         }
     }
 
-    private suspend fun setRestoreTimes(userId: String, times: List<Long>) {
-        val owners = generateSequence(userId) { replacedDataId(it) }.take(times.size + 1).toList()
-        backupTimeStore.setRestoreTimes(owners.zip(times + null).toMap())
+    private suspend fun setRestores(userId: String, restores: List<Restore>) {
+        val owners = generateSequence(userId) { replacedDataId(it) }.take(restores.size + 1).toList()
+        backupTimeStore.setRestoreTimes(
+            times = owners.zip(restores.map { it.time } + null).toMap(),
+            remindersBefore = owners.zip(restores.map { restore -> restore.remindersBefore?.let { Json.encodeToString(it) } }).toMap()
+        )
+    }
+
+    private fun readReminders(text: String): BackedUpReminders? = try {
+        Json.decodeFromString<BackedUpReminders>(text)
+    } catch (e: SerializationException) {
+        null
     }
 
     override fun observeUndoableRestore(): Flow<Long?> = flow {
         emitAll(backupTimeStore.restoreTime(owner.id()))
     }
 
+    override suspend fun undoSetsReminders(): Boolean = backupTimeStore.remindersBefore(owner.id()) != null
+
     override suspend fun undoRestore(): Result<Unit> = resultOf {
         val userId = owner.id()
-        val times = restoreTimes(userId)
+        val restores = restores(userId)
         var kept = 0
         val isDone = transactionRunner.runInTransaction {
             val places = placesInUse(userId)
             kept = places.size
             // The time of a restore is noted before it replaces anything. One without replaced data is from a
             // restore that was cut off, and undoing the one before it is not what anybody has asked for
-            if (places.isEmpty() || times.size > places.size) return@runInTransaction false
+            if (places.isEmpty() || restores.size > places.size) return@runInTransaction false
             userDataRepository.deleteAllData(userId)
             // Everything moves back by one place
             (listOf(userId) + places).zipWithNext { to, from -> userDataRepository.moveData(listOf(from), to) }
             true
         }
-        setRestoreTimes(userId, if (isDone) times.drop(1) else times.takeLast(kept))
+        if (isDone) restores.firstOrNull()?.remindersBefore?.let { setReminders(it) }
+        setRestores(userId, if (isDone) restores.drop(1) else restores.takeLast(kept))
         if (!isDone) throw DomainException(DomainError.NOTHING_TO_UNDO, "The last restore has replaced nothing")
     }
 

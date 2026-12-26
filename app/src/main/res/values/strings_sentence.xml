@@ -19,6 +19,8 @@
     <string name="sentence_type_unsure">This may be income. The form is for an expense. Please check it at the top.</string>
     <!-- %1$s is the code of a currency, such as EUR -->
     <string name="sentence_other_currency">The amount is in %1$s, but the wallet has another currency. Please enter the amount.</string>
+    <!-- "3000 dinars", when it can be those of several countries -->
+    <string name="sentence_unclear_currency">It isn\'t clear which currency the amount is in. Please choose the wallet and enter the amount.</string>
     <!-- %1$s is the name of what to choose there -->
     <string name="sentence_is_transfer">This sounds like a transfer between wallets. A sentence can only fill in income and expenses. For a transfer, choose “%1$s” at the top.</string>
     <string name="sentence_is_debt">This sounds like a debt. A sentence can only fill in income and expenses. You add debts under “%1$s”.</string>
