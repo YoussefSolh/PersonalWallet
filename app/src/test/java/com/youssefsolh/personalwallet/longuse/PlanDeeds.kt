@@ -262,9 +262,11 @@ suspend fun Person.answerBill() {
             listOfNotNull(bill["fromWalletId"], bill["toWalletId"]).any { books.wallet(it) == null } -> DomainError.WALLET_NOT_FOUND
             else -> DomainError.NO_RATE_FOR_TRANSFER
         }
+        // The form knows it: another amount is the new price of a subscription
+        val before = app.recurring.getById(id)!!
         var added: Transaction? = null
         assertThat(expect(refusal, changes.orEmpty()) { app.answerBill.add(id, index, clock.now, amount) { added = it } } ?: return).isTrue()
-        if (mayTakeBack(books) { app.undoAddedBill(id, index, added!!, clock.now) }) return
+        if (mayTakeBack(books) { app.undoAddedBill(id, index, added!!, clock.now, before) }) return
     }
     // The notification may be answered as well. That must not count twice
     assertThat(expect { app.answerBill.add(id, index, clock.now) }).isFalse()
