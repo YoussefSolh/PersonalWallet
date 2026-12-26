@@ -14,7 +14,7 @@ class QuestionWordsTest {
         for (language in LANGUAGES) {
             val words = QuestionWords.of(language)!!
             fun keys(list: String) = list.pieces().map { with(Tokenizer) { it.toKey() } }.toSet()
-            val unsupported = keys(words.unsupported) + keys(words.others)
+            val unsupported = keys(words.unsupported) + keys(words.others) + keys(words.showing)
             val understood = listOf(
                 words.fillers, words.howMuch, words.howMany, words.spending, words.spent, words.income, words.earned, words.purchases, words.entries, words.doing,
                 words.average, words.perDay, words.perWeek, words.perMonth, words.perYear, words.perEntry, words.biggest, words.balance, words.left, words.budget,

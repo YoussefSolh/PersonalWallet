@@ -1,0 +1,64 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language hi
+@zone Asia/Kolkata
+@now 2026-10-15T18:00
+@week monday
+@currency INR
+@dates day-first
+@wallet pnb INR PNB खाता
+@wallet cash INR नकद
+@wallet pe INR PhonePe
+@card icici ICICI कार्ड
+@category sabzi सब्जी और राशन
+@category bahar बाहर का खाना
+@category tel पेट्रोल
+@category bijli बिजली बिल
+@category kiraya किराया
+@category school बच्चों की फीस
+@category dava दवा और डॉक्टर
+@category kapde कपड़े और जूते
+@category maza घूमना-फिरना
+@category +tankha तनख्वाह
+@category +extra ऊपरी कमाई
+@tag शिमला ट्रिप
+@tag रिया की शादी
+@person रिया
+@person वर्मा जी
+@description ज़ोमैटो
+@description नाई
+@description दूध
+अच्छा इस महीने बाहर के खाने पर कितना गया | sum category=bahar when=2026-10
+पिछले हफ्ते पेट्रोल में कितने लगे | sum category=tel when=2026-10-05..2026-10-11
+सितंबर में बिजली का बिल कितना भरा | sum category=bijli when=2026-09
+शिमला ट्रिप में कुल कितना खर्चा आया | sum tag="शिमला ट्रिप"
+ज़ोमैटो पर पिछले महीने कितना उड़ा दिया यार | sum words="ज़ोमैटो" when=2026-09
+कल कितने का खर्चा हुआ | sum when=2026-10-14
+1 अगस्त से 20 अगस्त तक कितना खर्च किया | sum when=2026-08-01..2026-08-20
+इस साल बच्चों की फीस में कितना दिया | sum category=school when=2026
+दूध का महीने भर का कितना हुआ सितंबर में | none | sum words="दूध" when=2026-09
+सोमवार को ICICI कार्ड से कितना खर्च किया | sum card=icici when=2026-10-12
+PNB से सितंबर में कितना निकला | sum wallet=pnb when=2026-09
+पिछले महीने तनख्वाह कितनी मिली | sum income category=tankha when=2026-09
+ऊपरी कमाई इस साल कितनी हुई | sum income category=extra when=2026
+नाई के पास इस साल कितनी बार गया | number words="नाई" when=2026
+कल कितने लेनदेन हुए थे | number any when=2026-10-14
+पिछले महीने ज़ोमैटो से कितनी बार मंगाया | number words="ज़ोमैटो" when=2026-09
+दवा पर महीने में औसतन कितना लगता है | average per=month category=dava
+राशन पर हफ्ते का औसत खर्च | average per=week category=sabzi
+एक बार पेट्रोल भरवाने में औसतन कितना लगता है | average per=entry category=tel
+इस साल का सबसे महंगा खर्च बताओ | biggest when=2026
+कपड़ों पर एक बार में सबसे ज्यादा कितना दिया | biggest category=kapde
+PhonePe में कितने पैसे पड़े हैं | balance wallet=pe
+नकद कितना बचा है मेरे पास | balance wallet=cash
+वर्मा जी से कितने पैसे लेने हैं | balance person="वर्मा जी"
+रिया को मुझे कितना लौटाना है | balance person="रिया"
+घूमने-फिरने का बजट कितना बचा है | budget-left category=maza
+कपड़ों पर इस महीने और कितना खर्च कर सकते हैं | budget-left category=kapde
+इस महीने पेट्रोल पर पिछले महीने से कम खर्च हुआ क्या | compare category=tel when=2026-10 with=2026-09
+अगस्त और सितंबर का राशन खर्च मिलाकर देखो कौन ज्यादा है | none | compare category=sabzi when=2026-09 with=2026-08
+कल के सारे खर्च दिखाओ | none
+ज़ोमैटो के सब ऑर्डर की लिस्ट दो | none
+रिया ने शादी में कितना खर्च किया | none
+पेट्रोल का रेट क्या है आज | none
+सोमवार को क्या क्या खरीदा | none
+हर महीने कितना बचाना चाहिए | none

@@ -43,7 +43,7 @@ enum class ManualChapter(
             ManualStep(R.string.manual_entries_4, R.string.wallet_transactions, R.string.deleted_title),
             ManualStep(R.string.manual_entries_5, R.string.settings_title, R.string.settings_categories, R.string.settings_icon_style)
         ),
-        listOf(HelpTopic.SENTENCE, HelpTopic.SPLIT, HelpTopic.SHARED, HelpTopic.TAGS),
+        listOf(HelpTopic.SENTENCE, HelpTopic.RECEIPT, HelpTopic.SPLIT, HelpTopic.SHARED, HelpTopic.TAGS),
         GuideTour.ENTRY
     ),
     WALLETS(
@@ -129,7 +129,7 @@ enum class ManualChapter(
             ManualStep(R.string.manual_reports_2),
             ManualStep(R.string.manual_reports_3, R.string.wallet_transactions)
         ),
-        listOf(HelpTopic.YEAR, HelpTopic.PDF, HelpTopic.EXPORT)
+        listOf(HelpTopic.ASK, HelpTopic.YEAR, HelpTopic.PDF, HelpTopic.EXPORT)
     ),
     BACKUP(
         R.string.manual_backup_title, R.string.manual_backup_summary, R.drawable.symbol_shield, Tone.BLUE,

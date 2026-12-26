@@ -1,0 +1,70 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language id
+@zone Asia/Jakarta
+@now 2027-02-11T08:20
+@week monday
+@currency IDR
+@dates day-first
+@wallet bca IDR BCA
+@wallet mandiri IDR Mandiri
+@wallet cash IDR Tunai
+@wallet gopay IDR GoPay
+@card jenius Kartu Jenius
+@card blue Kartu Biru
+@category food Makan & minum
+@category coffee Kopi
+@category staples Sembako
+@category transport Transportasi
+@category petrol Bensin
+@category utilities Listrik & air
+@category phone Pulsa & internet
+@category rent Sewa kos
+@category health Kesehatan
+@category clothes Pakaian
+@category fun Hiburan
+@category education Pendidikan
+@category charity Sedekah & zakat
+@category care Perawatan diri
+@category gifts Hadiah
+@category +salary Gaji
+@category +bonus Bonus
+@category +sales Jualan online
+@tag Liburan Bali
+@tag Nikahan Rina
+@tag Servis motor
+@person Budi
+@person Mbak Sari
+@person Andi
+@description bakso
+@description gojek
+@description laundry
+total pengeluaran kemarin berapa | sum when=2027-02-10
+aku abis berapa buat bakso bulan Januari | sum words="bakso" when=2027-01-01..2027-01-31
+uang di Mandiri tinggal berapa | balance wallet=mandiri
+Mbak Sari utang berapa ke aku | balance person="Mbak Sari"
+aku masih utang berapa ke Andi | balance person="Andi"
+nikahan Rina total habis berapa | sum tag="Nikahan Rina"
+rata-rata sekali isi bensin berapa | average per=entry category=petrol
+berapa kali naik gojek bulan lalu | number words="gojek" when=2027-01-01..2027-01-31
+pengeluaran paling besar tahun lalu apa | biggest when=2026-01-01..2026-12-31
+bonus yang masuk tahun lalu berapa | sum income category=bonus when=2026-01-01..2026-12-31
+listrik Januari sama Desember lebih mahal mana | compare category=utilities when=2027-01-01..2027-01-31 with=2026-12-01..2026-12-31 | none
+bandingkan pengeluaran bulan ini dengan bulan lalu | compare when=2027-02-01..2027-02-28 with=2027-01-01..2027-01-31
+sisa budget kopi bulan ini berapa | budget-left category=coffee
+pakai Kartu Jenius sudah berapa minggu ini | sum card=jenius when=2027-02-08..2027-02-14
+belanja sembako dari tanggal 1 sampai 15 Januari | sum category=staples when=2027-01-01..2027-01-15
+daftar transaksi hari ini | none
+gaji UMR Jakarta berapa | none
+Andi habis berapa buat kopi | none
+besok bayar apa saja | none
+kenapa saldo berkurang | none
+berapa pengeluaran tanpa sewa kos | none
+sedekah bulan puasa kemarin berapa | none
+berapa laundry sebulan rata-rata | average per=month words="laundry"
+pengeluaran hari Minggu berapa | sum when=2027-02-07
+dari awal tahun udah keluar berapa buat baju | sum words="baju" when=2027-01-01..2027-02-11
+total punya uang berapa sekarang | balance
+beli hadiah tahun 2026 habis berapa | sum category=gifts when=2026-01-01..2026-12-31
+ada berapa pengeluaran minggu lalu | number when=2027-02-01..2027-02-07
+bayar kos berapa bulan Desember | sum category=rent when=2026-12-01..2026-12-31
+pengeluaran seminggu terakhir | sum when=2027-02-05..2027-02-11

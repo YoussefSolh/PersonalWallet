@@ -300,7 +300,8 @@ class HiddenAmountsTest {
         try {
             screens.forEach { (name, content) ->
                 show(name, content)
-                verify(exactly = 0) { MoneyFormatter.format(any(), any(), any()) }
+                // An empty field for an amount shows a zero as an example
+                verify(exactly = 0) { MoneyFormatter.format(match { it.signum() != 0 }, any(), any()) }
                 verify(exactly = 0) { MoneyFormatter.formatSigned(any(), any(), any(), any()) }
             }
             setHidden(false)
@@ -387,18 +388,22 @@ class HiddenAmountsTest {
 
         // Of a running loan the debt is not on the form, and its plan would tell it
         show("A running loan") { LoanFormContent(loans.form.copy(isEditMode = true), LoanFormActions(), onChooseCurrency = {}, onNavigateBack = {}) }
-        assertThat(texts().withDigits()).containsExactly("350.37", "36")
+        assertThat(texts().withDigits()).containsExactly("350.37")
         assertThat(texts()).containsAtLeast("About ••• a month", "Interest still to pay: about •••", "Balance: •••")
     }
 
     @Test
     fun `the dialogs of a loan and of a thing have only what is typed in them`() {
         setHidden(true)
+        // Their field has the focus, and its cursor would blink for ever
+        rule.mainClock.autoAdvance = false
         show("What is left of a loan") { LoanContent(loans.page.copy(correction = Correction("10700")), LoanActions()) }
+        rule.mainClock.advanceTimeBy(1_000)
         assertThat(texts().withDigits()).containsExactly("10,700")
         show("A new value") {
             BelongingContent(loans.belonging.copy(newValue = NewValue("1310", day = loans.belonging.today)), BelongingActions())
         }
+        rule.mainClock.advanceTimeBy(1_000)
         assertThat(texts().withDigits()).containsExactly("1,310")
     }
 
