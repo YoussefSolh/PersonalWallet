@@ -38,7 +38,7 @@ class GoalTestData {
     }
     private val updater = WalletBalanceUpdater(store.walletRepository, store.currencyRepository)
     private val add = AddTransactionUseCase(store.transactionRepository, updater, store.runner, store.debitCards)
-    private val deleteWallet = DeleteWalletUseCase(store.walletRepository, store.transactionRepository, store.debitCards, store.runner)
+    private val deleteWallet = DeleteWalletUseCase(store.walletRepository, store.transactionRepository, store.debitCards, store.runner, store.personDebtRepository)
     val goals = SavingsGoalUseCase(
         store.walletRepository, store.transactionRepository, store.recurringRepository, add, deleteWallet, updater, store.runner
     )
@@ -49,7 +49,7 @@ class GoalTestData {
         coEvery { getAllCategoriesIncludingDeleted() } returns flowOf(SystemCategories.all())
     }
     val list = ListTransactionsUseCase(
-        store.transactionRepository, categories, store.walletRepository, store.currencyRepository, photosOf()
+        store.transactionRepository, categories, store.walletRepository, store.currencyRepository, photosOf(), store.personDebtRepository
     )
     val saveRecurring = SaveRecurringTransactionUseCase(store.recurringRepository, store.runner, updater)
     val addDue = AddDueTransactionsUseCase(store.recurringRepository, store.walletRepository, add, store.runner, FakeDailyWork())

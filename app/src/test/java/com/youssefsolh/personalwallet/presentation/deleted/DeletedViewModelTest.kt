@@ -45,7 +45,7 @@ class DeletedViewModelTest {
         room.add(expense("rent", "600.00", from = "bank")).getOrThrow()
         listOf("shop", "coffee", "bus").forEach { room.delete(room.stored(it)).getOrThrow() }
         viewModel = DeletedViewModel(
-            RecentlyDeletedUseCase(room.transactions, room.wallets, attachments, room.list, room.undoDelete, room.runner), Dispatchers.IO
+            RecentlyDeletedUseCase(room.transactions, room.wallets, attachments, room.list, room.shared, room.runner), Dispatchers.IO
         )
     }
 
@@ -116,7 +116,7 @@ class DeletedViewModelTest {
 
     @Test
     fun `deleted for good are the chosen ones, or those that nobody can put back`() = runBlocking {
-        DeleteWalletUseCase(room.wallets, room.transactions, room.debitCards, room.runner)("bank").getOrThrow()
+        DeleteWalletUseCase(room.wallets, room.transactions, room.debitCards, room.runner, room.debts)("bank").getOrThrow()
         show()
         assertThat(viewModel.uiState.value.lostIds).containsExactly("rent")
         viewModel.onToggled("shop")

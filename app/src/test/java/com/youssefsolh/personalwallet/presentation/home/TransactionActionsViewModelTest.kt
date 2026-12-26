@@ -4,11 +4,14 @@ import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.model.DebtDirection
+import com.youssefsolh.personalwallet.domain.model.DebtPayment
+import com.youssefsolh.personalwallet.domain.model.PersonDebt
+import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
-import com.youssefsolh.personalwallet.domain.usecase.DeleteTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.DeletedTransaction
-import com.youssefsolh.personalwallet.domain.usecase.UndoDeleteTransactionUseCase
+import com.youssefsolh.personalwallet.domain.usecase.SharedExpenseUseCase
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -27,9 +30,8 @@ import java.math.BigDecimal
 @OptIn(ExperimentalCoroutinesApi::class)
 class TransactionActionsViewModelTest {
 
-    private val delete: DeleteTransactionUseCase = mockk()
-    private val undo: UndoDeleteTransactionUseCase = mockk()
-    private val viewModel by lazy { TransactionActionsViewModel(delete, undo) }
+    private val expenses: SharedExpenseUseCase = mockk()
+    private val viewModel by lazy { TransactionActionsViewModel(expenses) }
     private val state get() = viewModel.uiState.value
 
     private val lunch = Transaction(
@@ -45,8 +47,8 @@ class TransactionActionsViewModelTest {
 
     @Test
     fun `deleting says so and offers a way back`() {
-        coEvery { delete(lunch) } returns Result.success(DeletedTransaction(lunch))
-        coEvery { undo(DeletedTransaction(lunch)) } returns Result.success(Unit)
+        coEvery { expenses.delete(lunch) } returns Result.success(DeletedTransaction(lunch))
+        coEvery { expenses.undoDelete(DeletedTransaction(lunch)) } returns Result.success(Unit)
 
         viewModel.delete(lunch)
         assertThat(state).isEqualTo(
@@ -54,14 +56,14 @@ class TransactionActionsViewModelTest {
         )
 
         viewModel.undo(DeletedTransaction(lunch))
-        coVerify { undo(DeletedTransaction(lunch)) }
+        coVerify { expenses.undoDelete(DeletedTransaction(lunch)) }
         viewModel.onMessageShown()
         assertThat(state).isEqualTo(TransactionActionsState())
     }
 
     @Test
     fun `a refused delete explains why and offers no way back`() {
-        coEvery { delete(lunch) } returns Result.failure(DomainException(DomainError.DEBT_SETTLED_CANNOT_DELETE))
+        coEvery { expenses.delete(lunch) } returns Result.failure(DomainException(DomainError.DEBT_SETTLED_CANNOT_DELETE))
 
         viewModel.delete(lunch)
 
@@ -70,7 +72,7 @@ class TransactionActionsViewModelTest {
 
     @Test
     fun `what was already gone can not be brought back`() {
-        coEvery { delete(lunch) } returns Result.success(null)
+        coEvery { expenses.delete(lunch) } returns Result.success(null)
 
         viewModel.delete(lunch)
 
@@ -80,7 +82,7 @@ class TransactionActionsViewModelTest {
 
     @Test
     fun `a second tap leaves the way back that the first one offers`() {
-        coEvery { delete(lunch) } returnsMany listOf(Result.success(DeletedTransaction(lunch)), Result.success(null))
+        coEvery { expenses.delete(lunch) } returnsMany listOf(Result.success(DeletedTransaction(lunch)), Result.success(null))
 
         viewModel.delete(lunch)
         viewModel.delete(lunch)
@@ -90,10 +92,29 @@ class TransactionActionsViewModelTest {
 
     @Test
     fun `an undo that is no longer possible is explained`() {
-        coEvery { undo(DeletedTransaction(lunch)) } returns Result.failure(DomainException(DomainError.UNDO_NOT_POSSIBLE))
+        coEvery { expenses.undoDelete(DeletedTransaction(lunch)) } returns Result.failure(DomainException(DomainError.UNDO_NOT_POSSIBLE))
 
         viewModel.undo(DeletedTransaction(lunch))
 
         assertThat(state.message).isEqualTo(UiText.Resource(R.string.error_undo_not_possible))
+    }
+
+    @Test
+    fun `a shared expense of which something was paid back is only deleted after a question`() {
+        val shared = lunch.copy(sharedTotal = BigDecimal("100.00"))
+        val debt = PersonDebt(id = "d", person = "Anna", direction = DebtDirection.LENT, amount = BigDecimal("50.00"), currency = "USD", date = 0)
+        val paid = PersonDebtWithPayments(debt, listOf(DebtPayment(id = "p", debtId = "d", amount = BigDecimal.TEN, date = 0)))
+        coEvery { expenses.debtsOf("lunch") } returns listOf(paid)
+        coEvery { expenses.delete(shared) } returns Result.success(DeletedTransaction(shared))
+
+        viewModel.delete(shared)
+        assertThat(state.asksAbout).isEqualTo(shared)
+        viewModel.onAnswer(false)
+        assertThat(state).isEqualTo(TransactionActionsState())
+        coVerify(exactly = 0) { expenses.delete(any()) }
+
+        viewModel.delete(shared)
+        viewModel.onAnswer(true)
+        assertThat(state.undoable).isEqualTo(DeletedTransaction(shared))
     }
 }

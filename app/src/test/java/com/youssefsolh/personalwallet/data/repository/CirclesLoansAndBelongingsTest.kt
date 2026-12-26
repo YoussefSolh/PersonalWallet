@@ -344,7 +344,8 @@ class CirclesLoansAndBelongingsTest {
         }
         assertThat(app.wallets.getWalletById("w")!!.balance).isEquivalentAccordingToCompareTo(BigDecimal("85"))
         app.loans.update(loan().copy(isDeleted = true))
-        app.deleteTransaction(interest).getOrThrow()
+        // It is shared as well, so its debts go with it
+        app.sharedExpense.delete(interest).getOrThrow()
         assertThat(app.wallets.getWalletById("w")!!.balance).isEquivalentAccordingToCompareTo(BigDecimal("100"))
     }
 

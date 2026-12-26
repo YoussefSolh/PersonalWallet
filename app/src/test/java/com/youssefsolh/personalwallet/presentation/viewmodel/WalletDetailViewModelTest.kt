@@ -32,6 +32,7 @@ import com.youssefsolh.personalwallet.testutil.FakeDebitCards
 import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
 import com.youssefsolh.personalwallet.testutil.LocaleRule
 import com.youssefsolh.personalwallet.testutil.matches
+import com.youssefsolh.personalwallet.testutil.noDebts
 import com.youssefsolh.personalwallet.testutil.photosOf
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -113,7 +114,7 @@ class WalletDetailViewModelTest {
         }
         viewModel = WalletDetailViewModel(
             search = TransactionSearch(
-                ListTransactionsUseCase(transactionRepository, categoryRepository, walletRepository, currencyRepository, photosOf()),
+                ListTransactionsUseCase(transactionRepository, categoryRepository, walletRepository, currencyRepository, photosOf(), noDebts()),
                 SumTransactionsUseCase(transactionRepository, walletRepository, currencyRepository),
                 categoryRepository, walletRepository, mockk { coEvery { observeTags() } returns flowOf(emptyList()) }, FakeDebitCards(), GetPeriodsUseCase(FakePeriodSettings()), names, testDispatcher
             ),

@@ -32,7 +32,7 @@ class CompareBalanceUseCaseTest {
     val time = FixedTime("Europe/Berlin")
 
     private val room = RoomWallet()
-    private val compare = CompareBalanceUseCase(room.wallets, room.transactions, room.list, room.sum, room.add, room.runner)
+    private val compare = CompareBalanceUseCase(room.wallets, room.transactions, room.list, room.sum, room.add, room.runner, room.debts)
     private val now by lazy { time.at("2026-03-15T14:00") }
 
     /** Cash starts with 100.00 and the bank with 1000.00. */

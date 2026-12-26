@@ -70,7 +70,12 @@ import com.youssefsolh.personalwallet.presentation.entry.PreparedEntry
 import com.youssefsolh.personalwallet.presentation.entry.SentenceActions
 import com.youssefsolh.personalwallet.presentation.entry.SentenceChip
 import com.youssefsolh.personalwallet.presentation.entry.SentenceField
+import com.youssefsolh.personalwallet.presentation.entry.SharingActions
+import com.youssefsolh.personalwallet.presentation.entry.SharingFields
 import com.youssefsolh.personalwallet.presentation.entry.SplitActions
+import com.youssefsolh.personalwallet.presentation.entry.isPaidByOther
+import com.youssefsolh.personalwallet.presentation.entry.shared
+import com.youssefsolh.personalwallet.presentation.entry.unit
 import com.youssefsolh.personalwallet.presentation.entry.SuggestionChips
 import com.youssefsolh.personalwallet.presentation.entry.TransferFields
 import com.youssefsolh.personalwallet.presentation.entry.TypeTitle
@@ -129,6 +134,7 @@ class AddTransactionActions(
     val onSave: () -> Unit = {},
     val onMessageShown: () -> Unit = {},
     val split: SplitActions = SplitActions(),
+    val sharing: SharingActions = SharingActions(),
     val sentence: SentenceActions = SentenceActions()
 )
 
@@ -190,6 +196,7 @@ fun AddTransactionScreen(
             onSave = viewModel::save,
             onMessageShown = viewModel::clearMessage,
             split = viewModel.split,
+            sharing = viewModel.sharing,
             sentence = viewModel.sentence
         )
     }
@@ -418,7 +425,7 @@ private fun ColumnScope.EntryFields(
         onValueChange = actions.onAmountChanged,
         label = stringResource(R.string.transaction_amount_label),
         modifier = sides.guideTarget(GuideTarget.AMOUNT, done = state.amount.ifEmpty { null }).focusRequester(keyboard.amountField),
-        unit = state.sourceWallet?.unit,
+        unit = state.unit,
         error = state.amountError,
         onDone = onSave
     )
@@ -443,7 +450,8 @@ private fun ColumnScope.EntryFields(
 
     WalletAndDay(
         wallet = state.sourceWallet,
-        wallets = state.sourceWallets.takeUnless { isTransfer },
+        // Not when somebody else has paid
+        wallets = state.sourceWallets.takeUnless { isTransfer || state.isPaidByOther },
         timestamp = state.timestamp,
         onWalletSelected = actions.onWalletSelected,
         card = state.debitCard,
@@ -463,7 +471,9 @@ private fun ColumnScope.EntryFields(
     }
 
     DescriptionField(state, actions, visibleHeight, onSave)
-    InstalmentOption(state, actions.onInstalmentsChanged, onSave, sides.padding(top = 8.dp))
+    // Either in parts by friends or in parts by month
+    if (state.shared == null) InstalmentOption(state, actions.onInstalmentsChanged, onSave, sides.padding(top = 8.dp))
+    SharingFields(state, actions.sharing, onSave, sides)
     if (state.canBeDebt) DebtSwitch(state.isDebt, actions.onDebtToggled, sides.padding(top = 8.dp))
 
     if (choosingDay) {

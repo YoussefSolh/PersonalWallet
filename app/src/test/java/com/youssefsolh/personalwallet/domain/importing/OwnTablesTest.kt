@@ -119,6 +119,15 @@ class OwnTablesTest {
         assertThat(content.unreadableCount).isEqualTo(0)
     }
 
+    /** An expense that somebody else has paid is in no wallet. The file says nothing about that, so the user has to decide. */
+    @Test
+    fun `a row without a wallet is read and not refused`() {
+        val content = read(CsvTable.read("$header\n2026-03-01,10:00:00,Expense,,-15.00,EUR,Food,,Dinner,,,"))
+        val entry = content.entries.single()
+        assertThat(entry.wallet).isEqualTo(FileWallet("", "EUR"))
+        assertThat(entry.amount).isEqualTo(BigDecimal("15.00"))
+    }
+
     @Test
     fun `an amount with three decimals leaves no doubt, with a point and with a comma`() {
         for ((separator, sign) in listOf("," to ".", ";" to ",")) {

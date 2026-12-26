@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.people
 
+import com.youssefsolh.personalwallet.presentation.navigation.EditTransactionRoute
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.navigation.NavGraphBuilder
@@ -88,6 +89,7 @@ internal fun NavGraphBuilder.people(navController: NavHostController, panes: Pan
             debtId = entry.toRoute<PersonDebtRoute>().debtId,
             onNavigateBack = { navController.from(entry) { popBackStack() } },
             onEdit = { debtId -> navController.from(entry) { navigate(EditPersonDebtRoute(debtId)) } },
+            onOpenExpense = { id -> navController.from(entry) { navigate(EditTransactionRoute(transactionId = id)) } },
             onOpenPerson = { name ->
                 // Back to the person when the debt was opened from there, instead of a second page on top
                 navController.from(entry) { navigate(PersonRoute(name)) { popUpTo<PersonRoute> { inclusive = true } } }

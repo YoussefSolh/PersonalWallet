@@ -4,6 +4,7 @@ import com.youssefsolh.personalwallet.domain.model.ListedTransaction
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
@@ -62,7 +63,8 @@ class CompareBalanceUseCase @Inject constructor(
     private val listTransactions: ListTransactionsUseCase,
     private val sumTransactions: SumTransactionsUseCase,
     private val addTransactionUseCase: AddTransactionUseCase,
-    private val transactionRunner: TransactionRunner
+    private val transactionRunner: TransactionRunner,
+    private val debtRepository: PersonDebtRepository
 ) {
     /** Follows every change. Null when the wallet does not exist. */
     suspend fun observe(walletId: String, now: Long): Flow<TickedBalance?> = combine(
@@ -89,7 +91,13 @@ class CompareBalanceUseCase @Inject constructor(
     private fun endOfToday(now: Long): Long = LocalDays.end(LocalDays.number(now))
 
     suspend fun tick(transactionId: String, isFound: Boolean): Result<Unit> =
-        resultOf { transactionRepository.setChecked(listOf(transactionId), isFound) }
+        resultOf {
+            transactionRunner.runInTransaction {
+                // At the bank a bill is one line, with all that was lent to friends
+                val lent = debtRepository.getOfExpense(transactionId).mapNotNull { it.debt.transactionId }
+                transactionRepository.setChecked(listOf(transactionId) + lent, isFound)
+            }
+        }
 
     /** Ticks everything up to today, and returns what was not ticked before, for [untick]. */
     suspend fun tickAll(walletId: String, now: Long): Result<List<String>> = resultOf {
@@ -117,7 +125,7 @@ class CompareBalanceUseCase @Inject constructor(
         return listTransactions(lately).first().rows.firstOrNull { row ->
             // A tick more would bring it nearer by the amount, a tick less by the opposite
             val isPlus = row.item.isIncoming != row.item.transaction.isChecked
-            (if (isPlus) row.item.amountInWallet else row.item.amountInWallet.negate()).compareTo(difference) == 0
+            (if (isPlus) row.amount else row.amount.negate()).compareTo(difference) == 0
         }
     }
 

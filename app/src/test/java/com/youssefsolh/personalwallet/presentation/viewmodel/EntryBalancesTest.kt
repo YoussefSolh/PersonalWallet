@@ -20,6 +20,7 @@ import com.youssefsolh.personalwallet.domain.util.EntryHabits
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.testutil.FakeDebitCards
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
+import com.youssefsolh.personalwallet.testutil.sharedExpense
 import io.mockk.coEvery
 import io.mockk.mockk
 import java.math.BigDecimal
@@ -77,7 +78,8 @@ class EntryBalancesTest {
         store.currencyRepository,
         savedEntries,
         mockk(),
-        FakeDebitCards()
+        FakeDebitCards(),
+        store.sharedExpense(categories)
     )
 
     private fun balances() = store.wallets.values.map { it.balance.toPlainString() }

@@ -242,6 +242,11 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
             if (entry["type"] == "INCOME") requireThere(entry, wallet(entry["toWalletId"]) != null, "its wallet")
             val isPaidByOthers = entry["fromWalletId"] == null && entry["sharedTotal"] != null
             if (entry["type"] == "EXPENSE" && !isPaidByOthers) requireThere(entry, wallet(entry["fromWalletId"]) != null, "its wallet")
+            if (entry["sharedTotal"] != null && !isPaidByOthers) {
+                val lent = mine("person_debts").filter { it["expenseId"] == entry["id"] }.map { it["transactionId"] }
+                val all = entries.filter { it["id"] in lent }.fold(entry.number("amount")) { sum, part -> sum + part.number("amount") }
+                assertWithMessage("The parts of ${entry.meaning}").that(all).isEquivalentAccordingToCompareTo(entry.number("sharedTotal"))
+            }
             entry["debitCardId"]?.let { id ->
                 val card = cards[id]
                 requireThere(entry, card != null, "its debit card")

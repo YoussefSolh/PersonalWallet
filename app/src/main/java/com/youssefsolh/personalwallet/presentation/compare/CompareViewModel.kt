@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.compare
 
+import com.youssefsolh.personalwallet.domain.model.transactionCount
 import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -184,7 +185,7 @@ class CompareViewModel @Inject constructor(
 
     fun loadMore() {
         // The list on the screen may still be the one for the previous limit
-        if (_uiState.value.hasMore && _uiState.value.rows.count() >= query.value.limit) query.update { it.copy(limit = it.limit + PAGE_SIZE) }
+        if (_uiState.value.hasMore && _uiState.value.rows.transactionCount() >= query.value.limit) query.update { it.copy(limit = it.limit + PAGE_SIZE) }
     }
 
     fun tick(transactionId: String, isFound: Boolean) = act { compareBalance.tick(transactionId, isFound) }
