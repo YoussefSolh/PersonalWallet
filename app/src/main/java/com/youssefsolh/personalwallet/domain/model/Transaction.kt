@@ -39,8 +39,20 @@ data class Transaction(
     /** Names the user has given to transactions of several categories that belong together, a journey for example. */
     val tags: List<String> = emptyList(),
     /** The [DebitCard] it was paid with, if the user has said so. The money is in the wallet all the same. */
-    val debitCardId: String? = null
+    val debitCardId: String? = null,
+    /**
+     * For an expense shared with friends: what was paid for all of them. [amount] is only the user's own part, and
+     * nothing adds this up. What the others owe is in the debts that name the expense, see [PersonDebt.expenseId].
+     */
+    val sharedTotal: @Serializable(with = BigDecimalSerializer::class) BigDecimal? = null
 )
+
+/**
+ * Whether somebody else has paid for this expense, so that it is in no wallet: the user owes them their part. It counts
+ * as spent all the same. Its currency is in [Transaction.originalCurrency], because no wallet can tell it.
+ */
+val Transaction.isPaidByOthers: Boolean
+    get() = type == TransactionType.EXPENSE && sharedTotal != null && fromWalletId == null && toWalletId == null
 
 /**
  * What the user wrote about this transaction.

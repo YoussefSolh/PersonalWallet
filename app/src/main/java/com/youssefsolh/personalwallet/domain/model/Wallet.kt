@@ -72,7 +72,9 @@ data class Wallet(
      * For [WalletKind.CARD]: how much of what was owed when it was added is on the bill that had been made by then.
      * Null when nobody has said: then all of it is on the bill after that day.
      */
-    val openingOnBill: @Serializable(with = BigDecimalSerializer::class) BigDecimal? = null
+    val openingOnBill: @Serializable(with = BigDecimalSerializer::class) BigDecimal? = null,
+    /** The user has compared it with the bank up to this day, a number as in LocalDays. */
+    val checkedUntil: Long? = null
 ) {
     /** How amounts in the wallet are written. */
     val unit: MoneyUnit get() = MoneyUnit(currencySymbol, currencyDecimals)

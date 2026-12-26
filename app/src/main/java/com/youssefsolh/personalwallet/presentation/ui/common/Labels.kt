@@ -39,6 +39,10 @@ fun builtInCategoryNameRes(categoryId: String): Int? = when (categoryId) {
     SystemCategories.DEBT_BORROWED -> R.string.category_debt_borrowed
     SystemCategories.DEBT_REPAID_TO_ME -> R.string.category_debt_repaid_to_me
     SystemCategories.DEBT_REPAID_BY_ME -> R.string.category_debt_repaid_by_me
+    SystemCategories.CIRCLE_PAID_IN -> R.string.category_circle_paid_in
+    SystemCategories.CIRCLE_POT -> R.string.category_circle_pot
+    SystemCategories.LOAN_RECEIVED -> R.string.category_loan_received
+    SystemCategories.LOAN_REPAID -> R.string.category_loan_repaid
     "income_salary" -> R.string.category_income_salary
     "income_freelance" -> R.string.category_income_freelance
     "income_investment" -> R.string.category_income_investment

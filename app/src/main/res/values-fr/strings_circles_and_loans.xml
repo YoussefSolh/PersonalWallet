@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="category_circle_paid_in">Versement à un groupe d\'épargne</string>
+    <string name="category_circle_pot">Somme reçue d\'un groupe d\'épargne</string>
+    <string name="category_loan_received">Prêt reçu</string>
+    <string name="category_loan_repaid">Remboursement d\'un prêt</string>
+    <string name="error_transaction_belongs_to_circle">Cette transaction est liée à un groupe d\'épargne. Modifiez-la à cet endroit.</string>
+    <string name="error_transaction_belongs_to_loan">Cette transaction est liée à un prêt. Modifiez-la à cet endroit.</string>
+</resources>
