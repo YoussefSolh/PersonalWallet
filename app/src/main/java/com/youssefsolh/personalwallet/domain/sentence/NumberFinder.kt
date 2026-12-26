@@ -120,7 +120,11 @@ internal class NumberFinder(
     /** "k" and other short ones only count right behind their digits, or they would be anything. */
     private fun canStandAt(tokens: List<Token>, place: Int, length: Int): Boolean {
         val token = tokens[place]
-        return length > 1 || token.kind != TokenKind.WORD || token.key.length > 1 || token.isGlued && place > 0 && tokens[place - 1].isNumber
+        if (length > 1 || token.kind != TokenKind.WORD || token.key.length > 2) return true
+        val isBehindDigits = place > 0 && tokens[place - 1].isNumber
+        if (token.key.length == 1) return token.isGlued && isBehindDigits
+        // "38 тр", but not "тр 38"
+        return isBehindDigits || (vocabulary.numbers.at(tokens, place)?.value?.value ?: BigDecimal.ZERO) < THOUSAND
     }
 
     /** "And twenty" as one word, as Arabic writes it. */

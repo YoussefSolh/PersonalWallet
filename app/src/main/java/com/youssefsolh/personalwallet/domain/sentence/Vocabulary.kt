@@ -47,6 +47,16 @@ internal class Vocabulary private constructor(val words: SentenceWords) {
     val smallCoins = Phrases.of(words.smallCoins)
     val tenthCoins = Phrases.of(words.tenthCoins)
     val countedThings = Phrases.of(words.countedThings)
+    val countedOne = Phrases.of(words.countedOne)
+    val countedFew = Phrases.of(words.countedFew)
+    val countedEndings = keys(words.countedEndings)
+    val notCounted = keys(words.notCounted).toSet()
+    val measuredThings = Phrases.of(words.measuredThings)
+    val numberNames = Phrases.of(words.numberNames)
+    val places = Phrases.of(words.places)
+    val beforeClock = Phrases.of(words.beforeClock)
+    val several = Phrases.of(words.several)
+    val beforeInexact = Phrases.of(words.beforeInexact)
     val numberedThings = Phrases.of(words.numberedThings)
     val models = Phrases.of(SentenceWords.MODELS)
     val sometimesNumbered = Phrases.of(words.sometimesNumbered + ", " + SentenceWords.MODELS)
@@ -98,6 +108,13 @@ internal class Vocabulary private constructor(val words: SentenceWords) {
     val beginnings = Phrases.of(words.beginnings)
     val endings = Phrases.of(words.endings)
 
+    /** Whether the form of the word says that it is counted, as "пирожков" does. A name in capitals only looks like that. */
+    fun isSeveral(token: Token): Boolean {
+        val key = token.key
+        if (!token.isWord || token.text.first().isUpperCase() || key in notCounted) return false
+        return countedEndings.any { key.endsWith(it) && (key.length > SHORTEST_OF_SEVERAL || key.length == it.length && it.length == SHORTEST_OF_SEVERAL) }
+    }
+
     /** "Canadian dollars" and "dollars canadiens", from the words for the country and those for its currency. */
     private fun currenciesOfCountries(): List<Pair<String, String>> = words.countries.flatMap { (code, countries) ->
         val nouns = (words.currencies.toList() + words.currenciesWithCountry.toList())
@@ -107,6 +124,9 @@ internal class Vocabulary private constructor(val words: SentenceWords) {
     }
 
     companion object {
+        /** Shorter words, such as "роз", are written down as a whole. */
+        private const val SHORTEST_OF_SEVERAL = 3
+
         private val known = java.util.concurrent.ConcurrentHashMap<String, Vocabulary>()
 
         fun of(language: String): Vocabulary? =

@@ -95,8 +95,8 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
         )
     }
 
-    /** Whether the user's region writes 1 200. */
-    private val isSpaceUsual get() = context.groupingSeparator?.isWhitespace() == true
+    /** Whether the language or the user's region writes 1 200. */
+    private val isSpaceUsual get() = vocabulary.words.spacesInThousands || context.groupingSeparator?.isWhitespace() == true
 
     /** "1 200" is one number, whatever separates thousands in the region. In "line 42 350" and "at 8 120" they are two. */
     private fun joinThousands(tokens: List<Token>): List<Token> {
@@ -124,10 +124,15 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
         val value = first.fold(0) { number, char -> number * 10 + char.digitToInt() }
         // Nothing but thousands looks like this
         val isRound = next.text.startsWith("000") || next.text.all { it.isDigit() } && next.text.length > 3
+        if (vocabulary.numberNames.before(before, place + 1) != null) return false
         if (vocabulary.numberedThings.before(before, place) != null || before.getOrNull(place - 1)?.isCode() == true) return false
         if (isRound) return true
         val mayBeTime = value <= 24 && with(vocabulary) { listOf(beforeTime, unclearBeforeTime) }.any { it.before(before, place) != null }
         val mayBeDay = value <= 31 && (vocabulary.beforeDayNumber.before(before, place) != null || vocabulary.words.dayAfterMonth && vocabulary.months.before(before, place) != null)
+        // "пирожков 5 300": five of them, for 300
+        if (place > 0 && vocabulary.isSeveral(before[place - 1]) && (0 until place - 1).all { vocabulary.spending.at(before, it) != null }) return false
+        // No phone is called "89 990"
+        if (isSpaceUsual && value in MOST_MODELS..199 && next.text.endsWith("90") && vocabulary.models.before(before, place) != null) return true
         if (mayBeTime || mayBeDay || vocabulary.sometimesNumbered.before(before, place) != null) return false
         // "245 350" may as well be a flight and its price
         return first.length < 3 || isSpaceUsual && (hasCurrency || next.text.take(3).endsWith("00"))
@@ -370,6 +375,9 @@ private class Reading(private val vocabulary: Vocabulary, private val context: S
 
         /** Groups of three, and maybe decimals. */
         val THOUSANDS_GO_ON = Regex("\\d{3}(\\s\\d{3})*([.,٫]\\d{1,2})?")
+
+        /** Phones and tablets have smaller numbers. */
+        const val MOST_MODELS = 30
 
         /** Signs that can stand right before an amount. */
         val OPENING = setOf("$", "€", "£", "₽", "₹", "¥", "৳", "(", "+", "=")
