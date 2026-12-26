@@ -1,0 +1,12 @@
+testDebugUnitTest
+--continue
+--tests
+*SharedExpenseTest
+--tests
+*PhotosOfBillsTest
+--tests
+*EntryFormOnRoomTest
+--tests
+*LongUseTest
+--tests
+*PersonDebtUseCaseTest
