@@ -65,7 +65,7 @@ class Addition(val line: BankLine, val target: LineTarget)
 
 /** A [match] with the answers of the user: what will be done. */
 class SettledStatement(
-    match: StatementMatch,
+    private val match: StatementMatch,
     private val answers: StatementAnswers,
     private val suggestions: Map<Int, LineTarget>,
     /** Lines that the user has to look at for another reason than a [Doubt]. */
@@ -97,7 +97,7 @@ class SettledStatement(
             val (lines, otherLines) = group.lines.partition { it.index in answer.lines }
             val (units, otherUnits) = group.units.partition { it.ids.first() in answer.units }
             lines.sortedBy { it.day }.zip(units.sortedBy { it.day }) { line, unit ->
-                if (group.reason == UnclearGroup.Reason.OTHER_RATE) corrections += Correction(unit, line) else found += FoundLine(line, unit)
+                if (group.corrects) corrections += Correction(unit, line) else found += FoundLine(line, unit)
             }
             for (line in otherLines) {
                 // No answer makes a line newer than the wallet
@@ -118,7 +118,8 @@ class SettledStatement(
         val suggested = suggestions.getValue(line.index)
         return when (val chosen = answers.lines[line.index]?.target) {
             is LineTarget.Category, is LineTarget.Transfer -> chosen
-            else -> suggested
+            is LineTarget.Planned, is LineTarget.OtherHalf -> if (match.doubts[line.index]?.answer == chosen) chosen else suggested
+            null -> suggested
         }
     }
 

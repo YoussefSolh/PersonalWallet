@@ -27,7 +27,7 @@ class Statements(room: RoomWallet) {
     val addDue = AddDueTransactionsUseCase(room.recurring, room.wallets, room.add, room.runner, FakeDailyWork())
     val openPayments = OpenPayments(
         room.recurring, room.wallets, circles, loans, loanUseCase, answerBill,
-        UndoAddedBillUseCase(answerBill, room.undoSaved, room.runner, room.recurring, loanUseCase), circleUseCase
+        UndoAddedBillUseCase(answerBill, room.undoSaved, room.runner, room.recurring, loanUseCase), circleUseCase, room.cards
     )
     val match = MatchStatementUseCase(
         room.wallets, room.categories, room.currencies, room.transactions, ImportRepositoryImpl(room.database.importDao(), room.owner),

@@ -130,7 +130,10 @@ class MatchStatementUseCase @Inject constructor(
         val rows = listTransactions(TransactionFilter(walletId = walletId, start = start, end = end)).first().rows
         // A bill shared with friends is one row, and several transactions
         val single = rows.flatMap { listOf(it) + it.sharing?.lentRows.orEmpty() }
-        val own = single.map { it.toOwnEntry(wallet) }
+        val categories = categoryRepository.getAllCategoriesIncludingDeleted().first()
+        val namesOf = CategoryNames(categories, categoryNames.get())
+        val rules = openPayments.bookedBy(wallet, single.map { it.item.transaction }, start)
+        val own = single.map { row -> row.toOwnEntry(wallet, rules[row.id]?.let { BookedBy(it.id, namesOf(it.categoryId)) }) }
         val togetherAtBank = groups.of(single.map { it.item.transaction })
         val sameCurrency = wallets.filter { it.id != walletId && it.currency == wallet.currency }.associateBy { it.id }
         val places = HashMap<String, Pair<Wallet, Long>>()
@@ -154,10 +157,11 @@ class MatchStatementUseCase @Inject constructor(
         // What it began with was entered on the day it was created. Transactions from before that day came with an import
         val beginning = transactionRepository.amounts(TransactionFilter(walletId = walletId)).first()
         val startDay = LocalDays.number(minOf(wallet.createdAt, beginning.minOfOrNull { it.timestamp } ?: Long.MAX_VALUE))
-        val planned = openPayments.of(wallet, lastDay + StatementMatcher.DAYS_AROUND)
-        val match = StatementMatcher(lines, own, togetherAtBank, elsewhere, startDay, foreign, planned, wallet.checkedUntil, onStep).match()
+        val planned = openPayments.of(wallet, lastDay + StatementMatcher.DAYS_AROUND, namesOf::invoke)
+        val match = StatementMatcher(
+            lines, own, togetherAtBank, elsewhere, startDay, foreign, planned, wallet.checkedUntil, openPayments.cardBills(wallet, lastDay), onStep
+        ).match()
 
-        val categories = categoryRepository.getAllCategoriesIncludingDeleted().first()
         // Everything that may still turn out to be missing
         val open = match.missing.map { it.line } + match.unclear.flatMap { it.lines }
         val past = if (open.isEmpty()) emptyList() else TYPES.flatMap { history.descriptions(it) }
@@ -171,11 +175,9 @@ class MatchStatementUseCase @Inject constructor(
             rows = rows.associateBy { it.id },
             suggestions = open.associate { line ->
                 // Whoever marks such a line means the likely answer, and an ordinary entry next to it would count twice
-                line.index to when (val doubt = match.doubts[line.index]) {
-                    is Doubt.Planned -> doubt.payment.target
-                    is Doubt.OtherHalf -> LineTarget.OtherHalf(doubt.entryId)
-                    else -> LineTarget.Category(suggested.of(line, entries.getValue(line.index).category))
-                }
+                val doubt = match.doubts[line.index]
+                val answer = doubt?.answer?.takeUnless { doubt is Doubt.Planned && !doubt.isLikely }
+                line.index to (answer ?: LineTarget.Category(suggested.of(line, entries.getValue(line.index).category)))
             },
             namedWallets = namedWallets(open, transferWallets, onStep),
             elsewhere = places,
@@ -195,7 +197,7 @@ class MatchStatementUseCase @Inject constructor(
         it.parts.isEmpty() && it.sharedTotal == null && it.relatedTransactionId == null && it.categoryId !in SystemCategories.ids && !transactionRepository.isInterestOfLoan(id)
     } == true
 
-    private fun ListedTransaction.toOwnEntry(wallet: Wallet) = OwnEntry(
+    private fun ListedTransaction.toOwnEntry(wallet: Wallet, bookedBy: BookedBy?) = OwnEntry(
         id = id,
         day = LocalDays.number(item.transaction.timestamp),
         change = if (item.isIncoming) item.amountInWallet else item.amountInWallet.negate(),
@@ -206,7 +208,8 @@ class MatchStatementUseCase @Inject constructor(
             it.parts.isNotEmpty() || it.sharedTotal != null || it.isDebt || it.relatedTransactionId != null || it.categoryId in SystemCategories.ids - SystemCategories.plainTransferIds ||
                 it.type == TransactionType.TRANSFER && !item.isIncoming
         },
-        isTicked = item.transaction.isChecked && item.transaction.type != TransactionType.TRANSFER
+        isTicked = item.transaction.isChecked && item.transaction.type != TransactionType.TRANSFER,
+        bookedBy = bookedBy
     )
 
     private fun namedWallets(lines: List<BankLine>, wallets: List<Wallet>, onStep: () -> Unit): Map<Int, String> {

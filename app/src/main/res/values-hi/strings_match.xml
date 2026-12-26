@@ -29,6 +29,10 @@
     <string name="match_pending">अभी लंबित</string>
     <string name="match_question_rate">रकम लगभग बराबर है। क्या यह बैंक की विनिमय दर पर वही लेन-देन है?</string>
     <string name="match_doubt_planned">“%1$s” इसी रकम के साथ %2$s के लिए तय है।</string>
+    <string name="match_doubt_planned_other">“%1$s” %2$s के लिए %3$s के साथ तय है। क्या यह वही भुगतान है?</string>
+    <string name="match_doubt_card">यह आपके कार्ड “%1$s” का भुगतान हो सकता है।</string>
+    <string name="match_doubt_card_due">यह आपके कार्ड “%1$s” का भुगतान हो सकता है, जो %2$s को देय है।</string>
+    <string name="match_question_amount">यह तय रकम के साथ लिखा गया था। क्या यह वही भुगतान है?</string>
     <string name="match_planned_yes">यह वही भुगतान है</string>
     <string name="match_target_planned">तय भुगतान “%1$s”</string>
     <string name="match_doubt_half">“%1$s” में %2$s को यही रकम उल्टी दिशा में है। शायद यह एक ही ट्रांसफ़र है।</string>

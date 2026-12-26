@@ -29,6 +29,10 @@
     <string name="match_pending">ещё в обработке</string>
     <string name="match_question_rate">Суммы почти равны. Это одна и та же операция по курсу банка?</string>
     <string name="match_doubt_planned">Платёж «%1$s» запланирован на %2$s на ту же сумму.</string>
+    <string name="match_doubt_planned_other">Платёж «%1$s» запланирован на %2$s на сумму %3$s. Это он?</string>
+    <string name="match_doubt_card">Возможно, это оплата вашей карты «%1$s».</string>
+    <string name="match_doubt_card_due">Возможно, это оплата вашей карты «%1$s» со сроком %2$s.</string>
+    <string name="match_question_amount">Это записано с запланированной суммой. Это тот же платёж?</string>
     <string name="match_planned_yes">Это тот самый платёж</string>
     <string name="match_target_planned">Запланированный платёж «%1$s»</string>
     <string name="match_doubt_half">В «%1$s» есть такая же сумма в другую сторону, %2$s. Вероятно, это один перевод.</string>

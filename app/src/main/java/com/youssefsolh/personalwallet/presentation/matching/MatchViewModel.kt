@@ -313,7 +313,11 @@ class MatchViewModel @Inject constructor(
         answer { it.copy(lines = it.lines + (line to (it.lines[line] ?: LineAnswer()).copy(isAdded = isAdded))) }
 
     /** Whoever says what a line is wants to have it. */
-    fun chooseTarget(line: Int, target: LineTarget) = answer { it.copy(lines = it.lines + (line to LineAnswer(isAdded = true, target = target))) }
+    fun chooseTarget(line: Int, target: LineTarget) = answer { answers ->
+        // A payment is made once, so another line that was called the same is open again
+        val others = if (target is LineTarget.Planned || target is LineTarget.OtherHalf) answers.lines.filterValues { it.target != target } else answers.lines
+        answers.copy(lines = others + (line to LineAnswer(isAdded = true, target = target)))
+    }
 
     fun answerGroup(key: String, answer: GroupAnswer) = answer { it.copy(groups = it.groups + (key to answer)) }
 

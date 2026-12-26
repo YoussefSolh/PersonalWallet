@@ -29,6 +29,10 @@
     <string name="match_pending">ما زالت معلّقة</string>
     <string name="match_question_rate">المبلغ متقارب جدًا. هل هي نفسها بسعر صرف البنك؟</string>
     <string name="match_doubt_planned">الدفعة «%1$s» مخططة بتاريخ %2$s بالمبلغ نفسه.</string>
+    <string name="match_doubt_planned_other">الدفعة «%1$s» مخططة بتاريخ %2$s بمبلغ %3$s. هل هي هذه؟</string>
+    <string name="match_doubt_card">قد يكون هذا سداد بطاقتك «%1$s».</string>
+    <string name="match_doubt_card_due">قد يكون هذا سداد بطاقتك «%1$s» المستحق في %2$s.</string>
+    <string name="match_question_amount">سُجّلت هذه بالمبلغ المخطط. هل هي الدفعة نفسها؟</string>
     <string name="match_planned_yes">هذه هي تلك الدفعة</string>
     <string name="match_target_planned">الدفعة المخططة «%1$s»</string>
     <string name="match_doubt_half">في «%1$s» المبلغ نفسه بالاتجاه المعاكس بتاريخ %2$s. غالبًا هذا تحويل واحد.</string>

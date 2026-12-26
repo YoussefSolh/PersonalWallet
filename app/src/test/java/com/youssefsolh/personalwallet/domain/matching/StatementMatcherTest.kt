@@ -363,6 +363,60 @@ class StatementMatcherTest {
         assertThat(unsure.unclear.single().reason).isEqualTo(UnclearGroup.Reason.FOUND_BEFORE)
     }
 
+    private fun bill(id: String, day: Long, change: String, name: String, vararg category: String) =
+        OpenPayment(LineTarget.RuleDate(id, 0), day, BigDecimal(change), name, categoryNames = category.toList())
+
+    private fun StatementMatch.payments() = missing.associate { it.line.index to (it.doubt as? Doubt.Planned)?.let { doubt -> doubt.payment.name to doubt.isLikely } }
+
+    @Test
+    fun `a planned payment with another amount needs a text that agrees`() {
+        fun match(lines: List<BankLine>, vararg planned: OpenPayment) = StatementMatcher(lines, emptyList(), planned = planned.toList()).match().payments()
+        val power = bill("p", 16, "-80.00", "Electricity", "Utilities", "Strom")
+        assertThat(match(lines("14 -73.20 CITY ELECTRICITY 4711"), power)).containsExactly(0, "Electricity" to true)
+        assertThat(match(lines("14 -73.20 STROM 03/26"), power)).containsExactly(0, "Electricity" to true)
+        assertThat(match(lines("14 -73.20 BOOKSHOP"), power)).containsExactly(0, null)
+        assertThat(match(lines("14 73.20 ELECTRICITY BACK"), power)).containsExactly(0, null)
+        assertThat(match(lines("2 -73.20 ELECTRICITY"), power)).containsExactly(0, null)
+        // Far apart it is only asked, and by the category alone not even that
+        assertThat(match(lines("14 -200.00 CITY ELECTRICITY"), power)).containsExactly(0, "Electricity" to false)
+        assertThat(match(lines("14 -200.00 STROM"), power)).containsExactly(0, null)
+        // Two lines for one bill, and two bills for one line
+        assertThat(match(lines("14 -73.20 ELECTRICITY A", "15 -60.00 ELECTRICITY B"), power)).containsExactly(0, "Electricity" to false, 1, "Electricity" to false)
+        assertThat(match(lines("14 -73.20 STROM"), power, bill("w", 15, "-70.00", "Water", "Strom"))).containsExactly(0, "Water" to false)
+        // The name says more than the category
+        assertThat(match(lines("14 -73.20 WATER STROM"), power, bill("w", 15, "-20.00", "Water"))).containsExactly(0, "Water" to false)
+    }
+
+    @Test
+    fun `the line of last month tells what a payment is called at the bank`() {
+        val before = OwnEntry("feb", 3, BigDecimal("-80.00"), "Power", bookedBy = BookedBy("p", emptyList()))
+        val lines = lines("3 -80.00 VATTENFALL BERLIN 111", "33 -91.00 VATTENFALL BERLIN 222")
+        val match = StatementMatcher(lines, listOf(before), planned = listOf(bill("p", 34, "-80.00", "Power"))).match()
+        assertThat(match.payments()).containsExactly(1, "Power" to true)
+    }
+
+    @Test
+    fun `what the app has booked with the planned amount is a question`() {
+        fun booked(id: String, day: Long, change: String) = OwnEntry(id, day, BigDecimal(change), "Water", bookedBy = BookedBy("w", emptyList()))
+        val match = StatementMatcher(lines("18 -42.10 CITY WATER", "18 -12.00 OTHER"), listOf(booked("a", 16, "-50.00"))).match()
+        val group = match.unclear.single()
+        assertThat(group.reason).isEqualTo(UnclearGroup.Reason.OTHER_AMOUNT)
+        assertThat(group.lines.single().index).isEqualTo(0)
+        // What the user has written down is not touched by this
+        val own = StatementMatcher(lines("18 -42.10 CITY WATER"), own("a 18 -50.00 Water")).match()
+        assertThat(own.unclear).isEmpty()
+    }
+
+    @Test
+    fun `the bill of a credit card, by its amount or by the only line with its name`() {
+        val bill = OpenCardBill("card", "Visa", days = 10L..30L, amounts = listOf(BigDecimal("523.10")), dueDay = 20)
+        fun match(vararg lines: String) = StatementMatcher(lines(*lines), emptyList(), cardBills = listOf(bill)).match().missing.filter { it.doubt is Doubt.CardBill }.map { it.line.index }
+        assertThat(match("19 -523.1 DIRECT DEBIT 88", "19 -5.00 VISA LIDL")).containsExactly(0)
+        assertThat(match("19 -480.00 VISA", "19 -5.00 LIDL")).containsExactly(0)
+        assertThat(match("19 -480.00 VISA", "21 -5.00 VISA LIDL")).isEmpty()
+        assertThat(match("9 -523.10 VISA", "19 523.10 VISA")).isEmpty()
+    }
+
     @Test
     fun `the other half of a transfer is named once`() {
         val halves = own("a 14 200.00", "b 14 200.00").map { OwnEntry(it.id, it.day, it.change, canBeHalf = true) }

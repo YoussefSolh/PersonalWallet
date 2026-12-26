@@ -29,6 +29,10 @@
     <string name="match_pending">encore en attente</string>
     <string name="match_question_rate">Le montant est presque identique. Est-ce la même au taux de change de la banque ?</string>
     <string name="match_doubt_planned">Le paiement « %1$s » est prévu le %2$s pour le même montant.</string>
+    <string name="match_doubt_planned_other">Le paiement « %1$s » est prévu le %2$s pour %3$s. Est-ce celui-ci ?</string>
+    <string name="match_doubt_card">C\'est peut-être le paiement de votre carte « %1$s ».</string>
+    <string name="match_doubt_card_due">C\'est peut-être le paiement de votre carte « %1$s », à régler le %2$s.</string>
+    <string name="match_question_amount">Cela a été enregistré avec le montant prévu. Est-ce le même paiement ?</string>
     <string name="match_planned_yes">C\'est ce paiement</string>
     <string name="match_target_planned">Paiement prévu « %1$s »</string>
     <string name="match_doubt_half">« %1$s » a le même montant dans l\'autre sens le %2$s. Il s\'agit probablement d\'un seul transfert.</string>

@@ -27,6 +27,8 @@ import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.sharing.FriendPart
 import com.youssefsolh.personalwallet.domain.usecase.Sharing
 import com.youssefsolh.personalwallet.domain.util.LocalDays
@@ -553,6 +555,72 @@ class MatchViewModelTest {
         viewModel.undo()
         assertThat(statements.circles.getById("c")!!.payments).isEmpty()
         room.assertBalances("bank" to "990.00")
+    }
+
+    @Test
+    fun `a bill that costs something else than planned is there once, with what the bank took`() = runBlocking<Unit> {
+        for (asksFirst in listOf(true, false)) {
+            val id = "power $asksFirst"
+            room.recurring.insert(rule(id, "80.00", day = 16, asksFirst).copy(description = "Electricity", categoryId = "expense_utilities"))
+            val viewModel = open()
+            val state = viewModel.read("Date,Description,Amount\n2026-01-05,OLD,-10.00\n2026-03-14,CITY ELECTRICITY 4711,-91.35\n")
+            assertThat((state.doubtOf("CITY ELECTRICITY 4711") as Doubt.Planned).isLikely).isTrue()
+            assertThat(state.added()).isEmpty()
+            viewModel.sayYes("CITY ELECTRICITY 4711")
+            viewModel.saveAll()
+            statements.addDue(at(17)).getOrThrow()
+            assertThat(all().single { it.description == "Electricity" }.amount).isEqualTo(BigDecimal("91.35"))
+            // What is usual stays as it was, for this is no subscription
+            assertThat(room.recurring.getById(id)!!.amount).isEqualTo(BigDecimal("80.00"))
+            room.assertBalances("bank" to "898.65")
+            viewModel.undo()
+            room.assertBalances("bank" to "990.00")
+            room.recurring.delete(id)
+        }
+    }
+
+    @Test
+    fun `one that was booked on its day takes over what the bank took`() = runBlocking<Unit> {
+        room.recurring.insert(rule("water", "50.00", day = 10).copy(description = "Water", categoryId = "expense_utilities"))
+        statements.addDue(at(11)).getOrThrow()
+        val viewModel = open()
+        val state = viewModel.read("Date,Description,Amount\n2026-01-05,OLD,-10.00\n2026-03-13,CITY WATER,-42.10\n")
+        val group = state.result!!.settled.open.single()
+        assertThat(group.reason).isEqualTo(UnclearGroup.Reason.OTHER_AMOUNT)
+        viewModel.answerGroup(group.key, GroupAnswer(group.lines.map { it.index }.toSet(), group.units.map { it.ids.first() }.toSet()))
+        viewModel.saveAll()
+        room.assertBalances("bank" to "947.90")
+        viewModel.undo()
+        room.assertBalances("bank" to "940.00")
+    }
+
+    @Test
+    fun `of two lines only one can be the payment`() = runBlocking<Unit> {
+        room.recurring.insert(rule("power", "80.00", day = 16, asksFirst = true).copy(description = "Electricity"))
+        val viewModel = open()
+        val state = viewModel.read("Date,Description,Amount\n2026-01-05,OLD,-10.00\n2026-03-14,ELECTRICITY A,-91.35\n2026-03-15,ELECTRICITY B,-70.00\n")
+        val target = (state.doubtOf("ELECTRICITY A") as Doubt.Planned).also { assertThat(it.isLikely).isFalse() }.answer!!
+        viewModel.chooseTarget(lineOf(state, "ELECTRICITY A"), target)
+        viewModel.chooseTarget(lineOf(state, "ELECTRICITY B"), target)
+        assertThat(viewModel.uiState.value.added()).containsExactly("ELECTRICITY B")
+        viewModel.saveAll()
+        assertThat(room.recurring.getById("power")!!.nextIndex).isEqualTo(1)
+        room.assertBalances("bank" to "920.00")
+    }
+
+    @Test
+    fun `the bill of a credit card is paid as a transfer`() = runBlocking<Unit> {
+        room.wallets.insertWallet(
+            Wallet(id = "card", name = "Gold", balance = BigDecimal.ZERO, currency = "USD", kind = WalletKind.CARD, statementDay = 1, dueDay = 15)
+        )
+        save(expense("Shoes", "120.00", from = "card", time = time.at("2026-02-20T12:00")))
+        val viewModel = open()
+        val state = viewModel.read("Date,Description,Amount\n2026-01-05,OLD,-10.00\n2026-03-14,DIRECT DEBIT 0815,-120.00\n")
+        assertThat((state.doubtOf("DIRECT DEBIT 0815") as Doubt.CardBill).bill.dueDay).isEqualTo(LocalDays.number(at(15)))
+        assertThat(state.added()).isEmpty()
+        viewModel.sayYes("DIRECT DEBIT 0815")
+        viewModel.saveAll()
+        room.assertBalances("bank" to "870.00", "card" to "0.00")
     }
 
     // Earlier statements and other wallets

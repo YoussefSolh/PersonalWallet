@@ -14,8 +14,11 @@ import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.SavingsCircle
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.sharing.FriendPart
 import com.youssefsolh.personalwallet.domain.usecase.Sharing
+import com.youssefsolh.personalwallet.domain.util.CardCalendar
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.RoomWallet
@@ -43,10 +46,10 @@ class StatementMonthsTest {
     @get:Rule
     val time = FixedTime()
 
-    private enum class Kind { PURCHASE, TICKET, PLANNED, TRANSFER, SHARED }
+    private enum class Kind { PURCHASE, TICKET, PLANNED, TRANSFER, SHARED, CARD }
 
     /** What has really happened in the account. */
-    private class Movement(val number: Int, val day: Int, val change: BigDecimal, val kind: Kind)
+    private class Movement(val number: Int, val day: Int, val change: BigDecimal, val kind: Kind, val text: String)
 
     private fun moment(day: Int): Long = time.at("2026-03-01T12:00") + (day - 1) * LocalDays.DAY_MILLIS
     private fun dayNumber(day: Int): Long = LocalDays.number(moment(day))
@@ -63,8 +66,11 @@ class StatementMonthsTest {
         /** Which line of the bank a transaction stands for by now, by its id. */
         private val lineOf = HashMap<String, Int>()
 
-        private fun atBank(day: Int, change: String, kind: Kind): Movement =
-            Movement(bank.size + 1, day, BigDecimal(change), kind).also { bank += it }
+        /** What was bought with the credit card. */
+        private var spentWithCard = BigDecimal.ZERO
+
+        private fun atBank(day: Int, change: String, kind: Kind, text: String = "LINE"): Movement =
+            Movement(bank.size + 1, day, BigDecimal(change), kind, "$text ${bank.size + 1}").also { bank += it }
 
         private fun lag() = random.nextInt(0, 4)
 
@@ -90,6 +96,8 @@ class StatementMonthsTest {
             assertWithMessage(name).that(room.wallets.getWalletById("bank")!!.balance.compareTo(expected)).isEqualTo(0)
             val saved = BigDecimal("5.00") - bank.filter { it.kind == Kind.TRANSFER }.sumOf { it.change }
             assertWithMessage("$name, savings").that(room.wallets.getWalletById("savings")!!.balance.compareTo(saved)).isEqualTo(0)
+            val card = room.wallets.getWalletById("card")!!
+            assertWithMessage("$name, card").that(card.balance.compareTo(spentWithCard.negate() - bank.filter { it.kind == Kind.CARD }.sumOf { it.change })).isEqualTo(0)
             assertWithMessage(name).that(room.wallets.getWalletById("cash")!!.balance.toPlainString()).isEqualTo("100.00")
             // Also after all this every balance is what the history says
             room.assertBalances()
@@ -107,9 +115,16 @@ class StatementMonthsTest {
             val rent = random.nextInt(3, 25)
             room.recurring.insert(rule("rent", "601.01", rent, asksFirst = false))
             taken(rent, "601.01")
-            val power = random.nextInt(3, 25)
-            room.recurring.insert(rule("power", "81.02", power, asksFirst = true))
-            taken(power, "81.02")
+            // Power and water cost something else each time. One asks first, the other is booked on its day with the usual amount
+            for ((id, asksFirst) in listOf("power" to true, "water" to false)) {
+                val day = random.nextInt(3, 25)
+                room.recurring.insert(rule(id, "81.02", day, asksFirst))
+                for (due in listOf(day, day + 31)) {
+                    val cents = random.nextInt(8102 * 6 / 10 + 1, 8102 * 14 / 10)
+                    atBank((due + random.nextInt(-2, 3)).coerceAtLeast(1), "-${cents / 100}.${(cents % 100).toString().padStart(2, '0')}", Kind.PLANNED, "CITY ${id.uppercase()} CO")
+                }
+            }
+            useCard()
 
             val due = random.nextInt(3, 25)
             val terms = LoanTerms(LoanKind.NO_INTEREST, ratePerYear = BigDecimal.ZERO, payment = BigDecimal("150.03"), paymentsLeft = 2)
@@ -127,6 +142,30 @@ class StatementMonthsTest {
                 listOf(CircleMember(id = "me", circleId = "group", name = "", isMe = true)), upToDate = false, today = dayNumber(1)
             ).getOrThrow()
             taken(round, "50.04")
+        }
+
+        /** A credit card with some purchases, whose bills the bank takes around the day on which they are due. */
+        private suspend fun useCard() {
+            val statementDay = random.nextInt(2, 28)
+            val dueDay = (statementDay + random.nextInt(8, 20)).let { if (it > 28) it - 28 else it }
+            room.wallets.insertWallet(
+                Wallet(
+                    id = "card", name = "Gold card", balance = BigDecimal.ZERO, currency = "USD", kind = WalletKind.CARD, statementDay = statementDay, dueDay = dueDay
+                )
+            )
+            val calendar = CardCalendar(statementDay, dueDay)
+            val bills = sortedMapOf<Long, BigDecimal>()
+            for (day in 1..50 step 7) {
+                val amount = BigDecimal("${5 + day}.07")
+                room.add(expense("card $day", amount.toPlainString(), from = "card", time = moment(day))).getOrThrow()
+                bills.merge(calendar.closingOf(dayNumber(day)), amount, BigDecimal::add)
+                spentWithCard += amount
+            }
+            for ((closing, amount) in bills) {
+                val due = (calendar.dueOf(closing)!! - dayNumber(1)).toInt() + 1
+                // Never before the bill was made, and nothing after the last statement
+                if (due + 1 < 75) atBank(due + random.nextInt(-3, 2), "-$amount", Kind.CARD, "GOLD CARD")
+            }
         }
 
         /** What is done on a day, and what of it is written down. */
@@ -168,7 +207,7 @@ class StatementMonthsTest {
                 entries = lines.map {
                     FileEntry(
                         line = it.number, time = moment(it.day), kind = if (it.change.signum() > 0) EntryKind.INCOME else EntryKind.EXPENSE,
-                        amount = it.change.abs(), wallet = account, description = "LINE ${it.number}"
+                        amount = it.change.abs(), wallet = account, description = it.text
                     )
                 },
                 unreadable = emptyList(), unreadableCount = 0, balances = emptyMap(), unknownTypes = emptyList()
@@ -193,6 +232,9 @@ class StatementMonthsTest {
                 val target = when (movement.kind) {
                     Kind.PLANNED -> suggestion.also {
                         assertWithMessage("$name, day ${movement.day}: ${movement.change}").that(it).isInstanceOf(LineTarget.Planned::class.java)
+                    }
+                    Kind.CARD -> suggestion.also {
+                        assertWithMessage("$name, day ${movement.day}: card ${movement.change}").that(it).isEqualTo(LineTarget.Transfer("card"))
                     }
                     Kind.TRANSFER -> suggestion as? LineTarget.OtherHalf ?: LineTarget.Transfer("savings")
                     else -> LineTarget.Category("expense_other")
