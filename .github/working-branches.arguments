@@ -1,0 +1,13 @@
+testDebugUnitTest
+--tests
+*BackupNeverFailsTest
+--tests
+*NamesInTextsTest
+--tests
+*HiddenAmountsTest
+--tests
+*LongUseTest
+-PlongUse=60x120
+-PlongUse.first=2000
+lintDebug
+--continue

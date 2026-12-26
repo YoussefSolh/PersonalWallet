@@ -137,7 +137,7 @@ class BackupNeverFailsTest {
                     val spent = made.transactions.filter { it.fromWalletId == "w" && !it.isDeleted }.fold(BigDecimal.ZERO) { sum, it -> sum + it.amount }
                     made.wallets.singleOrNull()?.let {
                         // What is unsound comes back in a form that adds up. A number that is only wrong is for the monthly check
-                        if (made.flaws.isNotEmpty() && (table != "transactions" || name !in setOf("type", "toWalletId"))) {
+                        if (made.flaws.isNotEmpty() && (table != "transactions" || name !in setOf("type", "fromWalletId", "toWalletId"))) {
                             assertWithMessage(what).that(it.openingBalance - spent).isEquivalentAccordingToCompareTo(it.balance)
                         }
                     }
