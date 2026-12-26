@@ -107,6 +107,8 @@ fine, but it should be made on purpose.
 - **A friend pays back** as with any debt: less leaves the rest open, and more than is open is refused.
 - **Changing the expense changes the debts**, also when somebody has paid back already, as long as the new part is not less than that.
   Otherwise the payment has to be deleted first: the app can't know what became of that money, and never changes a payment.
+- **Whoever is taken out of a bill leaves a deleted debt behind** for 30 days, which nobody sees. The photos of the debt hang on it, so that
+  undoing brings them back too. After that they go, and their files.
 - **Deleting the expense deletes its debts**, and undoing brings all of it back, for 30 days. There is a question before it only when something was paid back,
   because those payments go too.
 - **Deleting such a debt doesn't delete money that was spent.** What is still open goes to whoever has paid: a friend's
