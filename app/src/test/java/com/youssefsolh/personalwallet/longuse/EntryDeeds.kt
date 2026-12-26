@@ -43,7 +43,10 @@ private fun Person.anyDebitCard(books: Books, wallet: Books.Row): String? = book
 
 /** The same once more today, with its parts and tags. */
 suspend fun Person.repeatEntry() {
-    fun Books.repeatable() = entries.filter { it["type"] != "TRANSFER" && !isFee(it) && it.text("categoryId") !in SystemCategories.ids }
+    // What somebody else has paid was in no wallet, and the form asks for one
+    fun Books.repeatable() = entries.filter {
+        it["type"] != "TRANSFER" && !isFee(it) && it.text("categoryId") !in SystemCategories.ids && (it["fromWalletId"] ?: it["toWalletId"]) != null
+    }
     val row = pickOrMake({ books().repeatable() }) { write(TransactionType.EXPENSE) } ?: return
     val books = books()
     val earlier = app.transactions.getTransactionById(row.text("id"))!!

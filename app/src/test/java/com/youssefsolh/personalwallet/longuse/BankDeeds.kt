@@ -91,7 +91,10 @@ suspend fun Person.deleteForGood() {
     expect { app.recentlyDeleted.deleteForGood(ids) }
     val after = books()
     before.requireSame(after, "Deleting for good")
-    val fees = page.entries.filter { it.id in ids }.mapNotNull { it.fee?.id }
+    // Deleted at the same moment as its transfer, also where the page can't offer it any more because its wallet is gone
+    val rows = before.mine("transactions").associateBy { it["id"] }
+    val fees = rows.values.filter { before.isFee(it) && it.isSet("isDeleted") && it["relatedTransactionId"] in ids && rows[it["relatedTransactionId"]]?.get("updatedAt") == it["updatedAt"] }
+        .map { it["id"] }
     val ofBills = ids.flatMap(before::deletedWithBill).toSet()
     assertThat(after.all("transactions").map { it["id"] })
         .containsExactlyElementsIn(before.all("transactions").map { it["id"] } - ids - fees.toSet() - ofBills)
