@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The list of groups, and the part of the Planning tab -->
+    <string name="circles_title">Ahorro en grupo</string>
+    <string name="circles_empty_title">Aún no hay ningún grupo de ahorro</string>
+    <string name="circles_empty_message">Todos aportan la misma cantidad y cada vez una persona recibe todo, hasta que a todos les haya tocado.</string>
+    <string name="circles_load_failed">No se pudieron cargar tus grupos de ahorro.</string>
+    <string name="circles_show_ended">Mostrar grupos terminados</string>
+    <string name="circles_hide_ended">Ocultar grupos terminados</string>
+    <string name="circle_add">Agregar grupo</string>
+    <string name="circle_edit">Editar grupo</string>
+    <string name="circle_load_failed">No se pudo cargar este grupo.</string>
+    <string name="circle_save_failed">No se pudo guardar el grupo.</string>
+    <string name="error_circle_not_found">Este grupo ya no existe.</string>
+
+    <!-- How a group stands. %1$s and %2$s are numbers, dates or amounts -->
+    <string name="circle_round">Ronda %1$s de %2$s</string>
+    <string name="circle_round_short">Ronda %1$s</string>
+    <string name="circle_starts">Empieza el %1$s</string>
+    <string name="circle_ended">Terminado</string>
+    <string name="circle_stopped">Se detuvo el %1$s</string>
+    <string name="circle_each">%1$s por parte entera</string>
+    <string name="circle_my_turn">Tu turno: ronda %1$s, el %2$s</string>
+    <string name="circle_turn_not_decided">Tu turno aún no está decidido.</string>
+    <string name="circle_you_get">Recibirás %1$s</string>
+    <string name="circle_comes_back">Has aportado %1$s más de lo que recibiste. Ese dinero vuelve a ti.</string>
+    <string name="circle_still_owed">Recibiste %1$s más de lo que has aportado. Todavía tienes que aportarlo.</string>
+    <string name="circle_even">Has aportado lo mismo que recibiste.</string>
+    <string name="circle_open_back">Queda pendiente: has aportado %1$s más de lo que recibiste.</string>
+    <string name="circle_open_owed">Queda pendiente: recibiste %1$s más de lo que has aportado.</string>
+    <string name="circle_given_up_back">Cerrado. No recuperaste %1$s.</string>
+    <string name="circle_given_up_owed">Cerrado. No aportaste %1$s.</string>
+
+    <!-- What is due, and the buttons for it -->
+    <string name="circle_to_pay">Por aportar: %1$s</string>
+    <string name="circle_to_get">Recibes: %1$s</string>
+    <string name="circle_list_open">No todos han pagado: faltan %1$s</string>
+    <string name="circle_paid">Ya aporté</string>
+    <string name="circle_got">Recibí el dinero</string>
+    <string name="circle_payment_hint">Pendiente: %1$s</string>
+    <string name="circle_too_much">No quedan pendientes más de %1$s.</string>
+    <string name="circle_nothing_open">Aquí no queda nada por anotar.</string>
+    <string name="circle_kept_back_title">Me descontaron mi aporte de esta ronda</string>
+    <string name="circle_kept_back_text">Entonces se anotan %1$s como aportados.</string>
+    <string name="circle_no_expense">En tus informes esto no cuenta como gasto ni como ingreso.</string>
+    <string name="circle_payment_failed">No se pudo registrar el pago.</string>
+    <string name="circle_paid_notice">Pago registrado</string>
+    <string name="circle_got_notice">Dinero recibido registrado</string>
+    <string name="circle_history_paid">Aportado</string>
+    <string name="circle_history_got">Recibido</string>
+    <string name="circle_my_payments">Tus pagos</string>
+    <string name="circle_take_back">Quitar el registro</string>
+    <string name="circle_take_back_title">¿Quitar este pago?</string>
+    <string name="circle_take_back_message">Volverá a contar como pendiente.</string>
+    <string name="circle_take_back_wallet">Volverá a contar como pendiente, y tu billetera quedará como si no se hubiera hecho.</string>
+    <string name="circle_taken_back">Pago quitado</string>
+
+    <!-- The list of the one who keeps it for all -->
+    <string name="circle_list_title">Quién ha pagado</string>
+    <string name="circle_gets">Recibe el dinero: %1$s</string>
+    <string name="circle_gets_nobody">Nadie tiene este turno todavía.</string>
+    <string name="circle_hand_over">Marcar como entregado</string>
+    <string name="circle_handed_over">Entregado el %1$s</string>
+    <string name="circle_handed_over_notice">Entrega registrada</string>
+    <string name="circle_has_paid">Ya pagó</string>
+    <string name="circle_all_others_paid">Todos los demás ya pagaron</string>
+    <string name="circle_paid_on">Pagado el %1$s</string>
+    <string name="circle_not_paid">Falta pagar: %1$s</string>
+    <string name="circle_correct_title">Cómo se pagó</string>
+    <string name="circle_method_none">Sin anotar</string>
+    <string name="circle_method_cash">Efectivo</string>
+    <string name="circle_method_transfer">Transferencia</string>
+    <string name="cd_circle_round_before">Ronda anterior</string>
+    <string name="cd_circle_round_after">Ronda siguiente</string>
+    <string name="circle_send_list">Enviar la lista</string>
+    <string name="circle_me">Yo</string>
+    <string name="circle_half_of">%1$s (media parte)</string>
+
+    <!-- The message of the organiser. It speaks of nobody as "you" or "I", because the whole group reads it -->
+    <string name="circle_message_organiser">Organización</string>
+    <string name="circle_message_share">Parte entera: %1$s</string>
+    <string name="circle_message_open">Falta pagar:</string>
+    <string name="circle_message_paid">Pagado:</string>
+    <string name="circle_all_paid">Todos han pagado.</string>
+
+    <!-- Turns -->
+    <string name="circle_turns">Orden de los turnos</string>
+    <string name="circle_my_turns">Tu turno</string>
+    <string name="circle_turn_label">Turno</string>
+    <string name="circle_turn_on">%1$s: %2$s</string>
+    <string name="circle_turn_open">Sin decidir</string>
+    <string name="circle_change_turn">Cambiar turno</string>
+    <string name="circle_change_title">Nuevo turno para: %1$s</string>
+    <string name="circle_exchange_with">A cambio con: %1$s</string>
+    <string name="circle_turn_changed">Turno cambiado</string>
+    <string name="circle_move_failed">No se pudo cambiar el turno.</string>
+
+    <!-- When a group stops early, and deleting it -->
+    <string name="circle_stop">El grupo se detuvo</string>
+    <string name="circle_stop_title">¿Se detuvo el grupo?</string>
+    <string name="circle_stop_message">La app ya no pedirá más pagos. Lo pendiente seguirá pendiente hasta que lo registres como pagado o lo cierres.</string>
+    <string name="circle_stop_confirm">Se detuvo</string>
+    <string name="circle_stopped_notice">Grupo detenido</string>
+    <string name="circle_go_on">El grupo continúa</string>
+    <string name="circle_settle">No habrá más pagos</string>
+    <string name="circle_settle_back">Los %1$s que aportaste ya no contarán como dinero que recuperarás. No se registran como gasto.</string>
+    <string name="circle_settle_owed">Los %1$s que recibiste ya no contarán como dinero que debes. No se registran como ingreso.</string>
+    <string name="circle_settle_confirm">Cerrar</string>
+    <string name="circle_settled_notice">Cerrado</string>
+    <string name="circle_unsettle">Volver a contarlo</string>
+    <string name="circle_delete">Eliminar grupo</string>
+    <string name="circle_delete_title">¿Eliminar este grupo?</string>
+    <string name="circle_delete_message">Se eliminarán el grupo y sus pagos, y los saldos de las billeteras que se usaron quedarán como si el grupo no hubiera existido. Si el grupo ya terminó, puedes simplemente dejarlo.</string>
+    <string name="circle_delete_failed">No se pudo eliminar el grupo.</string>
+
+    <!-- The form -->
+    <string name="circle_name_label">Nombre</string>
+    <string name="circle_name_hint">Familia, colegas</string>
+    <string name="circle_amount_label">Cantidad por ronda</string>
+    <string name="circle_amount_hint">Lo que aporta una parte entera</string>
+    <string name="circle_amount_locked">No se puede cambiar porque ya se pagó algo.</string>
+    <string name="circle_wallet_label">Billetera con la que pagas</string>
+    <string name="circle_start_label">Día de la primera ronda</string>
+    <string name="circle_past_title">Todo lo anterior a hoy está saldado</string>
+    <string name="circle_past_text">Las rondas anteriores cuentan como pagadas. Tus billeteras no cambian.</string>
+    <string name="circle_rounds_label">Número de rondas</string>
+    <string name="circle_rounds_hint">Tantas como partes enteras haya</string>
+    <string name="circle_organiser_title">Yo llevo la lista de todos</string>
+    <string name="circle_organiser_text">Así puedes anotar quién ha pagado y quién recibe el dinero.</string>
+    <string name="circle_shares">Partes</string>
+    <string name="circle_my_shares">Tus partes</string>
+    <string name="circle_whole">Parte entera</string>
+    <string name="circle_half">Media parte</string>
+    <string name="circle_add_person">Agregar persona</string>
+    <string name="circle_add_me">Agregarte a ti</string>
+    <string name="circle_add_my_share">Otra parte para ti</string>
+    <string name="circle_my_name_label">Tu nombre en la lista</string>
+    <string name="cd_circle_remove_share">Quitar parte: %1$s</string>
+    <string name="circle_note_label">Nota (opcional)</string>
+    <string name="error_circle_name">Ponle un nombre al grupo.</string>
+    <string name="error_circle_half">Esta cantidad no se puede dividir en dos mitades.</string>
+    <string name="error_circle_rounds">Ingresa un número del %1$s al %2$s.</string>
+    <string name="error_circle_rounds_paid">La ronda %1$s ya tiene pagos.</string>
+    <string name="error_circle_no_share">Agrega al menos una parte.</string>
+    <string name="error_circle_unnamed">Falta el nombre de alguien en la lista.</string>
+    <string name="error_circle_too_many">Hay más partes que rondas.</string>
+    <string name="error_circle_place">Un turno tiene más de una parte entera, o hay un turno después de la última ronda.</string>
+
+    <!-- Notifications and the bell. %1$s is the name of the group, %2$s an amount -->
+    <string name="notify_circle_pay">%1$s: aportar %2$s</string>
+    <string name="notify_circle_got">%1$s: te toca recibir %2$s</string>
+    <string name="notify_circle_list">%1$s: faltan por pagar %2$s</string>
+    <string name="notify_locked_circle">Hay algo pendiente en un grupo de ahorro</string>
+</resources>

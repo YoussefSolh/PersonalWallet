@@ -17,6 +17,7 @@ import com.youssefsolh.personalwallet.presentation.amounts.withSpokenAmounts
 import com.youssefsolh.personalwallet.presentation.alerts.cardDueText
 import com.youssefsolh.personalwallet.presentation.alerts.cardHints
 import com.youssefsolh.personalwallet.presentation.cards.PayCardRoute
+import com.youssefsolh.personalwallet.presentation.circles.titleOf
 import com.youssefsolh.personalwallet.presentation.navigation.OpenScreenActivity
 import com.youssefsolh.personalwallet.presentation.navigation.OutsideScreen
 import com.youssefsolh.personalwallet.presentation.planning.dueText
@@ -76,6 +77,17 @@ class ReminderNotifications(
         return builder(ReminderKind.DEBTS, title, due(reminder.date, reminder.daysLeft), hidden = R.string.notify_locked_debt)
             .setContentIntent(open(OutsideScreen.DEBT, debt.id))
     }
+
+    /** It goes with the bills. Nothing is written down from it: the form asks for the wallet and the amount. */
+    fun circle(reminder: Reminder.Circle, amount: String): NotificationCompat.Builder {
+        val id = reminder.book.circle.id
+        val title = titleOf(reminder.book, reminder.news, amount).asString(localized, drawnIcons)
+        return builder(ReminderKind.BILLS, title, due(reminder.date, reminder.daysLeft), hidden = R.string.notify_locked_circle)
+            .setContentIntent(open(OutsideScreen.CIRCLE, id))
+    }
+
+    fun lockedCircles(): NotificationCompat.Builder =
+        locked(ReminderKind.BILLS, R.string.notify_locked_circle).setContentIntent(open(OutsideScreen.CIRCLES))
 
     fun card(reminder: Reminder.CardBill, amount: String): NotificationCompat.Builder {
         val due = cardDueText(reminder, locale).asString(localized, drawnIcons)

@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The list of groups, and the part of the Planning tab -->
+    <string name="circles_title">Menabung bersama</string>
+    <string name="circles_empty_title">Belum ada kelompok tabungan</string>
+    <string name="circles_empty_message">Semua orang menyetor jumlah yang sama, dan setiap kali satu orang menerima seluruhnya, sampai semua mendapat giliran.</string>
+    <string name="circles_load_failed">Tidak dapat memuat kelompok tabungan Anda.</string>
+    <string name="circles_show_ended">Tampilkan kelompok yang sudah selesai</string>
+    <string name="circles_hide_ended">Sembunyikan kelompok yang sudah selesai</string>
+    <string name="circle_add">Tambah kelompok</string>
+    <string name="circle_edit">Edit kelompok</string>
+    <string name="circle_load_failed">Tidak dapat memuat kelompok ini.</string>
+    <string name="circle_save_failed">Tidak dapat menyimpan kelompok.</string>
+    <string name="error_circle_not_found">Kelompok ini sudah tidak ada.</string>
+
+    <!-- How a group stands. %1$s and %2$s are numbers, dates or amounts -->
+    <string name="circle_round">Putaran %1$s dari %2$s</string>
+    <string name="circle_round_short">Putaran %1$s</string>
+    <string name="circle_starts">Mulai %1$s</string>
+    <string name="circle_ended">Selesai</string>
+    <string name="circle_stopped">Berhenti pada %1$s</string>
+    <string name="circle_each">%1$s untuk satu bagian penuh</string>
+    <string name="circle_my_turn">Giliran Anda: putaran %1$s, pada %2$s</string>
+    <string name="circle_turn_not_decided">Giliran Anda belum ditentukan.</string>
+    <string name="circle_you_get">Anda akan menerima %1$s</string>
+    <string name="circle_comes_back">Anda sudah menyetor %1$s lebih banyak daripada yang diterima. Uang itu akan kembali kepada Anda.</string>
+    <string name="circle_still_owed">Anda menerima %1$s lebih banyak daripada yang sudah disetor. Jumlah itu masih harus Anda setor.</string>
+    <string name="circle_even">Setoran Anda sama dengan yang Anda terima.</string>
+    <string name="circle_open_back">Belum selesai: Anda menyetor %1$s lebih banyak daripada yang diterima.</string>
+    <string name="circle_open_owed">Belum selesai: Anda menerima %1$s lebih banyak daripada yang disetor.</string>
+    <string name="circle_given_up_back">Sudah diselesaikan. %1$s tidak kembali kepada Anda.</string>
+    <string name="circle_given_up_owed">Sudah diselesaikan. %1$s tidak Anda setor.</string>
+
+    <!-- What is due, and the buttons for it -->
+    <string name="circle_to_pay">Perlu disetor: %1$s</string>
+    <string name="circle_to_get">Anda menerima: %1$s</string>
+    <string name="circle_list_open">Belum semua membayar: kurang %1$s</string>
+    <string name="circle_paid">Saya sudah menyetor</string>
+    <string name="circle_got">Saya sudah menerima uangnya</string>
+    <string name="circle_payment_hint">Sisa: %1$s</string>
+    <string name="circle_too_much">Sisanya tidak lebih dari %1$s.</string>
+    <string name="circle_nothing_open">Tidak ada lagi yang perlu dicatat di sini.</string>
+    <string name="circle_kept_back_title">Setoran saya untuk putaran ini sudah dipotong</string>
+    <string name="circle_kept_back_text">%1$s lalu dicatat sebagai sudah disetor.</string>
+    <string name="circle_no_expense">Di laporan Anda, ini bukan pengeluaran dan bukan pemasukan.</string>
+    <string name="circle_payment_failed">Tidak dapat mencatat pembayaran.</string>
+    <string name="circle_paid_notice">Pembayaran dicatat</string>
+    <string name="circle_got_notice">Uang yang diterima dicatat</string>
+    <string name="circle_history_paid">Disetor</string>
+    <string name="circle_history_got">Diterima</string>
+    <string name="circle_my_payments">Pembayaran Anda</string>
+    <string name="circle_take_back">Batalkan catatan</string>
+    <string name="circle_take_back_title">Batalkan pembayaran ini?</string>
+    <string name="circle_take_back_message">Pembayaran ini kembali dianggap belum selesai.</string>
+    <string name="circle_take_back_wallet">Pembayaran ini kembali dianggap belum selesai, dan saldo dompet Anda kembali seperti tanpa pembayaran ini.</string>
+    <string name="circle_taken_back">Pembayaran dibatalkan</string>
+
+    <!-- The list of the one who keeps it for all -->
+    <string name="circle_list_title">Siapa yang sudah membayar</string>
+    <string name="circle_gets">Penerima uang: %1$s</string>
+    <string name="circle_gets_nobody">Belum ada yang mendapat giliran ini.</string>
+    <string name="circle_hand_over">Tandai sudah diserahkan</string>
+    <string name="circle_handed_over">Diserahkan pada %1$s</string>
+    <string name="circle_handed_over_notice">Penyerahan dicatat</string>
+    <string name="circle_has_paid">Sudah bayar</string>
+    <string name="circle_all_others_paid">Semua yang lain sudah membayar</string>
+    <string name="circle_paid_on">Dibayar pada %1$s</string>
+    <string name="circle_not_paid">Belum dibayar: %1$s</string>
+    <string name="circle_correct_title">Cara pembayaran</string>
+    <string name="circle_method_none">Tidak dicatat</string>
+    <string name="circle_method_cash">Tunai</string>
+    <string name="circle_method_transfer">Transfer</string>
+    <string name="cd_circle_round_before">Putaran sebelumnya</string>
+    <string name="cd_circle_round_after">Putaran berikutnya</string>
+    <string name="circle_send_list">Kirim daftar</string>
+    <string name="circle_me">Saya</string>
+    <string name="circle_half_of">%1$s (setengah bagian)</string>
+
+    <!-- The message of the organiser. It speaks of nobody as "you" or "I", because the whole group reads it -->
+    <string name="circle_message_organiser">Pengelola</string>
+    <string name="circle_message_share">Satu bagian penuh: %1$s</string>
+    <string name="circle_message_open">Belum membayar:</string>
+    <string name="circle_message_paid">Sudah membayar:</string>
+    <string name="circle_all_paid">Semua sudah membayar.</string>
+
+    <!-- Turns -->
+    <string name="circle_turns">Urutan giliran</string>
+    <string name="circle_my_turns">Giliran Anda</string>
+    <string name="circle_turn_label">Giliran</string>
+    <string name="circle_turn_on">%1$s: %2$s</string>
+    <string name="circle_turn_open">Belum ditentukan</string>
+    <string name="circle_change_turn">Ubah giliran</string>
+    <string name="circle_change_title">Giliran baru untuk: %1$s</string>
+    <string name="circle_exchange_with">Bertukar dengan: %1$s</string>
+    <string name="circle_turn_changed">Giliran diubah</string>
+    <string name="circle_move_failed">Tidak dapat mengubah giliran.</string>
+
+    <!-- When a group stops early, and deleting it -->
+    <string name="circle_stop">Kelompok berhenti</string>
+    <string name="circle_stop_title">Apakah kelompok ini berhenti?</string>
+    <string name="circle_stop_message">Aplikasi tidak lagi meminta setoran. Yang belum selesai tetap terbuka sampai Anda mencatatnya sebagai dibayar atau menutupnya.</string>
+    <string name="circle_stop_confirm">Sudah berhenti</string>
+    <string name="circle_stopped_notice">Kelompok dihentikan</string>
+    <string name="circle_go_on">Kelompok berlanjut</string>
+    <string name="circle_settle">Tidak akan ada lagi</string>
+    <string name="circle_settle_back">%1$s yang sudah Anda setor tidak lagi dihitung sebagai uang yang akan kembali. Jumlah ini tidak dicatat sebagai pengeluaran.</string>
+    <string name="circle_settle_owed">%1$s yang Anda terima tidak lagi dihitung sebagai uang yang harus dibayar. Jumlah ini tidak dicatat sebagai pemasukan.</string>
+    <string name="circle_settle_confirm">Selesaikan</string>
+    <string name="circle_settled_notice">Sudah diselesaikan</string>
+    <string name="circle_unsettle">Hitung lagi</string>
+    <string name="circle_delete">Hapus kelompok</string>
+    <string name="circle_delete_title">Hapus kelompok ini?</string>
+    <string name="circle_delete_message">Kelompok ini dan pembayarannya akan dihapus, dan saldo dompet terkait kembali seperti tanpa kelompok ini. Kelompok yang sudah selesai boleh dibiarkan saja.</string>
+    <string name="circle_delete_failed">Tidak dapat menghapus kelompok.</string>
+
+    <!-- The form -->
+    <string name="circle_name_label">Nama</string>
+    <string name="circle_name_hint">Keluarga, rekan kerja</string>
+    <string name="circle_amount_label">Jumlah per putaran</string>
+    <string name="circle_amount_hint">Setoran untuk satu bagian penuh</string>
+    <string name="circle_amount_locked">Tidak dapat diubah karena sudah ada pembayaran.</string>
+    <string name="circle_wallet_label">Dompet untuk membayar</string>
+    <string name="circle_start_label">Hari putaran pertama</string>
+    <string name="circle_past_title">Semua sebelum hari ini sudah beres</string>
+    <string name="circle_past_text">Putaran sebelumnya dianggap sudah dibayar. Dompet Anda tidak berubah.</string>
+    <string name="circle_rounds_label">Jumlah putaran</string>
+    <string name="circle_rounds_hint">Sebanyak bagian penuh yang ada</string>
+    <string name="circle_organiser_title">Saya memegang daftar untuk semua</string>
+    <string name="circle_organiser_text">Anda bisa mencatat siapa yang sudah membayar dan siapa yang menerima uang.</string>
+    <string name="circle_shares">Bagian</string>
+    <string name="circle_my_shares">Bagian Anda</string>
+    <string name="circle_whole">Bagian penuh</string>
+    <string name="circle_half">Setengah bagian</string>
+    <string name="circle_add_person">Tambah orang</string>
+    <string name="circle_add_me">Tambahkan diri Anda</string>
+    <string name="circle_add_my_share">Satu bagian lagi untuk Anda</string>
+    <string name="circle_my_name_label">Nama Anda dalam daftar</string>
+    <string name="cd_circle_remove_share">Hapus bagian: %1$s</string>
+    <string name="circle_note_label">Catatan (opsional)</string>
+    <string name="error_circle_name">Beri nama kelompok ini.</string>
+    <string name="error_circle_half">Jumlah ini tidak dapat dibagi dua sama besar.</string>
+    <string name="error_circle_rounds">Masukkan angka dari %1$s sampai %2$s.</string>
+    <string name="error_circle_rounds_paid">Putaran %1$s sudah memiliki pembayaran.</string>
+    <string name="error_circle_no_share">Tambahkan setidaknya satu bagian.</string>
+    <string name="error_circle_unnamed">Ada orang dalam daftar yang belum diberi nama.</string>
+    <string name="error_circle_too_many">Jumlah bagian lebih banyak daripada putaran.</string>
+    <string name="error_circle_place">Ada giliran dengan lebih dari satu bagian penuh, atau giliran setelah putaran terakhir.</string>
+
+    <!-- Notifications and the bell. %1$s is the name of the group, %2$s an amount -->
+    <string name="notify_circle_pay">%1$s: setor %2$s</string>
+    <string name="notify_circle_got">%1$s: giliran Anda menerima %2$s</string>
+    <string name="notify_circle_list">%1$s: %2$s belum dibayar</string>
+    <string name="notify_locked_circle">Ada yang jatuh tempo di kelompok tabungan</string>
+</resources>

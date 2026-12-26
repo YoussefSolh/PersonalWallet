@@ -28,6 +28,8 @@ import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.local.HiddenAmountsStore
 import com.youssefsolh.personalwallet.data.local.UserPreferences
+import com.youssefsolh.personalwallet.domain.circles.CircleBook
+import com.youssefsolh.personalwallet.domain.circles.CircleNews
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.DebtPayment
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
@@ -35,6 +37,7 @@ import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.Reminder
+import com.youssefsolh.personalwallet.domain.model.SavingsCircle
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
@@ -528,6 +531,28 @@ class ReminderNotifierTest {
             "You owe Ben €67.70" to "Due tomorrow"
         )
         assertThat(shown().map { it.contentIntent.opens() }).containsExactly("DEBT d1", "DEBT d2")
+    }
+
+    private fun circle(kind: CircleNews.Kind, amount: String) = Reminder.Circle(
+        CircleBook(SavingsCircle("c1", "Family", "EUR", BigDecimal("100"), RecurrenceFrequency.MONTHLY, startDay = 20_527, rounds = 10)),
+        CircleNews(kind, round = 1, day = 20_527, amount = BigDecimal(amount)),
+        daysLeft = 0
+    )
+
+    @Test
+    fun `a savings circle says what to do, and names nothing while app lock is on`() = runBlocking<Unit> {
+        val both = listOf(circle(CircleNews.Kind.PAY_IN, "100"), circle(CircleNews.Kind.GET_POT, "1000"))
+        notifier.show(both)
+        assertThat(shown().map { it.title() })
+            .containsExactly("Family: pay in €100.00", "Family: it is your turn to get €1,000.00")
+        assertThat(shown().map { it.contentIntent.opens() }.distinct()).containsExactly("CIRCLE c1")
+        assertThat(shown().all { it.actions.isNullOrEmpty() }).isTrue()
+
+        notifier.coverNames()
+        val covered = shown().single()
+        assertThat(covered.title()).isEqualTo("Something is due in a savings group")
+        assertThat(covered.contentIntent.opens()).isEqualTo("CIRCLES")
+        assertThat(everythingIn(covered)).doesNotContain("Family")
     }
 
     @Test

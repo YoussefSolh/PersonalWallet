@@ -5,8 +5,10 @@ import com.youssefsolh.personalwallet.domain.model.AlertKind
 import com.youssefsolh.personalwallet.domain.model.CardReminderPlan
 import com.youssefsolh.personalwallet.domain.model.NewBill
 import com.youssefsolh.personalwallet.testutil.FakeAlertStore
+import com.youssefsolh.personalwallet.testutil.FakeCircles
 import com.youssefsolh.personalwallet.testutil.FakeReminderStore
 import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.domain.model.CircleMember
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.DebtPayment
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
@@ -14,6 +16,7 @@ import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.Reminder
 import com.youssefsolh.personalwallet.domain.model.ReminderSettings
+import com.youssefsolh.personalwallet.domain.model.SavingsCircle
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.WalletKind
@@ -39,9 +42,10 @@ class GetRemindersUseCaseTest {
         ObserveCardUseCase(store.walletRepository, store.transactionRepository, store.recurringRepository, mockk()),
         store.transactionRepository, settings, alerts
     )
+    private val circles = FakeCircles()
     private val getReminders = GetRemindersUseCase(
         store.recurringRepository, store.personDebtRepository,
-        cardReminders
+        cardReminders, circles
     )
     private val wasAnythingEntered = WasAnythingEnteredUseCase(store.transactionRepository, store.recurringRepository)
 
@@ -73,6 +77,7 @@ class GetRemindersUseCaseTest {
         when (it) {
             is Reminder.Bill -> "${it.rule.id} ${it.index} ${it.daysLeft}"
             is Reminder.Debt -> "${it.debt.debt.id} ${it.daysLeft}"
+            is Reminder.Circle -> "${it.news.kind} ${it.news.round} ${it.daysLeft}"
             is Reminder.CardBill -> "${it.card.id} ${it.amount.toPlainString()} ${it.daysLeft}"
         }
     }
@@ -425,5 +430,17 @@ class GetRemindersUseCaseTest {
         bill("power", "2026-03-15T18:00") { copy(nextIndex = 1) }
         entry("power", "2026-03-15T18:00", typed = "2026-03-15T09:00")
         assertThat(wasAnythingEntered(time.at("2026-03-15T20:00")).getOrThrow()).isTrue()
+    }
+
+    @Test
+    fun `savings circles go with the bills`() = runTest {
+        val start = LocalDays.number(time.at("2026-03-10"))
+        circles.insert(
+            SavingsCircle("c", "Family", "USD", BigDecimal.TEN, RecurrenceFrequency.MONTHLY, start, rounds = 3),
+            listOf(CircleMember("me", "c", "", isMe = true, place = 1))
+        )
+        assertThat(reminders("2026-03-09T09:00", "2026-03-08")).isEmpty()
+        assertThat(reminders("2026-03-10T09:00", "2026-03-09")).containsExactly("PAY_IN 1 0", "GET_POT 1 0")
+        assertThat(reminders("2026-03-10T09:00", "2026-03-09", ReminderSettings(bills = false))).isEmpty()
     }
 }

@@ -108,6 +108,41 @@ fine, but it should be made on purpose.
 - **Only the user closes a goal**, not the day it is reached. Finishing and deleting ask where the
   money goes. A finished goal keeps its history, and its recurring transfers are paused.
 
+## Savings circles
+
+- **Money that is paid in is still the user's, and so nothing is spent or earned.** A transaction of a circle has a category
+  that reports and budgets leave out, as with debts. Before the turn it is money that comes back, after it money that is
+  still owed: what was paid in less what was got (`CircleBook.worth`). Together with the wallets that sum never changes,
+  whatever is paid in or handed over. The total on Home counts the wallets alone, as with debts.
+- **The balance of a wallet is its history here too.** What goes through a wallet is an ordinary transaction there, and it is
+  changed and deleted only from its circle. Deleting the circle takes all of them out again, and "Undo" puts them back.
+- **Only the user's own money goes through wallets.** An organiser holds the money of the others for a day or two, but it is
+  not theirs. The list notes that somebody has paid, when, and if wanted whether in cash or by transfer.
+- **One row is one share.** Two shares are two of them, with a turn each, and two halves have one turn together. Half a share
+  pays half and gets half. An amount that can't be halved in its currency is refused, so that nobody loses a rounded cent.
+- **The days are counted from the first one**, so the 31st comes back after a shorter month. Moving the first day moves all
+  rounds; the days on which something was paid stay.
+- **Turns can be exchanged until the money of one of them was handed over.** A whole share changes with everybody who has
+  the other turn, half a share only with a half. A turn may be open, because groups often draw the order later. Whoever
+  keeps only their own payments knows nothing of the others, so there only the turns before today are gone.
+- **Once something was paid the amount, the currency and how often it is paid stay.** Otherwise what is paid would no longer
+  fit. Rounds and people can still be added.
+- **A circle that began earlier can start up to date**: earlier rounds count as paid without a wallet, because its balance
+  has them in it already.
+- **"My payment was taken off"** writes down both the whole pot and the payment, so that the list is right and the wallet
+  gets what really arrived.
+- **A group that stops early leaves open what is open.** It keeps its worth, what is paid later is written down, and only
+  "Nothing more will come" makes it zero. That is not recorded as spending: the app can't know what the user thinks of it.
+- **Reminders go with the bills**, with their switch and their days in advance: a payment on its day and once more on the day
+  after, the turn on its day, and for whoever keeps the list, on the day after, that somebody has not paid. A notification
+  books nothing, because the form asks for the wallet.
+- **What others have not handed over yet is not counted in the forecast** once its day has passed: nobody knows when it comes.
+  Late payments of the user are, today.
+- **The message for the group** says neither "you" nor "I". It is shown before it is sent. The user stands in it with the name
+  that they have given themselves, or as the organiser.
+- **Elsewhere than in Arabic it is called saving in a group**, with one sentence that explains it, because most people who
+  read these languages do not know the custom by its name.
+
 ## Kinds of accounts
 
 - **The kind of a wallet decides which questions its form asks, and nothing about its money.** Every wallet, whatever its
