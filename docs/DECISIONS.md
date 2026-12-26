@@ -970,7 +970,7 @@ fine, but it should be made on purpose.
   named as one. As soon as two numbers could be it, or a thing costs more, or the change does not go with the cash,
   there is none. A number counts only with exactly the decimals of the currency.
 - **Only sums prove a total**: the things, a subtotal with tax or tip, or cash less change. The same number in two
-  places proves nothing, because then it may have been misread twice. What is not proven is offered with the request to check it.
+  places proves nothing, because then it may have been misread twice. 
 - **The rules are the same for all languages, and the words are data** (`domain/receipt/words`). A receipt can be
   from anywhere, so it is read with all languages at once, whatever the app speaks.
 - **A day that can be read in two ways is left out**: 3/4 where some people write the month first. So is one in the
@@ -979,14 +979,24 @@ fine, but it should be made on purpose.
   An address in a code is never opened. Refunds are left out. More countries follow when their specification has been checked.
 - **A photo only offers.** It is added for keeping, so what was found stands in one line below it, with one button. It never
   replaces what the user has typed, and only a new expense gets it. A text that was shared or pasted fills in what is proven, because
-  that is what it was shared for. Both can be undone as long as the form still has it.
+  that is what it was shared for, and offers the rest with the request to check it. Both can be undone as long as the form still has it.
 - **Pasting needs no place of its own**: three lines or more in the field for a sentence are a receipt.
 - **There is one door for other apps**, `ReceiveReceiptActivity`, and it takes a text only. Any app can use it with anything in
   it, so the text is cut to 20,000 signs, waits in memory until the app is unlocked, at most five minutes, and fills
   in a form that only the user can save. MainActivity still looks at nothing that comes with a request.
 - **The text of a receipt is kept nowhere**, not even in the route of the form, which Android would store.
-- **Reading is behind an interface** (`PictureReader`), which today finds QR codes only. Libraries that read printed text
-  send usage data, have no free licence, or would make the app half as large again.
+- **The app reads print by itself**, with two small networks of the Tesseract project and about 600 lines of Kotlin
+  (`data/receipts`). Libraries that read text send usage data, have no free licence, or would make the app half as large again.
+  The networks add about 0.6 MB. `scripts/make_receipt_networks.py` makes them from the originals, and a file with another
+  checksum counts as none.
+- **From a photo only a proven total is offered.** On 1,176 drawn receipts with a total, in letters that the rules had not been
+  tried with, 592 totals were proven and none of them was wrong. Without the proof there would have been 209 more, and a wrong one.
+  Nobody can tell which, so the field stays empty. For the same reason a digit that the network is not sure of is no digit.
+- **Latin letters, and Arabic with the digits 1, 2, 3.** The networks confuse ٠ to ٩, so a receipt with them stays empty. With other scripts
+  the reader notices that it can't read the words, and says nothing about the amount.
+- **It gives up after twenty seconds** or when the form is closed. The picture is looked at in half its size, unless the print is too small.
+- **One line in `gradle.properties` turns all of it off**, `app.readsReceipts`, the way in for other apps included. Another one,
+  `app.readsPrintedReceipts`, leaves out only the networks.
 
 ## App
 
