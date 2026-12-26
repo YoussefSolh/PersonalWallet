@@ -1,0 +1,12 @@
+testDebugUnitTest
+--tests
+*Circle*
+--tests
+*Reminder*
+--tests
+*Alert*
+--tests
+*NamesInTextsTest
+--tests
+*LongUseTest
+--continue

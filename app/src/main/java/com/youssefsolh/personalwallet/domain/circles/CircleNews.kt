@@ -16,6 +16,9 @@ data class CircleNews(
     val openShares: Int = 0
 ) {
     enum class Kind { PAY_IN, GET_POT, LIST }
+
+    /** Tells it from everything else that is said about any circle. */
+    fun idIn(circleId: String) = "$circleId/$kind/$round"
 }
 
 /**
@@ -45,13 +48,15 @@ private fun CircleBook.openList(today: Long): CircleNews? {
 
 /**
  * What to say in a notification for these [days], of which the last one is today: a payment on its day, [daysBefore] and once
- * more on the day after, the pot on its day, and the list of an organiser on the day after.
+ * more on the day after, the pot on its day, and the list of an organiser on the day after. Rounds are dealt with one after
+ * the other, as the dates of a bill are, so of each kind it is about the oldest one that is open.
  */
-fun CircleBook.toldOn(days: LongRange, daysBefore: Int): List<CircleNews> = newsOn(days.last, daysBefore).filter { news ->
-    when (news.kind) {
+fun CircleBook.toldOn(days: LongRange, daysBefore: Int): List<CircleNews> {
+    fun isTold(news: CircleNews) = when (news.kind) {
         CircleNews.Kind.PAY_IN ->
             news.day in days || news.day + 1 in days || daysBefore > 0 && news.day > days.last && news.day - daysBefore in days
         CircleNews.Kind.GET_POT -> news.day in days
         CircleNews.Kind.LIST -> news.day + 1 in days
     }
+    return newsOn(days.last, daysBefore).groupBy { it.kind }.values.filter { it.any(::isTold) }.map { news -> news.minBy { it.round } }
 }

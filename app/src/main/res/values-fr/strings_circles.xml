@@ -143,6 +143,7 @@
     <string name="error_circle_half">Ce montant ne se divise pas en deux moitiés.</string>
     <string name="error_circle_rounds">Saisissez un nombre de %1$s à %2$s.</string>
     <string name="error_circle_rounds_paid">Le tour %1$s a déjà des paiements.</string>
+    <string name="error_circle_rounds_handed">Quelqu\'un a déjà reçu l\'argent de %1$s tours.</string>
     <string name="error_circle_no_share">Ajoutez au moins une part.</string>
     <string name="error_circle_unnamed">Il manque un nom dans la liste.</string>
     <string name="error_circle_too_many">Il y a plus de parts que de tours.</string>

@@ -182,13 +182,15 @@ fine, but it should be made on purpose.
   the other turn, half a share only with a half. A turn may be open, because groups often draw the order later. Whoever
   keeps only their own payments knows nothing of the others, so there only the turns before today are gone.
 - **Once something was paid the amount, the currency and how often it is paid stay.** Otherwise what is paid would no longer
-  fit. Rounds and people can still be added.
+  fit. Rounds and people can still be added. There can't be fewer rounds than somebody has got the money for. A circle is only over
+  when nothing is open between the user and the group.
 - **A circle that began earlier can start up to date**: earlier rounds count as paid without a wallet, because its balance
   has them in it already.
 - **"My payment was taken off"** writes down both the whole pot and the payment, so that the list is right and the wallet
   gets what really arrived.
 - **A group that stops early leaves open what is open.** It keeps its worth, what is paid later is written down, and only
-  "Nothing more will be paid" makes it zero. That is not recorded as spending: the app can't know what the user thinks of it.
+  "Nothing more will be paid" makes it zero. Such a payment is written down for the rounds that are still missing, in their
+  order, so that it counts for them if the group goes on after all. That is not recorded as spending: the app can't know what the user thinks of it.
 - **Reminders go with the bills**, with their switch and their days in advance: a payment on its day and once more on the day
   after, the turn on its day, and for whoever keeps the list, on the day after, that somebody has not paid. A notification
   books nothing, because the form asks for the wallet.
