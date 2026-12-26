@@ -1,0 +1,6 @@
+testDebugUnitTest
+--tests
+*BankLayoutsTest
+--tests
+*ExportAndImportTest
+--continue
