@@ -37,6 +37,7 @@ import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -50,6 +51,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import java.math.BigDecimal
+import kotlin.coroutines.ContinuationInterceptor
 
 /** The list behind the bell, the plan of a card, and when the app asks for the permission. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -164,7 +166,23 @@ class AlertViewModelsTest {
         assertThat(list.mayAsk()).isFalse()
     }
 
-    private fun question() = FirstDueDayViewModel(walletRepository, settings, alerts, notifier)
+    private fun question() =
+        FirstDueDayViewModel(walletRepository, settings, alerts, notifier, dispatcher)
+
+    @Test
+    fun `looking for the first due day keeps off the main thread`() = runTest(dispatcher) {
+        val background = StandardTestDispatcher(testScheduler, name = "background")
+        var where: ContinuationInterceptor? = null
+        val watched = object : WalletRepository by walletRepository {
+            override suspend fun getAllWallets(): Flow<List<Wallet>> {
+                where = currentCoroutineContext()[ContinuationInterceptor]
+                return wallets
+            }
+        }
+        FirstDueDayViewModel(watched, settings, alerts, notifier, background)
+        advanceUntilIdle()
+        assertThat(where).isSameInstanceAs(background)
+    }
 
     @Test
     fun `the first due day is the moment to ask, and not the start of the app`() = runTest(dispatcher) {

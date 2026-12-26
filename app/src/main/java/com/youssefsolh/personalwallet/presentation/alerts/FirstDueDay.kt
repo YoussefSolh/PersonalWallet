@@ -14,9 +14,11 @@ import com.youssefsolh.personalwallet.domain.model.AlertKind
 import com.youssefsolh.personalwallet.domain.repository.AlertStore
 import com.youssefsolh.personalwallet.domain.repository.ReminderStore
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
+import com.youssefsolh.personalwallet.domain.util.Background
 import com.youssefsolh.personalwallet.domain.util.isCard
 import com.youssefsolh.personalwallet.presentation.planning.rememberNotificationPermission
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,14 +40,17 @@ class FirstDueDayViewModel @Inject constructor(
     private val walletRepository: WalletRepository,
     private val settings: ReminderStore,
     private val alerts: AlertStore,
-    private val notifier: ReminderNotifier
+    private val notifier: ReminderNotifier,
+    @Background private val background: CoroutineDispatcher
 ) : ViewModel() {
 
     private val _isToAsk = MutableStateFlow(false)
     val isToAsk: StateFlow<Boolean> = _isToAsk.asStateFlow()
 
     init {
-        viewModelScope.launch {
+        // It starts together with the app and may be the first to ask for the owner of the data, which is stored then. A
+        // change of the settings is made where it was asked for, and must not wait for the main thread
+        viewModelScope.launch(background) {
             // Null until it is known how it was when the app was opened: that is no reason to ask
             var hadOne: Boolean? = null
             flow { emitAll(walletRepository.getAllWallets()) }
