@@ -9,6 +9,7 @@ import com.youssefsolh.personalwallet.domain.importing.ImportFailure
 import com.youssefsolh.personalwallet.domain.importing.ImportRepository
 import com.youssefsolh.personalwallet.domain.importing.fold
 import com.youssefsolh.personalwallet.domain.importing.forEachChange
+import com.youssefsolh.personalwallet.domain.loans.paymentsInTwo
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.ListedTransaction
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
@@ -16,7 +17,6 @@ import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
-import com.youssefsolh.personalwallet.domain.model.isPaidByOthers
 import com.youssefsolh.personalwallet.domain.model.isTransferFee
 import com.youssefsolh.personalwallet.domain.model.userDescription
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
@@ -27,6 +27,8 @@ import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
+import com.youssefsolh.personalwallet.domain.sharing.asBankLines
+import com.youssefsolh.personalwallet.domain.sharing.isBillOfMine
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.DeleteTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ListTransactionsUseCase
@@ -120,11 +122,13 @@ class MatchStatementUseCase @Inject constructor(
         val end = LocalDays.end(lastDay + StatementMatcher.DAYS_AROUND)
 
         val rows = listTransactions(TransactionFilter(walletId = walletId, start = start, end = end)).first().rows
-        val own = rows.map { it.toOwnEntry(wallet) }
-        val togetherAtBank = groups.of(rows.map { it.item.transaction })
+        // A bill shared with friends is one row, and several transactions
+        val single = rows.flatMap { listOf(it) + it.sharing?.lentRows.orEmpty() }
+        val own = single.map { it.toOwnEntry(wallet) }
+        val togetherAtBank = groups.of(single.map { it.item.transaction })
         val sameCurrency = wallets.filter { it.id != walletId && it.currency == wallet.currency }.associateBy { it.id }
         val places = HashMap<String, Pair<Wallet, Long>>()
-        val ownIds = rows.mapTo(HashSet()) { it.id }
+        val ownIds = single.mapTo(HashSet()) { it.id }
         val elsewhere = ArrayList<OwnEntry>()
         for (entry in importRepository.getEntriesBetween(start, end)) {
             if (entry.id in ownIds) continue
@@ -175,7 +179,7 @@ class MatchStatementUseCase @Inject constructor(
         // What was sent in another currency arrived at a rate that the app has assumed
         isConverted = item.transaction.type == TransactionType.TRANSFER && item.isIncoming && item.transaction.originalCurrency != wallet.currency,
         isFixed = item.transaction.let {
-            it.parts.isNotEmpty() || it.isDebt || it.relatedTransactionId != null || it.categoryId in SystemCategories.ids - SystemCategories.plainTransferIds ||
+            it.parts.isNotEmpty() || it.sharedTotal != null || it.isDebt || it.relatedTransactionId != null || it.categoryId in SystemCategories.ids - SystemCategories.plainTransferIds ||
                 it.type == TransactionType.TRANSFER && !item.isIncoming
         }
     )
@@ -211,13 +215,9 @@ class BankGroups @Inject constructor(
         val ids = transactions.mapTo(HashSet()) { it.id }
         val groups = ArrayList<EntryGroup>()
         // Somebody has paid for all, and the friends owe their parts
-        for (expense in transactions) {
-            if (expense.sharedTotal == null || expense.isPaidByOthers) continue
-            groups += EntryGroup(listOf(expense.id) + debts.getOfExpense(expense.id).mapNotNull { it.debt.transactionId })
-        }
-        for (payment in loans.observeAll().first().flatMap { it.payments }) {
-            groups += EntryGroup(listOfNotNull(payment.transactionId, payment.interestTransactionId))
-        }
+        val bills = transactions.filter { it.isBillOfMine }
+        if (bills.isNotEmpty()) transactions.asBankLines(bills.flatMap { debts.getOfExpense(it.id) }).mapTo(groups) { EntryGroup(it.ids) }
+        loans.observeAll().first().paymentsInTwo().mapTo(groups) { EntryGroup(listOf(it.transactionId, it.interestTransactionId)) }
         transactions.filter { it.isTransferFee }.mapTo(groups) { fee ->
             // Some banks take it with the transfer, and others in a line of its own
             EntryGroup(listOf(checkNotNull(fee.relatedTransactionId), fee.id), mayBeApart = true)
