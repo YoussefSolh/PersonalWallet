@@ -13,6 +13,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionAmount
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.isPaidByOthers
 import com.youssefsolh.personalwallet.domain.model.isSplit
 import com.youssefsolh.personalwallet.domain.model.isTransferFee
 import com.youssefsolh.personalwallet.domain.model.shares
@@ -84,7 +85,7 @@ class WritePdfReportUseCase @Inject constructor(
             previous = getComparison(start, end, choice.unit, now, choice.walletIds).getOrNull(),
             wallets = walletsIn(choice, shown, inPeriod, later, names),
             chosenNames = if (choice.walletIds == null) emptyList() else shown.map { names.ofWallet(it.id) },
-            transactionCount = inPeriod.count { choice.isAbout(it.fromWalletId) || choice.isAbout(it.toWalletId) }
+            transactionCount = inPeriod.count { choice.isAbout(it.fromWalletId, it.toWalletId) }
         )
     }
 
@@ -130,7 +131,7 @@ class WritePdfReportUseCase @Inject constructor(
         do {
             currentCoroutineContext().ensureActive()
             val page = exportRepository.getTransactions(choice.period.start, last, PAGE)
-            val shown = page.filter { it.timestamp <= choice.period.end && (choice.isAbout(it.fromWalletId) || choice.isAbout(it.toWalletId)) }
+            val shown = page.filter { it.timestamp <= choice.period.end && choice.isAbout(it.fromWalletId, it.toWalletId) }
             if (shown.isNotEmpty()) target.add(shown.map { names.rowOf(it, choice) })
             done += shown.size
             onStep(done.toFloat() / count.coerceAtLeast(1))
@@ -172,6 +173,13 @@ class WritePdfReportUseCase @Inject constructor(
 
         /** Only in the wallets the report is about: the others are nobody's business. */
         private fun changesOf(transaction: Transaction, choice: PdfChoice): List<PdfChange> =
+            if (transaction.isPaidByOthers) {
+                listOf(PdfChange(wallet = "", transaction.amount.negate(), unitOf(transaction.originalCurrency)))
+            } else {
+                changesOfWallets(transaction, choice)
+            }
+
+        private fun changesOfWallets(transaction: Transaction, choice: PdfChoice): List<PdfChange> =
             // The order is that of the money: first where it left, then where it arrived
             listOf(transaction).changesByWallet().filterKeys(choice::isAbout).map { (walletId, change) ->
                 PdfChange(ofWallet(walletId), change, unitOf(currencyOf(transaction, walletId)))
@@ -191,4 +199,7 @@ class WritePdfReportUseCase @Inject constructor(
 }
 
 /** Whether the report has anything to do with this wallet. */
-private fun PdfChoice.isAbout(walletId: String?): Boolean = walletId != null && (walletIds == null || walletId in walletIds)
+private fun PdfChoice.isAbout(walletId: String): Boolean = walletIds == null || walletId in walletIds
+
+/** The same for a transaction. One that somebody else has paid is in no wallet, and only a report about everything has it. */
+private fun PdfChoice.isAbout(from: String?, to: String?): Boolean = walletIds == null || listOfNotNull(from, to).any { it in walletIds }
