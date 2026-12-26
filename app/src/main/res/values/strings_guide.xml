@@ -117,10 +117,10 @@
     <string name="manual_planning_3">For a holiday or a new phone, add a savings goal and put money aside for it whenever you can.</string>
     <string name="manual_planning_4">“%1$s” on Home shows what you can still spend after bills and budgets.</string>
     <string name="manual_planning_5">“%2$s” in “%1$s” shows how your balance could develop. There, “%3$s” says whether there is enough for what is planned, without your everyday spending. Enter your salary as a recurring income, so that it is counted.</string>
-    <string name="manual_planning_6">Turn on “%1$s” in the form of a recurring expense that is one. “%2$s” in “%3$s” then shows what all of them cost per month and per year.</string>
+    <string name="manual_planning_6">If a recurring expense is a subscription, turn on “%1$s” in its form. “%2$s” in “%3$s” then shows what all of them cost per month and per year.</string>
 
     <!-- Its title is that of the page itself, circles_title -->
-    <string name="manual_group_summary">Pay in together, and take turns getting all of it</string>
+    <string name="manual_group_summary">Pay in together, and get it all in turn</string>
     <string name="manual_group_1">In “%1$s”, tap “%2$s”. Enter the amount for each round, how often it is paid, the day of the first round and the number of rounds.</string>
     <string name="manual_group_2">Choose the turn for your share. You can have several shares, or half a share. If the order is not decided yet, leave the turn open and choose it later.</string>
     <string name="manual_group_3">When a payment is due, open the group and tap “%1$s”. When it is your turn, tap “%2$s”. If your own payment was taken off that money, turn on “%3$s”, and both are written down.</string>
