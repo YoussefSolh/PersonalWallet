@@ -39,11 +39,21 @@ the app behaves the way it does.
 - **Savings goals** with an amount and, if you like, a date. The app says what to put aside each month
   and whether you are on track. The money stays part of your total, apart from your everyday wallets.
 - **The next twelve months**: a line and a table of what your balance may be, from bills, instalments, debts and
-  your average spending. It is an estimate, and says so.
+  your average spending. It is an estimate, and says so. For the next five weeks, the app says when planned payments
+  may take an account below zero.
+- **Subscriptions** among your recurring expenses, with what they cost per month and per year.
+- **Loans**: what is left, about when the last payment is due, how much of each one is interest, and what paying more would
+  change.
+- **Everything you own** on one page: money, things such as a car or gold with the value you enter, and what others owe
+  you, less what you owe.
 - **Reports** for a week, a month, a year or any dates, compared with the period before. A category
-  opens up into its subcategories, and each number leads to its transactions.
+  opens up into its subcategories, and each number leads to its transactions. A look back at a year can be shared as a
+  picture.
 - **Debts** with other people, with part payments and due dates. Each person has a page. One payment
-  can go to several debts, and a summary can be sent to them as text or as a picture.
+  can go to several debts, and a summary can be sent to them as text or as a picture. An expense can be split with
+  friends: only your part counts as spent, and theirs become debts.
+- **Saving in a group** in which everybody pays in the same amount and one person at a time gets all of it: whose turn it is,
+  and who has not paid yet.
 - **Photos** of receipts on transactions and debts. They are encrypted on the phone and part of
   the backups.
 - **Exchange rates** you enter yourself, or updated once a day if you turn that on. A currency can have a
@@ -52,7 +62,8 @@ the app behaves the way it does.
   file. The app says when your data isn't safe, and why. A restore can be undone for 7 days. Google is
   involved only if you use Drive. A password that only you know can lock them;
   [docs/BACKUP_FORMAT.md](docs/BACKUP_FORMAT.md) says how, and how to open them without the app.
-- **Import** of transactions from CSV files of other apps and of banks. The last one can be undone.
+- **Import** of transactions from CSV, OFX and QIF files of other apps and of banks. The last one can be undone. A wallet can
+  also be matched with such a file, to find what is missing on either side.
 - **Export** of everything into one file, as tables for a spreadsheet, or of the transactions of one
   wallet.
 - **Reports as PDF** of a month, a year or any dates, with every transaction if you want.

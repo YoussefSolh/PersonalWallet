@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_receipt_title">রসিদের লেখা ও কোড</string>
+    <string name="privacy_receipt_text">আপনি কোনো খরচে যে ছবি যোগ করেন তাতে এবং আপনি যে রসিদের লেখা শেয়ার বা পেস্ট করেন তাতে অ্যাপটি পরিমাণ ও দিন খোঁজে। এটি এই ডিভাইসেই হয়। অ্যাপটি লেখাটি রাখে না, কোডের কোনো ঠিকানা খোলে না এবং কোথাও কিছু পাঠায় না।</string>
+</resources>

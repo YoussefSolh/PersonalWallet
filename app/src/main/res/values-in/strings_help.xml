@@ -50,6 +50,8 @@
         <item>Arisan: semua orang menyetor jumlah yang sama, dan setiap kali satu orang menerima seluruhnya. Aplikasi tahu kapan giliran Anda.</item>
         <item>Lihat kembali satu tahun penuh di Laporan, dan bagikan sebagai gambar, dengan atau tanpa jumlah uang.</item>
     </string-array>
+    <string name="whats_new_ask">Tanyakan tentang uang Anda, misalnya “Berapa pengeluaran untuk belanja harian bulan lalu?” Aplikasi menunjukkan apa yang dipahami, dan Anda bisa mengubahnya.</string>
+    <string name="whats_new_receipt">Tambahkan foto struk ke pengeluaran, dan aplikasi menawarkan jumlah dan tanggal yang ditemukannya. Aplikasi tidak mengisi apa pun sendiri.</string>
     <string-array name="whats_new_0_7_0">
         <item>Transaksi berulang dapat mencantumkan kartu debit yang dipakai untuk membayarnya, seperti transaksi lainnya.</item>
         <item>Filter transaksi Anda menurut kartu debit.</item>
