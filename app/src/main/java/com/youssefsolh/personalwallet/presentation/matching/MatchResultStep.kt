@@ -369,7 +369,8 @@ private fun MissingRow(missing: MissingLine, result: MatchResult, actions: Match
                     Text(stringResource(if (answer is LineTarget.Planned) R.string.match_planned_yes else R.string.match_half_yes))
                 }
             }
-            TextButton(onClick = onChange, contentPadding = PaddingValues(vertical = 8.dp)) {
+            // The round ends of the usual shape would cut off the first letter of a text with two lines
+            TextButton(onClick = onChange, shape = MaterialTheme.shapes.extraSmall, contentPadding = PaddingValues(vertical = 8.dp)) {
                 Text(targetText(result.settled.targetOf(line), statement, isIn), modifier = Modifier.weight(1f, fill = false))
                 Icon(painterResource(R.drawable.symbol_arrow_drop_down), contentDescription = null)
             }
