@@ -301,7 +301,7 @@ class ImportViewModel @Inject constructor(
             val import = saved.getOrThrow()
             forgetFile()
             choreSignal.onFinished()
-            _uiState.update { it.copy(step = ImportStep.DONE, addedCount = import.count) }
+            _uiState.update { it.copy(step = ImportStep.DONE, addedCount = import.count, lacksDebts = preview.plan.sharedCount > 0) }
             findLastImport()
         }
     }

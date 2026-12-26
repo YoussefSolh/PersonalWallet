@@ -44,5 +44,9 @@
     <string name="share_give_up_borrowed_message">Les %2$s que vous devez encore à %1$s sont retirés de votre dépense, puisque vous ne les payez pas. Ce que vous avez remboursé reste.</string>
     <string name="share_give_up_borrowed">Retirer</string>
     <string name="share_given_up">Dépense modifiée</string>
+    <string name="share_set_off_linked">Ce qui a été compensé avec une autre dette y redevient dû.</string>
+    <string name="share_set_off_unknown">Un paiement sans portefeuille a peut-être été compensé avec une autre dette. Celle-ci reste remboursée : vérifiez-la ensuite.</string>
+    <string name="share_import_debts">Ce fichier ne contient pas les dettes. S\'il reste quelque chose à rembourser pour des dépenses partagées avec des amis, ajoutez-le dans Dettes avec « %1$s ».</string>
+    <string name="export_column_set_off">Compensé (code)</string>
     <string name="share_wallet_delete">Ce que vos amis vous doivent encore pour des dépenses partagées reste dans Dettes.</string>
 </resources>

@@ -45,5 +45,9 @@
     <string name="share_give_up_borrowed_message">%2$s, которые вы ещё должны (%1$s), вычитаются из вашего расхода, ведь вы их не платите. Уже возвращённое остаётся.</string>
     <string name="share_give_up_borrowed">Вычесть</string>
     <string name="share_given_up">Расход изменён</string>
+    <string name="share_set_off_linked">То, что было зачтено в счёт другого долга, снова станет там открытым.</string>
+    <string name="share_set_off_unknown">Платёж без кошелька мог быть зачтён в счёт другого долга. Тот долг останется погашенным, поэтому проверьте его потом.</string>
+    <string name="share_import_debts">В этом файле нет долгов. Если за расходы, разделённые с друзьями, ещё что-то не возвращено, добавьте это в разделе «Долги» с вариантом «%1$s».</string>
+    <string name="export_column_set_off">Взаимозачёт (код)</string>
     <string name="share_wallet_delete">То, что друзья ещё должны за разделённые расходы, останется в разделе «Долги».</string>
 </resources>

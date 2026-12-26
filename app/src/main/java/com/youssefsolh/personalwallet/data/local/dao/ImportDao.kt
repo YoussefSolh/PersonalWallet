@@ -18,7 +18,9 @@ data class SavedEntryRow(
     val fromWalletId: String?,
     val toWalletId: String?,
     val description: String,
-    val parts: String?
+    val parts: String?,
+    /** Only set when [amount] is more than the user's own part, see [ImportDao.getEntriesBetween]. */
+    val ownPart: String?
 )
 
 data class ImportCounts(
@@ -34,13 +36,15 @@ interface ImportDao {
     /** What was paid for friends as well is one line in the file of a bank, so such an expense counts with its whole amount here. */
     @Query("""
         SELECT id, timestamp, type, CASE WHEN fromWalletId IS NULL THEN amount ELSE COALESCE(sharedTotal, amount) END AS amount,
-            destination_amount, fromWalletId, toWalletId, description, parts FROM transactions
+            destination_amount, fromWalletId, toWalletId, description, parts,
+            CASE WHEN fromWalletId IS NOT NULL AND sharedTotal IS NOT NULL THEN amount END AS ownPart
+        FROM transactions
         WHERE userId = :userId AND isDeleted = 0 AND timestamp BETWEEN :start AND :end
     """)
     suspend fun getEntriesBetween(userId: String, start: Long, end: Long): List<SavedEntryRow>
 
     @Query("""
-        SELECT id, timestamp, type, amount, destination_amount, fromWalletId, toWalletId, description, parts
+        SELECT id, timestamp, type, amount, destination_amount, fromWalletId, toWalletId, description, parts, NULL AS ownPart
         FROM transactions INDEXED BY index_transactions_importId
         WHERE userId = :userId AND isDeleted = 0 AND importId = :importId
     """)

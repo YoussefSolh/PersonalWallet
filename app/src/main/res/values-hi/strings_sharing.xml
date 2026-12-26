@@ -43,5 +43,9 @@
     <string name="share_give_up_borrowed_message">%1$s को जो %2$s देने बाकी हैं, वे आपके खर्च से हटा दिए जाएँगे, क्योंकि आप उन्हें नहीं चुका रहे। जो चुका दिया है, वह बना रहेगा।</string>
     <string name="share_give_up_borrowed">हटाएँ</string>
     <string name="share_given_up">खर्च बदल गया</string>
+    <string name="share_set_off_linked">दूसरे उधार के साथ जो बराबर किया गया था, वह वहाँ फिर से बाकी हो जाएगा।</string>
+    <string name="share_set_off_unknown">हो सकता है कि बिना वॉलेट वाला कोई भुगतान दूसरे उधार के साथ बराबर किया गया हो। वह उधार चुकाया हुआ ही रहेगा, इसलिए बाद में उसे देख लें।</string>
+    <string name="share_import_debts">इस फ़ाइल में उधार नहीं हैं। दोस्तों के साथ बाँटे गए खर्चों में कुछ बाकी हो, तो उसे “उधार” में “%1$s” के साथ जोड़ें।</string>
+    <string name="export_column_set_off">बराबर किया (कोड)</string>
     <string name="share_wallet_delete">बाँटे गए खर्चों में दोस्तों पर जो बाकी है, वह “उधार” में बना रहेगा।</string>
 </resources>

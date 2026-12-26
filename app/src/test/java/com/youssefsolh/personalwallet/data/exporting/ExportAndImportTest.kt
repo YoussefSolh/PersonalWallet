@@ -21,6 +21,7 @@ import com.youssefsolh.personalwallet.domain.importing.SourceApp
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.model.isPaidByOthers
 import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
 import com.youssefsolh.personalwallet.domain.model.shares
 import com.youssefsolh.personalwallet.domain.model.userDescription
@@ -72,7 +73,10 @@ class ExportAndImportTest {
     @Before
     fun setUp() {
         startFileProvider(context)
-        runBlocking { old.fill() }
+        runBlocking {
+            old.fill()
+            old.addBills()
+        }
     }
 
     @After
@@ -137,7 +141,9 @@ class ExportAndImportTest {
             val arrived = if (entry.type == TransactionType.TRANSFER) entry.destinationAmount else null
             listOf(
                 entry.timestamp / 1_000, kind, entry.amount.plain(), wallets[entry.fromWalletId], wallets[entry.toWalletId], arrived?.plain(), what,
-                entry.userDescription.replace("\n", " "), entry.tags,
+                entry.userDescription.replace("\n", " "), entry.tags, entry.originalCurrency,
+                // Without the debts of the friends, what the user has paid is an ordinary expense
+                entry.sharedTotal?.takeIf { entry.isPaidByOthers }?.plain(),
                 entry.parts.map { listOf(category(it.categoryId), it.amount.plain(), it.description.replace("\n", " ")) }
             ).joinToString(" | ")
         }.sorted()

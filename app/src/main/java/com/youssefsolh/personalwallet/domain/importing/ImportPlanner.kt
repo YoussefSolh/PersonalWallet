@@ -44,6 +44,7 @@ class ImportPlanner(
     /** The wallets of the file with the number of their entries, in the order they turn up. */
     private val fileWallets: Map<FileWallet, Int> = LinkedHashMap<FileWallet, Int>().apply {
         for (entry in content.entries) {
+            if (entry.isPaidByOthers) continue
             put(entry.wallet, (get(entry.wallet) ?: 0) + 1)
             entry.toWallet?.let { put(it, (get(it) ?: 0) + 1) }
         }
@@ -128,7 +129,7 @@ class ImportPlanner(
         return ImportPlan(
             wallets = wallets,
             categories = planCategories(counts, choices),
-            newCurrencies = newCurrencies(wallets),
+            newCurrencies = newCurrencies(wallets, entries),
             entries = entries,
             duplicates = duplicates,
             future = future,
@@ -302,9 +303,13 @@ class ImportPlanner(
     // Currencies
 
     /** The most used one comes first: in an app without any currency it becomes the default. */
-    private fun newCurrencies(wallets: List<WalletPlan>): List<Currency> =
-        wallets.filter { it.isNew && it.file.currency !in currencies }.groupBy { it.file.currency }.entries
-            .sortedByDescending { (_, same) -> same.sumOf { it.count } }.map { newCurrency(it.key) }
+    private fun newCurrencies(wallets: List<WalletPlan>, entries: List<FileEntry>): List<Currency> {
+        val uses = LinkedHashMap<String, Int>()
+        for (wallet in wallets) if (wallet.isNew) uses[wallet.file.currency] = (uses[wallet.file.currency] ?: 0) + wallet.count
+        // These are in no wallet
+        for (entry in entries) if (entry.isPaidByOthers) uses[entry.wallet.currency] = (uses[entry.wallet.currency] ?: 0) + 1
+        return uses.filterKeys { it !in currencies }.entries.sortedByDescending { it.value }.map { newCurrency(it.key) }
+    }
 
     private fun newCurrency(code: String): Currency {
         val known = CurrencyCatalog.find(code, locale)
@@ -335,6 +340,7 @@ internal val CategoryUse.parent: CategoryUse?
 
 /** What the entry changes in the wallets of the file. */
 internal inline fun FileEntry.forEachChange(action: (wallet: FileWallet, change: BigDecimal) -> Unit) {
+    if (isPaidByOthers) return
     when (kind) {
         EntryKind.INCOME, EntryKind.BALANCE_UP -> action(wallet, amount)
         EntryKind.EXPENSE, EntryKind.BALANCE_DOWN -> action(wallet, amount.negate())

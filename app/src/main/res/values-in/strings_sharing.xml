@@ -42,5 +42,9 @@
     <string name="share_give_up_borrowed_message">%2$s yang masih harus Anda bayar kepada %1$s dikeluarkan dari pengeluaran Anda, karena tidak Anda bayar. Yang sudah dibayar tetap ada.</string>
     <string name="share_give_up_borrowed">Keluarkan</string>
     <string name="share_given_up">Pengeluaran diubah</string>
+    <string name="share_set_off_linked">Yang diperhitungkan dengan utang lain menjadi belum lunas lagi di sana.</string>
+    <string name="share_set_off_unknown">Pembayaran tanpa dompet mungkin diperhitungkan dengan utang lain. Utang itu tetap lunas, jadi periksalah setelahnya.</string>
+    <string name="share_import_debts">File ini tidak berisi utang. Jika masih ada sisa dari pengeluaran yang dibagi dengan teman, tambahkan di Utang dengan “%1$s”.</string>
+    <string name="export_column_set_off">Diperhitungkan (kode)</string>
     <string name="share_wallet_delete">Yang masih harus dibayar teman dari pengeluaran yang dibagi tetap ada di Utang.</string>
 </resources>
