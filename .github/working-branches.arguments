@@ -1,0 +1,10 @@
+testDebugUnitTest
+--tests
+*BackupNeverFailsTest
+--tests
+*LongUseTest
+--tests
+*SoundRecordsTest
+--tests
+*ExpenseWithoutWalletTest
+--continue
