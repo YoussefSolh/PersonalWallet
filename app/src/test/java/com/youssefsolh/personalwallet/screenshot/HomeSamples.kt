@@ -6,6 +6,7 @@ import com.youssefsolh.personalwallet.domain.model.BudgetStatus
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.CategorySpending
 import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.model.DebitCard
 import com.youssefsolh.personalwallet.domain.model.DefaultCategories
 import com.youssefsolh.personalwallet.domain.model.ListedTransaction
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
@@ -210,6 +211,12 @@ object HomeSamples {
             categoryId = FOOD
         )
     )
+
+    /** What was paid with one of two cards. */
+    val paidWithCard = run {
+        val visa = DebitCard("visa", "w1", "Visa debit")
+        allTransactions.copy(filters = ListFilters(debitCardId = visa.id), debitCards = listOf(visa, DebitCard("master", "w1", "Travel card")))
+    }
 
     val walletDetail = list(TransactionFilter(walletId = "w1")).let { all ->
         WalletDetailUiState(

@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.presentation.home
 
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.DebitCard
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.Periods
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
@@ -134,5 +135,14 @@ class ListFiltersTest {
             filters.toFilter("", emptyList(), { it.name }, "Transfer fee", Periods(1, zone), now, known).tagSpellings
         assertThat(spellings(setOf("Trip", "trip"))).containsExactly("Trip", "trip")
         assertThat(spellings(emptySet())).containsExactly("Trip")
+    }
+
+    @Test
+    fun `another wallet takes the debit card away`() {
+        val cards = listOf(DebitCard("visa", walletId = "bank", name = "Visa"))
+        val filters = ListFilters(debitCardId = "visa", tag = "Trip")
+        assertThat(filters.withWallet("bank", cards)).isEqualTo(filters.copy(walletId = "bank"))
+        assertThat(filters.withWallet("cash", cards)).isEqualTo(ListFilters(walletId = "cash", tag = "Trip"))
+        assertThat(filters.copy(walletId = "bank").withWallet(null, cards)).isEqualTo(filters)
     }
 }

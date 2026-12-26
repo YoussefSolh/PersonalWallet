@@ -113,6 +113,21 @@ class HomePicturesTest : ScreenPictures() {
         FilterSheetContent(state = HomeSamples.pickedDays, onFiltersChanged = {}, onDone = {}, offersWallets = true)
     }
 
+    @Composable
+    private fun CardFilter() = FilterSheetContent(state = HomeSamples.paidWithCard, onFiltersChanged = {}, onDone = {}, offersWallets = true)
+
+    @Test
+    fun cardFilter() = capture("transactions_filter_debit_card") { CardFilter() }
+
+    @Test
+    fun cardFilterInArabic() = captureArabic("transactions_filter_debit_card") { CardFilter() }
+
+    @Test
+    fun cardFilterLargeText() = captureLargeText("transactions_filter_debit_card") { CardFilter() }
+
+    @Test
+    fun paidWithCard() = capture("transactions_debit_card") { Transactions(HomeSamples.paidWithCard) }
+
     @Test
     fun walletDetail() = capture("wallet_detail") { WalletDetail() }
 

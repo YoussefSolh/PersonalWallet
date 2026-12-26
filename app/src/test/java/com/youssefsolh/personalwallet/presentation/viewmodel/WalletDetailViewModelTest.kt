@@ -28,6 +28,7 @@ import com.youssefsolh.personalwallet.presentation.home.ListFilters
 import com.youssefsolh.personalwallet.presentation.home.TransactionSearch
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
+import com.youssefsolh.personalwallet.testutil.FakeDebitCards
 import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
 import com.youssefsolh.personalwallet.testutil.LocaleRule
 import com.youssefsolh.personalwallet.testutil.matches
@@ -114,7 +115,7 @@ class WalletDetailViewModelTest {
             search = TransactionSearch(
                 ListTransactionsUseCase(transactionRepository, categoryRepository, walletRepository, currencyRepository, photosOf()),
                 SumTransactionsUseCase(transactionRepository, walletRepository, currencyRepository),
-                categoryRepository, walletRepository, mockk { coEvery { observeTags() } returns flowOf(emptyList()) }, GetPeriodsUseCase(FakePeriodSettings()), names, testDispatcher
+                categoryRepository, walletRepository, mockk { coEvery { observeTags() } returns flowOf(emptyList()) }, FakeDebitCards(), GetPeriodsUseCase(FakePeriodSettings()), names, testDispatcher
             ),
             deleteWalletUseCase = deleteWalletUseCase,
             csvExporter = csvExporter,

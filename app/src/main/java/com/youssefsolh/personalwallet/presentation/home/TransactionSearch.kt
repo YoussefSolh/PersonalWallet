@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.DebitCard
 import com.youssefsolh.personalwallet.domain.model.ListedTransaction
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
@@ -14,6 +15,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionSums
 import com.youssefsolh.personalwallet.domain.model.UsedTag
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
+import com.youssefsolh.personalwallet.domain.repository.DebitCardRepository
 import com.youssefsolh.personalwallet.domain.repository.TagRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
@@ -62,6 +64,7 @@ class TransactionSearch @Inject constructor(
     private val categoryRepository: CategoryRepository,
     private val walletRepository: WalletRepository,
     private val tagRepository: TagRepository,
+    private val debitCardRepository: DebitCardRepository,
     private val getPeriods: GetPeriodsUseCase,
     private val categoryNames: CategoryNames,
     @Background private val background: CoroutineDispatcher
@@ -131,8 +134,8 @@ class TransactionSearch @Inject constructor(
                         if (isNarrowed(query)) sumTransactions(filter) else flowOf(null),
                         categoryRepository.getAllCategoriesIncludingDeleted(),
                         walletRepository.getAllWallets(),
-                        tagRepository.observeTags()
-                    ) { list, sums, categories, wallets, tags -> found(list, sums, categories, wallets, tags) }
+                        combine(tagRepository.observeTags(), debitCardRepository.getAllIncludingDeleted(), ::Pair)
+                    ) { list, sums, categories, wallets, (tags, cards) -> found(list, sums, categories, wallets, tags, cards) }
                 }
             )
         }.flowOn(background).catch { e ->
@@ -145,7 +148,8 @@ class TransactionSearch @Inject constructor(
         sums: TransactionSums?,
         categories: List<Category>,
         wallets: List<Wallet>,
-        tags: List<UsedTag>
+        tags: List<UsedTag>,
+        cards: List<DebitCard>
     ): (TransactionSearchState) -> TransactionSearchState = {
         it.copy(
             days = list.days,
@@ -155,6 +159,7 @@ class TransactionSearch @Inject constructor(
             categories = categories,
             wallets = wallets,
             tags = tags,
+            debitCards = if (ownWalletId == null) cards else cards.filter { card -> card.walletId == ownWalletId },
             today = now(),
             isLoading = false,
             error = null
@@ -238,6 +243,8 @@ data class TransactionSearchState(
     val categories: List<Category> = emptyList(),
     val wallets: List<Wallet> = emptyList(),
     val tags: List<UsedTag> = emptyList(),
+    /** With the deleted ones, in the list of one wallet only those that pay from it. */
+    val debitCards: List<DebitCard> = emptyList(),
     /** Any moment of the current day. */
     val today: Long = 0L,
     val isLoading: Boolean = true,
@@ -250,6 +257,15 @@ data class TransactionSearchState(
     val categoriesToChoose: List<Category>
         get() = categories.filter {
             !it.isDeleted && it.id !in SystemCategories.ids && (filters.type == null || it.type == filters.type)
+        }
+
+    /** Those the user can narrow the list to: one that is not used any more as well, and the chosen one in any case. */
+    val debitCardsToChoose: List<DebitCard>
+        get() {
+            val there = wallets.map { it.id }.toSet()
+            return debitCards.filter {
+                it.id == filters.debitCardId || !it.isDeleted && it.walletId in there && (filters.walletId == null || it.walletId == filters.walletId)
+            }
         }
 
     /** Without the days around them. It can be thousands, so they are only looked at one by one. */
