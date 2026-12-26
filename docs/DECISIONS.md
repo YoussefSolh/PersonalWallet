@@ -132,7 +132,7 @@ fine, but it should be made on purpose.
 - **"My payment was taken off"** writes down both the whole pot and the payment, so that the list is right and the wallet
   gets what really arrived.
 - **A group that stops early leaves open what is open.** It keeps its worth, what is paid later is written down, and only
-  "Nothing more will come" makes it zero. That is not recorded as spending: the app can't know what the user thinks of it.
+  "Nothing more will be paid" makes it zero. That is not recorded as spending: the app can't know what the user thinks of it.
 - **Reminders go with the bills**, with their switch and their days in advance: a payment on its day and once more on the day
   after, the turn on its day, and for whoever keeps the list, on the day after, that somebody has not paid. A notification
   books nothing, because the form asks for the wallet.

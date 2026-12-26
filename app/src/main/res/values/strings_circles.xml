@@ -62,8 +62,9 @@
     <string name="circle_hand_over">Mark as handed over</string>
     <string name="circle_handed_over">Handed over on %1$s</string>
     <string name="circle_handed_over_notice">Recorded as handed over</string>
-    <string name="circle_has_paid">Has paid</string>
-    <string name="circle_all_others_paid">All the others have paid</string>
+    <string name="circle_has_paid">Mark as paid</string>
+    <string name="cd_circle_mark_paid">Mark as paid: %1$s</string>
+    <string name="circle_all_others_paid">Mark all the others as paid</string>
     <string name="circle_paid_on">Paid on %1$s</string>
     <string name="circle_not_paid">Not paid yet: %1$s</string>
     <string name="circle_correct_title">How it was paid</string>
@@ -87,7 +88,7 @@
     <string name="circle_turns">Order of turns</string>
     <string name="circle_my_turns">Your turn</string>
     <string name="circle_turn_label">Turn</string>
-    <string name="circle_turn_on">%1$s: %2$s</string>
+    <string name="circle_turn_on">Round %1$s · %2$s</string>
     <string name="circle_turn_open">Not decided yet</string>
     <string name="circle_change_turn">Change turn</string>
     <string name="circle_change_title">New turn for: %1$s</string>
@@ -102,7 +103,7 @@
     <string name="circle_stop_confirm">It has stopped</string>
     <string name="circle_stopped_notice">Group stopped</string>
     <string name="circle_go_on">Group goes on</string>
-    <string name="circle_settle">Nothing more will come</string>
+    <string name="circle_settle">Nothing more will be paid</string>
     <string name="circle_settle_back">%1$s that you have paid in then no longer counts as money you get back. It is not recorded as an expense.</string>
     <string name="circle_settle_owed">%1$s that you got then no longer counts as money you owe. It is not recorded as income.</string>
     <string name="circle_settle_confirm">Settle</string>

@@ -62,8 +62,9 @@
     <string name="circle_hand_over">Marquer comme remis</string>
     <string name="circle_handed_over">Remis le %1$s</string>
     <string name="circle_handed_over_notice">Remise enregistrée</string>
-    <string name="circle_has_paid">A payé</string>
-    <string name="circle_all_others_paid">Tous les autres ont payé</string>
+    <string name="circle_has_paid">Noter payé</string>
+    <string name="cd_circle_mark_paid">Noter payé : %1$s</string>
+    <string name="circle_all_others_paid">Noter tous les autres comme payés</string>
     <string name="circle_paid_on">Payé le %1$s</string>
     <string name="circle_not_paid">Pas encore payé : %1$s</string>
     <string name="circle_correct_title">Mode de paiement</string>
@@ -87,7 +88,7 @@
     <string name="circle_turns">Ordre des tours</string>
     <string name="circle_my_turns">Votre tour</string>
     <string name="circle_turn_label">Tour</string>
-    <string name="circle_turn_on">%1$s : %2$s</string>
+    <string name="circle_turn_on">Tour %1$s · %2$s</string>
     <string name="circle_turn_open">Pas encore décidé</string>
     <string name="circle_change_turn">Changer de tour</string>
     <string name="circle_change_title">Nouveau tour pour : %1$s</string>
@@ -102,7 +103,7 @@
     <string name="circle_stop_confirm">Il s\'est arrêté</string>
     <string name="circle_stopped_notice">Groupe arrêté</string>
     <string name="circle_go_on">Le groupe continue</string>
-    <string name="circle_settle">Il n\'y aura plus rien</string>
+    <string name="circle_settle">Il n\'y aura plus de paiement</string>
     <string name="circle_settle_back">Les %1$s que vous avez versés ne compteront plus comme une somme à récupérer. Ils ne sont pas enregistrés comme dépense.</string>
     <string name="circle_settle_owed">Les %1$s que vous avez reçus ne compteront plus comme une somme due. Ils ne sont pas enregistrés comme revenu.</string>
     <string name="circle_settle_confirm">Clôturer</string>

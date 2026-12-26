@@ -62,8 +62,9 @@
     <string name="circle_hand_over">Marcar como entregado</string>
     <string name="circle_handed_over">Entregado el %1$s</string>
     <string name="circle_handed_over_notice">Entrega registrada</string>
-    <string name="circle_has_paid">Ya pagó</string>
-    <string name="circle_all_others_paid">Todos los demás ya pagaron</string>
+    <string name="circle_has_paid">Marcar pago</string>
+    <string name="cd_circle_mark_paid">Marcar pago: %1$s</string>
+    <string name="circle_all_others_paid">Marcar pago de todos los demás</string>
     <string name="circle_paid_on">Pagado el %1$s</string>
     <string name="circle_not_paid">Falta pagar: %1$s</string>
     <string name="circle_correct_title">Cómo se pagó</string>
@@ -87,7 +88,7 @@
     <string name="circle_turns">Orden de los turnos</string>
     <string name="circle_my_turns">Tu turno</string>
     <string name="circle_turn_label">Turno</string>
-    <string name="circle_turn_on">%1$s: %2$s</string>
+    <string name="circle_turn_on">Ronda %1$s · %2$s</string>
     <string name="circle_turn_open">Sin decidir</string>
     <string name="circle_change_turn">Cambiar turno</string>
     <string name="circle_change_title">Nuevo turno para: %1$s</string>

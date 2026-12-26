@@ -62,8 +62,9 @@
     <string name="circle_hand_over">Tandai sudah diserahkan</string>
     <string name="circle_handed_over">Diserahkan pada %1$s</string>
     <string name="circle_handed_over_notice">Penyerahan dicatat</string>
-    <string name="circle_has_paid">Sudah bayar</string>
-    <string name="circle_all_others_paid">Semua yang lain sudah membayar</string>
+    <string name="circle_has_paid">Tandai lunas</string>
+    <string name="cd_circle_mark_paid">Tandai lunas: %1$s</string>
+    <string name="circle_all_others_paid">Tandai semua yang lain lunas</string>
     <string name="circle_paid_on">Dibayar pada %1$s</string>
     <string name="circle_not_paid">Belum dibayar: %1$s</string>
     <string name="circle_correct_title">Cara pembayaran</string>
@@ -87,7 +88,7 @@
     <string name="circle_turns">Urutan giliran</string>
     <string name="circle_my_turns">Giliran Anda</string>
     <string name="circle_turn_label">Giliran</string>
-    <string name="circle_turn_on">%1$s: %2$s</string>
+    <string name="circle_turn_on">Putaran %1$s · %2$s</string>
     <string name="circle_turn_open">Belum ditentukan</string>
     <string name="circle_change_turn">Ubah giliran</string>
     <string name="circle_change_title">Giliran baru untuk: %1$s</string>
@@ -102,7 +103,7 @@
     <string name="circle_stop_confirm">Sudah berhenti</string>
     <string name="circle_stopped_notice">Arisan dihentikan</string>
     <string name="circle_go_on">Arisan berlanjut</string>
-    <string name="circle_settle">Tidak akan ada lagi</string>
+    <string name="circle_settle">Tidak akan ada pembayaran lagi</string>
     <string name="circle_settle_back">%1$s yang sudah Anda setor tidak lagi dihitung sebagai uang yang akan kembali. Jumlah ini tidak dicatat sebagai pengeluaran.</string>
     <string name="circle_settle_owed">%1$s yang Anda terima tidak lagi dihitung sebagai uang yang harus dibayar. Jumlah ini tidak dicatat sebagai pemasukan.</string>
     <string name="circle_settle_confirm">Selesaikan</string>

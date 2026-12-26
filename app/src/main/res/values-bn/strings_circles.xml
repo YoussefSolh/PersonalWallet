@@ -62,8 +62,9 @@
     <string name="circle_hand_over">হস্তান্তর হয়েছে বলে চিহ্নিত করুন</string>
     <string name="circle_handed_over">হস্তান্তর হয়েছে %1$s</string>
     <string name="circle_handed_over_notice">হস্তান্তর রেকর্ড হয়েছে</string>
-    <string name="circle_has_paid">দিয়েছেন</string>
-    <string name="circle_all_others_paid">বাকি সবাই দিয়েছেন</string>
+    <string name="circle_has_paid">পরিশোধ লিখুন</string>
+    <string name="cd_circle_mark_paid">পরিশোধ লিখুন: %1$s</string>
+    <string name="circle_all_others_paid">বাকি সবার পরিশোধ লিখুন</string>
     <string name="circle_paid_on">জমা দেওয়া হয়েছে %1$s</string>
     <string name="circle_not_paid">এখনও বাকি: %1$s</string>
     <string name="circle_correct_title">কীভাবে দেওয়া হয়েছে</string>
@@ -87,7 +88,7 @@
     <string name="circle_turns">পালার ক্রম</string>
     <string name="circle_my_turns">আপনার পালা</string>
     <string name="circle_turn_label">পালা</string>
-    <string name="circle_turn_on">%1$s: %2$s</string>
+    <string name="circle_turn_on">রাউন্ড %1$s · %2$s</string>
     <string name="circle_turn_open">এখনও ঠিক হয়নি</string>
     <string name="circle_change_turn">পালা বদলান</string>
     <string name="circle_change_title">নতুন পালা: %1$s</string>
@@ -102,7 +103,7 @@
     <string name="circle_stop_confirm">থেমে গেছে</string>
     <string name="circle_stopped_notice">দল থামানো হয়েছে</string>
     <string name="circle_go_on">দল চলছে</string>
-    <string name="circle_settle">আর কিছু আসবে না</string>
+    <string name="circle_settle">আর কিছু দেওয়া হবে না</string>
     <string name="circle_settle_back">তাহলে আপনার জমা দেওয়া %1$s আর ফেরত পাওয়ার টাকা হিসেবে ধরা হবে না। এটি খরচ হিসেবে লেখা হবে না।</string>
     <string name="circle_settle_owed">তাহলে আপনার পাওয়া %1$s আর দেনা হিসেবে ধরা হবে না। এটি আয় হিসেবে লেখা হবে না।</string>
     <string name="circle_settle_confirm">মিটিয়ে ফেলুন</string>

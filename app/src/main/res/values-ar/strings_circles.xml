@@ -62,8 +62,9 @@
     <string name="circle_hand_over">تسجيل أنه قبض</string>
     <string name="circle_handed_over">سُلّم في %1$s</string>
     <string name="circle_handed_over_notice">سُجّل تسليم المبلغ</string>
-    <string name="circle_has_paid">دفع</string>
-    <string name="circle_all_others_paid">دفع جميع الآخرين</string>
+    <string name="circle_has_paid">تسجيل أنه دفع</string>
+    <string name="cd_circle_mark_paid">تسجيل أنه دفع: %1$s</string>
+    <string name="circle_all_others_paid">تسجيل أن الآخرين دفعوا</string>
     <string name="circle_paid_on">دُفع في %1$s</string>
     <string name="circle_not_paid">لم يُدفع بعد: %1$s</string>
     <string name="circle_correct_title">طريقة الدفع</string>
@@ -87,7 +88,7 @@
     <string name="circle_turns">ترتيب الأدوار</string>
     <string name="circle_my_turns">دورك</string>
     <string name="circle_turn_label">الدور</string>
-    <string name="circle_turn_on">%1$s: %2$s</string>
+    <string name="circle_turn_on">الدور %1$s · %2$s</string>
     <string name="circle_turn_open">لم يتحدد بعد</string>
     <string name="circle_change_turn">تغيير الدور</string>
     <string name="circle_change_title">دور جديد لـ: %1$s</string>
@@ -102,7 +103,7 @@
     <string name="circle_stop_confirm">نعم، توقفت</string>
     <string name="circle_stopped_notice">أُوقفت الجمعية</string>
     <string name="circle_go_on">الجمعية مستمرة</string>
-    <string name="circle_settle">لن يأتي شيء آخر</string>
+    <string name="circle_settle">لن يُدفع شيء آخر</string>
     <string name="circle_settle_back">عندها لا يُحسب مبلغ %1$s الذي دفعته مالًا سيعود إليك. ولا يُسجَّل كمصروف.</string>
     <string name="circle_settle_owed">عندها لا يُحسب مبلغ %1$s الذي قبضته دينًا عليك. ولا يُسجَّل كدخل.</string>
     <string name="circle_settle_confirm">تسوية</string>

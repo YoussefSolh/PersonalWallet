@@ -37,6 +37,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -213,8 +215,19 @@ private fun PaidLine(
             contentDescription = null,
             tint = if (isPaid) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Column(modifier = Modifier.weight(1f)) {
-            Text(member.label.asString(), style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        val name = member.label.asString()
+        val mark = stringResource(R.string.cd_circle_mark_paid, name)
+        LabelsAndAmount(
+            amount = {
+                // The user's own payment has a button above, which asks for the wallet
+                if (!isPaid && !member.isMe) {
+                    TextButton(onClick = onPaid, enabled = isEnabled, modifier = Modifier.semantics { contentDescription = mark }) {
+                        Text(stringResource(R.string.circle_has_paid))
+                    }
+                }
+            }
+        ) {
+            Text(name, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 text = if (isPaid && payment != null) {
                     listOfNotNull(uiText(R.string.circle_paid_on, dayText(payment.day)), payment.method?.let { uiText(it.labelRes) })
@@ -226,8 +239,6 @@ private fun PaidLine(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        // The user's own payment has a button above, which asks for the wallet
-        if (!isPaid && !member.isMe) TextButton(onClick = onPaid, enabled = isEnabled) { Text(stringResource(R.string.circle_has_paid)) }
     }
 }
 

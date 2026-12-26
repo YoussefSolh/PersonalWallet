@@ -62,8 +62,9 @@
     <string name="circle_hand_over">标记为已交付</string>
     <string name="circle_handed_over">交付日期：%1$s</string>
     <string name="circle_handed_over_notice">交付已记录</string>
-    <string name="circle_has_paid">已付</string>
-    <string name="circle_all_others_paid">其他人都已付</string>
+    <string name="circle_has_paid">标为已付</string>
+    <string name="cd_circle_mark_paid">标为已付：%1$s</string>
+    <string name="circle_all_others_paid">将其他人都标为已付</string>
     <string name="circle_paid_on">付款日期：%1$s</string>
     <string name="circle_not_paid">未付：%1$s</string>
     <string name="circle_correct_title">付款方式</string>
@@ -87,7 +88,7 @@
     <string name="circle_turns">领取顺序</string>
     <string name="circle_my_turns">轮到你的时间</string>
     <string name="circle_turn_label">轮次</string>
-    <string name="circle_turn_on">第 %1$s 轮：%2$s</string>
+    <string name="circle_turn_on">第 %1$s 轮 · %2$s</string>
     <string name="circle_turn_open">尚未确定</string>
     <string name="circle_change_turn">更改轮次</string>
     <string name="circle_change_title">新的轮次：%1$s</string>
@@ -102,7 +103,7 @@
     <string name="circle_stop_confirm">已中止</string>
     <string name="circle_stopped_notice">小组已中止</string>
     <string name="circle_go_on">小组继续</string>
-    <string name="circle_settle">不会再有款项</string>
+    <string name="circle_settle">不会再有付款</string>
     <string name="circle_settle_back">你存入的 %1$s 将不再算作会收回的钱，也不会记为支出。</string>
     <string name="circle_settle_owed">你领取的 %1$s 将不再算作欠款，也不会记为收入。</string>
     <string name="circle_settle_confirm">结清</string>

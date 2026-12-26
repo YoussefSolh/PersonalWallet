@@ -62,8 +62,9 @@
     <string name="circle_hand_over">दे दिया गया, ऐसा दर्ज करें</string>
     <string name="circle_handed_over">%1$s को दिया गया</string>
     <string name="circle_handed_over_notice">देना दर्ज हो गया</string>
-    <string name="circle_has_paid">दे दिया</string>
-    <string name="circle_all_others_paid">बाकी सबने दे दिया</string>
+    <string name="circle_has_paid">भुगतान दर्ज करें</string>
+    <string name="cd_circle_mark_paid">भुगतान दर्ज करें: %1$s</string>
+    <string name="circle_all_others_paid">बाकी सबका भुगतान दर्ज करें</string>
     <string name="circle_paid_on">%1$s को दिया</string>
     <string name="circle_not_paid">अभी नहीं दिया: %1$s</string>
     <string name="circle_correct_title">कैसे दिया गया</string>
@@ -87,7 +88,7 @@
     <string name="circle_turns">बारी का क्रम</string>
     <string name="circle_my_turns">आपकी बारी</string>
     <string name="circle_turn_label">बारी</string>
-    <string name="circle_turn_on">%1$s: %2$s</string>
+    <string name="circle_turn_on">दौर %1$s · %2$s</string>
     <string name="circle_turn_open">अभी तय नहीं</string>
     <string name="circle_change_turn">बारी बदलें</string>
     <string name="circle_change_title">नई बारी: %1$s</string>
@@ -102,7 +103,7 @@
     <string name="circle_stop_confirm">रुक गया है</string>
     <string name="circle_stopped_notice">समूह रोका गया</string>
     <string name="circle_go_on">समूह जारी है</string>
-    <string name="circle_settle">अब और कुछ नहीं आएगा</string>
+    <string name="circle_settle">अब और कोई भुगतान नहीं होगा</string>
     <string name="circle_settle_back">तब आपके जमा किए %1$s वापस मिलने वाली रकम में नहीं गिने जाएँगे। इन्हें ख़र्च के रूप में दर्ज नहीं किया जाता।</string>
     <string name="circle_settle_owed">तब आपको मिले %1$s देनदारी में नहीं गिने जाएँगे। इन्हें आय के रूप में दर्ज नहीं किया जाता।</string>
     <string name="circle_settle_confirm">निपटाएँ</string>

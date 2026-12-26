@@ -62,8 +62,9 @@
     <string name="circle_hand_over">Отметить как переданные</string>
     <string name="circle_handed_over">Передано: %1$s</string>
     <string name="circle_handed_over_notice">Передача записана</string>
-    <string name="circle_has_paid">Есть оплата</string>
-    <string name="circle_all_others_paid">Все остальные заплатили</string>
+    <string name="circle_has_paid">Отметить оплату</string>
+    <string name="cd_circle_mark_paid">Отметить оплату: %1$s</string>
+    <string name="circle_all_others_paid">Отметить оплату остальных</string>
     <string name="circle_paid_on">Оплачено: %1$s</string>
     <string name="circle_not_paid">Ещё не оплачено: %1$s</string>
     <string name="circle_correct_title">Как оплачено</string>
@@ -87,7 +88,7 @@
     <string name="circle_turns">Очерёдность</string>
     <string name="circle_my_turns">Ваша очередь</string>
     <string name="circle_turn_label">Очередь</string>
-    <string name="circle_turn_on">%1$s: %2$s</string>
+    <string name="circle_turn_on">Круг %1$s · %2$s</string>
     <string name="circle_turn_open">Ещё не определена</string>
     <string name="circle_change_turn">Изменить очередь</string>
     <string name="circle_change_title">Новая очередь: %1$s</string>
@@ -102,7 +103,7 @@
     <string name="circle_stop_confirm">Остановилась</string>
     <string name="circle_stopped_notice">Группа остановлена</string>
     <string name="circle_go_on">Группа продолжается</string>
-    <string name="circle_settle">Больше ничего не будет</string>
+    <string name="circle_settle">Платежей больше не будет</string>
     <string name="circle_settle_back">Внесённые вами %1$s больше не будут считаться деньгами, которые вернутся. Как расход они не записываются.</string>
     <string name="circle_settle_owed">Полученные вами %1$s больше не будут считаться вашим долгом. Как доход они не записываются.</string>
     <string name="circle_settle_confirm">Закрыть</string>
