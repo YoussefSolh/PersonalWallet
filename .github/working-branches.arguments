@@ -1,0 +1,9 @@
+testDebugUnitTest
+--tests
+*shortfall*
+--tests
+*ForecastCalculatorTest
+--tests
+*LeftUntilPayDayTest
+--tests
+*AlertMarksStoreTest

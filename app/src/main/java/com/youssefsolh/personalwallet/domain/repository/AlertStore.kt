@@ -13,7 +13,9 @@ data class AlertMarks(
     /** For bills of cards that the user has dealt with: the transfer that was written down for it. */
     val answered: Map<String, String> = emptyMap(),
     /** Ids of accounts whose low balance was told of, as long as it is low. */
-    val toldLow: Set<String> = emptySet()
+    val toldLow: Set<String> = emptySet(),
+    /** Keys of where money runs short, see Shortfall, with the day on which it was told. */
+    val toldShort: Map<String, Long> = emptyMap()
 )
 
 interface AlertStore {
@@ -32,6 +34,8 @@ interface AlertStore {
     suspend fun setAnswered(billKey: String, transactionId: String)
 
     suspend fun setToldLow(accountIds: Set<String>)
+
+    suspend fun setToldShort(keys: Map<String, Long>)
 
     /** Forgets the marks of everything that is not there any more. [current] are the keys of all that is, on the day [today]. */
     suspend fun forgetOthers(current: Set<String>, today: Long)

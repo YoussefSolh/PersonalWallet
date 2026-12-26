@@ -16,6 +16,7 @@ class FakeAlertStore : AlertStore {
     override suspend fun setAnswered(billKey: String, transactionId: String) =
         marks.update { it.copy(answered = it.answered + (billKey to transactionId), putOff = it.putOff - billKey) }
     override suspend fun setToldLow(accountIds: Set<String>) = marks.update { it.copy(toldLow = accountIds) }
+    override suspend fun setToldShort(keys: Map<String, Long>) = marks.update { it.copy(toldShort = keys) }
     override suspend fun forgetOthers(current: Set<String>, today: Long) =
         marks.update { it.copy(seen = it.seen intersect current, cleared = it.cleared intersect current) }
     override suspend fun wasAsked() = isAsked
