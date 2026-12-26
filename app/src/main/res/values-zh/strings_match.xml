@@ -3,7 +3,7 @@
 <resources>
     <string name="match_title">与银行文件核对</string>
     <string name="match_use_file">使用银行的文件</string>
-    <string name="match_intro">应用会在这个钱包里查找银行账单的每一行，并显示两边各缺少什么。在你看过之前不会有任何改动，文件也只留在这部手机上。</string>
+    <string name="match_intro">应用会在这个钱包里查找银行账单的每一行，并显示两边各缺少什么。在您看过之前不会有任何改动，文件也只留在这部手机上。</string>
     <string name="match_file_hint">银行网站上通常可以下载交易记录。CSV、OFX 或 QIF 文件都可以。</string>
     <string name="match_account_title">文件中的哪个账户是“%1$s”？</string>
     <string name="match_account_unnamed">未命名的账户</string>
@@ -28,6 +28,13 @@
     <string name="match_at_bank_day">银行：%1$s</string>
     <string name="match_pending">仍待处理</string>
     <string name="match_question_rate">金额几乎相同。这是按银行汇率计算的同一笔吗？</string>
+    <string name="match_doubt_planned">“%1$s”计划于 %2$s，金额相同。</string>
+    <string name="match_planned_yes">就是这笔付款</string>
+    <string name="match_target_planned">计划付款“%1$s”</string>
+    <string name="match_doubt_half">“%1$s”在 %2$s 有方向相反的相同金额。这很可能是同一笔转账。</string>
+    <string name="match_half_yes">合并为一笔转账</string>
+    <string name="match_target_half">与“%1$s”之间的一笔转账</string>
+    <string name="match_question_before">这笔交易之前已在银行找到过。是同一行吗？</string>
     <string name="match_question_far">金额相同，但相隔几天。是同一笔吗？</string>
     <string name="match_question_several">同一金额出现多次。请勾选相对应的项，两边数量要相同。</string>
     <string name="match_twice">也许其中一笔记了两次。</string>
@@ -54,7 +61,7 @@
     <string name="match_balance_differs">相差 %1$s。</string>
     <string name="match_before_message">这个钱包的初始余额已包含它们，因此不会添加。</string>
     <string name="match_checked_title">已核对至 %1$s</string>
-    <string name="match_checked_hint">钱包会记住这一天，下次你就知道从哪里继续。</string>
+    <string name="match_checked_hint">钱包会记住这一天，下次您就知道从哪里继续。</string>
     <plurals name="match_saved_added">
         <item quantity="other">账单已核对，添加了 %1$d 笔交易</item>
     </plurals>

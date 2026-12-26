@@ -28,6 +28,13 @@
     <string name="match_at_bank_day">Банк: %1$s</string>
     <string name="match_pending">ещё в обработке</string>
     <string name="match_question_rate">Суммы почти равны. Это одна и та же операция по курсу банка?</string>
+    <string name="match_doubt_planned">Платёж «%1$s» запланирован на %2$s на ту же сумму.</string>
+    <string name="match_planned_yes">Это тот самый платёж</string>
+    <string name="match_target_planned">Запланированный платёж «%1$s»</string>
+    <string name="match_doubt_half">В «%1$s» есть такая же сумма в другую сторону, %2$s. Вероятно, это один перевод.</string>
+    <string name="match_half_yes">Объединить в один перевод</string>
+    <string name="match_target_half">Один перевод, связанный с «%1$s»</string>
+    <string name="match_question_before">Эта операция уже была найдена в банке раньше. Это та же строка?</string>
     <string name="match_question_far">Сумма та же, но между ними несколько дней. Это одна и та же операция?</string>
     <string name="match_question_several">Одна и та же сумма несколько раз. Отметьте то, что относится друг к другу, поровну с каждой стороны.</string>
     <string name="match_twice">Возможно, одна из них записана дважды.</string>

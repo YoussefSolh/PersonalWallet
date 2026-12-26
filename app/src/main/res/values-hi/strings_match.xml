@@ -28,6 +28,13 @@
     <string name="match_at_bank_day">बैंक: %1$s</string>
     <string name="match_pending">अभी लंबित</string>
     <string name="match_question_rate">रकम लगभग बराबर है। क्या यह बैंक की विनिमय दर पर वही लेन-देन है?</string>
+    <string name="match_doubt_planned">“%1$s” इसी रकम के साथ %2$s के लिए तय है।</string>
+    <string name="match_planned_yes">यह वही भुगतान है</string>
+    <string name="match_target_planned">तय भुगतान “%1$s”</string>
+    <string name="match_doubt_half">“%1$s” में %2$s को यही रकम उल्टी दिशा में है। शायद यह एक ही ट्रांसफ़र है।</string>
+    <string name="match_half_yes">इसे एक ट्रांसफ़र बनाएँ</string>
+    <string name="match_target_half">“%1$s” के साथ एक ट्रांसफ़र</string>
+    <string name="match_question_before">यह लेन-देन बैंक में पहले मिल चुका है। क्या यह वही पंक्ति है?</string>
     <string name="match_question_far">रकम वही है, पर कुछ दिनों का अंतर है। क्या यह वही है?</string>
     <string name="match_question_several">वही रकम कई बार है। जो आपस में मेल खाते हैं उन पर टिक लगाएँ, दोनों तरफ़ बराबर संख्या में।</string>
     <string name="match_twice">शायद इनमें से एक दो बार लिखा गया है।</string>

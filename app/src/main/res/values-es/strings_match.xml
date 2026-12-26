@@ -28,6 +28,13 @@
     <string name="match_at_bank_day">Banco: %1$s</string>
     <string name="match_pending">aún pendiente</string>
     <string name="match_question_rate">El importe es casi el mismo. ¿Es la misma con el tipo de cambio del banco?</string>
+    <string name="match_doubt_planned">El pago “%1$s” está previsto para el %2$s con el mismo importe.</string>
+    <string name="match_planned_yes">Es ese pago</string>
+    <string name="match_target_planned">Pago previsto “%1$s”</string>
+    <string name="match_doubt_half">“%1$s” tiene el mismo importe en sentido contrario el %2$s. Probablemente es una sola transferencia.</string>
+    <string name="match_half_yes">Unir en una transferencia</string>
+    <string name="match_target_half">Una transferencia con “%1$s”</string>
+    <string name="match_question_before">Esta transacción ya se encontró antes en el banco. ¿Es la misma línea?</string>
     <string name="match_question_far">El mismo importe, pero con varios días de diferencia. ¿Es la misma?</string>
     <string name="match_question_several">El mismo importe varias veces. Marca lo que corresponde entre sí, la misma cantidad en cada lado.</string>
     <string name="match_twice">Quizás una se anotó dos veces.</string>
