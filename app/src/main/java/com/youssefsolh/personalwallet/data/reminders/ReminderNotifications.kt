@@ -29,7 +29,11 @@ import java.util.Locale
  * no amounts, so none can end up anywhere in a notification, and their buttons open the app
  * instead of doing something themselves.
  */
-class ReminderNotifications(private val context: Context) {
+class ReminderNotifications(
+    private val context: Context,
+    /** Whether the names of savings goals come without their emoji. */
+    private val drawnIcons: Boolean = true
+) {
 
     // Outside an activity the language chosen in the app has to be asked for
     private val localized = ContextCompat.getContextForLanguage(context)
@@ -37,7 +41,7 @@ class ReminderNotifications(private val context: Context) {
 
     fun bill(reminder: Reminder.Bill, name: UiText, amount: String): NotificationCompat.Builder {
         val ruleId = reminder.rule.id
-        return builder(ReminderKind.BILLS, name.asString(localized), "${due(reminder.date, reminder.daysLeft)} · $amount", hidden = R.string.notify_locked_bill)
+        return builder(ReminderKind.BILLS, name.asString(localized, drawnIcons), "${due(reminder.date, reminder.daysLeft)} · $amount", hidden = R.string.notify_locked_bill)
             .about(listOf(ruleId))
             .setContentIntent(open(OutsideScreen.BILL, ruleId))
             .addAction(
@@ -57,7 +61,7 @@ class ReminderNotifications(private val context: Context) {
     fun billFailed(ruleId: String, name: UiText): NotificationCompat.Builder =
         builder(
             ReminderKind.BILLS,
-            localized.getString(R.string.notify_add_failed, name.asString(localized)),
+            localized.getString(R.string.notify_add_failed, name.asString(localized, drawnIcons)),
             text(R.string.notify_add_failed_text),
             hidden = R.string.notify_locked_bill
         ).about(listOf(ruleId)).setContentIntent(open(OutsideScreen.BILL, ruleId))
@@ -130,10 +134,10 @@ class ReminderNotifications(private val context: Context) {
 
     /** [entries] are the names and amounts of what was added by itself. */
     fun added(entries: List<Pair<UiText, String>>): NotificationCompat.Builder {
-        val lines = entries.map { (name, amount) -> "${name.asString(localized)} · $amount" }
+        val lines = entries.map { (name, amount) -> "${name.asString(localized, drawnIcons)} · $amount" }
         val single = entries.singleOrNull()
         val title = if (single != null) {
-            localized.getString(R.string.notify_added_one, single.first.asString(localized))
+            localized.getString(R.string.notify_added_one, single.first.asString(localized, drawnIcons))
         } else {
             plural(R.plurals.notify_added_more, entries.size)
         }

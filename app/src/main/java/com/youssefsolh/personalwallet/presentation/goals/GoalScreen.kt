@@ -73,6 +73,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffe
 import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown
 import com.youssefsolh.personalwallet.presentation.ui.common.asButton
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.icons.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.screen.labelRes
@@ -370,7 +371,7 @@ private fun LazyListScope.regularTransfers(state: GoalUiState, navigation: GoalN
 private fun regularTransferText(transfer: RegularTransfer): String = listOfNotNull(
     transfer.wallet?.money(transfer.rule.amount),
     stringResource(transfer.rule.frequency.labelRes()),
-    transfer.wallet?.name ?: stringResource(R.string.wallet_deleted_name)
+    transfer.wallet?.displayName() ?: stringResource(R.string.wallet_deleted_name)
 ).joinToString(" · ")
 
 private fun LazyListScope.history(goal: SavingsGoal, state: GoalUiState, onOpen: (ListedTransaction) -> Unit) {

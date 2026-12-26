@@ -44,7 +44,7 @@
         <item>Uma transação recorrente pode indicar o cartão de débito com que é paga, como qualquer outra transação.</item>
         <item>Filtre suas transações por cartão de débito.</item>
         <item>Os backups agora guardam seus ajustes de lembretes, e a restauração os leva para um celular novo. Se isso desativar um lembrete, o app avisa você.</item>
-        <item>Com os ícones desenhados, as metas de poupança mostram o seu nas listas, e os nomes não têm mais emoji.</item>
+        <item>Com os ícones desenhados, os nomes das metas de poupança não começam mais com um emoji.</item>
     </string-array>
     <string-array name="whats_new_0_6_0">
         <item>Novos ícones, desenhados em um só estilo, para as categorias, as metas de economia e todo o aplicativo. Há cerca de 100 para escolher, com busca. Se você prefere emojis, pode trazê-los de volta nas configurações.</item>

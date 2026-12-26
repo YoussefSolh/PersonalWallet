@@ -7,7 +7,10 @@ import io.mockk.spyk
 import io.mockk.mockkStatic
 import io.mockk.clearMocks
 import androidx.core.app.NotificationManagerCompat
+import com.youssefsolh.personalwallet.data.local.Look
+import com.youssefsolh.personalwallet.data.local.LookSettings
 import com.youssefsolh.personalwallet.domain.model.AlertKind
+import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.presentation.cards.PayCardRoute
 import android.Manifest
 import android.app.Application
@@ -67,11 +70,13 @@ class ReminderNotifierTest {
     private val appLock = MutableStateFlow(false)
     private val preferences: UserPreferences = mockk { every { appLockEnabled } returns appLock }
     private val areHidden = MutableStateFlow(false)
+    private val lookState = MutableStateFlow<Look?>(Look())
     private val hiddenAmounts: HiddenAmountsStore = mockk { every { areHidden } returns this@ReminderNotifierTest.areHidden }
+    private val look: LookSettings = mockk { every { look } returns lookState }
     private val store = InMemoryWalletStore()
     private val categories: CategoryRepository = mockk()
     private val notifier = ReminderNotifier(
-        app, preferences, hiddenAmounts, { store.walletRepository }, { categories }, { store.currencyRepository }
+        app, preferences, hiddenAmounts, look, { store.walletRepository }, { categories }, { store.currencyRepository }
     )
 
     @Before
@@ -604,5 +609,16 @@ class ReminderNotifierTest {
     private companion object {
         /** Mar 15, 2026 at noon in UTC. */
         const val DATE = 1_773_576_000_000L
+    }
+
+    @Test
+    fun `the emoji of a savings goal is in a notification only when somebody has chosen emoji`() = runBlocking<Unit> {
+        store.wallets["trip"] = store.wallets.getValue("bank").copy(id = "trip", name = "🏖️ Holiday", kind = WalletKind.SAVINGS)
+        val saved = added("", "50").copy(type = TransactionType.TRANSFER, categoryId = SystemCategories.TRANSFER, toWalletId = "trip")
+        for ((drawn, name) in listOf(true to "Holiday", false to "🏖️ Holiday")) {
+            lookState.value = Look(drawnIcons = drawn)
+            notifier.showAdded(listOf(saved))
+            assertThat(everythingIn(shown().single())).contains("Transfer to $name")
+        }
     }
 }

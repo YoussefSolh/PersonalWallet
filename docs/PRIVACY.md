@@ -190,7 +190,7 @@ your device, without a server. Android 13 and later ask for your permission when
 the first due day of a credit card or open the list of notifications in the app. Each kind can be turned
 off. Which reminders you want, at what time, and the day your month starts on are kept with the app's
 settings. So is what you have seen, cleared, put off or answered in that list, without names and amounts.
-Reminders that you have set up for one credit card belong to that card and are in your backups.
+Your backups hold which reminders you want, for all credit cards and for single ones, and at what time.
 
 ## Device backups
 

@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.screenshot
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.domain.usecase.GoalsOverview
@@ -20,6 +21,7 @@ import com.youssefsolh.personalwallet.presentation.goals.GoalsContent
 import com.youssefsolh.personalwallet.presentation.goals.GoalsSummary
 import com.youssefsolh.personalwallet.presentation.goals.GoalsUiState
 import com.youssefsolh.personalwallet.screenshot.GoalSampleData.inArabic
+import com.youssefsolh.personalwallet.ui.theme.LocalDrawnIcons
 import org.junit.Test
 import org.robolectric.annotation.Config
 
@@ -72,6 +74,12 @@ class GoalPicturesTest : ScreenPictures() {
     @Test
     @Config(qualifiers = "+h1300dp")
     fun goalWithLargeText() = captureLargeText("goal", goal(GoalSampleData.detail))
+
+    @Test
+    @Config(qualifiers = "+h1100dp")
+    fun goalWithEmoji() = capture("goal_emoji") {
+        CompositionLocalProvider(LocalDrawnIcons provides false) { goal(GoalSampleData.detail)() }
+    }
 
     @Test
     fun reached() = capture("goal_reached", goal(GoalSampleData.reached))

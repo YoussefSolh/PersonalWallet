@@ -122,6 +122,10 @@ fine, but it should be made on purpose.
   can't have paid it is not.
 - **Deleting a card changes no transaction**, and they still name it. So there is no question before it, only a way back. A
   card that is only blocked can be switched off instead.
+- **A recurring transaction keeps its card, and each date looks whether it can be used.** While the card is deleted, switched
+  off or of another account, the date is added without it, because the money leaves the account all the same. So deleting a
+  card needs no question here either, and one that comes back is used again. The form shows only a card that can be used, and
+  saving it stores what it shows.
 - **Taking out cash is a transfer** that names the card, and so does its fee. What was spent with a card this month is
   its expenses, as in the reports.
 - **A wallet that is a debit card in truth is not converted.** Moving its transactions into the account would change balances
@@ -420,7 +424,11 @@ fine, but it should be made on purpose.
 - **Nine tones instead of any color.** A category keeps the color it is saved with and is shown in the nearest
   tone. All tones are equally strong, and an icon has a contrast of at least 4.5 to its ground in both themes.
   They don't follow the wallpaper, so a category always looks the same. Goals have no color and do follow it.
-- **The name of a goal's wallet begins with its emoji** wherever only the name is shown, as in a choice of wallets.
+- **The name of a goal's wallet is stored with its emoji**, "🏖️ Holiday". Where icons are drawn no text shows it, neither on
+  a screen nor in a notification (`Wallet.displayName`): the drawn icon stands where a goal has a picture. Where icons are
+  emoji, the name begins with it.
+- **Exported tables and PDF reports keep the name as it is stored.** They are for other programs and other people, and two
+  files must not differ because of a setting for the look.
 
 ## Forms and deleting
 
@@ -519,6 +527,10 @@ fine, but it should be made on purpose.
 - **A restore asks only where there is something to lose**, and after it has read the backup, so that it
   can say what is in it. The data is back at once, and the photos follow. On a new phone the app asks
   whether it should go on in the place that the backup came from.
+- **The settings of the reminders come with the data**: which kinds, the plan for all cards, the times and the low balance.
+  They are about what is due, and on a new phone nobody would notice that a reminder is missing. A restore takes the
+  place of what is set here, as with the data, and says which reminders are off since then, on a new phone too. Undoing it
+  brings the earlier ones back. All other settings belong to the phone.
 
 ## The password for backups
 
@@ -708,7 +720,7 @@ fine, but it should be made on purpose.
   have the same.
 - **With another id it is another app.** Android installs it beside the old one, empty, and lets neither see
   the data of the other. The way over is a backup, as a file or in a folder; `BackupOfAnotherAppIdTest` restores one
-  that version 0.4.0 has written. Settings are not part of it. Both apps can keep backups in the same folder, because
+  that version 0.4.0 has written. Settings are not part of it, except for the reminders. Both apps can keep backups in the same folder, because
   each clears away only its own. In Google Drive the hidden folder belongs to the project in Google Cloud and not to
   the id, so the new app sees the old backups only if it belongs to the same project.
 - **The update from the first version is still tested under the first id**, because Android only installs an

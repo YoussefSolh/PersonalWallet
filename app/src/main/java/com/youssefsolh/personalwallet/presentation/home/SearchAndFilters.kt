@@ -63,6 +63,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown
 import com.youssefsolh.personalwallet.presentation.ui.common.WithoutRateNote
 import com.youssefsolh.personalwallet.presentation.ui.common.categoryDisplayName
+import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatCount
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.formatPeriod
@@ -186,7 +187,7 @@ private fun ActiveFilters(state: TransactionSearchState, onFiltersChanged: (List
             FilterChip(periodLabel(filters)) { onFiltersChanged(filters.copy(period = TransactionPeriod.ALL, days = null)) }
         }
         filters.walletId?.let { id ->
-            val name = state.wallets.firstOrNull { it.id == id }?.name ?: stringResource(R.string.wallet_deleted_name)
+            val name = state.wallets.firstOrNull { it.id == id }?.displayName() ?: stringResource(R.string.wallet_deleted_name)
             FilterChip(name) { onFiltersChanged(filters.copy(walletId = null)) }
         }
         filters.debitCardId?.let { id ->

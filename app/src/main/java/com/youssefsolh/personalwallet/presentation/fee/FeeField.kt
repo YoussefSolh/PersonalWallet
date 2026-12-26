@@ -29,6 +29,7 @@ import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.isGoal
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import java.math.BigDecimal
 
 /**
@@ -59,7 +60,7 @@ fun FeeField(
             unit = wallet?.unit,
             modifier = modifier.focusRequester(field),
             error = error,
-            hint = stringResource(R.string.fee_hint, wallet?.name.orEmpty()),
+            hint = stringResource(R.string.fee_hint, wallet?.displayName().orEmpty()),
             onDone = onDone
         )
         LaunchedEffect(Unit) { if (fee.isEmpty()) field.requestFocus() }

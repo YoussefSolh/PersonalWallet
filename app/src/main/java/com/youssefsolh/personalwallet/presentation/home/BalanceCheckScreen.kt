@@ -41,6 +41,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.areAmountsHidden
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 
 /** What the balance check can ask for. */
@@ -128,7 +129,7 @@ private fun MismatchCard(mismatch: BalanceMismatch, enabled: Boolean, actions: B
     val calculated = formatMoney(mismatch.calculated, wallet.unit)
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            SectionHeading(wallet.name)
+            SectionHeading(wallet.displayName())
             Amount(stringResource(R.string.balance_check_shown), shown)
             Amount(stringResource(R.string.balance_check_calculated), calculated)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

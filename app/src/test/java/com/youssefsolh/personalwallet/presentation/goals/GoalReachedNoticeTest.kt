@@ -37,7 +37,7 @@ class GoalReachedNoticeTest {
         data.goal("Car", saved = "50", target = "50", created = 2)
         with(notice.observe().first()!!) {
             assertThat(destination).isEqualTo(GoalRoute("Car"))
-            assertThat(text).isEqualTo(UiText.Resource(R.string.goal_notice_text, listOf("🏖️ Car")))
+            assertThat(text).isEqualTo(UiText.Resource(R.string.goal_notice_text, listOf(UiText.GoalName("🏖️ Car"))))
         }
 
         data.goals.putAside("Trip", "cash", BigDecimal.TEN).getOrThrow()

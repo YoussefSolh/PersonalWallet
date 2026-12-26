@@ -11,6 +11,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.youssefsolh.personalwallet.data.local.HiddenAmountsStore
+import com.youssefsolh.personalwallet.data.local.LookSettings
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.domain.model.AlertKind
 import com.youssefsolh.personalwallet.domain.model.Category
@@ -30,6 +31,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.viewmodel.unitOf
 import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import java.math.BigDecimal
 import java.util.Locale
@@ -42,6 +44,7 @@ class ReminderNotifier @Inject constructor(
     @ApplicationContext private val context: Context,
     private val userPreferences: UserPreferences,
     private val hiddenAmounts: HiddenAmountsStore,
+    private val lookSettings: LookSettings,
     // Lazy, because creating them opens the database, which is not wanted for taking notifications away
     private val walletRepository: Lazy<WalletRepository>,
     private val categoryRepository: Lazy<CategoryRepository>,
@@ -65,12 +68,14 @@ class ReminderNotifier @Inject constructor(
 
     private suspend fun isLocked(): Boolean = userPreferences.appLockEnabled.first()
 
+    private suspend fun hasDrawnIcons(): Boolean = lookSettings.look.filterNotNull().first().drawnIcons
+
     suspend fun show(reminders: List<Reminder>) {
         if (reminders.isEmpty() || !isAllowed()) return
         val bills = reminders.filterIsInstance<Reminder.Bill>()
         val debts = reminders.filterIsInstance<Reminder.Debt>()
         val cards = cardsToShow(reminders.filterIsInstance<Reminder.CardBill>())
-        val notifications = ReminderNotifications(context)
+        val notifications = ReminderNotifications(context, hasDrawnIcons())
         if (isLocked()) {
             if (cards.isNotEmpty()) {
                 val group = notifications.cardGroup(cards.first())
@@ -203,7 +208,7 @@ class ReminderNotifier @Inject constructor(
     /** [entries] were added by themselves, each from its rule. */
     suspend fun showAdded(entries: List<Transaction>) {
         if (entries.isEmpty() || !isAllowed()) return
-        val notifications = ReminderNotifications(context)
+        val notifications = ReminderNotifications(context, hasDrawnIcons())
         if (isLocked()) {
             post(ADDED, notifications.lockedAdded())
             return
@@ -219,7 +224,7 @@ class ReminderNotifier @Inject constructor(
     /** After "Add" in a notification did not work. */
     suspend fun showBillFailed(rule: RecurringTransaction) {
         if (!isAllowed() || isLocked()) return
-        post(billTag(rule.id), ReminderNotifications(context).billFailed(rule.id, loadNames().of(rule)))
+        post(billTag(rule.id), ReminderNotifications(context, hasDrawnIcons()).billFailed(rule.id, loadNames().of(rule)))
     }
 
     fun removeBill(ruleId: String) {
