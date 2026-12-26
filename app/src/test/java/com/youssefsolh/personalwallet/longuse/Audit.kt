@@ -102,6 +102,14 @@ class Audit(private val app: AppWithoutScreens, private val clock: PhoneClock) {
         val all = app.listTransactions(TransactionFilter()).first()
         assertThat(all.rows.flatMap { row -> listOf(row.id) + row.sharing?.lentRows.orEmpty().map { it.id } }).containsExactlyElementsIn(books.entries.map { it["id"] })
         assertThat(all.rows.map { it.item.transaction.timestamp }).isInOrder(reverseOrder<Long>())
+        // One that the user has paid for others as well is one row, with all that has left the wallet
+        for (bill in books.entries.filter { it["sharedTotal"] != null && it["fromWalletId"] != null }) {
+            val row = all.rows.single { it.id == bill["id"] }
+            val lent = books.mine("person_debts").filter { it["expenseId"] == bill["id"] }.map { it["transactionId"] }
+            assertThat(row.sharing!!.lentRows.map { it.id }).containsExactlyElementsIn(lent)
+            assertSame("Paid for ${bill["description"]}", row.amount, bill.number("sharedTotal"))
+            assertSame("One's own part of ${bill["description"]}", row.item.amountInWallet, bill.number("amount"))
+        }
         for (day in all.days) {
             val date = dayOf(day.start)
             assertThat(day.start).isEqualTo(date.start())
