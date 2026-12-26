@@ -11,13 +11,20 @@ import com.youssefsolh.personalwallet.presentation.goals.GoalRoute
 import com.youssefsolh.personalwallet.presentation.goals.GoalsRoute
 import com.youssefsolh.personalwallet.presentation.goals.GoalsSummary
 import com.youssefsolh.personalwallet.presentation.goals.GoalsViewModel
+import com.youssefsolh.personalwallet.presentation.loans.LoansViewModel
 import com.youssefsolh.personalwallet.presentation.planning.PlanningScreen
+import com.youssefsolh.personalwallet.presentation.worth.LoansPart
+import com.youssefsolh.personalwallet.presentation.worth.WorthLine
 
-/** The Planning tab with the savings goals on it. The two parts of the app don't know each other. */
+/** The Planning tab with the savings goals, the loans and everything the user has. These parts of the app don't know each other. */
 @Composable
-fun PlanningTab(onOpen: (route: Any) -> Unit, goalsViewModel: GoalsViewModel = hiltViewModel()) {
+fun PlanningTab(onOpen: (route: Any) -> Unit, goalsViewModel: GoalsViewModel = hiltViewModel(), loansViewModel: LoansViewModel = hiltViewModel()) {
     val goals by goalsViewModel.uiState.collectAsStateWithLifecycle()
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { goalsViewModel.refresh() }
+    val loans by loansViewModel.uiState.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        goalsViewModel.refresh()
+        loansViewModel.refresh()
+    }
     PlanningScreen(
         onOpen = onOpen,
         goals = {
@@ -30,6 +37,10 @@ fun PlanningTab(onOpen: (route: Any) -> Unit, goalsViewModel: GoalsViewModel = h
                     onAddGoal = { onOpen(AddGoalRoute) }
                 )
             }
+        },
+        more = {
+            LoansPart(loans, onOpen)
+            WorthLine(onOpen)
         }
     )
 }

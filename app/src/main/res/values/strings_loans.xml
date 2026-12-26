@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Loans from a bank or a shop, and how they are paid back. Results that are worked out are never said as if they were certain. -->
+<resources>
+    <string name="loans_title">Loans</string>
+    <!-- On the Planning tab, for somebody without a loan -->
+    <string name="loans_line">See what is left of a loan and when it will be paid off</string>
+    <string name="loans_all_paid_off">All loans are paid off</string>
+    <string name="loans_empty_title">No loans</string>
+    <string name="loans_empty_message">Add a loan to see what is left of it, how much of each payment is interest, and when the last one is due.</string>
+    <string name="loans_load_failed">Couldn\'t load your loans.</string>
+    <string name="loan_add">Add loan</string>
+    <string name="loan_edit">Edit loan</string>
+    <string name="loan_delete">Delete loan</string>
+    <string name="loan_delete_title">Delete this loan?</string>
+    <string name="loan_delete_message">The loan and all its payments are removed, and the balances of the wallets they went through are set back as if the loan never existed. A loan that is paid off can stay here.</string>
+    <string name="loan_delete_failed">Couldn\'t delete the loan.</string>
+    <string name="loan_deleted">Loan deleted</string>
+    <!-- %1$s: the name of a loan, or of something the user owns -->
+    <string name="loan_saved">Saved: %1$s</string>
+    <string name="loan_save_failed">Couldn\'t save the loan.</string>
+    <!-- %1$s: the name of a recurring transaction -->
+    <string name="loan_payment_exists">There is already a recurring transaction called “%1$s”. If it is the payment of this loan, delete it, so that the payment doesn\'t count twice.</string>
+    <string name="loan_name_label">Name of the loan</string>
+    <string name="loan_name_hint">For example: Car, Home</string>
+    <string name="loan_kind_label">How it is paid back</string>
+    <string name="loan_kind_equal_payments">Equal payments</string>
+    <string name="loan_kind_equal_payments_message">You pay the same every month. Most loans are like this.</string>
+    <string name="loan_kind_equal_principal">Payments that get smaller</string>
+    <string name="loan_kind_equal_principal_message">Every month the same part of the loan is paid back, with the interest on top.</string>
+    <string name="loan_kind_no_interest">Without interest</string>
+    <string name="loan_kind_no_interest_message">Every payment makes the loan smaller by just as much.</string>
+    <string name="loan_owed_label">What is left today</string>
+    <string name="loan_owed_hint">It is on your last statement, or in the app of your bank.</string>
+    <string name="loan_two_of_three">Fill in two of these three. The app works out the one you leave empty.</string>
+    <string name="loan_one_of_two">Fill in one of these two. The app works out the other.</string>
+    <string name="loan_payment_label">Payment each month</string>
+    <string name="loan_count_label">Payments left</string>
+    <string name="loan_rate_label">Interest rate per year</string>
+    <string name="loan_due_label">Next payment due</string>
+    <string name="loan_due_choose">Choose a date</string>
+    <string name="loan_wallet_label">Paid from</string>
+    <string name="loan_no_wallet">Not from a wallet here</string>
+    <string name="loan_no_wallet_message">Payments change no balance, and the app doesn\'t remind you of them.</string>
+    <string name="loan_wallet_message">The app asks on the day a payment is due. Only the interest counts as spending, because paying back the rest makes what you owe smaller.</string>
+    <!-- A switch -->
+    <string name="loan_received_title">The money arrives now</string>
+    <string name="loan_received_message">For a new loan: what you borrowed is added to this wallet today. It doesn\'t count as income.</string>
+    <!-- The heading above fields that are optional -->
+    <string name="loan_more">More about it</string>
+    <string name="loan_lender_label">From whom (optional)</string>
+    <string name="loan_borrowed_label">Borrowed at the beginning (optional)</string>
+    <!-- %1$s: an amount -->
+    <string name="loan_preview_payment">About %1$s a month</string>
+    <!-- %1$s: a number, the interest rate that the app has worked out -->
+    <string name="loan_preview_rate">About %1$s%% interest per year, worked out by the app</string>
+    <!-- %1$s: an amount -->
+    <string name="loan_preview_interest">Interest still to pay: about %1$s</string>
+    <!-- %1$s: an amount. The last payment is much larger than the others -->
+    <string name="loan_preview_last">The last payment is larger: about %1$s</string>
+    <!-- %1$s: an amount -->
+    <string name="loan_left">%1$s left</string>
+    <!-- Above an amount -->
+    <string name="loan_left_title">What is left</string>
+    <string name="loan_paid_off">Paid off</string>
+    <!-- %1$s: an amount -->
+    <string name="loan_interest_paid">Interest paid so far: %1$s</string>
+    <string name="loan_pay">Record payment</string>
+    <string name="loan_extra">Extra payment</string>
+    <string name="loan_extra_hint">All of it makes the loan smaller. Your bank may charge a fee for it.</string>
+    <string name="loan_total_label">Paid altogether</string>
+    <string name="loan_interest_label">Of that, interest and fees</string>
+    <string name="loan_interest_hint">Worked out by the app. If your bank says another figure, enter that one.</string>
+    <!-- %1$s: the part of a payment that makes the loan smaller, %2$s: what is owed after it -->
+    <string name="loan_pays_back">Pays back %1$s. After that, %2$s is left.</string>
+    <string name="loan_plan_title">How it goes on</string>
+    <!-- %1$s: a date -->
+    <string name="loan_plan_end">Last payment about %1$s</string>
+    <string name="loan_plan_uncertain">Worked out from what you have entered. Your bank may count a little differently.</string>
+    <string name="loan_plan_show">Show all payments</string>
+    <string name="loan_plan_hide">Hide payments</string>
+    <string name="loan_no_plan">The payments don\'t cover the interest any more, so there is no end in sight. Check the payment and the interest rate.</string>
+    <!-- What a payment is made of. %1$s and %2$s: amounts -->
+    <string name="loan_step_parts">Paid back: %1$s · Interest: %2$s</string>
+    <!-- %1$s: an amount -->
+    <string name="loan_step_left">Left after it: %1$s</string>
+    <string name="loan_more_title">What if you pay more?</string>
+    <string name="loan_more_each">More each month</string>
+    <string name="loan_more_once">Once, with the next payment</string>
+    <string name="loan_more_hint">Enter an amount to see how much sooner the loan would be paid off. Nothing is saved.</string>
+    <string name="loan_more_same">The number of payments stays the same.</string>
+    <!-- %1$s: an amount -->
+    <string name="loan_more_interest">About %1$s less interest</string>
+    <string name="loan_more_fee">A fee that your bank may charge is not counted.</string>
+    <string name="loan_correct">Correct what is left</string>
+    <string name="loan_correct_message">Enter what your bank says. No money moves, and the plan goes on from there. With 0 the loan is paid off.</string>
+    <string name="loan_corrected">What is left was corrected</string>
+    <!-- In the list of payments -->
+    <string name="loan_correction_line">Corrected to the bank\'s figure</string>
+    <!-- %1$s: an amount -->
+    <string name="loan_correction_more">%1$s more to pay back</string>
+    <!-- %1$s: an amount -->
+    <string name="loan_correction_less">%1$s less to pay back</string>
+    <string name="loan_details_title">What was agreed on</string>
+    <!-- %1$s: a bank or a shop -->
+    <string name="loan_from">From %1$s</string>
+    <!-- %1$s: a number -->
+    <string name="loan_rate_line">%1$s%% interest per year</string>
+    <!-- %1$s: an amount -->
+    <string name="loan_borrowed_line">Borrowed at the beginning: %1$s</string>
+    <!-- %1$s: a wallet -->
+    <string name="loan_paid_from">Paid from %1$s</string>
+    <!-- %1$s: a date -->
+    <string name="cd_loan_payment_delete">Delete the payment of %1$s</string>
+    <string name="error_loan_name">Give the loan a name.</string>
+    <string name="error_loan_rate">Enter the interest rate as a number, for example 4.5.</string>
+    <string name="error_loan_count">Enter how many payments are left.</string>
+    <string name="error_loan_due">Choose when the next payment is due.</string>
+    <string name="error_loan_two_of_three">Two of these are needed: the payment, the number of payments, the interest rate.</string>
+    <string name="error_loan_payment_or_count">Enter the payment or the number of payments.</string>
+    <string name="error_loan_below_interest">This payment doesn\'t even cover the interest, so the loan would never end. Check the numbers.</string>
+    <string name="error_loan_below_debt">All payments together come to less than what is left. Check the numbers.</string>
+    <string name="error_loan_too_long">With this payment it would take more than a hundred years. Check the numbers.</string>
+    <string name="error_loan_interest_above">This is more than was paid altogether.</string>
+    <string name="error_loan_day">Choose today or an earlier day.</string>
+    <!-- About so many payments are left -->
+    <plurals name="loan_preview_count">
+        <item quantity="one">About %1$d payment left</item>
+        <item quantity="other">About %1$d payments left</item>
+    </plurals>
+    <!-- How many payments fall away -->
+    <plurals name="loan_more_fewer">
+        <item quantity="one">About %1$d month sooner</item>
+        <item quantity="other">About %1$d months sooner</item>
+    </plurals>
+</resources>

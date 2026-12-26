@@ -1,7 +1,9 @@
 package com.youssefsolh.personalwallet.domain.util
 
+import com.youssefsolh.personalwallet.domain.model.DefaultCategories
 import com.youssefsolh.personalwallet.domain.model.PastEntry
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
+import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import java.math.BigDecimal
@@ -14,11 +16,15 @@ import java.math.BigDecimal
 fun List<PastEntry>.withoutBookedBy(rules: List<RecurringTransaction>): List<PastEntry> =
     if (rules.isEmpty()) this else filterNot { entry -> rules.any { it.couldHaveBooked(entry) } }
 
+/** The payment of a loan is two transactions, and its interest stands in an ordinary category. */
+private fun RecurringTransaction.booksIn(categoryId: String): Boolean =
+    categoryId == this.categoryId || this.categoryId == SystemCategories.LOAN_REPAID && categoryId == DefaultCategories.LOANS
+
 private fun RecurringTransaction.couldHaveBooked(entry: PastEntry): Boolean =
     couldHaveBooked(entry.type, entry.categoryId, entry.description, entry.amount)
 
 private fun RecurringTransaction.couldHaveBooked(type: TransactionType, categoryId: String, description: String, amount: BigDecimal): Boolean {
-    if (type != this.type || categoryId != this.categoryId) return false
+    if (type != this.type || !booksIn(categoryId)) return false
     val name = this.description.trim()
     return name.equals(description.trim(), ignoreCase = true) && (name.isNotEmpty() || amount.compareTo(this.amount) == 0 || isRestOfPrice(amount))
 }
@@ -40,7 +46,7 @@ fun List<Transaction>.withoutThoseOf(rules: List<RecurringTransaction>, since: L
     return filterNot { transaction ->
         dates.any { (rule, days) ->
             rule.couldHaveBooked(transaction.type, transaction.categoryId, transaction.description, transaction.amount) ||
-                transaction.timestamp in days && transaction.type == rule.type && transaction.categoryId == rule.categoryId &&
+                transaction.timestamp in days && transaction.type == rule.type && rule.booksIn(transaction.categoryId) &&
                 transaction.fromWalletId == rule.fromWalletId
         }
     }

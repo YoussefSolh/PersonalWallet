@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.domain.loans
 
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
+import com.youssefsolh.personalwallet.domain.model.LoanKind
 import java.math.BigDecimal
 import java.time.LocalDate
 import org.junit.Test

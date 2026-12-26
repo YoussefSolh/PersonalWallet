@@ -1,24 +1,11 @@
 package com.youssefsolh.personalwallet.domain.loans
 
+import com.youssefsolh.personalwallet.domain.model.LoanKind
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
-import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.Recurrence
 import java.math.BigDecimal
 import java.math.MathContext
 import java.math.RoundingMode
-import java.util.TimeZone
-
-/** How a loan is paid back. */
-enum class LoanKind {
-    /** The same amount every month. Less and less of it is interest. */
-    EQUAL_PAYMENTS,
-
-    /** The same part of the debt every month, with the interest on top. So the payments get smaller. */
-    EQUAL_PRINCIPAL,
-
-    /** Every payment makes the debt smaller by just as much. */
-    NO_INTEREST
-}
 
 /** What was agreed on, complete enough to work out every payment. */
 data class LoanTerms(
@@ -102,11 +89,10 @@ object LoanPlanner {
     private val MONTHS_AND_PERCENT = BigDecimal(1_200)
     private val HUNDRED = BigDecimal(100)
     private val ZERO = BigDecimal.ZERO
-    private val utc: TimeZone = TimeZone.getTimeZone("UTC")
 
     /** Payment number [index], the first one being 0. The 31st is the last day of a shorter month, and the 31st again after it. */
     fun dueDay(first: Long, index: Int): Long =
-        Recurrence.date(first * LocalDays.DAY_MILLIS, RecurrenceFrequency.MONTHLY, index, utc).floorDiv(LocalDays.DAY_MILLIS)
+        Recurrence.day(first, RecurrenceFrequency.MONTHLY, index)
 
     /**
      * Completes what the user knows. With equal payments, two of the three are enough. With all three the last payment

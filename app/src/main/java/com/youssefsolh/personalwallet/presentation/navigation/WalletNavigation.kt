@@ -103,7 +103,9 @@ import com.youssefsolh.personalwallet.presentation.people.people
 import com.youssefsolh.personalwallet.presentation.planning.BillRoute
 import com.youssefsolh.personalwallet.presentation.planning.BillsLaterRoute
 import com.youssefsolh.personalwallet.presentation.planning.RemindersRoute
+import com.youssefsolh.personalwallet.presentation.loans.loanScreens
 import com.youssefsolh.personalwallet.presentation.planning.planningScreens
+import com.youssefsolh.personalwallet.presentation.worth.worthScreens
 import com.youssefsolh.personalwallet.presentation.start.FirstStartRoute
 import com.youssefsolh.personalwallet.presentation.start.isBeforeHome
 import com.youssefsolh.personalwallet.presentation.start.startScreens
@@ -508,6 +510,10 @@ private fun NavHostController.walletGraph(
         leftScreens(navController)
 
         forecastScreens(navController)
+
+        loanScreens(navController)
+
+        worthScreens(navController)
 
         people(navController, panes)
 
