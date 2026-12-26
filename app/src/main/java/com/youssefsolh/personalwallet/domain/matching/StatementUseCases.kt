@@ -16,11 +16,14 @@ import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.isPaidByOthers
 import com.youssefsolh.personalwallet.domain.model.isTransferFee
 import com.youssefsolh.personalwallet.domain.model.userDescription
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.EntryHistory
+import com.youssefsolh.personalwallet.domain.repository.LoanRepository
+import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
@@ -66,8 +69,13 @@ class Statement(
     /** The newest balance in the file. */
     val statedBalance: BigDecimal?,
     /** What was spent seems to have no minus in this file, and what came in one. */
-    val seemsReversed: Boolean
-)
+    val seemsReversed: Boolean,
+    /** The last day with a line that the bank has booked. */
+    private val lastBookedDay: Long?
+) {
+    /** Until when [wallet] would be checked with this statement, or null when it is checked that far already. */
+    fun newCheckedDay(wallet: Wallet = this.wallet): Long? = lastBookedDay?.takeIf { day -> wallet.checkedUntil.let { it == null || it < day } }
+}
 
 /** The accounts of a file, with the number of their lines. */
 fun FileContent.accounts(): Map<FileWallet, Int> {
@@ -154,7 +162,8 @@ class MatchStatementUseCase @Inject constructor(
             lastDay = lastDay,
             balanceAtEnd = wallet.balance - afterwards,
             statedBalance = content.balances[account],
-            seemsReversed = StatementMatcher.areSignsReversed(lines, own, togetherAtBank)
+            seemsReversed = StatementMatcher.areSignsReversed(lines, own, togetherAtBank),
+            lastBookedDay = lines.filter { !it.isPending }.maxOfOrNull { it.day }
         )
     }
 
@@ -192,12 +201,28 @@ class MatchStatementUseCase @Inject constructor(
     }
 }
 
-/** Which transactions of a wallet are one line at the bank. Each part of the app that books several at once says so here. */
-class BankGroups @Inject constructor() {
+/** Which transactions are one line at the bank, although the app keeps them apart. */
+class BankGroups @Inject constructor(
+    private val debts: PersonDebtRepository,
+    private val loans: LoanRepository
+) {
+    /** Only those that are among the [transactions], which are all of one wallet. */
     suspend fun of(transactions: List<Transaction>): List<EntryGroup> {
         val ids = transactions.mapTo(HashSet()) { it.id }
-        return transactions.filter { it.isTransferFee && it.relatedTransactionId in ids }
-            .map { fee -> EntryGroup(listOf(checkNotNull(fee.relatedTransactionId), fee.id), mayBeApart = true) }
+        val groups = ArrayList<EntryGroup>()
+        // Somebody has paid for all, and the friends owe their parts
+        for (expense in transactions) {
+            if (expense.sharedTotal == null || expense.isPaidByOthers) continue
+            groups += EntryGroup(listOf(expense.id) + debts.getOfExpense(expense.id).mapNotNull { it.debt.transactionId })
+        }
+        for (payment in loans.observeAll().first().flatMap { it.payments }) {
+            groups += EntryGroup(listOfNotNull(payment.transactionId, payment.interestTransactionId))
+        }
+        transactions.filter { it.isTransferFee }.mapTo(groups) { fee ->
+            // Some banks take it with the transfer, and others in a line of its own
+            EntryGroup(listOf(checkNotNull(fee.relatedTransactionId), fee.id), mayBeApart = true)
+        }
+        return groups.map { group -> EntryGroup(group.ids.filter { it in ids }.distinct(), group.mayBeApart) }.filter { it.ids.size > 1 }
     }
 }
 
@@ -207,18 +232,25 @@ class SavedStatement(
     val addedIds: List<String>,
     /** What was not marked as found before. */
     val tickedIds: List<String>,
-    val corrected: List<SavedEntry>
+    val corrected: List<SavedEntry>,
+    /** Until when the wallet is checked now, if that has changed, and until when it was. */
+    val checkedUntil: Long? = null,
+    val checkedBefore: Long? = null
 )
 
 /** Adds what is missing, marks what was found, and takes over the amounts of the bank: all of it, or nothing. */
 class SaveStatementUseCase @Inject constructor(
     private val transactionRepository: TransactionRepository,
+    private val walletRepository: WalletRepository,
     private val addTransaction: AddTransactionUseCase,
     private val updateTransaction: UpdateTransactionUseCase,
     private val transactionRunner: TransactionRunner
 ) {
-    /** [onStep] is told how much is done, from 0 to 1, and may throw to stop. */
-    suspend operator fun invoke(statement: Statement, settled: SettledStatement, onStep: (Float) -> Unit = {}): Result<SavedStatement> = resultOf {
+    /**
+     * With [isChecked] the wallet remembers until when it was checked. [onStep] is told how much is done, from 0 to 1, and
+     * may throw to stop.
+     */
+    suspend operator fun invoke(statement: Statement, settled: SettledStatement, isChecked: Boolean, onStep: (Float) -> Unit = {}): Result<SavedStatement> = resultOf {
         transactionRunner.runInTransaction {
             val walletId = statement.wallet.id
             // Read again: something may have changed since the statement was matched
@@ -240,11 +272,17 @@ class SaveStatementUseCase @Inject constructor(
                 transactionOf(addition, statement.entries.getValue(addition.line.index), statement).also { addTransaction(it).getOrThrow() }.id
             }
             transactionRepository.setChecked(ticked, isChecked = true)
+            // Read after the additions, which have changed its balance
+            val wallet = walletRepository.getWalletById(walletId) ?: throw ImportException(ImportFailure.CHOICE_OUTDATED)
+            val checkedUntil = statement.newCheckedDay(wallet).takeIf { isChecked }
+            if (checkedUntil != null) walletRepository.updateWallet(wallet.copy(checkedUntil = checkedUntil, updatedAt = System.currentTimeMillis()))
             SavedStatement(
                 walletId = walletId,
                 addedIds = added,
                 tickedIds = ticked - corrected.map { it.second.id }.toSet(),
-                corrected = corrected.map { (_, before) -> SavedEntry(checkNotNull(transactionRepository.getTransactionById(before.id)), previous = before) }
+                corrected = corrected.map { (_, before) -> SavedEntry(checkNotNull(transactionRepository.getTransactionById(before.id)), previous = before) },
+                checkedUntil = checkedUntil,
+                checkedBefore = wallet.checkedUntil
             )
         }
     }
@@ -287,6 +325,7 @@ class SaveStatementUseCase @Inject constructor(
 /** Takes back all that [SaveStatementUseCase] has done, or nothing when an amount that was taken over has changed again since. */
 class UndoStatementUseCase @Inject constructor(
     private val transactionRepository: TransactionRepository,
+    private val walletRepository: WalletRepository,
     private val deleteTransaction: DeleteTransactionUseCase,
     private val undoSavedEntry: UndoSavedEntryUseCase,
     private val transactionRunner: TransactionRunner
@@ -296,6 +335,10 @@ class UndoStatementUseCase @Inject constructor(
             for (id in saved.addedIds) transactionRepository.getTransactionById(id)?.let { deleteTransaction(it).getOrThrow() }
             transactionRepository.setChecked(saved.tickedIds, isChecked = false)
             saved.corrected.forEach { undoSavedEntry(it).getOrThrow() }
+            val wallet = walletRepository.getWalletById(saved.walletId)
+            if (wallet != null && saved.checkedUntil != null && wallet.checkedUntil == saved.checkedUntil) {
+                walletRepository.updateWallet(wallet.copy(checkedUntil = saved.checkedBefore, updatedAt = System.currentTimeMillis()))
+            }
         }
     }
 }

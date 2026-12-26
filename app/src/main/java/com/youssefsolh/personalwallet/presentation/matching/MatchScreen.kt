@@ -62,7 +62,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.confirmTick
 import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatCount
 import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
-import com.youssefsolh.personalwallet.presentation.ui.common.leaving
+import com.youssefsolh.personalwallet.presentation.ui.lock.leaving
 
 /** What the page can ask for. */
 class MatchActions(

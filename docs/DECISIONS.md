@@ -680,6 +680,35 @@ fine, but it should be made on purpose.
   gets its start back exactly, whatever has become of the transactions in the meantime. For that
   the app notes how much the import has changed it, encrypted.
 
+## Matching with a file from the bank
+
+- **Strict in the amount, tolerant in the date.** To the cent, and from two days before to five days after: banks book later, and
+  people write things down later. Less than a week, so that what is paid every week stays apart. Between five days before and ten
+  after it is a question.
+- **"Found" holds in every way the two can be put together.** If there are three coffees at the bank and two here, nobody
+  can say which is missing, so the app asks. A name that only one line and one transaction share decides it; words
+  that many lines have decide nothing. Different words prove nothing, because people don't write what their bank writes.
+- **A few that only come out even with a long wait are a question too.** More than four of the same price are taken for a habit.
+- **Nothing is added up by guessing.** Which transactions are one line at the bank is known from the data: a bill shared with
+  friends, a loan payment with its interest, a transfer with its fee. The fee can also have a line of its own.
+- **Another exchange rate is always asked about**, never assumed, and only where another currency is involved and the amounts are
+  within five percent. "The same" takes over the amount of the bank.
+- **What is missing is marked to be added, unless there is a doubt**: another wallet has the amount that day, it is here in the
+  other direction, it is still pending, it names another wallet of the user, or it is from the day the wallet began. Then the user
+  marks it.
+- **Lines from before the wallet began are not offered.** They are in the balance it began with, and would count twice.
+- **What only the app has is shown and never touched.** Only what lies within the days of the file is listed, and close to
+  its first and last day the app says that it may be on another statement.
+- **The file is not kept**, and neither are its lines. Which column is which is remembered for each wallet, without anything that was in them. The account in a file with several is known by a checksum.
+- **"Checked up to" only moves forward**, and only with every question answered. The app suggests it when the
+  balances agree, or differ by just what the bank doesn't have. Otherwise the user can still say so.
+- **A category is never added by a statement.** It is the one of the file if the app has it, else the one that was used for
+  that name before.
+- **One "Undo" takes back all of it**: what was added, the marks, the amounts and the day. It is not among the imports, so the last
+  import can still be undone.
+- **OFX and QIF are read as tables.** The app looks for the marks it knows, one after the other, without a reader for XML. A file with
+  definitions of its own is refused. Of the number of an account only the last four characters are read, to tell two apart.
+
 ## Photos
 
 - **A photo is made for reading a receipt**: 3000 by 2250 pixels at JPEG quality 70, about half a
