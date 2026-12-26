@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receipt_says">من الإيصال: %1$s</string>
+    <string name="receipt_amount_and_day">%1$s بتاريخ %2$s</string>
+    <string name="receipt_please_check">يُرجى مقارنته بالإيصال.</string>
+    <string name="receipt_nothing_found">لم يكن في الإيصال ما يكفي من الوضوح. يُرجى تعبئة النموذج بنفسك.</string>
+    <string name="receipt_share_target">مصروف من إيصال</string>
+
+    <string name="privacy_receipt_title">النصوص والرموز على الإيصالات</string>
+    <string name="privacy_receipt_text">يبحث التطبيق عن المبلغ واليوم في رمز QR الموجود في صورة تضيفها إلى مصروف، وفي نص إيصال تشاركه أو تلصقه. يتم ذلك على هذا الجهاز. لا يحتفظ التطبيق بالنص، ولا يفتح أي عنوان من الرمز، ولا يرسل شيئًا إلى أي مكان.</string>
+</resources>

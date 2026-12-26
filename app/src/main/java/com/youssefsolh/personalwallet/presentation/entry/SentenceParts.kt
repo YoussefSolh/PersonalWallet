@@ -44,6 +44,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.receipt.ReceiptReader
 import com.youssefsolh.personalwallet.domain.sentence.SentenceReader
 import com.youssefsolh.personalwallet.domain.sentence.SentenceWords
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
@@ -94,7 +95,9 @@ fun SentenceField(state: AddTransactionUiState, actions: SentenceActions, wordin
         OutlinedTextField(
             value = typed,
             onValueChange = { new ->
-                if (new.text.length <= SentenceReader.MAX_LENGTH || new.text.length < typed.text.length) {
+                if (new.text.length > typed.text.length + 1 && ReceiptReader.isReceipt(new.text)) {
+                    actions.onReceiptPasted(new.text)
+                } else if (new.text.length <= SentenceReader.MAX_LENGTH || new.text.length < typed.text.length) {
                     val hasChanged = new.text != typed.text
                     typed = new
                     if (hasChanged) actions.onChanged(new.text)

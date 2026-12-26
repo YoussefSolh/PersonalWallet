@@ -234,6 +234,9 @@ dependencies {
     implementation(libs.sqlcipher.android)
     implementation(libs.androidx.sqlite)
 
+    // QR codes on receipts
+    implementation(libs.zxing.core)
+
     // Lifecycle & ViewModel
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.lifecycle.runtime.compose)

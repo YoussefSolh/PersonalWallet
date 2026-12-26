@@ -14,6 +14,8 @@ import com.youssefsolh.personalwallet.data.photos.PictureInbox
 import com.youssefsolh.personalwallet.data.photos.PictureReducer
 import com.youssefsolh.personalwallet.data.photos.orStorageFull
 import com.youssefsolh.personalwallet.domain.model.Attachment
+import com.youssefsolh.personalwallet.domain.receipt.PictureContents
+import com.youssefsolh.personalwallet.domain.receipt.PictureReader
 import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.PictureSource
 import com.youssefsolh.personalwallet.domain.util.resultOf
@@ -28,11 +30,14 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -53,6 +58,7 @@ class RecordPhotosViewModel @AssistedInject constructor(
     private val attachments: AttachmentRepository,
     private val inbox: PictureInbox,
     private val afterClosing: AfterClosing,
+    private val pictureReader: PictureReader,
     private val savedState: SavedStateHandle
 ) : ViewModel() {
 
@@ -100,6 +106,11 @@ class RecordPhotosViewModel @AssistedInject constructor(
         }
         known.collect { send(it.toUiState()) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(KEEP_WATCHING_MILLIS), RecordPhotosUiState())
+
+    private val _newPhotos = Channel<Attachment>(Channel.UNLIMITED)
+
+    /** Each photo that was just added, once: for a form that looks at what is on it, see [contentsOf]. */
+    val newPhotos: Flow<Attachment> = _newPhotos.receiveAsFlow()
 
     private val work = SupervisorJob(afterClosing.scope.coroutineContext[Job])
     private val workScope = CoroutineScope(afterClosing.scope.coroutineContext + work)
@@ -165,6 +176,7 @@ class RecordPhotosViewModel @AssistedInject constructor(
             attachments.add(recordId, picture).fold(
                 onSuccess = { photo ->
                     known.update { it.copy(adding = it.adding - 1, added = if (photo in it.stored.orEmpty()) it.added else it.added + photo) }
+                    _newPhotos.trySend(photo)
                 },
                 onFailure = { e ->
                     Log.w(TAG, "Adding a photo failed", e)
@@ -206,6 +218,10 @@ class RecordPhotosViewModel @AssistedInject constructor(
         val jpeg = attachments.read(photo).getOrNull() ?: return null
         return withContext(Dispatchers.Default) { PictureReducer.decode(jpeg, shortSide)?.asImageBitmap() }
     }
+
+    /** What can be read on a photo. Nothing when it is missing or damaged. */
+    suspend fun contentsOf(photo: Attachment): PictureContents =
+        attachments.read(photo).getOrNull()?.let { pictureReader.read(it) } ?: PictureContents()
 
     override fun onCleared() {
         isClosed = true

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receipt_says">Del recibo: %1$s</string>
+    <string name="receipt_amount_and_day">%1$s el %2$s</string>
+    <string name="receipt_please_check">Compáralo con el recibo, por favor.</string>
+    <string name="receipt_nothing_found">Nada en el recibo estaba lo bastante claro. Rellena el formulario tú mismo, por favor.</string>
+    <string name="receipt_share_target">Gasto de un recibo</string>
+
+    <string name="privacy_receipt_title">Textos y códigos de los recibos</string>
+    <string name="privacy_receipt_text">La aplicación busca el importe y el día en el código QR de una foto que agregas a un gasto, y en el texto de un recibo que compartes o pegas. Lo hace en este dispositivo. No guarda el texto, no abre ninguna dirección de un código y no envía nada a ningún sitio.</string>
+</resources>

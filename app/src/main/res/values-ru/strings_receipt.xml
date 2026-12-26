@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receipt_says">Из чека: %1$s</string>
+    <string name="receipt_amount_and_day">%1$s, %2$s</string>
+    <string name="receipt_please_check">Пожалуйста, сверьте с чеком.</string>
+    <string name="receipt_nothing_found">На чеке ничего не удалось разобрать наверняка. Пожалуйста, заполните форму сами.</string>
+    <string name="receipt_share_target">Расход по чеку</string>
+
+    <string name="privacy_receipt_title">Текст и коды на чеках</string>
+    <string name="privacy_receipt_text">Приложение ищет сумму и день в QR-коде на фото, которое вы добавляете к расходу, и в тексте чека, которым вы делитесь или который вставляете. Это происходит на этом устройстве. Приложение не хранит текст, не открывает адреса из кодов и никуда ничего не отправляет.</string>
+</resources>

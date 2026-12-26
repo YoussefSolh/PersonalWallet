@@ -30,6 +30,8 @@ serialization = "1.13.0"
 # Others
 hilt = "2.61"
 sqlcipher = "4.22.0"
+# Reads QR codes on receipts. Only the core, which is plain Java without a camera or a screen
+zxing = "3.6.0"
 # The one that "security" brings along and that wrote the database key of earlier app versions
 #noinspection GradleDependency
 tink = "1.8.0"
@@ -85,6 +87,9 @@ room-compiler = { group = "androidx.room", name = "room-compiler", version.ref =
 room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
 room-testing = { group = "androidx.room", name = "room-testing", version.ref = "room" }
 sqlcipher-android = { group = "net.zetetic", name = "sqlcipher-android", version.ref = "sqlcipher" }
+
+# QR codes on receipts
+zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
 
 # Settings
 androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }

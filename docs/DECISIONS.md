@@ -758,6 +758,30 @@ fine, but it should be made on purpose.
   missing.
 - **Up to five** for each entry or debt, so that all of them fit next to each other.
 
+## What a receipt says
+
+- **An empty field is better than a wrong amount**, here as in a sentence. The total is taken from a line that is
+  named as one. As soon as two numbers could be it, or a thing costs more, or the change does not go with the cash,
+  there is none. A number counts only with exactly the decimals of the currency.
+- **Only sums prove a total**: the things, a subtotal with tax or tip, or cash less change. The same number in two
+  places proves nothing, because then it may have been misread twice. What is not proven is offered with the request to check it.
+- **The rules are the same for all languages, and the words are data** (`domain/receipt/words`). A receipt can be
+  from anywhere, so it is read with all languages at once, whatever the app speaks.
+- **A day that can be read in two ways is left out**: 3/4 where some people write the month first. So is one in the
+  future or more than a year ago.
+- **Only QR codes from tax offices are read**, because they hold total and time: those of Saudi Arabia, Russia and Spain.
+  An address in a code is never opened. Refunds are left out. More countries follow when their specification has been checked.
+- **A photo only offers.** It is added for keeping, so what was found stands in one line below it, with one button. It never
+  replaces what the user has typed, and only a new expense gets it. A text that was shared or pasted fills in what is proven, because
+  that is what it was shared for. Both can be undone as long as the form still has it.
+- **Pasting needs no place of its own**: three lines or more in the field for a sentence are a receipt.
+- **There is one door for other apps**, `ReceiveReceiptActivity`, and it takes a text only. Any app can use it with anything in
+  it, so the text is cut to 20,000 signs, waits in memory until the app is unlocked, at most five minutes, and fills
+  in a form that only the user can save. MainActivity still looks at nothing that comes with a request.
+- **The text of a receipt is kept nowhere**, not even in the route of the form, which Android would store.
+- **Reading is behind an interface** (`PictureReader`), which today finds QR codes only. Libraries that read printed text
+  send usage data, have no free licence, or would make the app half as large again.
+
 ## App
 
 - **The first screen** asks one thing, the currency, and suggests that of the country the SIM card

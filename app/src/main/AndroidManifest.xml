@@ -47,6 +47,25 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay" />
 
+        <!--
+            The text of a receipt that another app shares, such as one that reads pictures. This is the only door that
+            other apps can use: it takes a text, and the form for an expense opens once the app is unlocked
+        -->
+        <activity
+            android:name=".presentation.navigation.ReceiveReceiptActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/receipt_share_target"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
         <!-- The report about a crash, for when the app does not get as far as its own screens -->
         <activity
             android:name=".presentation.help.CrashReportActivity"

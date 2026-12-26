@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What a photo of a receipt, or its text, says about an expense -->
+<resources>
+    <!-- Beside a button that takes it over. %1$s: the amount, the day or both, see receipt_amount_and_day -->
+    <string name="receipt_says">From the receipt: %1$s</string>
+    <!-- %1$s: the amount, %2$s: the date -->
+    <string name="receipt_amount_and_day">%1$s on %2$s</string>
+    <!-- Below it, when nothing else on the receipt proves the amount -->
+    <string name="receipt_please_check">Please compare it with the receipt.</string>
+    <string name="receipt_nothing_found">Nothing on the receipt was clear enough. Please fill in the form yourself.</string>
+    <!-- The name of the app in the list of other apps to share a text with -->
+    <string name="receipt_share_target">Expense from a receipt</string>
+
+    <string name="privacy_receipt_title">Text and codes on receipts</string>
+    <string name="privacy_receipt_text">The app looks for the amount and the day in the QR code on a photo that you add to an expense, and in the text of a receipt that you share or paste. It does so on this device. It does not keep the text, opens no address from a code and sends nothing anywhere.</string>
+</resources>

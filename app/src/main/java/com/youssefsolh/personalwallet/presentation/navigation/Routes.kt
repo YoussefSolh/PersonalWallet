@@ -55,7 +55,9 @@ data class AddTransactionRoute(
     val toWalletId: String? = null,
     val debitCardId: String? = null,
     /** It is the interest of the wallet for the [day], which is settled once this is saved. */
-    val isInterest: Boolean = false
+    val isInterest: Boolean = false,
+    /** The text of a receipt was shared with the app. It waits in SharedReceipt, so that it is kept nowhere. */
+    val hasReceipt: Boolean = false
 )
 
 @Serializable

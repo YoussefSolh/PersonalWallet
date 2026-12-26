@@ -47,7 +47,9 @@ class SentenceActions(
     val onClose: () -> Unit = {},
     val onChanged: (String) -> Unit = {},
     val onFillIn: (SentenceWording) -> Unit = {},
-    val onUndo: () -> Unit = {}
+    val onUndo: () -> Unit = {},
+    /** What was pasted is no sentence but the text of a receipt. */
+    val onReceiptPasted: (String) -> Unit = {}
 )
 
 /** The parts of the form that a sentence can fill in, in the order in which the result names them. */

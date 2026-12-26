@@ -106,6 +106,14 @@ class OpenRequestedTest {
     }
 
     @Test
+    fun `the text of a receipt opens the form, and is not kept with the page`() {
+        go { openRequested(ReceiptText("TOTAL 12.50")) }
+        assertThat(pages()).containsExactly(HomeRoute, AddTransactionRoute(hasReceipt = true)).inOrder()
+        assertThat(SharedReceipt.take()).isEqualTo("TOTAL 12.50")
+        assertThat(SharedReceipt.take()).isNull()
+    }
+
+    @Test
     fun `Later puts the reminders off each time it is tapped`() {
         go { navigate(PersonDebtRoute("1")) }
         go { openRequested(BillsLaterRoute) }

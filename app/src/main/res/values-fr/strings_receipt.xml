@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receipt_says">D\'après le reçu : %1$s</string>
+    <string name="receipt_amount_and_day">%1$s le %2$s</string>
+    <string name="receipt_please_check">Veuillez comparer avec le reçu.</string>
+    <string name="receipt_nothing_found">Rien n\'était assez clair sur le reçu. Veuillez remplir le formulaire vous-même.</string>
+    <string name="receipt_share_target">Dépense d\'après un reçu</string>
+
+    <string name="privacy_receipt_title">Textes et codes des reçus</string>
+    <string name="privacy_receipt_text">L\'application cherche le montant et le jour dans le code QR d\'une photo que vous ajoutez à une dépense, et dans le texte d\'un reçu que vous partagez ou collez. Elle le fait sur cet appareil. Elle ne garde pas le texte, n\'ouvre aucune adresse d\'un code et n\'envoie rien nulle part.</string>
+</resources>

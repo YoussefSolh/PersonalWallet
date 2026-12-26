@@ -163,6 +163,14 @@ If you speak instead, you use the microphone of your keyboard. The keyboard app 
 it into text, under its own privacy policy, and may use the internet for that; its settings say so. This
 app gets the text only. It never hears your voice and has no permission for the microphone.
 
+## What a receipt says
+
+When you add a photo to an expense, the app looks for a QR code on it, because some countries want the total and the
+time in it. You can also share the text of a receipt with the app from another one, or paste it. The app looks for
+the total and the day in it. All of this happens on your device. The text is not kept, no address in a code is
+opened, and nothing is sent anywhere. Nothing is saved before you save the form. If you use another app to
+get the text out of a picture, that app works under its own privacy policy, and may use the internet for it.
+
 ## Sharing a photo
 
 When you share a photo, it goes to the app you choose in the share sheet, and to nobody else.

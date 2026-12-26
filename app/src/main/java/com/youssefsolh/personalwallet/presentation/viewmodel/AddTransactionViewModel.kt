@@ -22,12 +22,13 @@ import com.youssefsolh.personalwallet.domain.model.debitCardWalletId
 import com.youssefsolh.personalwallet.domain.model.isTransferFee
 import com.youssefsolh.personalwallet.domain.model.userDescription
 import com.youssefsolh.personalwallet.domain.model.withNote
+import com.youssefsolh.personalwallet.domain.receipt.PictureContents
+import com.youssefsolh.personalwallet.domain.receipt.ReceiptReader
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.DebitCardRepository
 import com.youssefsolh.personalwallet.domain.sentence.SentenceReader
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AnsweredInterest
-import com.youssefsolh.personalwallet.domain.usecase.belongsElsewhere
 import com.youssefsolh.personalwallet.domain.usecase.FindDescriptionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
@@ -37,6 +38,7 @@ import com.youssefsolh.personalwallet.domain.usecase.GetTransactionByIdUseCase
 import com.youssefsolh.personalwallet.domain.usecase.InstalmentsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SavedEntry
 import com.youssefsolh.personalwallet.domain.usecase.UpdateTransactionUseCase
+import com.youssefsolh.personalwallet.domain.usecase.belongsElsewhere
 import com.youssefsolh.personalwallet.domain.util.EntryHabits
 import com.youssefsolh.personalwallet.domain.util.Limits
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
@@ -53,6 +55,8 @@ import com.youssefsolh.personalwallet.presentation.cards.instalmentMonths
 import com.youssefsolh.personalwallet.presentation.entry.FilledIn
 import com.youssefsolh.personalwallet.presentation.entry.PartInput
 import com.youssefsolh.personalwallet.presentation.entry.PreparedEntry
+import com.youssefsolh.personalwallet.presentation.entry.ReceiptActions
+import com.youssefsolh.personalwallet.presentation.entry.ReceiptOnForm
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.entry.SentenceActions
 import com.youssefsolh.personalwallet.presentation.entry.SentenceWording
@@ -71,6 +75,8 @@ import com.youssefsolh.personalwallet.presentation.entry.readFee
 import com.youssefsolh.personalwallet.presentation.entry.readParts
 import com.youssefsolh.personalwallet.presentation.entry.readReceived
 import com.youssefsolh.personalwallet.presentation.entry.readSentence
+import com.youssefsolh.personalwallet.presentation.entry.receiptContext
+import com.youssefsolh.personalwallet.presentation.entry.receiptOffer
 import com.youssefsolh.personalwallet.presentation.entry.receivedByHand
 import com.youssefsolh.personalwallet.presentation.entry.savedEntryText
 import com.youssefsolh.personalwallet.presentation.entry.takesMoreThanSaved
@@ -78,8 +84,11 @@ import com.youssefsolh.personalwallet.presentation.entry.toText
 import com.youssefsolh.personalwallet.presentation.entry.typeFor
 import com.youssefsolh.personalwallet.presentation.entry.whatElse
 import com.youssefsolh.personalwallet.presentation.entry.withPartIn
+import com.youssefsolh.personalwallet.presentation.entry.withReceiptTaken
 import com.youssefsolh.personalwallet.presentation.entry.withReceived
 import com.youssefsolh.personalwallet.presentation.entry.withSentence
+import com.youssefsolh.personalwallet.presentation.entry.withoutReceiptTaken
+import com.youssefsolh.personalwallet.presentation.navigation.SharedReceipt
 import com.youssefsolh.personalwallet.presentation.rates.RateChoice
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
@@ -181,9 +190,24 @@ class AddTransactionViewModel @Inject constructor(
         onClose = { _uiState.update { it.withSentence(null) } },
         onChanged = { text -> _uiState.update { it.withSentence(text) } },
         onFillIn = ::fillInFromSentence,
-        onUndo = ::undoFillingIn
+        onUndo = ::undoFillingIn,
+        onReceiptPasted = { text ->
+            _uiState.update { it.withSentence(null) }
+            readReceiptText(text)
+        }
     )
     private val sentenceReader = SentenceReader()
+
+    /** For a receipt: what is on a new photo of it, or its text. */
+    val receipt = ReceiptActions(
+        onPictureRead = ::readReceiptPicture,
+        onTake = { _uiState.update { it.withReceiptTaken() } },
+        onUndo = { _uiState.update { it.withoutReceiptTaken() } }
+    )
+    private val receiptReader = ReceiptReader()
+
+    /** The text of a receipt that was shared with the app, until there is a wallet to read it for. */
+    private var sharedText: String? = null
     private var readingSentence: Job? = null
 
     private val selectedType = MutableStateFlow(TransactionType.EXPENSE)
@@ -219,6 +243,7 @@ class AddTransactionViewModel @Inject constructor(
         val firstType = type ?: TransactionType.EXPENSE
         val openedFrom = walletId.takeIf { repeatId == null && transactionId == null }
         interest = prepared?.takeIf { it.isInterest }?.day?.let { day -> openedFrom?.let { it to day } }
+        if (prepared?.hasReceipt == true) sharedText = SharedReceipt.take()
         selectedType.value = firstType
         form.filledIn {
             _uiState.update {
@@ -320,6 +345,10 @@ class AddTransactionViewModel @Inject constructor(
                     val habits = readingHabits.await()
                     form.filledIn {
                         _uiState.update { it.copy(habits = habits, allWallets = wallets, areWalletsLoaded = true).withWallet() }
+                    }
+                    sharedText?.takeIf { _uiState.value.sourceWallet != null }?.let { text ->
+                        sharedText = null
+                        readReceiptText(text, isShared = true)
                     }
                 }
         }
@@ -573,6 +602,36 @@ class AddTransactionViewModel @Inject constructor(
                 hasPhotos = it.hasPhotos, message = it.message,
                 categories = if (it.type == before.type) it.categories else before.categories
             )
+        }
+    }
+
+    private fun readReceiptPicture(contents: PictureContents) {
+        val state = _uiState.value
+        val context = state.receiptContext() ?: return
+        viewModelScope.launch {
+            val read = withContext(Dispatchers.Default) { receiptReader.readPicture(contents, context) }
+            // One line at a time: what was taken over from an earlier photo can still be undone
+            _uiState.update { if (read.isEmpty || it.receipt?.taken != null) it else it.copy(receipt = ReceiptOnForm(read, isPicture = true)) }
+        }
+    }
+
+    /** Fills in what other numbers on the receipt prove, and offers the rest. Nothing is saved, and the text is not kept. */
+    private fun readReceiptText(text: String, isShared: Boolean = false) {
+        val context = _uiState.value.receiptContext() ?: return
+        viewModelScope.launch {
+            val read = withContext(Dispatchers.Default) { receiptReader.readText(text, context) }
+            val fillIn = {
+                _uiState.update {
+                    val offered = it.copy(receipt = ReceiptOnForm(read, isPicture = false))
+                    when {
+                        offered.receiptOffer == null -> it.copy(message = uiText(R.string.receipt_nothing_found))
+                        read.amount == null || read.isProven -> offered.withReceiptTaken()
+                        else -> offered
+                    }
+                }
+            }
+            // The form was opened for a shared text, so nothing of it is a change by the user yet
+            if (isShared) form.filledIn(fillIn) else fillIn()
         }
     }
 
@@ -916,6 +975,8 @@ data class AddTransactionUiState(
     val sentenceNote: UiText? = null,
     /** What a sentence has filled in. */
     val filledIn: FilledIn? = null,
+    /** What a receipt says about it. */
+    val receipt: ReceiptOnForm? = null,
     val timestamp: Long = System.currentTimeMillis(),
     /** The categories that can be chosen for [type]. */
     val categories: List<Category> = emptyList(),

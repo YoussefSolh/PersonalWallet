@@ -13,12 +13,14 @@ data class PreparedEntry(
     val toWalletId: String? = null,
     val debitCardId: String? = null,
     /** See [AddTransactionRoute.isInterest]. */
-    val isInterest: Boolean = false
+    val isInterest: Boolean = false,
+    /** See [AddTransactionRoute.hasReceipt]. */
+    val hasReceipt: Boolean = false
 ) {
     internal fun momentOn(day: Long, now: Long): Long = PickerDates.fromPickerMillis(day * LocalDays.DAY_MILLIS, timeOfDayFrom = now)
 
     companion object {
         fun of(route: AddTransactionRoute): PreparedEntry? =
-            PreparedEntry(route.amount, route.categoryId, route.day, route.toWalletId, route.debitCardId, route.isInterest).takeIf { it != PreparedEntry() }
+            PreparedEntry(route.amount, route.categoryId, route.day, route.toWalletId, route.debitCardId, route.isInterest, route.hasReceipt).takeIf { it != PreparedEntry() }
     }
 }

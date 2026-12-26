@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receipt_says">Dari struk: %1$s</string>
+    <string name="receipt_amount_and_day">%1$s pada %2$s</string>
+    <string name="receipt_please_check">Silakan bandingkan dengan struknya.</string>
+    <string name="receipt_nothing_found">Tidak ada yang cukup jelas di struk. Silakan isi formulirnya sendiri.</string>
+    <string name="receipt_share_target">Pengeluaran dari struk</string>
+
+    <string name="privacy_receipt_title">Teks dan kode di struk</string>
+    <string name="privacy_receipt_text">Aplikasi mencari jumlah dan harinya di kode QR pada foto yang Anda tambahkan ke pengeluaran, dan di teks struk yang Anda bagikan atau tempel. Itu dilakukan di perangkat ini. Aplikasi tidak menyimpan teksnya, tidak membuka alamat dari kode, dan tidak mengirim apa pun ke mana pun.</string>
+</resources>

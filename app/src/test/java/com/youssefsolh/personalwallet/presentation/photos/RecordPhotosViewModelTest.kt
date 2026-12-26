@@ -10,6 +10,7 @@ import com.youssefsolh.personalwallet.data.photos.PictureInbox
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.Attachment
+import com.youssefsolh.personalwallet.domain.receipt.PictureContents
 import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.PictureSource
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
@@ -86,7 +87,7 @@ class RecordPhotosViewModelTest {
     }
 
     private fun viewModel(savedState: SavedStateHandle = SavedStateHandle()) =
-        RecordPhotosViewModel("t", attachments, inbox, afterClosing, savedState)
+        RecordPhotosViewModel("t", attachments, inbox, afterClosing, { PictureContents(listOf("a code")) }, savedState)
 
     private fun RecordPhotosViewModel.close() = ViewModelStore().also { it.put("photos", this) }.clear()
 
@@ -113,6 +114,23 @@ class RecordPhotosViewModelTest {
         assertThat(viewModel.state.isLoading).isTrue()
         watch(viewModel)
         assertThat(viewModel.state).isEqualTo(RecordPhotosUiState(photos = listOf(photo("a")), isLoading = false))
+    }
+
+    @Test
+    fun `each new photo is there to be read once, and those from before are not`() = runTest(dispatcher) {
+        attachments.stored.value = listOf(photo("a"))
+        val viewModel = viewModel()
+        watch(viewModel)
+        val new = mutableListOf<Attachment>()
+        backgroundScope.launch(dispatcher) { viewModel.newPhotos.collect { new += it } }
+        assertThat(new).isEmpty()
+
+        viewModel.onPicked(address)
+        assertThat(new.map { it.id }).containsExactly("new 1")
+        assertThat(viewModel.contentsOf(new.single()).codes).containsExactly("a code")
+
+        attachments.failure = IOException("gone")
+        assertThat(viewModel.contentsOf(new.single())).isEqualTo(PictureContents())
     }
 
     @Test

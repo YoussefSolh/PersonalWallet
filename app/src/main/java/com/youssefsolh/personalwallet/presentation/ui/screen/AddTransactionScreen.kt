@@ -67,6 +67,8 @@ import com.youssefsolh.personalwallet.presentation.entry.DebtSwitch
 import com.youssefsolh.personalwallet.presentation.entry.EntryKeyboard
 import com.youssefsolh.personalwallet.presentation.entry.FilledInCard
 import com.youssefsolh.personalwallet.presentation.entry.PreparedEntry
+import com.youssefsolh.personalwallet.presentation.entry.ReceiptActions
+import com.youssefsolh.personalwallet.presentation.entry.ReceiptLine
 import com.youssefsolh.personalwallet.presentation.entry.SentenceActions
 import com.youssefsolh.personalwallet.presentation.entry.SentenceChip
 import com.youssefsolh.personalwallet.presentation.entry.SentenceField
@@ -129,7 +131,8 @@ class AddTransactionActions(
     val onSave: () -> Unit = {},
     val onMessageShown: () -> Unit = {},
     val split: SplitActions = SplitActions(),
-    val sentence: SentenceActions = SentenceActions()
+    val sentence: SentenceActions = SentenceActions(),
+    val receipt: ReceiptActions = ReceiptActions()
 )
 
 /**
@@ -153,7 +156,12 @@ fun AddTransactionScreen(
     onUntouchedChanged: (Boolean) -> Unit = {},
     viewModel: AddTransactionViewModel = hiltViewModel(),
     photos: @Composable (recordId: String) -> Unit = { recordId ->
-        RecordPhotos(recordId, Modifier.padding(horizontal = 16.dp), onHasPhotosChanged = viewModel::onHasPhotosChanged)
+        RecordPhotos(
+            recordId,
+            Modifier.padding(horizontal = 16.dp),
+            onHasPhotosChanged = viewModel::onHasPhotosChanged,
+            onPictureRead = viewModel.receipt.onPictureRead
+        )
     }
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -190,7 +198,8 @@ fun AddTransactionScreen(
             onSave = viewModel::save,
             onMessageShown = viewModel::clearMessage,
             split = viewModel.split,
-            sentence = viewModel.sentence
+            sentence = viewModel.sentence,
+            receipt = viewModel.receipt
         )
     }
 
@@ -372,6 +381,7 @@ private fun EntryForm(
                     EntryFields(state, actions, keyboard, scroll::viewportSize, onChooseCategory, onAddWallet, onSave)
                     tags(keyboard::stepAside)
                     Box(Modifier.padding(top = 8.dp)) { photos() }
+                    if (state.receipt?.isPicture == true) ReceiptLine(state, actions.receipt, Modifier.padding(horizontal = 16.dp))
                     if (state.isEditMode && state.canBeRepeated) RepeatButton(actions.onRepeat)
                     keyboard.Effect()
                 }
@@ -423,6 +433,7 @@ private fun ColumnScope.EntryFields(
         onDone = onSave
     )
 
+    if (state.receipt?.isPicture == false) ReceiptLine(state, actions.receipt, sides)
     if (state.filledIn != null) FilledInCard(state, actions.sentence.onUndo, sides)
 
     val suggestions = remember(state) { state.suggestions }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receipt_says">रसीद से: %1$s</string>
+    <string name="receipt_amount_and_day">%2$s को %1$s</string>
+    <string name="receipt_please_check">कृपया इसे रसीद से मिलाएँ।</string>
+    <string name="receipt_nothing_found">रसीद पर कुछ भी पर्याप्त साफ़ नहीं था। कृपया फ़ॉर्म खुद भरें।</string>
+    <string name="receipt_share_target">रसीद से खर्च</string>
+
+    <string name="privacy_receipt_title">रसीदों के टेक्स्ट और कोड</string>
+    <string name="privacy_receipt_text">आप किसी खर्च में जो फ़ोटो जोड़ते हैं, उसके QR कोड में और आप जिस रसीद का टेक्स्ट शेयर या पेस्ट करते हैं, उसमें ऐप रकम और तारीख खोजता है। यह इसी डिवाइस पर होता है। ऐप टेक्स्ट को नहीं रखता, कोड का कोई पता नहीं खोलता और कहीं कुछ नहीं भेजता।</string>
+</resources>

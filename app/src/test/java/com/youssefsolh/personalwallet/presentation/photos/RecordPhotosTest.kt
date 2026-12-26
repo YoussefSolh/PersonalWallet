@@ -37,6 +37,7 @@ import com.youssefsolh.personalwallet.data.photos.PhotoStore
 import com.youssefsolh.personalwallet.data.photos.PictureInbox
 import com.youssefsolh.personalwallet.data.repository.AttachmentRepositoryImpl
 import com.youssefsolh.personalwallet.domain.model.Attachment
+import com.youssefsolh.personalwallet.domain.receipt.PictureContents
 import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
 import com.youssefsolh.personalwallet.testutil.TestPictures
 import io.mockk.coEvery
@@ -103,7 +104,7 @@ class RecordPhotosTest {
     private fun show(hasCamera: Boolean) {
         shadowOf(context.packageManager).setSystemFeature(PackageManager.FEATURE_CAMERA_ANY, hasCamera)
         val afterClosing = AfterClosing(CoroutineScope(Dispatchers.Main.immediate)) {}
-        val viewModel = RecordPhotosViewModel("t", attachments, inbox, afterClosing, SavedStateHandle())
+        val viewModel = RecordPhotosViewModel("t", attachments, inbox, afterClosing, { PictureContents() }, SavedStateHandle())
         rule.setContent {
             val app = rememberSaveableStateHolder()
             if (!isLocked) app.SaveableStateProvider("app") { RecordPhotos(viewModel, Modifier, onHasPhotosChanged = { hasPhotos = it }) }

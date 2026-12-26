@@ -59,6 +59,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.photos.SharedPhotoProvider
 import com.youssefsolh.personalwallet.domain.model.Attachment
+import com.youssefsolh.personalwallet.domain.receipt.PictureContents
 import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.presentation.ui.common.InlineError
 import com.youssefsolh.personalwallet.presentation.ui.common.QuietButton
@@ -91,11 +92,21 @@ class RecordPhotosActions(
  * [recordId] can be the id of a record that is not saved yet. Its photos are kept until it is saved
  * under that id, and thrown away when the screen is closed without saving. [onHasPhotosChanged] is
  * for a screen that wants to know whether there is something to lose, also while one is being added.
+ * [onPictureRead] gets what can be read on each new photo. Without it nobody looks.
  */
 @Composable
-fun RecordPhotos(recordId: String, modifier: Modifier = Modifier, onHasPhotosChanged: (Boolean) -> Unit = {}) {
+fun RecordPhotos(
+    recordId: String,
+    modifier: Modifier = Modifier,
+    onHasPhotosChanged: (Boolean) -> Unit = {},
+    onPictureRead: ((PictureContents) -> Unit)? = null
+) {
     key(recordId) {
         val viewModel = hiltViewModel<RecordPhotosViewModel, RecordPhotosViewModel.Factory>(key = recordId) { it.create(recordId) }
+        if (onPictureRead != null) {
+            val currentOnPictureRead by rememberUpdatedState(onPictureRead)
+            LaunchedEffect(viewModel) { viewModel.newPhotos.collect { currentOnPictureRead(viewModel.contentsOf(it)) } }
+        }
         RecordPhotos(viewModel, modifier, onHasPhotosChanged)
     }
 }

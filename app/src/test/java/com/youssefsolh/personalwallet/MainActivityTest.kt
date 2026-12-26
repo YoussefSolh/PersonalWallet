@@ -56,6 +56,8 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.UnfinishedDeletion
 import com.youssefsolh.personalwallet.presentation.navigation.BackupRoute
 import com.youssefsolh.personalwallet.presentation.navigation.HomeRoute
+import com.youssefsolh.personalwallet.presentation.navigation.OpenRequests
+import com.youssefsolh.personalwallet.presentation.navigation.ReceiptText
 import com.youssefsolh.personalwallet.presentation.ui.common.HIDDEN_AMOUNT
 import com.youssefsolh.personalwallet.presentation.ui.common.areAmountsHidden
 import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
@@ -409,6 +411,27 @@ class MainActivityTest {
         beginWallet("Holiday")
         prepare(deepLink()).setup(activity.closedByAndroid()).unlock()
         waitFor(walletName and hasText("Holiday"))
+    }
+
+    @Test
+    fun `the text of a receipt waits behind the app lock, and then fills in the form without saving it`() {
+        // The settings are the same for all tests of this class, and one of them may have left an owner there
+        val owner = runBlocking { app.dataStore.data.first()[stringPreferencesKey("data_owner")] } ?: "someone"
+        runBlocking {
+            preferences.setAppLockEnabled(true)
+            database.walletDao().insertWallet(Wallet(id = "w", name = "Pocket", balance = BigDecimal.TEN, currency = "USD").toEntity(owner))
+        }
+        val activity = start(launcherIcon)
+        waitFor(lockScreen)
+        OpenRequests.ask(ReceiptText("Shop\nBread 4.50\nMilk 8.00\nTOTAL 12.50"))
+        rule.waitForIdle()
+        assertThat(OpenRequests.pending.value).isNotNull()
+        rule.onNode(hasText("12.50", substring = true)).assertDoesNotExist()
+
+        activity.unlock()
+        waitFor(hasText(name(R.string.transaction_amount_label)) and hasSetTextAction() and hasText("12.50", substring = true))
+        assertThat(OpenRequests.pending.value).isNull()
+        assertThat(runBlocking { database.transactionDao().getAllTransactions(owner).first() }).isEmpty()
     }
 
     /** With the same request Android brings the running app back instead of opening it a second time. */
