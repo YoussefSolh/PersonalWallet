@@ -1,15 +1,18 @@
 package com.youssefsolh.personalwallet.walk
 
+import android.app.NotificationManager
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.WalletApplication
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -27,6 +30,10 @@ class ToursTest {
 
     @get:Rule(order = 1)
     val app = WholeApp(rule)
+
+    /** Otherwise there would never be anything to ask for. */
+    @Before
+    fun allowNoNotifications() = shadowOf(app.context.getSystemService(NotificationManager::class.java)).setNotificationsEnabled(false)
 
     private fun says(id: Int, vararg names: Int) = app.waitFor(hasText(app.text(id, *names.map { app.text(it) }.toTypedArray())))
 
