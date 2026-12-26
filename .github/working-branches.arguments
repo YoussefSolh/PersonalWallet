@@ -1,0 +1,14 @@
+testDebugUnitTest
+--tests
+*domain.importing*
+--tests
+*data.importing*
+--tests
+*presentation.importing*
+--tests
+*presentation.matching*
+--tests
+*domain.matching*
+--tests
+*ExportAndImport*
+--continue

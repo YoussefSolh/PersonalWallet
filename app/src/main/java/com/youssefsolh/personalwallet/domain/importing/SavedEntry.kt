@@ -19,7 +19,9 @@ class SavedEntry(
     val description: String,
     val parts: List<TransactionPart> = emptyList(),
     /** Of a bill that was paid for friends as well: the user's own part. The [amount] is the whole then, as at the bank. */
-    val ownPart: BigDecimal? = null
+    val ownPart: BigDecimal? = null,
+    /** What the [amount] is in. */
+    val currency: String = ""
 ) {
     /** What it changed in the balances, by wallet id. */
     inline fun forEachChange(action: (walletId: String, change: BigDecimal) -> Unit) {
@@ -50,6 +52,9 @@ internal class KnownEntries(saved: List<SavedEntry>, private val zone: TimeZone)
 
     init {
         for (entry in saved) {
+            if (entry.type == TransactionType.EXPENSE && entry.fromWalletId == null) {
+                all.getOrPut(key(outsideOf(entry.currency), entry.time, entry.amount.negate())) { HashMap(2) }.merge(entry.description.fold())
+            }
             entry.forEachChange { walletId, change ->
                 all.getOrPut(key(walletId, entry.time, change)) { HashMap(2) }.merge(entry.description.fold())
                 // In the tables of this app the own part stands by itself
@@ -63,6 +68,9 @@ internal class KnownEntries(saved: List<SavedEntry>, private val zone: TimeZone)
         }
     }
 
+    /** What somebody else has paid is in no wallet, so its currency stands for one. */
+    private fun outsideOf(currency: String) = "outside $currency" // not UI text
+
     private fun key(walletId: String, time: Long, change: BigDecimal) = Change(walletId, localDay(time, zone), change.stripTrailingZeros())
 
     private fun MutableMap<String, Int>.merge(description: String) = put(description, (get(description) ?: 0) + 1)
@@ -74,8 +82,9 @@ internal class KnownEntries(saved: List<SavedEntry>, private val zone: TimeZone)
         /** [changes] are what the entry would change in wallets the app has. All of them have to be known. */
         fun has(entry: FileEntry, changes: List<Pair<String, BigDecimal>>): Boolean {
             if (entry.id != null && entry.id in ids) return true
-            if (changes.isEmpty() || all.isEmpty()) return false
-            val keys = changes.map { (walletId, change) -> key(walletId, entry.time, change) }
+            val places = if (entry.isPaidByOthers) listOf(outsideOf(entry.wallet.currency) to entry.amount.negate()) else changes
+            if (places.isEmpty() || all.isEmpty()) return false
+            val keys = places.map { (walletId, change) -> key(walletId, entry.time, change) }
             if (keys.any { it !in all }) return false
             val description = entry.description.fold()
             val found = keys.map { it to description }
