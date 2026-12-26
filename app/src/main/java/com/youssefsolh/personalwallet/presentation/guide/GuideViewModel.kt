@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.youssefsolh.personalwallet.domain.repository.AlertStore
 import com.youssefsolh.personalwallet.domain.usecase.HasDueDatesUseCase
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -33,6 +35,7 @@ import javax.inject.Inject
 class GuideViewModel @Inject constructor(
     private val memory: GuideMemory,
     private val hasDueDates: HasDueDatesUseCase,
+    private val alerts: AlertStore,
     private val savedState: SavedStateHandle
 ) : ViewModel() {
 
@@ -55,10 +58,6 @@ class GuideViewModel @Inject constructor(
     val isOfferOpen: StateFlow<Boolean> = combine(memory.isOfferOpen, isOfferAnswered) { isOpen, isAnswered -> isOpen && !isAnswered }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val openTips: StateFlow<Set<GuideTip>> = memory.openTips.stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
-
-    /** False once the user has said no to being told before something is due. */
-    var isReminderWanted = true
-        private set
 
     fun start(tour: GuideTour) {
         go(GuideProgress.start(tour, facts.value))
@@ -85,8 +84,16 @@ class GuideViewModel @Inject constructor(
 
     /** "Not now". */
     fun nextStep() {
-        if (_progress.value?.move?.action == GuideAction.ASK) isReminderWanted = false
-        change { it.nextStep(facts.value) }
+        val asked = _progress.value?.takeIf { it.move.action == GuideAction.ASK }
+        if (asked == null) {
+            change { it.nextStep(facts.value) }
+            return
+        }
+        // No reminder, so Android has nothing to ask about either. First that, because its question waits for the end of the tour
+        viewModelScope.launch {
+            resultOf { if (alerts.isToAsk.first()) alerts.setAsked() }.onFailure { Log.w(TAG, "Remembering the answer failed", it) }
+            if (_progress.value == asked) go(asked.nextStep(facts.value))
+        }
     }
 
     fun withoutTarget() = change { it.withoutTarget(facts.value) }

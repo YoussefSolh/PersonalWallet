@@ -19,5 +19,10 @@ class FakeAlertStore : AlertStore {
     override suspend fun forgetOthers(current: Set<String>, today: Long) =
         marks.update { it.copy(seen = it.seen intersect current, cleared = it.cleared intersect current) }
     override suspend fun wasAsked() = isAsked
-    override suspend fun setAsked() { isAsked = true }
+    override suspend fun setAsked() {
+        isAsked = true
+        isToAsk.value = false
+    }
+    override val isToAsk = MutableStateFlow(false)
+    override suspend fun setToAsk() { isToAsk.value = true }
 }

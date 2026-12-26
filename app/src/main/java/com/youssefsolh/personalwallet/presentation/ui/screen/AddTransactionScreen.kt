@@ -79,6 +79,8 @@ import com.youssefsolh.personalwallet.presentation.entry.canBeDebt
 import com.youssefsolh.personalwallet.presentation.entry.offersSentence
 import com.youssefsolh.personalwallet.presentation.entry.rememberEntryKeyboard
 import com.youssefsolh.personalwallet.presentation.entry.rememberSentenceWording
+import com.youssefsolh.personalwallet.presentation.guide.GuidePlace
+import com.youssefsolh.personalwallet.presentation.guide.GuideReady
 import com.youssefsolh.personalwallet.presentation.guide.GuideTarget
 import com.youssefsolh.personalwallet.presentation.guide.LocalGuideTargets
 import com.youssefsolh.personalwallet.presentation.guide.guideTarget
@@ -284,6 +286,8 @@ private fun EntryForm(
     photos: @Composable () -> Unit
 ) {
     val showsForm = state.loadError == null && !state.isLoading && !state.needsWallet
+    // The categories come a little later than the rest
+    if (!state.isLoading && (state.habits != null || !showsForm)) GuideReady(GuidePlace.ENTRY)
     val problems = remember { FormProblems() }
     val guide = LocalGuideTargets.current
     val onSave = {

@@ -16,18 +16,19 @@ import com.youssefsolh.personalwallet.domain.repository.ReminderStore
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.util.Background
 import com.youssefsolh.personalwallet.domain.util.isCard
+import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.presentation.planning.rememberNotificationPermission
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -44,8 +45,10 @@ class FirstDueDayViewModel @Inject constructor(
     @Background private val background: CoroutineDispatcher
 ) : ViewModel() {
 
-    private val _isToAsk = MutableStateFlow(false)
-    val isToAsk: StateFlow<Boolean> = _isToAsk.asStateFlow()
+    /** Kept on the phone: the moment to ask may only come when the app is opened the next time. */
+    val isToAsk: StateFlow<Boolean> = alerts.isToAsk
+        .catch { e -> Log.w("FirstDueDay", "Looking whether to ask failed", e) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     init {
         // It starts together with the app and may be the first to ask for the owner of the data, which is stored then. A
@@ -67,26 +70,28 @@ class FirstDueDayViewModel @Inject constructor(
     private suspend fun ask() {
         val plan = settings.settings.first().card
         if (!plan.isOn || plan.kind == AlertKind.IN_APP || notifier.isAllowed() || alerts.wasAsked()) return
-        alerts.setAsked()
-        _isToAsk.value = true
+        alerts.setToAsk()
     }
 
+    /** As it is right now. The user may have said no a moment ago. */
+    suspend fun isStillToAsk(): Boolean = alerts.isToAsk.first()
+
     fun onAsked() {
-        _isToAsk.value = false
+        viewModelScope.launch { resultOf { alerts.setAsked() }.onFailure { Log.w("FirstDueDay", "Remembering it failed", it) } }
     }
 }
 
 /**
- * Belongs into the frame of the app, because the form is closed by the time it asks. While a tour is running it does
- * not ask ([mayAsk]), and not at all of somebody who has just said there that no reminder [isWanted].
+ * Belongs into the frame of the app, because the form is closed by the time it asks. While a tour is running it waits
+ * ([mayAsk]). Whoever says there that no reminder is wanted has answered it.
  */
 @Composable
-fun FirstDueDayQuestion(mayAsk: Boolean, isWanted: Boolean, viewModel: FirstDueDayViewModel = hiltViewModel()) {
+fun FirstDueDayQuestion(mayAsk: Boolean, viewModel: FirstDueDayViewModel = hiltViewModel()) {
     val isToAsk by viewModel.isToAsk.collectAsStateWithLifecycle()
     val askPermission = rememberNotificationPermission { }
     LaunchedEffect(isToAsk, mayAsk) {
-        if (!isToAsk || !mayAsk) return@LaunchedEffect
+        if (!isToAsk || !mayAsk || !viewModel.isStillToAsk()) return@LaunchedEffect
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) askPermission()
         viewModel.onAsked()
-        if (isWanted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) askPermission()
     }
 }

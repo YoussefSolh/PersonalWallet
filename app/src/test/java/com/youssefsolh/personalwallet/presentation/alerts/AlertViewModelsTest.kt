@@ -217,12 +217,22 @@ class AlertViewModelsTest {
         setCard(dueDay = 20)
         advanceUntilIdle()
         assertThat(first.isToAsk.value).isTrue()
-        first.onAsked()
+        // Nobody has asked yet, and the app was closed before a tour was over
+        assertThat(alerts.isAsked).isFalse()
+        first.viewModelScope.cancel()
+        val next = question()
+        advanceUntilIdle()
+        assertThat(next.isToAsk.value).isTrue()
+        assertThat(next.isStillToAsk()).isTrue()
+        next.onAsked()
+        advanceUntilIdle()
+        assertThat(alerts.isAsked).isTrue()
+        assertThat(next.isToAsk.value).isFalse()
         setCard(dueDay = null)
         advanceUntilIdle()
         setCard(dueDay = 20)
         advanceUntilIdle()
-        assertThat(first.isToAsk.value).isFalse()
+        assertThat(next.isToAsk.value).isFalse()
     }
 
     @Test

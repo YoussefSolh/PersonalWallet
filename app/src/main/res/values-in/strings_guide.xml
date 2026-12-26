@@ -38,34 +38,34 @@
     <string name="guide_expense_amount">Berapa harganya?</string>
     <string name="guide_expense_category">Untuk apa? Ketuk yang paling cocok.</string>
     <string name="guide_expense_save">Itu saja. Ketuk “%1$s”.</string>
-    <string name="guide_latest">Ini yang terakhir Anda catat. Ketuk kapan saja Anda ingin mengubah atau menghapusnya.</string>
+    <string name="guide_latest">Ini yang terakhir Anda catat. Catatan ini bisa diperbaiki atau dihapus kapan saja.</string>
     <string name="guide_total">Ini jumlah semua uang Anda.</string>
     <string name="guide_remind">Sebagian yang Anda catat harus dibayar pada tanggal tertentu. Mau diberi tahu sebelumnya?</string>
-    <string name="guide_remind_kinds">Di sini Anda pilih apa yang ingin diingatkan, dan kapan.</string>
+    <string name="guide_remind_kinds">Halaman ini tentang apa yang diingatkan kepada Anda, dan kapan.</string>
     <!-- %1$s is the name of the manual -->
-    <string name="guide_manual">Itu saja untuk memulai. Jika nanti ada pertanyaan, buka pengaturan di sini dan cari “%1$s”.</string>
+    <string name="guide_manual">Itu saja untuk memulai. Jika nanti ada pertanyaan, jawabannya ada di “%1$s”, di pengaturan di balik tombol ini.</string>
 
     <!-- The other tours, which start from the manual -->
-    <string name="guide_wallets_list">Ini semua dompet Anda. Ketuk salah satu untuk melihat apa yang masuk dan keluar.</string>
-    <string name="guide_wallets_transfer">Saat Anda mengambil uang di ATM, uangnya hanya pindah tempat. Ketuk “%1$s” lalu pilih “%2$s” di bagian atas, supaya tidak dihitung sebagai pengeluaran.</string>
+    <string name="guide_wallets_list">Ini semua dompet Anda. Masing-masing punya halaman berisi apa yang masuk dan keluar.</string>
+    <string name="guide_wallets_transfer">Saat Anda mengambil uang di ATM, uangnya hanya pindah tempat. Untuk itu ada “%2$s” di balik “%1$s”, pada judul di bagian atas. Dengan begitu tidak dihitung sebagai pengeluaran.</string>
     <string name="guide_reminders_open">Pengingat ada di pengaturan. Ketuk di sini.</string>
     <string name="guide_cards_open">Kartu kredit punya halaman sendiri untuk ini. Ketuk di sini.</string>
     <string name="guide_cards_when">Pilih berapa lama sebelum jatuh tempo Anda ingin diberi tahu tentang tagihan. Anda bisa memilih beberapa.</string>
-    <string name="guide_cards_how">Dan di sini Anda pilih caranya: hanya di aplikasi, tanpa suara, seperti biasa, atau mendesak.</string>
+    <string name="guide_cards_how">Dan ini tentang cara Anda diberi tahu: hanya di aplikasi, tanpa suara, seperti biasa, atau mendesak.</string>
     <string name="guide_bell">Semua yang perlu dilihat ada di balik lonceng ini, juga saat ponsel Anda tidak menampilkan notifikasi.</string>
     <string name="guide_backup_open">Semua yang Anda catat hanya ada di perangkat ini. Cadangan mengembalikannya jika perangkat rusak atau hilang. Mulainya di pengaturan: ketuk di sini.</string>
     <string name="guide_backup_state">Di sini Anda langsung melihat apakah data Anda aman.</string>
     <string name="guide_backup_folder">Pilih sebuah folder, dan aplikasi menyimpan cadangan di sana dengan sendirinya.</string>
-    <string name="guide_backup_drive">Atau biarkan cadangan disimpan ke Google Drive Anda sendiri. Cadangan tetap aman walaupun perangkat ini sudah tidak ada.</string>
+    <string name="guide_backup_drive">Aplikasi juga bisa menyimpan cadangan ke Google Drive Anda sendiri. Cadangan tetap aman walaupun perangkat ini sudah tidak ada.</string>
     <string name="guide_backup_password">Dengan sandi, tidak ada orang lain yang bisa membaca cadangan Anda. Catat di tempat yang aman, karena tanpa sandi itu Anda juga tidak bisa membukanya.</string>
     <string name="guide_budget_open">Anggaran adalah batas yang Anda tentukan sendiri, misalnya untuk makan di luar. Ketuk di sini untuk menambahkannya.</string>
     <string name="guide_budget_purpose">Batas itu untuk apa? Pilih satu kategori, atau semua pengeluaran Anda.</string>
     <string name="guide_budget_amount">Paling banyak berapa yang ingin Anda belanjakan?</string>
     <string name="guide_budget_save">Simpan. Setelah itu aplikasi menunjukkan berapa sisanya. Tidak ada yang pernah diblokir.</string>
-    <string name="guide_budget_list">Di sini Anda melihat sisa setiap anggaran. Ketuk salah satu untuk melihat dipakai untuk apa.</string>
+    <string name="guide_budget_list">Di sini Anda melihat sisa setiap anggaran.</string>
     <string name="guide_entry_open">Ada cara yang lebih cepat untuk mencatat. Ketuk di sini dulu.</string>
     <!-- %1$s is an example of a sentence: coffee 3.50 yesterday cash -->
-    <string name="guide_entry_sentence">Ketuk ini untuk menulis seperti Anda mengucapkannya, misalnya “%1$s”. Aplikasi mengisi formulirnya untuk Anda.</string>
+    <string name="guide_entry_sentence">Dengan tombol ini Anda menulis seperti Anda mengucapkannya, misalnya “%1$s”. Aplikasi mengisi formulirnya untuk Anda.</string>
     <string name="guide_entry_split">Makanan dan sabun di satu struk? Dengan “%1$s” Anda menentukan berapa untuk apa.</string>
 
     <!-- Once on a page, for someone who sees it for the first time -->

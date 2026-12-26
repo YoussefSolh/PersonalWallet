@@ -39,5 +39,11 @@ interface AlertStore {
     /** Whether the user was asked for the permission to show notifications, other than by switching something on. */
     suspend fun wasAsked(): Boolean
 
+    /** Also the end of what [setToAsk] has begun. */
     suspend fun setAsked()
+
+    /** There is a reason to ask that question, and the moment for it has not come yet. */
+    val isToAsk: Flow<Boolean>
+
+    suspend fun setToAsk()
 }

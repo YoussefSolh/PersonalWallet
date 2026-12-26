@@ -38,34 +38,34 @@
     <string name="guide_expense_amount">Combien était-ce ?</string>
     <string name="guide_expense_category">C\'était pour quoi ? Appuyez sur ce qui convient le mieux.</string>
     <string name="guide_expense_save">C\'est tout. Appuyez sur « %1$s ».</string>
-    <string name="guide_latest">Voici ce que vous avez noté en dernier. Appuyez dessus quand vous voulez le modifier ou le supprimer.</string>
+    <string name="guide_latest">Voici ce que vous avez noté en dernier. Cela peut être corrigé ou supprimé à tout moment.</string>
     <string name="guide_total">Voici ce que vous avez en tout.</string>
     <string name="guide_remind">Une partie de ce que vous avez noté doit être payée à une date précise. Voulez-vous être prévenu avant ?</string>
-    <string name="guide_remind_kinds">Choisissez ici ce qui doit vous être rappelé, et quand.</string>
+    <string name="guide_remind_kinds">Cette page concerne ce qui vous est rappelé, et quand.</string>
     <!-- %1$s is the name of the manual -->
-    <string name="guide_manual">Vous savez tout pour commencer. Si vous avez une question plus tard, ouvrez les paramètres ici et cherchez « %1$s ».</string>
+    <string name="guide_manual">Vous savez tout pour commencer. Si vous avez une question plus tard, « %1$s » a la réponse. Il se trouve dans les paramètres, derrière ce bouton.</string>
 
     <!-- The other tours, which start from the manual -->
-    <string name="guide_wallets_list">Voici tous vos portefeuilles. Appuyez sur l\'un d\'eux pour voir ce qui est entré et ce qui est sorti.</string>
-    <string name="guide_wallets_transfer">Quand vous retirez des espèces, l\'argent change seulement d\'endroit. Appuyez sur « %1$s » et choisissez « %2$s » en haut, pour que cela ne compte pas comme une dépense.</string>
+    <string name="guide_wallets_list">Voici tous vos portefeuilles. Chacun a une page avec ce qui est entré et ce qui est sorti.</string>
+    <string name="guide_wallets_transfer">Quand vous retirez des espèces, l\'argent change seulement d\'endroit. Pour cela, derrière « %1$s », il y a « %2$s », dans le titre en haut. Cela ne compte alors pas comme une dépense.</string>
     <string name="guide_reminders_open">Les rappels se trouvent dans les paramètres. Appuyez ici.</string>
     <string name="guide_cards_open">Les cartes de crédit ont une page à elles pour cela. Appuyez ici.</string>
     <string name="guide_cards_when">Choisissez combien de temps avant l\'échéance vous voulez être prévenu. Vous pouvez choisir plusieurs jours.</string>
-    <string name="guide_cards_how">Et ici, vous choisissez comment : seulement dans l\'application, sans bruit, comme d\'habitude ou en urgence.</string>
+    <string name="guide_cards_how">Et ceci concerne la façon de vous prévenir : seulement dans l\'application, sans bruit, comme d\'habitude ou en urgence.</string>
     <string name="guide_bell">Tout ce qui demande votre attention est derrière cette cloche, même quand votre téléphone n\'affiche pas de notifications.</string>
     <string name="guide_backup_open">Tout ce que vous notez se trouve uniquement sur cet appareil. Une sauvegarde le fait revenir si l\'appareil est cassé ou perdu. Cela commence dans les paramètres : appuyez ici.</string>
     <string name="guide_backup_state">Vous voyez ici d\'un coup d\'œil si vos données sont en sécurité.</string>
     <string name="guide_backup_folder">Choisissez un dossier, et l\'application y enregistre des sauvegardes toute seule.</string>
-    <string name="guide_backup_drive">Ou laissez-la enregistrer les sauvegardes sur votre propre Google Drive. Elles y sont en sécurité même si vous n\'avez plus cet appareil.</string>
+    <string name="guide_backup_drive">L\'application peut aussi enregistrer les sauvegardes sur votre propre Google Drive. Elles y sont en sécurité même si vous n\'avez plus cet appareil.</string>
     <string name="guide_backup_password">Avec un mot de passe, personne d\'autre ne peut lire vos sauvegardes. Notez-le en lieu sûr, car sans lui vous ne pourrez pas les ouvrir non plus.</string>
     <string name="guide_budget_open">Un budget est une limite que vous vous fixez, par exemple pour les restaurants. Appuyez ici pour en ajouter un.</string>
     <string name="guide_budget_purpose">À quoi s\'applique la limite ? Choisissez une catégorie, ou toutes vos dépenses.</string>
     <string name="guide_budget_amount">Combien voulez-vous dépenser au maximum ?</string>
     <string name="guide_budget_save">Enregistrez-le. L\'application montre ensuite ce qu\'il reste. Elle ne bloque jamais rien.</string>
-    <string name="guide_budget_list">Vous voyez ici ce qu\'il reste de chaque budget. Appuyez sur l\'un d\'eux pour voir à quoi il a servi.</string>
+    <string name="guide_budget_list">Vous voyez ici ce qu\'il reste de chaque budget.</string>
     <string name="guide_entry_open">Il y a des façons plus rapides de noter quelque chose. Appuyez d\'abord ici.</string>
     <!-- %1$s is an example of a sentence: coffee 3.50 yesterday cash -->
-    <string name="guide_entry_sentence">Appuyez ici pour l\'écrire comme vous le diriez, par exemple « %1$s ». L\'application remplit le formulaire pour vous.</string>
+    <string name="guide_entry_sentence">Avec ce bouton, vous l\'écrivez comme vous le diriez, par exemple « %1$s ». L\'application remplit le formulaire pour vous.</string>
     <string name="guide_entry_split">De la nourriture et du savon sur le même ticket ? « %1$s » vous permet de dire combien était pour quoi.</string>
 
     <!-- Once on a page, for someone who sees it for the first time -->
