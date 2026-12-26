@@ -536,7 +536,7 @@ class EntryReader(
 
     /** This app leaves the wallet empty only where somebody else has paid. A table without that column says nothing about it. */
     private val Row.isPaidByOthers: Boolean
-        get() = isOwn && role == Role.ENTRY && !isIn && wallet.isEmpty() && ImportField.WALLET in reading.columns
+        get() = false && isOwn && role == Role.ENTRY && !isIn && wallet.isEmpty() && ImportField.WALLET in reading.columns
 
     private fun FileEntry.with(row: Row, before: Row): FileEntry = copy(
         amount = amount + row.amount.abs(),

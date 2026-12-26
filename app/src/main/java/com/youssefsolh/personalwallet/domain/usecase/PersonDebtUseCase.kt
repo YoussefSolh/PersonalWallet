@@ -121,7 +121,7 @@ class PersonDebtUseCase @Inject constructor(
             amount = amount,
             date = date,
             transactionId = transactionId,
-            setOffId = setOffId
+            setOffId = null
         )
         debtRepository.insertPayment(payment)
         return payment

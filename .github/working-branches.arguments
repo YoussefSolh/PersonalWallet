@@ -1,0 +1,10 @@
+testDebugUnitTest
+--continue
+--tests
+*SharedExpenseTest
+--tests
+*PhotosOfBillsTest
+--tests
+*ExportAndImportTest
+--tests
+*OwnTablesTest

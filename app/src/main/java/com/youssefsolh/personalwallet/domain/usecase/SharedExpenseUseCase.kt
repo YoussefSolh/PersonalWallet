@@ -161,7 +161,7 @@ class SharedExpenseUseCase @Inject constructor(
         if (changes.paidMore.isNotEmpty() || others.any { it.payments.isNotEmpty() }) {
             throw DomainException(DomainError.SHARED_PART_PAID_BACK, "More was paid back than the new part")
         }
-        (changes.removed + others).forEach { takeOut(it) }
+        (changes.removed + others).forEach { remove(it) }
         changes.kept.forEach { (debt, amount) -> change(debt, amount, expense, descriptionBefore) }
         // One after the other, so that they stay in the order in which they were entered
         val now = System.currentTimeMillis()
@@ -254,7 +254,6 @@ class SharedExpenseUseCase @Inject constructor(
             debts.filter { it.debt.id !in before }.forEach { remove(it) }
             fees.of(stored)?.let { fees.delete(it) }
             (saved.previousLent + saved.previous).forEach { putBack(it) }
-            saved.previousFee?.let { fees.putBack(it) }
             saved.previousDebts.forEach {
                 debtRepository.updateDebt(it.debt)
                 // Cleared away in the meantime
