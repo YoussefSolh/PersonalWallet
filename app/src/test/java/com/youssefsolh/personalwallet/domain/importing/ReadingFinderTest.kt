@@ -105,13 +105,16 @@ class ReadingFinderTest {
 
     @Test
     fun `a type column in place of a minus`() {
-        assertThat(
-            lines("Fecha,Tipo,Importe,Categoría,Cuenta,Nota\n15/01/2026,Gasto,25,Comida,Efectivo,Pan\n16/01/2026,Ingreso,1000,Sueldo,Banco,\n17/01/2026,Transferencia,50,,Banco,\n")
-        ).containsExactly(
+        val table = tableOf("Fecha,Tipo,Importe,Categoría,Cuenta,Nota\n15/01/2026,Gasto,25,Comida,Efectivo,Pan\n16/01/2026,Ingreso,1000,Sueldo,Banco,\n17/01/2026,Transferencia,50,,Banco,\n")
+        val reading = finder(table).find()
+        val content = read(table, reading)
+        // Nothing says which way it went. Before, it counted as income
+        assertThat(content.unknownTypes).containsExactly("Transferencia")
+        assertThat(content.unreadable.map { it.problem }).containsExactly(RowProblem.UNKNOWN_TYPE)
+        assertThat(lines(read(table, reading.copy(typeWords = mapOf("Transferencia" to RowKind.EXPENSE))))).containsExactly(
             "2026-01-15 EXPENSE 25 USD Efectivo | Comida | Pan",
             "2026-01-16 INCOME 1000 USD Banco | Sueldo",
-            // Nothing says whom it went to, so it may be a payment to somebody
-            "2026-01-17 INCOME 50 USD Banco"
+            "2026-01-17 EXPENSE 50 USD Banco"
         ).inOrder()
     }
 

@@ -9,14 +9,27 @@ class DecimalSignGuess(val sign: Char, val isSure: Boolean, val example: String?
 /** What stands in the cell of an amount. */
 sealed interface FileAmount {
     /** With a minus where the file has one. [mark] is what stands next to the number: "€", "USD". */
-    class Number(val value: BigDecimal, val mark: String) : FileAmount
+    class Number(
+        val value: BigDecimal,
+        val mark: String,
+        /** What "Cr" and "Dr" behind the number say, whatever its sign is. Null without such a word. */
+        val isIn: Boolean? = null,
+        val hasPlus: Boolean = false
+    ) : FileAmount
     data object Empty : FileAmount
     data object TooLarge : FileAmount
     data object Unreadable : FileAmount
 }
 
 /** The digits of an amount with the separators between them, apart from its sign and its currency. */
-internal class WrittenAmount(val number: String, val isNegative: Boolean, val mark: String) {
+internal class WrittenAmount(
+    val number: String,
+    val isNegative: Boolean,
+    val mark: String,
+    /** See [FileAmount.Number.isIn]. */
+    val isIn: Boolean? = null,
+    val hasPlus: Boolean = false
+) {
     companion object {
         private const val MAX_LENGTH = 60
         private const val APOSTROPHES = "'’`´"
@@ -28,9 +41,16 @@ internal class WrittenAmount(val number: String, val isNegative: Boolean, val ma
             val number = StringBuilder()
             val mark = StringBuilder()
             var isNegative = false
+            var hasPlus = false
             var hasEnded = false
+            // Where in the marks the number stands
+            var place = -1
             for ((index, char) in written.withIndex()) {
                 val next = written.getOrNull(index + 1)
+                if (char in '0'..'9' && place < 0) {
+                    mark.append(' ')
+                    place = mark.length
+                }
                 when {
                     char in '0'..'9' -> if (hasEnded) return null else number.append(char)
                     char == '.' || char == ',' -> when {
@@ -40,14 +60,19 @@ internal class WrittenAmount(val number: String, val isNegative: Boolean, val ma
                         else -> mark.append(char)
                     }
                     // Thousands may also stand apart by a space, an apostrophe or the Arabic sign for it
-                    char == ARABIC_THOUSANDS || char in APOSTROPHES || char == ' ' ->
+                    char == ARABIC_THOUSANDS || char in APOSTROPHES || char == ' ' -> {
                         if (number.isNotEmpty() && !startsWithThousand(written, index + 1)) hasEnded = true
+                        if (char == ' ') mark.append(' ')
+                    }
                     char == ARABIC_DECIMAL -> number.append(char)
                     char == '-' || char == '(' -> {
                         isNegative = true
                         if (number.isNotEmpty()) hasEnded = true
                     }
-                    char == '+' || char == ')' -> if (number.isNotEmpty()) hasEnded = true
+                    char == '+' || char == ')' -> {
+                        if (char == '+') hasPlus = true
+                        if (number.isNotEmpty()) hasEnded = true
+                    }
                     else -> {
                         mark.append(char)
                         if (number.isNotEmpty()) hasEnded = true
@@ -56,12 +81,30 @@ internal class WrittenAmount(val number: String, val isNegative: Boolean, val ma
             }
             val digits = number.trimEnd('.', ',').toString()
             if (digits.isEmpty()) return null
-            val word = mark.toString().trim()
-            return when (if (word.isEmpty()) word else word.fold()) {
-                "cr", "credit" -> WrittenAmount(digits, isNegative, "")
-                "dr", "db", "debit" -> WrittenAmount(digits, true, "")
-                else -> WrittenAmount(digits, isNegative, word)
+            if (mark.isBlank()) return WrittenAmount(digits, isNegative, "", hasPlus = hasPlus)
+            var isIn: Boolean? = null
+            val rest = StringBuilder()
+            for ((words, isBehind) in listOf(mark.substring(0, maxOf(place, 0)) to false, mark.substring(maxOf(place, 0)) to true)) {
+                for (word in words.split(' ')) {
+                    // One letter in front of a number is rather a currency
+                    val direction = if (word.isEmpty()) null else word.fold().takeIf { it.length > 1 || isBehind || it.any { char -> Character.isIdeographic(char.code) } }?.let(directions::get)
+                    if (direction == null) rest.append(word) else isIn = direction
+                }
             }
+            return WrittenAmount(digits, if (isIn == null) isNegative else !isIn, rest.toString(), isIn, hasPlus)
+        }
+
+        /** How banks say next to an amount which way it went, in the languages of the app and some others. */
+        private val directions: Map<String, Boolean> = buildMap {
+            fun add(isIn: Boolean, words: String) = words.split(", ").forEach { put(it.fold(), isIn) }
+            add(
+                true, "cr, credit, c, h, haber, abono, crédito, haben, gutschrift, avere, kredit, кредит, кт, приход, " +
+                    "贷, 贷方, 收, 收入, 存, 存入, जमा, क्रेडिट, জমা, ক্রেডিট, دائن, الدائن, له, إيداع"
+            )
+            add(
+                false, "dr, db, debit, d, s, debe, cargo, débito, soll, lastschrift, dare, debet, дебет, дт, расход, " +
+                    "借, 借方, 支, 支出, 取, 取出, नामे, डेबिट, নামে, ডেবিট, مدين, المدين, عليه, سحب"
+            )
         }
 
         private fun startsWithThousand(text: String, position: Int) =
@@ -89,7 +132,7 @@ class AmountReader(private val decimalSign: Char) {
         val digits = whole.trimStart('0').ifEmpty { "0" }
         if (digits.length > Limits.TYPED_DIGITS) return FileAmount.TooLarge
         val value = BigDecimal(if (decimals.isEmpty()) digits else "$digits.$decimals")
-        return FileAmount.Number(if (written.isNegative) value.negate() else value, written.mark)
+        return FileAmount.Number(if (written.isNegative) value.negate() else value, written.mark, written.isIn, written.hasPlus)
     }
 
     /** The digits before and after the decimal sign. Null when the separators make no sense. */

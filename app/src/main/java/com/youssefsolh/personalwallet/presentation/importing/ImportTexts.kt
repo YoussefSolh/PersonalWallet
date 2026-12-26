@@ -11,6 +11,7 @@ import com.youssefsolh.personalwallet.domain.importing.ImportFailure
 import com.youssefsolh.personalwallet.domain.importing.ImportField
 import com.youssefsolh.personalwallet.domain.importing.ImportLimits
 import com.youssefsolh.personalwallet.domain.importing.RowKind
+import com.youssefsolh.personalwallet.domain.importing.RowKinds
 import com.youssefsolh.personalwallet.domain.importing.RowProblem
 import com.youssefsolh.personalwallet.domain.importing.SourceApp
 import com.youssefsolh.personalwallet.domain.model.Currency
@@ -49,6 +50,7 @@ internal fun RowProblem.textRes(): Int = when (this) {
     RowProblem.UNKNOWN_CURRENCY -> R.string.import_problem_currency
     RowProblem.SAME_WALLET -> R.string.import_problem_same_wallet
     RowProblem.CANCELLED -> R.string.import_problem_cancelled
+    RowProblem.DECLINED -> R.string.import_problem_declined
     RowProblem.PLANNED -> R.string.import_problem_planned
 }
 
@@ -70,6 +72,7 @@ internal fun ImportField.labelRes(): Int = when (this) {
     ImportField.TIME -> R.string.import_field_time
     ImportField.TAGS -> R.string.tags_title
     ImportField.BALANCE -> R.string.import_field_balance
+    ImportField.FEE -> R.string.fee_label
     else -> R.string.transaction_description_label
 }
 
@@ -81,8 +84,9 @@ internal fun Alphabet.labelRes(): Int = when (this) {
     Alphabet.CHINESE -> R.string.import_letters_chinese
 }
 
-/** What a word in the type column can mean. */
-internal val WORD_MEANINGS = listOf(RowKind.INCOME, RowKind.EXPENSE, RowKind.TRANSFER, RowKind.LEFT_OUT)
+/** What a word in the type column can mean. That "Transfer" is one says nothing about which way the money went. */
+internal fun meaningsOf(word: String): List<RowKind> =
+    listOf(RowKind.INCOME, RowKind.EXPENSE, RowKind.TRANSFER, RowKind.LEFT_OUT).filter { it != RowKind.TRANSFER || RowKinds.of(word) != RowKind.TRANSFER }
 
 @StringRes
 internal fun RowKind.labelRes(): Int = when (this) {

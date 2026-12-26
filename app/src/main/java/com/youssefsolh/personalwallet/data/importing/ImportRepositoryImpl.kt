@@ -74,7 +74,8 @@ class ImportRepositoryImpl @Inject constructor(
         toWalletId = toWalletId,
         description = description,
         parts = partsFromText(parts),
-        ownPart = ownPart?.let { BigDecimal(it) }
+        ownPart = ownPart?.let { BigDecimal(it) },
+        currency = currency
     )
 
     private companion object {

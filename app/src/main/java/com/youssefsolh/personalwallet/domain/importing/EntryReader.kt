@@ -38,11 +38,23 @@ class EntryReader(
     private val hasTwoColumns = ImportField.MONEY_IN in reading.columns || ImportField.MONEY_OUT in reading.columns
 
     /** Whether what went out has a minus although it has a column of its own. */
-    private val outHasMinus: Boolean by lazy {
+    private val outHasMinus: Boolean by lazy { hasMostlyMinus(ImportField.MONEY_OUT) }
+
+    /** Some cards write a payment with a minus, although it is in the column for what came in. */
+    private val inHasMinus: Boolean by lazy { hasMostlyMinus(ImportField.MONEY_IN) }
+
+    private fun hasMostlyMinus(field: ImportField): Boolean {
         val signs = (reading.firstRow until minOf(table.size, reading.firstRow + 1_000))
-            .mapNotNull { amounts.read(table.cells(it)[ImportField.MONEY_OUT]) as? FileAmount.Number }.map { it.value.signum() }
-        signs.count { it < 0 } * 2 > signs.count { it != 0 }
+            .mapNotNull { amounts.read(table.cells(it)[field]) as? FileAmount.Number }.map { it.value.signum() }
+        return signs.count { it < 0 } * 2 > signs.count { it != 0 }
     }
+
+    private val feeName = header?.getOrNull(columns[ImportField.FEE.ordinal]).orEmpty().trim()
+
+    /** What the row is about may well be called "Cancelled", so the other columns have to say it. */
+    private val textColumns = listOf(
+        ImportField.DESCRIPTION, ImportField.MORE_DESCRIPTION, ImportField.CATEGORY, ImportField.SUBCATEGORY, ImportField.TAGS, ImportField.WALLET
+    ).mapNotNull { reading.columns[it] }.toSet()
 
     /** What a row is for. The word in its type column can say it, or the habits of an app. */
     private enum class Role { ENTRY, TRANSFER, BALANCE }
@@ -56,7 +68,12 @@ class EntryReader(
         val moment: FileMoment,
         /** With the sign it has in the file. Of two columns, what came in less what went out. */
         val amount: BigDecimal,
-        val currency: String
+        val currency: String,
+        /** What "Cr" or "Dr" next to the amount says. */
+        val isMarkedIn: Boolean?,
+        val hasPlus: Boolean,
+        /** What the bank has taken, as it is written. */
+        val fee: BigDecimal
     ) : Outcome {
         var role = Role.ENTRY
         var isIn = false
@@ -68,8 +85,14 @@ class EntryReader(
         var partNote = ""
         var balance: BigDecimal? = null
 
-        /** The word in the type column that nobody knows. */
-        var unknownType: String? = null
+        /** The word in the type column. */
+        var typeWord = ""
+
+        /** The fee when it is not a part of the amount: above zero when it was taken, below when it was given back. */
+        var charge: BigDecimal = BigDecimal.ZERO
+
+        /** What the row has changed in the wallet. */
+        val change: BigDecimal get() = (if (isIn) amount.abs() else amount.abs().negate()) - charge
 
         /** Of a transfer: the wallet on the other side, as far as the row tells. */
         var otherWallet = ""
@@ -92,28 +115,37 @@ class EntryReader(
     private var unreadableCount = 0
     private val balances = HashMap<FileWallet, BigDecimal>()
 
-    /** [onStep] is told from time to time how much is done, from 0 to 1, and may throw to stop. */
-    fun read(onStep: (Float) -> Unit = {}): FileContent {
+    /** Rows of which nothing says whether the money came or went. */
+    private val open = HashSet<Row>()
+
+    /**
+     * [onStep] is told from time to time how much is done, from 0 to 1, and may throw to stop. Only the entries of the first
+     * [rows] are put together, but all of the file says how they are meant.
+     */
+    fun read(rows: Int = Int.MAX_VALUE, onStep: (Float) -> Unit = {}): FileContent {
         if (table.size - reading.firstRow > ImportLimits.MAX_ROWS) throw ImportException(ImportFailure.TOO_MANY_ROWS)
         unreadable.clear()
         unreadableCount = 0
         balances.clear()
-        val rows = readRows(onStep)
-
-        val hasMinus = hasTwoColumns || rows.any { it.amount.signum() < 0 }
-        val unknownTypes = if (hasMinus) emptyList() else rows.mapNotNull { it.unknownType }.distinct()
-        val known = if (unknownTypes.isEmpty()) rows else rows.filter { row ->
-            (row.unknownType == null).also { if (!it) refuse(row.place, RowProblem.UNKNOWN_TYPE) }
+        open.clear()
+        val all = readRows(onStep)
+        findFees(all)
+        decideDirections(all)
+        val asked = if (app == null) DirectionFinder().find(all) else wordsNobodyKnows(all)
+        val (explained, unknownTypes) = asked.partition { it in reading.typeWords }
+        val known = if (open.isEmpty()) all else all.filter { row ->
+            (row !in open).also { if (!it) refuse(row.place, RowProblem.UNKNOWN_TYPE) }
         }
-        decideDirections(known)
         findBalances(known)
-        val entries = join(known)
+        val entries = join(if (rows == Int.MAX_VALUE) known else known.filter { it.place < reading.firstRow + rows })
         return FileContent(
             entries = entries,
             unreadable = unreadable.sortedBy { it.line },
             unreadableCount = unreadableCount,
             balances = balances.toMap(),
-            unknownTypes = unknownTypes.take(MAX_UNKNOWN_TYPES)
+            unknownTypes = unknownTypes.take(MAX_UNKNOWN_TYPES),
+            // A few at a time. Those that were explained make room for the next ones
+            askedTypes = explained + unknownTypes.take(MAX_UNKNOWN_TYPES)
         )
     }
 
@@ -193,6 +225,7 @@ class EntryReader(
         if (cells[ImportField.STATUS].let { it.equals("V", ignoreCase = true) || it.equals("void", ignoreCase = true) }) {
             return Failed(RowProblem.CANCELLED)
         }
+        if (app == null && cells.indices.any { it !in textColumns && DeclinedWords.isOne(cells[it]) }) return Failed(RowProblem.DECLINED)
 
         val typeWord = cells[ImportField.TYPE]
         val kind = if (typeWord.isEmpty()) null else reading.typeWords[typeWord] ?: RowKinds.of(typeWord)
@@ -208,7 +241,7 @@ class EntryReader(
             (problemOf(income) ?: problemOf(expense))?.let { return Failed(it) }
             if (income is FileAmount.Empty && expense is FileAmount.Empty) return Failed(RowProblem.NO_AMOUNT)
             val spent = valueOf(expense)
-            valueOf(income) - if (outHasMinus) spent.negate() else spent
+            (if (inHasMinus) valueOf(income).negate() else valueOf(income)) - if (outHasMinus) spent.negate() else spent
         } else {
             problemOf(written)?.let { return Failed(it) }
             if (written is FileAmount.Empty) return Failed(RowProblem.NO_AMOUNT)
@@ -222,10 +255,12 @@ class EntryReader(
             marks.inColumn(currencyText) ?: return Failed(RowProblem.UNKNOWN_CURRENCY)
         }
         val amount = round(exact, currency)
-        if (amount.signum() == 0) return Failed(RowProblem.ZERO_AMOUNT)
+        val fee = if (app != null) BigDecimal.ZERO else round(valueOf(amounts.read(cells[ImportField.FEE])), currency)
+        if (amount.signum() == 0 && fee.signum() == 0) return Failed(RowProblem.ZERO_AMOUNT)
 
-        return Row(place, table.line(place), kind, moment, amount, currency).apply {
-            if (kind == null && typeWord.isNotEmpty()) unknownType = typeWord
+        val number = written as? FileAmount.Number
+        return Row(place, table.line(place), kind, moment, amount, currency, number?.isIn, number?.hasPlus == true, fee).apply {
+            this.typeWord = typeWord
             role = when (kind) {
                 RowKind.TRANSFER, RowKind.TRANSFER_IN, RowKind.TRANSFER_OUT -> Role.TRANSFER
                 RowKind.BALANCE -> Role.BALANCE
@@ -402,14 +437,16 @@ class EntryReader(
      * the usual one, and an expense with the other sign is money that came back.
      */
     private fun decideDirections(rows: List<Row>) {
-        fun countMinus(kind: RowKind) = rows.count { it.kind == kind && it.amount.signum() < 0 }
-        val expensesHaveMinus = countMinus(RowKind.EXPENSE) * 2 >= rows.count { it.kind == RowKind.EXPENSE }
-        val incomeHasMinus = countMinus(RowKind.INCOME) * 2 > rows.count { it.kind == RowKind.INCOME }
+        fun count(kind: RowKind) = rows.count { it.kind == kind && it.isMarkedIn == null }
+        fun countMinus(kind: RowKind) = rows.count { it.kind == kind && it.isMarkedIn == null && it.amount.signum() < 0 }
+        val expensesHaveMinus = countMinus(RowKind.EXPENSE) * 2 >= count(RowKind.EXPENSE)
+        val incomeHasMinus = countMinus(RowKind.INCOME) * 2 > count(RowKind.INCOME)
         // Without any minus the money of a transfer goes from the first wallet to the second
         val transfersHaveMinus = app != null || hasTwoColumns || rows.any { it.role == Role.TRANSFER && it.amount.signum() < 0 }
         for (row in rows) {
             val hasMinus = row.amount.signum() < 0
             row.isIn = when {
+                row.isMarkedIn != null -> row.isMarkedIn
                 row.kind == RowKind.INCOME -> hasMinus == incomeHasMinus
                 row.kind == RowKind.EXPENSE -> hasMinus != expensesHaveMinus
                 row.kind == RowKind.TRANSFER_IN -> true
@@ -420,6 +457,127 @@ class EntryReader(
         }
     }
 
+    private fun wordsNobodyKnows(rows: List<Row>): List<String> {
+        if (hasTwoColumns || rows.any { it.amount.signum() < 0 }) return emptyList()
+        rows.filterTo(open) { it.kind == null && it.typeWord.isNotEmpty() }
+        return open.sortedBy { it.place }.map { it.typeWord }.distinct()
+    }
+
+    /**
+     * Looks for what says which way the money of a row went, where neither "Cr" and "Dr" nor a known word does: a minus, a
+     * plus, or the balance next to it. What nothing says is asked, because a wrong guess would count twice.
+     */
+    private inner class DirectionFinder {
+
+        /** Returns the words that have to be explained, or were. */
+        fun find(rows: List<Row>): List<String> {
+            if (hasTwoColumns || reading.isSignKnown) return emptyList()
+            val unclear = rows.filter { it.isUnclear }
+            if (unclear.isEmpty() || hasMeaningfulMinus(rows)) return emptyList()
+            // An amount with a sign for what came in tells what those without one are
+            val hasMinus = rows.any { it.isMarkedIn == null && it.amount.signum() < 0 }
+            val hasOut = rows.any { it.isMarkedIn == false }
+            val hasIn = rows.any { it.isMarkedIn == true || !hasMinus && it.hasPlus }
+            val byBalance = if (reading.plainIsExpense) emptyMap() else directionsByBalance(rows)
+            // The first row has no balance before it, but maybe others like it
+            fun alike(row: Row) = row.typeWord to row.amount.signum()
+            val byWord = unclear.groupBy(::alike).mapValues { (_, same) -> same.mapNotNull { byBalance[it] }.distinct().singleOrNull() }
+            for (row in unclear) {
+                val isPlain = row.amount.signum() > 0
+                row.isIn = when {
+                    !hasMinus && row.hasPlus -> true
+                    hasIn -> !isPlain
+                    hasOut -> isPlain
+                    else -> byBalance[row] ?: byWord[alike(row)] ?: when {
+                        reading.plainIsExpense -> !isPlain
+                        // A table with a wallet on each side: the money leaves the first one
+                        row.typeWord.isEmpty() && ImportField.OTHER_WALLET in reading.columns -> false
+                        else -> {
+                            open += row
+                            // What is said to be a transfer has left the account as well
+                            if (reading.typeWords[row.typeWord].let { it == RowKind.INCOME || it == RowKind.BALANCE }) isPlain else !isPlain
+                        }
+                    }
+                }
+            }
+            val asked = open.sortedBy { it.place }.map { it.typeWord }.distinct()
+            open.removeAll { it.typeWord in reading.typeWords }
+            return asked
+        }
+
+        /** Not marked, and without a word that says it. "Transfer" only says that it went somewhere. */
+        private val Row.isUnclear: Boolean
+            get() = isMarkedIn == null && otherWallet.isEmpty() && amount.signum() != 0 &&
+                RowKinds.of(typeWord).let { it == null || it == RowKind.TRANSFER }
+
+        /**
+         * Whether the minus tells what was spent from what came in, and not only a purchase from one that was taken back.
+         * Without a column for the type any minus counts: whether it is the other way round shows in what is found.
+         */
+        private fun hasMeaningfulMinus(rows: List<Row>): Boolean {
+            val signs = rows.filter { it.isMarkedIn == null && it.amount.signum() != 0 }
+            val minus = signs.count { it.amount.signum() < 0 }
+            if (minus == 0) return false
+            if (ImportField.TYPE !in reading.columns) return "" !in reading.typeWords
+            val spent = signs.filter { RowKinds.of(it.typeWord) == RowKind.EXPENSE }
+            return minus * 2 >= signs.size || spent.count { it.amount.signum() < 0 } * 2 > spent.size
+        }
+
+        /** What the balances say, where they lead from row to row by just the amounts. */
+        private fun directionsByBalance(rows: List<Row>): Map<Row, Boolean> {
+            if (ImportField.BALANCE !in reading.columns) return emptyMap()
+            val found = HashMap<Row, Boolean>()
+            for (own in rows.filter { it.balance != null }.groupBy { FileWallet(it.wallet, it.currency) }.values) {
+                if (own.size < 2) continue
+                fun look(order: List<Row>): Map<Row, Boolean> = order.zipWithNext().mapNotNull { (before, row) ->
+                    val change = row.balance!! - before.balance!! + row.charge
+                    if (change.signum() != 0 && change.abs().compareTo(row.amount.abs()) == 0) row to (change.signum() > 0) else null
+                }.toMap()
+                val options = listOf(own, own.asReversed()).map(::look)
+                val fitting = options.filter { it.size * 10 >= (own.size - 1) * 9 }
+                // The same amount again and again fits in both directions. Then the days have to tell the order
+                val first = own.first().moment.millis
+                val last = own.last().moment.millis
+                val best = when {
+                    fitting.isEmpty() -> null
+                    options[0].size != options[1].size -> options.maxBy { it.size }
+                    first != last -> options[if (first < last) 0 else 1]
+                    else -> null
+                } ?: continue
+                // A card may have what is owed for its balance. Then it grows with what is spent
+                val words = best.filterKeys { RowKinds.of(it.typeWord).let { kind -> kind == RowKind.INCOME || kind == RowKind.EXPENSE } }
+                val isOwed = words.count { (row, isIn) -> isIn != row.isIn } * 2 > words.size
+                best.forEach { (row, isIn) -> found[row] = isIn != isOwed }
+            }
+            return found
+        }
+    }
+
+    /**
+     * Whether the fee is a part of the amount or comes on top, which the balances say, or else the name of the column.
+     * Banks write it with a minus or without, and the other sign is a fee that was given back.
+     */
+    private fun findFees(rows: List<Row>) {
+        val withFee = rows.filter { it.fee.signum() != 0 }
+        if (withFee.isEmpty()) return
+        var onTop = 0
+        var inside = 0
+        for (own in rows.filter { it.balance != null }.groupBy { FileWallet(it.wallet, it.currency) }.values) {
+            own.forEachIndexed { index, row ->
+                if (row.fee.signum() == 0) return@forEachIndexed
+                val changes = listOfNotNull(own.getOrNull(index - 1), own.getOrNull(index + 1)).map { (row.balance!! - it.balance!!).abs() }
+                val amount = row.amount.abs()
+                val fee = row.fee.abs()
+                if (changes.any { it.compareTo(amount) == 0 }) inside++
+                if (changes.any { it.compareTo(amount + fee) == 0 || it.compareTo((amount - fee).abs()) == 0 }) onTop++
+            }
+        }
+        val isInside = if (onTop != inside) inside > onTop else ColumnNames.isWhole(header?.getOrNull(columns[ImportField.AMOUNT.ordinal]).orEmpty())
+        if (isInside) return
+        val isWrittenWithMinus = withFee.count { it.fee.signum() < 0 } * 2 > withFee.size
+        withFee.forEach { it.charge = if (isWrittenWithMinus) it.fee.negate() else it.fee }
+    }
+
     /**
      * Banks write the balance next to each row. It is believed only when the rows lead from one
      * balance to the next, and then the newest one is what is in the wallet.
@@ -427,10 +585,7 @@ class EntryReader(
     private fun findBalances(rows: List<Row>) {
         if (ImportField.BALANCE !in reading.columns) return
         for ((wallet, own) in rows.filter { it.balance != null }.groupBy { FileWallet(it.wallet, it.currency) }) {
-            fun leads(from: Row, to: Row): Boolean {
-                val change = if (to.isIn) to.amount.abs() else to.amount.abs().negate()
-                return (from.balance!! + change).compareTo(to.balance) == 0
-            }
+            fun leads(from: Row, to: Row): Boolean = (from.balance!! + to.change).compareTo(to.balance) == 0
             val steps = own.zipWithNext()
             val newestIsLast = steps.count { (first, second) -> leads(first, second) }
             val newestIsFirst = steps.count { (first, second) -> leads(second, first) }
@@ -456,7 +611,7 @@ class EntryReader(
             row to if (row.moment.hasTime) row.moment.millis else row.moment.millis + if (newestFirst) rows.size - index else index
         }
 
-        val legs = rows.filter { it.role == Role.TRANSFER && !it.isWhole }.associateBy { row ->
+        val legs = rows.filter { it.role == Role.TRANSFER && !it.isWhole && it.amount.signum() != 0 }.associateBy { row ->
             // Cashew may write the name of a wallet with its currency behind it
             val isKnownName = app != SourceApp.CASHEW || row.otherWallet.fold() in currencies
             TransferLeg(
@@ -496,7 +651,14 @@ class EntryReader(
                 continue
             }
             val turnsAround = isTransfer && row.isIn && arrival == null && (row.isArrival || !row.isWhole)
-            val sent = received?.takeIf { row.isArrival } ?: row.amount.abs()
+            // Next to a transfer the fee is a line of its own, because what leaves one wallet is what reaches the other
+            val isIn = if (isTransfer) row.isIn else row.change.signum() > 0
+            val changed = if (isTransfer) row.amount.abs() else row.change.abs()
+            if (changed.signum() == 0) {
+                refuse(row.place, RowProblem.ZERO_AMOUNT)
+                continue
+            }
+            val sent = received?.takeIf { row.isArrival } ?: changed
             val arrived = if (row.isArrival) row.amount.abs() else received
             entries.add(
                 FileEntry(
@@ -506,15 +668,19 @@ class EntryReader(
                         isTransfer -> EntryKind.TRANSFER
                         // A bank calls it a transfer when money goes to somebody else as well
                         row.role == Role.ENTRY || (row.role == Role.TRANSFER && app == null) ->
-                            if (row.isIn) EntryKind.INCOME else EntryKind.EXPENSE
-                        else -> if (row.isIn) EntryKind.BALANCE_UP else EntryKind.BALANCE_DOWN
+                            if (isIn) EntryKind.INCOME else EntryKind.EXPENSE
+                        else -> if (isIn) EntryKind.BALANCE_UP else EntryKind.BALANCE_DOWN
                     },
-                    amount = if (isTransfer) sent else row.amount.abs(),
+                    amount = if (isTransfer) sent else changed,
                     wallet = if (turnsAround) other else wallet,
                     toWallet = if (!isTransfer) null else if (turnsAround) wallet else other,
                     receivedAmount = arrived?.takeIf { isTransfer && (other.currency != wallet.currency || it.compareTo(sent) != 0) },
                     category = row.category.takeIf { row.role == Role.ENTRY || (row.role == Role.TRANSFER && app == null && !isTransfer) },
-                    description = if (arrival == null) row.description else descriptionOf(row, arrival),
+                    description = when {
+                        arrival != null -> descriptionOf(row, arrival)
+                        row.charge.signum() == 0 || isTransfer -> row.description
+                        else -> joined(row.description, "$feeName ${row.charge.toPlainString()}".trim())
+                    },
                     tags = if (arrival == null) row.tags else (row.tags + arrival.tags).tidyTags(),
                     id = row.id,
                     isPending = row.isPending,
@@ -522,6 +688,17 @@ class EntryReader(
                     isPaidByOthers = row.isPaidByOthers
                 )
             )
+            if (isTransfer) listOfNotNull(row, arrival).filter { it.charge.signum() != 0 }.mapTo(entries) { side ->
+                FileEntry(
+                    line = side.line,
+                    time = times.getValue(side),
+                    kind = if (side.charge.signum() > 0) EntryKind.EXPENSE else EntryKind.INCOME,
+                    amount = side.charge.abs(),
+                    wallet = walletOf(side.wallet, side.currency),
+                    description = joined(side.description, feeName),
+                    isPending = side.isPending
+                )
+            }
         }
         return entries
     }

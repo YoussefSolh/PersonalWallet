@@ -220,7 +220,7 @@ class ImportViewModelTest {
         viewModel.chooseColumn(ImportField.AMOUNT, 2)
         viewModel.await { it.columns?.reading?.columns?.get(ImportField.AMOUNT) == 2 }
         viewModel.chooseColumn(ImportField.TYPE, 4)
-        val asked = viewModel.await { it.columns?.sample?.unknownTypes?.isNotEmpty() == true }.columns!!
+        val asked = viewModel.await { it.columns?.reading?.columns?.get(ImportField.TYPE) == 4 }.columns!!
         assertThat(asked.sample.unknownTypes).containsExactly("S", "H").inOrder()
         assertThat(asked.isComplete).isFalse()
         viewModel.chooseTypeWord("S", RowKind.EXPENSE)
