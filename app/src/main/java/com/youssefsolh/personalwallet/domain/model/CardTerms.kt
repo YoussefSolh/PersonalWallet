@@ -9,12 +9,19 @@ data class CardTerms(
     /** From 1 to 31, see [Wallet.statementDay]. */
     val statementDay: Int? = null,
     /** From 1 to 31, see [Wallet.dueDay]. Without a [statementDay] there is no bill that it could be about. */
-    val dueDay: Int? = null
+    val dueDay: Int? = null,
+    /** How much of what is owed at the start is on the bill made before, see [Wallet.openingOnBill]. Null leaves it as it is. */
+    val openingOnBill: BigDecimal? = null
 ) {
     companion object {
         val DAYS = 1..31
     }
 }
 
-fun Wallet.asCard(terms: CardTerms): Wallet =
-    copy(kind = WalletKind.CARD, creditLimit = terms.limit, statementDay = terms.statementDay, dueDay = terms.dueDay)
+fun Wallet.asCard(terms: CardTerms): Wallet = copy(
+    kind = WalletKind.CARD,
+    creditLimit = terms.limit,
+    statementDay = terms.statementDay,
+    dueDay = terms.dueDay,
+    openingOnBill = terms.openingOnBill ?: openingOnBill
+)

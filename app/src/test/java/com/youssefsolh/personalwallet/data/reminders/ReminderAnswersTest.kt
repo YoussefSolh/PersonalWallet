@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.data.reminders
 
+import com.youssefsolh.personalwallet.domain.util.LocalDays
+import com.youssefsolh.personalwallet.testutil.FakeAlertStore
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
@@ -35,6 +37,7 @@ class ReminderAnswersTest {
     private val planner: ReminderPlanner = mockk(relaxed = true)
     private val notifier: ReminderNotifier = mockk(relaxed = true)
     private val chores = ChoreSignal()
+    private val alerts = FakeAlertStore()
     private val answers = ReminderAnswers(
         mockk<UserPreferences> { every { appLockEnabled } returns appLock },
         {
@@ -51,7 +54,8 @@ class ReminderAnswersTest {
         planner,
         notifier,
         chores,
-        mockk<BalanceWidgetUpdater>(relaxed = true)
+        mockk<BalanceWidgetUpdater>(relaxed = true),
+        alerts
     )
     private val now = time.at("2026-03-15T09:30")
 
@@ -87,6 +91,14 @@ class ReminderAnswersTest {
     }
 
     @Test
+    fun `the bill of a card can wait until tomorrow, and nothing is booked`() = runTest {
+        answers.putOffCard("visa", 20_500, now)
+        assertThat(alerts.marks.value.putOff).containsExactly("card/visa/20500", LocalDays.number(time.at("2026-03-16")))
+        verify { notifier.removeCard("visa") }
+        assertThat(store.transactions).isEmpty()
+    }
+
+    @Test
     fun `when it can not be added the notification says so, and nothing is changed`() = runTest {
         store.failNextWalletUpdate = true
         answers.answer(ReminderAction.ADD, "power", 0, now)
@@ -104,8 +116,8 @@ class ReminderAnswersTest {
         assertThat(store.transactions).isEmpty()
         assertThat(store.recurring.getValue("power").nextIndex).isEqualTo(0)
         coVerify(exactly = 0) { planner.remindLater(any(), any(), any()) }
-        // One that opens the app takes its place
-        verify { notifier.removeAll() }
-        coVerify { notifier.show(match { (it.single() as Reminder.Bill).daysLeft == -1 }) }
+        // Ones that open the app take its place, and that of all others
+        verify { notifier.coverNames() }
+        verify(exactly = 0) { notifier.removeAll() }
     }
 }

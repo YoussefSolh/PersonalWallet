@@ -108,6 +108,45 @@ fine, but it should be made on purpose.
 - **Only the user closes a goal**, not the day it is reached. Finishing and deleting ask where the
   money goes. A finished goal keeps its history, and its recurring transfers are paused.
 
+## Kinds of accounts
+
+- **The kind of a wallet decides which questions its form asks, and nothing about its money.** Every wallet, whatever its
+  kind, is what it began with and its transactions. A wallet from before has no kind and looks as it did, until the user says
+  what it is. A credit card and a savings goal are something else and stay what they were.
+- **A debit card has no money of its own.** It is no wallet: it belongs to an account, and a transaction of that account can
+  name it. So nothing can be counted twice, and there is no second balance to keep right. A prepaid card has money
+  of its own, so it is a wallet.
+- **The account of a card is fixed after saving**, because its transactions are in that account. A card that pays from two
+  accounts, in dollars and in pounds, is added to each.
+- **A transaction that moves to another account loses its card.** One without a card is right, and one with a card that
+  can't have paid it is not.
+- **Deleting a card changes no transaction**, and they still name it. So there is no question before it, only a way back. A
+  card that is only blocked can be switched off instead.
+- **Taking out cash is a transfer** that names the card, and so does its fee. What was spent with a card this month is
+  its expenses, as in the reports.
+- **A wallet that is a debit card in truth is not converted.** Moving its transactions into the account would change balances
+  that somebody has compared with the bank. Later entries go to the account, and the old wallet stays as history.
+- **The number of a card is never asked for**, not even its last digits.
+- **"Everyday money"** is what "Left until pay day" counts and what is offered first. A savings account begins without it, a
+  bank account with it. The total and the next twelve months count all of it.
+
+## Interest
+
+- **It is an estimate, and says so.** For each day the balance at its end, or zero when it is below, times the rate, divided by
+  365, also in a leap year. It is rounded once, and nothing is earned on interest within one stretch of time. Banks differ in all of this.
+- **The day interest is paid belongs to the next stretch.** Otherwise the interest itself would change what it is worked out from.
+- **Nothing before the day the account was added counts**, because the app does not know it. So the first time is often too little.
+- **Without a rate there is nothing**: no estimate and nothing to enter. How often and on which day is only asked once there is one.
+- **The app never books interest by itself.** It offers the form, filled in, and the bank knows the right amount.
+- **Only interest after the day the rate was entered is asked for.** What came before is in the account already, under whatever
+  category, and nobody should enter it twice. The app stores until which day interest is settled.
+- **Three things settle it**: saving the form that the app has filled in, whatever the user made of it; income in the category
+  "Interest" in this account, from a week before its day until a week before the next one; and "Already entered". Home, the
+  notifications and the page of the account all go by the same day, and undoing takes it back. Only the last time is offered:
+  somebody who was away for months corrects the balance.
+- **Deleting such an entry later does not bring the question back**, only "Undo" right after it was entered does. Whoever
+  deletes it a week later knows of the interest, and can enter it without being asked.
+
 ## Credit cards and instalments
 
 - **A credit card is a wallet of its own kind.** What is bought with it is an expense of that day, what is
@@ -120,8 +159,9 @@ fine, but it should be made on purpose.
   a shorter month. A due day after the statement day is in the same month, any other in the next.
 - **Whatever comes in counts against the oldest open bill**: a payment, a refund, a correction. What is paid
   too much is a credit for the next purchases.
-- **What a card starts with** is on the first bill made after the day it was added. Nobody knows on which
-  bills it really is, and it must not look overdue on the first day.
+- **What a card starts with** may be on the bill that was made already, which is due in a few days. Only the user knows, so the
+  form asks: all of it, a part, or nothing. What is not on that bill, and all of it on a card from before this question, is on the
+  first bill made after the day the card was added. A bill made on that very day counts as made already.
 - **The total counts cards**, with what is owed taken off. "Left until pay day" does not count them among the
   money; bills that are due before pay day are planned payments, with what recurring transactions will still
   put on them, less the payments that are planned already. What is due later is named below them.
@@ -134,6 +174,55 @@ fine, but it should be made on purpose.
 - **The price and the dates of a purchase in instalments can't be edited**, only its name, category and wallet.
   It has one category, because every instalment is one recurring expense; the form says so where splitting would be.
   Paying the rest at once adds one expense of today. Someone who made a mistake deletes it and enters it again.
+
+## Notifications
+
+- **A card bill is told of three days before, on the due day and once more on the day after.** That is what the app
+  suggests, at nine in the morning. Whoever has ever changed a reminder in an earlier version keeps exactly what was chosen.
+- **There is one plan for all cards, and a card can have its own**, kept with the card and so in backups. The time of the
+  day is one for all reminders: with several, the app would have to be woken several times a day.
+- **Never before the bill is made**, because until then nobody knows how much it will be. "14 days before" falls on the
+  first day of the bill when there are only ten.
+- **Every day until it is paid begins on the due day**, not with the first reminder. Otherwise the days chosen before it
+  would mean nothing.
+- **A paid bill is told of no more.** "Already paid" opens the transfer, filled in. If less was paid than
+  the bill asks for, the rest stays in the list. The phone says nothing about it before the due day, because the user has just
+  dealt with it. From that day on it is like any bill, because it can cost a fee: told of on that day, and every day until it
+  is paid if the user wants that. A part that is paid on the due day or later is followed by one more reminder on the day
+  after it was written down. All that holds as long as the transfer is there. If it is deleted or undone, the bill is as
+  open as before.
+- **Nothing is booked from the notification of a card.** The app can't know when and from where it was paid.
+- **"Remind me tomorrow"** brings the bill back with the other reminders of that day. It adds one and takes none away.
+- **Only in the app, quiet, normal, urgent** are groups of their own, because Android lets the app decide only once how
+  loud a group is. "Normal" is the group there was before. Whoever has silenced that one in the phone's settings hears of
+  no card bill through another. Urgent comes up over other apps, but never fills the screen.
+- **No exact alarm.** A reminder may come late, and much later when the app has not been opened for days, because Android
+  saves the battery. The settings say so, and that a widget helps.
+- **With app lock on there is one notification for all card bills**, and it stays until the last of them is dealt with. It
+  notes the ids of the bills, which name nothing. When app lock is switched on, or the amounts are hidden, such ones take the
+  place of those that name something: a bill that is due must not fall silent because of that.
+- **What the phone does not allow is not counted as told.** When notifications are allowed later, what was missed since then is
+  told of once, on the same day if its time has passed.
+- **A silenced group takes the sound from nobody.** Several reminders at once make one sound, and one that can't be heard is
+  left out when the app decides which of them makes it.
+- **The days are counted by the calendar of the phone.** What was missed while it was off is told once, with what holds
+  now, and nothing is told twice on one day, whatever the clock or the time zone does.
+- **A weekend moves no date.** The notification only says that banks may be closed. Which days are the weekend depends on
+  the region of the phone.
+- **The amount is only as right as what was written down**, so before the due day the notification asks whether it
+  matches the bank.
+- **The app asks for the permission** when the first due day was entered or the bell is tapped, once, and never at the first
+  start. If it was refused, the page of the card says that reminders are only in the app.
+- **The list behind the bell is worked out from the data.** Only what was seen, cleared, put off or answered is kept, as ids
+  and days. So nothing in it can be out of date, and what is dealt with is gone by itself. Something that was cleared
+  comes back for a new reason: the next day of the plan, or a budget that is now over its limit.
+- **A low balance is told of quietly and once**, and again only after there was enough in the account. The app looks once a
+  day, with the other reminders, so a balance that is low for some hours goes unmentioned.
+- **Interest to enter and a debit card that expires are only in the app.** They can wait until the app is
+  opened, and notifications that can wait make people silence those that can't.
+- **An empty list does not say that nothing is due** when a card has no due day. It names the card.
+- **Home still has one notice at a time.** The bill of a card is one from seven days before it is due.
+  Interest comes after everything that is due.
 
 ## Left until pay day
 
@@ -284,6 +373,54 @@ fine, but it should be made on purpose.
 - **A weekday is the last one before today**, and a date without a year is the last time it came round.
 - **The category** comes from the names of the categories first, then from earlier entries with the same or a
   similar description, if these agree.
+
+## The guide
+
+- **The tour runs on the real pages.** It darkens everything but the button it speaks of, and that button
+  is the real one: what the user enters on the way is their own data. The tour never saves, changes or
+  deletes anything, and it goes on when the user has done what it asked for.
+- **The first tour leads to something true about one's own money**, not past the features. A new app has
+  one wallet with nothing in it, so the first question is how much cash there is. An expense before that
+  would take it below zero. Reports, planning and backups have a short tip on their own page instead, once.
+- **"Not now" goes on to the next step**, so that someone without an expense today sees the rest. The cross
+  and Back end the tour. A form with something in it asks before it is closed, as it always does.
+- **It is offered once**, after the first start or after a backup was restored into a new app. Whoever
+  updates knows the app already and finds the tours in the manual. "Delete all my data" makes the app new
+  again, and that includes the offer.
+- **What is not there is scrolled to or left out.** A step without a way in is not counted, so nobody
+  wonders where it has gone.
+- **A field goes on when it is left, or with "Next"**, never after some time. Somebody may still be thinking.
+- **When there is no room for the words and the button**, with large text or a keyboard on a phone held
+  sideways, the words come first and the button after them. The words never lie on the button.
+- **While the tour asks for one thing, nothing else can be reached**, neither by touch nor by a screen reader.
+- **The question about reminders** is only asked of someone who has a card or a bill, and only opens the
+  page. Android's question for the permission, which comes with the first due day, waits until the tour is over,
+  also when the app was closed meanwhile, and does not come at all for whoever has just said no. It counts as asked
+  only when Android was really asked or the user has said no.
+- **What the tour only explains does not ask for a tap**, because nothing but the button of the step reacts. Where the words
+  say that something can be changed, it can be.
+- **A step is left out only when its page has its data** and still does not have what the step speaks of. A slow phone
+  loses no step, and while it loads nothing dark lies over the page.
+- **"Next" is there only when the form could be saved without more.** If it can't be saved all the same, the tour
+  steps aside, so that every field can be reached, and goes on when the form is closed.
+- **The manual** has the questions that were on the help page, each in one chapter. Its texts take the names
+  of buttons and pages from the app, so they can't differ. The small drawings are made of the app's own
+  parts and have no words, so they need no translation.
+
+## Icons and colors
+
+- **Icons are Google's Material Symbols**, rounded, in one weight and one size, as drawable resources.
+  `scripts/import_symbols.py` fetches them. A filled one stands only for what is chosen, such as the tab that is open.
+- **Categories and goals have drawn icons**, because emoji look different on every phone and next to each other
+  like a rainbow. Every icon stands in the same shape, on a quiet ground.
+- **What is saved is still an emoji.** `CategoryIcon` says which icon is drawn for it. So old backups, exported
+  tables and older versions of the app work as before, and nobody loses anything by going back to emoji.
+- **An emoji without a drawn icon stays an emoji.** It was chosen for what it shows, and the nearest icon would
+  be a guess.
+- **Nine tones instead of any color.** A category keeps the color it is saved with and is shown in the nearest
+  tone. All tones are equally strong, and an icon has a contrast of at least 4.5 to its ground in both themes.
+  They don't follow the wallpaper, so a category always looks the same. Goals have no color and do follow it.
+- **The name of a goal's wallet begins with its emoji** wherever only the name is shown, as in a choice of wallets.
 
 ## Forms and deleting
 

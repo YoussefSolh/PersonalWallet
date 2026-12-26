@@ -92,6 +92,8 @@ class TwoPanesTest {
         }
         if (rule.onAllNodes(button(R.string.first_start_begin)).fetchSemanticsNodes().isNotEmpty()) {
             rule.onNode(button(R.string.first_start_begin)).performClick()
+            waitFor(button(R.string.guide_offer_later))
+            rule.onNode(button(R.string.guide_offer_later)).performClick()
         }
         waitFor(button(R.string.nav_settings))
         rule.onNode(button(R.string.nav_settings)).performClick()

@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The guide: a tour that darkens the screen, points at one button and says what to do. It speaks like a friend
+         who sits next to you, to someone who has never used such an app. %1$s and %2$s are names of buttons and pages -->
+    <string name="guide_offer_title">Добро пожаловать</string>
+    <string name="guide_offer_text">Показать, как всё устроено? Примерно за минуту вы увидите, сколько у вас денег и сколько вы потратили. Остановиться можно в любой момент.</string>
+    <string name="guide_offer_yes">Показать</string>
+    <string name="guide_offer_later">Позже</string>
+    <!-- For screen readers, when the tour says something new -->
+    <string name="guide_pane">Обзор</string>
+    <string name="guide_step">Шаг %1$d из %2$d</string>
+    <string name="guide_next">Далее</string>
+    <string name="guide_not_now">Не сейчас</string>
+    <string name="guide_done">Готово</string>
+    <string name="guide_yes">Да, пожалуйста</string>
+    <!-- When there is no room for the words and the button at once: takes the words away and shows the button they speak of -->
+    <string name="guide_show_place">Показать где</string>
+    <string name="guide_end">Закончить обзор</string>
+    <!-- While the user is on another page than the tour -->
+    <string name="guide_waits">Обзор ждёт вас.</string>
+    <string name="guide_go_on">Продолжить</string>
+    <string name="guide_stop">Закончить обзор</string>
+    <string name="guide_tap_here">Нажмите здесь.</string>
+
+    <!-- The first tour -->
+    <string name="guide_purse">Сколько у вас сейчас наличных? Нажмите здесь, чтобы записать.</string>
+    <string name="guide_purse_amount">Введите сумму. Подойдёт и примерная, исправить её можно в любой момент.</string>
+    <string name="guide_purse_save">Теперь сохраните. С этого момента приложение считает вместе с вами.</string>
+    <string name="guide_elsewhere">Есть ли у вас деньги где-то ещё: на счёте в банке, на карте или в другой валюте? Нажмите здесь, чтобы добавить. Каждое место, где лежат деньги, приложение называет кошельком.</string>
+    <string name="guide_wallet_name">Дайте понятное название, например название вашего банка.</string>
+    <string name="guide_wallet_kind">Что это за место? Нажмите то, что подходит лучше всего.</string>
+    <string name="guide_wallet_balance">Введите сумму. Приложение не связано с вашим банком. Оно знает только то, что вы здесь напишете.</string>
+    <!-- Only for a credit card -->
+    <string name="guide_card_days">В какой день приходит выписка и до какого дня её нужно оплатить? Оба дня указаны в последней выписке. Они нужны приложению, чтобы напомнить вовремя.</string>
+    <string name="guide_wallet_currency">Если это другая валюта, её можно сменить здесь.</string>
+    <string name="guide_wallet_save">Сохраните, и сумма будет учтена в общем балансе.</string>
+    <string name="guide_expense">На что вы недавно потратили деньги? Кофе, автобус, покупки? Нажмите здесь, чтобы записать.</string>
+    <string name="guide_expense_amount">Сколько это стоило?</string>
+    <string name="guide_expense_category">На что ушли деньги? Нажмите то, что подходит лучше всего.</string>
+    <string name="guide_expense_save">Вот и всё. Нажмите «%1$s».</string>
+    <string name="guide_latest">Это ваша последняя запись. Её можно исправить или удалить в любой момент.</string>
+    <string name="guide_total">Это все ваши деньги вместе.</string>
+    <string name="guide_remind">Кое-что из записанного нужно оплатить к определённому дню. Напоминать вам заранее?</string>
+    <string name="guide_remind_kinds">Эта страница о том, о чём и когда вам напоминать.</string>
+    <!-- %1$s is the name of the manual -->
+    <string name="guide_manual">Для начала это всё. Если позже появится вопрос, ответ есть в разделе «%1$s». Он находится в настройках, за этой кнопкой.</string>
+
+    <!-- The other tours, which start from the manual -->
+    <string name="guide_wallets_list">Здесь все ваши кошельки. У каждого есть страница, где видно, что пришло и что ушло.</string>
+    <string name="guide_wallets_transfer">Когда вы снимаете наличные в банкомате, деньги просто переходят из одного места в другое. Для этого за кнопкой «%1$s» есть «%2$s», в заголовке вверху. Тогда это не считается расходом.</string>
+    <string name="guide_reminders_open">Напоминания находятся в настройках. Нажмите здесь.</string>
+    <string name="guide_cards_open">Для кредитных карт есть отдельная страница. Нажмите здесь.</string>
+    <string name="guide_cards_when">Выберите, за сколько дней до срока сообщать о выписке. Можно выбрать несколько вариантов.</string>
+    <string name="guide_cards_how">А это о том, как вам сообщать: только в приложении, без звука, как обычно или срочно.</string>
+    <string name="guide_bell">Всё, на что стоит взглянуть, находится за этим колокольчиком, даже если телефон не показывает уведомлений.</string>
+    <string name="guide_backup_open">Всё, что вы записываете, есть только на этом устройстве. Резервная копия вернёт данные, если оно сломается или потеряется. Начать можно в настройках: нажмите здесь.</string>
+    <string name="guide_backup_state">Здесь сразу видно, в безопасности ли ваши данные.</string>
+    <string name="guide_backup_folder">Выберите папку, и приложение само будет сохранять туда копии.</string>
+    <string name="guide_backup_drive">Приложение может сохранять копии и на ваш Google Диск. Они уцелеют, даже если этого устройства больше не будет.</string>
+    <string name="guide_backup_password">С паролем никто другой не прочтёт ваши копии. Запишите его в надёжном месте: без него их не откроете и вы.</string>
+    <string name="guide_budget_open">Бюджет — это лимит, который вы ставите себе сами, например на кафе. Нажмите здесь, чтобы добавить его.</string>
+    <string name="guide_budget_purpose">Для чего этот лимит? Выберите одну категорию или все расходы.</string>
+    <string name="guide_budget_amount">Сколько вы хотите тратить самое большее?</string>
+    <string name="guide_budget_save">Сохраните. Потом приложение покажет, сколько осталось. Оно никогда ничего не блокирует.</string>
+    <string name="guide_budget_list">Здесь видно, сколько осталось от каждого бюджета.</string>
+    <string name="guide_entry_open">Записывать можно и быстрее. Сначала нажмите здесь.</string>
+    <!-- %1$s is an example of a sentence: coffee 3.50 yesterday cash -->
+    <string name="guide_entry_sentence">С этой кнопкой можно писать так, как вы говорите, например «%1$s». Приложение само заполнит форму.</string>
+    <string name="guide_entry_split">Еда и мыло в одном чеке? Нажмите «%1$s» и укажите, сколько на что ушло.</string>
+
+    <!-- Once on a page, for someone who sees it for the first time -->
+    <string name="guide_tip_reports">Здесь видно, на что ушли деньги. Нажмите на категорию, чтобы узнать, что за ней стоит. Чем больше вы записываете, тем больше здесь видно.</string>
+    <string name="guide_tip_planning">Эта страница смотрит вперёд: лимиты расходов, повторяющиеся счета и деньги, которые вы откладываете.</string>
+    <string name="guide_tip_backup">Ваши данные есть только на этом устройстве. Один раз выберите место для копий, остальное приложение сделает само.</string>
+
+    <!-- The manual. Its chapters have a title, a line about what is in them, and a few short steps -->
+    <string name="manual_title">Руководство</string>
+    <string name="manual_hint">Как всё работает, и обзоры, которые показывают, куда нажимать</string>
+    <string name="manual_search">Поиск в руководстве</string>
+    <string name="manual_nothing_found">Ничего не найдено. Попробуйте другое слово или меньше слов.</string>
+    <string name="manual_show_me">Показать</string>
+    <string name="manual_questions">Вопросы и ответы</string>
+    <!-- The number in front of a step -->
+    <string name="manual_step_number">%1$d.</string>
+
+    <string name="manual_start_title">Первые шаги</string>
+    <string name="manual_start_summary">С чего начать и что это даёт</string>
+    <string name="manual_start_1">Запишите, сколько у вас денег: с собой, в банке, на карте. Каждое такое место приложение называет кошельком.</string>
+    <string name="manual_start_2">Каждый раз, когда что-то тратите, нажмите «%1$s», введите сумму и выберите, на что она ушла. Это занимает несколько секунд.</string>
+    <string name="manual_start_3">Через несколько дней «%1$s» покажет, сколько у вас осталось и сколько вы потратили в этом месяце, а «%2$s» — на что.</string>
+
+    <string name="manual_entries_title">Доходы и расходы</string>
+    <string name="manual_entries_summary">Записать, исправить, найти снова</string>
+    <string name="manual_entries_1">Нажмите «%1$s». В заголовке формы сказано, что это расход. Нажмите на заголовок, если это доход или перевод.</string>
+    <string name="manual_entries_2">Достаточно суммы и категории. По желанию добавьте описание, другой день, метки или фото чека.</string>
+    <string name="manual_entries_3">Нажмите на операцию в списке, чтобы увидеть о ней всё. Там её можно изменить, повторить или удалить.</string>
+    <string name="manual_entries_4">Удалили что-то по ошибке? 30 дней это можно вернуть: откройте «%2$s» в меню раздела «%1$s».</string>
+    <string name="manual_entries_5">У каждой категории есть значок и цвет. Их можно изменить в разделе «%1$s», в пункте «%2$s». Если эмодзи нравятся вам больше рисованных значков, выберите их там же, в пункте «%3$s».</string>
+
+    <string name="manual_wallets_title">Счета, карты и наличные</string>
+    <string name="manual_wallets_summary">Отдельный кошелёк для каждого места, где лежат деньги</string>
+    <string name="manual_wallets_1">На главной нажмите «%1$s» для каждого места, где лежат деньги: наличные, счёт в банке, кредитная карта.</string>
+    <string name="manual_wallets_2">Приложение не связано с банком и опирается на то, что вы вводите. Время от времени сверяйтесь с банковской выпиской. В этом поможет «%1$s» в меню кошелька.</string>
+    <string name="manual_wallets_3">Деньги, которые просто переходят из одного вашего кошелька в другой, — это перевод: выберите «%1$s» в заголовке формы. Снятие наличных — тоже перевод.</string>
+    <string name="manual_wallets_4">На странице кредитной карты видно, сколько вы должны и к какому дню. Уже оплатили? Нажмите там «%1$s», чтобы приложение об этом знало.</string>
+
+    <string name="manual_currencies_title">Валюты</string>
+    <string name="manual_currencies_summary">Деньги в разных валютах и один общий баланс</string>
+    <string name="manual_currencies_1">У каждого кошелька своя валюта. Вы выбираете её, когда добавляете кошелёк.</string>
+    <string name="manual_currencies_2">Чтобы всё сложить, приложению нужны курсы. Откройте «%2$s» в разделе «%1$s»: курсы можно ввести самому или получать из интернета.</string>
+    <string name="manual_currencies_3">Когда меняете деньги, запишите перевод между двумя кошельками и введите, сколько вы на самом деле получили.</string>
+
+    <string name="manual_planning_title">Бюджеты, счета и цели</string>
+    <string name="manual_planning_summary">Заранее знать, что впереди</string>
+    <string name="manual_planning_1">Бюджет — это лимит, который вы ставите себе сами, на одну категорию или на всё. Его добавляют в разделе «%1$s», и всегда видно, сколько осталось.</string>
+    <string name="manual_planning_2">Аренда, зарплата, подписка: введите один раз то, что повторяется, и приложение добавит это в нужный день или сначала спросит.</string>
+    <string name="manual_planning_3">Для отпуска или нового телефона добавьте цель накоплений и откладывайте деньги, когда получается.</string>
+    <string name="manual_planning_4">«%1$s» на главной показывает, сколько ещё можно потратить после счетов и бюджетов.</string>
+
+    <string name="manual_reminders_title">Напоминания</string>
+    <string name="manual_reminders_summary">Узнавать о счетах до срока оплаты</string>
+    <string name="manual_reminders_1">В разделе «%1$s» откройте «%2$s» и выберите, о чём напоминать и когда.</string>
+    <string name="manual_reminders_2">Для выписок по кредитным картам можно выбрать, за сколько дней, как часто и насколько громко напоминать. Для каждой карты по-своему: нажмите «%1$s» на странице карты.</string>
+    <string name="manual_reminders_3">После этого телефон спросит, можно ли приложению присылать уведомления. Если вы не хотите, колокольчик в разделе «%1$s» всё равно покажет всё, что пора оплатить, а также остаток, если выписка по карте оплачена только частично.</string>
+    <string name="manual_reminders_4">Android экономит заряд и может показать напоминание немного позже выбранного времени.</string>
+    <string name="manual_reminders_5">Для каждого счёта можно указать, сколько вы хотите на нём оставлять. Если станет меньше, приложение сообщит об этом один раз, без звука.</string>
+
+    <string name="manual_debts_title">Дал и взял в долг</string>
+    <string name="manual_debts_summary">Кто кому должен и сколько осталось</string>
+    <string name="manual_debts_1">Дали деньги другу или взяли у него? Запишите это в разделе «%1$s», в пункте «%2$s».</string>
+    <string name="manual_debts_2">Когда часть вернут, запишите её как платёж. Приложение покажет, сколько ещё осталось.</string>
+    <string name="manual_debts_3">На странице человека собрано всё, что есть между вами, и сводка, которую можно отправить.</string>
+
+    <string name="manual_reports_title">Отчёты</string>
+    <string name="manual_reports_summary">На что ушли деньги</string>
+    <string name="manual_reports_1">«%1$s» показывают неделю, месяц или год: что пришло, что ушло и на что.</string>
+    <string name="manual_reports_2">Нажмите на категорию, чтобы увидеть операции, из которых сложилось число.</string>
+    <string name="manual_reports_3">Ищете что-то одно? В разделе «%1$s» можно искать по слову или сумме и отбирать по кошельку, категории или времени.</string>
+
+    <string name="manual_backup_title">Копии и новый телефон</string>
+    <string name="manual_backup_summary">Чтобы ничего не пропало</string>
+    <string name="manual_backup_1">В разделе «%1$s» откройте «%2$s» и выберите место для копий: папку или свой Google Диск.</string>
+    <string name="manual_backup_2">После этого приложение делает копии само. Вверху той страницы видно, в безопасности ли ваши данные.</string>
+    <string name="manual_backup_3">На новом телефоне установите приложение и на первом экране укажите, что у вас есть копия.</string>
+
+    <string name="manual_privacy_title">Приватность и блокировка</string>
+    <string name="manual_privacy_summary">Кто может видеть ваши суммы</string>
+    <string name="manual_privacy_1">Кто-то заглядывает через плечо? Нажмите на глаз в разделе «%1$s», и все суммы скроются, пока вы не нажмёте на него снова.</string>
+    <string name="manual_privacy_2">Если в разделе «%1$s» включена «%2$s», приложение открывается только по отпечатку, лицу или PIN-коду телефона.</string>
+
+    <!-- Questions that belong to the manual, like those in strings_help.xml. %1$s and %2$s are names of buttons -->
+    <string name="help_held_question">Банк выдаёт мне только часть моих денег. Как это показать?</string>
+    <string name="help_held_answer">Заведите для этих денег отдельный кошелёк, чтобы не путать их с теми, которые можно тратить. Если выключить в нём «%1$s», они останутся в общем балансе, но не войдут в остаток до зарплаты. Если наличными вы получаете меньше, чем указывает банк, используйте «%2$s»: вы сами выбираете название валюты и сколько она стоит на самом деле, а кошелёк будет в этой валюте.</string>
+</resources>

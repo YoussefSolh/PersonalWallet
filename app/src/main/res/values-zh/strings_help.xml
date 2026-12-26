@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="help_title">帮助</string>
-    <string name="help_hint">常见问题解答</string>
     <string name="whats_new_title">新功能</string>
     <string name="whats_new_hint">每个版本的变化</string>
     <string name="contact_title">联系我们</string>
@@ -42,8 +40,17 @@
     <string name="contact_no_mail_message">你可以在其他设备上写信到此地址：</string>
 
     <string name="about_version">版本 %1$s</string>
+    <string-array name="whats_new_0_6_0">
+        <item>全新图标，风格统一，用于分类、储蓄目标和整个应用。约有 100 个可选，并支持搜索。如果你更喜欢表情符号，可以在设置中换回。</item>
+        <item>说明每个钱包是什么：现金、银行账户、储蓄账户、电子钱包等。</item>
+        <item>借记卡属于你的银行账户。用它付的款从账户扣除，交易会记住这张卡。</item>
+        <item>储蓄账户会显示大约可得多少利息，并在到期当天提供记录。</item>
+        <item>选择何时以及如何提醒信用卡还款：提前几天、还清前每天、静音或紧急。每张卡都可以单独设置。</item>
+        <item>首页的铃铛会显示所有需要留意的内容：信用卡账单、其他账单、欠款、预算和备份。</item>
+        <item>设置中新增使用手册，步骤简短，可以搜索，还有导览在实际页面上告诉你点哪里。</item>
+    </string-array>
     <string-array name="whats_new_0_5_0">
-        <item>用一句话记一笔支出，例如“咖啡15元昨天现金”。应用填写表单，由您保存。</item>
+        <item>用一句话记一笔支出，例如“咖啡15元昨天现金”。应用填写表单，由你保存。</item>
         <item>也可以用键盘上的麦克风说出来。</item>
     </string-array>
     <string-array name="whats_new_0_4_0">

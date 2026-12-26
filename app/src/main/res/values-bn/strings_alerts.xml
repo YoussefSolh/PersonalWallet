@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the app has to tell, and the reminders of credit cards -->
+<resources>
+    <!-- The list behind the bell on Home -->
+    <string name="alerts_title">নোটিফিকেশন</string>
+    <plurals name="cd_alerts_new">
+        <item quantity="one">নোটিফিকেশন, %1$dটি নতুন</item>
+        <item quantity="other">নোটিফিকেশন, %1$dটি নতুন</item>
+    </plurals>
+    <string name="alerts_all">সব নোটিফিকেশন</string>
+    <string name="alerts_new">নতুন</string>
+    <string name="alerts_clear_all">সব সরান</string>
+    <string name="alerts_settings">রিমাইন্ডার ঠিক করুন</string>
+    <!-- %1$s is the title of a notification -->
+    <string name="cd_alert_clear">সরান: %1$s</string>
+    <string name="alerts_cleared">সরানো হয়েছে</string>
+    <string name="alerts_none_title">এখন দেখার মতো কিছু নেই</string>
+    <string name="alerts_none_message">কার্ডের বিল, অন্য বিল, ধারদেনা, বাজেট আর ব্যাকআপের যেগুলোতে আপনার নজর দরকার, সেগুলো এখানে দেখা যাবে।</string>
+    <string name="alerts_failed">সবকিছু লোড করা যায়নি, তাই এখানে কিছু বাদ থাকতে পারে।</string>
+    <!-- %1$s are the names of credit cards -->
+    <string name="alerts_without_days">এই বিলগুলোর কথা অ্যাপ মনে করিয়ে দিতে পারে না, কারণ কবে দিতে হবে তা জানা নেই: %1$s</string>
+    <!-- %1$s is the name of a credit card -->
+    <string name="alerts_enter_days">দিন দুটি লিখুন: %1$s</string>
+    <string name="alerts_not_allowed">আপনার ফোন অ্যাপটিকে নোটিফিকেশন দিতে দিচ্ছে না, তাই রিমাইন্ডার শুধু অ্যাপেই দেখবেন।</string>
+    <string name="alerts_due_unknown">বিল দেওয়ার শেষ দিন লেখা হয়নি</string>
+    <string name="alerts_check_bank">অঙ্কটা কি ব্যাংকের সঙ্গে মেলে?</string>
+    <string name="alerts_rest">আপনি একটা অংশ দিয়েছেন। এটুকু বাকি আছে।</string>
+    <string name="alerts_weekend">সেদিন ব্যাংক বন্ধ থাকতে পারে।</string>
+    <!-- %1$s is what a budget is for, such as Groceries -->
+    <string name="alerts_budget_close">প্রায় শেষ: %1$s</string>
+    <string name="alerts_budget_over">সীমা ছাড়িয়েছে: %1$s</string>
+    <string name="alerts_backup_look">কী সমস্যা তা দেখতে ট্যাপ করুন।</string>
+    <!-- Buttons on a card bill, in the list and in its notification. The first opens the payment, filled in -->
+    <string name="alerts_already_paid">দেওয়া হয়ে গেছে</string>
+    <string name="alerts_tomorrow">কাল মনে করিয়ে দিন</string>
+    <string name="alerts_put_off">কাল মনে করিয়ে দেওয়া হবে</string>
+
+    <!-- Notifications. The names of the groups are shown in the phone's settings -->
+    <string name="notify_group_cards_quiet">কার্ডের বিল, নিঃশব্দে</string>
+    <string name="notify_group_cards_urgent">কার্ডের বিল, জরুরি</string>
+    <plurals name="notify_cards_more">
+        <item quantity="one">%1$dটি কার্ডের বিল দিতে হবে</item>
+        <item quantity="other">%1$dটি কার্ডের বিল দিতে হবে</item>
+    </plurals>
+    <string name="notify_test">এটি একটি পরীক্ষা</string>
+    <string name="notify_test_text">কার্ডের বিলের রিমাইন্ডার এভাবে আসবে।</string>
+
+    <!-- When and how to be reminded of the bills of credit cards -->
+    <string name="plan_like_all">সব কার্ডের মতো</string>
+    <string name="plan_own">এই কার্ডের জন্য আলাদা</string>
+    <string name="plan_cards_with_own">নিজস্ব সেটিংস থাকা কার্ড</string>
+    <string name="plan_on">বিলের কথা মনে করিয়ে দিন</string>
+    <string name="plan_on_message">বিল না দেওয়া পর্যন্ত। শেষ দিনের পরেও বাকি থাকলে আরেকবার জানানো হবে।</string>
+    <string name="plan_when">কখন</string>
+    <string name="plan_on_the_day">শেষ দিনে</string>
+    <string name="plan_daily">না দেওয়া পর্যন্ত প্রতিদিন</string>
+    <string name="plan_daily_message">শেষ দিন থেকে শুরু করে</string>
+    <string name="plan_new_bill">নতুন বিল এলে</string>
+    <string name="plan_new_bill_nothing">জানাবেন না</string>
+    <string name="plan_new_bill_in_app">অ্যাপে দেখান</string>
+    <string name="plan_new_bill_notify">নোটিফিকেশনও পাঠান</string>
+    <string name="plan_how">কীভাবে</string>
+    <string name="plan_in_app">শুধু অ্যাপে</string>
+    <string name="plan_in_app_message">হোমে ঘণ্টার আইকনে পাবেন।</string>
+    <string name="plan_quiet">নিঃশব্দ</string>
+    <string name="plan_quiet_message">শব্দ ছাড়া নোটিফিকেশন</string>
+    <string name="plan_normal">সাধারণ</string>
+    <string name="plan_normal_message">ফোনের শব্দসহ নোটিফিকেশন</string>
+    <string name="plan_urgent">জরুরি</string>
+    <string name="plan_urgent_message">ফোনে যা করছেন তার ওপরেও ভেসে উঠবে।</string>
+    <string name="plan_off">বন্ধ</string>
+    <string name="plan_test">পরীক্ষামূলক নোটিফিকেশন পাঠান</string>
+    <string name="plan_test_failed">আপনার ফোন এই নোটিফিকেশন আসতে দিচ্ছে না। ফোনে অ্যাপটির সেটিংস দেখুন।</string>
+    <string name="reminders_late_note">ফোন রিমাইন্ডার একটু দেরিতে দেখাতে পারে, আর কয়েক দিন অ্যাপ না খুললে অনেক দেরিতে। ফোনের হোম স্ক্রিনে অ্যাপের উইজেট রাখলে সুবিধা হয়।</string>
+
+    <!-- An account with less in it than the user wants to keep there -->
+    <string name="notify_group_low_balance">ব্যালেন্স কম</string>
+    <string name="notify_locked_low_balance">একটি অ্যাকাউন্টের ব্যালেন্স কম</string>
+    <string name="reminders_low_balance">ব্যালেন্স কম</string>
+    <string name="reminders_low_balance_message">কোনো অ্যাকাউন্টে আপনি যত রাখতে চান তার চেয়ে কম হলে একবার নিঃশব্দে জানায়</string>
+</resources>

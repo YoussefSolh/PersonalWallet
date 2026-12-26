@@ -9,9 +9,10 @@ explains what the app does with your data.
 
 ## What the app stores
 
-- **Your financial records**: wallets, savings goals, credit cards with their limit and the days of
-  their bills, balances, transactions, debts, categories, tags, budgets, recurring transactions,
-  currencies and exchange rates you enter. The app never asks for the number of a card. A debt holds the name
+- **Your financial records**: wallets and what kind of account each is, savings goals, credit cards with their
+  limit and the days of their bills, debit cards with the name you give them and the month they expire, interest rates,
+  balances, transactions, debts, categories, tags, budgets, recurring transactions,
+  currencies and exchange rates you enter. The app never asks for the number of a card, not even for a part of it. A debt holds the name
   you type for the other person; the app does not read your contacts. They are stored on your
   device, in an encrypted database. Its key is protected by the Android Keystore.
 - **Photos** you add to transactions and debts. You take them with your phone's own camera app
@@ -180,13 +181,16 @@ see them without unlocking the tablet, unless app lock is on.
 
 ## Notifications
 
-Reminders name bills, credit cards and debts with their amounts, for anyone who holds the unlocked phone. On
+Reminders name bills, credit cards and debts with their amounts, and an account whose balance is low with that balance, for
+anyone who holds the unlocked phone. On
 the lock screen they follow your phone's settings: where those hide sensitive content, only
-that something is due is shown. While you hide the amounts in the app, reminders leave them out
+that something is due or low is shown. While you hide the amounts in the app, reminders leave them out
 as well. While app lock is on, no notification holds a name or an amount. Reminders are made on
-your device, without a server. Android 13 and later ask for your permission when you turn one
-on, and each kind can be turned off. Which reminders you want, at what time, and the day your
-month starts on are kept with the app's settings.
+your device, without a server. Android 13 and later ask for your permission when you turn one on, enter
+the first due day of a credit card or open the list of notifications in the app. Each kind can be turned
+off. Which reminders you want, at what time, and the day your month starts on are kept with the app's
+settings. So is what you have seen, cleared, put off or answered in that list, without names and amounts.
+Reminders that you have set up for one credit card belong to that card and are in your backups.
 
 ## Device backups
 
@@ -197,7 +201,7 @@ Google Drive or in a file.
 ## Deleting your data
 
 - **Settings > Delete all my data** permanently removes everything the app has on the device:
-  wallets, credit cards, savings goals, transactions with their tags, debts, photos, budgets, recurring
+  wallets, credit cards, debit cards, savings goals, transactions with their tags, debts, photos, budgets, recurring
   transactions, custom categories, currencies, data replaced by a restore, data of other accounts, exported files and
   pictures of summaries, databases that could not be opened, the key for locked backups, and the
   settings except for theme, language and app lock.

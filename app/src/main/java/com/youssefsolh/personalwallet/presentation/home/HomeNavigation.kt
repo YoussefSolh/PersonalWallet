@@ -15,8 +15,8 @@ import com.youssefsolh.personalwallet.presentation.navigation.AddTransactionRout
 import com.youssefsolh.personalwallet.presentation.navigation.DebtsRoute
 import com.youssefsolh.personalwallet.presentation.navigation.EditTransactionRoute
 import com.youssefsolh.personalwallet.presentation.navigation.HomeRoute
-import com.youssefsolh.personalwallet.presentation.navigation.TransactionsRoute
 import com.youssefsolh.personalwallet.presentation.navigation.Panes
+import com.youssefsolh.personalwallet.presentation.navigation.TransactionsRoute
 import com.youssefsolh.personalwallet.presentation.navigation.from
 import com.youssefsolh.personalwallet.presentation.navigation.hasTwoPanes
 import com.youssefsolh.personalwallet.presentation.navigation.listPage
@@ -39,7 +39,8 @@ data class TransactionListRoute(
     val onlyInReports: Boolean = true,
     /** The budget these were spent from. The list is its page, with a way to its form. */
     val budgetId: String? = null,
-    val tag: String? = null
+    val tag: String? = null,
+    val debitCardId: String? = null
 ) {
     internal fun toFilters() = ListFilters(
         type = type?.let { TransactionType.valueOf(it) },
@@ -48,6 +49,7 @@ data class TransactionListRoute(
         categoryId = categoryId,
         withoutSubcategories = withoutSubcategories,
         tag = tag,
+        debitCardId = debitCardId,
         onlyInReports = onlyInReports
     )
 }

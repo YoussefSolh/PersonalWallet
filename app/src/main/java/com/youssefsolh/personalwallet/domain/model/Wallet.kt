@@ -47,7 +47,32 @@ data class Wallet(
     /** The day of the month on which the bill is made, 1 to 31. In a shorter month it is the last day. */
     val statementDay: Int? = null,
     /** The day of the month on which that bill has to be paid. */
-    val dueDay: Int? = null
+    val dueDay: Int? = null,
+    /** For [WalletKind.NORMAL]: what it is in real life. Null when the user has not said so. */
+    val accountType: AccountType? = null,
+    /** For [AccountType.SAVINGS_ACCOUNT]: percent a year. Without one there is no estimate of interest. */
+    val interestRate: @Serializable(with = BigDecimalSerializer::class) BigDecimal? = null,
+    /** How often the interest is paid, on which day of the month (in a shorter month the last one), ... */
+    val interestEvery: InterestPeriod? = null,
+    val interestDay: Int? = null,
+    /** ... and, unless it is every month, in which one: 12 for March, June, September and December, or for December alone. */
+    val interestMonth: Int? = null,
+    /**
+     * Interest up to this day, a number as in LocalDays, is no question any more: it was paid before the app knew the rate, or
+     * the user has entered it, or said that it is there.
+     */
+    val interestSettledUntil: Long? = null,
+    /** False for money that is not for everyday spending. It counts in the total, but not in what is left until pay day. */
+    val isEveryday: Boolean = true,
+    /** The user wants to know when there is less in it than this. */
+    val lowBalance: @Serializable(with = BigDecimalSerializer::class) BigDecimal? = null,
+    /** For [WalletKind.CARD]: reminders of its own, as JSON. Null for those that hold for all cards. */
+    val cardReminders: String? = null,
+    /**
+     * For [WalletKind.CARD]: how much of what was owed when it was added is on the bill that had been made by then.
+     * Null when nobody has said: then all of it is on the bill after that day.
+     */
+    val openingOnBill: @Serializable(with = BigDecimalSerializer::class) BigDecimal? = null
 ) {
     /** How amounts in the wallet are written. */
     val unit: MoneyUnit get() = MoneyUnit(currencySymbol, currencyDecimals)

@@ -15,9 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -43,6 +40,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.splashscreen.R.drawable as SplashDrawables
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.local.ThemeMode
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
@@ -69,12 +67,11 @@ import com.youssefsolh.personalwallet.ui.theme.moneyColors
 import com.youssefsolh.personalwallet.widget.BalanceWidgetState
 import com.youssefsolh.personalwallet.widget.BalanceWidgetViews
 import com.youssefsolh.personalwallet.widget.paint
+import java.math.BigDecimal
+import java.util.Locale
 import org.junit.Test
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import java.math.BigDecimal
-import java.util.Locale
-import androidx.core.splashscreen.R.drawable as SplashDrawables
 
 /** The app's look as a whole: its parts next to each other, and what the system draws of it. */
 class LookPicturesTest : ScreenPictures() {
@@ -344,7 +341,7 @@ class LookPicturesTest : ScreenPictures() {
                 value = "Mar 15, 2026",
                 placeholder = "",
                 onClick = {},
-                trailingIcon = Icons.Default.CalendarToday
+                trailingIcon = R.drawable.symbol_calendar_today
             )
             PickerField(label = "Category", value = null, placeholder = "Choose", onClick = {}, error = UiText.Plain("Choose a category."))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -357,7 +354,7 @@ class LookPicturesTest : ScreenPictures() {
                 TextButton(onClick = {}) { Text("Only text") }
             }
             EmptyState(
-                icon = Icons.Default.AccountBalanceWallet,
+                icon = R.drawable.symbol_account_balance_wallet,
                 title = "Nothing here yet",
                 message = "What to do next is written here."
             )

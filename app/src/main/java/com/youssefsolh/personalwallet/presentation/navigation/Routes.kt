@@ -47,7 +47,15 @@ data class AddTransactionRoute(
      * What the bank has and the wallet has not, as plain text such as "12.50". The form starts with
      * this amount, and what is saved is ticked as found at the bank.
      */
-    val foundAmount: String? = null
+    val foundAmount: String? = null,
+    // What is known already of something the app suggests, see PreparedEntry
+    val amount: String? = null,
+    val categoryId: String? = null,
+    val day: Long? = null,
+    val toWalletId: String? = null,
+    val debitCardId: String? = null,
+    /** It is the interest of the wallet for the [day], which is settled once this is saved. */
+    val isInterest: Boolean = false
 )
 
 @Serializable

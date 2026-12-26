@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the app has to tell, and the reminders of credit cards -->
+<resources>
+    <!-- The list behind the bell on Home -->
+    <string name="alerts_title">الإشعارات</string>
+    <plurals name="cd_alerts_new">
+        <item quantity="zero">الإشعارات، لا جديد</item>
+        <item quantity="one">الإشعارات، واحد جديد</item>
+        <item quantity="two">الإشعارات، اثنان جديدان</item>
+        <item quantity="few">الإشعارات، %1$d جديدة</item>
+        <item quantity="many">الإشعارات، %1$d جديدًا</item>
+        <item quantity="other">الإشعارات، %1$d جديد</item>
+    </plurals>
+    <string name="alerts_all">كل الإشعارات</string>
+    <string name="alerts_new">جديد</string>
+    <string name="alerts_clear_all">مسح الكل</string>
+    <string name="alerts_settings">ضبط التذكيرات</string>
+    <!-- %1$s is the title of a notification -->
+    <string name="cd_alert_clear">مسح: %1$s</string>
+    <string name="alerts_cleared">تم المسح</string>
+    <string name="alerts_none_title">لا شيء يحتاج إلى انتباهك الآن</string>
+    <string name="alerts_none_message">تظهر هنا فواتير البطاقات والفواتير والديون والميزانيات والنسخ الاحتياطية التي تحتاج إليك.</string>
+    <string name="alerts_failed">تعذّر تحميل كل شيء، وقد ينقص شيء هنا.</string>
+    <!-- %1$s are the names of credit cards -->
+    <string name="alerts_without_days">لا يستطيع التطبيق تذكيرك بهذه الفواتير لأنه لا يعرف موعد استحقاقها: %1$s</string>
+    <!-- %1$s is the name of a credit card -->
+    <string name="alerts_enter_days">إدخال اليومين: %1$s</string>
+    <string name="alerts_not_allowed">هاتفك لا يسمح للتطبيق بإرسال إشعارات، لذلك لا ترى التذكيرات إلا داخل التطبيق.</string>
+    <string name="alerts_due_unknown">لم يُدخَل يوم الاستحقاق</string>
+    <string name="alerts_check_bank">هل يطابق المبلغ ما لدى البنك؟</string>
+    <string name="alerts_rest">دفعت جزءًا من الفاتورة، وهذا هو المتبقي.</string>
+    <string name="alerts_weekend">قد تكون البنوك مغلقة في ذلك اليوم.</string>
+    <!-- %1$s is what a budget is for, such as Groceries -->
+    <string name="alerts_budget_close">أوشكت الميزانية على النفاد: %1$s</string>
+    <string name="alerts_budget_over">تجاوز الحد: %1$s</string>
+    <string name="alerts_backup_look">اضغط لمعرفة المشكلة.</string>
+    <!-- Buttons on a card bill, in the list and in its notification. The first opens the payment, filled in -->
+    <string name="alerts_already_paid">دُفعت بالفعل</string>
+    <string name="alerts_tomorrow">ذكّرني غدًا</string>
+    <string name="alerts_put_off">سيصلك تذكير غدًا</string>
+
+    <!-- Notifications. The names of the groups are shown in the phone's settings -->
+    <string name="notify_group_cards_quiet">فواتير البطاقات، بلا صوت</string>
+    <string name="notify_group_cards_urgent">فواتير البطاقات، عاجلة</string>
+    <plurals name="notify_cards_more">
+        <item quantity="zero">لا فواتير بطاقات مطلوب دفعها</item>
+        <item quantity="one">فاتورة بطاقة واحدة مطلوب دفعها</item>
+        <item quantity="two">فاتورتا بطاقات مطلوب دفعهما</item>
+        <item quantity="few">%1$d فواتير بطاقات مطلوب دفعها</item>
+        <item quantity="many">%1$d فاتورة بطاقة مطلوب دفعها</item>
+        <item quantity="other">%1$d فاتورة بطاقة مطلوب دفعها</item>
+    </plurals>
+    <string name="notify_test">هذا اختبار</string>
+    <string name="notify_test_text">هكذا ستصلك تذكيرات فواتير البطاقات.</string>
+
+    <!-- When and how to be reminded of the bills of credit cards -->
+    <string name="plan_like_all">مثل كل البطاقات</string>
+    <string name="plan_own">إعدادات خاصة بهذه البطاقة</string>
+    <string name="plan_cards_with_own">بطاقات لها إعدادات خاصة</string>
+    <string name="plan_on">ذكّرني بالفواتير</string>
+    <string name="plan_on_message">إلى أن تُدفع الفاتورة. وإن بقيت مفتوحة بعد يوم الاستحقاق، يصلك تذكير واحد آخر.</string>
+    <string name="plan_when">متى</string>
+    <string name="plan_on_the_day">في يوم الاستحقاق</string>
+    <string name="plan_daily">كل يوم حتى تُدفع</string>
+    <string name="plan_daily_message">ابتداءً من يوم الاستحقاق</string>
+    <string name="plan_new_bill">عند صدور فاتورة جديدة</string>
+    <string name="plan_new_bill_nothing">لا تخبرني</string>
+    <string name="plan_new_bill_in_app">أظهرها في التطبيق</string>
+    <string name="plan_new_bill_notify">أرسل إشعارًا أيضًا</string>
+    <string name="plan_how">كيف</string>
+    <string name="plan_in_app">في التطبيق فقط</string>
+    <string name="plan_in_app_message">تجده خلف رمز الجرس في الرئيسية.</string>
+    <string name="plan_quiet">بلا صوت</string>
+    <string name="plan_quiet_message">إشعار من دون صوت</string>
+    <string name="plan_normal">عادي</string>
+    <string name="plan_normal_message">إشعار بصوت هاتفك</string>
+    <string name="plan_urgent">عاجل</string>
+    <string name="plan_urgent_message">يظهر أيضًا فوق ما تفعله على الهاتف.</string>
+    <string name="plan_off">متوقف</string>
+    <string name="plan_test">إرسال إشعار تجريبي</string>
+    <string name="plan_test_failed">هاتفك لا يمرّر هذا الإشعار. راجع إعداداته لهذا التطبيق.</string>
+    <string name="reminders_late_note">قد يعرض هاتفك التذكير متأخرًا قليلًا، ومتأخرًا كثيرًا إذا لم تفتح التطبيق منذ أيام. وضع أداة التطبيق على الشاشة الرئيسية للهاتف يساعد في ذلك.</string>
+
+    <!-- An account with less in it than the user wants to keep there -->
+    <string name="notify_group_low_balance">رصيد منخفض</string>
+    <string name="notify_locked_low_balance">رصيد أحد الحسابات منخفض</string>
+    <string name="reminders_low_balance">رصيد منخفض</string>
+    <string name="reminders_low_balance_message">يخبرك مرة واحدة بلا صوت عندما يقل رصيد حساب عمّا تريد إبقاءه فيه</string>
+</resources>

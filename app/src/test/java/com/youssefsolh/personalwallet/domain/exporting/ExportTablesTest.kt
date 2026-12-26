@@ -1,11 +1,13 @@
 package com.youssefsolh.personalwallet.domain.exporting
 
 import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.domain.model.AccountType
 import com.youssefsolh.personalwallet.domain.model.Attachment
 import com.youssefsolh.personalwallet.domain.model.Budget
 import com.youssefsolh.personalwallet.domain.model.BudgetPeriod
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.model.DebitCard
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.DebtPayment
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
@@ -19,9 +21,9 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.util.ReportBuckets
 import com.youssefsolh.personalwallet.testutil.FixedTime
+import java.math.BigDecimal
 import org.junit.Rule
 import org.junit.Test
-import java.math.BigDecimal
 
 class ExportTablesTest {
 
@@ -125,6 +127,26 @@ class ExportTablesTest {
         assertThat(tables.find(ExportTable.RECURRING).column(ExportColumn.PRICE_IN_ALL)).containsExactly("-100.00", null).inOrder()
         // Who has none of this gets no empty columns
         assertThat(tables(data()).find(ExportTable.WALLETS).columns).doesNotContain(ExportColumn.CREDIT_LIMIT)
+    }
+
+    @Test
+    fun `what the user has said about an account, and the debit card, come along`() {
+        val savings = cash.copy(
+            id = "savings", name = "Savings", accountType = AccountType.SAVINGS_ACCOUNT, interestRate = BigDecimal("2.75"), isEveryday = false,
+            lowBalance = BigDecimal("100")
+        )
+        val card = DebitCard("v", "cash", "Visa", isDeleted = true)
+        val paid = history.first { it.type == TransactionType.EXPENSE }.copy(debitCardId = "v")
+        val made = ExportTables(ExportData(listOf(cash, savings), categories, currencies, debitCards = listOf(card)), ExportChoice(), PlainWords)
+        val row = made.transactions.columns.zip(made.rowsOf(listOf(paid)).first().plain()).toMap()
+        assertThat(row[ExportColumn.DEBIT_CARD]).isEqualTo("Visa")
+        val wallets = made.find(ExportTable.WALLETS)
+        assertThat(wallets.column(ExportColumn.ACCOUNT_TYPE)).containsExactly(null, "SAVINGS_ACCOUNT").inOrder()
+        assertThat(wallets.column(ExportColumn.IS_EVERYDAY)).containsExactly("YES", "NO").inOrder()
+        assertThat(wallets.column(ExportColumn.LOW_BALANCE)).containsExactly(null, "100.00").inOrder()
+        assertThat(wallets.column(ExportColumn.INTEREST_RATE)).containsExactly(null, "2.75").inOrder()
+        // Who has none of this gets no empty columns
+        assertThat(tables(data()).find(ExportTable.WALLETS).columns).containsNoneOf(ExportColumn.ACCOUNT_TYPE, ExportColumn.IS_EVERYDAY, ExportColumn.LOW_BALANCE)
     }
 
     @Test

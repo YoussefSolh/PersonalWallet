@@ -15,12 +15,13 @@ import com.youssefsolh.personalwallet.domain.exporting.WalletNames
 import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
+import com.youssefsolh.personalwallet.domain.repository.DebitCardRepository
 import com.youssefsolh.personalwallet.domain.util.resultOf
-import kotlinx.coroutines.flow.first
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Provider
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.first
 
 /**
  * Writes a wallet's transactions to a CSV file that can be shared with another app. It has the
@@ -33,6 +34,7 @@ class CsvExporter @Inject constructor(
     private val exportRepository: ExportRepository,
     private val categoryRepository: CategoryRepository,
     private val currencyRepository: CurrencyRepository,
+    private val debitCardRepository: DebitCardRepository,
     // Asked for each time, because the language can change
     private val words: Provider<ExportWords>
 ) {
@@ -58,7 +60,8 @@ class CsvExporter @Inject constructor(
             walletNames = WalletNames(wallets, words.of(ExportWord.DELETED_WALLET)),
             categoryNames = CategoryNames(categoryRepository.getAllCategoriesIncludingDeleted().first(), words),
             words = words,
-            columns = columns
+            columns = columns,
+            debitCards = debitCardRepository.getAllIncludingDeleted().first()
         )
     }
 

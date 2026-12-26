@@ -27,6 +27,9 @@ import com.youssefsolh.personalwallet.data.local.ThemeMode
 import com.youssefsolh.personalwallet.ui.HoldStartScreen
 
 private val LocalMoneyColors = staticCompositionLocalOf { LightMoneyColors }
+/** Whether categories and goals have drawn icons, or the emoji they are saved with. */
+val LocalDrawnIcons = staticCompositionLocalOf { true }
+
 private val LocalChartColors = staticCompositionLocalOf { LightChartColors }
 
 /** The colours for income, expense and transfer amounts in the current theme. */
@@ -56,6 +59,7 @@ fun PersonalWalletTheme(look: Look?, content: @Composable () -> Unit) {
     PersonalWalletTheme(
         themeMode = look?.themeMode ?: ThemeMode.SYSTEM,
         dynamicColor = look?.wallpaperColors ?: false,
+        drawnIcons = look?.drawnIcons ?: true,
         content = content
     )
 }
@@ -64,6 +68,7 @@ fun PersonalWalletTheme(look: Look?, content: @Composable () -> Unit) {
 fun PersonalWalletTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     dynamicColor: Boolean = false,
+    drawnIcons: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val systemInDarkTheme = isSystemInDarkTheme()
@@ -94,6 +99,8 @@ fun PersonalWalletTheme(
     CompositionLocalProvider(
         LocalMoneyColors provides if (darkTheme) DarkMoneyColors else LightMoneyColors,
         LocalChartColors provides if (darkTheme) DarkChartColors else LightChartColors,
+        LocalIsDark provides darkTheme,
+        LocalDrawnIcons provides drawnIcons,
         // With a keyboard: a ring around what has the focus. Material's own light shade is hard to see
         LocalRippleThemeConfiguration provides RippleDefaults.InsetFocusRingThemeConfiguration
     ) {

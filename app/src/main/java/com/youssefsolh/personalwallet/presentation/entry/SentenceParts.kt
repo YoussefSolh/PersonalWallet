@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
@@ -35,6 +33,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -48,6 +47,7 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.sentence.SentenceReader
 import com.youssefsolh.personalwallet.domain.sentence.SentenceWords
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
+import com.youssefsolh.personalwallet.presentation.accounts.walletAndCard
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
@@ -74,7 +74,7 @@ fun rememberSentenceWording(): SentenceWording? {
 fun SentenceChip(onClick: () -> Unit) = AssistChip(
     onClick = onClick,
     label = { Text(stringResource(R.string.sentence_open), maxLines = 1) },
-    leadingIcon = { Icon(Icons.Default.EditNote, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) }
+    leadingIcon = { Icon(painterResource(R.drawable.symbol_edit_note), contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) }
 )
 
 /**
@@ -176,7 +176,7 @@ private fun valueOf(part: SentencePart, state: AddTransactionUiState): String = 
     SentencePart.TYPE -> stringResource(state.type.labelRes())
     SentencePart.AMOUNT -> state.sourceWallet?.unit?.let { unit -> MoneyParser.parsePlainOrNull(state.amount, unit.decimals)?.let { formatOpenly(it, unit) } }.orEmpty()
     SentencePart.DAY -> dayLabel(state.timestamp)
-    SentencePart.WALLET -> state.sourceWallet?.name.orEmpty()
+    SentencePart.WALLET -> walletAndCard(state.sourceWallet?.name.orEmpty(), state.debitCard?.name)
     SentencePart.CATEGORY -> state.selectedCategory?.displayName().orEmpty()
     SentencePart.DESCRIPTION -> state.description
     SentencePart.TAGS -> if (state.tags.isEmpty()) "" else formatList(state.tags)

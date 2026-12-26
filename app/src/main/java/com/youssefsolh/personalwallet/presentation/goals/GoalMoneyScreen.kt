@@ -8,9 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -36,7 +33,6 @@ import com.youssefsolh.personalwallet.domain.model.SavingsGoal
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.presentation.entry.ReceivedField
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
-import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.ChoiceChip
 import com.youssefsolh.personalwallet.presentation.ui.common.DayPickerDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.EmptyState
@@ -50,6 +46,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown
 import com.youssefsolh.personalwallet.presentation.ui.common.WarningText
 import com.youssefsolh.personalwallet.presentation.ui.common.askBeforeLeaving
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
+import com.youssefsolh.personalwallet.presentation.ui.icons.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.screen.labelRes
 
 /** What the form for moving a goal's money can ask for. */
@@ -124,7 +121,7 @@ fun GoalMoneyContent(state: GoalMoneyUiState, actions: GoalMoneyActions, onNavig
         insteadOfForm = if (state.wallets.isEmpty()) {
             { modifier ->
                 EmptyState(
-                    icon = Icons.Default.AccountBalanceWallet,
+                    icon = R.drawable.symbol_account_balance_wallet,
                     title = stringResource(R.string.goal_need_wallet_title),
                     message = stringResource(R.string.goal_need_wallet_message),
                     modifier = modifier,
@@ -260,7 +257,7 @@ private fun FirstDateField(state: GoalMoneyUiState, onPicked: (pickerMillis: Lon
         placeholder = "",
         onClick = { isChoosing = true },
         error = state.firstDateError,
-        trailingIcon = Icons.Default.CalendarToday
+        trailingIcon = R.drawable.symbol_calendar_today
     )
     if (isChoosing) {
         DayPickerDialog(initial = state.firstDate, onPicked = onPicked, onDismiss = { isChoosing = false })

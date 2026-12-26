@@ -11,6 +11,7 @@ import com.youssefsolh.personalwallet.domain.util.TotalBalance
 import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
+import java.math.BigDecimal
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -19,7 +20,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import java.math.BigDecimal
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ObserveGoalsUseCaseTest {
@@ -32,7 +32,7 @@ class ObserveGoalsUseCaseTest {
     private val goals = SavingsGoalUseCase(
         store.walletRepository, store.transactionRepository, store.recurringRepository,
         AddTransactionUseCase(store.transactionRepository, updater, store.runner),
-        DeleteWalletUseCase(store.walletRepository, store.transactionRepository, store.runner), updater, store.runner
+        DeleteWalletUseCase(store.walletRepository, store.transactionRepository, store.debitCards, store.runner), updater, store.runner
     )
     private val periodSettings = FakePeriodSettings()
     private val observe = ObserveGoalsUseCase(

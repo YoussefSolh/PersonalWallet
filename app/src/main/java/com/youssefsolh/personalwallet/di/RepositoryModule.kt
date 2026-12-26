@@ -9,6 +9,7 @@ import com.youssefsolh.personalwallet.data.remote.rates.OpenExchangeRateSource
 import com.youssefsolh.personalwallet.data.repository.BudgetRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.CategoryRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.CurrencyRepositoryImpl
+import com.youssefsolh.personalwallet.data.repository.DebitCardRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.PersonDebtRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.RecurringTransactionRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.TransactionRepositoryImpl
@@ -21,6 +22,7 @@ import com.youssefsolh.personalwallet.domain.repository.DataMaintenance
 import com.youssefsolh.personalwallet.domain.repository.DeletionNote
 import com.youssefsolh.personalwallet.domain.repository.DeviceDataCleaner
 import com.youssefsolh.personalwallet.domain.repository.ExchangeRateSource
+import com.youssefsolh.personalwallet.domain.repository.DebitCardRepository
 import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
@@ -89,6 +91,10 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindPersonDebtRepository(impl: PersonDebtRepositoryImpl): PersonDebtRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindDebitCardRepository(impl: DebitCardRepositoryImpl): DebitCardRepository
 
     @Binds
     @Singleton

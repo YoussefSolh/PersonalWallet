@@ -13,10 +13,10 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.util.isFinishedGoal
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
+import java.math.BigDecimal
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
-import java.math.BigDecimal
 
 class SavingsGoalUseCaseTest {
 
@@ -25,7 +25,7 @@ class SavingsGoalUseCaseTest {
     private val add = AddTransactionUseCase(store.transactionRepository, updater, store.runner)
     private val update = UpdateTransactionUseCase(store.transactionRepository, updater, store.runner)
     private val deleteTransaction = DeleteTransactionUseCase(store.transactionRepository, updater, store.runner)
-    private val deleteWallet = DeleteWalletUseCase(store.walletRepository, store.transactionRepository, store.runner)
+    private val deleteWallet = DeleteWalletUseCase(store.walletRepository, store.transactionRepository, store.debitCards, store.runner)
     private val check = CheckBalancesUseCase(store.walletRepository, store.transactionRepository, store.runner)
     private val goals = SavingsGoalUseCase(
         store.walletRepository, store.transactionRepository, store.recurringRepository, add, deleteWallet, updater, store.runner

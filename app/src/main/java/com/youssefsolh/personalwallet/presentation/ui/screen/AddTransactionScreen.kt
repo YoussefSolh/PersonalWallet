@@ -19,9 +19,6 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -47,6 +44,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
@@ -59,6 +57,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.DebitCard
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.presentation.cards.InstalmentOption
@@ -67,18 +66,24 @@ import com.youssefsolh.personalwallet.presentation.entry.CategoryPage
 import com.youssefsolh.personalwallet.presentation.entry.DebtSwitch
 import com.youssefsolh.personalwallet.presentation.entry.EntryKeyboard
 import com.youssefsolh.personalwallet.presentation.entry.FilledInCard
+import com.youssefsolh.personalwallet.presentation.entry.PreparedEntry
 import com.youssefsolh.personalwallet.presentation.entry.SentenceActions
 import com.youssefsolh.personalwallet.presentation.entry.SentenceChip
 import com.youssefsolh.personalwallet.presentation.entry.SentenceField
 import com.youssefsolh.personalwallet.presentation.entry.SplitActions
-import com.youssefsolh.personalwallet.presentation.entry.offersSentence
-import com.youssefsolh.personalwallet.presentation.entry.rememberSentenceWording
 import com.youssefsolh.personalwallet.presentation.entry.SuggestionChips
 import com.youssefsolh.personalwallet.presentation.entry.TransferFields
 import com.youssefsolh.personalwallet.presentation.entry.TypeTitle
 import com.youssefsolh.personalwallet.presentation.entry.WalletAndDay
 import com.youssefsolh.personalwallet.presentation.entry.canBeDebt
+import com.youssefsolh.personalwallet.presentation.entry.offersSentence
 import com.youssefsolh.personalwallet.presentation.entry.rememberEntryKeyboard
+import com.youssefsolh.personalwallet.presentation.entry.rememberSentenceWording
+import com.youssefsolh.personalwallet.presentation.guide.GuidePlace
+import com.youssefsolh.personalwallet.presentation.guide.GuideReady
+import com.youssefsolh.personalwallet.presentation.guide.GuideTarget
+import com.youssefsolh.personalwallet.presentation.guide.LocalGuideTargets
+import com.youssefsolh.personalwallet.presentation.guide.guideTarget
 import com.youssefsolh.personalwallet.presentation.photos.RecordPhotos
 import com.youssefsolh.personalwallet.presentation.tags.EntryTags
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
@@ -111,7 +116,7 @@ class AddTransactionActions(
     val onAmountChanged: (String) -> Unit = {},
     val onDescriptionChanged: (String) -> Unit = {},
     val onCategorySelected: (Category) -> Unit = {},
-    val onWalletSelected: (Wallet) -> Unit = {},
+    val onWalletSelected: (Wallet, DebitCard?) -> Unit = { _, _ -> },
     val onDestinationSelected: (Wallet) -> Unit = {},
     val onReceivedChanged: (String) -> Unit = {},
     val onFeeChanged: (String) -> Unit = {},
@@ -142,6 +147,7 @@ fun AddTransactionScreen(
     repeatId: String? = null,
     transactionId: String? = null,
     foundAmount: String? = null,
+    prepared: PreparedEntry? = null,
     newCategoryId: String? = null,
     onNewCategoryUsed: () -> Unit = {},
     onUntouchedChanged: (Boolean) -> Unit = {},
@@ -154,7 +160,7 @@ fun AddTransactionScreen(
     val hasChanges by viewModel.hasChanges.collectAsStateWithLifecycle(initialValue = false)
     val currentOnUntouchedChanged by rememberUpdatedState(onUntouchedChanged)
 
-    LaunchedEffect(viewModel) { viewModel.start(walletId, type, repeatId, transactionId, foundAmount) }
+    LaunchedEffect(viewModel) { viewModel.start(walletId, type, repeatId, transactionId, foundAmount, prepared) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onShown() }
     LaunchedEffect(newCategoryId) {
         if (newCategoryId != null) {
@@ -171,7 +177,7 @@ fun AddTransactionScreen(
             onAmountChanged = viewModel::onAmountChanged,
             onDescriptionChanged = viewModel::onDescriptionChanged,
             onCategorySelected = viewModel::onCategorySelected,
-            onWalletSelected = viewModel::onWalletSelected,
+            onWalletSelected = viewModel::onPaidWith,
             onDestinationSelected = viewModel::onDestinationSelected,
             onReceivedChanged = viewModel::onReceivedChanged,
             onFeeChanged = viewModel::onFeeChanged,
@@ -280,9 +286,13 @@ private fun EntryForm(
     photos: @Composable () -> Unit
 ) {
     val showsForm = state.loadError == null && !state.isLoading && !state.needsWallet
+    // The categories come a little later than the rest
+    if (!state.isLoading && (state.habits != null || !showsForm)) GuideReady(GuidePlace.ENTRY)
     val problems = remember { FormProblems() }
+    val guide = LocalGuideTargets.current
     val onSave = {
         problems.onTryToSave()
+        guide?.onTriedToSave()
         actions.onSave()
     }
     val leave = stayWhileSaving(state.isSaving || state.isSaved, onNavigateBack)
@@ -316,7 +326,9 @@ private fun EntryForm(
                         SaveButton(
                             onClick = onSave,
                             busy = state.isSaving || state.isSaved,
-                            modifier = Modifier.padding(horizontal = 8.dp)
+                            modifier = Modifier
+                                .padding(horizontal = 8.dp)
+                                .guideTarget(GuideTarget.SAVE_ENTRY, done = true.takeIf { state.isSaved })
                         )
                     }
                 },
@@ -337,7 +349,7 @@ private fun EntryForm(
             state.isLoading -> LoadingState(Modifier.padding(padding))
 
             state.needsWallet -> EmptyState(
-                icon = Icons.Default.AccountBalanceWallet,
+                icon = R.drawable.symbol_account_balance_wallet,
                 title = stringResource(R.string.entry_no_wallet_title),
                 message = stringResource(R.string.entry_no_wallet_message),
                 modifier = Modifier.padding(padding).verticalScroll(rememberScrollState()),
@@ -405,7 +417,7 @@ private fun ColumnScope.EntryFields(
         value = state.amount,
         onValueChange = actions.onAmountChanged,
         label = stringResource(R.string.transaction_amount_label),
-        modifier = sides.focusRequester(keyboard.amountField),
+        modifier = sides.guideTarget(GuideTarget.AMOUNT, done = state.amount.ifEmpty { null }).focusRequester(keyboard.amountField),
         unit = state.sourceWallet?.unit,
         error = state.amountError,
         onDone = onSave
@@ -422,7 +434,7 @@ private fun ColumnScope.EntryFields(
             onChosen = actions.onSuggestionChosen,
             chosen = state.chosenSuggestion,
             first = if (offersSentence) {
-                { SentenceChip(actions.sentence.onOpen) }
+                { Box(Modifier.guideTarget(GuideTarget.SENTENCE)) { SentenceChip(actions.sentence.onOpen) } }
             } else {
                 null
             }
@@ -434,6 +446,8 @@ private fun ColumnScope.EntryFields(
         wallets = state.sourceWallets.takeUnless { isTransfer },
         timestamp = state.timestamp,
         onWalletSelected = actions.onWalletSelected,
+        card = state.debitCard,
+        cards = state.debitCards,
         onChooseDay = {
             keyboard.stepAside()
             choosingDay = true
@@ -515,7 +529,7 @@ private fun RepeatButton(onClick: () -> Unit) {
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .heightIn(min = 48.dp)
     ) {
-        Icon(Icons.Default.Replay, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+        Icon(painterResource(R.drawable.symbol_replay), contentDescription = null, modifier = Modifier.padding(end = 8.dp))
         Text(stringResource(R.string.action_repeat))
     }
 }

@@ -1,1 +1,1 @@
-Esta é a primeira versão. Ela tem carteiras em todas as moedas, registro rápido de despesas, orçamentos, contas com lembrete, dívidas, metas de economia, relatórios, fotos de recibos e backups onde você quiser.
+Novidades: diga o que é cada carteira (conta bancária, poupança, cartão de crédito e mais). Cartões de débito ligados a uma conta. Juros da poupança. Lembretes da fatura do cartão, quando e como você quiser. Um sino no Início com tudo o que precisa de atenção. Novos ícones. Um manual e um tour guiado.

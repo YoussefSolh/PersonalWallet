@@ -63,7 +63,7 @@ android {
         //noinspection OldTargetApi
         targetSdk = 36
         versionCode = (System.getenv("VERSION_CODE") ?: "1").toInt()
-        versionName = "0.5.0"
+        versionName = "0.6.0"
 
         testInstrumentationRunner = "com.youssefsolh.personalwallet.HiltTestRunner"
         vectorDrawables {
@@ -218,7 +218,6 @@ dependencies {
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.material3)
-    implementation(libs.androidx.material.icons.extended)
 
     // Hilt
     implementation(libs.hilt.android)

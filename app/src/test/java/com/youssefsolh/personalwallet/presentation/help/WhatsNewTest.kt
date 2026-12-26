@@ -11,10 +11,10 @@ import com.youssefsolh.personalwallet.BuildConfig
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.presentation.home.HomeNotice
 import com.youssefsolh.personalwallet.presentation.ui.screen.sectionsIn
+import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import java.util.Locale
 import org.junit.Test
 
 class WhatsNewTest {
@@ -84,11 +84,12 @@ class WhatsNewTest {
 
     @Test
     fun `Home points to the newest entry that has something to say in the language`() = runTest {
-        // The last one is not for Russian, but the one before is still news to someone who skipped it
-        assertThat(isShown(known = WhatsNew.V0_3_0, language = "ru")).isTrue()
-        assertThat(isShown(known = WhatsNew.V0_4_0, language = "ru")).isFalse()
-        assertThat(isShown(known = WhatsNew.V0_4_0, language = "en")).isTrue()
-        assertThat(isShown(known = WhatsNew.V0_5_0, language = "en")).isFalse()
+        for (language in listOf("en", "ru")) {
+            assertThat(isShown(known = WhatsNew.V0_4_0, language = language)).isTrue()
+            // The entry of 0.5.0 is not for Russian. Whoever knows it has still not seen the one after it
+            assertThat(isShown(known = WhatsNew.V0_5_0, language = language)).isTrue()
+            assertThat(isShown(known = WhatsNew.V0_6_0, language = language)).isFalse()
+        }
     }
 
     @Test

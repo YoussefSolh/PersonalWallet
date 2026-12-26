@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the app has to tell, and the reminders of credit cards -->
+<resources>
+    <!-- The list behind the bell on Home -->
+    <string name="alerts_title">通知</string>
+    <plurals name="cd_alerts_new">
+        <item quantity="other">通知，%1$d 条新通知</item>
+    </plurals>
+    <string name="alerts_all">所有通知</string>
+    <string name="alerts_new">新</string>
+    <string name="alerts_clear_all">全部清除</string>
+    <string name="alerts_settings">设置提醒</string>
+    <!-- %1$s is the title of a notification -->
+    <string name="cd_alert_clear">清除：%1$s</string>
+    <string name="alerts_cleared">已清除</string>
+    <string name="alerts_none_title">目前没有需要查看的内容</string>
+    <string name="alerts_none_message">需要你留意的信用卡账单、其他账单、欠款、预算和备份会显示在这里。</string>
+    <string name="alerts_failed">部分内容无法加载，这里可能有遗漏。</string>
+    <!-- %1$s are the names of credit cards -->
+    <string name="alerts_without_days">此应用无法提醒这些账单，因为不知道还款日：%1$s</string>
+    <!-- %1$s is the name of a credit card -->
+    <string name="alerts_enter_days">填写日期：%1$s</string>
+    <string name="alerts_not_allowed">你的手机不允许此应用发送通知，因此只能在应用内看到提醒。</string>
+    <string name="alerts_due_unknown">尚未填写还款日</string>
+    <string name="alerts_check_bank">金额与银行的一致吗？</string>
+    <string name="alerts_rest">你已还了一部分，这是剩余金额。</string>
+    <string name="alerts_weekend">当天银行可能不营业。</string>
+    <!-- %1$s is what a budget is for, such as Groceries -->
+    <string name="alerts_budget_close">即将用完：%1$s</string>
+    <string name="alerts_budget_over">已超出限额：%1$s</string>
+    <string name="alerts_backup_look">点按查看问题所在。</string>
+    <!-- Buttons on a card bill, in the list and in its notification. The first opens the payment, filled in -->
+    <string name="alerts_already_paid">已还款</string>
+    <string name="alerts_tomorrow">明天提醒我</string>
+    <string name="alerts_put_off">明天会提醒你</string>
+
+    <!-- Notifications. The names of the groups are shown in the phone's settings -->
+    <string name="notify_group_cards_quiet">信用卡账单，静音</string>
+    <string name="notify_group_cards_urgent">信用卡账单，紧急</string>
+    <plurals name="notify_cards_more">
+        <item quantity="other">%1$d 张信用卡账单待还</item>
+    </plurals>
+    <string name="notify_test">这是一条测试通知</string>
+    <string name="notify_test_text">信用卡账单的提醒会这样显示。</string>
+
+    <!-- When and how to be reminded of the bills of credit cards -->
+    <string name="plan_like_all">与所有信用卡相同</string>
+    <string name="plan_own">此卡单独设置</string>
+    <string name="plan_cards_with_own">单独设置的信用卡</string>
+    <string name="plan_on">提醒我还款</string>
+    <string name="plan_on_message">直到账单还清为止。如果过了还款日仍未还清，会再提醒一次。</string>
+    <string name="plan_when">何时</string>
+    <string name="plan_on_the_day">还款日当天</string>
+    <string name="plan_daily">还清前每天提醒</string>
+    <string name="plan_daily_message">从还款日开始</string>
+    <string name="plan_new_bill">有新账单时</string>
+    <string name="plan_new_bill_nothing">不告诉我</string>
+    <string name="plan_new_bill_in_app">在应用内显示</string>
+    <string name="plan_new_bill_notify">同时发送通知</string>
+    <string name="plan_how">方式</string>
+    <string name="plan_in_app">仅在应用内</string>
+    <string name="plan_in_app_message">点按首页的铃铛即可查看。</string>
+    <string name="plan_quiet">静音</string>
+    <string name="plan_quiet_message">没有声音的通知</string>
+    <string name="plan_normal">普通</string>
+    <string name="plan_normal_message">带有手机提示音的通知</string>
+    <string name="plan_urgent">紧急</string>
+    <string name="plan_urgent_message">还会显示在你正在使用的内容之上。</string>
+    <string name="plan_off">已关闭</string>
+    <string name="plan_test">发送测试通知</string>
+    <string name="plan_test_failed">你的手机拦截了这条通知。请检查手机中此应用的设置。</string>
+    <string name="reminders_late_note">手机可能会稍晚显示提醒；如果多天没有打开此应用，可能会晚很多。在手机主屏幕上放一个此应用的小部件会有帮助。</string>
+
+    <!-- An account with less in it than the user wants to keep there -->
+    <string name="notify_group_low_balance">余额偏低</string>
+    <string name="notify_locked_low_balance">有账户余额偏低</string>
+    <string name="reminders_low_balance">余额偏低</string>
+    <string name="reminders_low_balance_message">当账户余额低于你想保留的金额时，静音提醒一次</string>
+</resources>

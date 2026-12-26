@@ -9,9 +9,6 @@ import com.youssefsolh.personalwallet.presentation.navigation.from
 import kotlinx.serialization.Serializable
 
 @Serializable
-data object HelpRoute
-
-@Serializable
 data object WhatsNewRoute
 
 @Serializable
@@ -24,14 +21,8 @@ data class LicenseRoute(val softwareId: String? = null)
 @Serializable
 data object CrashReportRoute
 
-/** Help and the other screens behind Settings > About. */
+/** The screens behind Settings > About, but for the manual. */
 fun NavGraphBuilder.helpScreens(navController: NavHostController) {
-    composable<HelpRoute> { entry ->
-        HelpScreen(
-            onNavigateBack = { navController.from(entry) { popBackStack() } },
-            onOpenReport = { navController.from(entry) { navigate(CrashReportRoute) } }
-        )
-    }
     composable<WhatsNewRoute> { entry ->
         WhatsNewScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
     }

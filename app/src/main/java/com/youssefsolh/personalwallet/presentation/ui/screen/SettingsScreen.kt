@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.presentation.ui.screen
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -51,7 +52,11 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.local.ThemeMode
-import com.youssefsolh.personalwallet.presentation.help.HelpRoute
+import com.youssefsolh.personalwallet.presentation.guide.GuidePlace
+import com.youssefsolh.personalwallet.presentation.guide.GuideReady
+import com.youssefsolh.personalwallet.presentation.guide.GuideTarget
+import com.youssefsolh.personalwallet.presentation.guide.ManualRoute
+import com.youssefsolh.personalwallet.presentation.guide.guideTarget
 import com.youssefsolh.personalwallet.presentation.help.OpenSourceRoute
 import com.youssefsolh.personalwallet.presentation.help.WhatsNewRoute
 import com.youssefsolh.personalwallet.presentation.help.rememberContact
@@ -68,6 +73,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 import com.youssefsolh.personalwallet.presentation.ui.common.markedWhileOpen
 import com.youssefsolh.personalwallet.presentation.ui.common.opening
 import com.youssefsolh.personalwallet.presentation.ui.common.ownDirection
+import com.youssefsolh.personalwallet.presentation.ui.icons.IconStyleRow
 import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
 import com.youssefsolh.personalwallet.presentation.viewmodel.DataDeletion
 import com.youssefsolh.personalwallet.presentation.viewmodel.SettingsUiState
@@ -178,7 +184,10 @@ fun SettingsScreen(
             MonthStartSetting()
             LeftSetting(onOpen = onNavigateToLeft)
         },
-        wallpaperColorsRow = { WallpaperColorsRow() }
+        lookRows = {
+            WallpaperColorsRow()
+            IconStyleRow()
+        }
     )
 }
 
@@ -191,10 +200,11 @@ fun SettingsContent(
     actions: SettingsActions,
     language: AppLanguage? = null,
     monthStart: @Composable () -> Unit = {},
-    wallpaperColorsRow: @Composable () -> Unit = {}
+    lookRows: @Composable () -> Unit = {}
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     var dialog by rememberSaveable { mutableStateOf<SettingsDialog?>(null) }
+    GuideReady(GuidePlace.SETTINGS)
 
     // That dialog shows the outcome itself, because a snackbar would be behind it
     val dialogShowsMessage = dialog == SettingsDialog.DELETE_DATA
@@ -251,7 +261,7 @@ fun SettingsContent(
                 subtitle = stringResource(themeLabel(state.themeMode)),
                 onClick = { dialog = SettingsDialog.THEME }
             )
-            wallpaperColorsRow()
+            lookRows()
             SettingsSwitchRow(
                 title = stringResource(R.string.settings_lock),
                 subtitle = stringResource(
@@ -265,24 +275,28 @@ fun SettingsContent(
                 enabled = lockAvailable,
                 onCheckedChange = actions.onAppLockToggled
             )
-            SettingsRow(
-                title = stringResource(R.string.reminders_title),
-                subtitle = stringResource(R.string.reminders_hint),
-                onClick = actions.onOpenReminders
-            )
+            Box(Modifier.guideTarget(GuideTarget.REMINDERS_ROW)) {
+                SettingsRow(
+                    title = stringResource(R.string.reminders_title),
+                    subtitle = stringResource(R.string.reminders_hint),
+                    onClick = actions.onOpenReminders
+                )
+            }
 
             HorizontalDivider()
             SettingsSection(stringResource(R.string.settings_section_data))
-            SettingsRow(
-                title = stringResource(R.string.settings_backup),
-                subtitle = when {
-                    state.autoBackupFailed -> stringResource(R.string.settings_backup_auto_failed)
-                    state.lastBackupTimestamp != null ->
-                        stringResource(R.string.settings_backup_last, formatDateTime(state.lastBackupTimestamp))
-                    else -> stringResource(R.string.settings_backup_none)
-                },
-                onClick = actions.onOpenBackup
-            )
+            Box(Modifier.guideTarget(GuideTarget.BACKUP_ROW)) {
+                SettingsRow(
+                    title = stringResource(R.string.settings_backup),
+                    subtitle = when {
+                        state.autoBackupFailed -> stringResource(R.string.settings_backup_auto_failed)
+                        state.lastBackupTimestamp != null ->
+                            stringResource(R.string.settings_backup_last, formatDateTime(state.lastBackupTimestamp))
+                        else -> stringResource(R.string.settings_backup_none)
+                    },
+                    onClick = actions.onOpenBackup
+                )
+            }
             SettingsRow(
                 title = stringResource(R.string.settings_import),
                 subtitle = stringResource(R.string.settings_import_hint),
@@ -308,9 +322,9 @@ fun SettingsContent(
             HorizontalDivider()
             SettingsSection(stringResource(R.string.settings_section_about))
             SettingsRow(
-                title = stringResource(R.string.help_title),
-                subtitle = stringResource(R.string.help_hint),
-                onClick = { actions.onOpenAbout(HelpRoute) }
+                title = stringResource(R.string.manual_title),
+                subtitle = stringResource(R.string.manual_hint),
+                onClick = { actions.onOpenAbout(ManualRoute) }
             )
             SettingsRow(
                 title = stringResource(R.string.whats_new_title),
@@ -460,7 +474,7 @@ internal fun SettingsSwitchRow(
 
 /** Chooses one of a few options. Closes as soon as one is tapped. */
 @Composable
-private fun <T> ChoiceDialog(
+internal fun <T> ChoiceDialog(
     title: String,
     options: List<T>,
     selected: T,

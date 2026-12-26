@@ -6,13 +6,14 @@ import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.BudgetRepository
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
+import com.youssefsolh.personalwallet.domain.repository.DebitCardRepository
 import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
+import javax.inject.Inject
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
-import javax.inject.Inject
 
 /**
  * Writes what the user has as tables: transactions, wallets, savings goals, budgets, recurring
@@ -29,6 +30,7 @@ class ExportEverythingUseCase @Inject constructor(
     private val recurringRepository: RecurringTransactionRepository,
     private val debtRepository: PersonDebtRepository,
     private val attachmentRepository: AttachmentRepository,
+    private val debitCardRepository: DebitCardRepository,
     private val transactionRunner: TransactionRunner
 ) {
     /** [onStep] is told from time to time how much is done, from 0 to 1. */
@@ -71,7 +73,8 @@ class ExportEverythingUseCase @Inject constructor(
             recurring = recurringRepository.getAll().first(),
             debts = debts,
             walletOfTransaction = exportRepository.getWalletsOf(transactionsOfDebts),
-            photos = if (withPhotos) exportRepository.getPhotos() else emptyList()
+            photos = if (withPhotos) exportRepository.getPhotos() else emptyList(),
+            debitCards = debitCardRepository.getAllIncludingDeleted().first()
         )
     }
 

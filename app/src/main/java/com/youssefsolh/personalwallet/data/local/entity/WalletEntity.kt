@@ -4,6 +4,8 @@ import androidx.room.ColumnInfo
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.youssefsolh.personalwallet.domain.model.AccountType
+import com.youssefsolh.personalwallet.domain.model.InterestPeriod
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
@@ -27,7 +29,17 @@ data class WalletEntity(
     val isInTotal: Boolean = true,
     val creditLimit: String? = null,
     val statementDay: Int? = null,
-    val dueDay: Int? = null
+    val dueDay: Int? = null,
+    val accountType: String? = null,
+    val interestRate: String? = null,
+    val interestEvery: String? = null,
+    val interestDay: Int? = null,
+    val interestMonth: Int? = null,
+    val interestSettledUntil: Long? = null,
+    val isEveryday: Boolean = true,
+    val lowBalance: String? = null,
+    val cardReminders: String? = null,
+    val openingOnBill: String? = null
 )
 
 /**
@@ -53,7 +65,17 @@ data class WalletWithCurrencySymbol(
     val isInTotal: Boolean,
     val creditLimit: String? = null,
     val statementDay: Int? = null,
-    val dueDay: Int? = null
+    val dueDay: Int? = null,
+    val accountType: String? = null,
+    val interestRate: String? = null,
+    val interestEvery: String? = null,
+    val interestDay: Int? = null,
+    val interestMonth: Int? = null,
+    val interestSettledUntil: Long? = null,
+    val isEveryday: Boolean = true,
+    val lowBalance: String? = null,
+    val cardReminders: String? = null,
+    val openingOnBill: String? = null
 )
 
 fun WalletWithCurrencySymbol.toDomain(): Wallet {
@@ -75,7 +97,17 @@ fun WalletWithCurrencySymbol.toDomain(): Wallet {
         isInTotal = isInTotal,
         creditLimit = creditLimit?.let { BigDecimal(it) },
         statementDay = statementDay,
-        dueDay = dueDay
+        dueDay = dueDay,
+        accountType = accountType?.let { AccountType.valueOf(it) },
+        interestRate = interestRate?.let { BigDecimal(it) },
+        interestEvery = interestEvery?.let { InterestPeriod.valueOf(it) },
+        interestDay = interestDay,
+        interestMonth = interestMonth,
+        interestSettledUntil = interestSettledUntil,
+        isEveryday = isEveryday,
+        lowBalance = lowBalance?.let { BigDecimal(it) },
+        cardReminders = cardReminders,
+        openingOnBill = openingOnBill?.let { BigDecimal(it) }
     )
 }
 
@@ -96,6 +128,16 @@ fun Wallet.toEntity(userId: String): WalletEntity {
         isInTotal = isInTotal,
         creditLimit = creditLimit?.toPlainString(),
         statementDay = statementDay,
-        dueDay = dueDay
+        dueDay = dueDay,
+        accountType = accountType?.name,
+        interestRate = interestRate?.toPlainString(),
+        interestEvery = interestEvery?.name,
+        interestDay = interestDay,
+        interestMonth = interestMonth,
+        interestSettledUntil = interestSettledUntil,
+        isEveryday = isEveryday,
+        lowBalance = lowBalance?.toPlainString(),
+        cardReminders = cardReminders,
+        openingOnBill = openingOnBill?.toPlainString()
     )
 }

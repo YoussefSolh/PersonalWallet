@@ -13,6 +13,7 @@ import com.youssefsolh.personalwallet.testutil.RoomWallet.Companion.income
 import com.youssefsolh.personalwallet.testutil.RoomWallet.Companion.transfer
 import io.mockk.coVerify
 import io.mockk.mockk
+import java.math.BigDecimal
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -21,7 +22,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.math.BigDecimal
 
 /** What can be put back, what comes back with it, and what is gone for good. On a real database, so the balances are the app's own. */
 @RunWith(RobolectricTestRunner::class)
@@ -106,14 +106,14 @@ class RecentlyDeletedUseCaseTest {
         add(expense("with", "2.00", from = "bank"))
         add(transfer("moved", "20.00", from = "bank", to = "cash"))
         delete("before", "moved")
-        DeleteWalletUseCase(room.wallets, room.transactions, room.runner)("bank").getOrThrow()
+        DeleteWalletUseCase(room.wallets, room.transactions, room.debitCards, room.runner)("bank").getOrThrow()
 
         assertThat(page().ids()).containsExactly("moved")
         assertThat(page().lostIds).containsExactly("before", "with")
         assertThat(putBack("before", "moved")).isEqualTo(1)
         room.assertBalances("cash" to "120.00")
 
-        DeleteWalletUseCase(room.wallets, room.transactions, room.runner)("cash").getOrThrow()
+        DeleteWalletUseCase(room.wallets, room.transactions, room.debitCards, room.runner)("cash").getOrThrow()
         delete("moved")
         assertThat(page().entries).isEmpty()
         assertThat(page().lostIds).containsExactly("before", "with", "moved")
@@ -124,7 +124,7 @@ class RecentlyDeletedUseCaseTest {
     fun `a transfer comes back without its fee when the wallet that paid it is gone`() = runBlocking {
         add(transfer("moved", "20.00", from = "bank", to = "cash"), fee = "1.50")
         delete("moved")
-        DeleteWalletUseCase(room.wallets, room.transactions, room.runner)("bank").getOrThrow()
+        DeleteWalletUseCase(room.wallets, room.transactions, room.debitCards, room.runner)("bank").getOrThrow()
         assertThat(page().entries.single().fee).isNull()
         assertThat(page().lostIds).hasSize(1)
 

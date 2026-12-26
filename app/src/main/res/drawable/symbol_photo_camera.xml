@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- From Material Symbols by Google, Apache License 2.0. See scripts/import_symbols.py -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="960"
+    android:viewportHeight="960">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M480 700q75 0 128-52q52-53 52-128q0-75-52-128q-53-52-128-52q-75 0-128 52q-52 53-52 128q0 75 52 128q53 52 128 52zM480 620q-42 0-71-29q-29-29-29-71q0-42 29-71q29-29 71-29q42 0 71 29q29 29 29 71q0 42-29 71q-29 29-71 29zM160 840q-33 0-56-24q-24-23-24-56v-480q0-33 24-56q23-24 56-24h126l50-54q11-12 26-19q16-7 33-7h170q17 0 33 7q15 7 26 19l50 54h126q33 0 56 24q24 23 24 56v480q0 33-24 56q-23 24-56 24h-640zM160 760h640v-480h-162l-73-80h-170l-73 80h-162v480z" />
+</vector>

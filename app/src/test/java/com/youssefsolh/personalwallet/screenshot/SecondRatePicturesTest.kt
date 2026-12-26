@@ -5,10 +5,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.youssefsolh.personalwallet.domain.model.AccountType
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.util.CurrencyCatalog
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.MissingSecondRate
+import com.youssefsolh.personalwallet.presentation.accounts.AccountForm
 import com.youssefsolh.personalwallet.presentation.rates.SecondRateSection
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCurrencyActions
 import com.youssefsolh.personalwallet.presentation.ui.screen.AddCurrencyContent
@@ -144,7 +146,7 @@ class SecondRatePicturesTest : ScreenPictures() {
     fun missingInWallet() = capture("second_rate_missing_wallet") {
         AddWalletContent(
             state = AddWalletUiState(
-                name = "Paris", currencyCode = "EUR", currencies = listOf(poundAsDefault, dollarInPounds),
+                name = "Paris", account = AccountForm(AccountType.CASH), currencyCode = "EUR", currencies = listOf(poundAsDefault, dollarInPounds),
                 newCurrency = NewCurrency(checkNotNull(CurrencyCatalog.find("EUR")), RateInput("0.0297735", fetchedAt = SampleData.NOW))
             ),
             onNavigateBack = {}, onNameChanged = {}, onBalanceChanged = {}, onChooseCurrency = {}, onRateChanged = {}, onFetchRate = {},

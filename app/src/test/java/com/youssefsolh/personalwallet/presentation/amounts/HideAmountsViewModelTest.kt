@@ -47,7 +47,7 @@ class HideAmountsViewModelTest {
         viewModel.setHidden(true)
         // Before anything has been written
         assertThat(areAmountsHidden).isTrue()
-        verify(exactly = 1) { notifier.removeAmounts() }
+        verify(exactly = 1) { notifier.coverNames() }
         testScheduler.advanceUntilIdle()
         assertThat(HiddenAmountsStore(settings).areHidden.first()).isTrue()
 
@@ -55,7 +55,7 @@ class HideAmountsViewModelTest {
         testScheduler.advanceUntilIdle()
         assertThat(areAmountsHidden).isFalse()
         assertThat(HiddenAmountsStore(settings).areHidden.first()).isFalse()
-        verify(exactly = 1) { notifier.removeAmounts() }
+        verify(exactly = 1) { notifier.coverNames() }
     }
 
     @Test

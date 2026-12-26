@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.domain.exporting
 
 import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.model.DebitCard
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionPart
@@ -36,7 +37,9 @@ class TransactionTable(
     /** Only these columns, or all of them. */
     columns: Collection<ExportColumn> = EVERYTHING,
     /** Null when the photos do not come along. */
-    private val photoNames: PhotoNames? = null
+    private val photoNames: PhotoNames? = null,
+    /** With deleted ones. Empty for people without any, who need no column for them. */
+    debitCards: List<DebitCard> = emptyList()
 ) {
     /** One end of a transaction: a wallet, and what changed in it. */
     private class End(val walletId: String?, val change: BigDecimal, val currency: String)
@@ -54,6 +57,7 @@ class TransactionTable(
     }
 
     private val wallets = wallets.associateBy { it.id }
+    private val cardNames = debitCards.associate { it.id to it.name }
 
     private val hasNotes = ExportColumn.PART_NOTE in columns
 
@@ -79,6 +83,7 @@ class TransactionTable(
         column(ExportColumn.DEFAULT_CURRENCY) { textCell(if (it.inDefault == null) "" else it.transaction.defaultCurrency) }
         column(ExportColumn.PART_NOTE) { textCell(it.part?.description.orEmpty()) }
         column(ExportColumn.TAGS) { textCell(it.transaction.tags.joinToString(", ")) }
+        if (cardNames.isNotEmpty()) column(ExportColumn.DEBIT_CARD) { textCell(it.transaction.debitCardId?.let(cardNames::get).orEmpty()) }
         // Each picture stands there once, so the first row of a transaction has all of them
         if (photoNames != null) column(ExportColumn.PHOTOS) { textCell(if (it.isFirst) photosOf(it.transaction, photoNames) else "") }
         column(ExportColumn.ID) { textCell(it.transaction.id) }
@@ -171,7 +176,7 @@ class TransactionTable(
             ExportColumn.DATE, ExportColumn.TIME, ExportColumn.TYPE, ExportColumn.WALLET, ExportColumn.AMOUNT, ExportColumn.CURRENCY,
             ExportColumn.CATEGORY, ExportColumn.SUBCATEGORY, ExportColumn.DESCRIPTION,
             ExportColumn.OTHER_WALLET, ExportColumn.OTHER_AMOUNT, ExportColumn.OTHER_CURRENCY,
-            ExportColumn.AMOUNT_IN_DEFAULT, ExportColumn.DEFAULT_CURRENCY, ExportColumn.PART_NOTE, ExportColumn.TAGS
+            ExportColumn.AMOUNT_IN_DEFAULT, ExportColumn.DEFAULT_CURRENCY, ExportColumn.PART_NOTE, ExportColumn.TAGS, ExportColumn.DEBIT_CARD
         )
 
         /** For the short table of one wallet. */

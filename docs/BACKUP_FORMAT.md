@@ -152,7 +152,7 @@ locked one ends in `.backup`, and `.unfinished` is what an interrupted backup ha
 ## The records
 
 One JSON object in UTF-8 with a list for each kind of record: `wallets`, `transactions`, `categories`, `currencies`,
-`budgets`, `recurring`, `personDebts`, `debtPayments` and `attachments`. `version` is the version of the records, which
+`budgets`, `recurring`, `personDebts`, `debtPayments`, `attachments` and `debitCards`. `version` is the version of the records, which
 has nothing to do with that of the lock, and `timestamp` the time of the backup.
 
 - Amounts and rates are texts such as `"12.50"`, so that no program rounds them.
@@ -164,4 +164,8 @@ has nothing to do with that of the lock, and `timestamp` the time of the backup.
   of the first one. Add up categories by the parts, and wallets by the transaction.
 - `tags` are the names a transaction was given: at most ten, of 30 characters each. Two that differ only in capitals or
   accents are the same tag.
+- A debit card has no money of its own. A transaction with a `debitCardId` was paid with that card, from the wallet that is the
+  `walletId` of the card. Its `expiry` is a year and a month: 202811 is November 2028.
+- `interestRate` is percent a year. `interestMonth` is one of the months in which interest is paid, when that is not every month.
+  `interestSettledUntil` is a day, counted from 1 January 1970. The app does not ask for interest up to it any more.
 - A program should skip what it does not know. Newer versions of the app add to the records.

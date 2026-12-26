@@ -85,11 +85,11 @@ def close_system_dialog():
     adb("shell", "input", "keyevent", "KEYCODE_BACK")
 
 
-def find(*wanted, anywhere=False):
-    """What look_for waits for, if it is on the screen right now."""
+def find(*wanted, anywhere=False, button=False):
+    """What look_for waits for, if it is on the screen right now. With button, words that can't be tapped don't count."""
     # A button before a title with the same words, wherever that stands. Otherwise the last one
     for node in sorted(reversed(nodes()), key=lambda node: node.get("button") != "yes"):
-        if not is_visible(node):
+        if not is_visible(node) or (button and node.get("button") != "yes"):
             continue
         for label in wanted:
             for text in (node.get("text") or "", node.get("content-desc") or ""):
@@ -98,14 +98,14 @@ def find(*wanted, anywhere=False):
     return None
 
 
-def look_for(*wanted, anywhere=False, scroll=False):
+def look_for(*wanted, anywhere=False, scroll=False, button=False):
     """Waits for an element whose text or description begins with one of the labels, or contains it.
 
     With scroll it goes down a list that can be longer than the screen. Returns the label and the element.
     """
     deadline = time.time() + TIMEOUT
     while time.time() < deadline:
-        found = find(*wanted, anywhere=anywhere)
+        found = find(*wanted, anywhere=anywhere, button=button)
         if found:
             return found
         close_system_dialog()
@@ -135,8 +135,8 @@ def tap_field(index):
     raise RuntimeError(f"Text field {index + 1} did not appear. On screen: {labels()}")
 
 
-def tap(label, scroll=False):
-    tap_middle(look_for(label, scroll=scroll)[1])
+def tap(label, scroll=False, button=False):
+    tap_middle(look_for(label, scroll=scroll, button=button)[1])
 
 
 def holds(field, text):
@@ -148,10 +148,12 @@ def holds(field, text):
 
 
 def is_typed(text):
-    """Whether one of the text fields has it now or in a moment."""
+    """Whether the field that is being typed into has it now or in a moment."""
     deadline = time.time() + 5
     while time.time() < deadline:
-        if any(node.get("class") == TEXT_FIELD and holds(node, text) for node in nodes()):
+        fields = [node for node in nodes() if node.get("class") == TEXT_FIELD]
+        # Another field can have the same words, as with a password that is typed twice
+        if any(holds(field, text) for field in [field for field in fields if field.get("focused") == "true"] or fields):
             return True
         time.sleep(0.5)
     return False
@@ -273,4 +275,5 @@ def prepare():
 def print_log():
     """What the phone wrote about the app, for when a test has failed."""
     lines = adb("logcat", "-d", check=False).split("\n")
-    print("\n".join([line for line in lines if "AndroidRuntime" in line or PACKAGE in line or CODE in line][-120:]))
+    # Looking at the screen starts a program of its own each time, which writes several lines about itself
+    print("\n".join([line for line in lines if " E AndroidRuntime" in line or PACKAGE in line or CODE in line][-300:]))

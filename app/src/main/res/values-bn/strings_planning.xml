@@ -105,7 +105,6 @@
     <string name="reminders_evening">সন্ধ্যায়</string>
     <string name="reminders_evening_message">যেদিন কোনো লেনদেন লেখা হয়নি, সেদিন জিজ্ঞাসা করে লেখার কিছু আছে কি না</string>
     <string name="reminders_lock_note">অ্যাপ লক চালু থাকলে নোটিফিকেশনে নাম বা টাকার পরিমাণ দেখানো হয় না।</string>
-    <string name="reminders_inexact_note">ব্যাটারি বাঁচাতে আপনার ফোন রিমাইন্ডার একটু দেরিতে দেখাতে পারে।</string>
     <string name="reminders_blocked_title">আপনার ফোন অ্যাপটিকে নোটিফিকেশন দিতে দিচ্ছে না</string>
     <string name="reminders_blocked_message">নোটিফিকেশনের অনুমতি দিলেই রিমাইন্ডার পাবেন।</string>
     <string name="reminders_refused_message">আপনার অনুমতি ছাড়া কোনো রিমাইন্ডার পাবেন না। যা কিছুর সময় হয়েছে, তা হোম ও পরিকল্পনায় দেখতে পাবেন। এটি বদলাতে ফোনের সেটিংসে নোটিফিকেশনের অনুমতি দিন।</string>
@@ -149,7 +148,7 @@
 
     <!-- On the page about privacy -->
     <string name="privacy_reminders_title">নোটিফিকেশন</string>
-    <string name="privacy_reminders_text">আপনার ফোন অনুমতি দিলে রিমাইন্ডার নোটিফিকেশনে বিল ও ধারের নাম ও পরিমাণ দেখায়। অ্যাপ লক চালু থাকলে শুধু জানায় যে কিছুর সময় হয়েছে। এগুলো এই ডিভাইসেই তৈরি হয়; কিছুই কোথাও পাঠানো হয় না।</string>
+    <string name="privacy_reminders_text">আপনার ফোন অনুমতি দিলে রিমাইন্ডার নোটিফিকেশনে বিল, ক্রেডিট কার্ড ও ধারের নাম ও পরিমাণ দেখায়, আর ব্যালেন্স কম হলে অ্যাকাউন্টের নাম ও ব্যালেন্সও। অ্যাপ লক চালু থাকলে শুধু জানায় যে কিছু একটা দেখা দরকার। এগুলো এই ডিভাইসেই তৈরি হয়; কিছুই কোথাও পাঠানো হয় না।</string>
 
     <!-- What waits because the app has not been used for months, or the clock is wrong -->
     <plurals name="backlog_title">

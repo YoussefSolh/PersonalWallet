@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The guide: a tour that darkens the screen, points at one button and says what to do. It speaks like a friend
+         who sits next to you, to someone who has never used such an app. %1$s and %2$s are names of buttons and pages -->
+    <string name="guide_offer_title">স্বাগতম</string>
+    <string name="guide_offer_text">একটু ঘুরিয়ে দেখাব? প্রায় এক মিনিটেই দেখতে পাবেন আপনার কত টাকা আছে আর কত খরচ হয়েছে। যেকোনো সময় থামতে পারেন।</string>
+    <string name="guide_offer_yes">আমাকে দেখান</string>
+    <string name="guide_offer_later">পরে</string>
+    <!-- For screen readers, when the tour says something new -->
+    <string name="guide_pane">ট্যুর</string>
+    <string name="guide_step">%2$dটির মধ্যে ধাপ %1$d</string>
+    <string name="guide_next">পরবর্তী</string>
+    <string name="guide_not_now">এখন না</string>
+    <string name="guide_done">হয়ে গেছে</string>
+    <string name="guide_yes">হ্যাঁ, অবশ্যই</string>
+    <!-- When there is no room for the words and the button at once: takes the words away and shows the button they speak of -->
+    <string name="guide_show_place">জায়গাটা দেখান</string>
+    <string name="guide_end">ট্যুর শেষ করুন</string>
+    <!-- While the user is on another page than the tour -->
+    <string name="guide_waits">ট্যুর আপনার জন্য অপেক্ষা করছে।</string>
+    <string name="guide_go_on">চালিয়ে যান</string>
+    <string name="guide_stop">ট্যুর শেষ করুন</string>
+    <string name="guide_tap_here">এখানে ট্যাপ করুন।</string>
+
+    <!-- The first tour -->
+    <string name="guide_purse">এই মুহূর্তে আপনার কাছে নগদ কত টাকা আছে? লিখতে এখানে ট্যাপ করুন।</string>
+    <string name="guide_purse_amount">পরিমাণটি লিখুন। আনুমানিক হলেও চলবে, যেকোনো সময় ঠিক করতে পারবেন।</string>
+    <string name="guide_purse_save">এবার সেভ করুন। এখান থেকে অ্যাপটি আপনার সঙ্গে হিসাব রাখবে।</string>
+    <string name="guide_elsewhere">আর কোথাও কি আপনার টাকা আছে, যেমন ব্যাংক অ্যাকাউন্টে, কার্ডে বা অন্য মুদ্রায়? যোগ করতে এখানে ট্যাপ করুন। টাকা রাখার প্রতিটি জায়গাকে অ্যাপটি ওয়ালেট বলে।</string>
+    <string name="guide_wallet_name">এমন নাম দিন যা দেখে চিনতে পারবেন, যেমন আপনার ব্যাংকের নাম।</string>
+    <string name="guide_wallet_kind">এটি কী ধরনের জায়গা? যেটি সবচেয়ে মেলে সেটিতে ট্যাপ করুন।</string>
+    <string name="guide_wallet_balance">পরিমাণটি লিখুন। অ্যাপটি আপনার ব্যাংকের সঙ্গে যুক্ত নয়। আপনি এখানে যা লেখেন, শুধু তা-ই এটি জানে।</string>
+    <!-- Only for a credit card -->
+    <string name="guide_card_days">বিল কোন দিন তৈরি হয়, আর কোন দিনের মধ্যে দিতে হয়? দুটি দিনই আপনার শেষ বিলে আছে। সময়মতো মনে করিয়ে দিতে অ্যাপটির এগুলো দরকার।</string>
+    <string name="guide_wallet_currency">অন্য মুদ্রায় হলে এখানে বদলাতে পারেন।</string>
+    <string name="guide_wallet_save">সেভ করুন, তাহলে এটি আপনার মোট হিসাবে ধরা হবে।</string>
+    <string name="guide_expense">শেষ কবে, কিসে টাকা খরচ করলেন? চা, বাস, কেনাকাটা? লিখতে এখানে ট্যাপ করুন।</string>
+    <string name="guide_expense_amount">কত লেগেছিল?</string>
+    <string name="guide_expense_category">কিসের জন্য? যেটি সবচেয়ে মেলে সেটিতে ট্যাপ করুন।</string>
+    <string name="guide_expense_save">এটুকুই। “%1$s”-এ ট্যাপ করুন।</string>
+    <string name="guide_latest">সবশেষে যা লিখেছেন তা এখানে। যেকোনো সময় এটি ঠিক করা বা মোছা যায়।</string>
+    <string name="guide_total">সব মিলিয়ে আপনার এত টাকা আছে।</string>
+    <string name="guide_remind">আপনি যা লিখেছেন তার কিছু নির্দিষ্ট দিনে দিতে হবে। আগে থেকে জানানো হোক, চান?</string>
+    <string name="guide_remind_kinds">কী মনে করিয়ে দেওয়া হয় এবং কখন, এই পেজটি তা নিয়ে।</string>
+    <!-- %1$s is the name of the manual -->
+    <string name="guide_manual">শুরু করতে এটুকুই যথেষ্ট। পরে কোনো প্রশ্ন থাকলে উত্তর আছে “%1$s”-এ। এটি সেটিংসে, এই বোতামের পেছনে।</string>
+
+    <!-- The other tours, which start from the manual -->
+    <string name="guide_wallets_list">এখানে আপনার সব ওয়ালেট। প্রতিটির নিজের পেজ আছে, যেখানে দেখা যায় কী এসেছে আর কী গেছে।</string>
+    <string name="guide_wallets_transfer">মেশিন থেকে নগদ তুললে টাকা শুধু এক জায়গা থেকে আরেক জায়গায় যায়। এর জন্য “%1$s”-এর পেছনে, ওপরের শিরোনামে “%2$s” আছে। তাহলে এটি খরচ হিসেবে ধরা হয় না।</string>
+    <string name="guide_reminders_open">রিমাইন্ডার সেটিংসে আছে। এখানে ট্যাপ করুন।</string>
+    <string name="guide_cards_open">ক্রেডিট কার্ডের জন্য এর আলাদা পেজ আছে। এখানে ট্যাপ করুন।</string>
+    <string name="guide_cards_when">শেষ দিনের কত আগে বিলের কথা জানতে চান, বেছে নিন। একাধিক বেছে নেওয়া যায়।</string>
+    <string name="guide_cards_how">আর এটি আপনাকে জানানোর ধরন নিয়ে: শুধু অ্যাপে, নিঃশব্দে, সাধারণভাবে বা জরুরি হিসেবে।</string>
+    <string name="guide_bell">যা কিছু দেখা দরকার সব এই ঘণ্টার পেছনে আছে, ফোন নোটিফিকেশন না দেখালেও।</string>
+    <string name="guide_backup_open">আপনি যা লেখেন সবই শুধু এই ডিভাইসে থাকে। ডিভাইস নষ্ট হলে বা হারালে ব্যাকআপ থেকে সব ফিরে আসে। শুরুটা সেটিংসে: এখানে ট্যাপ করুন।</string>
+    <string name="guide_backup_state">আপনার ডেটা নিরাপদ কি না, এখানে এক নজরে দেখা যায়।</string>
+    <string name="guide_backup_folder">একটি ফোল্ডার বেছে নিন, অ্যাপটি নিজে থেকেই সেখানে ব্যাকআপ রাখবে।</string>
+    <string name="guide_backup_drive">অ্যাপটি আপনার নিজের Google Drive-এও ব্যাকআপ রাখতে পারে। এই ডিভাইস না থাকলেও সেগুলো নিরাপদ থাকবে।</string>
+    <string name="guide_backup_password">পাসওয়ার্ড দিলে অন্য কেউ আপনার ব্যাকআপ পড়তে পারবে না। এটি নিরাপদ কোথাও লিখে রাখুন, কারণ এটি ছাড়া আপনিও খুলতে পারবেন না।</string>
+    <string name="guide_budget_open">বাজেট হলো একটি সীমা যা আপনি নিজেই ঠিক করেন, যেমন বাইরে খাওয়ার জন্য। একটি যোগ করতে এখানে ট্যাপ করুন।</string>
+    <string name="guide_budget_purpose">সীমাটি কিসের জন্য? একটি ক্যাটাগরি বা সব খরচ বেছে নিন।</string>
+    <string name="guide_budget_amount">সর্বোচ্চ কত খরচ করতে চান?</string>
+    <string name="guide_budget_save">এটি সেভ করুন। এরপর অ্যাপটি দেখাবে কত বাকি আছে। এটি কখনো কিছু আটকায় না।</string>
+    <string name="guide_budget_list">প্রতিটি বাজেটে কত বাকি আছে তা এখানে দেখা যায়।</string>
+    <string name="guide_entry_open">আরও দ্রুত লেখার উপায় আছে। আগে এখানে ট্যাপ করুন।</string>
+    <!-- %1$s is an example of a sentence: coffee 3.50 yesterday cash -->
+    <string name="guide_entry_sentence">এই বোতাম দিয়ে মুখে যেভাবে বলেন সেভাবে লিখতে পারেন, যেমন “%1$s”। ফর্মটি অ্যাপ পূরণ করে দেবে।</string>
+    <string name="guide_entry_split">এক রসিদে খাবার আর সাবান? “%1$s” দিয়ে জানাতে পারেন কোনটিতে কত গেছে।</string>
+
+    <!-- Once on a page, for someone who sees it for the first time -->
+    <string name="guide_tip_reports">আপনার টাকা কোথায় গেছে, তা এখানে দেখা যায়। কোনো ক্যাটাগরিতে ট্যাপ করলে ভেতরে কী আছে দেখবেন। যত বেশি লিখবেন, তত বেশি জানতে পারবেন।</string>
+    <string name="guide_tip_planning">এই পেজ সামনের কথা বলে: খরচের সীমা, বারবার আসা বিল, আর কোনো কিছুর জন্য আলাদা করে রাখা টাকা।</string>
+    <string name="guide_tip_backup">আপনার ডেটা শুধু এই ডিভাইসে আছে। একবার ব্যাকআপের জায়গা বেছে নিন, বাকিটা অ্যাপ সামলাবে।</string>
+
+    <!-- The manual. Its chapters have a title, a line about what is in them, and a few short steps -->
+    <string name="manual_title">নির্দেশিকা</string>
+    <string name="manual_hint">সবকিছু কীভাবে কাজ করে, আর কোথায় ট্যাপ করবেন তা দেখানো ট্যুর</string>
+    <string name="manual_search">নির্দেশিকায় খুঁজুন</string>
+    <string name="manual_nothing_found">কিছু পাওয়া যায়নি। অন্য শব্দ বা কম শব্দ দিয়ে চেষ্টা করুন।</string>
+    <string name="manual_show_me">আমাকে দেখান</string>
+    <string name="manual_questions">প্রশ্ন ও উত্তর</string>
+    <!-- The number in front of a step -->
+    <string name="manual_step_number">%1$d.</string>
+
+    <string name="manual_start_title">প্রথম ধাপ</string>
+    <string name="manual_start_summary">কীভাবে শুরু করবেন, আর এতে কী লাভ</string>
+    <string name="manual_start_1">আপনার কত টাকা আছে লিখুন: নগদ, ব্যাংকে, কার্ডে। এমন প্রতিটি জায়গাকে অ্যাপটি ওয়ালেট বলে।</string>
+    <string name="manual_start_2">যখনই কিছু খরচ করবেন, “%1$s”-এ ট্যাপ করুন, পরিমাণ লিখুন এবং কিসের জন্য তা বেছে নিন। কয়েক সেকেন্ডের কাজ।</string>
+    <string name="manual_start_3">কয়েক দিন পর “%1$s” দেখায় আপনার কত টাকা আছে আর এ মাসে কত খরচ হয়েছে। “%2$s” দেখায় কিসে খরচ হয়েছে।</string>
+
+    <string name="manual_entries_title">আয় ও খরচ</string>
+    <string name="manual_entries_summary">লেখা, ঠিক করা আর আবার খুঁজে পাওয়া</string>
+    <string name="manual_entries_1">“%1$s”-এ ট্যাপ করুন। ফর্মের শিরোনামে লেখা থাকে যে এটি খরচ। আয় বা ট্রান্সফার হলে শিরোনামে ট্যাপ করুন।</string>
+    <string name="manual_entries_2">পরিমাণ আর ক্যাটাগরিই যথেষ্ট। চাইলে বিবরণ, অন্য দিন, ট্যাগ বা রসিদের ছবি যোগ করুন।</string>
+    <string name="manual_entries_3">তালিকার কোনো লেনদেনে ট্যাপ করলে তার সবকিছু দেখা যায়। সেখানে এটি এডিট করতে, আবার যোগ করতে বা মুছতে পারবেন।</string>
+    <string name="manual_entries_4">ভুল করে কিছু মুছে ফেলেছেন? ৩০ দিন পর্যন্ত ফিরিয়ে আনা যায়: “%1$s”-এর মেনুতে “%2$s” খুলুন।</string>
+    <string name="manual_entries_5">প্রতিটি ক্যাটাগরির একটি আইকন ও রং আছে, যা %1$s-এর “%2$s” অংশে বদলাতে পারেন। আঁকা আইকনের চেয়ে ইমোজি বেশি পছন্দ হলে সেখানেই “%3$s” থেকে বেছে নিন।</string>
+
+    <string name="manual_wallets_title">অ্যাকাউন্ট, কার্ড ও নগদ</string>
+    <string name="manual_wallets_summary">টাকা রাখার প্রতিটি জায়গার জন্য একটি ওয়ালেট</string>
+    <string name="manual_wallets_1">হোমে, টাকা রাখার প্রতিটি জায়গার জন্য “%1$s”-এ ট্যাপ করুন: নগদ, ব্যাংক অ্যাকাউন্ট, ক্রেডিট কার্ড।</string>
+    <string name="manual_wallets_2">অ্যাপটি আপনার ব্যাংকের সঙ্গে যুক্ত নয়, তাই আপনি যা লেখেন তা-ই ধরে নেয়। মাঝে মাঝে ব্যাংকের স্টেটমেন্টের সঙ্গে মিলিয়ে নিন। ওয়ালেটের মেনুতে “%1$s” এতে সাহায্য করে।</string>
+    <string name="manual_wallets_3">যে টাকা শুধু আপনার এক ওয়ালেট থেকে আরেকটিতে যায়, সেটি ট্রান্সফার: ফর্মের শিরোনামে “%1$s” বেছে নিন। মেশিন থেকে নগদ তোলাও তাই।</string>
+    <string name="manual_wallets_4">ক্রেডিট কার্ডের পেজে দেখা যায় আপনার কত দেনা আর কবে দিতে হবে। দিয়ে দিয়েছেন? সেখানে “%1$s”-এ ট্যাপ করুন, যাতে অ্যাপটি জানে।</string>
+
+    <string name="manual_currencies_title">মুদ্রা</string>
+    <string name="manual_currencies_summary">একাধিক মুদ্রায় টাকা, আর একটিই মোট</string>
+    <string name="manual_currencies_1">প্রতিটি ওয়ালেটের নিজের মুদ্রা থাকে। ওয়ালেট যোগ করার সময় সেটি বেছে নিন।</string>
+    <string name="manual_currencies_2">সব যোগ করতে অ্যাপের বিনিময় হার দরকার। %1$s-এর “%2$s” অংশে আপনি নিজে লিখতে পারেন, অথবা অ্যাপকে ইন্টারনেট থেকে আনতে দিতে পারেন।</string>
+    <string name="manual_currencies_3">টাকা বদলালে দুই ওয়ালেটের মধ্যে একটি ট্রান্সফার লিখুন এবং আসলে কত পেয়েছেন তা দিন।</string>
+
+    <string name="manual_planning_title">বাজেট, বিল ও লক্ষ্য</string>
+    <string name="manual_planning_summary">সামনে কী আসছে আগেই জানুন</string>
+    <string name="manual_planning_1">বাজেট হলো একটি সীমা যা আপনি নিজেই ঠিক করেন, একটি ক্যাটাগরির জন্য বা সবকিছুর জন্য। “%1$s” থেকে যোগ করুন, আর যেকোনো সময় দেখুন কত বাকি।</string>
+    <string name="manual_planning_2">ভাড়া, বেতন, সাবস্ক্রিপশন: যা বারবার আসে তা একবার লিখুন, অ্যাপটি নির্দিষ্ট দিনে যোগ করে দেয় বা আগে জিজ্ঞাসা করে।</string>
+    <string name="manual_planning_3">বেড়াতে যাওয়া বা নতুন ফোনের জন্য একটি সঞ্চয়ের লক্ষ্য যোগ করুন, আর যখন পারেন টাকা আলাদা করে রাখুন।</string>
+    <string name="manual_planning_4">হোমে “%1$s” দেখায় বিল আর বাজেটের পরে আপনি আর কত খরচ করতে পারেন।</string>
+
+    <string name="manual_reminders_title">রিমাইন্ডার</string>
+    <string name="manual_reminders_summary">শেষ দিনের আগেই বিলের কথা জানুন</string>
+    <string name="manual_reminders_1">%1$s-এ “%2$s” খুলে বেছে নিন কী মনে করিয়ে দেওয়া হবে এবং কখন।</string>
+    <string name="manual_reminders_2">ক্রেডিট কার্ডের বিলের জন্য আপনি বেছে নেন কত দিন আগে, কত ঘন ঘন আর কতটা জোরে জানানো হবে। প্রতিটি কার্ডে তা আলাদা হতে পারে: কার্ডের পেজে “%1$s”-এ ট্যাপ করুন।</string>
+    <string name="manual_reminders_3">এরপর ফোন জিজ্ঞাসা করে অ্যাপটি নোটিফিকেশন পাঠাতে পারবে কি না। আপনি না চাইলেও “%1$s”-এর ঘণ্টা দেখাবে কী কী দেওয়ার সময় হয়েছে, আর কার্ডের বিলের শুধু একটি অংশ দিলে কত বাকি আছে তাও।</string>
+    <string name="manual_reminders_4">Android ব্যাটারি বাঁচায়, তাই রিমাইন্ডার আপনার বেছে নেওয়া সময়ের একটু পরে আসতে পারে।</string>
+    <string name="manual_reminders_5">প্রতিটি অ্যাকাউন্টে কত টাকা রাখতে চান তা লিখতে পারেন। তার চেয়ে কম হলে অ্যাপটি একবার নিঃশব্দে জানায়।</string>
+
+    <string name="manual_debts_title">ধার দেওয়া ও নেওয়া</string>
+    <string name="manual_debts_summary">কে কার কাছে পাবে, আর কত বাকি</string>
+    <string name="manual_debts_1">বন্ধুকে টাকা ধার দিয়েছেন, বা নিয়েছেন? “%1$s”-এর “%2$s” অংশে লিখে রাখুন।</string>
+    <string name="manual_debts_2">কিছুটা ফেরত এলে সেটি পরিশোধ হিসেবে লিখুন। কত বাকি আছে অ্যাপটি তা দেখায়।</string>
+    <string name="manual_debts_3">একজন মানুষের পেজে আপনাদের দুজনের সব হিসাব থাকে, আর একটি সারাংশ যা পাঠানো যায়।</string>
+
+    <string name="manual_reports_title">রিপোর্ট</string>
+    <string name="manual_reports_summary">আপনার টাকা কোথায় গেছে</string>
+    <string name="manual_reports_1">“%1$s” এক সপ্তাহ, মাস বা বছর দেখায়: কী এসেছে, কী গেছে, আর কিসে।</string>
+    <string name="manual_reports_2">কোনো ক্যাটাগরিতে ট্যাপ করলে সংখ্যাটির পেছনের লেনদেনগুলো দেখা যায়।</string>
+    <string name="manual_reports_3">নির্দিষ্ট কিছু খুঁজছেন? “%1$s”-এ শব্দ বা পরিমাণ খুঁজতে পারেন, আর ওয়ালেট, ক্যাটাগরি বা সময় দিয়ে বাছাই করতে পারেন।</string>
+
+    <string name="manual_backup_title">ব্যাকআপ ও নতুন ফোন</string>
+    <string name="manual_backup_summary">যাতে কিছুই না হারায়</string>
+    <string name="manual_backup_1">%1$s-এ “%2$s” খুলে ব্যাকআপের জায়গা বেছে নিন: একটি ফোল্ডার বা আপনার নিজের Google Drive।</string>
+    <string name="manual_backup_2">এরপর অ্যাপটি নিজে থেকেই ব্যাকআপ নেয়। ওই পেজের ওপরে দেখা যায় আপনার ডেটা নিরাপদ কি না।</string>
+    <string name="manual_backup_3">নতুন ফোনে অ্যাপটি ইনস্টল করে প্রথম স্ক্রিনে জানান যে আপনার ব্যাকআপ আছে।</string>
+
+    <string name="manual_privacy_title">গোপনীয়তা ও অ্যাপ লক</string>
+    <string name="manual_privacy_summary">আপনার হিসাব কে দেখতে পারে</string>
+    <string name="manual_privacy_1">কেউ আপনার স্ক্রিনে তাকিয়ে আছে? “%1$s”-এ চোখের চিহ্নে ট্যাপ করুন, আবার ট্যাপ না করা পর্যন্ত সব পরিমাণ লুকানো থাকবে।</string>
+    <string name="manual_privacy_2">%1$s-এ “%2$s” চালু থাকলে অ্যাপটি শুধু আপনার ফিঙ্গারপ্রিন্ট, মুখ বা ফোনের PIN দিয়ে খোলে।</string>
+
+    <!-- Questions that belong to the manual, like those in strings_help.xml. %1$s and %2$s are names of buttons -->
+    <string name="help_held_question">আমার ব্যাংক আমার টাকার শুধু একটি অংশ দেয়। এটি কীভাবে দেখাব?</string>
+    <string name="help_held_answer">ওই টাকার জন্য আলাদা ওয়ালেট রাখুন, যাতে খরচ করার মতো টাকার সঙ্গে গুলিয়ে না যায়। সেখানে “%1$s” বন্ধ করলে এটি মোট হিসাবে থাকে, কিন্তু বেতনের দিন পর্যন্ত হাতে থাকা টাকায় ধরা হয় না। ব্যাংক যা বলে তার চেয়ে নগদে কম পেলে “%2$s” ব্যবহার করুন: মুদ্রার নাম আর তার আসল মূল্য আপনি ঠিক করেন, আর ওয়ালেটটি সেই মুদ্রায় থাকে।</string>
+</resources>

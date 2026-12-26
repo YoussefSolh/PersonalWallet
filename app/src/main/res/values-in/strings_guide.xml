@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The guide: a tour that darkens the screen, points at one button and says what to do. It speaks like a friend
+         who sits next to you, to someone who has never used such an app. %1$s and %2$s are names of buttons and pages -->
+    <string name="guide_offer_title">Selamat datang</string>
+    <string name="guide_offer_text">Mau diajak berkeliling? Dalam sekitar satu menit Anda akan melihat berapa uang Anda dan berapa yang sudah dipakai. Anda bisa berhenti kapan saja.</string>
+    <string name="guide_offer_yes">Ajak saya</string>
+    <string name="guide_offer_later">Nanti</string>
+    <!-- For screen readers, when the tour says something new -->
+    <string name="guide_pane">Tur</string>
+    <string name="guide_step">Langkah %1$d dari %2$d</string>
+    <string name="guide_next">Lanjut</string>
+    <string name="guide_not_now">Jangan sekarang</string>
+    <string name="guide_done">Selesai</string>
+    <string name="guide_yes">Ya, mau</string>
+    <!-- When there is no room for the words and the button at once: takes the words away and shows the button they speak of -->
+    <string name="guide_show_place">Tunjukkan tempatnya</string>
+    <string name="guide_end">Akhiri tur</string>
+    <!-- While the user is on another page than the tour -->
+    <string name="guide_waits">Tur menunggu Anda.</string>
+    <string name="guide_go_on">Lanjutkan</string>
+    <string name="guide_stop">Akhiri tur</string>
+    <string name="guide_tap_here">Ketuk di sini.</string>
+
+    <!-- The first tour -->
+    <string name="guide_purse">Berapa uang tunai Anda saat ini? Ketuk di sini untuk mencatatnya.</string>
+    <string name="guide_purse_amount">Ketik jumlahnya. Perkiraan saja cukup, bisa Anda perbaiki kapan saja.</string>
+    <string name="guide_purse_save">Sekarang simpan. Mulai dari sini, aplikasi ikut menghitung.</string>
+    <string name="guide_elsewhere">Apakah Anda punya uang di tempat lain, misalnya di rekening bank, di kartu, atau dalam mata uang lain? Ketuk di sini untuk menambahkannya. Aplikasi menyebut setiap tempat menyimpan uang sebagai dompet.</string>
+    <string name="guide_wallet_name">Beri nama yang mudah Anda kenali, misalnya nama bank Anda.</string>
+    <string name="guide_wallet_kind">Tempat seperti apa itu? Ketuk yang paling cocok.</string>
+    <string name="guide_wallet_balance">Ketik jumlahnya. Aplikasi tidak terhubung ke bank Anda. Yang diketahuinya hanya yang Anda tulis di sini.</string>
+    <!-- Only for a credit card -->
+    <string name="guide_card_days">Tanggal berapa tagihan dicetak, dan tanggal berapa jatuh temponya? Keduanya ada di tagihan terakhir Anda. Aplikasi memerlukannya untuk mengingatkan Anda tepat waktu.</string>
+    <string name="guide_wallet_currency">Jika mata uangnya lain, Anda bisa mengubahnya di sini.</string>
+    <string name="guide_wallet_save">Simpan, dan jumlahnya dihitung dalam total Anda.</string>
+    <string name="guide_expense">Terakhir kali uang Anda dipakai untuk apa? Kopi, naik bus, belanja? Ketuk di sini untuk mencatatnya.</string>
+    <string name="guide_expense_amount">Berapa harganya?</string>
+    <string name="guide_expense_category">Untuk apa? Ketuk yang paling cocok.</string>
+    <string name="guide_expense_save">Itu saja. Ketuk “%1$s”.</string>
+    <string name="guide_latest">Ini yang terakhir Anda catat. Catatan ini bisa diperbaiki atau dihapus kapan saja.</string>
+    <string name="guide_total">Ini jumlah semua uang Anda.</string>
+    <string name="guide_remind">Sebagian yang Anda catat harus dibayar pada tanggal tertentu. Mau diberi tahu sebelumnya?</string>
+    <string name="guide_remind_kinds">Halaman ini tentang apa yang diingatkan kepada Anda, dan kapan.</string>
+    <!-- %1$s is the name of the manual -->
+    <string name="guide_manual">Itu saja untuk memulai. Jika nanti ada pertanyaan, jawabannya ada di “%1$s”, di pengaturan di balik tombol ini.</string>
+
+    <!-- The other tours, which start from the manual -->
+    <string name="guide_wallets_list">Ini semua dompet Anda. Masing-masing punya halaman berisi apa yang masuk dan keluar.</string>
+    <string name="guide_wallets_transfer">Saat Anda mengambil uang di ATM, uangnya hanya pindah tempat. Untuk itu ada “%2$s” di balik “%1$s”, pada judul di bagian atas. Dengan begitu tidak dihitung sebagai pengeluaran.</string>
+    <string name="guide_reminders_open">Pengingat ada di pengaturan. Ketuk di sini.</string>
+    <string name="guide_cards_open">Kartu kredit punya halaman sendiri untuk ini. Ketuk di sini.</string>
+    <string name="guide_cards_when">Pilih berapa lama sebelum jatuh tempo Anda ingin diberi tahu tentang tagihan. Anda bisa memilih beberapa.</string>
+    <string name="guide_cards_how">Dan ini tentang cara Anda diberi tahu: hanya di aplikasi, tanpa suara, seperti biasa, atau mendesak.</string>
+    <string name="guide_bell">Semua yang perlu dilihat ada di balik lonceng ini, juga saat ponsel Anda tidak menampilkan notifikasi.</string>
+    <string name="guide_backup_open">Semua yang Anda catat hanya ada di perangkat ini. Cadangan mengembalikannya jika perangkat rusak atau hilang. Mulainya di pengaturan: ketuk di sini.</string>
+    <string name="guide_backup_state">Di sini Anda langsung melihat apakah data Anda aman.</string>
+    <string name="guide_backup_folder">Pilih sebuah folder, dan aplikasi menyimpan cadangan di sana dengan sendirinya.</string>
+    <string name="guide_backup_drive">Aplikasi juga bisa menyimpan cadangan ke Google Drive Anda sendiri. Cadangan tetap aman walaupun perangkat ini sudah tidak ada.</string>
+    <string name="guide_backup_password">Dengan sandi, tidak ada orang lain yang bisa membaca cadangan Anda. Catat di tempat yang aman, karena tanpa sandi itu Anda juga tidak bisa membukanya.</string>
+    <string name="guide_budget_open">Anggaran adalah batas yang Anda tentukan sendiri, misalnya untuk makan di luar. Ketuk di sini untuk menambahkannya.</string>
+    <string name="guide_budget_purpose">Batas itu untuk apa? Pilih satu kategori, atau semua pengeluaran Anda.</string>
+    <string name="guide_budget_amount">Paling banyak berapa yang ingin Anda belanjakan?</string>
+    <string name="guide_budget_save">Simpan. Setelah itu aplikasi menunjukkan berapa sisanya. Tidak ada yang pernah diblokir.</string>
+    <string name="guide_budget_list">Di sini Anda melihat sisa setiap anggaran.</string>
+    <string name="guide_entry_open">Ada cara yang lebih cepat untuk mencatat. Ketuk di sini dulu.</string>
+    <!-- %1$s is an example of a sentence: coffee 3.50 yesterday cash -->
+    <string name="guide_entry_sentence">Dengan tombol ini Anda menulis seperti Anda mengucapkannya, misalnya “%1$s”. Aplikasi mengisi formulirnya untuk Anda.</string>
+    <string name="guide_entry_split">Makanan dan sabun di satu struk? Dengan “%1$s” Anda menentukan berapa untuk apa.</string>
+
+    <!-- Once on a page, for someone who sees it for the first time -->
+    <string name="guide_tip_reports">Di sini Anda melihat ke mana uang Anda pergi. Ketuk sebuah kategori untuk melihat isinya. Makin banyak yang dicatat, makin banyak yang terlihat.</string>
+    <string name="guide_tip_planning">Halaman ini melihat ke depan: batas pengeluaran, tagihan yang datang lagi, dan uang yang Anda sisihkan untuk sesuatu.</string>
+    <string name="guide_tip_backup">Data Anda hanya ada di perangkat ini. Pilih tempat cadangan satu kali saja, dan aplikasi mengurus sisanya.</string>
+
+    <!-- The manual. Its chapters have a title, a line about what is in them, and a few short steps -->
+    <string name="manual_title">Panduan</string>
+    <string name="manual_hint">Cara kerja semuanya, dan tur yang menunjukkan di mana harus mengetuk</string>
+    <string name="manual_search">Cari di panduan</string>
+    <string name="manual_nothing_found">Tidak ada yang ditemukan. Coba kata lain, atau lebih sedikit kata.</string>
+    <string name="manual_show_me">Tunjukkan</string>
+    <string name="manual_questions">Tanya jawab</string>
+    <!-- The number in front of a step -->
+    <string name="manual_step_number">%1$d.</string>
+
+    <string name="manual_start_title">Langkah pertama</string>
+    <string name="manual_start_summary">Cara memulai, dan apa gunanya untuk Anda</string>
+    <string name="manual_start_1">Catat berapa uang Anda: uang tunai, di bank, di kartu. Aplikasi menyebut setiap tempat itu dompet.</string>
+    <string name="manual_start_2">Setiap kali mengeluarkan uang, ketuk “%1$s”, masukkan jumlahnya, lalu ketuk untuk apa. Hanya beberapa detik.</string>
+    <string name="manual_start_3">Setelah beberapa hari, “%1$s” menunjukkan sisa uang Anda dan berapa yang terpakai bulan ini. “%2$s” menunjukkan untuk apa saja.</string>
+
+    <string name="manual_entries_title">Pemasukan dan pengeluaran</string>
+    <string name="manual_entries_summary">Mencatat, memperbaiki, dan menemukannya lagi</string>
+    <string name="manual_entries_1">Ketuk “%1$s”. Judul di atas formulir menyebutnya pengeluaran. Ketuk judul itu jika yang dicatat pemasukan atau transfer.</string>
+    <string name="manual_entries_2">Jumlah dan kategori sudah cukup. Jika mau, tambahkan deskripsi, tanggal lain, tag, atau foto struk.</string>
+    <string name="manual_entries_3">Ketuk sebuah transaksi di daftar untuk melihat semuanya. Di sana Anda bisa mengedit, mengulang, atau menghapusnya.</string>
+    <string name="manual_entries_4">Terhapus tanpa sengaja? Selama 30 hari Anda bisa mengembalikannya: buka “%2$s” di menu “%1$s”.</string>
+    <string name="manual_entries_5">Setiap kategori punya ikon dan warna yang bisa Anda ubah di %1$s, pada “%2$s”. Jika Anda lebih suka emoji daripada ikon gambar, pilih di sana pada “%3$s”.</string>
+
+    <string name="manual_wallets_title">Rekening, kartu, dan uang tunai</string>
+    <string name="manual_wallets_summary">Satu dompet untuk setiap tempat menyimpan uang</string>
+    <string name="manual_wallets_1">Di beranda, ketuk “%1$s” untuk setiap tempat Anda menyimpan uang: uang tunai, rekening bank, kartu kredit.</string>
+    <string name="manual_wallets_2">Aplikasi tidak terhubung ke bank Anda, jadi yang dipakai adalah catatan Anda. Sesekali cocokkan dengan rekening koran. “%1$s” di menu dompet membantu Anda melakukannya.</string>
+    <string name="manual_wallets_3">Uang yang hanya pindah dari satu dompet Anda ke dompet lain adalah transfer: pilih “%1$s” di judul formulir. Mengambil uang di ATM juga termasuk.</string>
+    <string name="manual_wallets_4">Halaman kartu kredit menunjukkan berapa utang Anda dan kapan jatuh temponya. Sudah dibayar? Ketuk “%1$s” di sana, supaya aplikasi tahu.</string>
+
+    <string name="manual_currencies_title">Mata uang</string>
+    <string name="manual_currencies_summary">Uang dalam beberapa mata uang, dan satu total</string>
+    <string name="manual_currencies_1">Setiap dompet punya mata uangnya sendiri. Anda memilihnya saat menambahkan dompet.</string>
+    <string name="manual_currencies_2">Untuk menjumlahkan semuanya, aplikasi perlu kurs. Di %1$s, pada “%2$s”, Anda bisa mengetiknya atau membiarkan aplikasi mengambilnya dari internet.</string>
+    <string name="manual_currencies_3">Saat menukar uang, catat transfer di antara kedua dompet dan ketik berapa yang benar-benar Anda terima.</string>
+
+    <string name="manual_planning_title">Anggaran, tagihan, dan target</string>
+    <string name="manual_planning_summary">Tahu lebih awal apa yang akan datang</string>
+    <string name="manual_planning_1">Anggaran adalah batas yang Anda tentukan sendiri, untuk satu kategori atau untuk semuanya. Tambahkan di “%1$s” dan lihat kapan saja berapa sisanya.</string>
+    <string name="manual_planning_2">Sewa, gaji, langganan: catat satu kali apa yang datang berulang, dan aplikasi menambahkannya pada tanggalnya atau bertanya dulu.</string>
+    <string name="manual_planning_3">Untuk liburan atau ponsel baru, tambahkan target tabungan dan sisihkan uang kapan pun Anda bisa.</string>
+    <string name="manual_planning_4">“%1$s” di beranda menunjukkan berapa yang masih bisa dipakai setelah tagihan dan anggaran.</string>
+
+    <string name="manual_reminders_title">Pengingat</string>
+    <string name="manual_reminders_summary">Tahu tentang tagihan sebelum jatuh tempo</string>
+    <string name="manual_reminders_1">Di %1$s, buka “%2$s” lalu pilih apa yang ingin diingatkan, dan kapan.</string>
+    <string name="manual_reminders_2">Untuk tagihan kartu kredit, Anda pilih berapa hari sebelumnya, seberapa sering, dan seberapa keras. Setiap kartu bisa berbeda: ketuk “%1$s” di halaman kartu itu.</string>
+    <string name="manual_reminders_3">Ponsel Anda lalu bertanya apakah aplikasi boleh mengirim notifikasi. Jika Anda tidak mau, lonceng di “%1$s” tetap menampilkan semua yang harus dibayar, juga sisanya jika Anda baru membayar sebagian tagihan kartu.</string>
+    <string name="manual_reminders_4">Android menghemat baterai dan bisa menampilkan pengingat sedikit lebih lambat dari waktu yang Anda pilih.</string>
+    <string name="manual_reminders_5">Untuk setiap rekening Anda bisa mengisi berapa yang ingin Anda sisakan di dalamnya. Jika kurang dari itu, aplikasi memberi tahu sekali, tanpa suara.</string>
+
+    <string name="manual_debts_title">Pinjam-meminjam</string>
+    <string name="manual_debts_summary">Siapa berutang kepada siapa, dan berapa sisanya</string>
+    <string name="manual_debts_1">Meminjamkan uang kepada teman, atau meminjam darinya? Catat di “%1$s”, pada “%2$s”.</string>
+    <string name="manual_debts_2">Jika sebagian sudah dibayar kembali, catat sebagai pembayaran. Aplikasi menunjukkan berapa sisanya.</string>
+    <string name="manual_debts_3">Halaman seseorang memuat semua urusan di antara Anda berdua, dan ringkasan yang bisa Anda kirim.</string>
+
+    <string name="manual_reports_title">Laporan</string>
+    <string name="manual_reports_summary">Ke mana uang Anda pergi</string>
+    <string name="manual_reports_1">“%1$s” menampilkan satu minggu, bulan, atau tahun: apa yang masuk, apa yang keluar, dan untuk apa.</string>
+    <string name="manual_reports_2">Ketuk sebuah kategori untuk melihat transaksi di balik angkanya.</string>
+    <string name="manual_reports_3">Mencari sesuatu? Di “%1$s” Anda bisa mencari kata atau jumlah, dan menyaring menurut dompet, kategori, atau waktu.</string>
+
+    <string name="manual_backup_title">Cadangan dan ponsel baru</string>
+    <string name="manual_backup_summary">Supaya tidak ada yang hilang</string>
+    <string name="manual_backup_1">Di %1$s, buka “%2$s” lalu pilih tempat untuk cadangan Anda: sebuah folder atau Google Drive Anda sendiri.</string>
+    <string name="manual_backup_2">Setelah itu, aplikasi membuat cadangan dengan sendirinya. Di bagian atas halaman itu Anda melihat apakah data Anda aman.</string>
+    <string name="manual_backup_3">Di ponsel baru, pasang aplikasi ini dan pilih di layar pertama bahwa Anda punya cadangan.</string>
+
+    <string name="manual_privacy_title">Privasi dan kunci aplikasi</string>
+    <string name="manual_privacy_summary">Siapa yang bisa melihat angka Anda</string>
+    <string name="manual_privacy_1">Ada yang mengintip layar Anda? Ketuk gambar mata di “%1$s”, dan semua jumlah disembunyikan sampai Anda mengetuknya lagi.</string>
+    <string name="manual_privacy_2">Dengan “%2$s” di %1$s, aplikasi hanya terbuka dengan sidik jari, wajah, atau PIN ponsel Anda.</string>
+
+    <!-- Questions that belong to the manual, like those in strings_help.xml. %1$s and %2$s are names of buttons -->
+    <string name="help_held_question">Bank saya hanya mencairkan sebagian uang saya. Bagaimana mencatatnya?</string>
+    <string name="help_held_answer">Buat dompet tersendiri untuk uang itu, supaya tidak tercampur dengan uang yang bisa Anda pakai. Jika “%1$s” dimatikan di sana, uang itu tetap ada di total, tetapi tidak dihitung dalam sisa sampai gajian. Jika tunai yang Anda terima lebih sedikit daripada angka di bank, pakai “%2$s”: Anda menentukan nama mata uangnya dan berapa nilai sebenarnya, lalu dompet itu memakainya.</string>
+</resources>

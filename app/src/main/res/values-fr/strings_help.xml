@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="help_title">Aide</string>
-    <string name="help_hint">Réponses aux questions courantes</string>
     <string name="whats_new_title">Nouveautés</string>
     <string name="whats_new_hint">Ce qui a changé dans chaque version</string>
     <string name="contact_title">Contact</string>
@@ -42,6 +40,15 @@
     <string name="contact_no_mail_message">Vous pouvez écrire à cette adresse depuis un autre appareil :</string>
 
     <string name="about_version">Version %1$s</string>
+    <string-array name="whats_new_0_6_0">
+        <item>De nouvelles icônes, dessinées dans un même style, pour les catégories, les objectifs d\'épargne et toute l\'application. Il y en a une centaine au choix, avec une recherche. Si vous préférez les emojis, vous pouvez les rétablir dans les paramètres.</item>
+        <item>Indiquez ce qu\'est chaque portefeuille : espèces, compte bancaire, compte d\'épargne, portefeuille électronique, etc.</item>
+        <item>Les cartes de débit appartiennent à votre compte bancaire. Ce que vous payez avec l\'une d\'elles sort du compte, et la transaction garde le nom de la carte.</item>
+        <item>Les comptes d\'épargne indiquent à peu près les intérêts à attendre et proposent de les saisir le jour venu.</item>
+        <item>Choisissez quand et comment un relevé de carte de crédit vous est rappelé : des jours avant, chaque jour jusqu\'au paiement, sans son ou en urgence. Chaque carte peut être différente.</item>
+        <item>Une cloche sur l\'accueil montre tout ce qui demande votre attention : relevés de carte, factures, dettes, budgets et sauvegardes.</item>
+        <item>Un manuel dans les paramètres, avec des étapes courtes et une recherche, et des visites qui montrent sur les vraies pages où appuyer.</item>
+    </string-array>
     <string-array name="whats_new_0_5_0">
         <item>Saisissez une dépense en une phrase, comme « café 3,50 hier espèces ». L\'application remplit le formulaire et vous l\'enregistrez.</item>
         <item>Vous pouvez aussi la dicter, avec le micro de votre clavier.</item>

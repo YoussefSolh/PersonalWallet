@@ -1,6 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.navigation
 
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -17,11 +18,6 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ReceiptLong
-import androidx.compose.material.icons.filled.EditCalendar
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -40,8 +36,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -62,6 +58,12 @@ import androidx.navigation.createGraph
 import androidx.navigation.toRoute
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.presentation.accounts.DebitCardRoute
+import com.youssefsolh.personalwallet.presentation.accounts.accountScreens
+import com.youssefsolh.personalwallet.presentation.alerts.CardRemindersLine
+import com.youssefsolh.personalwallet.presentation.alerts.CardsLaterRoute
+import com.youssefsolh.personalwallet.presentation.alerts.FirstDueDayQuestion
+import com.youssefsolh.personalwallet.presentation.alerts.alertScreens
 import com.youssefsolh.personalwallet.presentation.backup.backupScreens
 import com.youssefsolh.personalwallet.presentation.cards.PayCardRoute
 import com.youssefsolh.personalwallet.presentation.cards.cardScreens
@@ -78,6 +80,14 @@ import com.youssefsolh.personalwallet.presentation.exporting.ExportRoute
 import com.youssefsolh.personalwallet.presentation.exporting.exportScreens
 import com.youssefsolh.personalwallet.presentation.forecast.forecastScreens
 import com.youssefsolh.personalwallet.presentation.goals.goals
+import com.youssefsolh.personalwallet.presentation.guide.GuideHost
+import com.youssefsolh.personalwallet.presentation.guide.GuideTargets
+import com.youssefsolh.personalwallet.presentation.guide.GuideTips
+import com.youssefsolh.personalwallet.presentation.guide.GuideTour
+import com.youssefsolh.personalwallet.presentation.guide.GuideViewModel
+import com.youssefsolh.personalwallet.presentation.guide.LocalGuideTargets
+import com.youssefsolh.personalwallet.presentation.guide.LocalGuideTips
+import com.youssefsolh.personalwallet.presentation.guide.manualScreens
 import com.youssefsolh.personalwallet.presentation.help.helpScreens
 import com.youssefsolh.personalwallet.presentation.home.PlanningTab
 import com.youssefsolh.personalwallet.presentation.home.TransactionDetailsRoute
@@ -113,11 +123,16 @@ import com.youssefsolh.personalwallet.presentation.ui.screen.SettingsScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.WalletDetailScreen
 
 /** The tabs. Home is the root: Back from any other tab returns to it. */
-enum class TopLevelTab(@StringRes val labelRes: Int, val icon: ImageVector) {
-    HOME(R.string.nav_home, Icons.Default.Home),
-    TRANSACTIONS(R.string.wallet_transactions, Icons.AutoMirrored.Filled.ReceiptLong),
-    REPORTS(R.string.nav_reports, Icons.Default.PieChart),
-    PLANNING(R.string.planning_title, Icons.Default.EditCalendar)
+/** The [chosenIcon] is the filled one: a filled icon says that something is chosen. */
+enum class TopLevelTab(
+    @param:StringRes val labelRes: Int,
+    @param:DrawableRes val icon: Int,
+    @param:DrawableRes val chosenIcon: Int
+) {
+    HOME(R.string.nav_home, R.drawable.symbol_home, R.drawable.symbol_home_filled),
+    TRANSACTIONS(R.string.wallet_transactions, R.drawable.symbol_receipt_long, R.drawable.symbol_receipt_long_filled),
+    REPORTS(R.string.nav_reports, R.drawable.symbol_pie_chart, R.drawable.symbol_pie_chart_filled),
+    PLANNING(R.string.planning_title, R.drawable.symbol_edit_calendar, R.drawable.symbol_edit_calendar_filled)
 }
 
 private fun NavDestination.isTab(tab: TopLevelTab): Boolean = when (tab) {
@@ -185,6 +200,10 @@ internal fun NavHostController.openRequested(route: Any) {
             if (top?.destination?.hasRoute<BillsLaterRoute>() == true) popUpTo<BillsLaterRoute> { inclusive = true }
         }
 
+        route == CardsLaterRoute -> navigate(route) {
+            if (top?.destination?.hasRoute<CardsLaterRoute>() == true) popUpTo<CardsLaterRoute> { inclusive = true }
+        }
+
         // The details of a transaction have nothing in them that could be lost
         route == TransactionsRoute && (top?.destination?.hasRoute<TransactionDetailsRoute>() == true ||
             TopLevelTab.entries.any { top?.destination?.isTab(it) == true }) ->
@@ -207,6 +226,7 @@ private fun NavBackStackEntry.shows(page: Any): Boolean = when (page) {
     is PersonDebtRoute -> isAt(page)
     is TransactionListRoute -> isAt(page)
     is WalletDetailRoute -> isAt(page)
+    is PayCardRoute -> isAt(page)
     else -> destination.hasRoute(page::class)
 }
 
@@ -234,13 +254,19 @@ fun WalletApp(
 
     val savedEntry: SavedEntryViewModel = hiltViewModel()
     val messages = remember { SnackbarHostState() }
+    val guide: GuideViewModel = hiltViewModel()
+    val guideTargets = remember { GuideTargets() }
+    val openTips by guide.openTips.collectAsState()
+    val guideProgress by guide.progress.collectAsState()
     val openTag: (String) -> Unit = { tag ->
         navController.currentBackStackEntry?.let { entry -> navController.from(entry) { navigate(transactionsWith(tag)) } }
     }
     CompositionLocalProvider(
         LocalFrameMessages provides messages,
         LocalOpenTag provides openTag,
-        LocalPaneState provides remember(isWide) { PaneState(isWide) }
+        LocalPaneState provides remember(isWide) { PaneState(isWide) },
+        LocalGuideTargets provides guideTargets,
+        LocalGuideTips provides remember(openTips) { GuideTips(openTips, guide::onTipRead) }
     ) {
         WalletAppScaffold(
             currentTab = currentTab,
@@ -254,13 +280,17 @@ fun WalletApp(
                 list = list,
                 top = backStackEntry,
                 needsSetUp = needsSetUp,
+                onSetUp = guide::onSetUp,
+                onShowTour = guide::start,
                 onDataDeleted = {
                     savedEntry.forget()
+                    guide.end()
                     navController.showFirstStart()
                 },
                 modifier = contentModifier
             )
         }
+        GuideHost(guide, guideTargets, navController, currentDestination)
     }
 
     // When Android had closed the app in the background, the screens come back as they were,
@@ -274,6 +304,7 @@ fun WalletApp(
     // While the app is being set up there is nothing to open yet
     val isSetUp = currentDestination?.isBeforeHome == false
     if (isSetUp) AppShortcutsEffect()
+    if (isSetUp) FirstDueDayQuestion(mayAsk = guideProgress == null)
     // This runs only while the app is unlocked. The first screen is not there right away
     val request by OpenRequests.pending.collectAsState()
     val hasScreen = currentDestination != null
@@ -341,7 +372,7 @@ fun WalletAppScaffold(
                         NavigationBarItem(
                             selected = tab == currentTab,
                             onClick = { onTabSelected(tab) },
-                            icon = { Icon(tab.icon, contentDescription = null) },
+                            icon = { Icon(painterResource(if (tab == currentTab) tab.chosenIcon else tab.icon), contentDescription = null) },
                             label = { FixedPlaceLabel(stringResource(tab.labelRes)) },
                             // Material's own choice hardly differs from the other labels
                             colors = NavigationBarItemDefaults.colors(selectedTextColor = MaterialTheme.colorScheme.onSurface)
@@ -379,7 +410,7 @@ private fun TabRail(currentTab: TopLevelTab?, onTabSelected: (TopLevelTab) -> Un
                 NavigationRailItem(
                     selected = tab == currentTab,
                     onClick = { onTabSelected(tab) },
-                    icon = { Icon(tab.icon, contentDescription = null) },
+                    icon = { Icon(painterResource(if (tab == currentTab) tab.chosenIcon else tab.icon), contentDescription = null) },
                     label = { FixedPlaceLabel(stringResource(tab.labelRes)) },
                     colors = NavigationRailItemDefaults.colors(selectedTextColor = MaterialTheme.colorScheme.onSurface)
                 )
@@ -395,12 +426,14 @@ private fun WalletNavHost(
     list: NavBackStackEntry?,
     top: NavBackStackEntry?,
     needsSetUp: Boolean,
+    onSetUp: () -> Unit,
+    onShowTour: (GuideTour) -> Unit,
     onDataDeleted: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     // Made here and not by NavHost, because the list beside it has to know the pages, too
     val graph = remember(navController, needsSetUp) {
-        navController.walletGraph(panes, if (needsSetUp) FirstStartRoute else HomeRoute, onDataDeleted)
+        navController.walletGraph(panes, if (needsSetUp) FirstStartRoute else HomeRoute, onSetUp, onShowTour, onDataDeleted)
     }
     PanesRow(panes, list, top, modifier) {
         NavHost(
@@ -413,11 +446,23 @@ private fun WalletNavHost(
 }
 
 /** Every page of the app. Lists that have their details beside them in a wide window are a listPage. */
-private fun NavHostController.walletGraph(panes: Panes, startDestination: Any, onDataDeleted: () -> Unit): NavGraph {
+private fun NavHostController.walletGraph(
+    panes: Panes,
+    startDestination: Any,
+    onSetUp: () -> Unit,
+    onShowTour: (GuideTour) -> Unit,
+    onDataDeleted: () -> Unit
+): NavGraph {
     val navController = this
     panes.clear()
     return createGraph(startDestination = startDestination) {
-        startScreens(navController, onReady = navController::showHome)
+        startScreens(
+            navController,
+            onReady = {
+                onSetUp()
+                navController.showHome()
+            }
+        )
 
         homeScreens(navController, panes)
 
@@ -470,6 +515,7 @@ private fun NavHostController.walletGraph(panes: Panes, startDestination: Any, o
             PrivacyScreen(onNavigateBack = { navController.from(entry) { popBackStack() } })
         }
 
+        manualScreens(navController, onShowTour)
         helpScreens(navController)
 
         composable<WalletDetailRoute> { entry ->
@@ -489,7 +535,9 @@ private fun NavHostController.walletGraph(panes: Panes, startDestination: Any, o
                 onRepeatTransaction = { id -> navController.from(entry) { navigate(AddTransactionRoute(repeatId = id)) } },
                 onNavigateToDebts = { navController.from(entry) { navigate(DebtsRoute) } },
                 onPayCard = { cardId -> navController.from(entry) { navigate(PayCardRoute(cardId)) } },
-                onOpenRule = { ruleId -> navController.from(entry) { navigate(EditRecurringRoute(ruleId)) } }
+                cardReminders = { CardRemindersLine(route.walletId, onOpen = { page -> navController.from(entry) { navigate(page) } }) },
+                onOpenRule = { ruleId -> navController.from(entry) { navigate(EditRecurringRoute(ruleId)) } },
+                onOpen = { route -> navController.from(entry) { navigate(route) } }
             )
         }
 
@@ -499,7 +547,11 @@ private fun NavHostController.walletGraph(panes: Panes, startDestination: Any, o
                 onNavigateBack = { navController.from(entry) { popBackStack() } },
                 onAddOwnCurrency = { navController.from(entry) { navigate(AddCurrencyRoute(isOwn = true)) } },
                 newCurrencyCode = newCurrencyCode,
-                onNewCurrencyUsed = { entry.savedStateHandle[NEW_CURRENCY] = null }
+                onNewCurrencyUsed = { entry.savedStateHandle[NEW_CURRENCY] = null },
+                // The form gives way to the other one
+                onAddDebitCard = { insteadOf ->
+                    navController.from(entry) { navigate(DebitCardRoute(insteadOf = insteadOf)) { popUpTo<AddWalletRoute> { inclusive = true } } }
+                }
             )
         }
 
@@ -511,7 +563,11 @@ private fun NavHostController.walletGraph(panes: Panes, startDestination: Any, o
                 onNavigateBack = { navController.from(entry) { popBackStack() } },
                 onAddOwnCurrency = { navController.from(entry) { navigate(AddCurrencyRoute(isOwn = true)) } },
                 newCurrencyCode = newCurrencyCode,
-                onNewCurrencyUsed = { entry.savedStateHandle[NEW_CURRENCY] = null }
+                onNewCurrencyUsed = { entry.savedStateHandle[NEW_CURRENCY] = null },
+                // The form gives way to the other one
+                onAddDebitCard = { insteadOf ->
+                    navController.from(entry) { navigate(DebitCardRoute(insteadOf = insteadOf)) { popUpTo<EditWalletRoute> { inclusive = true } } }
+                }
             )
         }
 
@@ -550,5 +606,7 @@ private fun NavHostController.walletGraph(panes: Panes, startDestination: Any, o
         goals(navController)
 
         cardScreens(navController)
+        accountScreens(navController)
+        alertScreens(navController)
     }
 }

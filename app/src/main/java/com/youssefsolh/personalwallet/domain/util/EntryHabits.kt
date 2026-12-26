@@ -20,6 +20,9 @@ class EntryHabits(private val entries: List<PastEntry>, private val now: Long) {
     /** The wallet of the entry that was written down last, whatever its date is. */
     val lastWalletId: String? = entries.maxByOrNull { it.createdAt }?.walletId
 
+    /** The entry that was written down last in one of these wallets. */
+    fun lastIn(walletIds: Set<String>): PastEntry? = entries.filter { it.walletId in walletIds }.maxByOrNull { it.createdAt }
+
     /** How much each category is used these days, by its id. Those that are not used are missing. */
     val categoryUse: Map<String, Double> = entries.flatMap { entry -> entry.categoryIds.map { it to entry } }.groupingBy { it.first }
         .fold(0.0) { sum, (_, entry) -> sum + weightOf(entry.timestamp) }

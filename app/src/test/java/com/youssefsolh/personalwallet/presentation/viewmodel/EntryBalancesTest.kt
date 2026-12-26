@@ -18,9 +18,11 @@ import com.youssefsolh.personalwallet.domain.usecase.UpdateTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
 import com.youssefsolh.personalwallet.domain.util.EntryHabits
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
+import com.youssefsolh.personalwallet.testutil.FakeDebitCards
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
 import io.mockk.coEvery
 import io.mockk.mockk
+import java.math.BigDecimal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
@@ -31,7 +33,6 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
-import java.math.BigDecimal
 
 /** The form with the real rules behind it: whatever is saved, repeated and undone, the balances agree with the history. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -75,7 +76,8 @@ class EntryBalancesTest {
         mockk { coEvery { this@mockk(any(), any(), any()) } returns emptyList() },
         store.currencyRepository,
         savedEntries,
-        mockk()
+        mockk(),
+        FakeDebitCards()
     )
 
     private fun balances() = store.wallets.values.map { it.balance.toPlainString() }

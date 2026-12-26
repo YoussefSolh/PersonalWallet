@@ -5,13 +5,16 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.data.reminders.ReminderNotifier
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.model.Reminder
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.repository.AlertStore
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
@@ -19,11 +22,13 @@ import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CardOverview
 import com.youssefsolh.personalwallet.domain.usecase.ObserveCardUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SavedEntry
+import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.domain.util.everyday
 import com.youssefsolh.personalwallet.domain.util.isCard
+import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.entry.savedEntryText
 import com.youssefsolh.personalwallet.presentation.goals.GoalTransfer
@@ -72,6 +77,8 @@ class PayCardViewModel @Inject constructor(
     private val currencyRepository: CurrencyRepository,
     private val addTransactionUseCase: AddTransactionUseCase,
     private val savedEntries: SavedEntries,
+    private val alerts: AlertStore,
+    private val notifier: ReminderNotifier,
     savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
@@ -93,10 +100,14 @@ class PayCardViewModel @Inject constructor(
 
     private var started = false
 
+    /** The bill it was opened for, see [PayCardRoute.closingDay]. */
+    private var billKey: String? = null
+
     /** Loads the form. Safe to call again. */
-    fun start(cardId: String) {
+    fun start(cardId: String, closingDay: Long? = null) {
         if (started) return
         started = true
+        billKey = closingDay?.let { Reminder.CardBill.keyOf(cardId, it) }
         var isPutBack = false
         viewModelScope.launch {
             flow {
@@ -232,8 +243,13 @@ class PayCardViewModel @Inject constructor(
             return
         }
 
-        _uiState.value = checked.copy(transfer = checked.transfer.copy(isSaving = true))
         val now = System.currentTimeMillis()
+        // Who pays a part of a bill that is due already has to hear of the rest, also without having come from a reminder
+        val today = LocalDays.number(now)
+        val overdueKey = state.overview.standing.bills
+            .lastOrNull { bill -> bill.isMade(today) && !bill.isPaid && bill.dueDay.let { it != null && it <= today } }
+            ?.let { Reminder.CardBill.keyOf(card.id, it.closingDay) }
+        _uiState.value = checked.copy(transfer = checked.transfer.copy(isSaving = true))
         val payment = Transaction(
             id = UUID.randomUUID().toString(),
             amount = amount.value,
@@ -250,6 +266,12 @@ class PayCardViewModel @Inject constructor(
         viewModelScope.launch {
             addTransactionUseCase(payment).fold(
                 onSuccess = {
+                    // The payment is written down. Without this the worst that can happen is another reminder
+                    (billKey ?: overdueKey)?.let { key ->
+                        resultOf { alerts.setAnswered(key, payment.id) }.onFailure { Log.w(TAG, "Remembering the answer failed", it) }
+                    }
+                    // It asks for an amount that is not open any more. What is left comes back on its day
+                    notifier.removeCard(card.id)
                     val stored = transactionRepository.getTransactionById(payment.id) ?: payment
                     savedEntries.announce(savedEntryText(stored, category = null, wallet, card), SavedEntry(stored))
                     _uiState.update { it.copy(isSaved = true, transfer = it.transfer.copy(isSaving = false)) }

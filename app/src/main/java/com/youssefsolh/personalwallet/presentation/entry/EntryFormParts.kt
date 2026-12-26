@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.entry
 
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -16,19 +18,14 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.DropdownMenu
@@ -47,11 +44,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
@@ -63,16 +59,22 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.DebitCard
 import com.youssefsolh.personalwallet.domain.model.PastEntry
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.util.PickerDates
+import com.youssefsolh.personalwallet.presentation.accounts.DebitCardItem
+import com.youssefsolh.personalwallet.presentation.accounts.accountIcon
+import com.youssefsolh.personalwallet.presentation.accounts.walletAndCard
 import com.youssefsolh.personalwallet.presentation.amounts.SpokenAmounts
-import com.youssefsolh.personalwallet.presentation.ui.common.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.labelRes
+import com.youssefsolh.personalwallet.presentation.ui.icons.AccountIcon
+import com.youssefsolh.personalwallet.presentation.ui.icons.CategoryAvatar
+import com.youssefsolh.personalwallet.presentation.ui.icons.CategoryMark
 import com.youssefsolh.personalwallet.presentation.viewmodel.EntrySuggestion
 
 /** The types in the order in which people need them. */
@@ -105,14 +107,14 @@ fun TypeTitle(selected: TransactionType, onSelected: (TransactionType) -> Unit, 
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(text = value, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-            Icon(Icons.Default.ArrowDropDown, contentDescription = null)
+            Icon(painterResource(R.drawable.symbol_arrow_drop_down), contentDescription = null)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             ENTRY_TYPES.forEach { type ->
                 DropdownMenuItem(
                     text = { Text(stringResource(type.labelRes())) },
                     leadingIcon = {
-                        if (type == selected) Icon(Icons.Default.Check, contentDescription = null) else Spacer(Modifier.size(24.dp))
+                        if (type == selected) Icon(painterResource(R.drawable.symbol_check), contentDescription = null) else Spacer(Modifier.size(24.dp))
                     },
                     onClick = {
                         open = false
@@ -135,16 +137,19 @@ fun WalletAndDay(
     wallet: Wallet?,
     wallets: List<Wallet>?,
     timestamp: Long,
-    onWalletSelected: (Wallet) -> Unit,
+    onWalletSelected: (Wallet, DebitCard?) -> Unit,
     onChooseDay: () -> Unit,
     modifier: Modifier = Modifier,
+    /** What the money is paid with, when that is a card of the [wallet]. */
+    card: DebitCard? = null,
+    cards: List<DebitCard> = emptyList(),
     onOpen: () -> Unit = {}
 ) {
     val day = @Composable {
         ChoiceButton(
             label = stringResource(R.string.transaction_date_label),
             value = dayLabel(timestamp),
-            icon = Icons.Default.CalendarToday,
+            icon = R.drawable.symbol_calendar_today,
             onClick = onChooseDay
         )
     }
@@ -152,13 +157,13 @@ fun WalletAndDay(
         Box(modifier) { day() }
     } else if (LocalDensity.current.fontScale > LARGE_TEXT) {
         FlowRow(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            WalletButton(wallet, wallets, onWalletSelected, onOpen)
+            WalletButton(wallet, wallets, card, cards, onWalletSelected, onOpen)
             day()
         }
     } else {
         Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             // A long name is cut short rather than pushing the day away
-            WalletButton(wallet, wallets, onWalletSelected, onOpen, Modifier.weight(1f, fill = false))
+            WalletButton(wallet, wallets, card, cards, onWalletSelected, onOpen, Modifier.weight(1f, fill = false))
             day()
         }
     }
@@ -171,7 +176,9 @@ internal const val LARGE_TEXT = 1.3f
 private fun WalletButton(
     wallet: Wallet?,
     wallets: List<Wallet>,
-    onSelected: (Wallet) -> Unit,
+    card: DebitCard?,
+    cards: List<DebitCard>,
+    onSelected: (Wallet, DebitCard?) -> Unit,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -179,8 +186,10 @@ private fun WalletButton(
     Box(modifier) {
         ChoiceButton(
             label = stringResource(R.string.wallet_title_fallback),
-            value = wallet?.name ?: stringResource(R.string.wallet_select),
-            icon = Icons.Default.AccountBalanceWallet,
+            // Next to the day there is room for one name. The card is the one that was chosen, and its account follows from it
+            value = card?.name ?: wallet?.name ?: stringResource(R.string.wallet_select),
+            icon = (if (card != null) AccountIcon.DEBIT_CARD else wallet?.accountIcon ?: AccountIcon.OTHER).image,
+            spoken = wallet?.let { walletAndCard(it.name, card?.name) },
             onClick = {
                 onOpen()
                 open = true
@@ -200,16 +209,22 @@ private fun WalletButton(
                             )
                         }
                     },
-                    trailingIcon = if (choice.id == wallet?.id) {
-                        { Icon(Icons.Default.Check, contentDescription = null) }
+                    trailingIcon = if (choice.id == wallet?.id && card == null) {
+                        { Icon(painterResource(R.drawable.symbol_check), contentDescription = null) }
                     } else {
                         null
                     },
                     onClick = {
                         open = false
-                        onSelected(choice)
+                        onSelected(choice, null)
                     }
                 )
+                cards.filter { it.walletId == choice.id }.forEach { its ->
+                    DebitCardItem(its, choice, isSelected = its.id == card?.id) {
+                        open = false
+                        onSelected(choice, its)
+                    }
+                }
             }
         }
     }
@@ -217,18 +232,18 @@ private fun WalletButton(
 
 /** A small button that shows what is chosen and opens the other choices. */
 @Composable
-private fun ChoiceButton(label: String, value: String, icon: ImageVector, onClick: () -> Unit) {
+private fun ChoiceButton(label: String, value: String, @DrawableRes icon: Int, spoken: String? = null, onClick: () -> Unit) {
     AssistChip(
         onClick = onClick,
         label = { Text(text = value, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        leadingIcon = { Icon(icon, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
+        leadingIcon = { Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize)) },
         trailingIcon = {
-            Icon(Icons.Default.ArrowDropDown, contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize))
+            Icon(painterResource(R.drawable.symbol_arrow_drop_down), contentDescription = null, modifier = Modifier.size(AssistChipDefaults.IconSize))
         },
         modifier = Modifier.semantics {
             role = Role.DropdownList
             contentDescription = label
-            stateDescription = value
+            stateDescription = spoken ?: value
         }
     )
 }
@@ -307,13 +322,15 @@ private fun RowScope.CategoryButton(category: Category, isSelected: Boolean, onC
             Box {
                 CategoryAvatar(icon = category.icon, colorHex = category.color, size = PICTURE)
                 if (isSelected) {
-                    // Not by colour alone
+                    // Not by colour alone. It has a ground of its own, or the lines of both icons would run together
                     Icon(
-                        imageVector = Icons.Default.CheckCircle,
+                        painter = painterResource(R.drawable.symbol_check_circle_filled),
                         contentDescription = null,
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
-                            .size(16.dp),
+                            .offset(x = 6.dp, y = 4.dp)
+                            .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape)
+                            .size(18.dp),
                         tint = MaterialTheme.colorScheme.onSecondaryContainer
                     )
                 }
@@ -334,7 +351,7 @@ private fun RowScope.MoreButton(onClick: () -> Unit) {
         color = Color.Transparent
     ) {
         ButtonContent(stringResource(R.string.entry_more_categories)) {
-            Icon(Icons.Default.MoreHoriz, contentDescription = null, modifier = Modifier.size(PICTURE))
+            Icon(painterResource(R.drawable.symbol_more_horiz), contentDescription = null, modifier = Modifier.size(PICTURE))
         }
     }
 }
@@ -398,10 +415,10 @@ fun SuggestionChips(
                 },
                 leadingIcon = when {
                     isChosen -> {
-                        { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                        { Icon(painterResource(R.drawable.symbol_check), contentDescription = null, modifier = Modifier.size(18.dp)) }
                     }
                     suggestion.category != null -> {
-                        { ChipEmoji(suggestion.category.icon) }
+                        { CategoryMark(suggestion.category.icon, 18.dp) }
                     }
                     // Its category has been deleted
                     else -> null
@@ -412,10 +429,3 @@ fun SuggestionChips(
     }
 }
 
-/** Decoration, sized like the check mark that takes its place. */
-@Composable
-private fun ChipEmoji(emoji: String) = Text(
-    text = emoji,
-    fontSize = with(LocalDensity.current) { 16.dp.toSp() },
-    modifier = Modifier.clearAndSetSemantics { }
-)

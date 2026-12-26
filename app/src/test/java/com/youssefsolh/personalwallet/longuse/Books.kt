@@ -207,6 +207,8 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
         }
         assertWithMessage("Second rate of the default currency").that(default["second_rate"]).isNull()
         for (wallet in wallets) requireThere(wallet, wallet["currency"] in coins, "its currency")
+        val cards = mine("debit_cards").associateBy { it["id"] }
+        for (card in cards.values) if (!card.isSet("isDeleted")) requireThere(card, wallet(card["walletId"]) != null, "its account")
         for (entry in entries) {
             requireThere(entry, entry["categoryId"] in categories, "its category")
             if (entry["parts"] != null) {
@@ -220,6 +222,12 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
             }
             if (entry["type"] == "INCOME") requireThere(entry, wallet(entry["toWalletId"]) != null, "its wallet")
             if (entry["type"] == "EXPENSE") requireThere(entry, wallet(entry["fromWalletId"]) != null, "its wallet")
+            entry["debitCardId"]?.let { id ->
+                val card = cards[id]
+                requireThere(entry, card != null, "its debit card")
+                assertWithMessage("The account of the card of ${entry.meaning}").that(card!!["walletId"])
+                    .isEqualTo(entry[if (entry["type"] == "INCOME") "toWalletId" else "fromWalletId"])
+            }
             if (entry.isSet("debtSettled")) {
                 requireThere(entry, entries.any { it["id"] == entry["relatedTransactionId"] }, "what settled it")
             }
@@ -262,11 +270,11 @@ class Books private constructor(private val tables: Map<String, List<Row>>, priv
     companion object {
         val TABLES = listOf(
             "wallets", "transactions", "categories", "currencies", "budgets", "recurring_transactions", "person_debts", "debt_payments",
-            "attachments"
+            "attachments", "debit_cards"
         )
         private val CHANGED = setOf("updatedAt", "updated_at")
         private val NUMBERS = setOf(
-            "balance", "openingBalance", "goalAmount", "creditLimit", "instalmentTotal", "amount", "destination_amount", "amount_in_default_currency", "exchange_rate",
+            "balance", "openingBalance", "goalAmount", "creditLimit", "interestRate", "lowBalance", "openingOnBill", "instalmentTotal", "amount", "destination_amount", "amount_in_default_currency", "exchange_rate",
             "exchange_rate_to_default"
         )
         private val DEBT_CATEGORIES = setOf("debt_lent", "debt_borrowed", "debt_repaid_to_me", "debt_repaid_by_me")

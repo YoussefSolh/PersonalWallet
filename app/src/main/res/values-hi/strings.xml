@@ -83,6 +83,7 @@
     <string name="category_income_salary">वेतन</string>
     <string name="category_income_freelance">फ़्रीलांस</string>
     <string name="category_income_investment">निवेश</string>
+    <string name="category_income_interest">ब्याज</string>
     <string name="category_income_gift">उपहार</string>
     <string name="category_income_bonus">बोनस</string>
     <string name="category_income_rental">किराए से आय</string>
@@ -417,23 +418,12 @@
     <string name="color_red">लाल</string>
     <string name="color_pink">गुलाबी</string>
     <string name="color_purple">बैंगनी</string>
-    <string name="color_deep_purple">गहरा बैंगनी</string>
-    <string name="color_indigo">इंडिगो</string>
     <string name="color_blue">नीला</string>
-    <string name="color_light_blue">हल्का नीला</string>
-    <string name="color_cyan">सियान</string>
     <string name="color_teal">टील</string>
     <string name="color_green">हरा</string>
-    <string name="color_light_green">हल्का हरा</string>
-    <string name="color_lime">लाइम</string>
     <string name="color_yellow">पीला</string>
-    <string name="color_amber">ऐंबर</string>
     <string name="color_orange">नारंगी</string>
-    <string name="color_deep_orange">गहरा नारंगी</string>
-    <string name="color_brown">भूरा</string>
     <string name="color_gray">स्लेटी</string>
-    <string name="color_blue_gray">नीला स्लेटी</string>
-    <string name="color_black">काला</string>
     <string name="color_custom">कस्टम</string>
 
     <!-- Currencies -->

@@ -2,14 +2,17 @@ package com.youssefsolh.personalwallet.data.reminders
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.Notification
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.youssefsolh.personalwallet.data.local.HiddenAmountsStore
 import com.youssefsolh.personalwallet.data.local.UserPreferences
+import com.youssefsolh.personalwallet.domain.model.AlertKind
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
@@ -19,6 +22,7 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
+import com.youssefsolh.personalwallet.presentation.cards.PayCardRoute
 import com.youssefsolh.personalwallet.presentation.planning.entryName
 import com.youssefsolh.personalwallet.presentation.planning.ruleName
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
@@ -65,31 +69,135 @@ class ReminderNotifier @Inject constructor(
         if (reminders.isEmpty() || !isAllowed()) return
         val bills = reminders.filterIsInstance<Reminder.Bill>()
         val debts = reminders.filterIsInstance<Reminder.Debt>()
-        val cards = reminders.filterIsInstance<Reminder.CardBill>()
+        val cards = cardsToShow(reminders.filterIsInstance<Reminder.CardBill>())
         val notifications = ReminderNotifications(context)
         if (isLocked()) {
-            if (bills.isNotEmpty()) post(ALL_BILLS, notifications.lockedBills(bills))
-            if (debts.isNotEmpty()) post(ALL_DEBTS, notifications.lockedDebts())
-            if (cards.isNotEmpty()) post(ALL_CARDS, notifications.lockedCards(cards))
+            if (cards.isNotEmpty()) {
+                val group = notifications.cardGroup(cards.first())
+                renewShared(ALL_CARDS, cards.map { PayCardRoute.idOf(it) }) { notifications.lockedCards(it, group) }
+            }
+            if (bills.isNotEmpty()) renewShared(ALL_BILLS, bills.map { it.rule.id }) { notifications.lockedBills(it) }
+            if (debts.isNotEmpty()) renew(ALL_DEBTS, notifications.lockedDebts())
             return
         }
         val names = loadNames()
         val currencies = currencyRepository.get().getAllCurrencies().first().associateBy { it.code }
-        // Several at once make one sound
-        var isFirst = true
+        val blocked = blockedKinds()
+        // Several at once make one sound. One that is silenced makes none, and does not take it from the others
+        showCards(cards.map { it to names.money(it.amount, it.card.unit) }, notifications)
+        var isFirst = cards.none { it.kind != AlertKind.QUIET }
         for (bill in bills) {
-            post(billTag(bill.rule.id), notifications.bill(bill, names.of(bill.rule), names.amountOf(bill.rule)).setSilent(!isFirst))
-            isFirst = false
+            renew(billTag(bill.rule.id), notifications.bill(bill, names.of(bill.rule), names.amountOf(bill.rule)).setSilent(!isFirst))
+            if (ReminderKind.BILLS !in blocked) isFirst = false
         }
+        // From the time when app lock was on
+        bills.forEach { dropFromShared(ALL_BILLS) { id -> id == it.rule.id } }
         for (debt in debts) {
             val amount = names.money(debt.debt.remaining, currencies.unitOf(debt.debt.debt.currency))
-            post(DEBT + debt.debt.debt.id, notifications.debt(debt, amount).setSilent(!isFirst))
-            isFirst = false
+            renew(DEBT + debt.debt.debt.id, notifications.debt(debt, amount).setSilent(!isFirst))
+            if (ReminderKind.DEBTS !in blocked) isFirst = false
         }
-        for (bill in cards) {
-            post(CARD + bill.card.id, notifications.card(bill, names.money(bill.amount, bill.card.unit)).setSilent(!isFirst))
-            isFirst = false
+    }
+
+    /** The loudest first, without those that are told of only in the app. */
+    private fun cardsToShow(cards: List<Reminder.CardBill>): List<Reminder.CardBill> {
+        val blocked = blockedKinds()
+        // Silenced in the phone's settings, they are not to be heard in another way
+        if (ReminderKind.CARDS in blocked) return emptyList()
+        return cards.filter { bill -> ReminderKind.forCard(bill.kind).let { it != null && it !in blocked } }.sortedByDescending { it.kind }
+    }
+
+    private fun showCards(cards: List<Pair<Reminder.CardBill, String>>, notifications: ReminderNotifications) {
+        if (cards.isEmpty()) return
+        dropFromShared(ALL_CARDS) { id -> cards.any { (bill, _) -> bill.card.id == PayCardRoute.fromId(id).cardId } }
+        // Those that are still there from yesterday stay in the group. Taking away what holds it together would take them away
+        val own = cards.map { (bill, _) -> CARD + bill.card.id }
+        val others = groupedCards().filter { it.tag !in own }
+        val isGroup = cards.size > 1 || others.isNotEmpty()
+        for ((bill, amount) in cards) {
+            renew(
+                CARD + bill.card.id,
+                notifications.card(bill, amount).apply {
+                    if (isGroup) setGroup(CARD_GROUP).setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_SUMMARY)
+                }
+            )
         }
+        if (isGroup) {
+            val titles = cards.map { (bill, amount) -> notifications.cardTitle(bill, amount) } + others.map { it.title }
+            postSummary(titles, notifications.cardGroup(cards.first().first), isNews = true, notifications)
+        } else {
+            manager.cancel(CARD_SUMMARY, ID)
+        }
+    }
+
+    /** It makes a sound each time there is something new in the group. */
+    private fun postSummary(titles: List<String>, group: ReminderKind, isNews: Boolean, notifications: ReminderNotifications) = post(
+        CARD_SUMMARY,
+        notifications.cardSummary(titles, group)
+            .setGroup(CARD_GROUP)
+            .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_SUMMARY)
+            .setOnlyAlertOnce(!isNews)
+    )
+
+    private fun groupedCards(): List<StatusBarNotification> =
+        manager.activeNotifications.filter { it.tag?.startsWith(CARD) == true && it.notification.group == CARD_GROUP }
+
+    private val StatusBarNotification.title: String get() = notification.extras.getCharSequence(NotificationCompat.EXTRA_TITLE).toString()
+
+    /**
+     * Shows the one that speaks of several things without naming them. What it spoke of before and was not dealt with
+     * belongs to it still.
+     */
+    private fun renewShared(tag: String, new: List<String>, build: (ids: List<String>) -> NotificationCompat.Builder) {
+        // Another bill of the same card takes the place of the older one
+        val ids = (new + shared(tag)?.let { ReminderNotifications.idsIn(it.notification) }.orEmpty()).distinctBy { it.substringBeforeLast('/') }
+        renew(tag, build(ids))
+    }
+
+    private fun shared(tag: String): StatusBarNotification? = manager.activeNotifications.firstOrNull { it.tag == tag }
+
+    /** Some of what a shared notification speaks of is over. It stays for the rest, without another sound. */
+    private fun dropFromShared(tag: String, isOver: (id: String) -> Boolean) {
+        val shown = shared(tag)?.notification ?: return
+        val ids = ReminderNotifications.idsIn(shown)
+        val rest = ids.filterNot(isOver)
+        val notifications = ReminderNotifications(context)
+        when {
+            rest.size == ids.size -> Unit
+            rest.isEmpty() -> manager.cancel(tag, ID)
+            tag == ALL_CARDS -> post(tag, notifications.lockedCards(rest, groupOf(shown)))
+            tag == ALL_BILLS -> post(tag, notifications.lockedBills(rest))
+            tag == ALL_LOW -> post(tag, notifications.lockedLowBalance(rest))
+        }
+    }
+
+    /** The one it was shown in. Android 7 has none. */
+    private fun groupOf(notification: Notification): ReminderKind =
+        ReminderKind.entries.firstOrNull { it.channel == NotificationCompat.getChannelId(notification) } ?: ReminderKind.CARDS
+
+    /** So that the user hears what a reminder of a card will be like. False when the phone does not let it through. */
+    fun showTest(kind: AlertKind): Boolean {
+        val group = ReminderKind.forCard(kind) ?: return false
+        val blocked = blockedKinds()
+        if (!isAllowed() || group in blocked || ReminderKind.CARDS in blocked) return false
+        renew(TEST, ReminderNotifications(context).test(group))
+        return true
+    }
+
+    /** Tells of [accounts] that have less in them than they should. False when the phone does not let it through. */
+    suspend fun showLowBalances(accounts: List<Wallet>): Boolean {
+        if (!isAllowed() || ReminderKind.LOW_BALANCE in blockedKinds()) return false
+        val notifications = ReminderNotifications(context)
+        if (isLocked()) {
+            renewShared(ALL_LOW, accounts.map { it.id }) { notifications.lockedLowBalance(it) }
+            return true
+        }
+        val names = loadNames()
+        for (account in accounts) {
+            val limit = account.lowBalance ?: continue
+            renew(LOW + account.id, notifications.lowBalance(account, names.money(account.balance, account.unit), names.money(limit, account.unit)))
+        }
+        return true
     }
 
     /** [entries] were added by themselves, each from its rule. */
@@ -116,15 +224,72 @@ class ReminderNotifier @Inject constructor(
 
     fun removeBill(ruleId: String) {
         manager.cancel(billTag(ruleId), ID)
-        // The one for all bills can not say any more whether it is still true
-        manager.cancel(ALL_BILLS, ID)
+        dropFromShared(ALL_BILLS) { it == ruleId }
     }
 
-    /** When the user hides all amounts: what is shown already was written before. The app itself shows what is due as well. */
-    fun removeAmounts() = manager.activeNotifications.filter { it.tag != EVENING }.forEach { manager.cancel(it.tag, it.id) }
+    fun removeCard(cardId: String) = removeCards { it == cardId }
 
-    /** When app lock is switched on, and when all data is deleted: nothing may be left that names something. */
+    /**
+     * Takes away what is shown about cards and about low balances, but for these: the other bills are paid by now, there is
+     * enough in the other accounts again, or both were cleared in the app.
+     */
+    fun keepOnly(cardIds: Set<String>, lowAccountIds: Set<String>) {
+        removeCards { it !in cardIds }
+        manager.activeNotifications.mapNotNull { it.tag }
+            .filter { it.startsWith(LOW) && it.removePrefix(LOW) !in lowAccountIds }
+            .forEach { manager.cancel(it, ID) }
+        dropFromShared(ALL_LOW) { it !in lowAccountIds }
+    }
+
+    private fun removeCards(isOver: (cardId: String) -> Boolean) {
+        val grouped = groupedCards()
+        manager.activeNotifications.mapNotNull { it.tag }
+            .filter { it.startsWith(CARD) && isOver(it.removePrefix(CARD)) }
+            .forEach { manager.cancel(it, ID) }
+        val rest = grouped.filterNot { isOver(it.tag.removePrefix(CARD)) }
+        if (rest.isEmpty()) {
+            manager.cancel(CARD_SUMMARY, ID)
+        } else if (rest.size < grouped.size) {
+            val group = shared(CARD_SUMMARY)?.let { groupOf(it.notification) } ?: ReminderKind.CARDS
+            postSummary(rest.map { it.title }, group, isNews = false, ReminderNotifications(context))
+        }
+        dropFromShared(ALL_CARDS) { isOver(PayCardRoute.fromId(it).cardId) }
+    }
+
+    /**
+     * When app lock is switched on, or the user hides all amounts: what is shown was written before that. Ones that name
+     * nothing take their place, without a sound, because nobody is told of a bill twice.
+     */
+    fun coverNames() {
+        val shown = manager.activeNotifications.filter { it.tag != EVENING && it.tag != TEST }
+        shown.forEach { manager.cancel(it.tag, it.id) }
+        if (!isAllowed()) return
+        val notifications = ReminderNotifications(context)
+        fun about(prefix: String, shared: String) = shown.filter { it.tag.orEmpty().startsWith(prefix) || it.tag == shared }
+        fun List<StatusBarNotification>.ids() = flatMap { ReminderNotifications.idsIn(it.notification) }.distinct()
+        fun cover(tag: String, notification: NotificationCompat.Builder) = post(tag, notification.setSilent(true))
+
+        val cards = about(CARD, ALL_CARDS)
+        if (cards.ids().isNotEmpty()) cover(ALL_CARDS, notifications.lockedCards(cards.ids(), groupOf(cards.first().notification)))
+        val bills = about(BILL, ALL_BILLS).ids()
+        if (bills.isNotEmpty()) cover(ALL_BILLS, notifications.lockedBills(bills))
+        if (about(DEBT, ALL_DEBTS).isNotEmpty()) cover(ALL_DEBTS, notifications.lockedDebts())
+        val low = about(LOW, ALL_LOW).ids()
+        if (low.isNotEmpty()) cover(ALL_LOW, notifications.lockedLowBalance(low))
+        if (shown.any { it.tag == ADDED }) cover(ADDED, notifications.lockedAdded())
+    }
+
+    /** When all data is deleted: nothing may be left that speaks of it. */
     fun removeAll() = manager.cancelAll()
+
+    /**
+     * Shows it like a new one. A notification that is still there from yesterday would only change its text, without a
+     * sound, because each makes one only once.
+     */
+    private fun renew(tag: String, notification: NotificationCompat.Builder) {
+        manager.cancel(tag, ID)
+        post(tag, notification)
+    }
 
     // Whoever calls it has asked isAllowed
     @SuppressLint("MissingPermission")
@@ -165,11 +330,17 @@ class ReminderNotifier @Inject constructor(
         const val ID = 1
         const val DEBT = "debt:"
         const val CARD = "card:"
+        const val LOW = "low:"
+        const val ALL_LOW = "low_balances"
         const val ALL_BILLS = "bills"
         const val ALL_DEBTS = "debts"
         const val ALL_CARDS = "cards"
         const val ADDED = "added"
         const val EVENING = "evening"
-        fun billTag(ruleId: String) = "bill:$ruleId"
+        const val TEST = "test"
+        const val CARD_GROUP = "cards"
+        const val CARD_SUMMARY = "cards_summary"
+        const val BILL = "bill:"
+        fun billTag(ruleId: String) = BILL + ruleId
     }
 }

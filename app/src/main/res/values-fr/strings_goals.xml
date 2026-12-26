@@ -84,8 +84,6 @@
     <string name="goal_submit">Ajouter l\'objectif</string>
     <string name="goal_name_label">Nom</string>
     <string name="goal_name_hint">Par exemple : Vacances</string>
-    <string name="goal_symbol_choose">Choisir une icône</string>
-    <string name="goal_symbol_own">Ou saisissez un emoji</string>
     <string name="goal_target_label">Montant à atteindre</string>
     <string name="goal_currency_locked">Non modifiable, car cet objectif contient des transferts.</string>
     <string name="goal_currency_no_rate">Cette devise n\'a pas de taux de change, l\'objectif n\'est donc pas inclus dans le total. Vous pouvez en définir un dans les Paramètres, sous « Devises ».</string>

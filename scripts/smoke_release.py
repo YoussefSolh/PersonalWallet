@@ -26,13 +26,18 @@ def main(apk):
         adb("logcat", "-c")
         start()
         tap("Start")
+        # The tour is offered once
+        tap("Later")
         # The first wallet, which the first start creates. The wallets are at the end of Home
         look_for("Cash", scroll=True)
         tap("Add wallet", scroll=True)
+        # The form comes after the kind
+        tap("Bank account")
         look_for("Wallet name")
         tap_field(0)
         type_text("Pocket")
-        tap("Add wallet")
+        # The title of the page has the same words, and the button is below the edge of a small screen
+        tap("Add wallet", scroll=True, button=True)
         # As it stands on Home. The form has the name as well, until the wallet is saved
         look_for("Pocket, Balance", scroll=True)
         print("Created a wallet. Restarting the app.")

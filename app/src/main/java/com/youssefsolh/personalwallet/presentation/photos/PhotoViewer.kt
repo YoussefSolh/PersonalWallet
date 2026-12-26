@@ -12,11 +12,6 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BrokenImage
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -40,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -130,15 +126,15 @@ fun PhotoViewerContent(
                     },
                     navigationIcon = {
                         IconButton(onClick = onClose) {
-                            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.action_close))
+                            Icon(painterResource(R.drawable.symbol_close), contentDescription = stringResource(R.string.action_close))
                         }
                     },
                     actions = {
                         IconButton(onClick = { actions.onShare(current) }, enabled = current.id !in damaged) {
-                            Icon(Icons.Default.Share, contentDescription = stringResource(R.string.photos_share))
+                            Icon(painterResource(R.drawable.symbol_share), contentDescription = stringResource(R.string.photos_share))
                         }
                         IconButton(onClick = { actions.onDelete(current) }) {
-                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.photos_delete))
+                            Icon(painterResource(R.drawable.symbol_delete), contentDescription = stringResource(R.string.photos_delete))
                         }
                     },
                     windowInsets = WindowInsets(0, 0, 0, 0)
@@ -205,7 +201,7 @@ private fun DamagedPhoto() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Icon(Icons.Default.BrokenImage, contentDescription = null, modifier = Modifier.size(56.dp))
+        Icon(painterResource(R.drawable.symbol_broken_image), contentDescription = null, modifier = Modifier.size(56.dp))
         Text(text = uiText(R.string.error_photo_damaged).asString(), textAlign = TextAlign.Center)
     }
 }

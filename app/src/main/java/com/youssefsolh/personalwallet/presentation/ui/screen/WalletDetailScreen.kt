@@ -8,14 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ReceiptLong
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.DoneAll
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.FileDownload
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -41,8 +33,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -51,9 +45,19 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.util.CsvFormat
+import com.youssefsolh.personalwallet.domain.model.AccountType
 import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.usecase.CardOverview
+import com.youssefsolh.personalwallet.domain.util.canHaveDebitCards
 import com.youssefsolh.personalwallet.domain.util.isCard
+import com.youssefsolh.personalwallet.domain.util.isLow
+import com.youssefsolh.personalwallet.presentation.accounts.AccountActions
+import com.youssefsolh.personalwallet.presentation.accounts.AccountDetails
+import com.youssefsolh.personalwallet.presentation.accounts.AccountPart
+import com.youssefsolh.personalwallet.presentation.accounts.AccountViewModel
+import com.youssefsolh.personalwallet.presentation.accounts.DebitCardRoute
+import com.youssefsolh.personalwallet.presentation.accounts.enterInterest
 import com.youssefsolh.personalwallet.presentation.cards.CardActions
 import com.youssefsolh.personalwallet.presentation.cards.CardPart
 import com.youssefsolh.personalwallet.presentation.cards.CardViewModel
@@ -104,18 +108,24 @@ fun WalletDetailScreen(
     onNavigateToDebts: () -> Unit = {},
     onPayCard: (cardId: String) -> Unit = {},
     onOpenRule: (ruleId: String) -> Unit = {},
+    /** On the page of a credit card: when its bills are mentioned. */
+    cardReminders: @Composable () -> Unit = {},
+    onOpen: (route: Any) -> Unit = {},
     viewModel: WalletDetailViewModel = hiltViewModel(),
     cardViewModel: CardViewModel = hiltViewModel(),
+    accountViewModel: AccountViewModel = hiltViewModel(),
     actionsViewModel: TransactionActionsViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val card by cardViewModel.card.collectAsStateWithLifecycle()
+    val account by accountViewModel.details.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     LaunchedEffect(walletId) { viewModel.loadWallet(walletId) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         viewModel.onShown()
         cardViewModel.onShown(walletId)
+        accountViewModel.onShown(walletId)
     }
     GoOnWhenSaved(state.walletDeleted, onNavigateBack)
 
@@ -155,16 +165,29 @@ fun WalletDetailScreen(
         onEditWallet = { onNavigateToEditWallet(walletId) },
         onCompare = { onNavigateToCompare(walletId) },
         card = card,
+        cardReminders = cardReminders,
         cardActions = CardActions(
             onPay = { onPayCard(walletId) },
             onEdit = { onNavigateToEditWallet(walletId) },
             onOpenPurchase = onOpenRule,
             onPayOff = cardViewModel::payOff
+        ),
+        account = account,
+        accountActions = AccountActions(
+            onEnterInterest = { onOpen(enterInterest(walletId, it)) },
+            onInterestIsThere = accountViewModel::onInterestIsThere,
+            onOpenCard = { onOpen(DebitCardRoute(cardId = it.id)) },
+            onAddCard = { onOpen(DebitCardRoute(walletId = walletId)) },
+            onIsDebitCard = { onOpen(DebitCardRoute(insteadOf = walletId)) }
         )
     )
 }
 
 private const val LONG_NAME = 12
+
+/** Before there were debit cards, some people had to make a wallet of theirs. */
+private val Wallet.mayBeDebitCard: Boolean
+    get() = kind == WalletKind.NORMAL && (accountType == null || accountType == AccountType.PREPAID_CARD || accountType == AccountType.OTHER)
 
 private enum class WalletDialog { NONE, EXPORT, DELETE_WALLET }
 
@@ -182,7 +205,10 @@ fun WalletDetailContent(
     onCompare: () -> Unit = {},
     /** How it stands when it is a credit card. */
     card: CardOverview? = null,
-    cardActions: CardActions = CardActions()
+    cardReminders: @Composable () -> Unit = {},
+    cardActions: CardActions = CardActions(),
+    account: AccountDetails = AccountDetails(),
+    accountActions: AccountActions = AccountActions()
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
@@ -216,12 +242,12 @@ fun WalletDetailContent(
                         SearchAndFilterButtons(state.list, controls, searchActions)
                         Box {
                             IconButton(onClick = { menuOpen = true }) {
-                                Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.action_more))
+                                Icon(painterResource(R.drawable.symbol_more_vert), contentDescription = stringResource(R.string.action_more))
                             }
                             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.wallet_menu_transfer)) },
-                                    leadingIcon = { Icon(Icons.Default.SwapHoriz, contentDescription = null) },
+                                    leadingIcon = { Icon(painterResource(R.drawable.symbol_swap_horiz), contentDescription = null) },
                                     onClick = {
                                         menuOpen = false
                                         onTransfer()
@@ -229,7 +255,7 @@ fun WalletDetailContent(
                                 )
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.compare_title)) },
-                                    leadingIcon = { Icon(Icons.Default.DoneAll, contentDescription = null) },
+                                    leadingIcon = { Icon(painterResource(R.drawable.symbol_done_all), contentDescription = null) },
                                     onClick = {
                                         menuOpen = false
                                         onCompare()
@@ -237,15 +263,35 @@ fun WalletDetailContent(
                                 )
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.wallet_menu_edit)) },
-                                    leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
+                                    leadingIcon = { Icon(painterResource(R.drawable.symbol_edit), contentDescription = null) },
                                     onClick = {
                                         menuOpen = false
                                         onEditWallet()
                                     }
                                 )
+                                if (wallet.canHaveDebitCards) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.debit_card_add)) },
+                                        leadingIcon = { Icon(painterResource(R.drawable.symbol_payment_card), contentDescription = null) },
+                                        onClick = {
+                                            menuOpen = false
+                                            accountActions.onAddCard()
+                                        }
+                                    )
+                                }
+                                if (wallet.mayBeDebitCard && account.cards.isEmpty()) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.debit_card_belongs)) },
+                                        leadingIcon = { Icon(painterResource(R.drawable.symbol_account_balance), contentDescription = null) },
+                                        onClick = {
+                                            menuOpen = false
+                                            accountActions.onIsDebitCard()
+                                        }
+                                    )
+                                }
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.wallet_menu_export)) },
-                                    leadingIcon = { Icon(Icons.Default.FileDownload, contentDescription = null) },
+                                    leadingIcon = { Icon(painterResource(R.drawable.symbol_download), contentDescription = null) },
                                     enabled = !state.isExporting,
                                     onClick = {
                                         menuOpen = false
@@ -254,7 +300,7 @@ fun WalletDetailContent(
                                 )
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.wallet_menu_delete)) },
-                                    leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null) },
+                                    leadingIcon = { Icon(painterResource(R.drawable.symbol_delete), contentDescription = null) },
                                     onClick = {
                                         menuOpen = false
                                         dialog = WalletDialog.DELETE_WALLET
@@ -289,9 +335,11 @@ fun WalletDetailContent(
                 SearchBar(state.list, controls, searchActions)
                 MoneyList(rememberListStateFor(state.list)) {
                     item(key = "balance") { if (card != null && wallet.isCard) CardPart(card, cardActions) else BalanceCard(wallet) }
+                    if (card != null && wallet.isCard) item(key = "reminders") { cardReminders() }
+                    if (!wallet.isCard) item(key = "account") { AccountPart(account, wallet.unit, accountActions) }
                     foundTransactions(state.list, searchActions, onOpen = openTransaction::open, showWallet = false) {
                         EmptyState(
-                            icon = Icons.AutoMirrored.Filled.ReceiptLong,
+                            icon = R.drawable.symbol_receipt_long,
                             title = stringResource(R.string.wallet_empty_title),
                             message = stringResource(R.string.wallet_empty_message)
                         )
@@ -374,6 +422,16 @@ private fun BalanceCard(wallet: Wallet) {
                 style = MaterialTheme.typography.headlineLarge
             )
             Text(text = wallet.currency, style = MaterialTheme.typography.bodyMedium)
+            wallet.lowBalance?.takeIf { wallet.isLow }?.let {
+                Text(
+                    text = stringResource(R.string.low_balance_note, formatMoney(it, wallet.unit)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center
+                )
+            }
+            if (!wallet.isEveryday) {
+                Text(text = stringResource(R.string.everyday_not), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+            }
             if (!wallet.isInTotal) {
                 Text(text = stringResource(R.string.wallet_not_in_total), style = MaterialTheme.typography.bodyMedium)
             }

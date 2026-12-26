@@ -23,6 +23,7 @@ import com.youssefsolh.personalwallet.data.repository.BackupRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.BudgetRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.CategoryRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.CurrencyRepositoryImpl
+import com.youssefsolh.personalwallet.data.repository.DebitCardRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.PersonDebtRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.RecurringTransactionRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.TagRepositoryImpl
@@ -34,8 +35,8 @@ import com.youssefsolh.personalwallet.domain.importing.GetImportSurroundingsUseC
 import com.youssefsolh.personalwallet.domain.importing.SaveImportUseCase
 import com.youssefsolh.personalwallet.domain.importing.UndoImportUseCase
 import com.youssefsolh.personalwallet.domain.left.ObserveLeftUseCase
-import com.youssefsolh.personalwallet.domain.repository.ExchangeRateSource
 import com.youssefsolh.personalwallet.domain.pdf.WritePdfReportUseCase
+import com.youssefsolh.personalwallet.domain.repository.ExchangeRateSource
 import com.youssefsolh.personalwallet.domain.usecase.AddCurrencyUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
@@ -46,6 +47,7 @@ import com.youssefsolh.personalwallet.domain.usecase.CheckBalancesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CompareBalanceUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CreateCategoryUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CreateWalletUseCase
+import com.youssefsolh.personalwallet.domain.usecase.DebitCardsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.DeleteBudgetUseCase
 import com.youssefsolh.personalwallet.domain.usecase.DeleteCategoryUseCase
 import com.youssefsolh.personalwallet.domain.usecase.DeleteCurrencyUseCase
@@ -58,8 +60,11 @@ import com.youssefsolh.personalwallet.domain.usecase.GetReportComparisonUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetReportUseCase
 import com.youssefsolh.personalwallet.domain.usecase.InstalmentsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ListTransactionsUseCase
+import com.youssefsolh.personalwallet.domain.usecase.ObserveAccountCardsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ObserveCardUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ObserveForecastUseCase
+import com.youssefsolh.personalwallet.domain.usecase.ObserveInterestUseCase
+import com.youssefsolh.personalwallet.domain.usecase.ObserveLowBalancesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.PersonDebtUseCase
 import com.youssefsolh.personalwallet.domain.usecase.RecentlyDeletedUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ReportAmounts
@@ -108,7 +113,7 @@ class AppWithoutScreens(private val folder: File, val name: String = "app") : Cl
 
     val userData = UserDataRepositoryImpl(
         database.walletDao(), database.transactionDao(), database.categoryDao(), database.currencyDao(), database.budgetDao(),
-        database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), database.ownerDao()
+        database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), database.debitCardDao(), database.ownerDao()
     )
     val owner = DataOwner(
         settings, File(folder, name).apply { mkdirs() }, FormerAccounts(context, settings, userData, database)
@@ -130,9 +135,10 @@ class AppWithoutScreens(private val folder: File, val name: String = "app") : Cl
     val lastImport = LastImportStoreImpl(settings, owner, FakeKeyVault())
     val backups = BackupRepositoryImpl(
         database.walletDao(), database.transactionDao(), database.categoryDao(), database.currencyDao(), database.budgetDao(),
-        database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), userData, mockk(), mockk(), owner,
+        database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), database.debitCardDao(), userData, mockk(), mockk(), owner,
         runner, preferences
     )
+    val debitCardRepository = DebitCardRepositoryImpl(database.debitCardDao(), owner)
     val maintenance = RoomDataMaintenance(database)
 
     val balances = WalletBalanceUpdater(wallets, currencies)
@@ -145,7 +151,7 @@ class AppWithoutScreens(private val folder: File, val name: String = "app") : Cl
 
     val createWallet = CreateWalletUseCase(wallets)
     val editWallet = EditWalletUseCase(wallets, transactions, addTransaction, runner)
-    val deleteWallet = DeleteWalletUseCase(wallets, transactions, runner)
+    val deleteWallet = DeleteWalletUseCase(wallets, transactions, debitCardRepository, runner)
     val goals = SavingsGoalUseCase(wallets, transactions, recurring, addTransaction, deleteWallet, balances, runner)
     val personDebts = PersonDebtUseCase(debts, transactions, wallets, addTransaction, deleteTransaction, undoDelete, runner)
 
@@ -168,9 +174,13 @@ class AppWithoutScreens(private val folder: File, val name: String = "app") : Cl
     val undoAddedBill = UndoAddedBillUseCase(answerBill, undoSaved, runner)
     val instalments = InstalmentsUseCase(recurring, transactions, addTransaction, deleteTransaction, runner)
     val observeCard = ObserveCardUseCase(wallets, transactions, recurring, categories)
+    val debitCards = DebitCardsUseCase(debitCardRepository, wallets, runner)
+    val observeInterest = ObserveInterestUseCase(wallets, transactions)
+    val observeLowBalances = ObserveLowBalancesUseCase(wallets)
 
     val periodSettings = FakePeriodSettings()
     val periods = GetPeriodsUseCase(periodSettings)
+    val observeAccountCards = ObserveAccountCardsUseCase(debitCards, transactions, periods)
     val reportAmounts = ReportAmounts(transactions, wallets, currencies)
     val report = GetReportUseCase(reportAmounts, categories)
     val saveBudget = SaveBudgetUseCase(budgets)
@@ -194,7 +204,7 @@ class AppWithoutScreens(private val folder: File, val name: String = "app") : Cl
     val exportWords = TranslatedExportWords(context)
     val exportRepository = ExportRepositoryImpl(database.exportDao(), database.attachmentDao(), owner)
     val exportEverything = ExportEverythingUseCase(
-        exportRepository, categories, currencies, budgets, recurring, debts, photos,
+        exportRepository, categories, currencies, budgets, recurring, debts, photos, debitCardRepository,
         runner
     )
 

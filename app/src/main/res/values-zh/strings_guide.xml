@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The guide: a tour that darkens the screen, points at one button and says what to do. It speaks like a friend
+         who sits next to you, to someone who has never used such an app. %1$s and %2$s are names of buttons and pages -->
+    <string name="guide_offer_title">欢迎</string>
+    <string name="guide_offer_text">要不要带你看一看？大约一分钟，你就能看到自己有多少钱、花了多少。随时可以停下来。</string>
+    <string name="guide_offer_yes">带我看看</string>
+    <string name="guide_offer_later">以后再说</string>
+    <!-- For screen readers, when the tour says something new -->
+    <string name="guide_pane">导览</string>
+    <string name="guide_step">第 %1$d 步，共 %2$d 步</string>
+    <string name="guide_next">下一步</string>
+    <string name="guide_not_now">暂时不用</string>
+    <string name="guide_done">完成</string>
+    <string name="guide_yes">好的</string>
+    <!-- When there is no room for the words and the button at once: takes the words away and shows the button they speak of -->
+    <string name="guide_show_place">告诉我在哪里</string>
+    <string name="guide_end">结束导览</string>
+    <!-- While the user is on another page than the tour -->
+    <string name="guide_waits">导览在等你。</string>
+    <string name="guide_go_on">继续</string>
+    <string name="guide_stop">结束导览</string>
+    <string name="guide_tap_here">点按这里。</string>
+
+    <!-- The first tour -->
+    <string name="guide_purse">你现在有多少现金？点按这里记下来。</string>
+    <string name="guide_purse_amount">输入金额。大概的数字就行，随时可以改。</string>
+    <string name="guide_purse_save">现在保存。从这里开始，应用会和你一起记账。</string>
+    <string name="guide_elsewhere">你在别的地方还有钱吗？例如银行账户、卡里，或者其他货币。点按这里添加。应用把每个放钱的地方都叫作钱包。</string>
+    <string name="guide_wallet_name">取一个你认得出的名称，例如银行的名字。</string>
+    <string name="guide_wallet_kind">它是什么样的地方？点按最合适的一项。</string>
+    <string name="guide_wallet_balance">输入金额。应用没有连接你的银行，只知道你在这里写下的内容。</string>
+    <!-- Only for a credit card -->
+    <string name="guide_card_days">账单在哪天生成，哪天到期？这两个日子都在你最近的账单上。应用需要它们才能及时提醒你。</string>
+    <string name="guide_wallet_currency">如果是其他货币，可以在这里更改。</string>
+    <string name="guide_wallet_save">保存后，它就会计入你的总额。</string>
+    <string name="guide_expense">你最近一次花钱买了什么？咖啡、车票，还是日用品？点按这里记下来。</string>
+    <string name="guide_expense_amount">花了多少？</string>
+    <string name="guide_expense_category">花在什么上了？点按最合适的一项。</string>
+    <string name="guide_expense_save">就这么简单。点按“%1$s”。</string>
+    <string name="guide_latest">这是你刚刚记下的。随时可以更正或删除。</string>
+    <string name="guide_total">这是你所有钱的总额。</string>
+    <string name="guide_remind">你记下的内容里，有些要在固定的日子付款。需要提前提醒你吗？</string>
+    <string name="guide_remind_kinds">这一页是关于提醒你什么，以及什么时候提醒。</string>
+    <!-- %1$s is the name of the manual -->
+    <string name="guide_manual">这样就可以开始了。以后有问题时，“%1$s”里有答案。它在设置里，就在这个按钮后面。</string>
+
+    <!-- The other tours, which start from the manual -->
+    <string name="guide_wallets_list">这里是你的所有钱包。每个都有自己的页面，显示收入和支出。</string>
+    <string name="guide_wallets_transfer">从取款机取现金时，钱只是换了个地方。为此，“%1$s”里顶部的标题处有“%2$s”，这样就不会算作支出。</string>
+    <string name="guide_reminders_open">提醒在设置里。点按这里。</string>
+    <string name="guide_cards_open">信用卡在这方面有单独的页面。点按这里。</string>
+    <string name="guide_cards_when">选择在到期日之前多久告诉你有账单。可以选择多个。</string>
+    <string name="guide_cards_how">这里是关于通知你的方式：只在应用中显示、静音、照常或紧急。</string>
+    <string name="guide_bell">所有需要你留意的事都在这个铃铛里，即使手机不显示通知也一样。</string>
+    <string name="guide_backup_open">你记下的一切只保存在此设备上。如果设备损坏或丢失，备份可以把它们找回来。从设置开始：点按这里。</string>
+    <string name="guide_backup_state">在这里一眼就能看出数据是否安全。</string>
+    <string name="guide_backup_folder">选择一个文件夹，应用会自动把备份保存到那里。</string>
+    <string name="guide_backup_drive">应用也可以把备份保存到你自己的 Google 云端硬盘。即使这台设备不在了，备份也还在。</string>
+    <string name="guide_backup_password">设置密码后，别人就无法读取你的备份。请把密码记在安全的地方，因为没有密码，你自己也打不开。</string>
+    <string name="guide_budget_open">预算是你给自己定的限额，例如外出吃饭的花费。点按这里添加一个。</string>
+    <string name="guide_budget_purpose">这个限额针对什么？选择一个分类，或者全部支出。</string>
+    <string name="guide_budget_amount">你最多想花多少？</string>
+    <string name="guide_budget_save">保存它。之后应用会显示还剩多少，不会有任何限制。</string>
+    <string name="guide_budget_list">在这里可以看到每个预算还剩多少。</string>
+    <string name="guide_entry_open">还有更快的记录方法。先点按这里。</string>
+    <!-- %1$s is an example of a sentence: coffee 3.50 yesterday cash -->
+    <string name="guide_entry_sentence">用这个按钮可以像说话一样写下来，例如“%1$s”。应用会替你填好表单。</string>
+    <string name="guide_entry_split">一张小票上既有食物又有肥皂？用“%1$s”写明各花了多少。</string>
+
+    <!-- Once on a page, for someone who sees it for the first time -->
+    <string name="guide_tip_reports">在这里可以看到钱花在了哪里。点按某个分类，看看里面有什么。记得越多，看到的就越多。</string>
+    <string name="guide_tip_planning">这一页着眼于以后：支出限额、会重复出现的账单，以及为某件事存下的钱。</string>
+    <string name="guide_tip_backup">你的数据只保存在此设备上。选好一次备份位置，剩下的交给应用。</string>
+
+    <!-- The manual. Its chapters have a title, a line about what is in them, and a few short steps -->
+    <string name="manual_title">使用手册</string>
+    <string name="manual_hint">各项功能的用法，以及告诉你点哪里的导览</string>
+    <string name="manual_search">在手册中搜索</string>
+    <string name="manual_nothing_found">没有找到。换个词，或者少输入几个词试试。</string>
+    <string name="manual_show_me">演示给我看</string>
+    <string name="manual_questions">常见问题</string>
+    <!-- The number in front of a step -->
+    <string name="manual_step_number">%1$d.</string>
+
+    <string name="manual_start_title">第一步</string>
+    <string name="manual_start_summary">怎样开始，对你有什么用</string>
+    <string name="manual_start_1">记下你有多少钱：现金、银行里的、卡里的。应用把每个这样的地方都叫作钱包。</string>
+    <string name="manual_start_2">每次花钱时，点按“%1$s”，输入金额，再点按花在什么上。只要几秒钟。</string>
+    <string name="manual_start_3">几天之后，“%1$s”会显示你还剩多少、本月花了多少，“%2$s”会显示花在了哪里。</string>
+
+    <string name="manual_entries_title">收入和支出</string>
+    <string name="manual_entries_summary">记录、修改和查找</string>
+    <string name="manual_entries_1">点按“%1$s”。表单顶部的标题写着这是支出。如果是收入或转账，点按标题更改。</string>
+    <string name="manual_entries_2">有金额和分类就够了。你还可以添加说明、其他日期、标签或小票照片。</string>
+    <string name="manual_entries_3">在列表中点按一笔交易，可以看到它的全部信息，也可以编辑、重复或删除它。</string>
+    <string name="manual_entries_4">误删了什么？30 天内都可以恢复：在“%1$s”的菜单中打开“%2$s”。</string>
+    <string name="manual_entries_5">每个分类都有图标和颜色，可以在“%1$s”的“%2$s”中更改。如果比起绘制的图标你更喜欢表情符号，可以在那里的“%3$s”中选择。</string>
+
+    <string name="manual_wallets_title">账户、卡和现金</string>
+    <string name="manual_wallets_summary">每个放钱的地方对应一个钱包</string>
+    <string name="manual_wallets_1">在首页，为每个放钱的地方点按一次“%1$s”：现金、银行账户、信用卡。</string>
+    <string name="manual_wallets_2">应用没有连接你的银行，只以你输入的内容为准。请不时与银行对账单核对，钱包菜单中的“%1$s”可以帮到你。</string>
+    <string name="manual_wallets_3">钱只是从你的一个钱包到另一个钱包，就是转账：在表单标题处选择“%1$s”。从取款机取现金也是转账。</string>
+    <string name="manual_wallets_4">信用卡页面会显示你欠多少、什么时候到期。已经还了？在那里点按“%1$s”，让应用知道。</string>
+
+    <string name="manual_currencies_title">货币</string>
+    <string name="manual_currencies_summary">多种货币，一个总额</string>
+    <string name="manual_currencies_1">每个钱包都有自己的货币，添加钱包时选择。</string>
+    <string name="manual_currencies_2">要把所有的钱加起来，应用需要汇率。在“%1$s”的“%2$s”中，你可以自己输入，也可以让应用从网上获取。</string>
+    <string name="manual_currencies_3">换钱时，在两个钱包之间记一笔转账，并输入你实际换到的金额。</string>
+
+    <string name="manual_planning_title">预算、账单和目标</string>
+    <string name="manual_planning_summary">早点知道接下来有什么</string>
+    <string name="manual_planning_1">预算是你给自己定的限额，可以针对一个分类，也可以针对全部支出。在“%1$s”中添加，随时能看到还剩多少。</string>
+    <string name="manual_planning_2">房租、工资、订阅：会重复出现的只需输入一次，应用会在当天添加，或者先询问你。</string>
+    <string name="manual_planning_3">想去度假或换新手机？添加一个储蓄目标，有余钱时就存一点。</string>
+    <string name="manual_planning_4">首页的“%1$s”显示扣除账单和预算后还能花多少。</string>
+
+    <string name="manual_reminders_title">提醒</string>
+    <string name="manual_reminders_summary">在账单到期之前得到通知</string>
+    <string name="manual_reminders_1">在“%1$s”中打开“%2$s”，选择要提醒你什么，以及什么时候提醒。</string>
+    <string name="manual_reminders_2">对于信用卡账单，你可以选择提前几天、多久提醒一次以及声音大小。每张卡都可以不同：在该卡的页面上点按“%1$s”。</string>
+    <string name="manual_reminders_3">之后手机会询问是否允许应用发送通知。如果你不想要，“%1$s”上的铃铛仍然会显示所有到期的款项；信用卡账单只还了一部分时，也会显示还剩多少。</string>
+    <string name="manual_reminders_4">Android 为了省电，提醒可能会比你选择的时间稍晚一些。</string>
+    <string name="manual_reminders_5">你可以为每个账户填写想保留的金额。余额低于它时，应用会静音通知你一次。</string>
+
+    <string name="manual_debts_title">借出和借入</string>
+    <string name="manual_debts_summary">谁欠谁，还剩多少</string>
+    <string name="manual_debts_1">借钱给朋友，或者向朋友借了钱？在“%1$s”的“%2$s”中记下来。</string>
+    <string name="manual_debts_2">还了一部分时，把它记为一笔还款。应用会显示还剩多少。</string>
+    <string name="manual_debts_3">每个人的页面上都有你们之间的全部往来，还有一份可以发送的摘要。</string>
+
+    <string name="manual_reports_title">报表</string>
+    <string name="manual_reports_summary">钱花在了哪里</string>
+    <string name="manual_reports_1">“%1$s”显示一周、一个月或一年的情况：收入多少，支出多少，花在什么上。</string>
+    <string name="manual_reports_2">点按某个分类，查看这个数字背后的交易。</string>
+    <string name="manual_reports_3">想找某一笔？在“%1$s”中可以搜索文字或金额，并按钱包、分类或时间筛选。</string>
+
+    <string name="manual_backup_title">备份和新手机</string>
+    <string name="manual_backup_summary">让数据不会丢失</string>
+    <string name="manual_backup_1">在“%1$s”中打开“%2$s”，选择备份位置：文件夹或你自己的 Google 云端硬盘。</string>
+    <string name="manual_backup_2">从那以后，应用会自动备份。在该页面顶部可以看到数据是否安全。</string>
+    <string name="manual_backup_3">在新手机上安装应用，并在第一个屏幕上选择你有备份。</string>
+
+    <string name="manual_privacy_title">隐私和应用锁</string>
+    <string name="manual_privacy_summary">谁能看到你的数字</string>
+    <string name="manual_privacy_1">有人在旁边看？点按“%1$s”上的眼睛图标，所有金额都会隐藏，直到你再次点按。</string>
+    <string name="manual_privacy_2">在“%1$s”中开启“%2$s”后，只有用你的指纹、面孔或手机 PIN 码才能打开应用。</string>
+
+    <!-- Questions that belong to the manual, like those in strings_help.xml. %1$s and %2$s are names of buttons -->
+    <string name="help_held_question">银行只让我取出一部分钱，该怎么记录？</string>
+    <string name="help_held_answer">为这笔钱单独建一个钱包，这样就不会和可以花的钱混在一起。如果在那里关闭“%1$s”，它仍在总额中，但不计入发薪日前可用的钱。如果取现金时拿到的比银行显示的少，可以使用“%2$s”：你来决定货币的名称和它实际值多少，再让钱包使用它。</string>
+</resources>

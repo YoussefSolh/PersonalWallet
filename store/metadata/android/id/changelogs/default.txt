@@ -1,1 +1,1 @@
-Ini versi pertama. Isinya: dompet dalam semua mata uang, pencatatan pengeluaran yang cepat, anggaran, tagihan dengan pengingat, utang, target tabungan, laporan, foto struk, dan cadangan di tempat yang Anda pilih.
+Baru: tentukan jenis tiap dompet, seperti rekening bank, tabungan, atau kartu kredit. Kartu debit yang terhubung ke rekening. Bunga tabungan. Pengingat tagihan kartu kredit, kapan dan bagaimana Anda mau. Lonceng di Beranda untuk semua yang perlu dilihat. Ikon baru. Panduan dan tur yang menunjukkan tempat mengetuk.

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- From Material Symbols by Google, Apache License 2.0. See scripts/import_symbols.py -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="960"
+    android:viewportHeight="960">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M40 760v-411q-18-11-29-29q-11-17-11-40q0-23 24-56q24-33 56-64q32 31 56 64q24 33 24 56q0 23-11 40q-11 18-29 29v171h80v-80q0-25 16-48q16-23 46-30q-11-17-16-37q-6-20-6-41q0-40 19-74q19-34 51-56l125-84q20-14 45-14q25 0 45 14l125 84q32 22 51 56q19 34 19 74q0 21-6 41q-5 20-16 37q30 7 46 30q16 23 16 48v80h80v-171q-18-11-29-29q-11-17-11-40q0-23 24-56q24-33 56-64q32 31 56 64q24 33 24 56q0 23-11 40q-11 18-29 29v411q0 33-24 56q-23 24-56 24h-280q-17 0-28-12q-12-11-12-28v-120q0-17-12-28q-11-12-28-12q-17 0-28 12q-12 11-12 28v120q0 17-12 28q-11 12-28 12h-280q-33 0-56-24q-24-23-24-56zM396 360h168q32 0 54-22q22-22 22-54q0-20-9-36q-9-17-25-28l-126-84l-126 84q-16 11-25 28q-9 16-9 36q0 32 22 54q22 22 54 22zM120 760h240v-80q0-50 35-85q35-35 85-35q50 0 85 35q35 35 35 85v80h240v-160h-80q-33 0-56-24q-24-23-24-56v-80h-400v80q0 33-24 56q-23 24-56 24h-80v160z" />
+</vector>
