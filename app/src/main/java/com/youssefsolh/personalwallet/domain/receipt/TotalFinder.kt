@@ -25,6 +25,7 @@ internal class TotalFinder(private val lines: List<ReceiptLine>, private val cur
         val first = named.indexOfFirst { (kind, amounts) -> (kind == LineKind.DUE || kind == LineKind.TOTAL) && amounts.lastOrNull()?.value == total }
         val receipt = Parts(
             total = total,
+            later = named.drop(first + 1).filter { it.kind == null }.mapNotNull { it.amounts.lastOrNull()?.value },
             things = named.take(first).filter { it.kind == null }.mapNotNull { it.amounts.lastOrNull()?.value },
             subtotals = all(LineKind.SUBTOTAL),
             taxes = all(LineKind.TAX),
@@ -69,6 +70,8 @@ internal class TotalFinder(private val lines: List<ReceiptLine>, private val cur
 
     private class Parts(
         val total: BigDecimal,
+        /** What comes after the total and has no name that is known. */
+        val later: List<BigDecimal>,
         val things: List<BigDecimal>,
         val subtotals: List<BigDecimal>,
         val taxes: List<BigDecimal>,
@@ -90,7 +93,9 @@ internal class TotalFinder(private val lines: List<ReceiptLine>, private val cur
             }
             // A sign in front of the number may have been read as a digit
             val isFarMore = things.size > 1 && total > things.sum() * TIMES_MORE
-            return isLess || taxes.any { it >= total } || isPaidWrong || isFarMore
+            // Then the real total may be the one whose name could not be read
+            val isMoreLater = later.any { it > total && !isChanged(it) }
+            return isLess || isMoreLater || taxes.any { it >= total } || isPaidWrong || isFarMore
         }
 
         fun addsUp(): Boolean {
@@ -104,7 +109,10 @@ internal class TotalFinder(private val lines: List<ReceiptLine>, private val cur
 
         /** Nothing given back proves nothing: then the same number is only there twice. */
         private val isPaid: Boolean
-            get() = cash.any { given -> change.any { back -> given.isSame(total + back) && back.signum() > 0 } }
+            get() = (cash + later).any(::isChanged)
+
+        /** Whether [given] is the cash that the change on the receipt goes with, also when its name could not be read. */
+        private fun isChanged(given: BigDecimal): Boolean = change.any { back -> back.signum() > 0 && given.isSame(total + back) }
 
         private fun BigDecimal.isSame(other: BigDecimal) = compareTo(other) == 0
     }

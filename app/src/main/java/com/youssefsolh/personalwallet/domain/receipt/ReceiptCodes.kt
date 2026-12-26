@@ -15,9 +15,13 @@ internal object ReceiptCodes {
 
     fun read(code: String, today: Long): ReadReceipt? {
         if (code.length > MAX_LENGTH) return null
-        val found = (readRussian(code) ?: readSpanish(code) ?: readSaudi(code)) ?: return null
+        val found = find(code) ?: return null
         return found.copy(day = found.day?.takeIf(ReceiptDayFinder(today)::isPossible))
     }
+
+    fun isKnown(code: String): Boolean = code.length <= MAX_LENGTH && find(code) != null
+
+    private fun find(code: String): ReadReceipt? = readRussian(code) ?: readSpanish(code) ?: readSaudi(code)
 
     /** "t=20261213T1807&s=1284.60&fn=...&i=...&fp=...&n=1". The last one says that it is a sale. */
     private fun readRussian(code: String): ReadReceipt? {

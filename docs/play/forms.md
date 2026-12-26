@@ -196,6 +196,7 @@ and *share* means to pass it on to somebody else. This is everything that leaves
 | Notes about crashes | The app sends nothing. It hands a text to the user's own mail app, and the user decides. Google exempts what a user starts and expects |
 | Exports, reports as PDF and backups in a folder | The same: the user starts it and chooses where |
 | Entries, photos, names of people | They stay on the phone |
+| What is on the photo of a receipt, or in its text | The app reads it on the phone with files that are part of it, without the internet, and keeps none of it |
 | A sentence that fills in the form, typed or spoken | It is read on the phone and not kept. The keyboard app hears the voice; this app has no permission for the microphone and gets text only |
 
 **The open word is "accesses".** When a user restores a backup, the app reads it. Two readings are possible:

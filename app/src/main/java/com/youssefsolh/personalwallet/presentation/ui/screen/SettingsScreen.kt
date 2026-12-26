@@ -51,6 +51,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.local.ThemeMode
+import com.youssefsolh.personalwallet.presentation.entry.ReceiptReadingRow
 import com.youssefsolh.personalwallet.presentation.guide.GuidePlace
 import com.youssefsolh.personalwallet.presentation.guide.GuideReady
 import com.youssefsolh.personalwallet.presentation.guide.GuideTarget
@@ -183,6 +184,7 @@ fun SettingsScreen(
         monthStart = {
             MonthStartSetting()
             LeftSetting(onOpen = onNavigateToLeft)
+            ReceiptReadingRow()
         },
         lookRows = {
             WallpaperColorsRow()

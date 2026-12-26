@@ -58,11 +58,11 @@ internal class ReceiptDayFinder(private val today: Long, private val mayBeMonthF
         private const val CENTURY = 2000
 
         private const val SPACE = " ?"
-        private val YEAR_FIRST = Regex("(?<![0-9.,/-])([0-9]{4})$SPACE[-/.\u5E74]$SPACE([0-9]{1,2})$SPACE[-/.\u6708]$SPACE([0-9]{1,2})(?![0-9])")
-        private val YEAR_LAST = Regex("(?<![0-9.,/-])([0-9]{1,2})$SPACE([-/.])$SPACE([0-9]{1,2})$SPACE\\2$SPACE([0-9]{4}|[0-9]{2})(?![0-9]|[./-][0-9])")
+        private val YEAR_FIRST = Regex("(?<![0-9.,/?-])([0-9]{4})$SPACE[-/.\u5E74]$SPACE([0-9]{1,2})$SPACE[-/.\u6708]$SPACE([0-9]{1,2})(?![0-9?])")
+        private val YEAR_LAST = Regex("(?<![0-9.,/?-])([0-9]{1,2})$SPACE([-/.])$SPACE([0-9]{1,2})$SPACE\\2$SPACE([0-9]{4}|[0-9]{2})(?![0-9?]|[./-][0-9])")
         private const val NAME = "([\\p{L}\\p{M}]{3,12})"
-        private val DAY_AND_NAME = Regex("(?<![0-9])([0-9]{1,2})(?:st|nd|rd|th)?[ .-]{1,3}(?:de |of )?$NAME[ .,-]{1,3}(?:de )?([0-9]{4})(?![0-9])")
-        private val NAME_AND_DAY = Regex("(?<![\\p{L}\\p{M}])$NAME[ .]{1,2}([0-9]{1,2})(?:st|nd|rd|th)?,? {1,2}([0-9]{4})(?![0-9])")
+        private val DAY_AND_NAME = Regex("(?<![0-9?])([0-9]{1,2})(?:st|nd|rd|th)?[ .-]{1,3}(?:de |of )?$NAME[ .,-]{1,3}(?:de )?([0-9]{4})(?![0-9?])")
+        private val NAME_AND_DAY = Regex("(?<![\\p{L}\\p{M}])$NAME[ .]{1,2}([0-9]{1,2})(?:st|nd|rd|th)?,? {1,2}([0-9]{4})(?![0-9?])")
 
         /** The names of all languages. One that stands for two months is left out. */
         private val months: Map<String, Int> by lazy {

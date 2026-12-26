@@ -30,7 +30,7 @@ explains what the app does with your data.
   for your name, your photo or anything else about you.
 - **App settings**, in a file of the app next to the database, which other apps can't open: theme, wallpaper colors,
   icons, language, the day your month starts on, the pay day you chose, app lock on or off, amounts hidden or not, whether the look at the
-  next twelve months counts everyday spending, automatic backup choices, daily exchange rates on or off, when rates, backups and restores last
+  next twelve months counts everyday spending, whether photos of receipts are read, automatic backup choices, daily exchange rates on or off, when rates, backups and restores last
   happened, and a random id for this installation. If you choose a folder for backups: its
   address and its name. About the backups in each place: the name of the newest and a checksum
   of what is in it, to notice when something has changed, how many photos still have to be
@@ -167,8 +167,8 @@ app gets the text only. It never hears your voice and has no permission for the 
 
 ## What a receipt says
 
-When you add a photo to an expense, the app looks for a QR code on it, because some countries want the total and the
-time in it. You can also share the text of a receipt with the app from another one, or paste it. The app looks for
+When you add a photo to an expense, the app looks for the total and the day on it: in a QR code, because some countries
+want them there, and in what is printed. You can turn that off in the settings. You can also share the text of a receipt with the app from another one, or paste it. The app looks for
 the total and the day in it. All of this happens on your device. The text is not kept, no address in a code is
 opened, and nothing is sent anywhere. Nothing is saved before you save the form. If you use another app to
 get the text out of a picture, that app works under its own privacy policy, and may use the internet for it.

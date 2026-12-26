@@ -8,7 +8,7 @@ import java.math.BigDecimal
 import java.text.Normalizer
 
 /** What a line of a receipt is about. The first one whose words are in it names the line, so the order counts. */
-internal enum class LineKind { SUBTOTAL, TAX, CHANGE, DISCOUNT, COUNT, TIP, CASH, CARD, DUE, TOTAL }
+internal enum class LineKind { SUBTOTAL, TAX, CHANGE, DISCOUNT, COUNT, TIP, DUE, CASH, CARD, TOTAL }
 
 /** An amount on a line. */
 internal data class LineAmount(
@@ -170,11 +170,12 @@ internal class ReceiptLines(private val decimals: Int) {
 
         private const val SEPARATORS = ".,'\u2019"
         private const val MINUS = "-\u2212\u2013"
-        private val PART_OF_CODE = setOf('/', '_')
+        /** "?" stands for a digit that could not be read for sure. */
+        private val PART_OF_CODE = setOf('/', '_', '?')
 
         /** "**** 1234": the end of a card number. "***45.90" is an amount with nothing left out. */
         private val HIDDEN_NUMBER = Regex("[*xX\u2022]{3,}[ -]?[0-9]{2,}(?![0-9.,])")
-        private val DATE_OR_TIME = Regex("[0-9]{1,4} ?[-/.\u5E74] ?[0-9]{1,2} ?[-/.\u6708] ?[0-9]{1,4}(?![0-9.,])\u65E5?|[0-9]{1,2}:[0-9]{2}(?::[0-9]{2})?")
+        private val DATE_OR_TIME = Regex("[0-9]{1,4} ?[-/.\u5E74] ?[0-9]{1,2} ?[-/.\u6708] ?[0-9]{1,4}(?![0-9.,])\u65E5?(?: {1,3}[0-2]?[0-9][.][0-5][0-9](?![0-9.,]))?|[0-9]{1,2}:[0-9]{2}(?::[0-9]{2})?")
         private val PERCENT = Regex("[0-9]{1,3}(?:[.,][0-9]{1,3})? ?[%\u066A]|[%\u066A] ?[0-9]{1,3}(?:[.,][0-9]{1,3})?")
         private val SIGNS_BEFORE_NUMBER = Regex("[=#+] ?(?=[0-9])")
         private val CODE = Regex("(?<![A-Za-z])[A-Z]{3}(?= ?-?[0-9])|(?<=[0-9]) ?[A-Z]{3}(?![A-Za-z])")
@@ -232,19 +233,23 @@ private object CurrencySigns {
 internal object ReceiptVocabulary {
 
     private class Words(entries: List<String>) {
-        val phrases: Map<String, List<List<String>>> = entries.filterNot(::isChinese).map(::wordsOf).filter { it.isNotEmpty() }.distinct().groupBy { it.first() }
+        private val all = entries.filterNot(::isChinese).map(::wordsOf).distinct()
+        val single: Set<String> = all.filter { it.size == 1 }.map { it[0] }.toSet()
+        val phrases: List<List<String>> = all.filter { it.size > 1 }
         val chinese: List<String> = entries.filter(::isChinese).map { it.toKey() }
 
         /** Long single words are also known with one wrong letter, as they come out of a picture. */
-        val long: List<String> = phrases.values.flatten().filter { it.size == 1 && it[0].length >= LONG }.map { it[0] }
+        val long: List<String> = single.filter { it.length >= LONG }
 
         fun isIn(line: Line): Boolean =
             chinese.any { it in line.withoutSpaces } ||
-                line.words.indices.any { place -> phrases[line.words[place]]?.any { it.fits(line.words, place) } == true } ||
+                line.words.any { it in single } ||
+                line.words.size > 1 && phrases.any { phrase -> line.words.indices.any { phrase.fits(line.words, it) } } ||
                 line.words.any { word -> word.length >= LONG && word !in NOT_ALIKE && long.any { isAlike(it, word) } }
 
-        private fun List<String>.fits(words: List<String>, place: Int) =
-            place + size <= words.size && indices.all { this[it] == words[place + it] }
+        /** In a phrase one word tells about the other, so a wrong letter in a long one does no harm. */
+        private fun List<String>.fits(words: List<String>, place: Int) = place + size <= words.size &&
+            indices.all { this[it] == words[place + it] || this[it].length >= LONG && isAlike(this[it], words[place + it]) }
     }
 
     private class Line(text: String) {
@@ -285,7 +290,8 @@ internal object ReceiptVocabulary {
 
     /** The words of a text, by which they are compared. The points in "T.T.C." do not cut it. */
     fun wordsOf(text: String): List<String> {
-        val key = text.toKey()
+        // Persian has letters of its own for two Arabic ones, and a reader of pictures can't tell them apart
+        val key = text.replace('\u06CC', '\u064A').replace('\u06A9', '\u0643').toKey()
         val words = mutableListOf<String>()
         val word = StringBuilder()
         key.forEachIndexed { place, char ->

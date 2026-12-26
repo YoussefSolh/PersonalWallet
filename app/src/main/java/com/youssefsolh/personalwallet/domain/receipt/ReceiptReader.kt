@@ -25,7 +25,8 @@ class ReceiptReader {
     fun readPicture(contents: PictureContents, context: ReceiptContext): ReadReceipt {
         val codes = contents.codes.mapNotNull { ReceiptCodes.read(it, context.today) }.distinct()
         return when (codes.size) {
-            0 -> readText(contents.text, context)
+            // Letters read off a photo can be wrong, so only an amount that others add up to is good enough
+            0 -> readText(contents.text, context).let { if (it.isProven) it else it.copy(amount = null) }
             1 -> codes.single()
             // Two receipts in one picture
             else -> ReadReceipt(currency = context.currency)
@@ -41,6 +42,9 @@ class ReceiptReader {
 
         /** Where many people write the month before the day. */
         private val MONTH_FIRST = setOf("USD", "CAD", "PHP")
+
+        /** Whether a code says what was paid. */
+        fun isReceiptCode(code: String): Boolean = ReceiptCodes.isKnown(code)
 
         /** Whether a text that was pasted is a receipt. */
         fun isReceipt(text: String): Boolean =

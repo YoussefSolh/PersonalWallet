@@ -13,6 +13,7 @@ import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionUiSta
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddTransactionViewModel
 import com.youssefsolh.personalwallet.testutil.FakeDebitCards
 import com.youssefsolh.personalwallet.testutil.finish
+import com.youssefsolh.personalwallet.testutil.noSharing
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -52,6 +53,7 @@ class ReceiptFormTest {
         findDescriptionsUseCase = mockk { coEvery { this@mockk(any(), any(), any()) } returns emptyList() },
         currencyRepository = mockk { every { getAllCurrencies() } returns flowOf(emptyList()) },
         savedEntries = SavedEntries(),
+        sharedExpense = noSharing(),
         instalmentsUseCase = mockk(),
         debitCardRepository = FakeDebitCards()
     )

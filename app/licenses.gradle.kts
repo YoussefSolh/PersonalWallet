@@ -27,7 +27,8 @@ import javax.xml.parsers.DocumentBuilderFactory
  *    contains now and describe that under "inside". The "sign" is something that is only in the
  *    library when the described software is: the path of a class, or words in its native code.
  *
- * What lies in this project itself and was made by others, such as the icons, stands under "copied".
+ * What lies in this project itself and was made by others, such as the icons, stands under "copied",
+ * with "onlyWith" if a switch in gradle.properties decides whether it is in the app.
  */
 
 /** What the build file of a library says. */
@@ -172,6 +173,10 @@ abstract class ListOpenSource : DefaultTask() {
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val licenseOfTheApp: RegularFileProperty
 
+    /** What gradle.properties has turned on. Something copied can be in the app only with one of these. */
+    @get:Input
+    abstract val features: ListProperty<String>
+
     @get:OutputDirectory
     abstract val output: DirectoryProperty
 
@@ -246,7 +251,7 @@ abstract class ListOpenSource : DefaultTask() {
             }
         }
 
-        (config.getValue("copied") as List<*>).forEach { item ->
+        (config.getValue("copied") as List<*>).filter { (it as Map<*, *>)["onlyWith"] in listOf(null) + features.get() }.forEach { item ->
             fun value(key: String) = (item as Map<*, *>)[key] as String
             entries += mapOf(
                 "name" to value("name"),
@@ -308,6 +313,7 @@ listOf("Debug", "Release").forEach { variant ->
         files = released.map { libraries -> libraries.values.map { file -> layout.projectDirectory.file(file.path) } }
         buildFiles = released.map { buildFilesOf(it.keys.toList()) }
         known = layout.projectDirectory.dir("licenses")
+        features = listOf("readsPrintedReceipts").filter { providers.gradleProperty("app.$it").orNull.toBoolean() }
         licenseOfTheApp = rootProject.layout.projectDirectory.file("LICENSE")
     }
 }

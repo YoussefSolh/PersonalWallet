@@ -85,6 +85,13 @@
       "source": "github.com/google/material-design-icons",
       "license": "Apache License 2.0",
       "notice": "Copyright Google LLC. The icons in the app. scripts/import_symbols.py has put their files into another, shorter form."
+    },
+    {
+      "name": "Tesseract, networks for reading lines (tessdata_fast 4.1.0)",
+      "source": "github.com/tesseract-ocr/tessdata_fast",
+      "license": "Apache License 2.0",
+      "notice": "Made by the developers of Tesseract. The networks for French and for Arabic script. scripts/make_receipt_networks.py has taken them out of the original files, without the dictionaries.",
+      "onlyWith": "readsPrintedReceipts"
     }
   ]
 }

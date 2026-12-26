@@ -65,6 +65,8 @@ class ReceiptCodesTest {
         val reader = ReceiptReader()
         assertThat(reader.readPicture(PictureContents(listOf("https://example.com", code), "TOTAL 13.00"), context).amount).isEqualTo(BigDecimal("12.00"))
         assertThat(reader.readPicture(PictureContents(listOf(code, code.replace("12.00", "15.00")), "TOTAL 13.00"), context).isEmpty).isTrue()
-        assertThat(reader.readPicture(PictureContents(listOf("https://example.com"), "TOTAL 13.00"), context).amount).isEqualTo(BigDecimal("13.00"))
+        assertThat(reader.readPicture(PictureContents(listOf("https://example.com"), "Tea 6.00\nPie 7.00\nTOTAL 13.00"), context).amount).isEqualTo(BigDecimal("13.00"))
+        // Read off a photo and not proven by anything, it may be wrong
+        assertThat(reader.readPicture(PictureContents(text = "TOTAL 13.00"), context).amount).isNull()
     }
 }

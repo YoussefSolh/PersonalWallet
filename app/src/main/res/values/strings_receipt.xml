@@ -11,6 +11,10 @@
     <!-- The name of the app in the list of other apps to share a text with -->
     <string name="receipt_share_target">Expense from a receipt</string>
 
+    <!-- A switch in Settings -->
+    <string name="receipt_reading_title">Read receipts</string>
+    <string name="receipt_reading_hint">When you add a photo to an expense, the app looks for the amount and the date on it. This happens on your phone and needs no internet.</string>
+
     <string name="privacy_receipt_title">Text and codes on receipts</string>
-    <string name="privacy_receipt_text">The app looks for the amount and the day in the QR code on a photo that you add to an expense, and in the text of a receipt that you share or paste. It does so on this device. It does not keep the text, opens no address from a code and sends nothing anywhere.</string>
+    <string name="privacy_receipt_text">The app looks for the amount and the day on a photo that you add to an expense, and in the text of a receipt that you share or paste. It does so on this device. It does not keep the text, opens no address from a code and sends nothing anywhere.</string>
 </resources>

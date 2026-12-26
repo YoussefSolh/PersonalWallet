@@ -6,6 +6,9 @@
     <string name="receipt_nothing_found">收据上没有足够清楚的内容。请自行填写。</string>
     <string name="receipt_share_target">从收据添加支出</string>
 
+    <string name="receipt_reading_title">读取收据</string>
+    <string name="receipt_reading_hint">当您为支出添加照片时，应用会在照片中查找金额和日期。这在您的手机上进行，不需要联网。</string>
+
     <string name="privacy_receipt_title">收据上的文字和二维码</string>
-    <string name="privacy_receipt_text">应用会在您添加到支出的照片的二维码中，以及您分享或粘贴的收据文字中查找金额和日期。这在本设备上进行。应用不保存这些文字，不打开二维码中的任何网址，也不向任何地方发送内容。</string>
+    <string name="privacy_receipt_text">应用会在您添加到支出的照片中，以及您分享或粘贴的收据文字中查找金额和日期。这在本设备上进行。应用不保存这些文字，不打开二维码中的任何网址，也不向任何地方发送内容。</string>
 </resources>

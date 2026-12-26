@@ -1,8 +1,10 @@
 package com.youssefsolh.personalwallet.di
 
+import com.youssefsolh.personalwallet.data.local.ReceiptReadingStore
 import com.youssefsolh.personalwallet.data.photos.PhotoFilesImpl
-import com.youssefsolh.personalwallet.data.photos.QrPictureReader
+import com.youssefsolh.personalwallet.data.receipts.ReceiptPictureReader
 import com.youssefsolh.personalwallet.domain.receipt.PictureReader
+import com.youssefsolh.personalwallet.domain.receipt.ReceiptReading
 import com.youssefsolh.personalwallet.data.repository.AttachmentRepositoryImpl
 import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.PhotoFiles
@@ -22,5 +24,8 @@ abstract class PhotoModule {
     abstract fun bindPhotoFiles(impl: PhotoFilesImpl): PhotoFiles
 
     @Binds
-    abstract fun bindPictureReader(impl: QrPictureReader): PictureReader
+    abstract fun bindPictureReader(impl: ReceiptPictureReader): PictureReader
+
+    @Binds
+    abstract fun bindReceiptReading(impl: ReceiptReadingStore): ReceiptReading
 }
