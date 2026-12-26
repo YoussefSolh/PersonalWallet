@@ -38,34 +38,34 @@
     <string name="guide_expense_amount">Сколько это стоило?</string>
     <string name="guide_expense_category">На что ушли деньги? Нажмите то, что подходит лучше всего.</string>
     <string name="guide_expense_save">Вот и всё. Нажмите «%1$s».</string>
-    <string name="guide_latest">Это ваша последняя запись. Нажмите на неё, когда захотите изменить или удалить.</string>
+    <string name="guide_latest">Это ваша последняя запись. Её можно исправить или удалить в любой момент.</string>
     <string name="guide_total">Это все ваши деньги вместе.</string>
     <string name="guide_remind">Кое-что из записанного нужно оплатить к определённому дню. Напоминать вам заранее?</string>
-    <string name="guide_remind_kinds">Здесь вы выбираете, о чём напоминать и когда.</string>
+    <string name="guide_remind_kinds">Эта страница о том, о чём и когда вам напоминать.</string>
     <!-- %1$s is the name of the manual -->
-    <string name="guide_manual">Для начала это всё. Если позже появится вопрос, откройте здесь настройки и найдите «%1$s».</string>
+    <string name="guide_manual">Для начала это всё. Если позже появится вопрос, ответ есть в разделе «%1$s». Он находится в настройках, за этой кнопкой.</string>
 
     <!-- The other tours, which start from the manual -->
-    <string name="guide_wallets_list">Здесь все ваши кошельки. Нажмите на любой, чтобы увидеть, что пришло и что ушло.</string>
-    <string name="guide_wallets_transfer">Когда вы снимаете наличные в банкомате, деньги просто переходят из одного места в другое. Нажмите «%1$s» и выберите вверху «%2$s», чтобы это не считалось расходом.</string>
+    <string name="guide_wallets_list">Здесь все ваши кошельки. У каждого есть страница, где видно, что пришло и что ушло.</string>
+    <string name="guide_wallets_transfer">Когда вы снимаете наличные в банкомате, деньги просто переходят из одного места в другое. Для этого за кнопкой «%1$s» есть «%2$s», в заголовке вверху. Тогда это не считается расходом.</string>
     <string name="guide_reminders_open">Напоминания находятся в настройках. Нажмите здесь.</string>
     <string name="guide_cards_open">Для кредитных карт есть отдельная страница. Нажмите здесь.</string>
     <string name="guide_cards_when">Выберите, за сколько дней до срока сообщать о выписке. Можно выбрать несколько вариантов.</string>
-    <string name="guide_cards_how">А здесь выберите как: только в приложении, без звука, как обычно или срочно.</string>
+    <string name="guide_cards_how">А это о том, как вам сообщать: только в приложении, без звука, как обычно или срочно.</string>
     <string name="guide_bell">Всё, на что стоит взглянуть, находится за этим колокольчиком, даже если телефон не показывает уведомлений.</string>
     <string name="guide_backup_open">Всё, что вы записываете, есть только на этом устройстве. Резервная копия вернёт данные, если оно сломается или потеряется. Начать можно в настройках: нажмите здесь.</string>
     <string name="guide_backup_state">Здесь сразу видно, в безопасности ли ваши данные.</string>
     <string name="guide_backup_folder">Выберите папку, и приложение само будет сохранять туда копии.</string>
-    <string name="guide_backup_drive">Или пусть оно сохраняет копии на ваш Google Диск. Они уцелеют, даже если этого устройства больше не будет.</string>
+    <string name="guide_backup_drive">Приложение может сохранять копии и на ваш Google Диск. Они уцелеют, даже если этого устройства больше не будет.</string>
     <string name="guide_backup_password">С паролем никто другой не прочтёт ваши копии. Запишите его в надёжном месте: без него их не откроете и вы.</string>
     <string name="guide_budget_open">Бюджет — это лимит, который вы ставите себе сами, например на кафе. Нажмите здесь, чтобы добавить его.</string>
     <string name="guide_budget_purpose">Для чего этот лимит? Выберите одну категорию или все расходы.</string>
     <string name="guide_budget_amount">Сколько вы хотите тратить самое большее?</string>
     <string name="guide_budget_save">Сохраните. Потом приложение покажет, сколько осталось. Оно никогда ничего не блокирует.</string>
-    <string name="guide_budget_list">Здесь видно, сколько осталось от каждого бюджета. Нажмите на любой, чтобы увидеть, на что ушли деньги.</string>
+    <string name="guide_budget_list">Здесь видно, сколько осталось от каждого бюджета.</string>
     <string name="guide_entry_open">Записывать можно и быстрее. Сначала нажмите здесь.</string>
     <!-- %1$s is an example of a sentence: coffee 3.50 yesterday cash -->
-    <string name="guide_entry_sentence">Нажмите здесь, чтобы написать так, как вы говорите, например «%1$s». Приложение само заполнит форму.</string>
+    <string name="guide_entry_sentence">С этой кнопкой можно писать так, как вы говорите, например «%1$s». Приложение само заполнит форму.</string>
     <string name="guide_entry_split">Еда и мыло в одном чеке? Нажмите «%1$s» и укажите, сколько на что ушло.</string>
 
     <!-- Once on a page, for someone who sees it for the first time -->

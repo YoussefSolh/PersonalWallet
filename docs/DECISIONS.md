@@ -144,6 +144,8 @@ fine, but it should be made on purpose.
   "Interest" in this account, from a week before its day until a week before the next one; and "Already entered". Home, the
   notifications and the page of the account all go by the same day, and undoing takes it back. Only the last time is offered:
   somebody who was away for months corrects the balance.
+- **Deleting such an entry later does not bring the question back**, only "Undo" right after it was entered does. Whoever
+  deletes it a week later knows of the interest, and can enter it without being asked.
 
 ## Credit cards and instalments
 
@@ -393,7 +395,12 @@ fine, but it should be made on purpose.
 - **While the tour asks for one thing, nothing else can be reached**, neither by touch nor by a screen reader.
 - **The question about reminders** is only asked of someone who has a card or a bill, and only opens the
   page. Android's question for the permission, which comes with the first due day, waits until the tour is over,
-  and does not come at all for whoever has just said no.
+  also when the app was closed meanwhile, and does not come at all for whoever has just said no. It counts as asked
+  only when Android was really asked or the user has said no.
+- **What the tour only explains does not ask for a tap**, because nothing but the button of the step reacts. Where the words
+  say that something can be changed, it can be.
+- **A step is left out only when its page has its data** and still does not have what the step speaks of. A slow phone
+  loses no step, and while it loads nothing dark lies over the page.
 - **"Next" is there only when the form could be saved without more.** If it can't be saved all the same, the tour
   steps aside, so that every field can be reached, and goes on when the form is closed.
 - **The manual** has the questions that were on the help page, each in one chapter. Its texts take the names

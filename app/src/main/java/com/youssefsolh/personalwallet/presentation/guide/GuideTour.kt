@@ -42,6 +42,8 @@ enum class GuidePlace(
     val tab: TopLevelTab? = null,
     /** Something can be entered there. It is not left without the question the form itself asks. */
     val isForm: Boolean = false,
+    /** The button that saves a form. */
+    val save: GuideTarget? = null,
     val isAt: (NavDestination) -> Boolean
 ) {
     HOME(HomeRoute, tab = TopLevelTab.HOME, isAt = { it.hasRoute<HomeRoute>() }),
@@ -50,13 +52,13 @@ enum class GuidePlace(
     REMINDERS(RemindersRoute, isAt = { it.hasRoute<RemindersRoute>() }),
     CARD_PLAN(CardPlanRoute(), isAt = { it.hasRoute<CardPlanRoute>() }),
     BACKUP(BackupRoute, isAt = { it.hasRoute<BackupRoute>() }),
-    ENTRY(AddTransactionRoute(), isForm = true, isAt = { it.hasRoute<AddTransactionRoute>() }),
-    NEW_WALLET(AddWalletRoute, isForm = true, isAt = { it.hasRoute<AddWalletRoute>() }),
-    WALLET(null, isForm = true, isAt = { it.hasRoute<EditWalletRoute>() }),
+    ENTRY(AddTransactionRoute(), isForm = true, save = GuideTarget.SAVE_ENTRY, isAt = { it.hasRoute<AddTransactionRoute>() }),
+    NEW_WALLET(AddWalletRoute, isForm = true, save = GuideTarget.SAVE_WALLET, isAt = { it.hasRoute<AddWalletRoute>() }),
+    WALLET(null, isForm = true, save = GuideTarget.SAVE_WALLET, isAt = { it.hasRoute<EditWalletRoute>() }),
 
     /** Whoever says that the new wallet is a debit card gets here. */
-    DEBIT_CARD(null, isForm = true, isAt = { it.hasRoute<DebitCardRoute>() }),
-    BUDGET(EditBudgetRoute(), isForm = true, isAt = { it.hasRoute<EditBudgetRoute>() });
+    DEBIT_CARD(null, isForm = true, save = GuideTarget.SAVE_WALLET, isAt = { it.hasRoute<DebitCardRoute>() }),
+    BUDGET(EditBudgetRoute(), isForm = true, save = GuideTarget.SAVE_BUDGET, isAt = { it.hasRoute<EditBudgetRoute>() });
 
     companion object {
         fun of(destination: NavDestination): GuidePlace? = entries.firstOrNull { it.isAt(destination) }
@@ -77,8 +79,11 @@ enum class GuideAction {
     /** Tap it, which saves the form and closes it. The tour never does that. */
     SAVE,
 
-    /** Only read what it is. */
+    /** Only read what it is. The words may not ask for a tap: nothing happens there while the tour speaks of it. */
     LOOK,
+
+    /** Change it, or leave it as it is. The tour goes on with "Next". */
+    TRY,
 
     /** A question of the tour itself, with nothing on the screen to point at. Yes leads to the next page. */
     ASK
@@ -118,7 +123,7 @@ private val ELSEWHERE = GuideStep(
     GuideMove(GuidePlace.NEW_WALLET, GuideTarget.WALLET_NAME, GuideAction.FILL, R.string.guide_wallet_name, isNeeded = true),
     GuideMove(GuidePlace.NEW_WALLET, GuideTarget.WALLET_BALANCE, GuideAction.FILL, R.string.guide_wallet_balance),
     GuideMove(GuidePlace.NEW_WALLET, GuideTarget.CARD_DAYS, GuideAction.FILL, R.string.guide_card_days),
-    GuideMove(GuidePlace.NEW_WALLET, GuideTarget.WALLET_CURRENCY, GuideAction.LOOK, R.string.guide_wallet_currency),
+    GuideMove(GuidePlace.NEW_WALLET, GuideTarget.WALLET_CURRENCY, GuideAction.TRY, R.string.guide_wallet_currency),
     GuideMove(GuidePlace.NEW_WALLET, GuideTarget.SAVE_WALLET, GuideAction.SAVE, R.string.guide_wallet_save)
 )
 
@@ -173,7 +178,7 @@ enum class GuideTour(val steps: List<GuideStep>) {
             ),
             GuideStep(
                 GuideMove(GuidePlace.REMINDERS, GuideTarget.CARD_REMINDERS, GuideAction.OPEN, R.string.guide_cards_open),
-                GuideMove(GuidePlace.CARD_PLAN, GuideTarget.PLAN_WHEN, GuideAction.LOOK, R.string.guide_cards_when),
+                GuideMove(GuidePlace.CARD_PLAN, GuideTarget.PLAN_WHEN, GuideAction.TRY, R.string.guide_cards_when),
                 GuideMove(GuidePlace.CARD_PLAN, GuideTarget.PLAN_HOW, GuideAction.LOOK, R.string.guide_cards_how)
             ),
             GuideStep(GuideMove(GuidePlace.HOME, GuideTarget.BELL, GuideAction.LOOK, R.string.guide_bell))
@@ -187,7 +192,7 @@ enum class GuideTour(val steps: List<GuideStep>) {
                 GuideMove(GuidePlace.SETTINGS, GuideTarget.BACKUP_ROW, GuideAction.OPEN, R.string.guide_tap_here),
                 GuideMove(GuidePlace.BACKUP, GuideTarget.BACKUP_STATE, GuideAction.LOOK, R.string.guide_backup_state)
             ),
-            GuideStep(GuideMove(GuidePlace.BACKUP, GuideTarget.BACKUP_FOLDER, GuideAction.LOOK, R.string.guide_backup_folder)),
+            GuideStep(GuideMove(GuidePlace.BACKUP, GuideTarget.BACKUP_FOLDER, GuideAction.TRY, R.string.guide_backup_folder)),
             GuideStep(GuideMove(GuidePlace.BACKUP, GuideTarget.BACKUP_DRIVE, GuideAction.LOOK, R.string.guide_backup_drive)),
             GuideStep(GuideMove(GuidePlace.BACKUP, GuideTarget.BACKUP_PASSWORD, GuideAction.LOOK, R.string.guide_backup_password))
         )

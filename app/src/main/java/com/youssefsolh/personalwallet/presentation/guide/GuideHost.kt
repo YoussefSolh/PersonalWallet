@@ -45,7 +45,7 @@ internal fun GuideHost(viewModel: GuideViewModel, targets: GuideTargets, navCont
         running != null -> RunningTour(running, place, destination, viewModel, targets, navController)
 
         // Not before Home has something on it
-        isOfferOpen && place == GuidePlace.HOME && targets.hasList -> GuideSheet(
+        isOfferOpen && place == GuidePlace.HOME && targets.isReady(place) -> GuideSheet(
             title = stringResource(R.string.guide_offer_title),
             text = stringResource(R.string.guide_offer_text),
             yes = R.string.guide_offer_yes,
@@ -74,6 +74,10 @@ private fun RunningTour(
     val moveKey = Triple(progress.tour, progress.stepIndex, progress.moveIndex)
     val isHere = place == move.place
 
+    LaunchedEffect(progress.tour, progress.stepIndex) {
+        // The step before may have saved the same kind of form
+        progress.step.moves.mapNotNull { it.place.save }.distinct().forEach(targets::forgetDone)
+    }
     LaunchedEffect(destination.id, moveKey) {
         val save = progress.step.moves.lastOrNull { it.action == GuideAction.SAVE }?.target
         viewModel.arrivedAt(place, isSaved = save != null && targets.doneAt(save) != null)
@@ -97,7 +101,7 @@ private fun RunningTour(
     LaunchedEffect(moveKey, isHere) {
         targets.want(move.target.takeIf { isHere })
         if (!isHere) return@LaunchedEffect
-        if (move.target != null && !targets.waitFor(move.target)) {
+        if (move.target != null && !targets.waitFor(move.target, move.place)) {
             viewModel.withoutTarget()
             return@LaunchedEffect
         }
@@ -109,7 +113,7 @@ private fun RunningTour(
                 snapshotFlow { targets.isThere(move.target) }.first { !it }
                 isReady = false
                 snapshotFlow { targets.isPaused }.first { !it }
-                if (!targets.waitFor(move.target, tries = if (move.action == GuideAction.CHOOSE) FEW_TRIES else TRIES)) break
+                if (!targets.waitFor(move.target, move.place, tries = if (move.action == GuideAction.CHOOSE) FEW_TRIES else TRIES)) break
                 isReady = true
             }
             if (move.action == GuideAction.CHOOSE) viewModel.next() else viewModel.withoutTarget()
@@ -137,14 +141,14 @@ private fun RunningTour(
                 action = move.action,
                 isEnd = progress.isEnd(facts),
                 canGoOn = !move.isNeeded || (move.target != null && targets.doneAt(move.target) != null),
-                hasNotNow = move.action != GuideAction.LOOK || !progress.isLastMove(),
+                hasNotNow = move.action !in NEXT_IS_ENOUGH || !progress.isLastMove(),
                 key = progress.asKey()
             ),
             target = bounds,
             actions = GuideBubbleActions(viewModel::next, viewModel::nextStep, viewModel::end)
         )
         BringIntoView(move.target, targets)
-    } else if (place?.isForm == true) {
+    } else if (place?.isForm == true || targets.isPaused) {
         // Nothing may lie over the button that saves it. Closed, it leads back by itself
         return
     } else if (!progress.opens || isKept) {
@@ -159,6 +163,9 @@ private fun RunningTour(
         )
     }
 }
+
+/** After their last move "Next" does the same as "Not now". */
+private val NEXT_IS_ENOUGH = setOf(GuideAction.LOOK, GuideAction.TRY)
 
 /** Keeps its value in the saved state of the screen, so it is a text. */
 private fun GuideProgress.asKey(): String = "${tour.name}/$stepIndex/$moveIndex"
@@ -210,10 +217,17 @@ private fun BringIntoView(target: GuideTarget?, targets: GuideTargets) {
     }
 }
 
-/** A page takes a moment until its data is there. A list is searched once at the beginning and once at the end. */
-private suspend fun GuideTargets.waitFor(target: GuideTarget, tries: Int = TRIES): Boolean {
-    repeat(tries) { attempt ->
-        if (find(target, inList = attempt == FIRST_SEARCH || attempt == tries - 1)) return true
+/**
+ * Something is only missing when the page has its data and still does not show it for a moment. A slow phone may take long
+ * for that, but not for ever. A list is searched once at the beginning and once at the end.
+ */
+private suspend fun GuideTargets.waitFor(target: GuideTarget, place: GuidePlace, tries: Int = TRIES): Boolean {
+    var attempt = 0
+    repeat(MOST_TRIES) {
+        // The page before can still be there while it fades out, so it begins again when it is not ready any more
+        attempt = if (isReady(place)) attempt + 1 else 0
+        if (find(target, inList = attempt == FIRST_SEARCH || attempt == tries)) return true
+        if (attempt >= tries) return false
         delay(PATIENCE_MS / TRIES)
     }
     return false
@@ -222,7 +236,12 @@ private suspend fun GuideTargets.waitFor(target: GuideTarget, tries: Int = TRIES
 private const val PATIENCE_MS = 1000L
 private const val TRIES = 10
 private const val FEW_TRIES = 2
-private const val FIRST_SEARCH = 1
+
+/** Fifteen seconds. Until then nothing of the tour lies over the page. */
+private const val MOST_TRIES = 150
+
+/** Not the very first: the list of a page that has just come has not been laid out yet. */
+private const val FIRST_SEARCH = 2
 
 /** The keyboard moves up in many small steps. */
 private const val KEYBOARD_COMES_MS = 100L

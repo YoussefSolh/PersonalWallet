@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.usecase.HasDueDatesUseCase
+import com.youssefsolh.personalwallet.testutil.FakeAlertStore
 import com.youssefsolh.personalwallet.testutil.MemorySettings
 import com.youssefsolh.personalwallet.testutil.afterProcessDeath
 import io.mockk.coEvery
@@ -33,13 +34,14 @@ class GuideViewModelTest {
 
     private val memory = GuideMemory(MemorySettings())
     private val wallets = MutableStateFlow(listOf(Wallet(id = "cash", name = "Cash", balance = BigDecimal.ZERO)))
+    private val alerts = FakeAlertStore()
     private val walletRepository: WalletRepository = mockk { coEvery { getAllWallets() } returns wallets }
     private val ruleRepository: RecurringTransactionRepository = mockk {
         coEvery { getAll() } returns MutableStateFlow(emptyList<RecurringTransaction>())
     }
 
     private fun viewModel(state: SavedStateHandle = SavedStateHandle()) =
-        GuideViewModel(memory, HasDueDatesUseCase(walletRepository, ruleRepository), state)
+        GuideViewModel(memory, HasDueDatesUseCase(walletRepository, ruleRepository), alerts, state)
 
     @Before
     fun setMain() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -96,6 +98,34 @@ class GuideViewModelTest {
 
         guide.end()
         assertThat(viewModel(state.afterProcessDeath()).progress.value).isNull()
+    }
+
+    /** Up to the question whether to be told before something is due. */
+    private fun GuideViewModel.goToTheQuestion() {
+        start(GuideTour.FIRST_STEPS)
+        while (progress.value!!.move.action != GuideAction.ASK) nextStep()
+    }
+
+    @Test
+    fun `whoever wants no reminder is not asked by Android either`() = runTest {
+        wallets.value += Wallet(id = "visa", name = "Visa", balance = BigDecimal.ZERO, kind = WalletKind.CARD)
+        alerts.setToAsk()
+        val guide = viewModel()
+        guide.goToTheQuestion()
+        assertThat(alerts.isToAsk.value).isTrue()
+        guide.nextStep()
+        assertThat(guide.progress.value).isNull()
+        assertThat(alerts.isToAsk.value).isFalse()
+        assertThat(alerts.isAsked).isTrue()
+    }
+
+    @Test
+    fun `saying no without a due day leaves the question for the first one`() = runTest {
+        wallets.value += Wallet(id = "visa", name = "Visa", balance = BigDecimal.ZERO, kind = WalletKind.CARD)
+        val guide = viewModel()
+        guide.goToTheQuestion()
+        guide.nextStep()
+        assertThat(alerts.isAsked).isFalse()
     }
 
     @Test
