@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.DebitCard
 import com.youssefsolh.personalwallet.domain.model.DefaultCategories
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
@@ -18,6 +19,7 @@ import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepo
 import com.youssefsolh.personalwallet.domain.repository.ReminderStore
 import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.BacklogRule
+import com.youssefsolh.personalwallet.domain.usecase.DebitCardsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SaveRecurringTransactionUseCase
@@ -64,6 +66,7 @@ class EditRecurringViewModel @Inject constructor(
     private val recurringRepository: RecurringTransactionRepository,
     private val getCategoriesUseCase: GetCategoriesUseCase,
     private val getAllWalletsUseCase: GetAllWalletsUseCase,
+    private val debitCards: DebitCardsUseCase,
     private val saveRecurringTransactionUseCase: SaveRecurringTransactionUseCase,
     private val addDueTransactionsUseCase: AddDueTransactionsUseCase,
     private val reminderStore: ReminderStore,
@@ -82,6 +85,7 @@ class EditRecurringViewModel @Inject constructor(
                 "description" to it.description,
                 "category" to it.categoryId,
                 "wallet" to it.walletId,
+                "debit_card" to it.debitCard?.id,
                 "destination" to it.destinationId,
                 "frequency" to it.frequency.name,
                 "date" to it.nextDate.toString(),
@@ -108,11 +112,12 @@ class EditRecurringViewModel @Inject constructor(
         viewModelScope.launch {
             resultOf {
                 val wallets = getAllWalletsUseCase().first()
+                val cards = debitCards.usable()
                 val rule = ruleId?.let {
                     recurringRepository.getById(it) ?: throw DomainException(DomainError.TRANSACTION_NOT_FOUND)
                 }
                 stored = rule
-                form.filledIn { _uiState.update { it.copy(wallets = wallets, isLoading = false).filledFrom(rule, wallets) } }
+                form.filledIn { _uiState.update { it.copy(wallets = wallets, debitCards = cards, isLoading = false).filledFrom(rule, wallets) } }
                 form.kept()?.let { kept -> _uiState.update { it.restored(kept) } }
                 selectedType.value = _uiState.value.type
             }.onFailure { e ->
@@ -136,6 +141,7 @@ class EditRecurringViewModel @Inject constructor(
         description = kept["description"].orEmpty(),
         categoryId = kept["category"] ?: categoryId,
         walletId = kept["wallet"],
+        debitCardId = kept["debit_card"],
         destinationId = kept["destination"],
         frequency = kept["frequency"]?.let { RecurrenceFrequency.valueOf(it) } ?: frequency,
         nextDate = kept["date"]?.toLongOrNull() ?: nextDate,
@@ -154,6 +160,7 @@ class EditRecurringViewModel @Inject constructor(
             description = rule.description,
             categoryId = if (isTransfer) categoryId else rule.categoryId,
             walletId = rule.ownWalletId,
+            debitCardId = rule.debitCardId,
             destinationId = if (isTransfer) rule.toWalletId else null,
             frequency = rule.frequency,
             nextDate = rule.nextDate,
@@ -190,8 +197,14 @@ class EditRecurringViewModel @Inject constructor(
 
     fun onCategorySelected(category: Category) = _uiState.update { it.copy(categoryId = category.id) }
 
-    fun onWalletSelected(wallet: Wallet) = _uiState.update {
-        it.copy(walletId = wallet.id, walletError = null, destinationId = it.destinationId.takeIf { id -> id != wallet.id })
+    /** With the [card] it is paid with, or from the [wallet] itself. */
+    fun onPaidWith(wallet: Wallet, card: DebitCard?) = _uiState.update {
+        it.copy(
+            walletId = wallet.id,
+            debitCardId = card?.id,
+            walletError = null,
+            destinationId = it.destinationId.takeIf { id -> id != wallet.id }
+        )
     }
 
     fun onDestinationSelected(wallet: Wallet) = _uiState.update { it.copy(destinationId = wallet.id, destinationError = null) }
@@ -302,7 +315,8 @@ class EditRecurringViewModel @Inject constructor(
             updatedAt = now,
             endDate = state.endDate,
             asksFirst = state.asksFirst,
-            instalmentTotal = state.instalments?.instalmentTotal
+            instalmentTotal = state.instalments?.instalmentTotal,
+            debitCardId = state.debitCard?.id
         )
         val times = state.times.toIntOrNull()
         write(R.string.recurring_save_failed) {
@@ -409,6 +423,8 @@ data class EditRecurringUiState(
     val categoryId: String = DefaultCategories.otherFor(TransactionType.EXPENSE),
     /** The wallet the money comes out of, or goes into for income. */
     val walletId: String? = null,
+    /** See [debitCard]. */
+    val debitCardId: String? = null,
     /** For a transfer, the wallet it goes to. */
     val destinationId: String? = null,
     val frequency: RecurrenceFrequency = RecurrenceFrequency.MONTHLY,
@@ -431,6 +447,8 @@ data class EditRecurringUiState(
     val instalments: RecurringTransaction? = null,
     val categories: List<Category> = emptyList(),
     val wallets: List<Wallet> = emptyList(),
+    /** Those that can be paid with. Each stands below its account. */
+    val debitCards: List<DebitCard> = emptyList(),
     val amountError: UiText? = null,
     val walletError: UiText? = null,
     val destinationError: UiText? = null,
@@ -449,6 +467,9 @@ data class EditRecurringUiState(
     val message: UiText? = null
 ) {
     val wallet: Wallet? get() = wallets.firstOrNull { it.id == walletId }
+
+    /** What it is paid with, when that is a card of the wallet. A card that is gone or switched off is none. */
+    val debitCard: DebitCard? get() = debitCards.find { it.id == debitCardId && it.walletId == walletId }
     val destination: Wallet? get() = wallets.firstOrNull { it.id == destinationId }
 
     /** What the money can come out of, or go into for income. */

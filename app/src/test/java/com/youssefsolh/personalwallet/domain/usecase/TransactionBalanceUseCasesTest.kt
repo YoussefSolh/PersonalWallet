@@ -36,7 +36,7 @@ class TransactionBalanceUseCasesTest {
         store.addWallet("eur", "0.00", "EUR")
 
         val updater = WalletBalanceUpdater(store.walletRepository, store.currencyRepository)
-        add = AddTransactionUseCase(store.transactionRepository, updater, store.runner)
+        add = AddTransactionUseCase(store.transactionRepository, updater, store.runner, store.debitCards)
         update = UpdateTransactionUseCase(store.transactionRepository, updater, store.runner)
         delete = DeleteTransactionUseCase(store.transactionRepository, updater, store.runner)
         undoDelete = UndoDeleteTransactionUseCase(store.transactionRepository, updater, store.runner)

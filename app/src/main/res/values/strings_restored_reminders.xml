@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- After a restore. %1$s are the names of reminders, separated by commas, %2$s is the title of their page in the settings -->
+    <string name="restore_reminders_off">As in the backup, these reminders are now off on your phone: %1$s. You can turn them on again in the settings under “%2$s”.</string>
+</resources>

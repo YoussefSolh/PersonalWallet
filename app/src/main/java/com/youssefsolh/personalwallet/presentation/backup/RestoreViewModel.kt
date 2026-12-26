@@ -26,9 +26,11 @@ import com.youssefsolh.personalwallet.data.remote.drive.DriveStorage
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.BackupPlace
+import com.youssefsolh.personalwallet.domain.model.ReminderSettings
 import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.BackupLockControl
 import com.youssefsolh.personalwallet.domain.repository.BackupLockState
+import com.youssefsolh.personalwallet.domain.repository.ReminderStore
 import com.youssefsolh.personalwallet.domain.usecase.SetUpUseCase
 import com.youssefsolh.personalwallet.domain.util.everyday
 import com.youssefsolh.personalwallet.domain.util.resultOf
@@ -62,6 +64,7 @@ class RestoreViewModel @Inject constructor(
     private val userPreferences: UserPreferences,
     private val attachmentRepository: AttachmentRepository,
     private val lockControl: BackupLockControl,
+    private val reminderStore: ReminderStore,
     private val setUp: SetUpUseCase
 ) : ViewModel() {
 
@@ -266,6 +269,7 @@ class RestoreViewModel @Inject constructor(
     private suspend fun restore(restored: Pending, replacesData: Boolean) {
         val opened = restored.opened ?: return
         _uiState.update { it.copy(job = RestoreJob.RESTORING) }
+        val remindersBefore = resultOf { reminderStore.settings.first() }.getOrNull()
         val photosToCome = restorer.restore(restored.source, opened.backup, restored.password).getOrThrow()
         val password = restored.password
         // The data is back in any case. But whoever wanted a lock has to know that there is none
@@ -276,12 +280,27 @@ class RestoreViewModel @Inject constructor(
             photosMissing = if (photosToCome > 0) 0 else attachmentRepository.countMissing(),
             isFileWithoutPhotos = restored.source is BackupSource.File && !opened.isArchive,
             isNotLocked = isNotLocked,
+            silencedReminders = remindersBefore?.let { silencedSince(it) }.orEmpty(),
             goOnIn = if (replacesData) null else placeToGoOn(restored.source)
         )
         pending = null
         // On a new phone the data itself says that it is back. Only what is worth a word comes before it
-        val isWorthAWord = replacesData || photosToCome > 0 || finished.photosMissing > 0 || isNotLocked || finished.goOnIn != null
+        val isWorthAWord = replacesData || photosToCome > 0 || finished.photosMissing > 0 || isNotLocked ||
+            finished.silencedReminders.isNotEmpty() || finished.goOnIn != null
         _uiState.update { it.copy(question = null, finished = finished, isDone = !isWorthAWord) }
+    }
+
+    /** What the phone would have reminded of until now, and does not any more. */
+    private suspend fun silencedSince(before: ReminderSettings): List<Int> {
+        val after = resultOf { reminderStore.settings.first() }.getOrDefault(before)
+        return listOf<Pair<Int, (ReminderSettings) -> Boolean>>(
+            R.string.reminders_bills to { it.bills },
+            R.string.reminders_debts to { it.debts },
+            R.string.reminders_cards to { it.tellsOfCards },
+            R.string.reminders_low_balance to { it.lowBalance },
+            R.string.reminders_added to { it.added },
+            R.string.reminders_evening to { it.evening }
+        ).filter { (_, isOn) -> isOn(before) && !isOn(after) }.map { it.first }
     }
 
     /** On a new phone nothing makes backups yet, and the place that the data has come from is the one to go on with. */
@@ -357,6 +376,8 @@ data class FinishedRestore(
     val isFileWithoutPhotos: Boolean = false,
     /** New backups were to be locked with the same password, and that did not work. */
     val isNotLocked: Boolean = false,
+    /** The names of the reminders that were on here and are off in the backup. */
+    val silencedReminders: List<Int> = emptyList(),
     /** Where the app could go on making backups: the place that the data has come from. */
     val goOnIn: BackupPlace? = null
 )

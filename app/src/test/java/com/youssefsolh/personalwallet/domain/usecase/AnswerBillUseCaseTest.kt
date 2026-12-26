@@ -23,7 +23,7 @@ class AnswerBillUseCaseTest {
 
     private val store = InMemoryWalletStore()
     private val updater = WalletBalanceUpdater(store.walletRepository, store.currencyRepository)
-    private val addTransaction = AddTransactionUseCase(store.transactionRepository, updater, store.runner)
+    private val addTransaction = AddTransactionUseCase(store.transactionRepository, updater, store.runner, store.debitCards)
     private val answer = AnswerBillUseCase(store.recurringRepository, store.walletRepository, addTransaction, store.runner)
     private val addDue = AddDueTransactionsUseCase(store.recurringRepository, store.walletRepository, addTransaction, store.runner, FakeDailyWork())
 

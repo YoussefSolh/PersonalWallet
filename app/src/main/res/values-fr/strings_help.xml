@@ -40,6 +40,12 @@
     <string name="contact_no_mail_message">Vous pouvez écrire à cette adresse depuis un autre appareil :</string>
 
     <string name="about_version">Version %1$s</string>
+    <string-array name="whats_new_0_7_0">
+        <item>Une transaction récurrente peut indiquer la carte de débit avec laquelle elle est payée, comme toute autre transaction.</item>
+        <item>Filtrez vos transactions par carte de débit.</item>
+        <item>Les sauvegardes contiennent maintenant vos réglages de rappels, et la restauration les apporte sur un nouveau téléphone. Si cela désactive un rappel, l\'application vous le dit.</item>
+        <item>Avec les icônes dessinées, les objectifs d\'épargne montrent la leur dans les listes, et leurs noms n\'ont plus d\'emoji.</item>
+    </string-array>
     <string-array name="whats_new_0_6_0">
         <item>De nouvelles icônes, dessinées dans un même style, pour les catégories, les objectifs d\'épargne et toute l\'application. Il y en a une centaine au choix, avec une recherche. Si vous préférez les emojis, vous pouvez les rétablir dans les paramètres.</item>
         <item>Indiquez ce qu\'est chaque portefeuille : espèces, compte bancaire, compte d\'épargne, portefeuille électronique, etc.</item>

@@ -22,6 +22,9 @@ data class ReminderSettings(
     val morningTime: Int = 9 * 60,
     val eveningTime: Int = 20 * 60
 ) {
+    /** Whether the phone, and not only the app, tells of the bills of credit cards. */
+    val tellsOfCards: Boolean get() = card.isOn && card.kind != AlertKind.IN_APP
+
     companion object {
         /** The choices for [daysBefore]. */
         val DAYS_BEFORE = listOf(0, 1, 3, 7)

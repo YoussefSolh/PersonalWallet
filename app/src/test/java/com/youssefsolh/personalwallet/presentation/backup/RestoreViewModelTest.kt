@@ -22,9 +22,12 @@ import com.youssefsolh.personalwallet.data.remote.drive.DriveConnection
 import com.youssefsolh.personalwallet.data.remote.drive.DriveStorage
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.model.AlertKind
 import com.youssefsolh.personalwallet.domain.model.Attachment
 import com.youssefsolh.personalwallet.domain.model.BackupData
 import com.youssefsolh.personalwallet.domain.model.BackupPlace
+import com.youssefsolh.personalwallet.domain.model.CardReminderPlan
+import com.youssefsolh.personalwallet.domain.model.ReminderSettings
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
@@ -32,6 +35,7 @@ import com.youssefsolh.personalwallet.domain.usecase.SetUpUseCase
 import com.youssefsolh.personalwallet.presentation.lockedcopy.PasswordQuestion
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.testutil.FakeBackupLockControl
+import com.youssefsolh.personalwallet.testutil.FakeReminderStore
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.coVerifyOrder
@@ -67,6 +71,7 @@ class RestoreViewModelTest {
     private val userPreferences: UserPreferences = mockk()
     private val attachmentRepository: AttachmentRepository = mockk()
     private val lockControl = FakeBackupLockControl()
+    private val reminders = FakeReminderStore()
     private val setUp: SetUpUseCase = mockk()
 
     private val automatic = MutableStateFlow(mapOf("u" to AutoBackupSettings(), FolderStorage.RECORD_ID to AutoBackupSettings()))
@@ -90,7 +95,7 @@ class RestoreViewModelTest {
 
     private val viewModel by lazy {
         RestoreViewModel(
-            restorer, keeper, photoReturn, folder, drive, driveStorage, scheduler, userPreferences, attachmentRepository, lockControl, setUp
+            restorer, keeper, photoReturn, folder, drive, driveStorage, scheduler, userPreferences, attachmentRepository, lockControl, reminders, setUp
         )
     }
     private val state get() = viewModel.uiState.value
@@ -468,5 +473,33 @@ class RestoreViewModelTest {
 
     private companion object {
         const val ALEX = "alex@example.com"
+    }
+
+    // Reminders
+
+    /** The backup sets the reminders like this. */
+    private fun brings(settings: ReminderSettings) = coEvery { restorer.restore(any(), any(), any()) } answers {
+        reminders.settings.value = settings
+        Result.success(0)
+    }
+
+    @Test
+    fun `reminders that the backup has switched off are named, also on a new phone`() = runTest(testDispatcher) {
+        reminders.settings.value = ReminderSettings(debts = false)
+        brings(ReminderSettings(bills = false, debts = false, card = CardReminderPlan(kind = AlertKind.IN_APP), evening = true))
+        viewModel.restoreFile(file)
+        advanceUntilIdle()
+        assertThat(state.finished?.silencedReminders).containsExactly(R.string.reminders_bills, R.string.reminders_cards).inOrder()
+        assertThat(state.isDone).isFalse()
+    }
+
+    @Test
+    fun `reminders that stay on or come on need no word`() = runTest(testDispatcher) {
+        reminders.settings.value = ReminderSettings(bills = false)
+        brings(ReminderSettings(morningTime = 60, evening = true))
+        viewModel.restoreFile(file)
+        advanceUntilIdle()
+        assertThat(state.finished?.silencedReminders).isEmpty()
+        assertThat(state.isDone).isTrue()
     }
 }

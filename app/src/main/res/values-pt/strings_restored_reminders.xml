@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restore_reminders_off">Como no backup, estes lembretes agora estão desativados no seu celular: %1$s. Você pode ativá-los de novo nas configurações, em “%2$s”.</string>
+</resources>

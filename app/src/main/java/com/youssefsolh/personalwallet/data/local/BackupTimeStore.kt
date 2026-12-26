@@ -13,8 +13,15 @@ interface BackupTimeStore {
     fun restoreTime(userId: String): Flow<Long?>
     suspend fun setRestoreTime(userId: String, time: Long?)
 
-    /** Those of several restores, by the user. They belong together, so none is written without the others. */
-    suspend fun setRestoreTimes(times: Map<String, Long?>) = times.forEach { (userId, time) -> setRestoreTime(userId, time) }
+    /**
+     * Those of several restores, by the user. They belong together, so none is written without the others. A restore that
+     * has changed the settings of the reminders comes with those from before it, see [remindersBefore].
+     */
+    suspend fun setRestoreTimes(times: Map<String, Long?>, remindersBefore: Map<String, String?> = emptyMap()) =
+        times.forEach { (userId, time) -> setRestoreTime(userId, time) }
+
+    /** How the reminders were set before the restore. Null when it has left them alone. */
+    suspend fun remindersBefore(userId: String): String? = null
 
     /** Lets automatic backups run again after [DatabaseRecovery] had stopped them. */
     suspend fun releaseAutoBackup()

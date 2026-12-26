@@ -243,6 +243,9 @@ class ExportTables(private val data: ExportData, private val choice: ExportChoic
         if (rules.any { it.instalmentTotal != null }) {
             column(ExportColumn.PRICE_IN_ALL) { rule -> rule.instalmentTotal?.let { amount(it.negate(), currency(rule)) } ?: ExportCell.Empty }
         }
+        // One that is deleted or switched off is not used for the next date either
+        val cardNames = data.debitCards.filter { it.isUsable }.associate { it.id to it.name }
+        if (rules.any { it.debitCardId in cardNames }) column(ExportColumn.DEBIT_CARD) { textCell(cardNames[it.debitCardId].orEmpty()) }
     }
 
     // Debts with people

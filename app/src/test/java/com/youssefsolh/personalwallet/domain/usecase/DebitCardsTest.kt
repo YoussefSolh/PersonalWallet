@@ -6,10 +6,13 @@ import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.AccountTerms
 import com.youssefsolh.personalwallet.domain.model.AccountType
 import com.youssefsolh.personalwallet.domain.model.CardTerms
+import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
+import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.testutil.FakeDailyWork
 import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
 import com.youssefsolh.personalwallet.testutil.RoomWallet
 import java.math.BigDecimal
@@ -129,5 +132,80 @@ class DebitCardsTest {
         visa()
         cards.add("euros", "Visa", null).getOrThrow()
         assertThat(cards.observe().first().map { it.walletId to it.name }).containsExactly("bank" to "Visa", "euros" to "Visa")
+    }
+
+    // A recurring transaction with a card. There is nobody to look at it when its day comes
+
+    private val now = 1_773_570_600_000L
+    private val due = AddDueTransactionsUseCase(room.recurring, room.wallets, room.add, room.runner, FakeDailyWork())
+    private val answer = AnswerBillUseCase(room.recurring, room.wallets, room.add, room.runner)
+
+    private suspend fun phoneBill(card: String?, asksFirst: Boolean = false) = room.recurring.insert(
+        RecurringTransaction(
+            id = "phone", amount = BigDecimal("10.00"), type = TransactionType.EXPENSE, description = "Phone", categoryId = "expense_bills",
+            fromWalletId = "bank", toWalletId = null, frequency = RecurrenceFrequency.DAILY, startDate = now, asksFirst = asksFirst, debitCardId = card
+        )
+    )
+
+    /** The cards of what was added on the days so far, the first day first. */
+    private suspend fun cardsAfter(days: Int): List<String?> {
+        due(now + days * DAY).getOrThrow()
+        return room.transactions.getAllTransactions().first().sortedBy { it.timestamp }.map { it.debitCardId }
+    }
+
+    @Test
+    fun `what recurs is paid with its card, as long as somebody can pay with that`() = runBlocking<Unit> {
+        val card = visa()
+        phoneBill(card.id)
+        assertThat(cardsAfter(days = 0)).containsExactly(card.id)
+
+        cards.delete(card.id).getOrThrow()
+        assertThat(cardsAfter(days = 1)).containsExactly(card.id, null).inOrder()
+        cards.putBack(card.id).getOrThrow()
+        assertThat(cardsAfter(days = 2)).containsExactly(card.id, null, card.id).inOrder()
+
+        cards.edit(card.id, "Visa", null, isActive = false).getOrThrow()
+        assertThat(cardsAfter(days = 3).last()).isNull()
+        cards.edit(card.id, "Visa", null, isActive = true).getOrThrow()
+        // Its account is a credit card for a while
+        edit("bank", "Bank", null, "USD", use = WalletUse.Card(CardTerms())).getOrThrow()
+        assertThat(cardsAfter(days = 4).last()).isNull()
+        // Whatever happens to the card, the money leaves the account
+        room.assertBalances("cash" to "100.00", "bank" to "950.00")
+    }
+
+    @Test
+    fun `the card of another account is not taken`() = runBlocking<Unit> {
+        room.addWallet("other", "50.00", "USD")
+        phoneBill(cards.add("other", "Visa", null).getOrThrow().id)
+        assertThat(cardsAfter(days = 0)).containsExactly(null)
+        room.assertBalances("cash" to "100.00", "bank" to "990.00", "other" to "50.00")
+    }
+
+    @Test
+    fun `a bill that asks first is paid with its card too`() = runBlocking<Unit> {
+        val card = visa()
+        phoneBill(card.id, asksFirst = true)
+        assertThat(answer.add("phone", index = 0, now = now).getOrThrow()).isTrue()
+        cards.delete(card.id).getOrThrow()
+        assertThat(answer.add("phone", index = 1, now = now + DAY).getOrThrow()).isTrue()
+        assertThat(cardsAfter(days = 1)).containsExactly(card.id, null).inOrder()
+    }
+
+    @Test
+    fun `a deleted card is kept as long as something recurring names it`() = runBlocking<Unit> {
+        val card = visa()
+        phoneBill(card.id)
+        cards.delete(card.id).getOrThrow()
+        val later = System.currentTimeMillis() + 400 * DAY
+        room.database.debitCardDao().deleteForGood(later)
+        assertThat(room.debitCards.getEvenIfDeleted(card.id)).isNotNull()
+        room.recurring.delete("phone")
+        room.database.debitCardDao().deleteForGood(later)
+        assertThat(room.debitCards.getEvenIfDeleted(card.id)).isNull()
+    }
+
+    private companion object {
+        const val DAY = 24L * 60 * 60 * 1000
     }
 }

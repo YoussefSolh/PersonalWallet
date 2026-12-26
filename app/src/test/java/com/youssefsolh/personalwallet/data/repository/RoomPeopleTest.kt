@@ -19,6 +19,7 @@ import com.youssefsolh.personalwallet.domain.usecase.UndoDeleteTransactionUseCas
 import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
 import com.youssefsolh.personalwallet.domain.util.PaymentPart
 import com.youssefsolh.personalwallet.domain.util.PaymentPlanner
+import com.youssefsolh.personalwallet.testutil.FakeDebitCards
 import io.mockk.coEvery
 import io.mockk.mockk
 import java.math.BigDecimal
@@ -48,7 +49,7 @@ class RoomPeopleTest {
     private val updater = WalletBalanceUpdater(wallets, currencies)
     private val useCase = PersonDebtUseCase(
         debts, transactions, wallets,
-        AddTransactionUseCase(transactions, updater, runner),
+        AddTransactionUseCase(transactions, updater, runner, FakeDebitCards()),
         DeleteTransactionUseCase(transactions, updater, runner),
         UndoDeleteTransactionUseCase(transactions, updater, runner),
         runner

@@ -983,8 +983,6 @@ data class AddTransactionUiState(
             return allDebitCards.filter { it.isUsable && it.walletId in accounts || it.id == debitCard?.id }
         }
 
-    private val DebitCard.isUsable: Boolean get() = isActive && !isDeleted
-
     /** The wallets to choose from. Money only gets into savings, and out again, by a transfer. */
     val sourceWallets: List<Wallet>
         get() = if (type == TransactionType.TRANSFER) allWallets.forTransfers() else allWallets.everyday()

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restore_reminders_off">Como en la copia, estos recordatorios están ahora desactivados en tu teléfono: %1$s. Puedes volver a activarlos en los ajustes, en «%2$s».</string>
+</resources>

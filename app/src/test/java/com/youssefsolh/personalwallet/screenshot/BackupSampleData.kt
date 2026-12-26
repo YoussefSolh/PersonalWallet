@@ -165,5 +165,9 @@ object BackupSampleData {
     /** On a new phone, whose photos wait for Wi-Fi. */
     val restored = restoreFound.copy(finished = FinishedRestore(goOnIn = BackupPlace.FOLDER), photosToCome = 86, photosWaitForWifi = true)
 
+    val restoredQuieter = restoreFound.copy(
+        finished = FinishedRestore(silencedReminders = listOf(R.string.reminders_bills, R.string.reminders_low_balance, R.string.reminders_added))
+    )
+
     val restoredWithoutPhotos = restoreFound.copy(finished = FinishedRestore(photosMissing = 86, isFileWithoutPhotos = true))
 }

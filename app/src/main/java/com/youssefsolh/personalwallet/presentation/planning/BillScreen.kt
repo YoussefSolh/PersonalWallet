@@ -30,6 +30,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.presentation.accounts.walletAndCard
 import com.youssefsolh.personalwallet.presentation.times.timesLines
 import com.youssefsolh.personalwallet.presentation.ui.common.AmountField
 import com.youssefsolh.personalwallet.presentation.ui.common.DayPickerDialog
@@ -194,8 +195,8 @@ private fun BillHeader(row: RecurringRow) {
 private fun walletsText(row: RecurringRow): String {
     val deleted = stringResource(R.string.wallet_deleted_name)
     return if (row.rule.type == TransactionType.TRANSFER) {
-        stringResource(R.string.debts_route, row.fromWallet?.name ?: deleted, row.toWallet?.name ?: deleted)
+        stringResource(R.string.debts_route, walletAndCard(row.fromWallet?.name ?: deleted, row.debitCard?.name), row.toWallet?.name ?: deleted)
     } else {
-        row.ownWallet?.name ?: deleted
+        walletAndCard(row.ownWallet?.name ?: deleted, row.debitCard?.name)
     }
 }

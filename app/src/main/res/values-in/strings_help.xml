@@ -40,6 +40,12 @@
     <string name="contact_no_mail_message">Anda dapat menulis ke alamat ini dari perangkat lain:</string>
 
     <string name="about_version">Versi %1$s</string>
+    <string-array name="whats_new_0_7_0">
+        <item>Transaksi berulang dapat mencantumkan kartu debit yang dipakai untuk membayarnya, seperti transaksi lainnya.</item>
+        <item>Filter transaksi Anda menurut kartu debit.</item>
+        <item>Cadangan kini memuat setelan pengingat Anda, dan pemulihan membawanya ke ponsel baru. Jika ada pengingat yang jadi nonaktif, aplikasi memberi tahu Anda.</item>
+        <item>Dengan ikon gambar, target tabungan menampilkan ikonnya di daftar, dan namanya tidak lagi memuat emoji.</item>
+    </string-array>
     <string-array name="whats_new_0_6_0">
         <item>Ikon baru dengan satu gaya untuk kategori, target tabungan, dan seluruh aplikasi. Ada sekitar 100 pilihan, lengkap dengan pencarian. Jika lebih suka emoji, Anda bisa mengembalikannya di setelan.</item>
         <item>Tentukan jenis setiap dompet: tunai, rekening bank, rekening tabungan, dompet digital, dan lainnya.</item>

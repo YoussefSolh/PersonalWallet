@@ -14,7 +14,7 @@ class CheckBalancesUseCaseTest {
     private val store = InMemoryWalletStore()
     private val check = CheckBalancesUseCase(store.walletRepository, store.transactionRepository, store.runner)
     private val add = AddTransactionUseCase(
-        store.transactionRepository, WalletBalanceUpdater(store.walletRepository, store.currencyRepository), store.runner
+        store.transactionRepository, WalletBalanceUpdater(store.walletRepository, store.currencyRepository), store.runner, store.debitCards
     )
 
     @Before

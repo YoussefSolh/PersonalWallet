@@ -42,7 +42,9 @@ import com.youssefsolh.personalwallet.domain.usecase.SavingsGoalUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UndoDeleteTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
 import com.youssefsolh.personalwallet.domain.util.BackupFormat
+import com.youssefsolh.personalwallet.testutil.FakeDebitCards
 import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
+import com.youssefsolh.personalwallet.testutil.FakeReminderStore
 import io.mockk.coEvery
 import io.mockk.mockk
 import java.math.BigDecimal
@@ -89,7 +91,7 @@ class RoomDataTest {
     private val backups = BackupRepositoryImpl(
         database.walletDao(), database.transactionDao(), database.categoryDao(), database.currencyDao(),
         database.budgetDao(), database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), database.debitCardDao(),
-        userData, mockk(), mockk(), owner, runner, times
+        userData, mockk(), mockk(), owner, runner, times, FakeReminderStore()
     )
 
     private fun expense(id: String, description: String, time: Long) = Transaction(
@@ -351,7 +353,7 @@ class RoomDataTest {
     @Test
     fun `savings goals come back from a backup with their money, history and transfers`() = runBlocking {
         val updater = WalletBalanceUpdater(wallets, currencies)
-        val add = AddTransactionUseCase(transactions, updater, runner)
+        val add = AddTransactionUseCase(transactions, updater, runner, FakeDebitCards())
         val goals = SavingsGoalUseCase(
             wallets, transactions, recurring, add, DeleteWalletUseCase(wallets, transactions, DebitCardRepositoryImpl(database.debitCardDao(), owner), runner), updater, runner
         )
@@ -580,7 +582,7 @@ class RoomDataTest {
         assertThat(trip.destinationAmount).isEquivalentAccordingToCompareTo(BigDecimal.ZERO)
 
         // A wallet can be used without a rate
-        val add = AddTransactionUseCase(transactions, WalletBalanceUpdater(wallets, currencies), runner)
+        val add = AddTransactionUseCase(transactions, WalletBalanceUpdater(wallets, currencies), runner, FakeDebitCards())
         add(expense("new", "Ice cream", 9L).copy(fromWalletId = restored.getValue("Trip").id)).getOrThrow()
         assertThat(wallets.getWalletById(restored.getValue("Trip").id)?.balance).isEqualTo(BigDecimal("29.00"))
     }

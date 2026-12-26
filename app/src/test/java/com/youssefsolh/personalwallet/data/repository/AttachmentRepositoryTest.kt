@@ -25,6 +25,7 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
 import com.youssefsolh.personalwallet.testutil.FakeBackupLockControl
+import com.youssefsolh.personalwallet.testutil.FakeReminderStore
 import com.youssefsolh.personalwallet.testutil.TestPictures
 import com.youssefsolh.personalwallet.testutil.photoStoreIn
 import io.mockk.coEvery
@@ -76,7 +77,7 @@ class AttachmentRepositoryTest {
     private val backups = BackupRepositoryImpl(
         database.walletDao(), database.transactionDao(), database.categoryDao(), database.currencyDao(),
         database.budgetDao(), database.recurringTransactionDao(), database.personDebtDao(), database.attachmentDao(), database.debitCardDao(),
-        userData, mockk(), mockk(), owner, runner, times
+        userData, mockk(), mockk(), owner, runner, times, FakeReminderStore()
     )
     private val databaseSetAside =
         File(context.getDatabasePath(WalletDatabase.DATABASE_NAME).parentFile, "wallet_database.unreadable-1766000000000")

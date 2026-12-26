@@ -66,7 +66,7 @@ class RecurringListViewModelTest {
     }
     private val categories: CategoryRepository = mockk()
     private val addTransaction = AddTransactionUseCase(
-        store.transactionRepository, WalletBalanceUpdater(store.walletRepository, store.currencyRepository), store.runner
+        store.transactionRepository, WalletBalanceUpdater(store.walletRepository, store.currencyRepository), store.runner, store.debitCards
     )
     private val notifier: ReminderNotifier = mockk(relaxed = true)
     private val planner: ReminderPlanner = mockk(relaxed = true)

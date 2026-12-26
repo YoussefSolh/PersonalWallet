@@ -61,7 +61,7 @@ fun BackupData.requireWithinLimits() {
         requireDates(it.startDate, it.createdAt, it.updatedAt)
     }
     recurring.forEach {
-        requireIds(it.id, it.categoryId, it.fromWalletId, it.toWalletId)
+        requireIds(it.id, it.categoryId, it.fromWalletId, it.toWalletId, it.debitCardId)
         requireDates(it.startDate, it.endDate, it.createdAt, it.updatedAt)
         require(it.nextIndex in 0..MAX_RECURRENCES) { "A counter is out of range" }
     }

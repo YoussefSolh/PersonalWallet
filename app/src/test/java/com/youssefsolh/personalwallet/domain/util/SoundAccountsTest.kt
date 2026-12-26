@@ -7,6 +7,8 @@ import com.youssefsolh.personalwallet.domain.model.AccountType
 import com.youssefsolh.personalwallet.domain.model.BackupData
 import com.youssefsolh.personalwallet.domain.model.DebitCard
 import com.youssefsolh.personalwallet.domain.model.InterestPeriod
+import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
+import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
@@ -26,7 +28,13 @@ class SoundAccountsTest {
         id = "t", amount = BigDecimal("5"), type = TransactionType.EXPENSE, description = "", categoryId = "expense_food",
         fromWalletId = "b", toWalletId = null, debitCardId = "v"
     )
-    private val backup = BackupData(wallets = listOf(savings, bank), transactions = listOf(lunch), categories = emptyList(), debitCards = listOf(visa))
+    private val phone = RecurringTransaction(
+        id = "r", amount = BigDecimal("5"), type = TransactionType.EXPENSE, description = "Phone", categoryId = "expense_bills",
+        fromWalletId = "b", toWalletId = null, frequency = RecurrenceFrequency.MONTHLY, startDate = 1L, debitCardId = "v"
+    )
+    private val backup = BackupData(
+        wallets = listOf(savings, bank), transactions = listOf(lunch), categories = emptyList(), recurring = listOf(phone), debitCards = listOf(visa)
+    )
 
     @Test
     fun `kinds of accounts and debit cards survive a backup`() {
@@ -39,6 +47,7 @@ class SoundAccountsTest {
     fun `a debit card and its transaction are stored as they are`() {
         assertThat(visa.toEntity("u").toDomain()).isEqualTo(visa)
         assertThat(lunch.toEntity("u").toDomain()).isEqualTo(lunch)
+        assertThat(phone.toEntity("u").toDomain()).isEqualTo(phone)
     }
 
     @Test
@@ -49,6 +58,7 @@ class SoundAccountsTest {
         assertThat(card.id).isNotEqualTo("v")
         assertThat(card.walletId).isEqualTo(fresh.wallets.last().id)
         assertThat(fresh.transactions.single().debitCardId).isEqualTo(card.id)
+        assertThat(fresh.recurring.single().debitCardId).isEqualTo(card.id)
         assertThat(fresh.withSoundAccounts()).isEqualTo(fresh)
     }
 
@@ -63,7 +73,8 @@ class SoundAccountsTest {
             transactions = listOf(
                 lunch, lunch.copy(debitCardId = "gone"), lunch.copy(fromWalletId = "s"), refund,
                 refund.copy(type = TransactionType.TRANSFER, fromWalletId = "s"), refund.copy(type = TransactionType.TRANSFER, fromWalletId = "b", toWalletId = "s")
-            )
+            ),
+            recurring = listOf(phone, phone.copy(debitCardId = "gone"), phone.copy(fromWalletId = "s"), phone.copy(type = TransactionType.INCOME, fromWalletId = null, toWalletId = "b"))
         ).withSoundAccounts()
         with(sound.wallets.first()) {
             assertThat(listOf(interestRate, interestDay, interestMonth, interestSettledUntil, cardReminders, openingOnBill).filterNotNull()).isEmpty()
@@ -71,5 +82,6 @@ class SoundAccountsTest {
         }
         assertThat(sound.debitCards.single().expiry).isNull()
         assertThat(sound.transactions.map { it.debitCardId }).containsExactly("v", null, null, "v", null, "v").inOrder()
+        assertThat(sound.recurring.map { it.debitCardId }).containsExactly("v", null, null, "v").inOrder()
     }
 }

@@ -40,6 +40,12 @@
     <string name="contact_no_mail_message">你可以在其他设备上写信到此地址：</string>
 
     <string name="about_version">版本 %1$s</string>
+    <string-array name="whats_new_0_7_0">
+        <item>定期交易可以像其他交易一样，注明用哪张借记卡付款。</item>
+        <item>可以按借记卡筛选交易。</item>
+        <item>备份现在包含你的提醒设置，恢复时会带到新手机上。如果因此关闭了某个提醒，应用会告诉你。</item>
+        <item>使用线条图标时，储蓄目标会在列表中显示自己的图标，名称中不再带有表情符号。</item>
+    </string-array>
     <string-array name="whats_new_0_6_0">
         <item>全新图标，风格统一，用于分类、储蓄目标和整个应用。约有 100 个可选，并支持搜索。如果你更喜欢表情符号，可以在设置中换回。</item>
         <item>说明每个钱包是什么：现金、银行账户、储蓄账户、电子钱包等。</item>

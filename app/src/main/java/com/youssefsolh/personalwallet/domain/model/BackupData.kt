@@ -19,6 +19,8 @@ data class BackupData(
     val attachments: List<Attachment> = emptyList(),
     /** Added in format 6, with the deleted ones that transactions still name. */
     val debitCards: List<DebitCard> = emptyList(),
+    /** Added in format 7. Missing (null) in older backups, and in one of data that is not shown on the phone. */
+    val reminders: BackedUpReminders? = null,
     val timestamp: Long = System.currentTimeMillis(),
     val version: String = CURRENT_VERSION
 ) {
@@ -26,9 +28,10 @@ data class BackupData(
         /**
          * Format 2 adds currencies, format 3 debts with people, format 4 starting balances, savings
          * goals, subcategories, other budget periods and photos, format 5 transactions in several categories,
-         * tags, credit cards, instalments and second rates, format 6 kinds of accounts, interest and debit cards. Bump when a change needs newer code to read.
+         * tags, credit cards, instalments and second rates, format 6 kinds of accounts, interest and debit cards,
+         * format 7 debit cards of recurring transactions and the settings of the reminders. Bump when a change needs newer code to read.
          */
-        const val CURRENT_VERSION = "6"
+        const val CURRENT_VERSION = "7"
 
         /** From this format on every transaction says which currency it is in. */
         const val VERSION_WITH_CURRENCIES = 2

@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.data.backup
 
 import android.net.Uri
 import android.util.Log
+import com.youssefsolh.personalwallet.data.reminders.ReminderPlanner
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.BackupData
@@ -29,7 +30,8 @@ class BackupRestorer @Inject constructor(
     private val files: BackupFiles,
     private val repository: BackupRepository,
     private val records: BackupRecords,
-    private val photoReturn: PhotoReturn
+    private val photoReturn: PhotoReturn,
+    private val reminderPlanner: ReminderPlanner
 ) {
     /** The time of day, so tests can set it. */
     internal var now: () -> Long = System::currentTimeMillis
@@ -66,13 +68,17 @@ class BackupRestorer @Inject constructor(
         }
     }
 
-    private suspend fun note(place: BackupPlace, backup: BackupData) =
+    private suspend fun note(place: BackupPlace, backup: BackupData) {
         records.noteReplacement(now(), BackupRecords.Restored(place, backup.timestamp))
+        // The backup may bring another time of the day for them
+        reminderPlanner.plan()
+    }
 
     /** Puts back what the last restore replaced. */
     suspend fun undo(): Result<Unit> = repository.undoRestore().map {
         photoReturn.cancel()
         records.noteReplacement(now(), from = null)
+        reminderPlanner.plan()
     }
 
     private companion object {

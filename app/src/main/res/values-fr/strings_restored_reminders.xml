@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restore_reminders_off">Comme dans la sauvegarde, ces rappels sont maintenant désactivés sur votre téléphone : %1$s. Vous pouvez les réactiver dans les paramètres, sous « %2$s ».</string>
+</resources>

@@ -21,6 +21,7 @@ import com.youssefsolh.personalwallet.domain.usecase.AddDueTransactionsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CreateCategoryUseCase
 import com.youssefsolh.personalwallet.domain.usecase.CreateWalletUseCase
+import com.youssefsolh.personalwallet.domain.usecase.DebitCardsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.EditWalletUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetBudgetStatusUseCase
@@ -304,7 +305,7 @@ class FormLimitsTest {
         val save = SaveRecurringTransactionUseCase(
             rules, store.runner, WalletBalanceUpdater(store.walletRepository, store.currencyRepository)
         )
-        val viewModel = EditRecurringViewModel(rules, getCategories, getWallets, save, addDue, FakeReminderStore(), SavedEntries())
+        val viewModel = EditRecurringViewModel(rules, getCategories, getWallets, DebitCardsUseCase(store.debitCards, store.walletRepository, store.runner), save, addDue, FakeReminderStore(), SavedEntries())
         viewModel.start(null)
         idle()
         viewModel.onCategorySelected(food)
