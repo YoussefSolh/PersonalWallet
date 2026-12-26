@@ -1,0 +1,6 @@
+testDebugUnitTest
+--tests
+*TempMany*
+--tests
+*GuideHostTest
+--continue
