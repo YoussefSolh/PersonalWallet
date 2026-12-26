@@ -143,6 +143,7 @@
     <string name="error_circle_half">यह रकम दो बराबर हिस्सों में नहीं बँट सकती।</string>
     <string name="error_circle_rounds">%1$s से %2$s तक की संख्या डालें।</string>
     <string name="error_circle_rounds_paid">दौर %1$s में भुगतान हो चुके हैं।</string>
+    <string name="error_circle_rounds_handed">किसी को %1$s दौर की रकम पहले ही मिल चुकी है।</string>
     <string name="error_circle_no_share">कम से कम एक हिस्सा जोड़ें।</string>
     <string name="error_circle_unnamed">सूची में किसी का नाम बाकी है।</string>
     <string name="error_circle_too_many">हिस्से दौर से ज़्यादा हैं।</string>

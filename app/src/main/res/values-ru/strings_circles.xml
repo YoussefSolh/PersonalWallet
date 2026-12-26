@@ -143,6 +143,7 @@
     <string name="error_circle_half">Эту сумму нельзя разделить пополам.</string>
     <string name="error_circle_rounds">Введите число от %1$s до %2$s.</string>
     <string name="error_circle_rounds_paid">В круге %1$s уже есть платежи.</string>
+    <string name="error_circle_rounds_handed">Кто-то уже получил деньги за столько кругов: %1$s.</string>
     <string name="error_circle_no_share">Добавьте хотя бы одну долю.</string>
     <string name="error_circle_unnamed">В списке у кого-то нет имени.</string>
     <string name="error_circle_too_many">Долей больше, чем кругов.</string>

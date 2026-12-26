@@ -42,7 +42,7 @@
     <string name="circle_nothing_open">这里没有需要记录的了。</string>
     <string name="circle_kept_back_title">我这一轮的存款已扣除</string>
     <string name="circle_kept_back_text">%1$s 会同时记为已存入。</string>
-    <string name="circle_no_expense">在报表中，这既不算支出，也不算收入。</string>
+    <string name="circle_no_expense">在报告中，这既不算支出，也不算收入。</string>
     <string name="circle_payment_failed">无法记录这笔付款。</string>
     <string name="circle_paid_notice">付款已记录</string>
     <string name="circle_got_notice">领取已记录</string>
@@ -143,6 +143,7 @@
     <string name="error_circle_half">这个金额无法平分成两半。</string>
     <string name="error_circle_rounds">请输入 %1$s 到 %2$s 之间的数字。</string>
     <string name="error_circle_rounds_paid">第 %1$s 轮已有付款。</string>
+    <string name="error_circle_rounds_handed">已有人领取了 %1$s 轮的钱。</string>
     <string name="error_circle_no_share">请至少添加一份。</string>
     <string name="error_circle_unnamed">名单中有人还没有填写名字。</string>
     <string name="error_circle_too_many">份额多于轮数。</string>

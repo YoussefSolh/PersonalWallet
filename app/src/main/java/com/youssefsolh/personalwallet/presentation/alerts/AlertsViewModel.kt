@@ -85,7 +85,8 @@ class AlertsViewModel @Inject constructor(
             cardIds = subjects.filterIsInstance<Alert.Subject.CardBill>().map { it.bill.card.id }.toSet(),
             lowAccountIds = subjects.filterIsInstance<Alert.Subject.LowBalance>().map { it.account.id }.toSet(),
             shortIds = subjects.filterIsInstance<Alert.Subject.RunsShort>().map { it.shortfall.subject.id }.toSet(),
-            trialIds = subjects.filterIsInstance<Alert.Subject.Trial>().map { it.rule.id }.toSet()
+            trialIds = subjects.filterIsInstance<Alert.Subject.Trial>().map { it.rule.id }.toSet(),
+            circleNewsIds = subjects.filterIsInstance<Alert.Subject.Circle>().map { it.news.idIn(it.book.circle.id) }.toSet()
         )
     }
 

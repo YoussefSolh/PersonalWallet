@@ -6,12 +6,16 @@ import com.youssefsolh.personalwallet.domain.model.CirclePaymentDirection
 import com.youssefsolh.personalwallet.domain.model.CircleWithDetails
 import com.youssefsolh.personalwallet.domain.model.SavingsCircle
 import java.math.BigDecimal
+import java.math.RoundingMode
 
 /** What the user will pay in, or get, on one day. */
 data class CirclePlan(val round: Int, val day: Long, val direction: CirclePaymentDirection, val amount: BigDecimal)
 
 /** Where a share can move to. [others] take its place in return; without them the place was free. */
 data class SwapTarget(val place: Int, val others: List<CircleMember>)
+
+/** What a payment is for that was made after the group had stopped. */
+data class OpenPart(val member: CircleMember, val round: Int, val direction: CirclePaymentDirection, val amount: BigDecimal)
 
 /** A circle with everything that was written down about it, and what follows from that. */
 data class CircleBook(
@@ -58,9 +62,15 @@ data class CircleBook(
     /** Something of the pot of this round was handed over already, so its turn can't change any more. */
     fun isHandedOver(round: Int): Boolean =
         payments.any { payment ->
-            payment.direction == CirclePaymentDirection.GOT_POT &&
-                (payment.round == round || members.any { it.id == payment.memberId && it.place == round })
+            payment.direction == CirclePaymentDirection.GOT_POT && members.any { it.id == payment.memberId && it.place == round }
         }
+
+    /** So many rounds there must be, or somebody would have got more than they pay in altogether. */
+    val fewestRounds: Int
+        get() = members.maxOfOrNull { member ->
+            sum { it.memberId == member.id && it.direction == CirclePaymentDirection.GOT_POT }
+                .divide(shareOf(member), 0, RoundingMode.CEILING).toInt()
+        } ?: 0
 
     // The user's own money
 
@@ -76,6 +86,28 @@ data class CircleBook(
 
     /** What the user has said will never come, or never be paid. Zero as long as nothing was said. */
     val givenUp: BigDecimal get() = if (circle.settledDay != null) difference else BigDecimal.ZERO
+
+    /**
+     * Divides [amount], paid after the group has stopped, among what is still missing of the user's shares: the rounds in
+     * their order, or for money that came back the pots. So it is counted for them when the group goes on after all.
+     */
+    fun divideOpen(amount: BigDecimal): List<OpenPart> {
+        val direction = if (worth.signum() > 0) CirclePaymentDirection.GOT_POT else CirclePaymentDirection.PAID_IN
+        val now = roundOn(circle.closedDay ?: lastDay).coerceAtLeast(1)
+        val open = if (direction == CirclePaymentDirection.GOT_POT) {
+            mine.sortedBy { it.place ?: Int.MAX_VALUE }.map { OpenPart(it, it.place ?: now, direction, potLeft(it)) }
+        } else {
+            (1..circle.rounds).flatMap { round -> mine.map { OpenPart(it, round, direction, missing(it, round)) } }
+        }
+        var left = amount
+        val parts = open.mapNotNull { part ->
+            val of = part.amount.min(left)
+            left -= of
+            part.copy(amount = of).takeIf { of.signum() > 0 }
+        }
+        // Only in data that was put together elsewhere more can be open than is missing. Nothing of it may be lost
+        return if (left.signum() > 0) parts + OpenPart(mine.first(), now, direction, left) else parts
+    }
 
     /** What the user will pay in and get up to the day [until], what is late included, the earliest first. */
     fun planned(until: Long): List<CirclePlan> {
@@ -94,10 +126,11 @@ data class CircleBook(
     /** The group has stopped early. */
     val isClosed: Boolean get() = circle.closedDay != null
 
-    /** Nothing is left to be written down by the one whose list this is. */
+    /** Nothing is left to be written down by the one whose list this is, and nothing stands between the user and the group. */
     val isOver: Boolean
         get() {
-            if (isClosed) return worth.signum() == 0
+            if (worth.signum() != 0) return false
+            if (isClosed) return true
             val counted = if (circle.isOrganiser) members else mine
             return counted.isNotEmpty() && counted.all { member ->
                 potLeft(member).signum() == 0 && (1..circle.rounds).all { missing(member, it).signum() == 0 }

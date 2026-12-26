@@ -143,6 +143,7 @@
     <string name="error_circle_half">এই টাকা সমান দুই ভাগ করা যায় না।</string>
     <string name="error_circle_rounds">%1$s থেকে %2$s পর্যন্ত একটি সংখ্যা দিন।</string>
     <string name="error_circle_rounds_paid">রাউন্ড %1$s-এ জমা হয়ে গেছে।</string>
+    <string name="error_circle_rounds_handed">কেউ একজন এর মধ্যেই %1$sটি রাউন্ডের টাকা পেয়েছেন।</string>
     <string name="error_circle_no_share">অন্তত একটি ভাগ যোগ করুন।</string>
     <string name="error_circle_unnamed">তালিকায় কারও নাম এখনও দেওয়া হয়নি।</string>
     <string name="error_circle_too_many">রাউন্ডের চেয়ে ভাগ বেশি।</string>
