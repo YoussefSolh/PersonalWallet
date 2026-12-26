@@ -102,12 +102,20 @@ class ToursTest {
         app.type(R.string.wallet_starting_balance_label, "500")
         app.tap(R.string.guide_next)
         says(R.string.guide_wallet_currency)
+        app.tap(app.line("USD"))
+        // The tour waits while all currencies are there to choose from
+        app.search("Norw")
+        app.tap(app.line("NOK"))
+        says(R.string.guide_wallet_currency)
+        app.see("NOK")
         app.tap(R.string.guide_next)
         says(R.string.guide_wallet_save)
         app.tap(R.string.add_wallet_submit)
 
+        app.waitFor(hasContentDescription("NOK", substring = true))
         enterAnExpense()
-        app.see("596.50")
+        // Without a rate the crowns are not in the total
+        app.see("96.50")
         app.tap(R.string.guide_next)
         says(R.string.guide_manual, R.string.manual_title)
         app.tap(R.string.guide_done)

@@ -304,7 +304,7 @@ fun WalletApp(
     // While the app is being set up there is nothing to open yet
     val isSetUp = currentDestination?.isBeforeHome == false
     if (isSetUp) AppShortcutsEffect()
-    if (isSetUp) FirstDueDayQuestion(mayAsk = guideProgress == null, isWanted = guide.isReminderWanted)
+    if (isSetUp) FirstDueDayQuestion(mayAsk = guideProgress == null)
     // This runs only while the app is unlocked. The first screen is not there right away
     val request by OpenRequests.pending.collectAsState()
     val hasScreen = currentDestination != null

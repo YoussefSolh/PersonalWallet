@@ -38,34 +38,34 @@
     <string name="guide_expense_amount">花了多少？</string>
     <string name="guide_expense_category">花在什么上了？点按最合适的一项。</string>
     <string name="guide_expense_save">就这么简单。点按“%1$s”。</string>
-    <string name="guide_latest">这是你刚刚记下的。想修改或删除时，点按它就可以。</string>
+    <string name="guide_latest">这是你刚刚记下的。随时可以更正或删除。</string>
     <string name="guide_total">这是你所有钱的总额。</string>
     <string name="guide_remind">你记下的内容里，有些要在固定的日子付款。需要提前提醒你吗？</string>
-    <string name="guide_remind_kinds">在这里选择要提醒你什么，以及什么时候提醒。</string>
+    <string name="guide_remind_kinds">这一页是关于提醒你什么，以及什么时候提醒。</string>
     <!-- %1$s is the name of the manual -->
-    <string name="guide_manual">这样就可以开始了。以后有问题时，从这里打开设置，找到“%1$s”。</string>
+    <string name="guide_manual">这样就可以开始了。以后有问题时，“%1$s”里有答案。它在设置里，就在这个按钮后面。</string>
 
     <!-- The other tours, which start from the manual -->
-    <string name="guide_wallets_list">这里是你的所有钱包。点按其中一个，看看收入和支出。</string>
-    <string name="guide_wallets_transfer">从取款机取现金时，钱只是换了个地方。点按“%1$s”，再在顶部选择“%2$s”，这样就不会算作支出。</string>
+    <string name="guide_wallets_list">这里是你的所有钱包。每个都有自己的页面，显示收入和支出。</string>
+    <string name="guide_wallets_transfer">从取款机取现金时，钱只是换了个地方。为此，“%1$s”里顶部的标题处有“%2$s”，这样就不会算作支出。</string>
     <string name="guide_reminders_open">提醒在设置里。点按这里。</string>
     <string name="guide_cards_open">信用卡在这方面有单独的页面。点按这里。</string>
     <string name="guide_cards_when">选择在到期日之前多久告诉你有账单。可以选择多个。</string>
-    <string name="guide_cards_how">在这里选择方式：只在应用中显示、静音、照常或紧急。</string>
+    <string name="guide_cards_how">这里是关于通知你的方式：只在应用中显示、静音、照常或紧急。</string>
     <string name="guide_bell">所有需要你留意的事都在这个铃铛里，即使手机不显示通知也一样。</string>
     <string name="guide_backup_open">你记下的一切只保存在此设备上。如果设备损坏或丢失，备份可以把它们找回来。从设置开始：点按这里。</string>
     <string name="guide_backup_state">在这里一眼就能看出数据是否安全。</string>
     <string name="guide_backup_folder">选择一个文件夹，应用会自动把备份保存到那里。</string>
-    <string name="guide_backup_drive">也可以让它把备份保存到你自己的 Google 云端硬盘。即使这台设备不在了，备份也还在。</string>
+    <string name="guide_backup_drive">应用也可以把备份保存到你自己的 Google 云端硬盘。即使这台设备不在了，备份也还在。</string>
     <string name="guide_backup_password">设置密码后，别人就无法读取你的备份。请把密码记在安全的地方，因为没有密码，你自己也打不开。</string>
     <string name="guide_budget_open">预算是你给自己定的限额，例如外出吃饭的花费。点按这里添加一个。</string>
     <string name="guide_budget_purpose">这个限额针对什么？选择一个分类，或者全部支出。</string>
     <string name="guide_budget_amount">你最多想花多少？</string>
     <string name="guide_budget_save">保存它。之后应用会显示还剩多少，不会有任何限制。</string>
-    <string name="guide_budget_list">在这里可以看到每个预算还剩多少。点按其中一个，看看花在了哪里。</string>
+    <string name="guide_budget_list">在这里可以看到每个预算还剩多少。</string>
     <string name="guide_entry_open">还有更快的记录方法。先点按这里。</string>
     <!-- %1$s is an example of a sentence: coffee 3.50 yesterday cash -->
-    <string name="guide_entry_sentence">点按这里，像说话一样写下来，例如“%1$s”。应用会替你填好表单。</string>
+    <string name="guide_entry_sentence">用这个按钮可以像说话一样写下来，例如“%1$s”。应用会替你填好表单。</string>
     <string name="guide_entry_split">一张小票上既有食物又有肥皂？用“%1$s”写明各花了多少。</string>
 
     <!-- Once on a page, for someone who sees it for the first time -->

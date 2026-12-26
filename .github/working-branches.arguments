@@ -1,0 +1,12 @@
+testDebugUnitTest
+--tests
+*presentation.guide.*
+--tests
+*ToursTest
+--tests
+*AlertViewModelsTest
+--tests
+*AlertMarksStoreTest
+--tests
+*NamesInTextsTest
+--continue

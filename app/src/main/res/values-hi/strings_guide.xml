@@ -38,34 +38,34 @@
     <string name="guide_expense_amount">कितने लगे?</string>
     <string name="guide_expense_category">किस चीज़ पर? जो सबसे सही लगे, उस पर टैप करें।</string>
     <string name="guide_expense_save">बस इतना ही। “%1$s” पर टैप करें।</string>
-    <string name="guide_latest">यह रहा जो आपने अभी-अभी लिखा। इसे बदलना या डिलीट करना हो, तो इस पर टैप करें।</string>
+    <string name="guide_latest">यह रहा जो आपने अभी-अभी लिखा। इसे कभी भी ठीक या डिलीट किया जा सकता है।</string>
     <string name="guide_total">कुल मिलाकर आपके पास इतने पैसे हैं।</string>
     <string name="guide_remind">आपने जो लिखा है, उसमें से कुछ का भुगतान एक तय दिन पर करना है। क्या आपको पहले से बता दिया जाए?</string>
-    <string name="guide_remind_kinds">यहाँ चुनें कि आपको क्या याद दिलाया जाए, और कब।</string>
+    <string name="guide_remind_kinds">यह पेज इस बारे में है कि आपको क्या याद दिलाया जाता है, और कब।</string>
     <!-- %1$s is the name of the manual -->
-    <string name="guide_manual">शुरू करने के लिए इतना काफ़ी है। बाद में कोई सवाल हो, तो यहाँ से सेटिंग खोलें और “%1$s” ढूँढें।</string>
+    <string name="guide_manual">शुरू करने के लिए इतना काफ़ी है। बाद में कोई सवाल हो, तो जवाब “%1$s” में है। वह सेटिंग में है, इस बटन के पीछे।</string>
 
     <!-- The other tours, which start from the manual -->
-    <string name="guide_wallets_list">ये रहे आपके सारे वॉलेट। किसी एक पर टैप करके देखें कि क्या आया और क्या गया।</string>
-    <string name="guide_wallets_transfer">मशीन से नकद निकालने पर पैसे बस एक जगह से दूसरी जगह जाते हैं। “%1$s” पर टैप करें और ऊपर “%2$s” चुनें, ताकि यह खर्च में न गिना जाए।</string>
+    <string name="guide_wallets_list">ये रहे आपके सारे वॉलेट। हर एक का अपना पेज है, जिसमें दिखता है कि क्या आया और क्या गया।</string>
+    <string name="guide_wallets_transfer">मशीन से नकद निकालने पर पैसे बस एक जगह से दूसरी जगह जाते हैं। इसके लिए “%1$s” के पीछे, ऊपर शीर्षक में “%2$s” है। तब यह खर्च में नहीं गिना जाता।</string>
     <string name="guide_reminders_open">रिमाइंडर सेटिंग में हैं। यहाँ टैप करें।</string>
     <string name="guide_cards_open">क्रेडिट कार्ड के लिए इसका अलग पेज है। यहाँ टैप करें।</string>
     <string name="guide_cards_when">चुनें कि आखिरी दिन से कितने पहले आपको बिल के बारे में बताया जाए। आप एक से ज़्यादा चुन सकते हैं।</string>
-    <string name="guide_cards_how">और यहाँ चुनें कि कैसे: सिर्फ़ ऐप में, बिना आवाज़, हमेशा की तरह या ज़रूरी सूचना के रूप में।</string>
+    <string name="guide_cards_how">और यह इस बारे में है कि आपको कैसे बताया जाए: सिर्फ़ ऐप में, बिना आवाज़, हमेशा की तरह या ज़रूरी सूचना के रूप में।</string>
     <string name="guide_bell">जिस पर भी आपका ध्यान चाहिए, वह इस घंटी के पीछे है, तब भी जब आपका फ़ोन सूचनाएँ न दिखाए।</string>
     <string name="guide_backup_open">आप जो भी लिखते हैं, वह सिर्फ़ इसी डिवाइस पर है। डिवाइस खराब हो जाए या खो जाए, तो बैकअप से सब वापस आ जाता है। शुरुआत सेटिंग से होती है: यहाँ टैप करें।</string>
     <string name="guide_backup_state">यहाँ एक नज़र में दिखता है कि आपका डेटा सुरक्षित है या नहीं।</string>
     <string name="guide_backup_folder">एक फ़ोल्डर चुनें, और ऐप वहाँ अपने-आप बैकअप सेव करता रहेगा।</string>
-    <string name="guide_backup_drive">या बैकअप को अपने Google Drive में सेव होने दें। यह डिवाइस न रहे, तब भी वे सुरक्षित रहेंगे।</string>
+    <string name="guide_backup_drive">ऐप बैकअप को आपके अपने Google Drive में भी सेव कर सकता है। यह डिवाइस न रहे, तब भी वे सुरक्षित रहेंगे।</string>
     <string name="guide_backup_password">पासवर्ड लगाने पर कोई और आपके बैकअप नहीं पढ़ सकता। इसे किसी सुरक्षित जगह लिख लें, क्योंकि इसके बिना आप भी उन्हें नहीं खोल पाएँगे।</string>
     <string name="guide_budget_open">बजट एक सीमा है जो आप खुद तय करते हैं, जैसे बाहर खाने के लिए। एक जोड़ने के लिए यहाँ टैप करें।</string>
     <string name="guide_budget_purpose">यह सीमा किसके लिए है? एक कैटेगरी चुनें, या अपना सारा खर्च।</string>
     <string name="guide_budget_amount">आप ज़्यादा से ज़्यादा कितना खर्च करना चाहते हैं?</string>
     <string name="guide_budget_save">इसे सेव करें। फिर ऐप दिखाता है कि कितना बाकी है। वह कभी कुछ नहीं रोकता।</string>
-    <string name="guide_budget_list">यहाँ दिखता है कि हर बजट में कितना बाकी है। किसी एक पर टैप करके देखें कि वह किस पर खर्च हुआ।</string>
+    <string name="guide_budget_list">यहाँ दिखता है कि हर बजट में कितना बाकी है।</string>
     <string name="guide_entry_open">लिखने के और भी तेज़ तरीके हैं। पहले यहाँ टैप करें।</string>
     <!-- %1$s is an example of a sentence: coffee 3.50 yesterday cash -->
-    <string name="guide_entry_sentence">यहाँ टैप करके वैसे ही लिखें जैसे आप बोलते हैं, जैसे “%1$s”। फ़ॉर्म ऐप भर देता है।</string>
+    <string name="guide_entry_sentence">इस बटन से आप वैसे ही लिख सकते हैं जैसे बोलते हैं, जैसे “%1$s”। फ़ॉर्म ऐप भर देता है।</string>
     <string name="guide_entry_split">एक ही रसीद पर खाना और साबुन? “%1$s” से आप बता सकते हैं कि किस पर कितना लगा।</string>
 
     <!-- Once on a page, for someone who sees it for the first time -->

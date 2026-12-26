@@ -49,6 +49,8 @@ import com.youssefsolh.personalwallet.data.reminders.ReminderKind
 import com.youssefsolh.personalwallet.domain.model.AlertKind
 import com.youssefsolh.personalwallet.domain.model.CardReminderPlan
 import com.youssefsolh.personalwallet.domain.model.NewBill
+import com.youssefsolh.personalwallet.presentation.guide.GuidePlace
+import com.youssefsolh.personalwallet.presentation.guide.GuideReady
 import com.youssefsolh.personalwallet.presentation.guide.GuideTarget
 import com.youssefsolh.personalwallet.presentation.guide.guideTarget
 import com.youssefsolh.personalwallet.presentation.planning.openNotificationSettings
@@ -110,6 +112,7 @@ fun CardPlanScreen(
 fun CardPlanContent(state: CardPlanUiState, actions: CardPlanActions, onNavigateBack: () -> Unit) {
     val snackbarHostState = remember { SnackbarHostState() }
     SnackbarMessageEffect(state.message, snackbarHostState, actions.onMessageShown)
+    if (state.plan != null) GuideReady(GuidePlace.CARD_PLAN)
     Scaffold(
         topBar = {
             TopAppBar(

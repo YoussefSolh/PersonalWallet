@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
@@ -59,13 +60,27 @@ class GuideTargets {
     private var pauses by mutableStateOf(0)
     val isPaused: Boolean get() = pauses > 0
 
-    val hasList: Boolean get() = lists.isNotEmpty()
+    private val ready = mutableStateListOf<GuidePlace>()
+
+    /** Whether the page has its data. Before that nobody can say that something is missing on it. */
+    fun isReady(place: GuidePlace): Boolean = place in ready
+
+    internal fun setReady(places: List<GuidePlace>) {
+        ready += places
+    }
+
+    internal fun setClosed(places: List<GuidePlace>) = places.forEach { ready -= it }
 
     fun isThere(target: GuideTarget): Boolean = target in places
 
     fun hasFocus(target: GuideTarget): Boolean = places[target]?.hasFocus == true
 
     fun doneAt(target: GuideTarget): Any? = done[target]
+
+    /** A step begins anew, whatever was saved before it. */
+    fun forgetDone(target: GuideTarget) {
+        done.remove(target)
+    }
 
     fun want(target: GuideTarget?) {
         wanted = target
@@ -156,6 +171,19 @@ fun GuideList(state: LazyListState) {
         onDispose { targets.remove(state) }
     }
 }
+
+/** For a page as soon as it has its data, or has to say that there is none. Until then a tour is patient with it. */
+@Composable
+fun GuideReady(places: List<GuidePlace>) {
+    val targets = LocalGuideTargets.current ?: return
+    DisposableEffect(targets, places) {
+        targets.setReady(places)
+        onDispose { targets.setClosed(places) }
+    }
+}
+
+@Composable
+fun GuideReady(place: GuidePlace) = GuideReady(remember(place) { listOf(place) })
 
 /** For a page that takes the place of another one for a moment, to choose something. A tour waits as long as it is there. */
 @Composable

@@ -65,6 +65,8 @@ import com.youssefsolh.personalwallet.presentation.amounts.HideAmountsButton
 import com.youssefsolh.personalwallet.presentation.amounts.HideAmountsViewModel
 import com.youssefsolh.personalwallet.presentation.goals.GoalsRoute
 import com.youssefsolh.personalwallet.presentation.guide.GuideList
+import com.youssefsolh.personalwallet.presentation.guide.GuidePlace
+import com.youssefsolh.personalwallet.presentation.guide.GuideReady
 import com.youssefsolh.personalwallet.presentation.guide.GuideTarget
 import com.youssefsolh.personalwallet.presentation.guide.guideTarget
 import com.youssefsolh.personalwallet.presentation.importing.ImportRoute
@@ -147,7 +149,10 @@ fun HomeContent(
     val openTransaction = rememberOpenTransaction()
     val isReady = !state.isLoading && state.error == null
     val list = rememberLazyListState()
-    if (isReady) GuideList(list)
+    if (isReady) {
+        GuideList(list)
+        GuideReady(GuidePlace.HOME)
+    }
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {

@@ -89,7 +89,7 @@ data class GuideBubble(
         get() = when (action) {
             GuideAction.OPEN, GuideAction.SAVE -> null
             GuideAction.FILL, GuideAction.CHOOSE -> R.string.guide_next.takeIf { canGoOn }
-            GuideAction.LOOK -> if (isEnd) R.string.guide_done else R.string.guide_next
+            GuideAction.LOOK, GuideAction.TRY -> if (isEnd) R.string.guide_done else R.string.guide_next
             GuideAction.ASK -> R.string.guide_yes
         }
 }

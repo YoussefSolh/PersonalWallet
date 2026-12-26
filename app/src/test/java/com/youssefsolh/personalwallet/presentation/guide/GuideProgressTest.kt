@@ -2,7 +2,9 @@ package com.youssefsolh.personalwallet.presentation.guide
 
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
+import com.youssefsolh.personalwallet.R
 import org.junit.Test
+import java.io.File
 
 class GuideProgressTest {
 
@@ -136,6 +138,19 @@ class GuideProgressTest {
         assertThat(again.move.target).isEqualTo(GuideTarget.FIRST_BALANCE)
         assertThat(again.opens).isTrue()
         assertThat(at(GuideTarget.AMOUNT).again().move.target).isEqualTo(GuideTarget.AMOUNT)
+    }
+
+    /** Nothing happens there while the tour speaks of it, so its words may not ask for a tap. */
+    @Test
+    fun `what is only to be read asks for nothing`() {
+        val texts = File("src/main/res/values/strings_guide.xml").readText()
+        val byId = Regex("<string name=\"(\\w+)\">(.*?)</string>").findAll(texts).associate { it.groupValues[1] to it.groupValues[2] }
+        val moves = GuideTour.entries.flatMap { it.steps }.flatMap { it.moves }.filter { it.action == GuideAction.LOOK }
+        assertThat(moves).isNotEmpty()
+        val names = R.string::class.java.fields.associate { it.getInt(null) to it.name }
+        val wrong = moves.map { byId.getValue(names.getValue(it.text)) }.distinct()
+            .filter { Regex("\\b(tap|choose|select|pick|type|enter|change|open)\\b", RegexOption.IGNORE_CASE).containsMatchIn(it) }
+        assertThat(wrong).isEmpty()
     }
 
     @Test

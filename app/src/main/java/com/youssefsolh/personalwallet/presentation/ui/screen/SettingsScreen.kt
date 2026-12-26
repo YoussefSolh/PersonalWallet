@@ -52,6 +52,8 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.data.local.ThemeMode
+import com.youssefsolh.personalwallet.presentation.guide.GuidePlace
+import com.youssefsolh.personalwallet.presentation.guide.GuideReady
 import com.youssefsolh.personalwallet.presentation.guide.GuideTarget
 import com.youssefsolh.personalwallet.presentation.guide.ManualRoute
 import com.youssefsolh.personalwallet.presentation.guide.guideTarget
@@ -202,6 +204,7 @@ fun SettingsContent(
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     var dialog by rememberSaveable { mutableStateOf<SettingsDialog?>(null) }
+    GuideReady(GuidePlace.SETTINGS)
 
     // That dialog shows the outcome itself, because a snackbar would be behind it
     val dialogShowsMessage = dialog == SettingsDialog.DELETE_DATA
