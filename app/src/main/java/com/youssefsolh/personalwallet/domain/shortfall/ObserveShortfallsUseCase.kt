@@ -38,7 +38,12 @@ class ObserveShortfallsUseCase @Inject constructor(
     @OptIn(ExperimentalCoroutinesApi::class)
     operator fun invoke(now: () -> Long = System::currentTimeMillis): Flow<List<Shortfall>> = everyDay(now)
         .flatMapLatest { moment -> flow { emitAll(sources(moment)) } }
-        .mapLatest { sources -> ShortfallCalculator(withCards(sources)).shortfalls() }
+        .mapLatest(::withCards)
+        // Categories only give names to what is found, and mostly nothing is
+        .mapLatest { sources ->
+            val found = ShortfallCalculator(sources).shortfalls()
+            if (found.isEmpty()) found else ShortfallCalculator(withCategories(sources)).shortfalls()
+        }
         .distinctUntilChanged()
 
     private suspend fun sources(moment: Long): Flow<ShortfallSources> {
@@ -47,15 +52,17 @@ class ObserveShortfallsUseCase @Inject constructor(
             combine(
                 walletRepository.getAllWallets(),
                 currencyRepository.getAllCurrencies(),
-                categoryRepository.getAllCategoriesIncludingDeleted(),
                 recurringRepository.getAll(),
                 debtRepository.getAll()
-            ) { wallets, currencies, categories, rules, debts -> ShortfallSources(moment, wallets, currencies, categories, rules, debts) },
+            ) { wallets, currencies, rules, debts -> ShortfallSources(moment, wallets, currencies, rules = rules, debts = debts) },
             transactionRepository.search(TransactionFilter(start = LocalDays.start(ShortfallCalculator.firstDay(today)))),
             plannedItems.observe({ moment }, until = today + ShortfallCalculator.DAYS_AHEAD),
             dailyWork.times
         ) { sources, entries, items, work -> sources.copy(entries = entries, items = items, work = work) }
     }
+
+    private suspend fun withCategories(sources: ShortfallSources): ShortfallSources =
+        sources.copy(categories = categoryRepository.getAllCategoriesIncludingDeleted().first())
 
     /** Read anew each time, because [sources] emits after every change of a transaction. */
     private suspend fun withCards(sources: ShortfallSources): ShortfallSources = sources.copy(
