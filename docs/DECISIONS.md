@@ -180,6 +180,49 @@ fine, but it should be made on purpose.
   It has one category, because every instalment is one recurring expense; the form says so where splitting would be.
   Paying the rest at once adds one expense of today. Someone who made a mistake deletes it and enters it again.
 
+## Loans
+
+- **A loan starts from what is left today**, because most people know that and not how it began. What was borrowed once is only
+  there for the bar.
+- **Two of payment, number of payments and rate are enough**, and the app works out the third. A rate that it has worked out
+  says so. With all three the last payment takes the rest, however large: some cars are paid off that way.
+- **It is an estimate, and says "about".** The interest of a month is a twelfth of the yearly rate on what is owed, rounded to the
+  currency, however many days the month has. Coins that rounding leaves over go into the last payment and are never one of their own.
+- **A payment that does not cover the interest is refused** when a loan is saved, because such a plan never ends. When it comes to that
+  later, the page says that there is no end in sight.
+- **Paying back is no spending, the interest is.** So a payment from a wallet is two transactions: one that reports and budgets
+  leave out, and an ordinary expense under "Loans & debt". Together they are what the wallet has lost. A single one in two parts would need
+  every sum in the app to look at parts. At the bank it is one line, and `paymentsInTwo` says which two belong together.
+- **The money of a new loan is no income.** The form asks whether it arrives now.
+- **The bank's figures win.** Each payment can have the interest that the bank names, and "Correct what is left" sets what is owed
+  without moving money. The plan goes on from there, and a zero ends the loan.
+- **A payment smaller than the interest leaves the debt as it is**, because only the bank knows what it does about the rest.
+- **An extra payment makes the loan shorter** and leaves the payments as they are. What it would change is shown for what the user types,
+  without advice, and says that a fee of the bank is not counted.
+- **A recurring transaction asks for the payments** and never adds one by itself. So reminders, the bills on Home, "Left until pay day" and
+  the next twelve months know them. It is hidden behind the loan: wherever its line is tapped, the pages of the loan open. For
+  payments that get smaller, a look ahead counts all of them like the next one, which is a little too much.
+- **"Left until pay day" may count the interest twice** when there is a budget it falls into: as a part of the payment and in the
+  budget. Too little is safer than too much.
+- **A date that is left out moves the end by a month.** What is owed stays the same until the bank's figure is entered.
+- **Without a wallet** a loan books nothing and reminds of nothing. Its payments are only written down.
+- **Deleting a loan deletes its transactions**, as with a debt between people, so there is a question before it. One that is paid off stays as a memory.
+- **Monthly payments only.** That is what almost every loan has, and a form with one question less.
+
+## Everything you own
+
+- **It is a page in Planning and not the total of Home.** Home says what there is to spend. What is owed on loans, and what a
+  car is worth, would make that number useless.
+- **Everything is there once.** Savings goals and cards are wallets already. A loan is only what is left of it, while its money is
+  wherever it went. A wallet that the user leaves out of the total is left out here too, and is named.
+- **Each thing stands on the side it is on.** An overdrawn account is owed, and a card that was paid too much is not.
+- **Values come only from the user**, with their day. The app looks up no prices, because that would tell somebody what the user owns.
+  A value is marked as old after three months for gold and investments, and after a year for the rest.
+- **What is sold gets the value zero** and keeps its past. Deleting takes it out of the past as well.
+- **The line begins where the app knows something**: a wallet with the day it was added or its first transaction, a debt with its date, a
+  thing with its first value. It has the ends of the months, at today's exchange rates, so that it shows what the user did and not what currencies did.
+- **Interest that is still to come is not owed yet**, so it is not taken off.
+
 ## Notifications
 
 - **A card bill is told of three days before, on the due day and once more on the day after.** That is what the app

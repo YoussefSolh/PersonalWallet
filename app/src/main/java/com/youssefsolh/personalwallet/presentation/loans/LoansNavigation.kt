@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
@@ -14,6 +15,9 @@ import com.youssefsolh.personalwallet.presentation.navigation.AddCurrencyRoute
 import com.youssefsolh.personalwallet.presentation.navigation.NEW_CURRENCY
 import com.youssefsolh.personalwallet.presentation.navigation.from
 import kotlinx.serialization.Serializable
+
+/** Opens the loans from a transaction that belongs to one. Null where nothing can be opened. */
+val LocalOpenLoans = staticCompositionLocalOf<(() -> Unit)?> { null }
 
 @Serializable
 data object LoansRoute

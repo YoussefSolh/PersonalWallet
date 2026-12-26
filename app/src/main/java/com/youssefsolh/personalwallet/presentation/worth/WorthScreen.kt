@@ -53,6 +53,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
 import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.PageList
+import com.youssefsolh.personalwallet.presentation.ui.common.PageTitle
 import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.WithoutRateNote
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
@@ -79,7 +80,7 @@ fun WorthContent(
     startsWithTable: Boolean = false
 ) {
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.worth_title)) }, navigationIcon = { BackButton(onNavigateBack) }) },
+        topBar = { TopAppBar(title = { PageTitle(stringResource(R.string.worth_title)) }, navigationIcon = { BackButton(onNavigateBack) }) },
         floatingActionButton = { if (state.overview != null) AddButton(stringResource(R.string.worth_add), onAdd) }
     ) { padding ->
         val page = Modifier.padding(padding)
@@ -164,7 +165,7 @@ private fun LineCard(worth: Worth, startsWithTable: Boolean) = Card(modifier = M
         } else {
             BalanceChart(
                 points = points, marked = null, selectedIndex = selected, onSelectedIndexChange = { selected = it },
-                description = stringResource(R.string.worth_line_description)
+                description = stringResource(R.string.worth_line_description), isPast = true
             )
             Text(
                 text = selected?.let { worth.line.getOrNull(it) }

@@ -39,6 +39,8 @@ import com.youssefsolh.personalwallet.domain.importing.GetImportSurroundingsUseC
 import com.youssefsolh.personalwallet.domain.importing.SaveImportUseCase
 import com.youssefsolh.personalwallet.domain.importing.UndoImportUseCase
 import com.youssefsolh.personalwallet.domain.left.ObserveLeftUseCase
+import com.youssefsolh.personalwallet.domain.loans.LoanUseCase
+import com.youssefsolh.personalwallet.domain.loans.ObserveLoansUseCase
 import com.youssefsolh.personalwallet.domain.pdf.WritePdfReportUseCase
 import com.youssefsolh.personalwallet.domain.repository.ExchangeRateSource
 import com.youssefsolh.personalwallet.domain.usecase.AddCurrencyUseCase
@@ -85,6 +87,8 @@ import com.youssefsolh.personalwallet.domain.usecase.UpdateCategoryUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UpdateExchangeRatesUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UpdateTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
+import com.youssefsolh.personalwallet.domain.worth.BelongingUseCase
+import com.youssefsolh.personalwallet.domain.worth.ObserveWorthUseCase
 import com.youssefsolh.personalwallet.presentation.exporting.TranslatedExportWords
 import io.mockk.mockk
 import java.io.Closeable
@@ -178,8 +182,12 @@ class AppWithoutScreens(private val folder: File, val name: String = "app") : Cl
     val dailyWork = DailyWorkSettings(settings)
     val addDue = AddDueTransactionsUseCase(recurring, wallets, addTransaction, runner, dailyWork)
     val answerBacklog = AnswerBacklogUseCase(recurring, addDue, runner, dailyWork)
-    val answerBill = AnswerBillUseCase(recurring, wallets, addTransaction, runner)
-    val undoAddedBill = UndoAddedBillUseCase(answerBill, undoSaved, runner)
+    val loanUseCase = LoanUseCase(loans, recurring, wallets, currencies, transactions, addTransaction, deleteTransaction, undoDelete, runner)
+    val observeLoans = ObserveLoansUseCase(loans, recurring, currencies, wallets)
+    val belongingUseCase = BelongingUseCase(belongings, runner)
+    val observeWorth = ObserveWorthUseCase(wallets, currencies, transactions, debts, loans, belongings)
+    val answerBill = AnswerBillUseCase(recurring, wallets, addTransaction, runner, loanUseCase)
+    val undoAddedBill = UndoAddedBillUseCase(answerBill, undoSaved, runner, loanUseCase)
     val instalments = InstalmentsUseCase(recurring, transactions, addTransaction, deleteTransaction, runner)
     val observeCard = ObserveCardUseCase(wallets, transactions, recurring, categories)
     val debitCards = DebitCardsUseCase(debitCardRepository, wallets, runner)

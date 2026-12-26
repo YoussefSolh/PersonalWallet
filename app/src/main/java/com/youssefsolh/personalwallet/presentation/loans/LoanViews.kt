@@ -76,5 +76,6 @@ internal fun LoanBar(loan: LoanOverview, modifier: Modifier = Modifier) = Linear
     drawStopIndicator = {}
 )
 
-/** A yearly rate. One that was worked out has more decimals than anybody needs to read. */
-internal fun formatRateOf(percent: BigDecimal): String = formatNumber(percent.setScale(minOf(percent.scale().coerceAtLeast(0), 3), RoundingMode.HALF_UP))
+/** A yearly rate. One that [isEstimated] has more decimals than anybody needs to read. */
+internal fun formatRateOf(percent: BigDecimal, isEstimated: Boolean): String =
+    formatNumber(if (isEstimated) percent.setScale(2, RoundingMode.HALF_UP) else percent)

@@ -263,7 +263,7 @@ private fun PreviewText(state: LoanFormUiState) {
         listOfNotNull(
             stringResource(R.string.loan_preview_payment, formatOpenly(payment, unit)),
             pluralStringResource(R.plurals.loan_preview_count, plan.steps.size, plan.steps.size),
-            stringResource(R.string.loan_preview_rate, formatRateOf(terms.ratePerYear)).takeIf { terms.isRateEstimated },
+            stringResource(R.string.loan_preview_rate, formatRateOf(terms.ratePerYear, isEstimated = true)).takeIf { terms.isRateEstimated },
             stringResource(R.string.loan_preview_interest, formatOpenly(plan.interest, unit)).takeIf { state.kind != LoanKind.NO_INTEREST },
             // A large rest at the end is agreed on for some cars, and otherwise a sign that something was mistyped
             plan.steps.last().total.takeIf { it > payment * LARGE }?.let { stringResource(R.string.loan_preview_last, formatOpenly(it, unit)) }

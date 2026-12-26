@@ -267,8 +267,8 @@ private fun StepLines(step: LoanStep, loan: LoanOverview) = Column(modifier = Mo
 /** The amount keeps its line, and the day goes on in a second one when the text is large. */
 @Composable
 private fun DayAndAmount(day: String, amount: String) = Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-    Text(text = day, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-    Text(text = amount, style = MaterialTheme.typography.titleSmall)
+    Text(text = day, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).alignByBaseline())
+    Text(text = amount, style = MaterialTheme.typography.titleSmall, modifier = Modifier.alignByBaseline())
 }
 
 /** What paying more would change. Only the numbers: what to do about it is up to the user. */
@@ -347,7 +347,7 @@ private fun Details(loan: LoanOverview) = Column(modifier = Modifier.padding(top
     if (terms.lender.isNotEmpty()) Note(stringResource(R.string.loan_from, terms.lender))
     Note(stringResource(terms.kind.labelRes))
     if (terms.kind != LoanKind.NO_INTEREST) {
-        Note(stringResource(if (terms.isRateEstimated) R.string.loan_preview_rate else R.string.loan_rate_line, formatRateOf(terms.ratePerYear)))
+        Note(stringResource(if (terms.isRateEstimated) R.string.loan_preview_rate else R.string.loan_rate_line, formatRateOf(terms.ratePerYear, terms.isRateEstimated)))
     }
     terms.borrowed?.let { Note(stringResource(R.string.loan_borrowed_line, formatMoney(it, loan.unit))) }
     Note(
