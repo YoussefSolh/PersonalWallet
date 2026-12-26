@@ -92,3 +92,29 @@ bonjour | none
 Dans quelle catégorie je dépense le plus ? | none
 Combien ai-je dépensé à Noël ? | none
 Combien ai-je dépensé depuis lundi ? | sum when=2026-03-16..2026-03-18
+
+Combien avons-nous dépensé en courses cette semaine ? | sum category=groceries when=2026-03-16..2026-03-22
+Combien j'ai mis dans l'essence en février ? | sum category=fuel when=2026-02 | none
+Combien ai-je dépensé en vêtements ces 6 derniers mois ? | sum words="vêtements" when=2025-09-19..2026-03-18
+Quelle est la moyenne mensuelle de mes dépenses de transports ? | average per=month category=transport
+Quelle a été la dépense la plus élevée de février ? | biggest when=2026-02
+Combien de dépenses ai-je eues en janvier ? | number when=2026-01
+Combien y a-t-il d'opérations en mars ? | none | number any when=2026-03
+Combien j'ai sur mon compte courant ? | balance wallet=bank
+Combien j'ai en tout ? | balance
+Est-ce qu'Omar me doit encore de l'argent ? | balance person="Omar" | none
+Me reste-t-il du budget pour les restaurants ? | budget-left category=restaurants
+Est-ce que j'ai plus dépensé en café cette année que l'année dernière ? | compare category=coffee when=2026 with=2025
+Comparer janvier à février | compare when=2026-02 with=2026-01
+Combien ai-je dépensé au total en 2025 ? | sum when=2025
+Combien est entré le mois dernier ? | sum income when=2026-02
+Combien ai-je dépensé avant-hier ? | sum when=2026-03-16
+Combien ai-je payé en espèces hier ? | sum wallet=cash when=2026-03-17
+Combien ai-je dépensé par jour la semaine dernière ? | average per=day when=2026-03-09..2026-03-15
+Où va mon argent ? | none
+Combien j'ai dépensé aujourd'hui ? | sum when=2026-03-18
+dépenses totales de mars | sum when=2026-03
+Combien ai-je dépensé ce mois-ci par rapport au mois dernier ? | compare when=2026-03 with=2026-02
+Quel est le solde de ma Visa ? | balance wallet=visa
+Combien ai-je dépensé à la boulangerie ? | sum words="boulangerie"
+Combien ai-je dépensé pour l'opticien en janvier ? | sum words="opticien" when=2026-01

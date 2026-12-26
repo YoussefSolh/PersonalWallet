@@ -65,6 +65,8 @@ class QuestionWords(
     val periodBefore: String,
 
     val periods: Map<NamedPeriod, String>,
+    /** Those that go from their first day to today: "since the beginning of the year". */
+    val periodsUntilToday: Map<NamedPeriod, String> = emptyMap(),
     /** From January to December, the forms that only a question has: "в марте". */
     val moreMonths: List<String> = emptyList(),
     val allTime: String,

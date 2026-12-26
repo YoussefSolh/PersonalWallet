@@ -41,6 +41,7 @@ internal class QuestionVocabulary private constructor(val words: QuestionWords, 
     val iOweAround = around(words.iOweAround)
 
     val periods = Phrases(words.periods.flatMap { (period, list) -> list.pieces().map { it to period } })
+    val periodsUntilToday = Phrases(words.periodsUntilToday.flatMap { (period, list) -> list.pieces().map { it to period } })
     val beforeLast = Phrases.of(words.beforeLast)
     val afterLast = Phrases.of(words.afterLast)
     val lastUnits = Phrases(words.lastUnits.pieces().map { entry ->

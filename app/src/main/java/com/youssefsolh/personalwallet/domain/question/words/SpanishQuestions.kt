@@ -35,7 +35,7 @@ internal val spanishQuestions = QuestionWords(
 
     compare = "comparar, compara, compárame, comparame, comparación, comparado con, comparada con, comparados con, en comparación con, más que, menos que, más que en, menos que en, versus, vs, frente a, contra, que en, que, diferencia entre, la diferencia entre, " +
         "diferencia, respecto a, respecto al, con respecto a, con respecto al, más, menos, comparativa, comparativo",
-    periodBefore = "el mes anterior a ese, el anterior, la anterior, el periodo anterior, el período anterior, el de antes, el mes de antes, la semana de antes, el año de antes",
+    periodBefore = "que el pasado, que la pasada, que en el pasado, que en la pasada, que en el anterior, el mes anterior a ese, el anterior, la anterior, el periodo anterior, el período anterior, el de antes, el mes de antes, la semana de antes, el año de antes",
 
     periods = mapOf(
         NamedPeriod.THIS_WEEK to "esta semana, la semana actual, semana actual, la presente semana, en lo que va de semana, lo que va de semana, lo que va de la semana, en lo que va de la semana, la semana en curso",
@@ -47,6 +47,10 @@ internal val spanishQuestions = QuestionWords(
         NamedPeriod.THIS_YEAR to "este año, el año actual, año actual, el presente año, en lo que va de año, lo que va de año, lo que va del año, en lo que va del año, el año en curso",
         NamedPeriod.LAST_YEAR to "el año pasado, año pasado, el último año, último año, el año anterior, año anterior, el pasado año",
         NamedPeriod.YEAR_BEFORE_LAST to "el año antepasado, año antepasado, hace dos años"
+    ),
+    periodsUntilToday = mapOf(
+        NamedPeriod.THIS_MONTH to "desde principios de mes, desde principio de mes, desde el inicio del mes, desde el principio del mes, desde comienzos de mes, desde el comienzo del mes",
+        NamedPeriod.THIS_YEAR to "desde principios de año, desde principio de año, desde el inicio del año, desde el principio del año, desde comienzos de año, desde el comienzo del año"
     ),
     allTime = "de todos los tiempos, desde siempre, en toda mi vida, desde el principio, desde que empecé, históricamente, alguna vez, de siempre",
     beforeLast = "últimos, últimas, los últimos, las últimas, pasados, pasadas, los pasados, las pasadas, estos últimos, estas últimas",

@@ -84,3 +84,26 @@ Berapa pengeluaran sejak Senin? | sum when=2026-03-16..2026-03-18
 Berapa pengeluaran per hari di bulan Februari? | average per=day when=2026-02
 Berapa pengeluaran untuk makan bulan ini? | sum category=food when=2026-03
 Berapa sisa uang saya? | balance | budget-left
+
+Berapa total belanja harian minggu ini? | sum category=groceries when=2026-03-16..2026-03-22
+Habis berapa untuk ojek bulan Februari? | sum words="ojek" when=2026-02
+Berapa pengeluaran baju 6 bulan terakhir? | sum words="baju" when=2025-09-19..2026-03-18
+Berapa rata-rata bulanan untuk makan? | average per=month category=food
+Berapa pengeluaran paling besar di bulan Februari? | biggest when=2026-02
+Berapa kali saya belanja bulan Januari? | number when=2026-01 | number category=shopping when=2026-01
+Berapa uang di rekening BCA? | balance wallet=bank
+Berapa total uang saya? | balance
+Masih ada sisa anggaran untuk restoran? | budget-left category=restaurants
+Apakah pengeluaran kopi tahun ini lebih banyak dari tahun lalu? | compare category=coffee when=2026 with=2025
+bandingkan Januari dengan Februari | compare when=2026-02 with=2026-01
+Berapa uang yang masuk bulan lalu? | sum income when=2026-02
+Berapa pengeluaran saya kemarin lusa? | sum when=2026-03-16
+Berapa yang saya bayar tunai kemarin? | sum wallet=cash when=2026-03-17
+Berapa pengeluaran per hari minggu lalu? | average per=day when=2026-03-09..2026-03-15
+Uang saya habis ke mana? | none
+Berapa pengeluaran saya hari ini? | sum when=2026-03-18
+total pengeluaran Maret | sum when=2026-03
+Berapa pengeluaran bulan ini dibandingkan bulan lalu? | compare when=2026-03 with=2026-02
+Omar utang berapa ke saya? | balance person="Omar"
+Saya utang berapa ke Budi? | balance person="Budi"
+Berapa saya belanja di Alfamart bulan ini? | sum words="Alfamart" when=2026-03

@@ -97,3 +97,28 @@ hola | none
 ¿En qué categoría gasto más? | none
 ¿Cuánto gasté en transporte en enero comparado con febrero? | compare category=transport when=2026-02 with=2026-01
 ¿Cuánto cobré de salario en febrero? | sum income category=salary when=2026-02
+
+¿Cuánto hemos gastado en supermercado esta semana? | sum category=groceries when=2026-03-16..2026-03-22
+¿Cuánto se me fue en taxis en febrero? | sum words="taxis" when=2026-02
+¿Cuánto me he gastado en ropa en los últimos 6 meses? | sum words="ropa" when=2025-09-19..2026-03-18
+¿Cuál es el promedio mensual de gastos en comida? | average per=month category=food
+¿Cuál fue el gasto más alto de febrero? | biggest when=2026-02
+¿Cuántos gastos tuve en enero? | number when=2026-01
+¿Cuántos movimientos hay en marzo? | number any when=2026-03
+¿Cuánto dinero hay en mi cuenta Banco Sur? | balance wallet=bank
+¿Cuánto tengo en total? | balance
+¿Todavía me debe algo Omar? | balance person="Omar" | none
+¿Me queda presupuesto para restaurantes? | budget-left category=restaurants
+¿Cuánto me sobra del presupuesto de compras? | budget-left category=shopping
+¿He gastado más en café este año que el año pasado? | compare category=coffee when=2026 with=2025
+Comparar enero con febrero | compare when=2026-02 with=2026-01
+¿Cuánto gasté en total en 2025? | sum when=2025
+¿Cuánto ingresé el mes pasado? | sum income when=2026-02
+¿Cuánto gasté con la Visa en restaurantes en febrero? | sum category=restaurants wallet=visa when=2026-02
+¿Cuánto gasté anteayer? | sum when=2026-03-16
+¿Cuánto pagué en efectivo ayer? | sum wallet=cash when=2026-03-17
+¿Cuánto gasté por día la semana pasada? | average per=day when=2026-03-09..2026-03-15
+¿A dónde se va mi dinero? | none
+¿Cuánto he gastado hoy? | sum when=2026-03-18
+gasto total de marzo | sum when=2026-03
+¿Cuánto gasté este mes comparado con el mes pasado? | compare when=2026-03 with=2026-02

@@ -42,12 +42,16 @@ internal val frenchQuestions = QuestionWords(
         NamedPeriod.THIS_WEEK to "cette semaine, la semaine en cours, semaine en cours, la semaine actuelle, cette semaine-ci",
         NamedPeriod.LAST_WEEK to "la semaine dernière, semaine dernière, la semaine passée, semaine passée, la dernière semaine, la semaine précédente, semaine précédente",
         NamedPeriod.WEEK_BEFORE_LAST to "la semaine d'avant la semaine dernière, l'avant-dernière semaine, il y a deux semaines",
-        NamedPeriod.THIS_MONTH to "ce mois-ci, ce mois ci, ce mois, le mois en cours, mois en cours, le mois actuel, mois actuel, le mois courant, depuis le début du mois, jusqu'à la fin du mois, d'ici la fin du mois",
+        NamedPeriod.THIS_MONTH to "ce mois-ci, ce mois ci, ce mois, le mois en cours, mois en cours, le mois actuel, mois actuel, le mois courant, jusqu'à la fin du mois, d'ici la fin du mois",
         NamedPeriod.LAST_MONTH to "le mois dernier, mois dernier, le mois passé, mois passé, le dernier mois, le mois précédent, mois précédent, dernier mois",
         NamedPeriod.MONTH_BEFORE_LAST to "l'avant-dernier mois, avant-dernier mois, il y a deux mois",
-        NamedPeriod.THIS_YEAR to "cette année, l'année en cours, année en cours, l'année actuelle, depuis le début de l'année, cette année-ci",
+        NamedPeriod.THIS_YEAR to "cette année, l'année en cours, année en cours, l'année actuelle, cette année-ci",
         NamedPeriod.LAST_YEAR to "l'année dernière, l'an dernier, année dernière, an dernier, l'année passée, l'an passé, la dernière année, l'année précédente, année précédente, année passée",
         NamedPeriod.YEAR_BEFORE_LAST to "il y a deux ans, l'avant-dernière année"
+    ),
+    periodsUntilToday = mapOf(
+        NamedPeriod.THIS_MONTH to "depuis le début du mois, depuis début du mois",
+        NamedPeriod.THIS_YEAR to "depuis le début de l'année, depuis le début de cette année"
     ),
     allTime = "de tous les temps, depuis toujours, depuis le début, au total depuis le début, jamais, de ma vie",
     beforeLast = "derniers, dernières, les derniers, les dernières, ces derniers, ces dernières, ces, au cours des",
@@ -70,7 +74,7 @@ internal val frenchQuestions = QuestionWords(
     fillers = "je, j', me, m', moi, mon, ma, mes, nous, notre, nos, on, le, la, l', les, un, une, des, du, de, d', en, au, aux, à, dans, sur, pour, chez, avec, par, ai, as, a, ont, avons, est, sont, était, étaient, été, a été, ont été, est-ce que, est ce que, qu'est-ce que, quel, quelle, quels, quelles, " +
         "quel est, quelle est, quels sont, quelles sont, quel était, quelle était, quel a été, quelle a été, quelles ont été, quels ont été, c'est quoi, quoi, dis-moi, dis moi, donne-moi, donne moi, montre-moi, montre moi, montre, affiche, je veux savoir, je voudrais savoir, j'aimerais savoir, peux-tu me dire, peux tu me dire, pouvez-vous me dire, " +
         "s'il te plaît, s'il te plait, s'il vous plaît, s'il vous plait, stp, svp, bonjour, salut, calcule, calculer, savoir, au total, en tout, total, argent, d'argent, l'argent, maintenant, actuellement, actuel, actuelle, en ce moment, pour l'instant, déjà, à peu près, environ, exactement, " +
-        "seulement, uniquement, tout, toute, tous, toutes, toutes mes, tous mes, pendant, durant, au cours de, au cours du, lors de, choses, trucs, fait, faits, faites, j'ai fait, ai-je fait, ai je fait, effectué, effectués, ai-je effectué, encore, que j'ai, que j'ai fait, il, t, y, " +
+        "seulement, uniquement, tout, toute, tous, toutes, toutes mes, tous mes, pendant, durant, au cours de, au cours du, lors de, choses, trucs, eue, eus, eues, fait, faits, faites, j'ai fait, ai-je fait, ai je fait, effectué, effectués, ai-je effectué, encore, que j'ai, que j'ai fait, il, t, y, " +
         "sur tous mes comptes, sur tous les comptes, dans tous mes portefeuilles, dans tous les portefeuilles, tous mes comptes, tous mes portefeuilles, montant, le montant, faite, eu, ai-je eu, j'ai eu, ce que, ce que j'ai, en ce qui concerne, personnellement",
     ands = "et, ou, &, +, ainsi que, ni",
     unsupported = "frère, sœur, soeur, mère, maman, père, papa, fils, fille, parents, patron, copain, copine, voisin, augmente, augmentent, diminue, diminuent, dépenserai, vais dépenser, je vais dépenser, vais-je dépenser, vais-je, payerai, paierai, devrais, devrai, prochain, prochaine, prochains, prochaines, suivant, suivante, pourquoi, qui, à qui, où, quand, sans, sans compter, sauf, excepté, hors, hormis, à part, " +

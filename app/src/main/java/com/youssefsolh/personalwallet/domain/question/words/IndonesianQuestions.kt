@@ -7,7 +7,7 @@ internal val indonesianQuestions = QuestionWords(
     howMuch = "berapa, brp, berapa banyak, berapa banyak uang, berapa total, berapa jumlah, berapa uang, total, jumlah, jumlah total, totalnya, berapa besar, seberapa banyak, berapakah, berapa duit, habis berapa, berapa sisa, berapa sih, berapa rupiah",
     howMany = "berapa kali, berapa sering, seberapa sering, berapa banyak transaksi, berapa transaksi, berapa jumlah transaksi, jumlah transaksi, berapa pembelian, berapa kali saya, berapa gelas, berapa pembayaran, banyaknya transaksi, berapa banyak pembelian",
     spending = "pengeluaran, pengeluaranku, pengeluaran saya, total pengeluaran, biaya, uang keluar, total belanja, belanja saya, belanjaku, total belanjaan, belanjaan, belanjaan saya, uang yang dihabiskan, uang yang keluar, yang saya habiskan, yang saya keluarkan",
-    spent = "habiskan, menghabiskan, dihabiskan, saya habiskan, saya menghabiskan, aku habiskan, kuhabiskan, habis, keluarkan, mengeluarkan, dikeluarkan, saya keluarkan, bayar, membayar, dibayar, saya bayar, saya membayar, kubayar, dibayarkan, belanjakan, saya belanjakan, membelanjakan, terpakai, keluar, kena, habis untuk, habis buat",
+    spent = "habis berapa, saya belanja, belanja di, habiskan, menghabiskan, dihabiskan, saya habiskan, saya menghabiskan, aku habiskan, kuhabiskan, habis, keluarkan, mengeluarkan, dikeluarkan, saya keluarkan, bayar, membayar, dibayar, saya bayar, saya membayar, kubayar, dibayarkan, belanjakan, saya belanjakan, membelanjakan, terpakai, keluar, kena, habis untuk, habis buat",
     income = "pemasukan, pemasukanku, pemasukan saya, total pemasukan, pendapatan, pendapatan saya, pendapatanku, penghasilan, penghasilan saya, penghasilanku, uang masuk",
     earned = "terima, menerima, diterima, saya terima, dapat, dapatkan, mendapatkan, mendapat, saya dapat, saya dapatkan, hasilkan, menghasilkan, saya hasilkan, masuk, kuterima, peroleh, memperoleh",
     purchases = "pembelian, pembayaran, berapa pembelian, berapa pembayaran, berapa banyak pembelian",
@@ -27,9 +27,9 @@ internal val indonesianQuestions = QuestionWords(
     left = "sisa, sisanya, tersisa, yang tersisa, masih ada, berapa sisa, sisa uang, masih bisa saya habiskan, bisa saya habiskan, masih bisa dipakai, bisa dipakai, masih bisa dihabiskan, bisa dihabiskan, masih bisa saya pakai, masih bisa saya belanjakan, masih boleh, boleh saya habiskan, " +
         "tinggal, tinggal berapa, sisa berapa, masih sisa, masih sisa berapa, masih tersisa, saya masih bisa, saya masih bisa belanja, masih bisa belanja, lagi yang bisa saya habiskan, bisa saya belanjakan",
     budget = "anggaran, anggaranku, anggaran saya, budget, bujet, jatah, budget saya",
-    owesMe = "berutang kepada saya, berutang pada saya, berutang ke saya, utang ke saya, utang kepada saya, utang sama saya, hutang ke saya, hutang kepada saya, hutang sama saya, utang padaku, utang ke aku, utang sama aku, berhutang kepada saya, berhutang pada saya, " +
+    owesMe = "utang berapa ke saya, utang berapa sama saya, utang berapa kepada saya, hutang berapa ke saya, berutang kepada saya, berutang pada saya, berutang ke saya, utang ke saya, utang kepada saya, utang sama saya, hutang ke saya, hutang kepada saya, hutang sama saya, utang padaku, utang ke aku, utang sama aku, berhutang kepada saya, berhutang pada saya, " +
         "berhutang ke saya, berutang kepadaku, berutang padaku, utang kepadaku, hutang ke aku, hutang sama aku, ngutang ke saya, ngutang sama saya, hutang padaku, pinjam dari saya",
-    iOwe = "utang saya, utangku, hutang saya, hutangku, saya utang, saya berutang, saya berutang kepada, saya berutang pada, saya berutang ke, saya berhutang, saya berhutang kepada, saya berhutang pada, saya berhutang ke, saya hutang, aku utang, aku hutang, utang saya kepada, utang saya ke, hutang saya ke, hutang saya kepada, aku berutang, " +
+    iOwe = "saya utang berapa ke, saya hutang berapa ke, utang saya, utangku, hutang saya, hutangku, saya utang, saya berutang, saya berutang kepada, saya berutang pada, saya berutang ke, saya berhutang, saya berhutang kepada, saya berhutang pada, saya berhutang ke, saya hutang, aku utang, aku hutang, utang saya kepada, utang saya ke, hutang saya ke, hutang saya kepada, aku berutang, " +
         "utang saya sama, hutang saya sama, utang saya pada, hutang saya pada, utangku ke, utangku sama",
 
     owesMeAround = "utang=ke saya, utang=kepada saya, utang=sama saya, utang=pada saya, hutang=ke saya, hutang=kepada saya, hutang=sama saya, hutang=pada saya, utang=ke aku, utang=sama aku, hutang=ke aku, utang=padaku, utang=kepadaku",
@@ -49,6 +49,10 @@ internal val indonesianQuestions = QuestionWords(
         NamedPeriod.THIS_YEAR to "tahun ini, setahun ini, sepanjang tahun ini, tahun berjalan",
         NamedPeriod.LAST_YEAR to "tahun lalu, tahun kemarin, tahun yang lalu, tahun kemaren, setahun terakhir, tahun terakhir",
         NamedPeriod.YEAR_BEFORE_LAST to "dua tahun lalu, dua tahun yang lalu"
+    ),
+    periodsUntilToday = mapOf(
+        NamedPeriod.THIS_MONTH to "sejak awal bulan, sejak awal bulan ini, dari awal bulan, dari awal bulan ini",
+        NamedPeriod.THIS_YEAR to "sejak awal tahun, sejak awal tahun ini, dari awal tahun, dari awal tahun ini"
     ),
     allTime = "sepanjang masa, sejak awal, dari awal, selama ini, seumur hidup, sepanjang waktu, sepanjang waktu ini",
     afterLast = "terakhir, terakhir ini, belakangan, belakangan ini, ke belakang",

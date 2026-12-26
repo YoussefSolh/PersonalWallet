@@ -175,3 +175,36 @@ How much did I spend this quarter? | none
 How much did I spend on my dog in February? | sum words="dog" when=2026-02
 total spent on Uber Eats this month | sum words="Uber Eats" when=2026-03
 how much did i pay in rent since november | sum category=rent when=2025-11-01..2026-03-18
+
+How much have we spent on eating out this month? | none | sum words="eating out" when=2026-03
+Total amount spent on shopping between January 5 and February 5 | sum category=shopping when=2026-01-05..2026-02-05
+How many payments did I receive last month? | number any when=2026-02 | number income when=2026-02
+What's my average weekly spend on groceries? | average per=week category=groceries
+Average expense in February | average per=month when=2026-02 | average per=entry when=2026-02
+What did I pay for insurance in 2025? | sum words="insurance" when=2025
+How much money went to restaurants last week? | sum category=restaurants when=2026-03-08..2026-03-14
+Where does my money go? | none
+How much did I spend on gifts over the past 6 months? | sum words="gifts" when=2025-09-19..2026-03-18
+How much do I still owe Sara Klein? | balance person="Sara Klein"
+How much money does Sara Klein owe me? | balance person="Sara Klein"
+What's left of my shopping budget? | budget-left category=shopping
+How much of the budget remains? | budget-left
+Can I still spend something on coffee this month? | budget-left category=coffee | none
+How much cash is left? | balance wallet=cash
+What's the total in all my accounts? | balance | none
+How much did I spend on the 10th? | sum when=2026-03-10
+How much did I spend from Monday to Friday? | none | sum when=2026-03-09..2026-03-13
+Have I spent more on health this year than last year? | compare category=health when=2026 with=2025
+Was I spending less in January than in December? | compare when=2026-01 with=2025-12
+Spending on Netflix 2025 vs 2026 | compare words="Netflix" when=2026 with=2025
+How much did I drop at the casino in January | sum words="casino" when=2026-01 | none
+how much is on my everyday debit card | balance card=debit | none
+Tell me the largest amount I've ever spent on shopping | biggest category=shopping
+What was the priciest thing I bought last month? | biggest when=2026-02
+How many expenses do I have in the category bills? | number category=bills
+How many entries are tagged Lisbon trip? | number any tag="Lisbon trip"
+How much have I spent with my Visa on groceries this year? | sum category=groceries wallet=visa when=2026
+What was my income from freelance work in January? | sum income category=freelance when=2026-01 | none
+How much money came in this month? | sum income when=2026-03
+Sum of all expenses in 2024 | sum when=2024
+How much did I spend per day last week? | average per=day when=2026-03-08..2026-03-14

@@ -43,9 +43,9 @@ internal class PeriodFinder(
         var place = 0
         while (place < tokens.size) {
             // "A day" says what to count by, also where the same words are a day of their own
-            val step = vocabulary.perStep.at(tokens, place)?.length ?: 0
+            val step = stepAt(tokens, place)
             val day = foundDays.find { it.first == place }
-            val item = listOfNotNull(named(tokens, place), lastOnes(tokens, place), month(tokens, place), year(tokens, place)).maxByOrNull { it.end }
+            val item = listOfNotNull(namedUntilToday(tokens, place), named(tokens, place), lastOnes(tokens, place), month(tokens, place), year(tokens, place)).maxByOrNull { it.end }
             when {
                 step > 0 && step >= maxOf(item?.end ?: 0, day?.end ?: 0) - place -> place += step
                 // "Minggu" is a Sunday, and "minggu ini" this week
@@ -64,10 +64,20 @@ internal class PeriodFinder(
         return items
     }
 
+    /** In "par rapport au mois dernier" the words "au mois" are a part of the month. */
+    private fun stepAt(tokens: List<Token>, place: Int): Int {
+        val length = vocabulary.perStep.at(tokens, place)?.length ?: return 0
+        return if ((place + 1 until place + length).any { inside -> (named(tokens, inside)?.end ?: 0) > place + length }) 0 else length
+    }
+
     private fun named(tokens: List<Token>, place: Int): Item? = vocabulary.periods.at(tokens, place)?.let { found ->
         val period = calendar.named(found.value)
         val year = if (found.value.unit == ReportGranularity.YEAR) calendar.thisYear - found.value.back else null
         Item(place, place + found.length, period, year = year)
+    }
+
+    private fun namedUntilToday(tokens: List<Token>, place: Int): Item? = vocabulary.periodsUntilToday.at(tokens, place)?.let { found ->
+        Item(place, place + found.length, QuestionPeriod(calendar.named(found.value).first, calendar.today))
     }
 
     /** "The last 3 months", "3 bulan terakhir". */
@@ -208,11 +218,12 @@ internal class PeriodFinder(
 
     /** "Since March" goes on until today. */
     private fun since(tokens: List<Token>, item: Item): FoundPeriod {
+        // The Hindi word for "since" also means "than", and the Russian one also "with"
+        if (isComparing(tokens)) return FoundPeriod(item.first, item.end, item.period)
         val before = vocabulary.beforeSince.before(tokens, item.first)
-        // The Hindi word for "since" also means "than"
-        val after = if (isComparing(tokens)) null else vocabulary.afterSince.at(tokens, item.end)
+        val after = vocabulary.afterSince.at(tokens, item.end)
         val isInside = vocabulary.beforeSince.at(tokens, item.first)?.let { item.first + it.length < item.end } == true ||
-            !isComparing(tokens) && vocabulary.afterSince.before(tokens, item.end)?.let { item.end - it.length > item.first } == true
+            vocabulary.afterSince.before(tokens, item.end)?.let { item.end - it.length > item.first } == true
         val end = item.end + (after?.length ?: 0)
         val now = vocabulary.untilNow.at(tokens, end)
         val isFrom = now != null && (vocabulary.beforeRange.before(tokens, item.first) ?: vocabulary.beforeRange.at(tokens, item.first)) != null

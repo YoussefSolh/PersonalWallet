@@ -4,13 +4,13 @@ import com.youssefsolh.personalwallet.domain.question.NamedPeriod
 import com.youssefsolh.personalwallet.domain.question.QuestionWords
 
 internal val englishQuestions = QuestionWords(
-    howMuch = "how much is left, how much is still left, how much is remaining, how much is still available, how much, how much money, how much in total, what did i spend, what have i spent, what did i pay, what have i paid, what do i spend, what do i pay, what was my total, " +
+    howMuch = "how much money went to, how much money went on, how much money went into, how much went to, how much went on, how much is left, how much is still left, how much is remaining, how much is still available, how much, how much money, how much in total, what did i spend, what have i spent, what did i pay, what have i paid, what do i spend, what do i pay, what was my total, " +
         "what is my total, what's my total, what was the total, what is the total, what's the total, what did i earn, what have i earned, what did i make, what did i receive, total, sum of, the sum of, total amount, " +
         "what does it all come to, what did it cost me, what were my total, what are my total",
     howMany = "how many, how many times, how often, how frequently, number of, the number of, count, count of, count my, how many of",
     spending = "spending, expense, expenses, expenditure, expenditures, costs, total spent, total spend, spent on, money spent, outgoings, money out, spendings, spend on",
     spent = "spend, spent, pay, paid, cost, cost me, paying, go on, went on, go to pay for, pay for, paid for, what did i spend, what have i spent, what did i pay, what have i paid, what do i spend, what do i pay, " +
-        "what did it cost me, go out, went out, shell out, blow, blow on",
+        "what did it cost me, go out, went out, shell out, blow, blow on, how much money went to, how much money went on, how much money went into, how much went to, how much went on",
     income = "income, earnings, money in, revenue, incomes, total earned, takings",
     earned = "earn, earned, make, made, receive, received, get paid, got paid, come in, came in, brought in, bring in, get, got, gotten, take home, paid to me, been paid, " +
         "what did i earn, what have i earned, what did i make, what did i receive",
@@ -38,18 +38,22 @@ internal val englishQuestions = QuestionWords(
 
     compare = "compare, compared to, compared with, comparison, more than, less than, vs, versus, than, difference between, in comparison to, in comparison with, against, difference, higher than, lower than, " +
         "more, less, comparing, higher, lower, compare my, how does, how do, how did, differ from, change from, increase from, relative to",
-    periodBefore = "the month before, the week before, the year before, the day before, the previous one, the one before, the period before, the previous period, the month before that, the week before that, the year before that",
+    periodBefore = "than last, than the last, than the last one, than the previous, the month before, the week before, the year before, the day before, the previous one, the one before, the period before, the previous period, the month before that, the week before that, the year before that",
 
     periods = mapOf(
         NamedPeriod.THIS_WEEK to "this week, the current week, current week, this current week, the week so far, this week so far",
         NamedPeriod.LAST_WEEK to "last week, the last week, past week, the past week, previous week, the previous week, this past week",
         NamedPeriod.WEEK_BEFORE_LAST to "the week before last, week before last, two weeks ago",
-        NamedPeriod.THIS_MONTH to "this month, the current month, current month, this current month, the month so far, this month so far, the rest of the month, the rest of this month, until the end of the month, till the end of the month, month to date",
+        NamedPeriod.THIS_MONTH to "this month, the current month, current month, this current month, the month so far, this month so far, the rest of the month, the rest of this month, until the end of the month, till the end of the month",
         NamedPeriod.LAST_MONTH to "last month, the last month, past month, the past month, previous month, the previous month, this past month, a month ago",
         NamedPeriod.MONTH_BEFORE_LAST to "the month before last, month before last, two months ago",
-        NamedPeriod.THIS_YEAR to "this year, the current year, current year, this current year, the year so far, this year so far, year to date, ytd, since the beginning of the year, since the start of the year, from the start of the year",
+        NamedPeriod.THIS_YEAR to "this year, the current year, current year, this current year, the year so far, this year so far",
         NamedPeriod.LAST_YEAR to "last year, the last year, past year, the past year, previous year, the previous year, this past year, a year ago",
         NamedPeriod.YEAR_BEFORE_LAST to "the year before last, year before last, two years ago"
+    ),
+    periodsUntilToday = mapOf(
+        NamedPeriod.THIS_MONTH to "since the beginning of the month, since the start of the month, from the start of the month, from the beginning of the month, month to date, since the beginning of this month, since the start of this month",
+        NamedPeriod.THIS_YEAR to "since the beginning of the year, since the start of the year, from the start of the year, from the beginning of the year, year to date, ytd, since the beginning of this year, since the start of this year"
     ),
     allTime = "ever, of all time, all time, in all time, since the beginning, since i started, overall so far, all the time",
     beforeLast = "last, the last, past, the past, previous, the previous, these last, these past",

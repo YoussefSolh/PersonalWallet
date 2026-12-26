@@ -5,11 +5,11 @@ import com.youssefsolh.personalwallet.domain.question.QuestionWords
 
 /** Portuguese of Brazil, with the words of Portugal where they differ. */
 internal val portugueseQuestions = QuestionWords(
-    howMuch = "quanto, quanto dinheiro, quanto é, quanto é que, qual é o total, quanto foi, quanto foram, quanto deu, quanto que, quanto eu, o que gastei, o que eu gastei, o que paguei, o que eu paguei, qual o total de, qual é o total de, qual foi o total de, qual o total, qual foi o total, total de, o total de, total, " +
+    howMuch = "quanto está, quanto que está, quanto foi embora, quanto, quanto dinheiro, quanto é, quanto é que, qual é o total, quanto foi, quanto foram, quanto deu, quanto que, quanto eu, o que gastei, o que eu gastei, o que paguei, o que eu paguei, qual o total de, qual é o total de, qual foi o total de, qual o total, qual foi o total, total de, o total de, total, " +
         "soma de, a soma de, soma dos, soma das, valor total, valor total de, montante total, quanto me resta, quanto sobrou, quanto resta, quanto ainda, quanto sobra, quanto falta",
     howMany = "quantos, quantas, quantas vezes, com que frequência, número de, o número de, quantidade de, quantas compras, quantos gastos, quantas transações, quantos pagamentos, quantas despesas, quantos lançamentos",
     spending = "gasto, gastos, meus gastos, gasto total, gastos totais, despesa, despesas, minhas despesas, total gasto, dinheiro gasto, valor gasto, custos, saídas, o que gastei, quantos gastos, quantas despesas",
-    spent = "gastei, gastamos, gastámos, gastar, eu gasto, tenho gasto, tenho gastado, já gastei, paguei, pagamos, pagámos, pagar, eu pago, custou, me custou, custaram, me custaram, foi gasto, foi embora, foi com, foi em, foi pago, desembolsei, o que eu gastei, o que paguei, o que eu paguei, costumo gastar, gastava, torrei",
+    spent = "quanto foi embora, a gente gastou, a gente pagou, gastei, gastamos, gastámos, gastar, eu gasto, tenho gasto, tenho gastado, já gastei, paguei, pagamos, pagámos, pagar, eu pago, custou, me custou, custaram, me custaram, foi gasto, foi embora, foi com, foi em, foi pago, desembolsei, o que eu gastei, o que paguei, o que eu paguei, costumo gastar, gastava, torrei",
     income = "receita, receitas, renda, rendimento, rendimentos, ganhos, entradas, minha renda, minhas receitas, total recebido, dinheiro recebido, total ganho",
     earned = "ganhei, ganhamos, ganho, eu ganho, recebi, recebemos, eu recebo, recebo, recebido, tenho recebido, entrou, me pagaram, faturei, caiu na conta, ganhar, receber",
     purchases = "compra, compras, minhas compras, quantas compras, compras fiz, compras eu fiz, pagamento, pagamentos, quantos pagamentos, pagamentos fiz, pagamentos eu fiz",
@@ -34,7 +34,7 @@ internal val portugueseQuestions = QuestionWords(
 
     compare = "comparar, compare, compara, comparação, comparado com, comparado a, comparado ao, comparada com, comparados com, em comparação com, em comparação ao, em comparação a, mais do que, menos do que, mais que, menos que, versus, vs, contra, do que, do que em, diferença entre, " +
         "a diferença entre, diferença, em relação a, em relação ao, em relação à, mais, menos, frente a, que em, que no",
-    periodBefore = "o anterior, a anterior, o mês antes desse, o período anterior, o mês de antes, o ano de antes, a semana de antes",
+    periodBefore = "que no passado, que na passada, do que no passado, do que na passada, o anterior, a anterior, o mês antes desse, o período anterior, o mês de antes, o ano de antes, a semana de antes",
 
     periods = mapOf(
         NamedPeriod.THIS_WEEK to "esta semana, essa semana, nesta semana, nessa semana, a semana atual, semana atual, na semana atual, desta semana, dessa semana",
@@ -46,6 +46,10 @@ internal val portugueseQuestions = QuestionWords(
         NamedPeriod.THIS_YEAR to "este ano, esse ano, neste ano, nesse ano, o ano atual, ano atual, no ano atual, deste ano, desse ano, do ano atual, ano corrente",
         NamedPeriod.LAST_YEAR to "o ano passado, ano passado, no ano passado, do ano passado, o último ano, último ano, no último ano, do último ano, o ano anterior, ano anterior, no ano anterior, do ano anterior",
         NamedPeriod.YEAR_BEFORE_LAST to "o ano retrasado, ano retrasado, no ano retrasado, do ano retrasado, há dois anos"
+    ),
+    periodsUntilToday = mapOf(
+        NamedPeriod.THIS_MONTH to "desde o início do mês, desde o começo do mês",
+        NamedPeriod.THIS_YEAR to "desde o início do ano, desde o começo do ano"
     ),
     allTime = "de todos os tempos, desde sempre, desde o início, desde o começo, desde que comecei, em toda a minha vida, na vida, de sempre",
     beforeLast = "últimos, últimas, os últimos, as últimas, nos últimos, nas últimas, dos últimos, das últimas, passados, nestes últimos",
@@ -73,7 +77,7 @@ internal val portugueseQuestions = QuestionWords(
     ands = "e, ou, &, +, assim como, bem como, além de, nem",
     unsupported = "irmão, irmã, mãe, pai, filho, filha, filhos, pais, chefe, namorado, namorada, vizinho, aumentando, diminuindo, subindo, vou gastar, gastarei, pagarei, vou pagar, vou ganhar, gastaria, deveria, próximo, próxima, próximos, próximas, seguinte, que vem, por que, porque, por quê, quem, a quem, onde, aonde, quando, sem, sem contar, exceto, salvo, menos o, menos a, tirando, fora, excluindo, à exceção de, a não ser, " +
         "não, nunca, nenhum, nenhuma, fim de semana, fins de semana, final de semana, finais de semana, durante a semana, trimestre, trimestres, trimestral, semestre, quinzena, metade, década, às segundas, às sextas, aos sábados, aos domingos, segundas, terças, quartas, quintas, sextas, sábados, domingos, " +
-        "manhãs, noites, cada, menor, mais barato, mais barata, mais baixo, mais baixa, mínimo, mínima, segundo maior, segunda maior, segundo, terceiro, terceira, top, categorias, qual categoria, em qual categoria, com o que, em que, no que, com que, gastei mais com, gasto mais com, porcentagem, percentual, por cento, %, proporção, " +
+        "manhãs, noites, cada, menor, mais barato, mais barata, mais baixo, mais baixa, mínimo, mínima, segundo maior, segunda maior, segundo, terceiro, terceira, top, categorias, qual categoria, em qual categoria, com o que, em que, no que, com que, com o que gasto, com o que gastei, porcentagem, percentual, por cento, %, proporção, " +
         "tendência, previsão, previsto, economizei, economizado, economia, economias, poupei, poupança, poupar, economizar, guardei, juros, imposto, impostos, taxa, taxa de câmbio, câmbio, cotação, preço, preços, patrimônio, limite, limite de crédito, " +
         "transferi, transferência, transferências, movi, emprestei, emprestado, peguei emprestado, dívida, dívidas, empréstimo, empréstimos, reembolso, reembolsos, antes de, antes do, antes da, depois de, depois do, após, até, natal, páscoa, férias, carnaval, ano novo, aniversário, verão, inverno, primavera, outono, feriado, ramadã, " +
         "dia, dias, semana, semanas, mês, meses, ano, anos, hora, horas, minutos, mesmo, mesma, mesmo mês, habitual, primeiro, primeira, começo, início, fim, final, meados, meio, " +

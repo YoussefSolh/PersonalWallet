@@ -87,3 +87,26 @@ Em qual categoria gasto mais? | none
 Quanto gastei desde segunda? | sum when=2026-03-16..2026-03-18
 Quanto gastei por dia em fevereiro? | average per=day when=2026-02
 Quanto falta para o fim do mês? | none
+
+Quanto a gente gastou no supermercado esta semana? | sum category=groceries when=2026-03-15..2026-03-21
+Quanto foi embora com táxi em fevereiro? | sum words="táxi" when=2026-02
+Quanto gastei com roupas nos últimos 6 meses? | sum words="roupas" when=2025-09-19..2026-03-18
+Qual é a média mensal de gastos com alimentação? | average per=month category=food
+Qual foi o gasto mais alto de fevereiro? | biggest when=2026-02
+Quantos gastos tive em janeiro? | number when=2026-01
+Quanto dinheiro tem na conta Nubank? | balance wallet=bank
+Quanto tenho no total? | balance
+Ainda tenho orçamento para restaurantes? | budget-left category=restaurants
+Gastei mais com café este ano do que no ano passado? | compare category=coffee when=2026 with=2025
+Comparar janeiro com fevereiro | compare when=2026-02 with=2026-01
+Quanto gastei no total em 2025? | sum when=2025
+Quanto entrou no mês passado? | sum income when=2026-02
+Quanto gastei anteontem? | sum when=2026-03-16
+Quanto gastei por dia na semana passada? | average per=day when=2026-03-08..2026-03-14
+Para onde vai meu dinheiro? | none
+Quanto gastei hoje? | sum when=2026-03-18
+gasto total de março | sum when=2026-03
+Quanto gastei este mês em comparação com o mês passado? | compare when=2026-03 with=2026-02
+Quanto está no meu Visa? | balance wallet=visa
+Quanto já gastei com farmácia este ano? | sum words="farmácia" when=2026
+Quanto gastei na padaria? | sum words="padaria"

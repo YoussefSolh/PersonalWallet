@@ -284,7 +284,7 @@ private class QuestionReading(private val vocabulary: QuestionVocabulary, privat
         isIncome -> TransactionType.INCOME.takeIf { about.category == null || about.category.type == it }
         about.category?.type == TransactionType.INCOME -> TransactionType.INCOME.takeIf { !isSpending }
         else -> TransactionType.EXPENSE.takeIf {
-            isSpending || about.category != null || kind == QuestionKind.BIGGEST || kind == QuestionKind.COMPARE || Cue.AVERAGE in cues || asksForMoney && about.tag != null || Cue.DOING in cues
+            isSpending || about.category != null || kind == QuestionKind.BIGGEST || kind == QuestionKind.COMPARE || Cue.AVERAGE in cues || Cue.PER_ENTRY in cues || asksForMoney && about.tag != null || Cue.DOING in cues
         }
     }
 

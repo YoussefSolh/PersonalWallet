@@ -88,3 +88,28 @@
 买咖啡花了多少钱？ | sum category=coffee
 上个月拼多多花了多少钱？ | sum words="拼多多" when=2026-02
 在上海花了多少钱？ | sum words="上海"
+
+这周我们在食品上花了多少钱？ | sum category=groceries when=2026-03-16..2026-03-22
+最近6个月买衣服花了多少钱？ | sum words="衣服" when=2025-09-19..2026-03-18
+餐饮平均每月支出是多少？ | average per=month category=food
+二月最贵的一笔消费是多少？ | biggest when=2026-02
+一月有几笔支出？ | number when=2026-01
+现金还有多少？ | balance wallet=cash
+我一共有多少钱？ | balance
+餐厅的预算还有剩吗？ | budget-left category=restaurants
+今年咖啡的花费比去年多吗？ | compare category=coffee when=2026 with=2025
+对比一月和二月 | compare when=2026-02 with=2026-01
+上个月进账多少？ | sum income when=2026-02
+前天花了多少钱？ | sum when=2026-03-16
+昨天用现金付了多少？ | sum wallet=cash when=2026-03-17
+上周每天花多少钱？ | average per=day when=2026-03-09..2026-03-15
+我的钱都去哪儿了？ | none
+三月总支出 | sum when=2026-03
+一月在药店花了多少？ | sum words="药店" when=2026-01
+小明还欠我多少？ | balance person="小明"
+微信余额是多少？ | balance wallet=wechat
+这个月和上个月比，支出怎么样？ | none | compare when=2026-03 with=2026-02
+星巴克今年一共花了多少？ | sum words="星巴克" when=2026
+今年交通费用是多少 | sum category=transport when=2026
+去年一共赚了多少钱？ | sum income when=2025
+我今年花在旅行上的钱有多少？ | sum words="旅行" when=2026
