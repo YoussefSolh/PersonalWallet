@@ -98,6 +98,8 @@
     <string name="error_loan_day">Escolha hoje ou um dia anterior.</string>
     <string name="loan_thing_message">Se você comprou com ele algo que ainda tem, adicione também. Senão, “%1$s” só mostra o que você deve.</string>
     <string name="loan_thing_add">Adicionar o que você comprou</string>
+    <string name="owner_open_loan">Abrir o empréstimo</string>
+    <string name="owner_open_circle">Abrir o grupo</string>
     <plurals name="loan_preview_count">
         <item quantity="one">Falta cerca de %1$d parcela</item>
         <item quantity="many">Faltam cerca de %1$d parcelas</item>
