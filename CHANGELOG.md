@@ -47,6 +47,8 @@ What each version means for the people who use the app. The form follows
 - When you compare a wallet with the bank, an expense that is split with friends is ticked with all that was paid, and an import
   recognizes it by that amount.
 - "Left until pay day" and the next twelve months count the payments of loans and savings groups.
+- A backup is made even if the app has stored an amount or a day that no backup has room for. The backup page then says what was changed
+  or left out.
 - The manual has a chapter about savings groups and explains the other new pages. The privacy texts name what is new.
 
 ## [0.7.0] - 2026-12-26
