@@ -1,0 +1,14 @@
+testDebugUnitTest
+--tests
+*Circle*
+--tests
+*NamesInTextsTest
+--tests
+*ScreensAfterTenYearsTest
+--tests
+*ObserveAlertsUseCaseTest
+--tests
+*Export*
+--tests
+*Room*
+--continue
