@@ -1,0 +1,11 @@
+testDebugUnitTest
+--tests
+com.youssefsolh.personalwallet.domain.question.*
+--tests
+com.youssefsolh.personalwallet.domain.sentence.*
+--tests
+*AskViewModelTest
+--tests
+*GetYearReviewUseCaseTest
+--tests
+*AskPicturesTest
