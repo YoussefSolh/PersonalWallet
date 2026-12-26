@@ -6,7 +6,10 @@ import com.youssefsolh.personalwallet.domain.repository.AttachmentRepository
 import com.youssefsolh.personalwallet.domain.repository.BudgetRepository
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
+import com.youssefsolh.personalwallet.domain.repository.BelongingRepository
+import com.youssefsolh.personalwallet.domain.repository.CircleRepository
 import com.youssefsolh.personalwallet.domain.repository.DebitCardRepository
+import com.youssefsolh.personalwallet.domain.repository.LoanRepository
 import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
 import com.youssefsolh.personalwallet.domain.repository.RecurringTransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRunner
@@ -17,7 +20,7 @@ import kotlinx.coroutines.flow.first
 
 /**
  * Writes what the user has as tables: transactions, wallets, savings goals, budgets, recurring
- * transactions, debts, categories and currencies, and a text that explains them.
+ * transactions, debts, savings circles, loans, belongings, categories and currencies, and a text that explains them.
  *
  * Deleted records are not in them, nor is what a restore has replaced, nor what an earlier version
  * left of another account. The names of deleted wallets and categories are, where the history has them.
@@ -31,6 +34,9 @@ class ExportEverythingUseCase @Inject constructor(
     private val debtRepository: PersonDebtRepository,
     private val attachmentRepository: AttachmentRepository,
     private val debitCardRepository: DebitCardRepository,
+    private val circleRepository: CircleRepository,
+    private val loanRepository: LoanRepository,
+    private val belongingRepository: BelongingRepository,
     private val transactionRunner: TransactionRunner
 ) {
     /** [onStep] is told from time to time how much is done, from 0 to 1. */
@@ -65,6 +71,10 @@ class ExportEverythingUseCase @Inject constructor(
     private suspend fun readData(withPhotos: Boolean): ExportData {
         val debts = debtRepository.getAll().first()
         val transactionsOfDebts = debts.flatMap { debt -> debt.payments.map { it.transactionId } + debt.debt.transactionId }.filterNotNull()
+        val circles = circleRepository.observeAll().first()
+        val loans = loanRepository.observeAll().first()
+        val transactionsOfOthers = circles.flatMap { circle -> circle.payments.map { it.transactionId } } +
+            loans.flatMap { loan -> loan.payments.flatMap { listOf(it.transactionId, it.interestTransactionId) } + loan.loan.receivedTransactionId }
         return ExportData(
             wallets = exportRepository.getWalletsEvenIfDeleted(),
             categories = categoryRepository.getAllCategoriesIncludingDeleted().first(),
@@ -72,9 +82,12 @@ class ExportEverythingUseCase @Inject constructor(
             budgets = budgetRepository.getBudgets().first(),
             recurring = recurringRepository.getAll().first(),
             debts = debts,
-            walletOfTransaction = exportRepository.getWalletsOf(transactionsOfDebts),
+            walletOfTransaction = exportRepository.getWalletsOf(transactionsOfDebts + transactionsOfOthers.filterNotNull()),
             photos = if (withPhotos) exportRepository.getPhotos() else emptyList(),
-            debitCards = debitCardRepository.getAllIncludingDeleted().first()
+            debitCards = debitCardRepository.getAllIncludingDeleted().first(),
+            circles = circles,
+            loans = loans,
+            belongings = belongingRepository.observeAll().first()
         )
     }
 

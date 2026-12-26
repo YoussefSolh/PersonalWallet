@@ -105,6 +105,11 @@ fun BackupData.withFreshIds(newId: () -> String = { UUID.randomUUID().toString()
     val categoryIds = categories.filterNot { it.isDefault }.associate { it.id to newId() }
     val debitCardIds = debitCards.associate { it.id to newId() }
     val debtIds = personDebts.associate { it.id to newId() }
+    val ruleIds = recurring.associate { it.id to newId() }
+    val circleIds = circles.associate { it.id to newId() }
+    val memberIds = circleMembers.associate { it.id to newId() }
+    val loanIds = loans.associate { it.id to newId() }
+    val belongingIds = belongings.associate { it.id to newId() }
     return copy(
         wallets = wallets.map { it.copy(id = walletIds.getValue(it.id)) },
         categories = categories.map { category ->
@@ -128,7 +133,8 @@ fun BackupData.withFreshIds(newId: () -> String = { UUID.randomUUID().toString()
         personDebts = personDebts.map { debt ->
             debt.copy(
                 id = debtIds.getValue(debt.id),
-                transactionId = debt.transactionId?.let { transactionIds[it] ?: it }
+                transactionId = debt.transactionId?.let { transactionIds[it] ?: it },
+                expenseId = debt.expenseId?.let { transactionIds[it] }
             )
         },
         debtPayments = debtPayments.map { payment ->
@@ -148,12 +154,41 @@ fun BackupData.withFreshIds(newId: () -> String = { UUID.randomUUID().toString()
         budgets = budgets.map { it.copy(id = newId(), categoryId = categoryIds[it.categoryId] ?: it.categoryId) },
         recurring = recurring.map { rule ->
             rule.copy(
-                id = newId(),
+                id = ruleIds.getValue(rule.id),
                 categoryId = categoryIds[rule.categoryId] ?: rule.categoryId,
                 fromWalletId = rule.fromWalletId?.let { walletIds[it] ?: it },
                 toWalletId = rule.toWalletId?.let { walletIds[it] ?: it },
                 debitCardId = rule.debitCardId?.let { debitCardIds[it] ?: it }
             )
-        }
+        },
+        // Here a link without an aim would only be in the way, see [withSoundRecords]
+        circles = circles.map { circle -> circle.copy(id = circleIds.getValue(circle.id), walletId = circle.walletId?.let { walletIds[it] }) },
+        circleMembers = circleMembers.map { it.copy(id = memberIds.getValue(it.id), circleId = circleIds[it.circleId] ?: it.circleId) },
+        circlePayments = circlePayments.map { payment ->
+            payment.copy(
+                id = newId(),
+                circleId = circleIds[payment.circleId] ?: payment.circleId,
+                memberId = memberIds[payment.memberId] ?: payment.memberId,
+                transactionId = payment.transactionId?.let { transactionIds[it] }
+            )
+        },
+        loans = loans.map { loan ->
+            loan.copy(
+                id = loanIds.getValue(loan.id),
+                walletId = loan.walletId?.let { walletIds[it] },
+                recurringId = loan.recurringId?.let { ruleIds[it] },
+                receivedTransactionId = loan.receivedTransactionId?.let { transactionIds[it] }
+            )
+        },
+        loanPayments = loanPayments.map { payment ->
+            payment.copy(
+                id = newId(),
+                loanId = loanIds[payment.loanId] ?: payment.loanId,
+                transactionId = payment.transactionId?.let { transactionIds[it] },
+                interestTransactionId = payment.interestTransactionId?.let { transactionIds[it] }
+            )
+        },
+        belongings = belongings.map { it.copy(id = belongingIds.getValue(it.id)) },
+        belongingValues = belongingValues.map { it.copy(id = newId(), belongingId = belongingIds[it.belongingId] ?: it.belongingId) }
     )
 }
