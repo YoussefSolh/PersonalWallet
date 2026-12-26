@@ -7,12 +7,13 @@ import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.Recurrence
+import com.youssefsolh.personalwallet.domain.util.requireWithinLimits
 import com.youssefsolh.personalwallet.testutil.FakeDailyWork
 import com.youssefsolh.personalwallet.testutil.InMemoryWalletStore
+import java.math.BigDecimal
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
-import java.math.BigDecimal
 
 class SaveRecurringTransactionUseCaseTest {
 
@@ -102,6 +103,29 @@ class SaveRecurringTransactionUseCaseTest {
         // One that is still to come is not touched
         save.update(bill.copy(startDate = day(25)), keepSchedule = false, now = day(20)).getOrThrow()
         assertThat(store.recurring.getValue("bill").nextDate).isEqualTo(day(25))
+    }
+
+    @Test
+    fun `a daily rule with many dates behind it can become a yearly one that ends`() = runTest {
+        // Counted back in years its first date would be in 1826, and no backup has room for that
+        store.recurring["r"] = rule.copy(nextIndex = 200)
+        val last = Recurrence.date(day(200), RecurrenceFrequency.YEARLY, 9)
+        val yearly = rule.copy(frequency = RecurrenceFrequency.YEARLY, startDate = day(200))
+        save.update(yearly.copy(endDate = last), keepSchedule = false, now = day(150), isDateKept = true).getOrThrow()
+        store.recurring.getValue("r").let {
+            it.requireWithinLimits()
+            assertThat(listOf(it.nextDate, it.nextIndex, it.times)).containsExactly(day(200), 0, 10).inOrder()
+        }
+
+        // The number of times has those in it that are over
+        store.recurring["r"] = rule.copy(nextIndex = 200)
+        save.update(yearly, keepSchedule = false, now = day(150), times = 210, isDateKept = true).getOrThrow()
+        assertThat(store.recurring.getValue("r").run { listOf(nextDate, times, endDate) }).containsExactly(day(200), 10, last).inOrder()
+
+        // As far as there is room it is still the fourth of twelve
+        store.recurring["r"] = rule.copy(nextIndex = 3)
+        save.update(yearly.copy(startDate = day(3)), keepSchedule = false, now = day(3), times = 12, isDateKept = true).getOrThrow()
+        assertThat(store.recurring.getValue("r").run { listOf(nextDate, nextIndex, times) }).containsExactly(day(3), 3, 12).inOrder()
     }
 
     @Test

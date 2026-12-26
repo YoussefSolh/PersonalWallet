@@ -90,6 +90,31 @@ class LoansAndWorthTest {
     private fun assertSame(actual: BigDecimal, expected: String) = assertThat(actual).isEquivalentAccordingToCompareTo(expected.amount())
 
     @Test
+    fun `a date that was left out is not asked for again when the wallet has not come along`() = runBlocking<Unit> {
+        val id = loan()
+        val ruleId = checkNotNull(app.loans.getById(id)!!.loan.recurringId)
+        app.answerBill.skip(ruleId, 0, time.at("2026-01-31T10:00")).getOrThrow()
+        app.deleteWallet("bank").getOrThrow()
+        AppWithoutScreens(File(folder.root, "other").apply { mkdirs() }, "other").use { other ->
+            other.backups.restoreBackup(app.backups.createBackup().getOrThrow()).getOrThrow()
+            suspend fun nextDue() = other.observeLoans().first().single().standing.nextDueDay
+            val arrived = other.loans.observeAll().first().single().loan
+            assertThat(arrived.walletId).isNull()
+            assertThat(nextDue()).isEqualTo(day("2026-02-28"))
+
+            val now = time.at("2026-02-02T10:00")
+            val change = other.loanUseCase.payExtra(arrived.id, "100".amount(), day("2026-02-02"), null, now).getOrThrow()
+            assertThat(other.recurring.getAll().first()).isEmpty()
+            assertThat(nextDue()).isEqualTo(day("2026-02-28"))
+            assertSame(other.loans.getById(arrived.id)!!.owed, "900")
+
+            other.loanUseCase.undo(change, now).getOrThrow()
+            assertThat(other.loans.getById(arrived.id)!!.payments).isEmpty()
+            assertThat(nextDue()).isEqualTo(day("2026-02-28"))
+        }
+    }
+
+    @Test
     fun `a payment changes the balance, the report has only its interest, and the balances are explained`() = runBlocking<Unit> {
         val id = loan(isReceived = true)
         assertSame(balance("bank"), "4000")

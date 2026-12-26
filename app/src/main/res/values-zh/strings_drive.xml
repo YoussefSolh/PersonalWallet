@@ -29,6 +29,7 @@
     <string name="other_data_delete">删除这些数据</string>
     <string name="other_data_delete_title">删除另一个账号的数据？</string>
     <string name="other_data_delete_message">其钱包、交易、债务、预算、定期交易和分类将从此设备上永久删除。你自己的数据会保留。</string>
+    <string name="other_data_flaws">某个金额过大，或某个日期过远。如果删除这些数据，文件中缺少的内容将会丢失。</string>
     <string name="other_data_deleted">已删除另一个账号的数据</string>
     <string name="other_data_delete_failed">无法删除另一个账号的数据。</string>
 

@@ -29,6 +29,7 @@
     <string name="other_data_delete">Apagar estes dados</string>
     <string name="other_data_delete_title">Apagar os dados da outra conta?</string>
     <string name="other_data_delete_message">As carteiras, transações, dívidas, orçamentos, transações recorrentes e categorias dela serão apagadas deste dispositivo para sempre. Seus próprios dados continuam aqui.</string>
+    <string name="other_data_flaws">Um valor é grande demais ou um dia está longe demais. O que falta no arquivo será perdido se você apagar estes dados.</string>
     <string name="other_data_deleted">Dados da outra conta apagados</string>
     <string name="other_data_delete_failed">Não foi possível apagar os dados da outra conta.</string>
 

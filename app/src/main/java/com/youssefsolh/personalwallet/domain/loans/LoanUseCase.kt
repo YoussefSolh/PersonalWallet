@@ -143,9 +143,7 @@ class LoanUseCase @Inject constructor(
         // Without a recurring transaction only the payments count the dates
         val counted = if (withTerms.walletId == null) LoanStanding.of(before, null, decimals).nextIndex else standing.nextIndex
         val goesOn = nextDay == standing.nextDueDay && counted <= standing.nextIndex
-        if (goesOn) {
-            (counted until standing.nextIndex).forEach { leaveOut(LoanPlanner.dueDay(loan.firstDueDay, it), loanId, now) }
-        } else {
+        if (!goesOn) {
             // A date that was left out can be asked for after all
             before.payments.filter { it.isCorrection && it.dueDay != null && it.dueDay >= nextDay }.forEach { loans.deletePayment(it) }
         }
@@ -398,7 +396,12 @@ class LoanUseCase @Inject constructor(
         val loan = item.loan
         val rule = ruleOf(loan)
         if (loan.walletId == null) {
-            if (rule != null) recurringRepository.delete(rule.id)
+            if (rule != null) {
+                // From now on only the payments count the dates, so those that were left out are written down among them
+                val counted = LoanStanding.of(item, null, decimalsOf(loan.currency)).nextIndex
+                (counted until (nextIndex ?: rule.nextIndex)).forEach { leaveOut(LoanPlanner.dueDay(loan.firstDueDay, it), loanId, now) }
+                recurringRepository.delete(rule.id)
+            }
             if (loan.recurringId != null) loans.update(loan.copy(recurringId = null))
             return
         }

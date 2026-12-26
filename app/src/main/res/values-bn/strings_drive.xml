@@ -29,6 +29,7 @@
     <string name="other_data_delete">এই ডেটা মুছুন</string>
     <string name="other_data_delete_title">অন্য অ্যাকাউন্টের ডেটা মুছবেন?</string>
     <string name="other_data_delete_message">সেটির ওয়ালেট, লেনদেন, ধার-দেনা, বাজেট, নিয়মিত লেনদেন ও ক্যাটাগরি এই ডিভাইস থেকে স্থায়ীভাবে মুছে যাবে। আপনার নিজের ডেটা থাকবে।</string>
+    <string name="other_data_flaws">কোনো পরিমাণ খুব বড়, অথবা কোনো দিন খুব দূরে। এই ডেটা মুছে ফেললে ফাইলে যা নেই তা হারিয়ে যাবে।</string>
     <string name="other_data_deleted">অন্য অ্যাকাউন্টের ডেটা মোছা হয়েছে</string>
     <string name="other_data_delete_failed">অন্য অ্যাকাউন্টের ডেটা মোছা যায়নি।</string>
 

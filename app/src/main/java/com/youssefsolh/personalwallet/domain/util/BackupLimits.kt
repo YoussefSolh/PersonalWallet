@@ -228,6 +228,7 @@ private fun requireNotNegative(vararg amounts: BigDecimal) {
 
 /** The nearest moment, day, number of dates and number of decimals that there is room for. */
 internal fun Long.toNearestDate(): Long = coerceIn(DATES)
+internal fun Long.isStorableDate(): Boolean = this in DATES
 internal fun Long.toNearestDay(): Long = coerceIn(DAYS)
 internal fun Int.toNearestCounter(): Int = coerceIn(0, MAX_RECURRENCES)
 internal fun Int.toNearestDecimals(): Int = coerceIn(DECIMALS)

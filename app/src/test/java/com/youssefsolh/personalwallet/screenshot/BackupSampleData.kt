@@ -11,11 +11,11 @@ import com.youssefsolh.personalwallet.data.backup.folder.ChosenFolder
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.model.BackupFlaw
 import com.youssefsolh.personalwallet.domain.model.BackupHealth
-import com.youssefsolh.personalwallet.domain.model.RecordKind
 import com.youssefsolh.personalwallet.domain.model.BackupPlace
 import com.youssefsolh.personalwallet.domain.model.BackupRecord
 import com.youssefsolh.personalwallet.domain.model.BackupWarning
 import com.youssefsolh.personalwallet.domain.model.OtherAccount
+import com.youssefsolh.personalwallet.domain.model.RecordKind
 import com.youssefsolh.personalwallet.presentation.backup.FinishedRestore
 import com.youssefsolh.personalwallet.presentation.backup.OpenedFolder
 import com.youssefsolh.personalwallet.presentation.backup.PickedBackup
@@ -137,6 +137,13 @@ object BackupSampleData {
         ),
         drive = place(madeAt = NOW - 40 * DAY, interval = AutoBackupInterval.WEEKLY),
         otherAccounts = listOf(OtherAccount("someone-else", walletCount = 3, lastChange = NOW - 400 * DAY))
+    )
+
+    /** Its data was saved to a file that could not take all of it. */
+    val otherWithFlaws = notConnectedAnyMore.copy(
+        otherFlaws = mapOf(
+            "someone-else" to listOf(BackupFlaw(RecordKind.TRANSACTION, "Rent", isLeftOut = true), BackupFlaw(RecordKind.DEBT, "Sam", isLeftOut = false))
+        )
     )
 
     // Restoring

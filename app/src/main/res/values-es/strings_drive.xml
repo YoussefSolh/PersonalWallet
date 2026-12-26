@@ -29,6 +29,7 @@
     <string name="other_data_delete">Eliminar estos datos</string>
     <string name="other_data_delete_title">¿Eliminar los datos de la otra cuenta?</string>
     <string name="other_data_delete_message">Sus billeteras, transacciones, deudas, presupuestos, transacciones recurrentes y categorías se eliminarán de este dispositivo para siempre. Tus propios datos se conservan.</string>
+    <string name="other_data_flaws">Un importe es demasiado grande o un día está demasiado lejos. Lo que falta en el archivo se perderá si eliminas estos datos.</string>
     <string name="other_data_deleted">Se eliminaron los datos de la otra cuenta</string>
     <string name="other_data_delete_failed">No se pudieron eliminar los datos de la otra cuenta.</string>
 

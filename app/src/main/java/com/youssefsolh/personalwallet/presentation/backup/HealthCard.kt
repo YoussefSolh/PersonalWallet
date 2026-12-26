@@ -93,8 +93,8 @@ internal fun HealthCard(
     }
 }
 
-/** What is not in the backup as it is stored, by the page that it is on, so that the user can find it and put it right. */
-private fun flawTexts(flaws: List<BackupFlaw>): List<UiText> = buildList {
+/** What is not in the backup as it is stored, by the page that it is on, so that the user can find it and put it right. [advice] is the last sentence. */
+internal fun flawTexts(flaws: List<BackupFlaw>, @StringRes advice: Int = R.string.backup_flaws_text): List<UiText> = buildList {
     add(uiText(R.string.backup_flaws_title))
     flaws.take(MOST_FLAWS).forEach { flaw ->
         val page = uiText(flaw.kind.pageRes())
@@ -102,7 +102,7 @@ private fun flawTexts(flaws: List<BackupFlaw>): List<UiText> = buildList {
         add(uiText(if (flaw.isLeftOut) R.string.backup_flaws_left_out else R.string.backup_flaws_changed, what))
     }
     if (flaws.size > MOST_FLAWS) add(uiText(R.string.backup_flaws_more, (flaws.size - MOST_FLAWS).toString()))
-    add(uiText(R.string.backup_flaws_text))
+    add(uiText(advice))
 }
 
 private const val MOST_FLAWS = 5

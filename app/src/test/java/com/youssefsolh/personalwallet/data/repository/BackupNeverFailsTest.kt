@@ -24,6 +24,7 @@ import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.SavingsCircle
+import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
@@ -178,6 +179,50 @@ class BackupNeverFailsTest {
             other.deleteTransaction(other.transactions.getAllTransactions().first().single()).getOrThrow()
             assertThat(other.wallets.getAllWallets().first().single().balance).isEquivalentAccordingToCompareTo(BigDecimal("100"))
         }
+    }
+
+    @Test
+    fun `nothing stays tied to a row that could not even be read`() = runBlocking<Unit> {
+        fill()
+        app.transactions.insertTransaction(transaction.copy(id = "fee", relatedTransactionId = "t", amount = BigDecimal("1")))
+        app.transactions.insertTransaction(transaction.copy(id = "lent", relatedTransactionId = "t", debtSettled = true, amount = BigDecimal("1")))
+        app.transactions.insertTransaction(transaction.copy(id = "partner", relatedTransactionId = "fee", amount = BigDecimal("1")))
+        app.sql("UPDATE transactions SET amount = 'nonsense' WHERE id = 't'")
+        val made = backUp().transactions.associateBy { it.id }
+        assertThat(made.keys).containsExactly("fee", "lent", "partner")
+        assertThat(made.values.map { it.relatedTransactionId }).containsExactly(null, null, "fee")
+        assertThat(made.getValue("lent").debtSettled).isFalse()
+        app.sql("UPDATE transactions SET amount = '60.00' WHERE id = 't'")
+
+        // For each kind of owner, the owner itself and what it was paid with
+        val owners = listOf(
+            Triple("person_debts", "direction", SystemCategories.DEBT_LENT), Triple("debt_payments", "amount", SystemCategories.DEBT_REPAID_BY_ME),
+            Triple("circle_payments", "direction", SystemCategories.CIRCLE_PAID_IN), Triple("loans", "kind", SystemCategories.LOAN_RECEIVED),
+            Triple("loan_payments", "principal", SystemCategories.LOAN_REPAID)
+        )
+        for ((table, column, category) in owners) {
+            val id = "booked by $table"
+            val link = if (table == "loans") "receivedTransactionId" else "transactionId"
+            app.transactions.insertTransaction(transaction.copy(id = id, categoryId = category, amount = BigDecimal("1")))
+            val before = app.rows("SELECT $column AS value, $link AS link FROM $table").single()
+            app.sql("UPDATE $table SET $link = ?", id)
+            assertWithMessage(table).that(backUp().transactions.single { it.id == id }.categoryId).isEqualTo(category)
+
+            app.sql("UPDATE $table SET $column = 'nonsense'")
+            assertWithMessage(table).that(backUp().transactions.single { it.id == id }.categoryId).isEqualTo(SystemCategories.ADJUSTMENT_EXPENSE)
+            app.sql("UPDATE $table SET $column = ?, $link = ?", before["value"], before["link"])
+            app.sql("DELETE FROM transactions WHERE id = ?", id)
+        }
+    }
+
+    @Test
+    fun `a link that has led nowhere for long is not touched because of something else`() = runBlocking<Unit> {
+        // The settlement went with its wallet
+        app.transactions.insertTransaction(transaction.copy(relatedTransactionId = "gone", debtSettled = true))
+        app.sql("UPDATE wallets SET goalDate = ?", Long.MAX_VALUE)
+        val made = backUp()
+        assertThat(made.flaws).hasSize(1)
+        assertThat(made.transactions.single().run { relatedTransactionId to debtSettled }).isEqualTo("gone" to true)
     }
 
     @Test
