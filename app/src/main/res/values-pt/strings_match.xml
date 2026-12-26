@@ -4,7 +4,7 @@
     <string name="match_title">Comparar com um arquivo do banco</string>
     <string name="match_use_file">Usar um arquivo do seu banco</string>
     <string name="match_intro">O app procura cada linha do extrato do banco nesta carteira e mostra o que falta de cada lado. Nada muda antes de você ver, e o arquivo não sai deste celular.</string>
-    <string name="match_file_hint">No site do seu banco, procure “Baixar” perto das transações. Serve um arquivo CSV, OFX ou QIF.</string>
+    <string name="match_file_hint">No site do banco, geralmente dá para baixar as transações. Serve um arquivo CSV, OFX ou QIF.</string>
     <string name="match_account_title">Qual conta do arquivo é “%1$s”?</string>
     <string name="match_account_unnamed">Conta sem nome</string>
     <string name="match_other_currency">Os valores deste arquivo estão em %1$s e esta carteira está em %2$s. Confira a moeda abaixo ou escolha outro arquivo.</string>

@@ -4,7 +4,7 @@
     <string name="match_title">Сверить с файлом из банка</string>
     <string name="match_use_file">Взять файл из банка</string>
     <string name="match_intro">Приложение ищет каждую строку банковской выписки в этом кошельке и показывает, чего не хватает с каждой стороны. Ничего не меняется, пока вы этого не увидите, а файл остаётся на этом телефоне.</string>
-    <string name="match_file_hint">На сайте банка найдите «Скачать» рядом со списком операций. Подойдёт файл CSV, OFX или QIF.</string>
+    <string name="match_file_hint">На сайте банка обычно можно скачать список операций. Подойдёт файл CSV, OFX или QIF.</string>
     <string name="match_account_title">Какой счёт в файле — это «%1$s»?</string>
     <string name="match_account_unnamed">Счёт без названия</string>
     <string name="match_other_currency">Суммы в этом файле указаны в %1$s, а кошелёк ведётся в %2$s. Проверьте валюту ниже или выберите другой файл.</string>

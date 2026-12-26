@@ -4,7 +4,7 @@
     <string name="match_title">ব্যাংকের ফাইলের সঙ্গে মেলান</string>
     <string name="match_use_file">ব্যাংকের ফাইল ব্যবহার করুন</string>
     <string name="match_intro">অ্যাপটি আপনার ব্যাংক স্টেটমেন্টের প্রতিটি লাইন এই ওয়ালেটে খোঁজে এবং কোন দিকে কী নেই তা দেখায়। আপনি দেখার আগে কিছুই বদলায় না, আর ফাইলটি এই ফোনেই থাকে।</string>
-    <string name="match_file_hint">ব্যাংকের ওয়েবসাইটে লেনদেনের পাশে “ডাউনলোড” খুঁজুন। CSV, OFX বা QIF ফাইল চলবে।</string>
+    <string name="match_file_hint">সাধারণত ব্যাংকের ওয়েবসাইট থেকে লেনদেন ডাউনলোড করা যায়। CSV, OFX বা QIF ফাইল চলবে।</string>
     <string name="match_account_title">ফাইলের কোন অ্যাকাউন্টটি “%1$s”?</string>
     <string name="match_account_unnamed">নামহীন অ্যাকাউন্ট</string>
     <string name="match_other_currency">এই ফাইলের পরিমাণ %1$s-এ, আর এই ওয়ালেট %2$s-এ। নিচে মুদ্রাটি দেখে নিন, অথবা অন্য ফাইল বেছে নিন।</string>

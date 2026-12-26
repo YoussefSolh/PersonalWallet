@@ -4,7 +4,7 @@
     <string name="match_title">المطابقة مع ملف من البنك</string>
     <string name="match_use_file">استخدام ملف من بنكك</string>
     <string name="match_intro">يبحث التطبيق عن كل سطر من كشف حسابك في هذه المحفظة، ويعرض ما ينقص في كل جانب. لا يتغير شيء قبل أن تراه، ويبقى الملف على هذا الهاتف.</string>
-    <string name="match_file_hint">في موقع بنكك، ابحث عن «تنزيل» بجانب معاملاتك. يصلح ملف بصيغة CSV أو OFX أو QIF.</string>
+    <string name="match_file_hint">يمكنك عادةً تنزيل معاملاتك من موقع بنكك. يصلح ملف بصيغة CSV أو OFX أو QIF.</string>
     <string name="match_account_title">أي حساب في الملف هو «%1$s»؟</string>
     <string name="match_account_unnamed">حساب بلا اسم</string>
     <string name="match_other_currency">المبالغ في هذا الملف بعملة %1$s، وهذه المحفظة بعملة %2$s. راجع العملة أدناه أو اختر ملفًا آخر.</string>

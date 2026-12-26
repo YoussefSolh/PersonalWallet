@@ -4,7 +4,7 @@
     <string name="match_title">बैंक की फ़ाइल से मिलान करें</string>
     <string name="match_use_file">बैंक की फ़ाइल इस्तेमाल करें</string>
     <string name="match_intro">ऐप आपके बैंक स्टेटमेंट की हर पंक्ति इस वॉलेट में ढूँढता है और दिखाता है कि किस तरफ़ क्या नहीं है। आपके देखने से पहले कुछ नहीं बदलता, और फ़ाइल इसी फ़ोन में रहती है।</string>
-    <string name="match_file_hint">अपने बैंक की वेबसाइट पर लेन-देन के पास “डाउनलोड” ढूँढें। CSV, OFX या QIF फ़ाइल चलेगी।</string>
+    <string name="match_file_hint">बैंक की वेबसाइट से आम तौर पर लेन-देन डाउनलोड किए जा सकते हैं। CSV, OFX या QIF फ़ाइल चलेगी।</string>
     <string name="match_account_title">फ़ाइल का कौन सा खाता “%1$s” है?</string>
     <string name="match_account_unnamed">बिना नाम का खाता</string>
     <string name="match_other_currency">इस फ़ाइल की रकम %1$s में है और यह वॉलेट %2$s में है। नीचे मुद्रा देखें या दूसरी फ़ाइल चुनें।</string>

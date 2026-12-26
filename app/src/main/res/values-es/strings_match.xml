@@ -4,7 +4,7 @@
     <string name="match_title">Comparar con un archivo del banco</string>
     <string name="match_use_file">Usar un archivo de tu banco</string>
     <string name="match_intro">La app busca cada línea del extracto de tu banco en esta billetera y muestra lo que falta en cada lado. Nada cambia antes de que lo veas, y el archivo no sale de este teléfono.</string>
-    <string name="match_file_hint">En el sitio web de tu banco, busca “Descargar” junto a tus transacciones. Sirve un archivo CSV, OFX o QIF.</string>
+    <string name="match_file_hint">En el sitio web de tu banco casi siempre puedes descargar tus transacciones. Sirve un archivo CSV, OFX o QIF.</string>
     <string name="match_account_title">¿Qué cuenta del archivo es “%1$s”?</string>
     <string name="match_account_unnamed">Cuenta sin nombre</string>
     <string name="match_other_currency">Los importes de este archivo están en %1$s y esta billetera está en %2$s. Revisa la moneda más abajo o elige otro archivo.</string>

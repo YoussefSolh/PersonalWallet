@@ -4,7 +4,7 @@
     <string name="match_title">Cocokkan dengan file dari bank</string>
     <string name="match_use_file">Gunakan file dari bank Anda</string>
     <string name="match_intro">Aplikasi mencari setiap baris rekening koran Anda di dompet ini dan menunjukkan apa yang kurang di tiap sisi. Tidak ada yang berubah sebelum Anda melihatnya, dan file tetap di ponsel ini.</string>
-    <string name="match_file_hint">Di situs web bank Anda, cari “Unduh” di dekat daftar transaksi. File CSV, OFX, atau QIF bisa dipakai.</string>
+    <string name="match_file_hint">Di situs web bank, Anda biasanya bisa mengunduh transaksi. File CSV, OFX, atau QIF bisa dipakai.</string>
     <string name="match_account_title">Rekening mana di file ini yang merupakan “%1$s”?</string>
     <string name="match_account_unnamed">Rekening tanpa nama</string>
     <string name="match_other_currency">Jumlah di file ini dalam %1$s, sedangkan dompet ini dalam %2$s. Periksa mata uang di bawah atau pilih file lain.</string>

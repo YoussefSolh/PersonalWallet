@@ -4,7 +4,7 @@
     <string name="match_title">与银行文件核对</string>
     <string name="match_use_file">使用银行的文件</string>
     <string name="match_intro">应用会在这个钱包里查找银行账单的每一行，并显示两边各缺少什么。在您看过之前不会有任何改动，文件也只留在这部手机上。</string>
-    <string name="match_file_hint">在银行网站的交易记录旁找到“下载”。CSV、OFX 或 QIF 文件都可以。</string>
+    <string name="match_file_hint">银行网站上通常可以下载交易记录。CSV、OFX 或 QIF 文件都可以。</string>
     <string name="match_account_title">文件中的哪个账户是“%1$s”？</string>
     <string name="match_account_unnamed">未命名的账户</string>
     <string name="match_other_currency">此文件中的金额为 %1$s，而这个钱包为 %2$s。请检查下方的货币，或选择其他文件。</string>
