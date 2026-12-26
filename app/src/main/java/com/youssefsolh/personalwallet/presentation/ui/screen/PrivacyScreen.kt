@@ -82,5 +82,5 @@ internal val SECTIONS_OF_FEATURES = mapOf(
     R.string.privacy_receipt_title to Feature.RECEIPTS
 )
 
-internal fun sectionsIn(language: String, isOffered: Feature.(String) -> Boolean = Feature::isOffered): List<Pair<Int, Int>> =
-    SECTIONS.filter { (title, _) -> SECTIONS_OF_FEATURES[title]?.isOffered(language) ?: true }
+internal fun sectionsIn(language: String, offers: (Feature, String) -> Boolean = Feature::isOffered): List<Pair<Int, Int>> =
+    SECTIONS.filter { (title, _) -> SECTIONS_OF_FEATURES[title]?.let { offers(it, language) } ?: true }

@@ -53,7 +53,7 @@ class HelpTextsTest {
     /** Nobody would see that one is missing before its feature is offered. */
     @Test
     fun `every feature has its question, its part of the privacy page and its news, in every language`() {
-        val everywhere: Feature.(String) -> Boolean = { true }
+        val everywhere: (Feature, String) -> Boolean = { _, _ -> true }
         val sections = sectionsIn("en", everywhere).filter { it.first in SECTIONS_OF_FEATURES }
         assertThat(sections.map { SECTIONS_OF_FEATURES[it.first] }).containsExactlyElementsIn(Feature.entries)
         val topics = HelpTopic.entries.filter { it.feature != null }

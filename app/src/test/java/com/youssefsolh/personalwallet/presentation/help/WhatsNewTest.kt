@@ -78,12 +78,12 @@ class WhatsNewTest {
     /** The lists of what is offered change. These rules hold for any of them. */
     @Test
     fun `a feature is spoken of only in its languages, and nowhere without any`() {
-        val nothing: Feature.(String) -> Boolean = { false }
+        val nothing: (Feature, String) -> Boolean = { _, _ -> false }
         assertThat(WhatsNew.V0_8_0.morePointsIn("fr", nothing)).isEmpty()
         assertThat(HelpTopic.shownIn("fr", nothing)).containsNoneOf(HelpTopic.SENTENCE, HelpTopic.ASK, HelpTopic.RECEIPT)
         assertThat(sectionsIn("fr", nothing).map { it.first }).containsNoneIn(SECTIONS_OF_FEATURES.keys)
 
-        val questionsInFrench: Feature.(String) -> Boolean = { this == Feature.QUESTIONS && it == "fr" }
+        val questionsInFrench: (Feature, String) -> Boolean = { feature, language -> feature == Feature.QUESTIONS && language == "fr" }
         assertThat(WhatsNew.V0_8_0.morePointsIn("fr", questionsInFrench)).containsExactly(R.string.whats_new_ask)
         assertThat(HelpTopic.shownIn("fr", questionsInFrench) - HelpTopic.shownIn("en", questionsInFrench).toSet()).containsExactly(HelpTopic.ASK)
         assertThat(sectionsIn("fr", questionsInFrench) - sectionsIn("en", questionsInFrench).toSet())
