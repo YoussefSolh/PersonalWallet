@@ -37,6 +37,12 @@ class ToursTest {
 
     private fun says(id: Int, vararg names: Int) = app.waitFor(hasText(app.text(id, *names.map { app.text(it) }.toTypedArray())))
 
+    /** As it was saved. On Home the wallet may be further down, where nothing is drawn. */
+    private fun currencyOf(wallet: String): String? =
+        app.database.openHelper.readableDatabase.query("SELECT currency FROM wallets WHERE name = ?", arrayOf<Any?>(wallet)).use {
+            if (it.moveToFirst()) it.getString(0) else null
+        }
+
     private fun isOver() {
         rule.waitForIdle()
         assertThat(app.isShown(R.string.guide_end)).isFalse()
@@ -112,7 +118,7 @@ class ToursTest {
         says(R.string.guide_wallet_save)
         app.tap(R.string.add_wallet_submit)
 
-        app.waitFor(hasContentDescription("NOK", substring = true))
+        rule.waitUntil(WholeApp.TIMEOUT_MS) { currencyOf("My bank") == "NOK" }
         enterAnExpense()
         // Without a rate the crowns are not in the total
         app.see("96.50")
