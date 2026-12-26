@@ -87,12 +87,14 @@ class SharedExpenseUseCase @Inject constructor(
     }
 
     /**
-     * Saves [entered], whose amount is the user's part, in place of [existing] or as a new one. Without a [sharing] it is an
+     * Saves [expense], whose amount is the user's part, in place of [existing] or as a new one. Without a [sharing] it is an
      * expense like any other from now on. Fails when somebody has paid back more than their new part.
      */
-    suspend fun save(existing: Transaction?, entered: Transaction, sharing: Sharing?): Result<SavedSharing> = resultOf {
+    suspend fun save(existing: Transaction?, expense: Transaction, sharing: Sharing?): Result<SavedSharing> = resultOf {
         transactionRunner.runInTransaction {
-            entered.requireSound(sharing)
+            expense.requireSound(sharing)
+            // Undoing the import it came with would delete it without its debts. From now on it is the user's own entry
+            val entered = if (sharing == null) expense else expense.copy(importId = null)
             val previous = existing?.let {
                 transactionRepository.getTransactionById(it.id)
                     ?: throw DomainException(DomainError.TRANSACTION_NOT_FOUND, "It was deleted in the meantime")
@@ -104,10 +106,10 @@ class SharedExpenseUseCase @Inject constructor(
             } else {
                 updateTransaction(previous, entered, isShared = true).getOrThrow()
             }
-            val expense = current(entered.id)
-            changeDebts(had, expense, sharing, descriptionBefore = previous?.description)
-            if (previous != null) keepTick(previous, expense)
-            SavedSharing(current(expense.id), debtsOf(expense.id), previous, had, lentBefore)
+            val stored = current(entered.id)
+            changeDebts(had, stored, sharing, descriptionBefore = previous?.description)
+            if (previous != null) keepTick(previous, stored)
+            SavedSharing(current(stored.id), debtsOf(stored.id), previous, had, lentBefore)
         }
     }
 

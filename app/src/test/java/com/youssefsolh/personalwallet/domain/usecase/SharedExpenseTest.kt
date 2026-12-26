@@ -162,8 +162,10 @@ class SharedExpenseTest {
 
     @Test
     fun `an ordinary expense becomes a shared one and an ordinary one again`() = runBlocking<Unit> {
-        room.add(expense("dinner", "60.00")).getOrThrow()
-        change(dinner(), threeFriends).getOrThrow()
+        room.add(expense("dinner", "60.00").copy(importId = "import")).getOrThrow()
+        change(dinner().copy(importId = "import"), threeFriends).getOrThrow()
+        // Undoing the import would leave the debts behind
+        assertThat(room.stored("dinner").importId).isNull()
         room.assertBalances("cash" to "40.00")
         assertThat(spent()).isEqualTo("15.00")
         change(dinner(mine = "60.00").copy(sharedTotal = null), null).getOrThrow()

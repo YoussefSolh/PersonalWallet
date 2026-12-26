@@ -113,6 +113,7 @@ fine, but it should be made on purpose.
   part becomes the user's own, and what the user doesn't have to pay back any more was no expense. What has been paid back stays. The question before it says so.
 - **Deleting the wallet leaves the debts**, because the friends still owe the money. They are ordinary debts from then on.
 - **A bank has one line of 60.00.** So a tick on the expense is a tick on what was lent with it, and an import compares the whole amount.
+- **An imported expense that is shared is no longer part of its import.** Undoing the import leaves it, because its debts would stay behind.
 - **In a list a bill is one row**, as at the bank: all that has left the wallet, and next to it the user's own part. So the day's total is
   still what the rows add up to. Where a list is about one category, or finds only one of the transactions, each stands for itself.
 
