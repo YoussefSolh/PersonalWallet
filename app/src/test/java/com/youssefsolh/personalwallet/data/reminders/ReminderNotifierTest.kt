@@ -452,6 +452,16 @@ class ReminderNotifierTest {
     }
 
     @Test
+    fun `a bill that could not be added says what to do, and that the phone was locked if it was`() = runBlocking<Unit> {
+        val rule = bill("power", "Electricity", "84.2").rule
+        notifier.showBillFailed(rule)
+        assertThat(everythingIn(shown().single())).contains("Open the app to see why.")
+
+        notifier.showBillFailed(rule, wasLocked = true)
+        assertThat(everythingIn(shown().single())).contains("Unlock the phone, then add it in the app.")
+    }
+
+    @Test
     fun `with app lock on every button opens the app instead of doing something`() = runBlocking<Unit> {
         appLock.value = true
         notifier.show(listOf(bill("power", "Electricity", "84.2"), debt("d1", "Ana")))

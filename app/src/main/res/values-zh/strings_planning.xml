@@ -133,6 +133,7 @@
     <!-- %1$s is a bill, such as Rent -->
     <string name="notify_add_failed">无法添加：%1$s</string>
     <string name="notify_add_failed_text">打开应用查看原因。</string>
+    <string name="notify_add_locked_text">请解锁手机，然后在应用中添加。</string>
 
     <!-- On Home, about bills that are due. %1$s is a bill, such as Rent -->
     <string name="notice_bill_title">到期：%1$s</string>

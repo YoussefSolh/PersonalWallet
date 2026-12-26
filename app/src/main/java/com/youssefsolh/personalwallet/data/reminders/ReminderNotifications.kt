@@ -57,12 +57,12 @@ class ReminderNotifications(
             .addAction(unlocked(R.string.notify_later, ReminderActionReceiver.pendingIntent(context, ReminderAction.LATER, ruleId, reminder.index)))
     }
 
-    /** Takes the place of a bill's notification when "Add" did not work. */
-    fun billFailed(ruleId: String, name: UiText): NotificationCompat.Builder =
+    /** Takes the place of a bill's notification when "Add" did not work, with [wasLocked] because the phone was not unlocked. */
+    fun billFailed(ruleId: String, name: UiText, wasLocked: Boolean): NotificationCompat.Builder =
         builder(
             ReminderKind.BILLS,
             localized.getString(R.string.notify_add_failed, name.asString(localized, drawnIcons)),
-            text(R.string.notify_add_failed_text),
+            text(if (wasLocked) R.string.notify_add_locked_text else R.string.notify_add_failed_text),
             hidden = R.string.notify_locked_bill
         ).about(listOf(ruleId)).setContentIntent(open(OutsideScreen.BILL, ruleId))
 

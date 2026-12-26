@@ -138,6 +138,7 @@
     <!-- %1$s is a bill, such as Rent -->
     <string name="notify_add_failed">Couldn\'t add: %1$s</string>
     <string name="notify_add_failed_text">Open the app to see why.</string>
+    <string name="notify_add_locked_text">Unlock the phone, then add it in the app.</string>
 
     <!-- On Home, about bills that are due. %1$s is a bill, such as Rent -->
     <string name="notice_bill_title">Due: %1$s</string>

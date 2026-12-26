@@ -59,7 +59,7 @@ class ReminderAnswers @Inject constructor(
     suspend fun addInTheApp(ruleId: String, index: Int) {
         if (isFromBeforeAppLock()) return
         val rule = recurringRepository.get().getById(ruleId)
-        if (rule != null && rule.nextIndex == index) notifier.showBillFailed(rule) else notifier.removeBill(ruleId)
+        if (rule != null && rule.nextIndex == index) notifier.showBillFailed(rule, wasLocked = true) else notifier.removeBill(ruleId)
     }
 
     /**

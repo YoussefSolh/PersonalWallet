@@ -158,6 +158,7 @@
     <!-- %1$s is a bill, such as Rent -->
     <string name="notify_add_failed">تعذّرت إضافة: %1$s</string>
     <string name="notify_add_failed_text">افتح التطبيق لمعرفة السبب.</string>
+    <string name="notify_add_locked_text">افتح قفل الهاتف، ثم أضِفها في التطبيق.</string>
 
     <!-- On Home, about bills that are due. %1$s is a bill, such as Rent -->
     <string name="notice_bill_title">مستحق: %1$s</string>
