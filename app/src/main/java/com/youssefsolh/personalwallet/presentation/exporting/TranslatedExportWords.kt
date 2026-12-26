@@ -94,6 +94,13 @@ private fun ExportTable.nameRes(): Int = when (this) {
     ExportTable.RECURRING -> R.string.bills_title
     ExportTable.DEBTS -> R.string.debts_title
     ExportTable.DEBT_PAYMENTS -> R.string.export_table_payments
+    ExportTable.CIRCLES -> R.string.export_table_circles
+    ExportTable.CIRCLE_SHARES -> R.string.export_table_circle_shares
+    ExportTable.CIRCLE_PAYMENTS -> R.string.export_table_circle_payments
+    ExportTable.LOANS -> R.string.export_table_loans
+    ExportTable.LOAN_PAYMENTS -> R.string.export_table_loan_payments
+    ExportTable.BELONGINGS -> R.string.export_table_belongings
+    ExportTable.BELONGING_VALUES -> R.string.export_table_belonging_values
     ExportTable.CATEGORIES -> R.string.settings_categories
     ExportTable.CURRENCIES -> R.string.settings_currencies
 }
@@ -150,6 +157,36 @@ private fun ExportColumn.nameRes(): Int = when (this) {
     ExportColumn.PAID_BACK -> R.string.export_column_paid_back
     ExportColumn.STILL_OPEN -> R.string.export_column_still_open
     ExportColumn.DUE_DATE -> R.string.export_column_due_date
+    ExportColumn.SHARED_TOTAL -> R.string.export_column_paid_for_all
+    ExportColumn.CHECKED_UNTIL -> R.string.export_column_checked_until
+    ExportColumn.IS_SUBSCRIPTION -> R.string.export_column_subscription
+    ExportColumn.TRIAL_UNTIL -> R.string.export_column_trial_until
+    ExportColumn.PREVIOUS_PRICE -> R.string.export_column_previous_price
+    ExportColumn.PRICE_SINCE -> R.string.export_column_price_since
+    ExportColumn.CIRCLE -> R.string.export_column_circle
+    ExportColumn.CONTRIBUTION -> R.string.export_column_contribution
+    ExportColumn.ROUNDS -> R.string.export_column_rounds
+    ExportColumn.PAID_IN -> R.string.export_column_paid_in
+    ExportColumn.RECEIVED -> R.string.export_column_received
+    ExportColumn.IS_ME -> R.string.export_column_is_me
+    ExportColumn.PLACE -> R.string.export_column_place
+    ExportColumn.IS_HALF -> R.string.export_column_half
+    ExportColumn.ROUND -> R.string.export_column_round
+    ExportColumn.LOAN -> R.string.export_column_loan
+    ExportColumn.LENDER -> R.string.export_column_lender
+    ExportColumn.BORROWED -> R.string.export_column_borrowed
+    ExportColumn.OWED_AT_START -> R.string.export_column_owed_at_start
+    ExportColumn.PAYMENT -> R.string.export_column_payment
+    ExportColumn.NUMBER_OF_PAYMENTS -> R.string.export_column_payment_count
+    ExportColumn.FIRST_PAYMENT -> R.string.export_column_first_payment
+    ExportColumn.PRINCIPAL -> R.string.export_column_principal
+    ExportColumn.INTEREST -> R.string.export_column_interest
+    ExportColumn.PAID_EXTRA -> R.string.export_column_extra
+    ExportColumn.IS_CORRECTION -> R.string.export_column_correction
+    ExportColumn.BELONGING -> R.string.export_column_belonging
+    ExportColumn.QUANTITY -> R.string.export_column_quantity
+    ExportColumn.UNIT -> R.string.export_column_unit
+    ExportColumn.VALUE -> R.string.export_column_value
     ExportColumn.ICON -> R.string.category_icon_label
     ExportColumn.COLOR -> R.string.category_color_label
     ExportColumn.CODE -> R.string.currency_code_label
@@ -192,4 +229,14 @@ private fun ExportWord.textRes(): Int = when (this) {
     ExportWord.EVERY_YEAR -> R.string.frequency_yearly
     ExportWord.I_LENT -> R.string.debt_direction_lent
     ExportWord.I_BORROWED -> R.string.debt_direction_borrowed
+    ExportWord.PAID_INTO_CIRCLE -> R.string.category_circle_paid_in
+    ExportWord.POT_OF_CIRCLE -> R.string.category_circle_pot
+    ExportWord.EQUAL_PAYMENTS -> R.string.export_loan_equal_payments
+    ExportWord.EQUAL_PRINCIPAL -> R.string.export_loan_equal_principal
+    ExportWord.NO_INTEREST -> R.string.export_loan_no_interest
+    ExportWord.GOLD -> R.string.export_belonging_gold
+    ExportWord.CAR -> R.string.export_belonging_car
+    ExportWord.PROPERTY -> R.string.export_belonging_property
+    ExportWord.INVESTMENT -> R.string.export_belonging_investment
+    ExportWord.OTHER_BELONGING -> R.string.account_other
 }

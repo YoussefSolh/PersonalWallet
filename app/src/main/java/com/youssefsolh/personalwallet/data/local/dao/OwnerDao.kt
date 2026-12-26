@@ -25,24 +25,47 @@ interface OwnerDao {
             UNION ALL SELECT userId, createdAt FROM debt_payments
             UNION ALL SELECT userId, createdAt FROM attachments
             UNION ALL SELECT userId, updatedAt FROM debit_cards
+            UNION ALL SELECT userId, updatedAt FROM savings_circles
+            UNION ALL SELECT userId, createdAt FROM circle_members
+            UNION ALL SELECT userId, createdAt FROM circle_payments
+            UNION ALL SELECT userId, updatedAt FROM loans
+            UNION ALL SELECT userId, createdAt FROM loan_payments
+            UNION ALL SELECT userId, updatedAt FROM belongings
+            UNION ALL SELECT userId, createdAt FROM belonging_values
         ) GROUP BY userId
     """)
     suspend fun lastChanges(): List<OwnerChange>
 
-    /** Counts up to [enough] transactions, and debts. The empty wallet that every new app begins with holds no data. */
+    /** Counts up to [enough] transactions, and debts, circles, loans and belongings. The empty wallet that every new app begins with holds no data. */
     @Query("""
         SELECT
             (SELECT COUNT(*) FROM (SELECT 1 FROM transactions WHERE userId = :owner AND isDeleted = 0 LIMIT :enough))
-                + (SELECT COUNT(*) FROM person_debts WHERE userId = :owner AND isDeleted = 0) AS entries,
+                + (SELECT COUNT(*) FROM person_debts WHERE userId = :owner AND isDeleted = 0)
+                + (SELECT COUNT(*) FROM savings_circles WHERE userId = :owner AND isDeleted = 0)
+                + (SELECT COUNT(*) FROM loans WHERE userId = :owner AND isDeleted = 0)
+                + (SELECT COUNT(*) FROM belongings WHERE userId = :owner AND isDeleted = 0) AS entries,
             (SELECT MIN(createdAt) FROM wallets WHERE userId = :owner) AS since,
             (SELECT COUNT(*) FROM wallets WHERE userId = :owner AND isDeleted = 0) > 1
                 OR EXISTS (SELECT 1 FROM wallets WHERE userId = :owner AND isDeleted = 0 AND CAST(balance AS REAL) <> 0)
                 OR EXISTS (SELECT 1 FROM transactions WHERE userId = :owner AND isDeleted = 0)
-                OR EXISTS (SELECT 1 FROM person_debts WHERE userId = :owner AND isDeleted = 0) AS holdsData
+                OR EXISTS (SELECT 1 FROM person_debts WHERE userId = :owner AND isDeleted = 0)
+                OR EXISTS (SELECT 1 FROM savings_circles WHERE userId = :owner AND isDeleted = 0)
+                OR EXISTS (SELECT 1 FROM loans WHERE userId = :owner AND isDeleted = 0)
+                OR EXISTS (SELECT 1 FROM belongings WHERE userId = :owner AND isDeleted = 0) AS holdsData
     """)
     fun observeUse(owner: String, enough: Int): Flow<OwnerUse>
 
+    /** Whether there is a debt, a savings circle, a loan or a belonging. They can be there without any wallet. */
+    @Query("""
+        SELECT EXISTS (SELECT 1 FROM person_debts WHERE userId = :owner AND isDeleted = 0)
+            OR EXISTS (SELECT 1 FROM savings_circles WHERE userId = :owner AND isDeleted = 0)
+            OR EXISTS (SELECT 1 FROM loans WHERE userId = :owner AND isDeleted = 0)
+            OR EXISTS (SELECT 1 FROM belongings WHERE userId = :owner AND isDeleted = 0)
+    """)
+    suspend fun hasRecordsWithoutWallet(owner: String): Boolean
+
     /**
+     * What is below a circle, a loan or a belonging moves its time as well, so only those are asked.
      * Wallets first: they change with nearly everything else, and there are few of them to look at. The plus sign keeps
      * SQLite from looking up the owner of the transactions in an index: that would find all of them.
      */
@@ -56,6 +79,9 @@ interface OwnerDao {
             OR EXISTS (SELECT 1 FROM debt_payments WHERE userId = :owner AND createdAt > :time)
             OR EXISTS (SELECT 1 FROM attachments WHERE userId = :owner AND createdAt > :time)
             OR EXISTS (SELECT 1 FROM debit_cards WHERE userId = :owner AND updatedAt > :time)
+            OR EXISTS (SELECT 1 FROM savings_circles WHERE userId = :owner AND updatedAt > :time)
+            OR EXISTS (SELECT 1 FROM loans WHERE userId = :owner AND updatedAt > :time)
+            OR EXISTS (SELECT 1 FROM belongings WHERE userId = :owner AND updatedAt > :time)
     """)
     suspend fun wasChangedAfter(owner: String, time: Long): Boolean
 
@@ -70,6 +96,13 @@ interface OwnerDao {
         UNION SELECT userId FROM debt_payments WHERE userId >= :prefix AND userId < :prefix || '~'
         UNION SELECT userId FROM attachments WHERE userId >= :prefix AND userId < :prefix || '~'
         UNION SELECT userId FROM debit_cards WHERE userId >= :prefix AND userId < :prefix || '~'
+        UNION SELECT userId FROM savings_circles WHERE userId >= :prefix AND userId < :prefix || '~'
+        UNION SELECT userId FROM circle_members WHERE userId >= :prefix AND userId < :prefix || '~'
+        UNION SELECT userId FROM circle_payments WHERE userId >= :prefix AND userId < :prefix || '~'
+        UNION SELECT userId FROM loans WHERE userId >= :prefix AND userId < :prefix || '~'
+        UNION SELECT userId FROM loan_payments WHERE userId >= :prefix AND userId < :prefix || '~'
+        UNION SELECT userId FROM belongings WHERE userId >= :prefix AND userId < :prefix || '~'
+        UNION SELECT userId FROM belonging_values WHERE userId >= :prefix AND userId < :prefix || '~'
     """)
     suspend fun ownersWith(prefix: String): List<String>
 }

@@ -13,7 +13,7 @@ interface UserDataRepository {
     /** Number of active wallets of [owner]. */
     suspend fun countWallets(owner: String): Int
 
-    /** Whether [owner] has anything worth keeping: a wallet, or a debt with a person. */
+    /** Whether [owner] has anything worth keeping: a wallet, a debt with a person, a savings circle, a loan or a belonging. */
     suspend fun hasRecords(owner: String): Boolean
 
     /** Every owner in the database, with the time when something of theirs was changed last. */
