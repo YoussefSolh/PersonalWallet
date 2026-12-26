@@ -110,7 +110,7 @@ private class ListBuilder(
         val lastDay = byDay.keys.lastOrNull()
         return TransactionList(
             days = byDay.map { (day, ofThisDay) ->
-                val rows = rows(ofThisDay)
+                val rows = rows(ofThisDay, isCutOff = hasMore && day == lastDay)
                 TransactionDay(
                     start = LocalDays.start(day, zone),
                     rows = rows,
@@ -124,17 +124,25 @@ private class ListBuilder(
     }
 
     /** A shared expense takes in what was lent with it: at the bank it is one line as well. In a narrowed list both stay as they are. */
-    private fun rows(transactions: List<Transaction>): List<ListedTransaction> {
+    private fun rows(transactions: List<Transaction>, isCutOff: Boolean): List<ListedTransaction> {
         if (onlyCategories.isNotEmpty() || transactions.none { it.sharedTotal != null }) return transactions.map { row(it) }
         val lentIds = transactions.flatMap { it.lentIds() }.toSet()
         val lent = transactions.filter { it.id in lentIds }.associateBy { it.id }
-        return transactions.filter { it.id !in lent }.map { expense -> row(expense, expense.lentIds().mapNotNull(lent::get).map { row(it) }) }
+        return transactions.filter { it.id !in lent }.map { expense ->
+            val row = row(expense, expense.lentIds().mapNotNull(lent::get).map { row(it) })
+            // The rest of it is among the earlier ones that were not asked for
+            if (isCutOff) row.withAllThatWasLent() else row
+        }
     }
 
     /** With what was lent, as the debts say, because there are no other rows. */
-    fun single(transaction: Transaction): ListedTransaction = row(transaction).run {
-        copy(sharing = sharing?.run { copy(lentHere = debts.filter { it.debt.transactionId != null }.fold(BigDecimal.ZERO) { sum, item -> sum + item.debt.amount }) })
-    }
+    fun single(transaction: Transaction): ListedTransaction = row(transaction).withAllThatWasLent()
+
+    private fun ListedTransaction.withAllThatWasLent(): ListedTransaction = copy(
+        sharing = sharing?.run {
+            copy(lentHere = debts.filter { it.debt.transactionId != null }.fold(BigDecimal.ZERO) { sum, item -> sum + item.debt.amount })
+        }
+    )
 
     private fun Transaction.lentIds(): List<String> =
         if (sharedTotal == null) emptyList() else debtsByExpense[id].orEmpty().mapNotNull { it.debt.transactionId }
