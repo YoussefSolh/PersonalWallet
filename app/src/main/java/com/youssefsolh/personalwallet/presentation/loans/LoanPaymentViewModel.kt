@@ -93,7 +93,7 @@ class LoanPaymentViewModel @Inject constructor(
                         _uiState.update {
                             it.copy(
                                 amount = kept["amount"].orEmpty(), interest = kept["interest"].orEmpty(), day = kept["day"]?.toLongOrNull() ?: it.day,
-                                walletId = kept["wallet"], dueDay = kept["due"]?.toLongOrNull() ?: it.dueDay
+                                walletId = kept["wallet"], dueDay = it.dueDay
                             )
                         }
                     }

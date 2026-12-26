@@ -146,7 +146,7 @@ class LoanFormViewModel @Inject constructor(
         name = kept["name"].orEmpty(), lender = kept["lender"].orEmpty(), note = kept["note"].orEmpty(),
         kind = kept["kind"]?.let { LoanKind.valueOf(it) } ?: kind,
         owed = kept["owed"].orEmpty(), borrowed = kept["borrowed"].orEmpty(), rate = kept["rate_year"].orEmpty(), payment = kept["payment"].orEmpty(),
-        count = kept.countNow(), nextDue = kept["due"]?.toLongOrNull(), walletId = kept["wallet"], isReceived = kept["received"].toBoolean(),
+        count = kept["count"].orEmpty(), nextDue = kept["due"]?.toLongOrNull(), walletId = kept["wallet"], isReceived = kept["received"].toBoolean(),
         currency = currency.restored(kept)
     )
 
