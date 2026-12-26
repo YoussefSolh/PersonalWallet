@@ -39,8 +39,8 @@ enum class WhatsNew(
     V0_1_0("0.1.0", R.array.whats_new_0_1_0);
 
     /** The points in [pointsOfFeatures] for a phone in [language]. */
-    fun morePointsIn(language: String, isOffered: Feature.(String) -> Boolean = Feature::isOffered): List<Int> =
-        pointsOfFeatures.filterKeys { it.isOffered(language) }.values.toList()
+    fun morePointsIn(language: String, offers: (Feature, String) -> Boolean = Feature::isOffered): List<Int> =
+        pointsOfFeatures.filterKeys { offers(it, language) }.values.toList()
 
     companion object {
         val newest: WhatsNew get() = entries.first()

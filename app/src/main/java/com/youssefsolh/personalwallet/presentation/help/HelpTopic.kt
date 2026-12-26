@@ -63,7 +63,7 @@ enum class HelpTopic(@StringRes val question: Int, @StringRes val answer: Int, @
 
     companion object {
         /** Without questions about what the app does not offer in this language. */
-        fun shownIn(language: String, isOffered: Feature.(String) -> Boolean = Feature::isOffered): List<HelpTopic> =
-            entries.filter { it.feature?.isOffered(language) ?: true }
+        fun shownIn(language: String, offers: (Feature, String) -> Boolean = Feature::isOffered): List<HelpTopic> =
+            entries.filter { topic -> topic.feature?.let { offers(it, language) } ?: true }
     }
 }
