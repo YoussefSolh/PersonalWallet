@@ -1,0 +1,142 @@
+@language en
+@zone Europe/London
+@now 2026-10-15T19:40
+@week monday
+@currency GBP
+@dates day-first
+@wallet joint GBP Joint account
+@wallet monzo GBP Monzo
+@wallet cash GBP Cash
+@wallet euro EUR Euro pot
+@card starling Starling card
+@category groceries Groceries
+@category eating Eating out & takeaways
+@category rent Rent & council tax
+@category energy Energy & water
+@category phone Phone & broadband
+@category trains Trains & buses
+@category car Car & petrol
+@category kids Kids
+@category clothes Clothes & shoes
+@category health Dentist & pharmacy
+@category ent Entertainment
+@category pets Pets
+@category gifts Gifts
+@category gym Gym
+@category house House & garden
+@category +salary Salary
+@category +freelance Freelance
+@category +benefit Child benefit
+@category +refunds Refunds
+@tag Cornwall 2026
+@tag Kitchen refit
+@tag Ellie's party
+@person Priya
+@person Tom
+@person Dad
+@description Costa
+@description Greggs
+@description haircut
+@description parking
+@description cat litter
+
+How much did I spend on groceries last month? | sum category=groceries when=2026-09
+what did i spend today | sum when=2026-10-15
+how much have we spent on takeaways this month | sum category=eating when=2026-10
+How much did I spend yesterday? | sum when=2026-10-14
+petrol last week | sum category=car when=2026-10-05..2026-10-11
+total spent in August | sum when=2026-08
+Could you tell me how much I spent on clothes in July, please? | sum category=clothes when=2026-07
+hey what have I spent this week | sum when=2026-10-12..2026-10-18
+how much did i spend at tesco last month | sum words="tesco" when=2026-09
+How much have I spent on parking this year? | sum words="parking" when=2026
+grocries this week? | sum category=groceries when=2026-10-12..2026-10-18
+how much on trains since the start of the year | sum category=trains when=2026-01-01..2026-10-15
+What did I pay in council tax last year? | sum category=rent when=2025
+How much did Cornwall 2026 cost us altogether? | sum tag="Cornwall 2026"
+how much has the kitchen refit cost so far | sum tag="Kitchen refit"
+What did we spend on Ellie's party? | sum tag="Ellie's party"
+How much did I spend on Monday? | sum when=2026-10-12
+how much did i spend on eating out on saturday | sum category=eating when=2026-10-10
+spent in the last 7 days | sum when=2026-10-09..2026-10-15
+How much have I spent on the kids in the last 3 months? | sum category=kids when=2026-07-16..2026-10-15
+gym costs 2025 | sum category=gym when=2025
+How much did I spend between the 3rd and the 17th of August? | sum when=2026-08-03..2026-08-17
+what did i spend from 28/9 to 4/10 | sum when=2026-09-28..2026-10-04
+How much did I spend on gifts last December? | sum category=gifts when=2025-12
+What did I spend on 5 September? | sum when=2026-09-05
+how much did I spend on 12/9 | sum when=2026-09-12
+How much have I spent since the 1st of September? | sum when=2026-09-01..2026-10-15
+since monday how much have i spent on groceries | sum category=groceries when=2026-10-12..2026-10-15
+how much did the vet cost me this year | sum words="vet" when=2026
+how much have I spent on cat litter in total | sum words="cat litter"
+How much did I put on my Starling card last month? | sum card=starling when=2026-09
+How much did I spend from the joint account in September? | sum wallet=joint when=2026-09
+whats been spent on monzo this week | sum wallet=monzo when=2026-10-12..2026-10-18
+how much did I pay in cash last week | sum wallet=cash when=2026-10-05..2026-10-11
+groceries on the starling card in september | sum category=groceries card=starling when=2026-09
+How much did we spend from the euro pot in June? | sum wallet=euro when=2026-06
+um so how much did I spend on the car last month | sum category=car when=2026-09
+how much was our water in 2025 | sum category=energy when=2025
+Total for the dentist this year please | sum category=health when=2026
+how much have i spent on amazon in the past 30 days | sum words="amazon" when=2026-09-16..2026-10-15
+how much did I spend on uber the day before yesterday | sum words="uber" when=2026-10-13
+How much did I spend from June to August? | sum when=2026-06-01..2026-08-31
+what's my entertainment spend for the last 12 months | sum category=ent when=2025-10-16..2026-10-15
+how much have i ever spent on haircuts | sum words="haircut"
+Have I spent less on groceries this week than last week? | compare category=groceries when=2026-10-12..2026-10-18 with=2026-10-05..2026-10-11
+what's left of my overall budget this month | budget-left
+Tell me what I spent on broadband in November | sum category=phone when=2025-11
+how much money did I waste at Greggs last month lol | sum words="Greggs" when=2026-09
+how mcuh did i spend on shoes this year | sum category=clothes when=2026
+What did I spend in August 2025? | sum when=2025-08
+how much did I spend three days ago | sum when=2026-10-12
+How much on groceries over the last 2 weeks? | sum category=groceries when=2026-10-02..2026-10-15
+How much did I earn last month? | sum income when=2026-09
+how much salary have I had this year | sum income category=salary when=2026
+what did i make from freelance in 2025 | sum income category=freelance when=2025
+How much child benefit did we get in September? | sum income category=benefit when=2026-09
+total income since april | sum income when=2026-04-01..2026-10-15
+how much did I get back in refunds last month | sum income category=refunds when=2026-09
+how much came into the joint account this month | sum income wallet=joint when=2026-10
+How many times did I go to Costa in September? | number words="Costa" when=2026-09
+how many takeaways have we had this month | number category=eating when=2026-10
+How many transactions did I have last week? | number any when=2026-10-05..2026-10-11
+how many purchases did i make yesterday | number when=2026-10-14
+number of transactions on monzo in august | number any wallet=monzo when=2026-08
+how many freelance payments did I receive this year | number income category=freelance when=2026
+How much do I spend a month on groceries on average? | average per=month category=groceries
+What's my average daily spend this month? | average per=day when=2026-10
+on average what did I spend per week in 2025 | average per=week when=2025
+how much do i spend on petrol on average | average per=month category=car
+What's my average purchase at Tesco? | average per=entry words="Tesco"
+average monthly income this year | average income per=month when=2026
+What was my biggest expense in August? | biggest when=2026-08
+biggest single purchase this year | biggest when=2026
+what's the most I've ever spent on one grocery shop | biggest category=groceries
+Largest payment I received last year? | biggest income when=2025
+How much is in my Monzo? | balance wallet=monzo
+how much cash have I got | balance wallet=cash
+What's the balance of the joint account right now? | balance wallet=joint
+how much money do I have in all my accounts together | balance
+How much does Priya owe me? | balance person="Priya"
+do i still owe dad anything | balance person="Dad"
+How much of my groceries budget is left? | budget-left category=groceries
+how much can i still spend on eating out before I hit my budget this month | budget-left category=eating
+Did I spend more this month than last month? | compare when=2026-10 with=2026-09
+compare groceries in august and september | compare category=groceries when=2026-09 with=2026-08
+will I have enough for the rent next month | none
+How much did I have in Monzo at the end of June? | none
+What do I spend the most on? | none
+where did i buy the kids coats | none
+greggs 4.35 | none
+How much did I spend on groceries and petrol last month? | none
+what did I spend last month not counting rent | none
+How much do I spend at weekends? | none
+how much did we spend over christmas | none
+How many times have I spent over £100 this year? | none
+what percentage of my salary goes on rent | none
+Show me all my transactions from last week | none
+What's the euro worth in pounds today? | none
+when did I last pay the dentist | none
+How much did I transfer from Monzo to the joint account last month? | none
