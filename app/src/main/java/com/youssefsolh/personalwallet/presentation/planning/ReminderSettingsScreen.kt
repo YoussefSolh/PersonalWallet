@@ -15,7 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -69,6 +68,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.LoadingState
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.SwitchRow
 import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
+import com.youssefsolh.personalwallet.presentation.ui.window.AlertDialog
 import java.util.Date
 import java.util.TimeZone
 

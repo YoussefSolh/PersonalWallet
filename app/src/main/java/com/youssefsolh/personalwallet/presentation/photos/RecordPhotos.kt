@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -65,6 +64,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.InlineError
 import com.youssefsolh.personalwallet.presentation.ui.common.QuietButton
 import com.youssefsolh.personalwallet.presentation.ui.common.TickWhenChanged
 import com.youssefsolh.personalwallet.presentation.ui.lock.leaving
+import com.youssefsolh.personalwallet.presentation.ui.window.DropdownMenu
 
 /** What there is to see of a photo right now. */
 sealed interface PhotoPicture {

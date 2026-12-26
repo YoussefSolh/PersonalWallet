@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -71,6 +70,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
 import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 import com.youssefsolh.personalwallet.presentation.ui.common.ownDirection
 import com.youssefsolh.personalwallet.presentation.ui.lock.leaving
+import com.youssefsolh.personalwallet.presentation.ui.window.AlertDialog
 
 /** What the screen for restoring can ask for. */
 class RestoreActions(

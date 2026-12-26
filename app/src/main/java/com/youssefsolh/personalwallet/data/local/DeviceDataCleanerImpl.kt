@@ -37,26 +37,31 @@ class DeviceDataCleanerImpl @Inject constructor(
     private val backupLock: BackupLockControl,
     private val maintenance: RoomDataMaintenance
 ) : DeviceDataCleaner {
-    override suspend fun forgetEverything() = withContext(Dispatchers.IO) {
-        autoBackupScheduler.cancelAll()
-        photoReturn.cancel()
-        // The backups in it stay. The user has put them there, and only the user can see everything in that folder
-        backupFolder.forget()
-        reminderPlanner.forgetLater()
-        reminderNotifier.removeAll()
-        csvExporter.deleteAll()
-        crashNotes.deleteAll()
-        DatabaseRecovery.deleteQuarantined(context)
-        // After the databases that were set aside, because those could still need their photos
-        pictureInbox.clear()
-        attachmentRepository.clearAway(System.currentTimeMillis())
-        DatabaseRecovery.releaseAutoBackup(context)
-        DatabaseKeyStore.deleteUnreadableCopies(context)
-        backupLock.turnOff()
-        userPreferences.forgetEverything()
-        owner.startOver()
+    override suspend fun forgetEverything(areRecordsGone: Boolean) = withContext(Dispatchers.IO) {
+        val steps = listOf<suspend () -> Unit>(
+            { autoBackupScheduler.cancelAll() },
+            { photoReturn.cancel() },
+            // The backups in it stay. The user has put them there, and only the user can see everything in that folder
+            { backupFolder.forget() },
+            { reminderPlanner.forgetLater() },
+            { reminderNotifier.removeAll() },
+            { csvExporter.deleteAll() },
+            { crashNotes.deleteAll() },
+            { DatabaseRecovery.deleteQuarantined(context) },
+            // After the databases that were set aside, because those could still need their photos
+            { pictureInbox.clear() },
+            { attachmentRepository.clearAway(System.currentTimeMillis()) },
+            { DatabaseRecovery.releaseAutoBackup(context) },
+            { DatabaseKeyStore.deleteUnreadableCopies(context) },
+            { backupLock.turnOff() },
+            { userPreferences.forgetEverything() },
+            { if (areRecordsGone) owner.startOver() }
+        )
+        val failures = steps.mapNotNull { step -> resultOf { step() }.exceptionOrNull() }
+        failures.forEach { Log.w(TAG, "Something could not be deleted", it) }
         // Everything is deleted by now, so a failure here is not one of the deletion
         resultOf { maintenance.forgetSizes() }.onFailure { Log.w(TAG, "The database could not be made small again", it) }
+        failures.firstOrNull()?.let { throw it }
         Unit
     }
 

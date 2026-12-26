@@ -9,4 +9,8 @@
 
     <!-- Shown once, in a dialog without a title, when that data could be opened later after all -->
     <string name="recovery_brought_back">Your earlier data could be read again, so the app brought it back.</string>
+
+    <!-- Shown once, when the app was closed while it deleted all data and could not do the rest. %1$s is settings_delete_data, %2$s is nav_settings -->
+    <string name="deletion_unfinished_title">Not everything could be deleted</string>
+    <string name="deletion_unfinished_message">The app was closed while it was deleting all your data, and part of it could not be deleted afterwards. To try again, choose “%1$s” in “%2$s”.</string>
 </resources>

@@ -272,6 +272,27 @@ class UnfinishedDeletionTest {
         assertThat(step).isAtLeast(17)
     }
 
+    /** The first two are the backups in Google Drive and the note, the last two the size of the file and the note again. */
+    @Test
+    fun `a step that fails keeps no other from being done`() = runBlocking {
+        suspend fun stepsWhen(failing: Int?): Triple<Int, Result<Boolean>, Phone> {
+            val phone = Phone()
+            App(phone).use()
+            var count = 0
+            val result = App(phone) { count++; if (it == failing) throw IOException("No space left on device") }.deleteEverything()!!
+            return Triple(count, result, phone)
+        }
+        val (all, result, _) = stepsWhen(failing = null)
+        assertThat(result.isSuccess).isTrue()
+        for (failing in RECORDS until all - 2) {
+            val (count, failure, phone) = stepsWhen(failing)
+            // The records that are left keep their owner, and the app goes on showing them
+            assertWithMessage("$failing").that(count).isEqualTo(if (failing == RECORDS) all - 1 else all)
+            assertWithMessage("$failing").that(failure.exceptionOrNull()).hasMessageThat().isEqualTo("No space left on device")
+            assertWithMessage("$failing").that(App(phone).countWallets()).isEqualTo(if (failing == RECORDS) 1 else 0)
+        }
+    }
+
     @Test
     fun `what is entered afterwards stays, also when something could not be deleted`() = runBlocking {
         for (failing in listOf(null, 1, 3, 9, 15)) {
@@ -287,5 +308,10 @@ class UnfinishedDeletionTest {
             assertWithMessage("$failing").that(next.countWallets()).isEqualTo(1)
             assertThat(next.deleteEverything()!!.getOrThrow()).isTrue()
         }
+    }
+
+    private companion object {
+        /** The step that deletes the records. */
+        const val RECORDS = 2
     }
 }

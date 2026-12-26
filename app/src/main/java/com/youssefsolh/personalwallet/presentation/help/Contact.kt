@@ -7,7 +7,6 @@ import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -24,6 +23,7 @@ import androidx.core.net.toUri
 import com.youssefsolh.personalwallet.BuildConfig
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.presentation.ui.lock.leaving
+import com.youssefsolh.personalwallet.presentation.ui.window.AlertDialog
 
 /** Something to write to the maker of the app. */
 data class Message(val subject: String, val text: String)

@@ -10,7 +10,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.FilterChip
@@ -53,6 +52,7 @@ import com.youssefsolh.personalwallet.domain.util.splitIntoTags
 import com.youssefsolh.personalwallet.domain.util.tagNamed
 import com.youssefsolh.personalwallet.domain.util.tidyTag
 import com.youssefsolh.personalwallet.domain.util.withoutTag
+import com.youssefsolh.personalwallet.presentation.ui.window.AlertDialog
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted

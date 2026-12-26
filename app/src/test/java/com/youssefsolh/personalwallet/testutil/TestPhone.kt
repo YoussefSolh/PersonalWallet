@@ -160,7 +160,7 @@ class TestPhone(private val name: String, private val space: File, startsAt: Lon
     /** "Delete all my data" in the settings. */
     suspend fun deleteEverything(alsoInDrive: Boolean): Result<Boolean> {
         val cleaner = object : DeviceDataCleaner {
-            override suspend fun forgetEverything() {
+            override suspend fun forgetEverything(areRecordsGone: Boolean) {
                 photoReturn.cancel()
                 folder.forget()
                 preferences.forgetEverything()

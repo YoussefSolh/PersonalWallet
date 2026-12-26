@@ -6,4 +6,7 @@
     <string name="startup_start_empty_title">Começar com o app vazio?</string>
     <string name="startup_start_empty_message">Você vai começar sem carteiras. Seus dados não são apagados, mas o app deixa de mostrá-los. Enquanto o app estiver vazio, ele tentará recuperar seus dados sempre que for aberto. Se você tem um backup, pode restaurá-lo na próxima tela.</string>
     <string name="recovery_brought_back">O app conseguiu ler seus dados anteriores de novo e os trouxe de volta.</string>
+
+    <string name="deletion_unfinished_title">Não foi possível apagar tudo</string>
+    <string name="deletion_unfinished_message">O app foi fechado enquanto apagava todos os seus dados, e depois não foi possível apagar uma parte. Para tentar de novo, escolha “%1$s” em “%2$s”.</string>
 </resources>

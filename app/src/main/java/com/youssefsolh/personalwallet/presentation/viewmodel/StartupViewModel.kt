@@ -26,8 +26,11 @@ import javax.inject.Inject
 sealed interface StartupState {
     data object Loading : StartupState
 
-    /** The database is open. With [needsSetUp] it is empty and the app starts on its first screen, otherwise on Home. */
-    data class Ready(val needsSetUp: Boolean) : StartupState
+    /**
+     * The database is open. With [needsSetUp] it is empty and the app starts on its first screen, otherwise on Home.
+     * With [isSomethingLeft] all data was to be deleted, and not everything could be.
+     */
+    data class Ready(val needsSetUp: Boolean, val isSomethingLeft: Boolean = false) : StartupState
 
     /**
      * The database could not be opened, and nothing was changed. The reason is logged; the screen shows a fixed
@@ -78,17 +81,17 @@ class StartupViewModel @Inject constructor(
         viewModelScope.launch {
             _state.value = StartupState.Loading
             _state.value = try {
-                withContext(Dispatchers.IO) {
+                val isSomethingLeft = withContext(Dispatchers.IO) {
                     prepare()
                     // Runs the migrations as well
                     database.get().openHelper.writableDatabase
                     // The app may have been closed in the middle of it. Nobody should see what is left
-                    if (deletionNote.read() != null) {
-                        deleteAllUserData.get().finish().onFailure { Log.w(TAG, "Deleting all data could not be finished", it) }
-                    }
+                    deletionNote.read() != null && deleteAllUserData.get().finish()
+                        .onFailure { Log.w(TAG, "Deleting all data could not be finished", it) }
+                        .isFailure
                 }
                 owner.id()
-                StartupState.Ready(needsSetUp = setUpUseCase.isNeeded())
+                StartupState.Ready(needsSetUp = setUpUseCase.isNeeded(), isSomethingLeft)
             } catch (e: Exception) {
                 Log.e(TAG, "Startup failed", e)
                 // The page that is shown now offers to send it
@@ -97,6 +100,8 @@ class StartupViewModel @Inject constructor(
             }
         }
     }
+
+    fun onUnfinishedDeletionSeen() = _state.update { if (it is StartupState.Ready) it.copy(isSomethingLeft = false) else it }
 
     private var isFirstShow = true
 

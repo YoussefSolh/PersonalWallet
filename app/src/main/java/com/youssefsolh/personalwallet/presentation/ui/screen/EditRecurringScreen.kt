@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
@@ -62,6 +61,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.askBeforeLeaving
 import com.youssefsolh.personalwallet.presentation.ui.common.categoryDisplayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.ownDirection
+import com.youssefsolh.personalwallet.presentation.ui.window.FieldMenu
 import com.youssefsolh.personalwallet.presentation.viewmodel.EditRecurringUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.EditRecurringViewModel
 import kotlinx.coroutines.launch
@@ -320,7 +320,7 @@ private fun FrequencyDropdown(selected: RecurrenceFrequency, onSelected: (Recurr
                 .fillMaxWidth()
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, true)
         )
-        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        FieldMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             RecurrenceFrequency.entries.forEach { frequency ->
                 DropdownMenuItem(
                     text = { Text(stringResource(frequency.labelRes())) },

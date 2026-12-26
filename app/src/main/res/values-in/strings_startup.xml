@@ -6,4 +6,7 @@
     <string name="startup_start_empty_title">Mulai dengan aplikasi kosong?</string>
     <string name="startup_start_empty_message">Anda akan mulai tanpa dompet. Data Anda tidak dihapus, tetapi tidak lagi ditampilkan di aplikasi. Selama masih kosong, aplikasi akan mencoba mengembalikan data Anda setiap kali dibuka. Jika Anda memiliki cadangan, Anda dapat memulihkannya di layar berikutnya.</string>
     <string name="recovery_brought_back">Data Anda sebelumnya dapat dibaca lagi, jadi aplikasi mengembalikannya.</string>
+
+    <string name="deletion_unfinished_title">Tidak semuanya dapat dihapus</string>
+    <string name="deletion_unfinished_message">Aplikasi tertutup saat sedang menghapus semua data Anda, dan setelah itu sebagian tidak dapat dihapus. Untuk mencoba lagi, pilih “%1$s” di “%2$s”.</string>
 </resources>

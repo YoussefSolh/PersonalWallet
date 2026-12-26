@@ -2,10 +2,8 @@ package com.youssefsolh.personalwallet
 
 import android.content.Intent
 import android.os.Bundle
-import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.WindowManager
-import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -41,6 +39,8 @@ import com.youssefsolh.personalwallet.presentation.ui.lock.AppLock
 import com.youssefsolh.personalwallet.presentation.ui.lock.LockScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.RecoveryNoticeDialog
 import com.youssefsolh.personalwallet.presentation.ui.screen.StartupFailedContent
+import com.youssefsolh.personalwallet.presentation.ui.screen.UnfinishedDeletionDialog
+import com.youssefsolh.personalwallet.presentation.ui.window.CoveredNotice
 import com.youssefsolh.personalwallet.presentation.viewmodel.StartupState
 import com.youssefsolh.personalwallet.presentation.viewmodel.StartupViewModel
 import com.youssefsolh.personalwallet.ui.StartScreenCondition
@@ -81,7 +81,7 @@ class MainActivity : AppCompatActivity() {
     /** Whether [areAmountsHidden] is what the user has chosen. Before that no amount may be on the screen. */
     private var knowsHiddenAmounts by mutableStateOf(false)
 
-    private var nextCoveredNotice = 0L
+    private val coveredNotice = CoveredNotice(this)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val startScreen = installSplashScreen()
@@ -109,9 +109,7 @@ class MainActivity : AppCompatActivity() {
                 knowsHiddenAmounts = true
             }
         }
-        // Taps that went through a window of another app do not count. From Android 14 on this also
-        // keeps the content from services that are not declared as accessibility tools
-        window.decorView.filterTouchesWhenObscured = true
+        coveredNotice.onCreate()
         AppLanguage.completeChoice(this)
         enableEdgeToEdge()
         setContent {
@@ -168,6 +166,8 @@ class MainActivity : AppCompatActivity() {
                         DatabaseRecovery.acknowledgeNotice(this@MainActivity)
                         recoveryNotice = null
                     })
+                } else if ((startupState as? StartupState.Ready)?.isSomethingLeft == true && (lockEnabled != true || unlocked)) {
+                    UnfinishedDeletionDialog(onDismiss = startupViewModel::onUnfinishedDeletionSeen)
                 }
             }
         }
@@ -188,15 +188,8 @@ class MainActivity : AppCompatActivity() {
         if (block) window.addFlags(flag) else window.clearFlags(flag)
     }
 
-    /** Whoever uses a screen filter would think that the app hangs, because their taps do not count. */
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-        val isCovered = event.flags and MotionEvent.FLAG_WINDOW_IS_OBSCURED != 0
-        val now = SystemClock.elapsedRealtime()
-        // Not at every tap: on older Android versions the notice itself lies over the app for a moment
-        if (isCovered && event.actionMasked == MotionEvent.ACTION_DOWN && now >= nextCoveredNotice) {
-            nextCoveredNotice = now + COVERED_NOTICE_PAUSE_MS
-            Toast.makeText(this, R.string.screen_covered, Toast.LENGTH_LONG).show()
-        }
+        coveredNotice.onTouch(event)
         return super.dispatchTouchEvent(event)
     }
 
@@ -218,9 +211,5 @@ class MainActivity : AppCompatActivity() {
         // Not when the activity is only being rebuilt, for a rotation or another language
         if (!isChangingConfigurations) AppLock.onAppHidden()
         balanceWidgetUpdater.updateSoon()
-    }
-
-    private companion object {
-        const val COVERED_NOTICE_PAUSE_MS = 10_000L
     }
 }

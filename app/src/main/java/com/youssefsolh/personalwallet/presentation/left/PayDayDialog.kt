@@ -10,7 +10,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -35,6 +34,7 @@ import com.youssefsolh.personalwallet.presentation.planning.SHORTEST_MONTH
 import com.youssefsolh.personalwallet.presentation.ui.common.DayPickerDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.screen.labelRes
+import com.youssefsolh.personalwallet.presentation.ui.window.AlertDialog
 
 private enum class Step { CHOICES, DAY_OF_MONTH, EVERY_WEEK, EVERY_TWO_WEEKS }
 

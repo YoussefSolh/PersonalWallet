@@ -57,10 +57,12 @@ class DeleteAllUserDataUseCase @Inject constructor(
         // A phone that is too full for the note needs the deletion all the more
         resultOf { note.write(deletion) }
         try {
-            transactionRunner.runInTransaction { userDataRepository.deleteEverything() }
-            val isDone = !deletion.givesBackPermission || giveBackPermission()
-            deviceDataCleaner.forgetEverything()
-            isDone
+            // What fails keeps nothing else from going, and is told when all the rest is gone
+            val records = resultOf { transactionRunner.runInTransaction { userDataRepository.deleteEverything() } }
+            val permission = resultOf { !deletion.givesBackPermission || giveBackPermission() }
+            val rest = resultOf { deviceDataCleaner.forgetEverything(areRecordsGone = records.isSuccess) }
+            records.getOrThrow()
+            permission.getOrThrow().also { rest.getOrThrow() }
         } finally {
             // After a failure as well: the user hears of it and can go on with the app, and what is entered then must stay
             note.remove()

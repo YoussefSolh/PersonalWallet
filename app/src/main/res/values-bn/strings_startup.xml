@@ -6,4 +6,7 @@
     <string name="startup_start_empty_title">খালি অ্যাপ দিয়ে শুরু করবেন?</string>
     <string name="startup_start_empty_message">আপনি কোনো ওয়ালেট ছাড়া শুরু করবেন। আপনার ডেটা মোছা হবে না, তবে অ্যাপে আর দেখা যাবে না। অ্যাপটি যতদিন খালি থাকবে, ততদিন প্রতিবার খোলার সময় ডেটা ফিরিয়ে আনার চেষ্টা করবে। ব্যাকআপ থাকলে পরের স্ক্রিন থেকে তা পুনরুদ্ধার করতে পারবেন।</string>
     <string name="recovery_brought_back">আপনার আগের ডেটা আবার পড়া গেছে, তাই অ্যাপটি তা ফিরিয়ে এনেছে।</string>
+
+    <string name="deletion_unfinished_title">সবকিছু মোছা যায়নি</string>
+    <string name="deletion_unfinished_message">আপনার সব ডেটা মোছার সময় অ্যাপটি বন্ধ হয়ে গিয়েছিল, আর পরে এর কিছু অংশ মোছা যায়নি। আবার চেষ্টা করতে “%2$s”-এ গিয়ে “%1$s” বেছে নিন।</string>
 </resources>

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,6 +28,7 @@ import com.youssefsolh.personalwallet.presentation.help.ReportAndContact
 import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.StateIcon
 import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
+import com.youssefsolh.personalwallet.presentation.ui.window.AlertDialog
 
 /**
  * Shown when the database could not be opened. Nothing has been changed then, so trying again is the main way out.
@@ -106,6 +106,28 @@ fun RecoveryNoticeDialog(notice: RecoveryNotice, onDismiss: () -> Unit) {
                         RecoveryNotice.STARTED_EMPTY -> R.string.recovery_message
                         RecoveryNotice.BROUGHT_BACK -> R.string.recovery_brought_back
                     }
+                ),
+                modifier = Modifier.verticalScroll(rememberScrollState())
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_ok)) }
+        }
+    )
+}
+
+/** For a deletion of all data that the app was closed in, when the rest could not be done at this start either. */
+@Composable
+fun UnfinishedDeletionDialog(onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = {},
+        title = { Text(stringResource(R.string.deletion_unfinished_title)) },
+        text = {
+            Text(
+                text = stringResource(
+                    R.string.deletion_unfinished_message,
+                    stringResource(R.string.settings_delete_data),
+                    stringResource(R.string.nav_settings)
                 ),
                 modifier = Modifier.verticalScroll(rememberScrollState())
             )

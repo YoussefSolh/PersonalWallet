@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -57,6 +56,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.parseColorOrNull
 import com.youssefsolh.personalwallet.presentation.ui.icons.CategoryAvatar
 import com.youssefsolh.personalwallet.presentation.ui.icons.ChooseIconButton
 import com.youssefsolh.personalwallet.presentation.ui.icons.IconPage
+import com.youssefsolh.personalwallet.presentation.ui.window.AlertDialog
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddCategoryUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.AddCategoryViewModel
 import com.youssefsolh.personalwallet.ui.theme.Tone

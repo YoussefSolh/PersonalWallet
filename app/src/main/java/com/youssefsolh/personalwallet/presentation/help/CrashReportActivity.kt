@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
+import android.view.MotionEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -22,6 +23,7 @@ import com.youssefsolh.personalwallet.MainActivity
 import com.youssefsolh.personalwallet.data.crash.CrashNotes
 import com.youssefsolh.personalwallet.data.crash.LastExits
 import com.youssefsolh.personalwallet.data.crash.StartWatch
+import com.youssefsolh.personalwallet.presentation.ui.window.CoveredNotice
 import com.youssefsolh.personalwallet.ui.theme.PersonalWalletTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -32,6 +34,8 @@ import kotlinx.coroutines.launch
  * what fails.
  */
 class CrashReportActivity : AppCompatActivity() {
+
+    private val coveredNotice = CoveredNotice(this)
 
     private val viewModel: CrashReportViewModel by viewModels {
         viewModelFactory {
@@ -44,6 +48,7 @@ class CrashReportActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        coveredNotice.onCreate()
         enableEdgeToEdge()
         val comesFirst = intent.getBooleanExtra(COMES_FIRST, false)
         setContent {
@@ -57,6 +62,11 @@ class CrashReportActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        coveredNotice.onTouch(event)
+        return super.dispatchTouchEvent(event)
     }
 
     private fun openApp() {
