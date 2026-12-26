@@ -18,7 +18,10 @@ data class OpenSource(
     val software: List<Software>,
     /** The licence of the app itself, by its place in [texts]. */
     private val appLicense: Int,
-    private val texts: List<String>
+    /** Many licences differ only in a few of their paragraphs, so each paragraph is there once. */
+    private val paragraphs: List<String>,
+    /** Which paragraphs each text is made of, by their places in [paragraphs]. */
+    private val texts: List<List<Int>>
 ) {
     /** One library, or something that is known to be inside of one. */
     @Serializable
@@ -39,9 +42,11 @@ data class OpenSource(
     @Serializable
     data class Part(val title: String, val text: Int)
 
-    fun textOf(part: Part): String = texts[part.text]
+    fun textOf(part: Part): String = textAt(part.text)
 
-    val textOfAppLicense: String get() = texts[appLicense]
+    val textOfAppLicense: String get() = textAt(appLicense)
+
+    private fun textAt(place: Int): String = texts[place].joinToString("\n\n") { paragraphs[it] }
 
     companion object {
         fun parse(json: String): OpenSource = Json.decodeFromString(serializer(), json)

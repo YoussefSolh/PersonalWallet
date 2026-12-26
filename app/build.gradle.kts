@@ -173,7 +173,7 @@ android {
             // itself, see licenses.gradle.kts, which reads them before they are left out here
             excludes += listOf("/META-INF/{AL2.0,LGPL2.1}", "/META-INF/androidx/**/LICENSE.txt")
             // Only tools for developers read these, and the reflection library, which the app does without
-            excludes += listOf("/META-INF/*.version", "/kotlin/**/*.kotlin_builtins", "/DebugProbesKt.bin")
+            excludes += listOf("/META-INF/*.version", "/kotlin/**.kotlin_builtins", "/DebugProbesKt.bin")
         }
         jniLibs {
             // Keep native libraries uncompressed for better compatibility

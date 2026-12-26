@@ -256,10 +256,14 @@ abstract class ListOpenSource : DefaultTask() {
             )
         }
 
+        // Many licences differ only in a few of their paragraphs. Each paragraph once is less than half of it
+        val paragraphs = LinkedHashMap<String, Int>()
+        val textsAsPlaces = texts.all.map { text -> text.split("\n\n").map { paragraphs.getOrPut(it) { paragraphs.size } } }
         val list = mapOf(
             "appLicense" to appLicense,
             "software" to entries.sortedWith(compareBy({ (it["name"] as String).lowercase() }, { it["source"] as String })),
-            "texts" to texts.all
+            "paragraphs" to paragraphs.keys,
+            "texts" to textsAsPlaces
         )
         val raw = output.dir("raw").get().asFile.apply { mkdirs() }
         raw.resolve("open_source.json").writeText(JsonOutput.toJson(list))

@@ -120,7 +120,8 @@ class HelpPicturesTest : ScreenPictures() {
                 software("SQLite", null, "SQLCipher for Android", "Public domain", 1)
             ),
             appLicense = 0,
-            texts = listOf(
+            texts = listOf(listOf(0), listOf(1), listOf(2)),
+            paragraphs = listOf(
                 "GNU GENERAL PUBLIC LICENSE\nVersion 3, 29 June 2007",
                 "Apache License\nVersion 2.0, January 2004\nhttp://www.apache.org/licenses/\n\n" +
                     "TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n1. Definitions.\n\n" +
