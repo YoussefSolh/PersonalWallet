@@ -70,7 +70,7 @@ class FirstDueDayViewModel @Inject constructor(
     private suspend fun ask() {
         val plan = settings.settings.first().card
         if (!plan.isOn || plan.kind == AlertKind.IN_APP || notifier.isAllowed() || alerts.wasAsked()) return
-        alerts.setToAsk()
+        alerts.setAsked()
     }
 
     /** As it is right now. The user may have said no a moment ago. */

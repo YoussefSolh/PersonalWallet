@@ -123,7 +123,7 @@ private val ELSEWHERE = GuideStep(
     GuideMove(GuidePlace.NEW_WALLET, GuideTarget.WALLET_NAME, GuideAction.FILL, R.string.guide_wallet_name, isNeeded = true),
     GuideMove(GuidePlace.NEW_WALLET, GuideTarget.WALLET_BALANCE, GuideAction.FILL, R.string.guide_wallet_balance),
     GuideMove(GuidePlace.NEW_WALLET, GuideTarget.CARD_DAYS, GuideAction.FILL, R.string.guide_card_days),
-    GuideMove(GuidePlace.NEW_WALLET, GuideTarget.WALLET_CURRENCY, GuideAction.TRY, R.string.guide_wallet_currency),
+    GuideMove(GuidePlace.NEW_WALLET, GuideTarget.WALLET_CURRENCY, GuideAction.LOOK, R.string.guide_wallet_currency),
     GuideMove(GuidePlace.NEW_WALLET, GuideTarget.SAVE_WALLET, GuideAction.SAVE, R.string.guide_wallet_save)
 )
 

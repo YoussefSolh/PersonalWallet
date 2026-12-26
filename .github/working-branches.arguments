@@ -1,0 +1,14 @@
+testDebugUnitTest
+--tests
+*GuideHostTest
+--tests
+*GuideProgressTest
+--tests
+*GuideViewModelTest
+--tests
+*ToursTest
+--tests
+*AlertViewModelsTest
+--tests
+*RouteArgumentsTest
+--continue

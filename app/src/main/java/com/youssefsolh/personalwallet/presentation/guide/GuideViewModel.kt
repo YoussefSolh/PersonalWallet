@@ -91,7 +91,7 @@ class GuideViewModel @Inject constructor(
         }
         // No reminder, so Android has nothing to ask about either. First that, because its question waits for the end of the tour
         viewModelScope.launch {
-            resultOf { if (alerts.isToAsk.first()) alerts.setAsked() }.onFailure { Log.w(TAG, "Remembering the answer failed", it) }
+            resultOf { alerts.isToAsk.first() }.onFailure { Log.w(TAG, "Remembering the answer failed", it) }
             if (_progress.value == asked) go(asked.nextStep(facts.value))
         }
     }

@@ -65,21 +65,21 @@ data object ManualRoute
 
 /** With the name of the chapter. The navigation would look for an enum by the name of its class, which the release build changes. */
 @Serializable
-data class ManualChapterRoute(val chapter: String)
+data class ManualChapterRoute(val chapter: ManualChapter)
 
 /** The manual, behind Settings > About. [onShowTour] begins a tour, which finds its way from there by itself. */
 fun NavGraphBuilder.manualScreens(navController: NavHostController, onShowTour: (GuideTour) -> Unit) {
     composable<ManualRoute> { entry ->
         ManualScreen(
             onNavigateBack = { navController.from(entry) { popBackStack() } },
-            onOpenChapter = { chapter -> navController.from(entry) { navigate(ManualChapterRoute(chapter.name)) } },
+            onOpenChapter = { chapter -> navController.from(entry) { navigate(ManualChapterRoute(chapter)) } },
             onOpenReport = { navController.from(entry) { navigate(CrashReportRoute) } }
         )
     }
     composable<ManualChapterRoute> { entry ->
         val name = entry.toRoute<ManualChapterRoute>().chapter
         // Another version of the app may have kept a page that is gone
-        val chapter = ManualChapter.entries.find { it.name == name } ?: ManualChapter.START
+        val chapter = ManualChapter.entries.find { it == name } ?: ManualChapter.START
         var open by rememberSaveable { mutableStateOf(emptySet<HelpTopic>()) }
         ManualChapterContent(
             chapter = chapter,

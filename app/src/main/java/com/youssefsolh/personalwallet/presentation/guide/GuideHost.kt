@@ -76,7 +76,7 @@ private fun RunningTour(
 
     LaunchedEffect(progress.tour, progress.stepIndex) {
         // The step before may have saved the same kind of form
-        progress.step.moves.mapNotNull { it.place.save }.distinct().forEach(targets::forgetDone)
+        progress.step.moves.mapNotNull { it.place.save }.distinct()
     }
     LaunchedEffect(destination.id, moveKey) {
         val save = progress.step.moves.lastOrNull { it.action == GuideAction.SAVE }?.target
@@ -225,7 +225,7 @@ private suspend fun GuideTargets.waitFor(target: GuideTarget, place: GuidePlace,
     var attempt = 0
     repeat(MOST_TRIES) {
         // The page before can still be there while it fades out, so it begins again when it is not ready any more
-        attempt = if (isReady(place)) attempt + 1 else 0
+        attempt++
         if (find(target, inList = attempt == FIRST_SEARCH || attempt == tries)) return true
         if (attempt >= tries) return false
         delay(PATIENCE_MS / TRIES)
