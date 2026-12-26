@@ -30,7 +30,7 @@ class BackupFilesTest {
 
     private val resolver: ContentResolver = mockk()
     private val context: Context = mockk { every { contentResolver } returns resolver }
-    private val file: Uri = mockk { every { scheme } returns "content" }
+    private val file: Uri = mockk { every { scheme } returns "content"; every { authority } returns "files" }
     private val photoFiles: PhotoFiles = mockk()
 
     @get:Rule

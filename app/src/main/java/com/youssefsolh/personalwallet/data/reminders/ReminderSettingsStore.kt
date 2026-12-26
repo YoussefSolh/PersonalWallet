@@ -25,11 +25,11 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class ReminderSettingsStore(private val store: DataStore<Preferences>, vault: KeyVault) : ReminderStore {
+class ReminderSettingsStore(private val store: DataStore<Preferences>, private val vault: KeyVault) : ReminderStore {
 
     @Inject constructor(store: DataStore<Preferences>) : this(store, AndroidKeyVault)
 
-    private val note = SealedText(vault, alias = "told_reminders")
+    private val note = SealedText(vault, NOTE_KEY)
 
     override val settings: Flow<ReminderSettings> = store.data.map(::read).distinctUntilChanged()
 
@@ -116,6 +116,9 @@ class ReminderSettingsStore(private val store: DataStore<Preferences>, vault: Ke
         if (isOver) withContext(Dispatchers.IO) { note.forgetKey() }
     }
 
+    /** When all data is deleted. The note itself goes with the settings, on whatever day it is from. */
+    suspend fun forgetNoteKey() = withContext(Dispatchers.IO) { vault.delete(NOTE_KEY) }
+
     override suspend fun lastEvening(): Long? = store.data.first()[LAST_EVENING]
 
     override suspend fun setLastEvening(day: Long) {
@@ -123,6 +126,7 @@ class ReminderSettingsStore(private val store: DataStore<Preferences>, vault: Ke
     }
 
     private companion object {
+        const val NOTE_KEY = "told_reminders"
         val BILLS = booleanPreferencesKey("reminders_bills")
         val DEBTS = booleanPreferencesKey("reminders_debts")
         val CARDS = booleanPreferencesKey("reminders_cards")
