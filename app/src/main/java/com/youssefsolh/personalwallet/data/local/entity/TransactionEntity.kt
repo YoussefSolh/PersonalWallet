@@ -62,7 +62,8 @@ data class TransactionEntity(
     val parts: String? = null,
     /** Each between two line feeds, so that one can be looked for as a whole: see [tagsToText]. */
     val tags: String? = null,
-    val debitCardId: String? = null
+    val debitCardId: String? = null,
+    val sharedTotal: String? = null
 )
 
 private val json = Json { ignoreUnknownKeys = true }
@@ -106,7 +107,8 @@ fun TransactionEntity.toDomain(): Transaction {
         isChecked = isChecked,
         parts = partsFromText(parts),
         tags = tagsFromText(tags),
-        debitCardId = debitCardId
+        debitCardId = debitCardId,
+        sharedTotal = sharedTotal?.let { BigDecimal(it) }
     )
 }
 
@@ -136,6 +138,7 @@ fun Transaction.toEntity(userId: String): TransactionEntity {
         isChecked = isChecked,
         parts = partsToText(parts),
         tags = tagsToText(tags),
-        debitCardId = debitCardId
+        debitCardId = debitCardId,
+        sharedTotal = sharedTotal?.toPlainString()
     )
 }

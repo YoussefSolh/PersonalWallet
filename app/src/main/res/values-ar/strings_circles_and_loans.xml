@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="category_circle_paid_in">دفعة في جمعية</string>
+    <string name="category_circle_pot">قبض جمعية</string>
+    <string name="category_loan_received">قرض استلمته</string>
+    <string name="category_loan_repaid">سداد قرض</string>
+    <string name="error_transaction_belongs_to_circle">هذه المعاملة تابعة لجمعية. غيّرها من صفحة الجمعية.</string>
+    <string name="error_transaction_belongs_to_loan">هذه المعاملة تابعة لقرض. غيّرها من صفحة القرض.</string>
+</resources>

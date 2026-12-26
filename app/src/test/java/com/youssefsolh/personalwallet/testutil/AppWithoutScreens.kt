@@ -25,6 +25,9 @@ import com.youssefsolh.personalwallet.data.repository.BudgetRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.CategoryRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.CurrencyRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.DebitCardRepositoryImpl
+import com.youssefsolh.personalwallet.data.repository.BelongingRepositoryImpl
+import com.youssefsolh.personalwallet.data.repository.CircleRepositoryImpl
+import com.youssefsolh.personalwallet.data.repository.LoanRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.PersonDebtRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.RecurringTransactionRepositoryImpl
 import com.youssefsolh.personalwallet.data.repository.TagRepositoryImpl
@@ -141,6 +144,9 @@ class AppWithoutScreens(private val folder: File, val name: String = "app") : Cl
         runner, preferences, reminders
     )
     val debitCardRepository = DebitCardRepositoryImpl(database.debitCardDao(), owner)
+    val circles = CircleRepositoryImpl(database.savingsCircleDao(), owner, runner)
+    val loans = LoanRepositoryImpl(database.loanDao(), owner, runner)
+    val belongings = BelongingRepositoryImpl(database.belongingDao(), owner, runner)
     val maintenance = RoomDataMaintenance(database)
 
     val balances = WalletBalanceUpdater(wallets, currencies)

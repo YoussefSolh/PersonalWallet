@@ -8,7 +8,7 @@ import com.youssefsolh.personalwallet.domain.model.DebtPayment
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
 import java.math.BigDecimal
 
-@Entity(tableName = "person_debts", indices = [Index("userId")])
+@Entity(tableName = "person_debts", indices = [Index("userId"), Index("expenseId")])
 data class PersonDebtEntity(
     @PrimaryKey
     val id: String,
@@ -22,7 +22,9 @@ data class PersonDebtEntity(
     val dueDate: Long?,
     val transactionId: String?,
     val createdAt: Long,
-    val updatedAt: Long
+    val updatedAt: Long,
+    val expenseId: String? = null,
+    val isDeleted: Boolean = false
 )
 
 @Entity(tableName = "debt_payments", indices = [Index("userId"), Index("debtId")])
@@ -48,7 +50,9 @@ fun PersonDebtEntity.toDomain() = PersonDebt(
     dueDate = dueDate,
     transactionId = transactionId,
     createdAt = createdAt,
-    updatedAt = updatedAt
+    updatedAt = updatedAt,
+    expenseId = expenseId,
+    isDeleted = isDeleted
 )
 
 fun PersonDebt.toEntity(userId: String) = PersonDebtEntity(
@@ -63,7 +67,9 @@ fun PersonDebt.toEntity(userId: String) = PersonDebtEntity(
     dueDate = dueDate,
     transactionId = transactionId,
     createdAt = createdAt,
-    updatedAt = updatedAt
+    updatedAt = updatedAt,
+    expenseId = expenseId,
+    isDeleted = isDeleted
 )
 
 fun DebtPaymentEntity.toDomain() = DebtPayment(

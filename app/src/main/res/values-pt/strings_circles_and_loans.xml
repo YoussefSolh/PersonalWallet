@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="category_circle_paid_in">Pagamento a um grupo de poupança</string>
+    <string name="category_circle_pot">Valor recebido de um grupo de poupança</string>
+    <string name="category_loan_received">Dinheiro de um empréstimo</string>
+    <string name="category_loan_repaid">Pagamento de um empréstimo</string>
+    <string name="error_transaction_belongs_to_circle">Esta transação pertence a um grupo de poupança. Altere-a lá.</string>
+    <string name="error_transaction_belongs_to_loan">Esta transação pertence a um empréstimo. Altere-a lá.</string>
+</resources>

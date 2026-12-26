@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="category_circle_paid_in">बचत समूह में जमा</string>
+    <string name="category_circle_pot">बचत समूह से मिली रकम</string>
+    <string name="category_loan_received">मिला हुआ लोन</string>
+    <string name="category_loan_repaid">लोन का भुगतान</string>
+    <string name="error_transaction_belongs_to_circle">यह लेन-देन एक बचत समूह से जुड़ा है। इसे वहीं जाकर बदलें।</string>
+    <string name="error_transaction_belongs_to_loan">यह लेन-देन एक लोन से जुड़ा है। इसे वहीं जाकर बदलें।</string>
+</resources>

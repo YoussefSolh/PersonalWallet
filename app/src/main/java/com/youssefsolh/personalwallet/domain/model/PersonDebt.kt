@@ -26,7 +26,11 @@ data class PersonDebt(
     /** The wallet transaction for handing the money over; null when it did not go through a wallet. */
     val transactionId: String? = null,
     val createdAt: Long = System.currentTimeMillis(),
-    val updatedAt: Long = System.currentTimeMillis()
+    val updatedAt: Long = System.currentTimeMillis(),
+    /** The shared expense it came from, see [Transaction.sharedTotal]. */
+    val expenseId: String? = null,
+    /** It went with its [expenseId], and comes back with it. A debt that the user deletes by itself is gone for good. */
+    val isDeleted: Boolean = false
 )
 
 /** A part of a debt that was paid back. */
