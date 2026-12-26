@@ -1,0 +1,156 @@
+// Practice, not an exam: written by the author of the rules. See questions/FORM.txt for how this is written.
+@language es
+@zone Europe/Madrid
+@now 2026-03-18T10:00
+@week monday
+@currency EUR
+@wallet cash EUR Efectivo
+@wallet bank EUR Banco Sur
+@wallet visa EUR Visa
+@wallet savings EUR Ahorros
+@category +salary Salario
+@category +other_in Otros ingresos
+@category food Comida
+@category groceries Supermercado
+@category transport Transporte
+@category shopping Compras
+@category coffee Café y snacks
+@category restaurants Restaurantes y bares
+@category bills Facturas
+@category rent Alquiler o hipoteca
+@category taxes Impuestos
+@tag Viaje a Lisboa
+@person Omar
+@person Sara
+
+¿Cuánto gasté en café en marzo? | sum category=coffee when=2026-03
+¿Cuánto pagué con mi Visa la semana pasada? | sum wallet=visa when=2026-03-09..2026-03-15
+¿Cuál fue mi mayor gasto este año? | biggest when=2026
+¿Cuánto me queda para comida? | budget-left category=food
+cuánto he gastado este mes | sum when=2026-03
+cuanto gaste ayer | sum when=2026-03-17
+¿Cuánto gasté en Mercadona el mes pasado? | sum words="Mercadona" when=2026-02
+¿Cuánto gané en febrero? | sum income when=2026-02
+mis ingresos de 2025 | sum income when=2025
+gastos en restaurantes del mes pasado | sum category=restaurants when=2026-02
+¿Cuántas veces fui al supermercado este mes? | number category=groceries when=2026-03
+¿Cuántas compras hice la semana pasada? | number when=2026-03-09..2026-03-15
+¿Cuántas transacciones hice en enero? | number any when=2026-01
+¿Cuánto gasto al mes en transporte? | average per=month category=transport
+gasto promedio diario este año | average per=day when=2026
+¿Cuánto gasto de media por semana? | average per=week
+¿Cuánto dinero tengo? | balance
+¿Cuánto hay en Banco Sur? | balance wallet=bank
+¿Cuál es mi saldo? | balance
+¿Cuánto efectivo tengo? | balance wallet=cash
+¿Cuánto me debe Omar? | balance person="Omar"
+¿Cuánto le debo a Sara? | balance person="Sara"
+¿Cuánto queda del presupuesto de supermercado? | budget-left category=groceries
+¿Cuánto puedo gastar todavía este mes? | budget-left
+¿Gasté más este mes que el mes pasado? | compare when=2026-03 with=2026-02
+compara los gastos de comida de enero y febrero | compare category=food when=2026-02 with=2026-01
+¿Gasté menos en transporte en febrero que en enero? | compare category=transport when=2026-02 with=2026-01
+¿Cuánto gasté entre el 1 de marzo y el 10 de marzo? | sum when=2026-03-01..2026-03-10
+¿Cuánto gasté del 1 al 10 de marzo? | sum when=2026-03-01..2026-03-10
+¿Cuánto he gastado desde enero? | sum when=2026-01-01..2026-03-18
+¿Cuánto gasté en los últimos 30 días? | sum when=2026-02-17..2026-03-18
+gastos de los últimos tres meses | sum when=2025-12-19..2026-03-18
+¿Cuánto gasté en marzo del año pasado? | sum when=2025-03
+¿Cuánto gasté en noviembre de 2025? | sum when=2025-11
+¿Cuánto nos costó el viaje a Lisboa? | sum tag="Viaje a Lisboa"
+¿Cuál fue la compra más cara de 2025? | biggest when=2025
+¿Cuánto gasté el lunes? | sum when=2026-03-16
+cuánto gasté en taxis | sum words="taxis"
+¿Cuánto gastaré el próximo mes? | none
+¿Cuánto cuesta un coche? | none
+¿En qué gasté más el mes pasado? | none
+¿Cuánto gasté los fines de semana? | none
+¿Cuánto gasté sin contar el alquiler? | none
+¿Cuánto gasté en comida y transporte? | none
+¿Cuánto ahorré el mes pasado? | none
+¿Cuánto tenía el mes pasado? | none
+café 3,50 ayer | none
+borra mi último gasto | none
+¿Qué tiempo hace hoy? | none
+gastos de más de 100 euros | none
+¿Cuánto gasté en Navidad? | none
+¿Cuánto me debe Pablo? | none
+
+¿Qué gasté ayer? | sum when=2026-03-17
+¿Cuánto llevo gastado en restaurantes este año? | sum category=restaurants when=2026
+¿Cuál es la diferencia entre mis gastos de enero y febrero? | compare when=2026-02 with=2026-01
+¿Cuánto pagué de alquiler en enero? | sum category=rent when=2026-01
+¿Cuánto gasto en café por semana? | average per=week category=coffee
+¿Cuántas veces pedí Glovo en febrero? | number words="Glovo" when=2026-02
+¿Cuánto dinero me queda? | balance | budget-left
+¿Cuánto gasté el 5 de marzo? | sum when=2026-03-05
+¿Cuánto gasté el viernes pasado? | sum when=2026-03-13
+¿Cuál fue mi ingreso más alto en 2025? | biggest income when=2025
+total de gastos de esta semana | sum when=2026-03-16..2026-03-22
+¿Cuánto me costó Netflix este año? | sum words="Netflix" when=2026
+¿Quién me debe dinero? | none
+¿Cuánto gasté antes de marzo? | none
+¿Cuánto presté a Omar? | none
+¿Cuánto gastó mi hermano? | none
+hola | none
+¿Cuánto es 5 más 5? | none
+¿En qué categoría gasto más? | none
+¿Cuánto gasté en transporte en enero comparado con febrero? | compare category=transport when=2026-02 with=2026-01
+¿Cuánto cobré de salario en febrero? | sum income category=salary when=2026-02
+
+¿Cuánto hemos gastado en supermercado esta semana? | sum category=groceries when=2026-03-16..2026-03-22
+¿Cuánto se me fue en taxis en febrero? | sum words="taxis" when=2026-02
+¿Cuánto me he gastado en ropa en los últimos 6 meses? | sum words="ropa" when=2025-09-19..2026-03-18
+¿Cuál es el promedio mensual de gastos en comida? | average per=month category=food
+¿Cuál fue el gasto más alto de febrero? | biggest when=2026-02
+¿Cuántos gastos tuve en enero? | number when=2026-01
+¿Cuántos movimientos hay en marzo? | number any when=2026-03
+¿Cuánto dinero hay en mi cuenta Banco Sur? | balance wallet=bank
+¿Cuánto tengo en total? | balance
+¿Todavía me debe algo Omar? | balance person="Omar" | none
+¿Me queda presupuesto para restaurantes? | budget-left category=restaurants
+¿Cuánto me sobra del presupuesto de compras? | budget-left category=shopping
+¿He gastado más en café este año que el año pasado? | compare category=coffee when=2026 with=2025
+Comparar enero con febrero | compare when=2026-02 with=2026-01
+¿Cuánto gasté en total en 2025? | sum when=2025
+¿Cuánto ingresé el mes pasado? | sum income when=2026-02
+¿Cuánto gasté con la Visa en restaurantes en febrero? | sum category=restaurants wallet=visa when=2026-02
+¿Cuánto gasté anteayer? | sum when=2026-03-16
+¿Cuánto pagué en efectivo ayer? | sum wallet=cash when=2026-03-17
+¿Cuánto gasté por día la semana pasada? | average per=day when=2026-03-09..2026-03-15
+¿A dónde se va mi dinero? | none
+¿Cuánto he gastado hoy? | sum when=2026-03-18
+gasto total de marzo | sum when=2026-03
+¿Cuánto gasté este mes comparado con el mes pasado? | compare when=2026-03 with=2026-02
+
+supermercado este mes | sum category=groceries when=2026-03
+Me puedes decir cuánto gasté en restaurantes la semana pasada, por favor | sum category=restaurants when=2026-03-09..2026-03-15
+Quiero saber cuánto pagué en Ikea en 2025 | sum words="Ikea" when=2025
+¿Cuánto gasté hace tres días? | sum when=2026-03-15
+¿Cuánto gano al mes de media? | average income per=month
+¿Gané más en febrero que en enero? | compare income when=2026-02 with=2026-01
+¿Cuántas veces pagué con la Visa el mes pasado? | number wallet=visa when=2026-02
+¿Cuál es el pago más grande con mi Visa este mes? | biggest wallet=visa when=2026-03
+¿Cuánto queda en mis ahorros? | balance wallet=savings
+¿Cuánto más puedo gastar en supermercado este mes? | budget-left category=groceries
+gastos en taxi de este año comparados con el año pasado | compare words="taxi" when=2026 with=2025
+¿Cuánto gasté en comida el lunes? | sum category=food when=2026-03-16
+¿Cuánto gasté en la primera semana de marzo? | none
+¿Qué porcentaje gasté en comida? | none
+pon un presupuesto de 200 para comida | none
+¿Cuánto me costó el médico? | sum words="médico"
+¿Cuándo pagué el alquiler por última vez? | none
+¿Cuánto me gasto en cada compra en Mercadona? | average per=entry words="Mercadona"
+¿Cuánta plata tengo? | balance
+¿Cuánto he pagado de facturas en lo que va de año? | sum category=bills when=2026
+
+¿Pagué el alquiler este mes? | none
+¿Cuál fue mi compra más barata? | none
+¿Cuánto gasté en verano? | none
+¿Qué mes fue el más caro? | none
+¿Cuánto tengo que pagar el viernes? | none
+¿Cuánto gasté el fin de semana pasado? | none
+¿Cuánto gasta la gente en comida? | none
+¿Cuánto tenía en el banco en enero? | none
+¿Cuántas personas viven en París? | none
+gracias | none

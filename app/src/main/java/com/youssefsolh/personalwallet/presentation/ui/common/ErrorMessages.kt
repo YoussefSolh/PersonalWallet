@@ -53,6 +53,7 @@ fun DomainError.messageRes(): Int = when (this) {
     DomainError.CURRENCY_HAS_NO_ONLINE_RATE -> R.string.error_currency_no_online_rate
     DomainError.DEBT_NOT_FOUND -> R.string.error_debt_not_found
     DomainError.DEBT_NOT_OPEN -> R.string.error_debt_not_open
+    DomainError.CIRCLE_NOT_FOUND -> R.string.error_circle_not_found
     DomainError.PAYMENT_TOO_LARGE -> R.string.error_payment_too_large
     DomainError.WALLET_CURRENCY_DIFFERS -> R.string.error_wallet_currency_differs
     DomainError.EXPENSE_IS_SHARED -> R.string.error_expense_is_shared

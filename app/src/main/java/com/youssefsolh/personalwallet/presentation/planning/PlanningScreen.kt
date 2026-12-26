@@ -75,18 +75,20 @@ import com.youssefsolh.personalwallet.presentation.viewmodel.RecurringRow
  * The Planning tab. Everything on it leads somewhere: [onOpen] gets the route.
  *
  * The savings goals and the subscriptions belong to other packages, which draw their parts of the tab in [goals] and [subscriptions].
+ * So do loans and everything the user has, in [more].
  */
 @Composable
 fun PlanningScreen(
     onOpen: (route: Any) -> Unit,
     goals: @Composable () -> Unit = {},
     subscriptions: @Composable () -> Unit = {},
+    more: @Composable () -> Unit = {},
     topBarActions: @Composable RowScope.() -> Unit = {},
     viewModel: PlanningViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refresh() }
-    PlanningContent(state = state, onOpen = onOpen, goals = goals, subscriptions = subscriptions, topBarActions = topBarActions)
+    PlanningContent(state = state, onOpen = onOpen, goals = goals, subscriptions = subscriptions, more = more, topBarActions = topBarActions)
 }
 
 /** The tab, drawn from state alone so it can be previewed and screenshot-tested. */
@@ -97,6 +99,7 @@ fun PlanningContent(
     onOpen: (route: Any) -> Unit,
     goals: @Composable () -> Unit = {},
     subscriptions: @Composable () -> Unit = {},
+    more: @Composable () -> Unit = {},
     topBarActions: @Composable RowScope.() -> Unit = {}
 ) {
     if (!state.budgets.isLoading) GuideReady(GuidePlace.PLANNING)
@@ -152,6 +155,8 @@ fun PlanningContent(
                 goals()
 
                 subscriptions()
+
+                more()
 
                 ForecastLine(onOpen = { onOpen(ForecastRoute) })
             }

@@ -52,6 +52,8 @@ import com.youssefsolh.personalwallet.domain.model.isPaidByOthers
 import com.youssefsolh.personalwallet.domain.model.isTransferFee
 import com.youssefsolh.personalwallet.domain.model.userDescription
 import com.youssefsolh.personalwallet.domain.usecase.DeletedTransaction
+import com.youssefsolh.personalwallet.domain.usecase.belongsElsewhere
+import com.youssefsolh.personalwallet.presentation.loans.LocalOpenLoans
 import com.youssefsolh.personalwallet.presentation.tags.TagsFact
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
@@ -64,6 +66,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.asString
 import com.youssefsolh.personalwallet.presentation.ui.common.categoryDisplayName
 import com.youssefsolh.personalwallet.presentation.ui.common.confirmTick
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDateTime
+import com.youssefsolh.personalwallet.presentation.ui.common.messageRes
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 import com.youssefsolh.personalwallet.presentation.ui.common.opening
@@ -288,13 +291,15 @@ fun TransactionDetailsContent(
         }
         Facts(row, fee)
         photos(row.id)
-        if (belongsToDebt) {
-            Text(stringResource(R.string.error_transaction_belongs_to_debt), style = MaterialTheme.typography.bodyMedium)
-        }
+        transaction.belongsElsewhere?.let { Text(stringResource(it.messageRes()), style = MaterialTheme.typography.bodyMedium) }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (belongsToDebt) {
                 FilledTonalButton(onClick = onOpenDebts) { ButtonContent(R.drawable.symbol_handshake, stringResource(R.string.debts_title)) }
-            } else {
+            } else if (transaction.categoryId in SystemCategories.loanIds) {
+                LocalOpenLoans.current?.let { open ->
+                    FilledTonalButton(onClick = open) { ButtonContent(R.drawable.symbol_account_balance, stringResource(R.string.loans_title)) }
+                }
+            } else if (transaction.belongsElsewhere == null) {
                 FilledTonalButton(onClick = onEdit) {
                     // A fee is changed where it was entered
                     ButtonContent(R.drawable.symbol_edit, stringResource(if (transaction.isTransferFee) R.string.fee_edit else R.string.action_edit))

@@ -138,8 +138,21 @@ fun SearchAndFilterButtons(state: TransactionSearchState, controls: SearchContro
 
 /** The search field while it is open, and the filters that are set, each with a way to take it away. */
 @Composable
-fun SearchBar(state: TransactionSearchState, controls: SearchControls, actions: SearchActions) {
-    if (controls.isSearchOpen) SearchField(state.text, actions.onTextChanged, controls.takesFocus)
+fun SearchBar(
+    state: TransactionSearchState,
+    controls: SearchControls,
+    actions: SearchActions,
+    /** To a question, with what has been typed. Null where none can be asked. */
+    onAsk: ((String) -> Unit)? = null
+) {
+    if (controls.isSearchOpen) {
+        SearchField(state.text, actions.onTextChanged, controls.takesFocus)
+        if (onAsk != null) {
+            TextButton(onClick = { onAsk(state.text) }, modifier = Modifier.padding(horizontal = 8.dp).heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.ask_title))
+            }
+        }
+    }
     if (state.filters.count > 0) ActiveFilters(state, actions.onFiltersChanged)
 }
 
@@ -201,6 +214,7 @@ private fun ActiveFilters(state: TransactionSearchState, onFiltersChanged: (List
             }
         }
         filters.tag?.let { tag -> FilterChip(tag) { onFiltersChanged(filters.copy(tag = null)) } }
+        filters.words?.let { words -> FilterChip(stringResource(R.string.ask_words, words)) { onFiltersChanged(filters.copy(words = null)) } }
         if (filters.onlyUnchecked) {
             FilterChip(stringResource(R.string.compare_open_title)) { onFiltersChanged(filters.copy(onlyUnchecked = false)) }
         }

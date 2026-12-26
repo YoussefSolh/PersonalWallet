@@ -3,6 +3,7 @@ package com.youssefsolh.personalwallet.presentation.viewmodel
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
+import com.youssefsolh.personalwallet.domain.model.PeriodTotals
 import com.youssefsolh.personalwallet.domain.model.Report
 import com.youssefsolh.personalwallet.domain.model.ReportGranularity
 import com.youssefsolh.personalwallet.domain.repository.PeriodSettings
@@ -353,5 +354,21 @@ class ReportsViewModelTest {
         assertThat(viewModel.uiState.value.report).isNotNull()
         assertThat(viewModel.uiState.value.previous).isNull()
         assertThat(viewModel.uiState.value.error).isNull()
+    }
+
+    @Test
+    fun `a year is looked back at once it is over, and in December and January from the month as well`() {
+        fun shown(period: ReportPeriod, start: Long, end: Long, previous: PeriodTotals? = null) =
+            ReportsUiState(period = period, startDate = start, endDate = end, previous = previous, report = report(start, end).copy(transactionCount = 3))
+        val year2026 = at(2026, Calendar.JANUARY, 1)
+        val year2027 = at(2027, Calendar.JANUARY, 1)
+        val before = PeriodTotals(BigDecimal.ONE, BigDecimal.ONE, isPartial = true)
+        assertThat(shown(ReportPeriod.YEAR, year2026, year2027 - 1).yearToReview(at(2026, Calendar.JUNE, 1))).isNull()
+        assertThat(shown(ReportPeriod.YEAR, year2026, year2027 - 1).yearToReview(at(2028, Calendar.JUNE, 1))).isEqualTo(year2026)
+        assertThat(shown(ReportPeriod.MONTH, at(2026, Calendar.DECEMBER, 1), year2027 - 1).yearToReview(at(2026, Calendar.DECEMBER, 5))).isEqualTo(year2026)
+        val january = shown(ReportPeriod.MONTH, year2027, at(2027, Calendar.FEBRUARY, 1) - 1, before)
+        assertThat(january.yearToReview(at(2027, Calendar.JANUARY, 5))).isEqualTo(year2026)
+        assertThat(january.copy(previous = null).yearToReview(at(2027, Calendar.JANUARY, 5))).isNull()
+        assertThat(january.copy(report = null).yearToReview(at(2027, Calendar.JANUARY, 5))).isNull()
     }
 }

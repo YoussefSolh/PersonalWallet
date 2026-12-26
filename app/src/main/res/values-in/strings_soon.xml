@@ -11,7 +11,8 @@
     <string name="short_together">Sebagian pembayaran ini tidak punya rekening tertentu, jadi semua uang harian dalam %1$s dihitung bersama.</string>
     <string name="short_none">Dengan yang direncanakan, tidak ada rekening yang turun di bawah nol dalam lima minggu ke depan.</string>
     <string name="short_explained">Hanya yang direncanakan untuk lima minggu ke depan yang dihitung: transaksi berulang, tagihan kartu yang punya jatuh tempo, utang yang harus Anda bayar, dan transaksi bertanggal kemudian. Pengeluaran harian tidak termasuk.</string>
-    <string name="forecast_weeks">Lima minggu ke depan, hari demi hari</string>
+    <string name="forecast_weeks">Lima minggu ke depan</string>
+    <string name="forecast_weeks_line">Apakah uangnya cukup untuk yang direncanakan</string>
     <string name="short_load_failed">Tidak dapat melihat yang direncanakan.</string>
     <string name="reminders_short_message">Memberi tahu sekali, tanpa suara, saat pembayaran yang direncanakan bisa membuat rekening turun di bawah nol atau di bawah yang ingin Anda simpan</string>
     <string name="notify_locked_short">Uang di sebuah rekening mungkin tidak cukup</string>

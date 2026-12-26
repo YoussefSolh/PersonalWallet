@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="category_circle_paid_in">互助储蓄存入</string>
-    <string name="category_circle_pot">互助储蓄领取</string>
+    <string name="category_circle_paid_in">储蓄小组存入</string>
+    <string name="category_circle_pot">储蓄小组领取</string>
     <string name="category_loan_received">收到贷款</string>
     <string name="category_loan_repaid">偿还贷款</string>
-    <string name="error_transaction_belongs_to_circle">这笔交易属于某个互助储蓄小组。请在那里更改。</string>
+    <string name="error_transaction_belongs_to_circle">这笔交易属于某个储蓄小组。请在那里更改。</string>
     <string name="error_transaction_belongs_to_loan">这笔交易属于某笔贷款。请在那里更改。</string>
 </resources>

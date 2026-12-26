@@ -4,6 +4,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import com.youssefsolh.personalwallet.presentation.matching.MatchRoute
 import com.youssefsolh.personalwallet.presentation.navigation.AddTransactionRoute
 import com.youssefsolh.personalwallet.presentation.navigation.DebtsRoute
 import com.youssefsolh.personalwallet.presentation.navigation.EditTransactionRoute
@@ -20,6 +21,7 @@ fun NavGraphBuilder.compareScreens(navController: NavHostController) {
         CompareScreen(
             walletId = walletId,
             onNavigateBack = { navController.from(entry) { popBackStack() } },
+            onMatchFile = { navController.from(entry) { navigate(MatchRoute(walletId)) } },
             onAddMissing = { type, amount ->
                 navController.from(entry) { navigate(AddTransactionRoute(walletId, type.name, foundAmount = amount)) }
             },

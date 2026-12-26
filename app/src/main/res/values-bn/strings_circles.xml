@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The list of groups, and the part of the Planning tab -->
+    <string name="circles_title">দলবদ্ধ সঞ্চয়</string>
+    <string name="circles_empty_title">এখনও কোনো সঞ্চয় দল নেই</string>
+    <string name="circles_empty_message">সবাই প্রতিবার সমান টাকা জমা দেন, আর প্রতিবার একজন পুরো টাকা পান, যতক্ষণ না সবার পালা আসে।</string>
+    <string name="circles_load_failed">আপনার সঞ্চয় দলগুলো লোড করা যায়নি।</string>
+    <string name="circles_show_ended">শেষ হওয়া দল দেখুন</string>
+    <string name="circles_hide_ended">শেষ হওয়া দল লুকান</string>
+    <string name="circle_add">দল যোগ করুন</string>
+    <string name="circle_edit">দল সম্পাদনা করুন</string>
+    <string name="circle_load_failed">এই দলটি লোড করা যায়নি।</string>
+    <string name="circle_save_failed">দলটি সংরক্ষণ করা যায়নি।</string>
+    <string name="error_circle_not_found">এই দলটি আর নেই।</string>
+
+    <!-- How a group stands. %1$s and %2$s are numbers, dates or amounts -->
+    <string name="circle_round">রাউন্ড %1$s / %2$s</string>
+    <string name="circle_round_short">রাউন্ড %1$s</string>
+    <string name="circle_starts">শুরু হবে %1$s</string>
+    <string name="circle_ended">শেষ হয়েছে</string>
+    <string name="circle_stopped">থেমে গেছে %1$s</string>
+    <string name="circle_each">পুরো এক ভাগের জন্য %1$s</string>
+    <string name="circle_my_turn">আপনার পালা: রাউন্ড %1$s, %2$s</string>
+    <string name="circle_turn_not_decided">আপনার পালা এখনও ঠিক হয়নি।</string>
+    <string name="circle_you_get">আপনি পাবেন %1$s</string>
+    <string name="circle_comes_back">আপনি যা পেয়েছেন তার চেয়ে %1$s বেশি জমা দিয়েছেন। এই টাকা আপনি ফেরত পাবেন।</string>
+    <string name="circle_still_owed">আপনি যা জমা দিয়েছেন তার চেয়ে %1$s বেশি পেয়েছেন। এই টাকা এখনও জমা দিতে হবে।</string>
+    <string name="circle_even">আপনি যত পেয়েছেন, ততই জমা দিয়েছেন।</string>
+    <string name="circle_open_back">এখনও বাকি: আপনি যা পেয়েছেন তার চেয়ে %1$s বেশি জমা দিয়েছেন।</string>
+    <string name="circle_open_owed">এখনও বাকি: আপনি যা জমা দিয়েছেন তার চেয়ে %1$s বেশি পেয়েছেন।</string>
+    <string name="circle_given_up_back">মিটিয়ে ফেলা হয়েছে। আপনি %1$s ফেরত পাননি।</string>
+    <string name="circle_given_up_owed">মিটিয়ে ফেলা হয়েছে। আপনি %1$s জমা দেননি।</string>
+
+    <!-- What is due, and the buttons for it -->
+    <string name="circle_to_pay">জমা দিতে হবে: %1$s</string>
+    <string name="circle_to_get">আপনি পাবেন: %1$s</string>
+    <string name="circle_list_open">সবাই এখনও দেননি: %1$s বাকি</string>
+    <string name="circle_paid">আমি জমা দিয়েছি</string>
+    <string name="circle_got">আমি টাকা পেয়েছি</string>
+    <string name="circle_payment_hint">বাকি: %1$s</string>
+    <string name="circle_too_much">বাকি আছে সর্বোচ্চ %1$s।</string>
+    <string name="circle_nothing_open">এখানে লেখার মতো আর কিছু বাকি নেই।</string>
+    <string name="circle_kept_back_title">এই রাউন্ডে আমার জমা কেটে রাখা হয়েছে</string>
+    <string name="circle_kept_back_text">তাহলে %1$s জমা দেওয়া হয়েছে বলে লেখা হবে।</string>
+    <string name="circle_no_expense">রিপোর্টে এটি খরচ বা আয় হিসেবে ধরা হয় না।</string>
+    <string name="circle_payment_failed">পরিশোধ রেকর্ড করা যায়নি।</string>
+    <string name="circle_paid_notice">পরিশোধ রেকর্ড হয়েছে</string>
+    <string name="circle_got_notice">পাওয়া টাকা রেকর্ড হয়েছে</string>
+    <string name="circle_history_paid">জমা দেওয়া</string>
+    <string name="circle_history_got">পাওয়া</string>
+    <string name="circle_my_payments">আপনার লেনদেন</string>
+    <string name="circle_take_back">ফিরিয়ে নিন</string>
+    <string name="circle_take_back_title">এই পরিশোধের রেকর্ড সরাবেন?</string>
+    <string name="circle_take_back_message">এটি আবার বাকি হিসেবে ধরা হবে।</string>
+    <string name="circle_take_back_wallet">এটি আবার বাকি হিসেবে ধরা হবে, আর ওয়ালেটের ব্যালেন্স এটি ছাড়া যা ছিল তা-ই হবে।</string>
+    <string name="circle_taken_back">পরিশোধের রেকর্ড সরানো হয়েছে</string>
+
+    <!-- The list of the one who keeps it for all -->
+    <string name="circle_list_title">কে জমা দিয়েছেন</string>
+    <string name="circle_list_note">অন্যরা যা জমা দেন তা আপনার টাকা নয়, আপনার কাছে থাকলেও নয়। এটি আপনার ওয়ালেটে ধরা হয় না।</string>
+    <string name="circle_gets">টাকা পাবেন: %1$s</string>
+    <string name="circle_gets_nobody">এই পালা এখনও কারও নয়।</string>
+    <string name="circle_hand_over">হস্তান্তর হয়েছে বলে চিহ্নিত করুন</string>
+    <string name="circle_handed_over">হস্তান্তর হয়েছে %1$s</string>
+    <string name="circle_handed_over_notice">হস্তান্তর রেকর্ড হয়েছে</string>
+    <string name="circle_has_paid">পরিশোধ লিখুন</string>
+    <string name="cd_circle_mark_paid">পরিশোধ লিখুন: %1$s</string>
+    <string name="circle_all_others_paid">বাকি সবার পরিশোধ লিখুন</string>
+    <string name="circle_paid_on">জমা দেওয়া হয়েছে %1$s</string>
+    <string name="circle_not_paid">এখনও বাকি: %1$s</string>
+    <string name="circle_correct_title">কীভাবে দেওয়া হয়েছে</string>
+    <string name="circle_method_none">লেখা নেই</string>
+    <string name="circle_method_cash">নগদ</string>
+    <string name="circle_method_transfer">ট্রান্সফার</string>
+    <string name="cd_circle_round_before">আগের রাউন্ড</string>
+    <string name="cd_circle_round_after">পরের রাউন্ড</string>
+    <string name="circle_send_list">তালিকা পাঠান</string>
+    <string name="circle_me">আমি</string>
+    <string name="circle_half_of">%1$s (অর্ধেক ভাগ)</string>
+
+    <!-- The message of the organiser. It speaks of nobody as "you" or "I", because the whole group reads it -->
+    <string name="circle_message_organiser">আয়োজক</string>
+    <string name="circle_message_share">পুরো এক ভাগ: %1$s</string>
+    <string name="circle_message_open">এখনও বাকি:</string>
+    <string name="circle_message_paid">জমা দিয়েছেন:</string>
+    <string name="circle_all_paid">সবাই জমা দিয়েছেন।</string>
+
+    <!-- Turns -->
+    <string name="circle_turns">পালার ক্রম</string>
+    <string name="circle_my_turns">আপনার পালা</string>
+    <string name="circle_turn_label">পালা</string>
+    <string name="circle_turn_on">রাউন্ড %1$s · %2$s</string>
+    <string name="circle_turn_open">এখনও ঠিক হয়নি</string>
+    <string name="circle_change_turn">পালা বদলান</string>
+    <string name="circle_change_title">নতুন পালা: %1$s</string>
+    <string name="circle_exchange_with">যাঁর সঙ্গে অদলবদল: %1$s</string>
+    <string name="circle_turn_changed">পালা বদলানো হয়েছে</string>
+    <string name="circle_move_failed">পালা বদলানো যায়নি।</string>
+
+    <!-- When a group stops early, and deleting it -->
+    <string name="circle_stop">দল থেমে গেছে</string>
+    <string name="circle_stop_title">দলটি কি থেমে গেছে?</string>
+    <string name="circle_stop_message">এরপর অ্যাপ আর কোনো জমার কথা বলবে না। যা বাকি আছে, তা শোধ হয়েছে বলে লেখা বা মিটিয়ে ফেলা পর্যন্ত বাকিই থাকবে।</string>
+    <string name="circle_stop_confirm">থেমে গেছে</string>
+    <string name="circle_stopped_notice">দল থামানো হয়েছে</string>
+    <string name="circle_go_on">দল চলছে</string>
+    <string name="circle_settle">আর কিছু দেওয়া হবে না</string>
+    <string name="circle_settle_back">তাহলে আপনার জমা দেওয়া %1$s আর ফেরত পাওয়ার টাকা হিসেবে ধরা হবে না। এটি খরচ হিসেবে লেখা হবে না।</string>
+    <string name="circle_settle_owed">তাহলে আপনার পাওয়া %1$s আর দেনা হিসেবে ধরা হবে না। এটি আয় হিসেবে লেখা হবে না।</string>
+    <string name="circle_settle_confirm">মিটিয়ে ফেলুন</string>
+    <string name="circle_settled_notice">মিটিয়ে ফেলা হয়েছে</string>
+    <string name="circle_unsettle">আবার হিসেবে ধরুন</string>
+    <string name="circle_delete">দল মুছুন</string>
+    <string name="circle_delete_title">এই দলটি মুছবেন?</string>
+    <string name="circle_delete_message">দলটি ও এর পরিশোধগুলো মুছে যাবে এবং সংশ্লিষ্ট ওয়ালেটের ব্যালেন্স এমন হবে, যেন দলটি কখনও ছিল না। শেষ হওয়া দল না মুছে রেখেও দিতে পারেন।</string>
+    <string name="circle_delete_failed">দলটি মোছা যায়নি।</string>
+
+    <!-- The form -->
+    <string name="circle_name_label">নাম</string>
+    <string name="circle_name_hint">পরিবার, সহকর্মী</string>
+    <string name="circle_amount_label">প্রতি রাউন্ডের টাকা</string>
+    <string name="circle_amount_hint">পুরো এক ভাগের জমা</string>
+    <string name="circle_amount_locked">এর মধ্যে জমা হয়েছে, তাই বদলানো যাবে না।</string>
+    <string name="circle_wallet_label">যে ওয়ালেট থেকে জমা দেন</string>
+    <string name="circle_start_label">প্রথম রাউন্ডের দিন</string>
+    <string name="circle_past_title">আজকের আগের সব মিটে গেছে</string>
+    <string name="circle_past_text">আগের রাউন্ডগুলো শোধ ধরা হবে। ওয়ালেট যেমন আছে তেমনই থাকবে।</string>
+    <string name="circle_rounds_label">রাউন্ডের সংখ্যা</string>
+    <string name="circle_rounds_hint">যতগুলো পুরো ভাগ আছে</string>
+    <string name="circle_organiser_title">আমি সবার তালিকা রাখি</string>
+    <string name="circle_organiser_text">তাহলে কে জমা দিয়েছেন আর কে টাকা পান, তা লিখে রাখতে পারবেন।</string>
+    <string name="circle_shares">ভাগ</string>
+    <string name="circle_my_shares">আপনার ভাগ</string>
+    <string name="circle_whole">পুরো ভাগ</string>
+    <string name="circle_half">অর্ধেক ভাগ</string>
+    <string name="circle_add_person">ব্যক্তি যোগ করুন</string>
+    <string name="circle_add_me">নিজেকে যোগ করুন</string>
+    <string name="circle_add_my_share">আপনার আরও একটি ভাগ</string>
+    <string name="circle_my_name_label">তালিকায় আপনার নাম</string>
+    <string name="cd_circle_remove_share">ভাগ সরান: %1$s</string>
+    <string name="circle_note_label">নোট (ঐচ্ছিক)</string>
+    <string name="error_circle_name">দলের একটি নাম দিন।</string>
+    <string name="error_circle_half">এই টাকা সমান দুই ভাগ করা যায় না।</string>
+    <string name="error_circle_rounds">%1$s থেকে %2$s পর্যন্ত একটি সংখ্যা দিন।</string>
+    <string name="error_circle_rounds_paid">রাউন্ড %1$s-এ জমা হয়ে গেছে।</string>
+    <string name="error_circle_no_share">অন্তত একটি ভাগ যোগ করুন।</string>
+    <string name="error_circle_unnamed">তালিকায় কারও নাম এখনও দেওয়া হয়নি।</string>
+    <string name="error_circle_too_many">রাউন্ডের চেয়ে ভাগ বেশি।</string>
+    <string name="error_circle_place">দুটি পুরো ভাগের একই পালা, অথবা কোনো পালা শেষ রাউন্ডের পরে।</string>
+
+    <!-- Notifications and the bell. %1$s is the name of the group, %2$s an amount -->
+    <string name="notify_circle_pay">%1$s: %2$s জমা দিন</string>
+    <string name="notify_circle_got">%1$s: এবার আপনার %2$s পাওয়ার পালা</string>
+    <string name="notify_circle_list">%1$s: %2$s এখনও বাকি</string>
+    <string name="notify_locked_circle">সঞ্চয় দলে কিছু বাকি আছে</string>
+</resources>

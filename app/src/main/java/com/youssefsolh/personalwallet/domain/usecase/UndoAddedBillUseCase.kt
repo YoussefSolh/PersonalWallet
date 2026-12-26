@@ -12,7 +12,8 @@ class UndoAddedBillUseCase @Inject constructor(
     private val answerBill: AnswerBillUseCase,
     private val undoSavedEntry: UndoSavedEntryUseCase,
     private val transactionRunner: TransactionRunner,
-    private val recurringRepository: RecurringTransactionRepository
+    private val recurringRepository: RecurringTransactionRepository,
+    private val owner: RuleOwner = RuleOwner.None
 ) {
     /**
      * Returns false, and changes nothing, when the bill has been answered again since. [before] is the rule as it was: the
@@ -29,7 +30,7 @@ class UndoAddedBillUseCase @Inject constructor(
             // For the rule an answer is an answer: it goes back to the same date as after a skip
             val isOpenAgain = answerBill.undoSkip(ruleId, index, now).getOrThrow()
             if (isOpenAgain) {
-                undoSavedEntry(SavedEntry(added)).getOrThrow()
+                if (!owner.takeBack(added)) undoSavedEntry(SavedEntry(added)).getOrThrow()
                 val rule = recurringRepository.getById(ruleId)
                 if (rule != null && before != null && before.isSubscription) {
                     recurringRepository.update(

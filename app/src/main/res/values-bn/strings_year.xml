@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="year_open">%1$s ফিরে দেখুন</string>
+    <string name="year_title">%1$s-এর সারসংক্ষেপ</string>
+    <string name="year_title_short">বছরের সারসংক্ষেপ</string>
+    <string name="year_until">%1$s পর্যন্ত</string>
+    <string name="year_top_month">সবচেয়ে বেশি খরচের মাস</string>
+    <string name="year_categories">সবচেয়ে বড় ক্যাটাগরি</string>
+    <string name="year_change_more">আগের বছরের চেয়ে %1$s বেশি</string>
+    <string name="year_change_less">আগের বছরের চেয়ে %1$s কম</string>
+    <string name="year_change_same">আগের বছরের সমান</string>
+    <string name="year_biggest">সবচেয়ে বড় খরচ</string>
+    <string name="year_saved">সঞ্চয়</string>
+    <string name="year_put_aside">সঞ্চয়ের লক্ষ্যে রাখা হয়েছে</string>
+    <string name="year_subscriptions">সাবস্ক্রিপশন</string>
+    <string name="year_quiet_days">খরচ ছাড়া দিন</string>
+    <string name="year_days_of">%2$s-এর মধ্যে %1$s</string>
+    <string name="year_with_amounts">টাকার পরিমাণ দেখান</string>
+    <string name="year_with_amounts_hint">এই পেজে যা দেখছেন, ছবিতে তা-ই থাকবে।</string>
+    <string name="year_amounts_hidden">অ্যাপে টাকার পরিমাণ লুকানো আছে, তাই ছবিতেও নেই।</string>
+    <string name="year_share">ছবি হিসেবে শেয়ার করুন</string>
+    <plurals name="year_subscriptions_count">
+        <item quantity="one">%1$dটি সাবস্ক্রিপশন</item>
+        <item quantity="other">%1$dটি সাবস্ক্রিপশন</item>
+    </plurals>
+</resources>

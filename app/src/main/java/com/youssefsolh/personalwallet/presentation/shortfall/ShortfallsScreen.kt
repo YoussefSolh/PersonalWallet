@@ -55,7 +55,7 @@ fun ShortfallsScreen(onNavigateBack: () -> Unit, onOpen: (route: Any) -> Unit, v
 @Composable
 fun ShortfallsContent(state: ShortfallsUiState, onNavigateBack: () -> Unit, onOpen: (route: Any) -> Unit, onRetry: () -> Unit) = Scaffold(
     topBar = {
-        TopAppBar(title = { Text(stringResource(R.string.short_title)) }, navigationIcon = { BackButton(onNavigateBack) })
+        TopAppBar(title = { Text(stringResource(R.string.forecast_weeks)) }, navigationIcon = { BackButton(onNavigateBack) })
     }
 ) { padding ->
     Box(modifier = Modifier.padding(padding)) {
