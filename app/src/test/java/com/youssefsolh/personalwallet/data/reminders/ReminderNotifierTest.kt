@@ -19,6 +19,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.ComponentName
+import android.content.pm.ApplicationInfo
 import android.os.Build
 import android.os.Bundle
 import android.text.Spanned
@@ -130,6 +131,8 @@ class ReminderNotifierTest {
                 is Array<*> -> value.forEach(::add)
                 is PendingIntent -> shadowOf(value).savedIntent.let { append(it.toUri(0)).append(' ') }
                 is Notification -> append(everythingIn(value))
+                // Which app it is. As text it has a random number, in which any amount can turn up by chance
+                is ApplicationInfo -> append(value.packageName).append(' ')
                 else -> append(value).append(' ')
             }
         }
