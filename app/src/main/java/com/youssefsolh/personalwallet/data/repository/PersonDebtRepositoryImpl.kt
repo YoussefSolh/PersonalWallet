@@ -35,6 +35,15 @@ class PersonDebtRepositoryImpl @Inject constructor(
         return PersonDebtWithPayments(debt.toDomain(), dao.getPaymentsOf(id, userId).map { it.toDomain() })
     }
 
+    override suspend fun getOfExpense(expenseId: String, deleted: Boolean): List<PersonDebtWithPayments> {
+        val userId = owner.id()
+        return dao.getDebtsOfExpense(expenseId, userId, deleted)
+            .map { debt -> PersonDebtWithPayments(debt.toDomain(), dao.getPaymentsOf(debt.id, userId).map { it.toDomain() }) }
+    }
+
+    override suspend fun markOfExpense(expenseId: String, isDeleted: Boolean, time: Long) =
+        dao.markDebtsOfExpense(expenseId, owner.id(), isDeleted, time)
+
     override suspend fun insertDebt(debt: PersonDebt) =
         dao.insertDebt(debt.toEntity(owner.id()))
 

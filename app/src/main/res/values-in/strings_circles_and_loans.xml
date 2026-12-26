@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="category_circle_paid_in">Setoran arisan</string>
+    <string name="category_circle_pot">Dana arisan diterima</string>
+    <string name="category_loan_received">Pinjaman diterima</string>
+    <string name="category_loan_repaid">Pinjaman dibayar</string>
+    <string name="error_transaction_belongs_to_circle">Transaksi ini bagian dari arisan. Ubah di sana.</string>
+    <string name="error_transaction_belongs_to_loan">Transaksi ini bagian dari pinjaman. Ubah di sana.</string>
+</resources>

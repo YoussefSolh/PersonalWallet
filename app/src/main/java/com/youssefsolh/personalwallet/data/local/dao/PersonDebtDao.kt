@@ -11,17 +11,31 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface PersonDebtDao {
-    @Query("SELECT * FROM person_debts WHERE userId = :userId ORDER BY date DESC, createdAt DESC")
+    @Query("SELECT * FROM person_debts WHERE userId = :userId AND isDeleted = 0 ORDER BY date DESC, createdAt DESC")
     fun getDebts(userId: String): Flow<List<PersonDebtEntity>>
 
+    /** Of deleted debts too. */
     @Query("SELECT * FROM debt_payments WHERE userId = :userId ORDER BY date DESC, createdAt DESC")
     fun getPayments(userId: String): Flow<List<DebtPaymentEntity>>
 
-    @Query("SELECT COUNT(*) FROM person_debts WHERE userId = :userId")
+    @Query("SELECT COUNT(*) FROM person_debts WHERE userId = :userId AND isDeleted = 0")
     suspend fun countDebts(userId: String): Int
 
-    @Query("SELECT * FROM person_debts WHERE id = :id AND userId = :userId")
+    @Query("SELECT * FROM person_debts WHERE id = :id AND userId = :userId AND isDeleted = 0")
     suspend fun getDebt(id: String, userId: String): PersonDebtEntity?
+
+    @Query("SELECT * FROM person_debts WHERE expenseId = :expenseId AND userId = :userId AND isDeleted = :isDeleted ORDER BY createdAt, id")
+    suspend fun getDebtsOfExpense(expenseId: String, userId: String, isDeleted: Boolean): List<PersonDebtEntity>
+
+    @Query("UPDATE person_debts SET isDeleted = :isDeleted, updatedAt = :time WHERE expenseId = :expenseId AND userId = :userId AND isDeleted <> :isDeleted")
+    suspend fun markDebtsOfExpense(expenseId: String, userId: String, isDeleted: Boolean, time: Long)
+
+    /** Of every owner: those that were deleted before [deletedBefore]. Their payments are left to [deletePaymentsWithoutDebt]. */
+    @Query("DELETE FROM person_debts WHERE isDeleted = 1 AND updatedAt < :deletedBefore")
+    suspend fun deleteForGood(deletedBefore: Long): Int
+
+    @Query("DELETE FROM debt_payments WHERE debtId NOT IN (SELECT id FROM person_debts)")
+    suspend fun deletePaymentsWithoutDebt()
 
     @Query("SELECT * FROM debt_payments WHERE debtId = :debtId AND userId = :userId ORDER BY date DESC, createdAt DESC")
     suspend fun getPaymentsOf(debtId: String, userId: String): List<DebtPaymentEntity>

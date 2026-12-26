@@ -43,8 +43,8 @@ data class RecentlyDeleted(
  *
  * Two kinds can't be put back. Income and expenses of a wallet that is gone would count nowhere; a
  * transfer can, as long as one of its wallets is there. As long as a wallet has another currency it
- * can't take them either, see [canReturnTo]. And money that was lent to somebody, or paid back, belongs
- * to a debt, which books it by itself.
+ * can't take them either, see [canReturnTo]. And money of a debt, a
+ * savings circle or a loan belongs to that, which books it by itself.
  */
 class RecentlyDeletedUseCase @Inject constructor(
     private val transactionRepository: TransactionRepository,
@@ -64,7 +64,7 @@ class RecentlyDeletedUseCase @Inject constructor(
         }
 
     private fun Transaction.belongsInto(wallets: List<Wallet>): Boolean =
-        categoryId !in SystemCategories.personDebtIds &&
+        categoryId !in SystemCategories.bookedElsewhereIds &&
             canReturnTo(from = wallets.find { it.id == fromWalletId }, to = wallets.find { it.id == toWalletId })
 
     private fun entries(rows: List<ListedTransaction>, now: Long): List<DeletedEntry> {
