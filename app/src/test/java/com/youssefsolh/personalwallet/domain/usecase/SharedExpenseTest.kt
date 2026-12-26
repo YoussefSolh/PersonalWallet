@@ -9,9 +9,12 @@ import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionPart
+import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.sharing.FriendPart
 import com.youssefsolh.personalwallet.testutil.RoomWallet
 import com.youssefsolh.personalwallet.testutil.RoomWallet.Companion.expense
+import com.youssefsolh.personalwallet.testutil.photosOf
 import java.math.BigDecimal
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -68,6 +71,17 @@ class SharedExpenseTest {
         assertThat(spent()).isEqualTo("15.00")
         assertThat(open()).containsExactly("Anna", "15.00", "Ben", "15.00", "Cem", "15.00")
         assertThat(debts().values.map { it.debt.expenseId }.toSet()).containsExactly("dinner")
+    }
+
+    @Test
+    fun `the bill of a credit card has all that was paid with it`() = runBlocking<Unit> {
+        room.wallets.insertWallet(
+            Wallet(id = "card", name = "Visa", balance = BigDecimal.ZERO, currency = "USD", kind = WalletKind.CARD, creditLimit = BigDecimal("1000"))
+        )
+        pay(dinner(from = "card"))
+        assertThat(room.cards("card").first()!!.standing.owed).isEquivalentAccordingToCompareTo(BigDecimal("60"))
+        assertThat(spent()).isEqualTo("15.00")
+        room.assertBalances("card" to "-60.00")
     }
 
     @Test
@@ -296,7 +310,7 @@ class SharedExpenseTest {
         paysBack("Anna", "5.00")
         room.shared.delete(room.stored("dinner")).getOrThrow()
         val recentlyDeleted = RecentlyDeletedUseCase(
-            room.transactions, room.wallets, com.youssefsolh.personalwallet.testutil.photosOf(), room.list, room.shared, room.runner
+            room.transactions, room.wallets, photosOf(), room.list, room.shared, room.runner
         )
         val page = recentlyDeleted.observe(System.currentTimeMillis()).first()
         assertThat(page.entries.map { it.id }).containsExactly("dinner")

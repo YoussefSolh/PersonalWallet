@@ -230,7 +230,7 @@ val AddTransactionUiState.spent: BigDecimal?
 
 /** "Your part: $15.00". The amounts come of what is on the form, so there is nothing to hide. */
 internal fun AddTransactionUiState.spentText(): UiText? =
-    spent?.takeIf { shared != null && it.signum() > 0 }?.let { uiText(R.string.share_my_part, openly(it)) }
+    spent?.takeIf { (isPaidByOther || bill?.friends?.isNotEmpty() == true) && it.signum() > 0 }?.let { uiText(R.string.share_my_part, openly(it)) }
 
 private fun AddTransactionUiState.openly(amount: BigDecimal) = UiText.Plain(formatOpenly(amount, unit ?: MoneyUnit(symbol = "")))
 

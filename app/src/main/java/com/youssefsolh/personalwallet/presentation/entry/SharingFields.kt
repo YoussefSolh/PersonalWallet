@@ -4,8 +4,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -81,11 +84,15 @@ internal fun SharingFields(state: AddTransactionUiState, actions: SharingActions
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun WhoPaid(isOther: Boolean, onSelected: (isOther: Boolean) -> Unit) = SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+private fun WhoPaid(isOther: Boolean, onSelected: (isOther: Boolean) -> Unit) = SingleChoiceSegmentedButtonRow(
+    // As high as the higher one, when a text takes two lines
+    Modifier.fillMaxWidth().height(IntrinsicSize.Min)
+) {
     listOf(false to R.string.share_i_paid, true to R.string.share_other_paid).forEachIndexed { index, (other, text) ->
         SegmentedButton(
             selected = isOther == other,
             onClick = { onSelected(other) },
+            modifier = Modifier.fillMaxHeight(),
             shape = SegmentedButtonDefaults.itemShape(index = index, count = 2)
         ) { Text(text = stringResource(text), textAlign = TextAlign.Center) }
     }
@@ -215,7 +222,7 @@ private fun CountRow(label: String?, count: Int, range: IntRange, spoken: String
     modifier = Modifier.fillMaxWidth(),
     verticalAlignment = Alignment.CenterVertically
 ) {
-    if (label != null) Text(text = label, modifier = Modifier.weight(1f).clearAndSetSemantics { })
+    Text(text = label.orEmpty(), modifier = Modifier.weight(1f).clearAndSetSemantics { })
     val number = formatCount(count)
     IconButton(onClick = { onChanged(count - 1) }, enabled = count > range.first) {
         Icon(painterResource(R.drawable.symbol_remove), contentDescription = stringResource(R.string.share_fewer, spoken))
@@ -238,7 +245,8 @@ private fun CountRow(label: String?, count: Int, range: IntRange, spoken: String
 @Composable
 private fun Result(state: AddTransactionUiState) {
     val error = state.sharingError
-    val text = error ?: state.spentText() ?: return
+    // When somebody else has paid, it stands in its own field right above
+    val text = error ?: state.spentText()?.takeUnless { state.isPaidByOther } ?: return
     Row(
         modifier = Modifier.showsProblem(error).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
         horizontalArrangement = Arrangement.spacedBy(4.dp),

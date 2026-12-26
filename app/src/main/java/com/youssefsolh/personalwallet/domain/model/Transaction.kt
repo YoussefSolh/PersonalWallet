@@ -22,7 +22,7 @@ data class Transaction(
 
     // Multi-currency fields. The defaults are only for backups of the first versions, which knew
     // no currency. A new transaction gets them from its wallet, see WalletBalanceUpdater
-    val originalCurrency: String = "USD", // ISO code of the wallet's currency
+    val originalCurrency: String = "USD", // ISO code of the wallet's currency, or of the expense when somebody else has paid
     val defaultCurrency: String = "USD", // ISO code of default currency at time of transaction
     val amountInDefaultCurrency: @Serializable(with = BigDecimalSerializer::class) BigDecimal = BigDecimal.ZERO, // Converted amount
     val exchangeRate: @Serializable(with = BigDecimalSerializer::class) BigDecimal = BigDecimal.ONE, // Immutable rate at time of transaction
