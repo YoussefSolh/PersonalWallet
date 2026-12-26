@@ -34,7 +34,8 @@ def main(apk):
         look_for("Wallet name")
         tap_field(0)
         type_text("Pocket")
-        tap("Add wallet")
+        # The title of the page has the same words, and the button is below the edge of a small screen
+        tap("Add wallet", scroll=True, button=True)
         # As it stands on Home. The form has the name as well, until the wallet is saved
         look_for("Pocket, Balance", scroll=True)
         print("Created a wallet. Restarting the app.")
