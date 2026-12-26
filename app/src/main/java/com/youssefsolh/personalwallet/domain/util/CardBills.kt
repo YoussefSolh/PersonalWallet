@@ -137,7 +137,7 @@ object CardBills {
         val onBill = card.openingOnBill.min(owed).max(BigDecimal.ZERO)
         val billed = lastMadeBy(day, calendar)
         // The rest is on the bill after that one, also when that one is made today
-        return listOf(CardChange(billed, onBill.negate()), CardChange(maxOf(day, billed + 1), onBill - owed))
+        return listOf(CardChange(billed, onBill.negate()), CardChange(day, onBill - owed))
     }
 
     /** When the bill was made that somebody has in front of them on [day]. */

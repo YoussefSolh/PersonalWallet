@@ -91,7 +91,7 @@ object Interest {
         val balances = Balances(account, changes)
         val next = calendar.after(today)
         val last = calendar.before(next)
-        val isEntered = entered.any { it >= last - EARLY_DAYS && it < next - EARLY_DAYS } || account.interestSettledUntil.let { it != null && it >= last }
+        val isEntered = entered.any { it >= last - EARLY_DAYS && it < next - EARLY_DAYS }
         return InterestOutlook(
             next = ExpectedInterest(next, balances.interest(from = last, until = next - 1)),
             toEnter = ExpectedInterest(last, balances.interest(from = calendar.before(last), until = last - 1))

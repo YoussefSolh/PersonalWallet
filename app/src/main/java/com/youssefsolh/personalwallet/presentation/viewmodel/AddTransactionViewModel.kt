@@ -829,7 +829,7 @@ internal fun AddTransactionUiState.withType(type: TransactionType): AddTransacti
 
 internal fun AddTransactionUiState.withLastWallet(): AddTransactionUiState {
     // What went into savings last says nothing about where the next expense comes from
-    val last = habits?.lastIn(sourceWallets.filter { it.isEveryday }.map { it.id }.toSet())?.walletId ?: habits?.lastWalletId
+    val last = habits?.lastWalletId
     val wallet = sourceWallets.find { it.id == last } ?: sourceWallets.firstOrNull()
     val changed = copy(sourceWalletId = wallet?.id, receivedInput = null, receivedRate = null, byHand = byHand.copy(wallet = false, card = false))
     return changed.copy(debitCardId = changed.usualDebitCardId)
@@ -837,7 +837,7 @@ internal fun AddTransactionUiState.withLastWallet(): AddTransactionUiState {
 
 /** The card that was used last for the wallet that the form has by itself. Only for an expense: nothing else is mostly paid with it. */
 private val AddTransactionUiState.usualDebitCardId: String?
-    get() = habits?.lastIn(setOfNotNull(sourceWalletId))?.debitCardId?.takeIf { type == TransactionType.EXPENSE && !byHand.wallet }
+    get() = habits?.lastIn(setOfNotNull(sourceWalletId))?.debitCardId?.takeIf { !byHand.wallet }
 
 /** With only what the user has set by hand. What a suggestion or an earlier entry has filled in is gone. */
 internal fun AddTransactionUiState.withoutSuggestion(): AddTransactionUiState {

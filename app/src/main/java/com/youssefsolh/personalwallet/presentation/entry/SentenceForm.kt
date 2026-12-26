@@ -130,7 +130,7 @@ private fun AddTransactionUiState.namedCards(): List<NamedWallet> = debitCards.m
 private fun AddTransactionUiState.paidWith(read: ReadSentence): Pair<String?, DebitCard?> {
     val id = read.walletId ?: return null to null
     val named = debitCards.find { CARD + it.id == id }?.name ?: allWallets.find { it.id == id }?.name ?: return id to null
-    val same = debitCards.filter { it.name.forSearch() == named.forSearch() }
+    val same = debitCards.filter { CARD + it.id == id }
     if (same.isEmpty()) return id to null
     if (allWallets.any { it.isCard && it.name.forSearch() == named.forSearch() }) return null to null
     val card = same.firstOrNull { card -> read.currency != null && allWallets.any { it.id == card.walletId && it.currency == read.currency } }

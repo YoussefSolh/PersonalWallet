@@ -1,0 +1,12 @@
+testDebugUnitTest
+--tests
+*CardBillsTest
+--tests
+*InterestTest
+--tests
+*SentenceFormTest
+--tests
+*UsualWalletTest
+--tests
+*AccountViewModelsTest
+--continue
