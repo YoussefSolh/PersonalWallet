@@ -1,0 +1,19 @@
+package com.youssefsolh.personalwallet.domain.usecase
+
+import com.youssefsolh.personalwallet.domain.error.DomainError
+import com.youssefsolh.personalwallet.domain.error.DomainException
+import com.youssefsolh.personalwallet.domain.model.SystemCategories
+import com.youssefsolh.personalwallet.domain.model.Transaction
+
+/** Why nobody but a debt, a savings circle or a loan may change this transaction. Null for any other one. */
+val Transaction.belongsElsewhere: DomainError?
+    get() = when (categoryId) {
+        in SystemCategories.personDebtIds -> DomainError.TRANSACTION_BELONGS_TO_DEBT
+        in SystemCategories.circleIds -> DomainError.TRANSACTION_BELONGS_TO_CIRCLE
+        in SystemCategories.loanIds -> DomainError.TRANSACTION_BELONGS_TO_LOAN
+        else -> null
+    }
+
+internal fun Transaction.requireNotElsewhere() {
+    belongsElsewhere?.let { throw DomainException(it, "Change it where it was made") }
+}

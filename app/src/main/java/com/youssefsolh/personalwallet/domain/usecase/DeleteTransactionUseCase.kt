@@ -1,6 +1,5 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
-import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.error.DomainError
@@ -29,7 +28,7 @@ class DeleteTransactionUseCase @Inject constructor(
 
     /**
      * Returns what was deleted, or null when it already was. [fromDebt] is for a debt with a
-     * person, which deletes its own transactions; nobody else may.
+     * person, a savings circle and a loan, which delete their own transactions; nobody else may.
      */
     suspend operator fun invoke(transaction: Transaction, fromDebt: Boolean = false): Result<DeletedTransaction?> = resultOf {
         transactionRunner.runInTransaction {
@@ -45,9 +44,7 @@ class DeleteTransactionUseCase @Inject constructor(
                 )
             }
 
-            if (stored.categoryId in SystemCategories.personDebtIds && !fromDebt) {
-                throw DomainException(DomainError.TRANSACTION_BELONGS_TO_DEBT, "Change it from the debt")
-            }
+            if (!fromDebt) stored.requireNotElsewhere()
 
             balanceUpdater.withoutOverdrawingGoals(stored) { balanceUpdater.reverse(stored) }
 

@@ -1,0 +1,15 @@
+testDebugUnitTest
+assembleDebugAndroidTest
+--continue
+--tests
+*OldVersionsTest
+--tests
+*CirclesLoansAndBelongingsTest
+--tests
+*RoomPeopleTest
+--tests
+*RoomDataTest
+--tests
+*CategoryIconTest
+--tests
+*QueryPlansTest

@@ -5,6 +5,9 @@ object DefaultCategories {
     /** What a savings account pays. */
     const val INTEREST = "income_interest"
 
+    /** Also for the interest of a loan. */
+    const val LOANS = "expense_loans"
+
     /**
      * The built-in categories most people need, the most common first. A new user finds the first
      * few as buttons on the form. The rest of the built-in ones wait under "All categories" until
@@ -300,7 +303,7 @@ object DefaultCategories {
             isDefault = true
         ),
         Category(
-            id = "expense_loans",
+            id = LOANS,
             name = "Loans & Debt",
             icon = "🏦",
             color = "#424242",
