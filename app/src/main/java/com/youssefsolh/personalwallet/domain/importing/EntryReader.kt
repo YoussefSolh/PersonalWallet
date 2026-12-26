@@ -81,6 +81,8 @@ class EntryReader(
 
         /** And it is seen from the wallet that the money reached. */
         var isArrival = false
+
+        var isPending = false
     }
 
     private val unreadable = ArrayList<UnreadableRow>()
@@ -237,6 +239,7 @@ class EntryReader(
                 otherWallet = cells[ImportField.OTHER_WALLET].name()
                 if (otherWallet.isNotEmpty()) role = Role.TRANSFER
             }
+            isPending = app == null && (cells.any { PendingWords.isOne(it) } || PendingWords.begins(description))
             // The app names such an entry itself
             if (role == Role.BALANCE && RowKinds.of(description) == RowKind.BALANCE) description = ""
         }
@@ -509,7 +512,8 @@ class EntryReader(
                     category = row.category.takeIf { row.role == Role.ENTRY || (row.role == Role.TRANSFER && app == null && !isTransfer) },
                     description = if (arrival == null) row.description else descriptionOf(row, arrival),
                     tags = if (arrival == null) row.tags else (row.tags + arrival.tags).tidyTags(),
-                    id = row.id
+                    id = row.id,
+                    isPending = row.isPending
                 )
             )
         }

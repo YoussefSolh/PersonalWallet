@@ -43,7 +43,9 @@ data class FileEntry(
     /** The id of the transaction, in an export of this app. */
     val id: String? = null,
     /** What it is made of when it is in several categories. The first one has the same category as the whole. */
-    val parts: List<FilePart> = emptyList()
+    val parts: List<FilePart> = emptyList(),
+    /** The bank has not booked it yet. */
+    val isPending: Boolean = false
 )
 
 /** One row of a transaction in several categories. */
