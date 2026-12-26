@@ -1,0 +1,8 @@
+testDebugUnitTest
+--tests
+*Circle*
+--tests
+*TranslationScreenshotTest
+--tests
+*OldVersionsTest
+--continue
