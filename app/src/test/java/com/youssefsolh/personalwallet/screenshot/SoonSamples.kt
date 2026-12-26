@@ -60,7 +60,8 @@ object SoonSamples {
     val low = account.copy(level = Shortfall.Level.LOW, worst = null, steps = account.steps.take(2))
     val shortfalls = ShortfallsUiState(ShortfallOutlook(listOf(account, together)), today)
     val noShortfalls = ShortfallsUiState(ShortfallOutlook(), today)
-    private val overdrawn = ShortfallOutlook(belowZero = listOf(bank), withoutBalance = listOf(bank.copy(id = "new", name = "New account")))
+    private val overdrawn = ShortfallOutlook(belowZero = listOf(bank), withoutBalance = listOf(bank.copy(id = "new", name = "New account")), notEnough = listOf(bank.copy(id = "cash", name = "Cash")),
+        notCounted = listOf(planned(PlannedMoney.Source.Debt(friend), today - 30, "80.00")))
     val belowZero = ShortfallsUiState(overdrawn, today)
     val unknown = ShortfallsUiState(ShortfallOutlook(isUnknown = true), today)
 

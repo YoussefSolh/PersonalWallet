@@ -67,7 +67,7 @@ fun ShortfallsContent(state: ShortfallsUiState, onNavigateBack: () -> Unit, onOp
 ) { padding ->
     Box(modifier = Modifier.padding(padding)) {
         val outlook = state.outlook
-        val notes = outlook?.let { accountNotes(it) }.orEmpty()
+        val notes = outlook?.let { accountNotes(it) + listOfNotNull(notCountedText(it)) }.orEmpty()
         val explained = listOfNotNull(
             stringResource(R.string.short_explained), if (state.hasCircles) stringResource(R.string.circles_count_too) else null
         ).joinToString(" ")
@@ -116,13 +116,18 @@ internal fun UnknownState(onOpen: (route: Any) -> Unit, modifier: Modifier = Mod
 
 /** The accounts about which "nothing is missing" would not be true. */
 @Composable
-private fun accountNotes(outlook: ShortfallOutlook): List<String> = listOfNotNull(
+internal fun accountNotes(outlook: ShortfallOutlook): List<String> = listOfNotNull(
     if (outlook.belowZero.isEmpty()) null else belowZeroText(outlook.belowZero),
-    if (outlook.withoutBalance.isEmpty()) null else stringResource(R.string.short_no_balance, formatList(outlook.withoutBalance.map { it.displayName() }))
+    if (outlook.withoutBalance.isEmpty()) null else stringResource(R.string.short_no_balance, formatList(outlook.withoutBalance.map { it.displayName() })),
+    if (outlook.notEnough.isEmpty()) null else stringResource(R.string.short_not_enough, formatList(outlook.notEnough.map { it.displayName() }))
 )
 
 @Composable
-internal fun belowZeroText(wallets: List<Wallet>): String = stringResource(R.string.short_below_zero, formatList(wallets.map { it.displayName() }))
+private fun notCountedText(outlook: ShortfallOutlook): String? =
+    if (outlook.notCounted.isEmpty()) null else stringResource(R.string.left_not_counted, formatList(outlook.notCounted.map { it.name.asString() }.distinct()))
+
+@Composable
+private fun belowZeroText(wallets: List<Wallet>): String = stringResource(R.string.short_below_zero, formatList(wallets.map { it.displayName() }))
 
 /** What is missing, and day by day how it comes to that. */
 @Composable

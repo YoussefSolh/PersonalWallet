@@ -11,8 +11,12 @@ data class ShortfallOutlook(
     val shortfalls: List<Shortfall> = emptyList(),
     /** Below zero before anything planned. They fall no further than that, so they are no shortfall. */
     val belowZero: List<Wallet> = emptyList(),
-    /** Something planned would take them below zero, and nobody has entered yet what is in them. */
+    /** Something planned would take them below zero, alone or together, and nobody has entered yet what is in them. */
     val withoutBalance: List<Wallet> = emptyList(),
+    /** Cash and savings that hold less than is planned to come out of them. Nobody is warned of that: they are filled up without a plan. */
+    val notEnough: List<Wallet> = emptyList(),
+    /** What should be paid and is in no number: its day has long passed or is not known, or its currency has no exchange rate. */
+    val notCounted: List<PlannedMoney> = emptyList(),
     /** The app was not used for so long that its clock may be wrong and much is not entered. Then all the rest is empty. */
     val isUnknown: Boolean = false
 ) {

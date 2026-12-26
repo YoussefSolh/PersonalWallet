@@ -99,16 +99,22 @@ class ShortfallCalculator(private val sources: ShortfallSources) {
         if (sources.work.isLongAgo(sources.now)) return ShortfallOutlook(isUnknown = true)
         val movements = (bookedToday.map(::ofEntry) + ofRules() + ofLater() + ofDebts() + ofCards() + ofItems()).filter { it.day <= lastDay }
         val happening = withoutWaitingForGoals(movements.sortedBy { it.day })
-        val courses = watchedAccounts().map { courseOf(Shortfall.Subject.Account(it), listOf(it), happening) }
+        val watched = watchedAccounts()
+        val all = sources.wallets.filter { it.kind == WalletKind.NORMAL }.map { courseOf(Shortfall.Subject.Account(it), listOf(it), happening) }
+        val (courses, others) = all.partition { it.wallets.single() in watched }
         val accounts = courses.mapNotNull { shortfallIn(it) }
-        val together = everyday.filter { it.value.size > 1 }.mapNotNull { (currency, wallets) ->
+        val joint = everyday.filter { it.value.size > 1 }.map { (currency, wallets) ->
             val unit = currencies[currency]?.unit ?: wallets.first().unit
-            shortfallIn(courseOf(Shortfall.Subject.Everyday(currency, unit, wallets), wallets, happening)) { !it.isSaidBy(courses) }
+            courseOf(Shortfall.Subject.Everyday(currency, unit, wallets), wallets, happening)
         }
+        val together = joint.mapNotNull { course -> shortfallIn(course) { !it.isSaidBy(courses) } }
+        val (blank, known) = (all + joint).filter { daysBelow(BigDecimal.ZERO, it).any() }.partition { it.isBlank }
         return ShortfallOutlook(
             shortfalls = (accounts + together).sortedWith(compareBy<Shortfall> { it.day }.thenBy { it.subject.id }),
             belowZero = sources.wallets.filter { it.kind == WalletKind.NORMAL && startOf(it).signum() < 0 },
-            withoutBalance = courses.filter { it.isBlank && daysBelow(BigDecimal.ZERO, it).any() }.flatMap { it.wallets }
+            withoutBalance = blank.flatMap { it.wallets }.distinct(),
+            notEnough = known.filter { it in others }.flatMap { it.wallets },
+            notCounted = notCounted.distinctBy { it.source }
         )
     }
 
@@ -238,13 +244,22 @@ class ShortfallCalculator(private val sources: ShortfallSources) {
 
     // What is planned
 
+    /** Filled while the plans are gone through. Whoever says that nothing is missing has to name it. */
+    private val notCounted = mutableListOf<PlannedMoney>()
+
     /** The days that count, with what each of them costs. What has passed counts today. */
     private fun datesOf(rule: RecurringTransaction): List<Pair<Long, BigDecimal>> {
         val (passed, toCome) = rule.openDates(until = LocalDays.start(lastDay), limit = MOST_DATES)
             .map { LocalDays.number(it.value) to rule.amountOf(it.index) }.partition { (day, _) -> day < today }
         // What the app adds by itself it will add with every date
         val waiting = if (rule.asksFirst) passed.takeLast(1).filter { (day, _) -> isOpen(day) } else passed
+        if (waiting.size < passed.size && rule.type != TransactionType.INCOME) leaveOut(PlannedMoney.Source.Rule(rule, categories[rule.categoryId], wallets[rule.toWalletId]), passed.first(), wallets[rule.fromWalletId]?.currency.orEmpty())
         return waiting.map { (_, amount) -> today to amount } + toCome
+    }
+
+    /** What was to be paid on a day, with its amount, and does not count. */
+    private fun leaveOut(source: PlannedMoney.Source, planned: Pair<Long, BigDecimal>, currency: String) {
+        notCounted += money(source, planned.first, planned.second, currency)
     }
 
     private fun isOpen(day: Long): Boolean = day >= today - WAITS
@@ -255,7 +270,11 @@ class ShortfallCalculator(private val sources: ShortfallSources) {
         val currency = (if (rule.type == TransactionType.INCOME) to else from)?.currency ?: return@flatMap emptyList()
         datesOf(rule).mapNotNull { (day, amount) ->
             // Without a rate the app can't book the transfer
-            val arrives = if (to == null) null else convert(amount, currency, to.currency) ?: return@mapNotNull null
+            val arrives = if (to == null) null else convert(amount, currency, to.currency)
+            if (to != null && arrives == null) {
+                leaveOut(PlannedMoney.Source.Rule(rule, categories[rule.categoryId], to), day to amount, currency)
+                return@mapNotNull null
+            }
             Movement(
                 day = day,
                 planned = money(PlannedMoney.Source.Rule(rule, categories[rule.categoryId], to), day, amount, currency),
@@ -282,28 +301,48 @@ class ShortfallCalculator(private val sources: ShortfallSources) {
     }
 
     private fun ofDebts(): List<Movement> = sources.debts.filter { !it.isSettled && it.debt.direction == DebtDirection.BORROWED }.mapNotNull { item ->
-        val due = item.debt.dueDate?.let { LocalDays.number(it) }?.takeIf(::isOpen) ?: return@mapNotNull null
+        val due = item.debt.dueDate?.let { LocalDays.number(it) }?.takeIf { it <= lastDay } ?: return@mapNotNull null
+        if (!isOpen(due)) {
+            leaveOut(PlannedMoney.Source.Debt(item.debt), due to item.remaining, item.debt.currency)
+            return@mapNotNull null
+        }
         open(PlannedMoney.Source.Debt(item.debt), maxOf(due, today), item.remaining.negate(), item.debt.currency)
     }
 
-    private fun ofItems(): List<Movement> = sources.items.filter { isOpen(it.day) }.mapNotNull { item ->
+    private fun ofItems(): List<Movement> = sources.items.mapNotNull { item ->
         val day = maxOf(item.day, today)
         val source = PlannedMoney.Source.Item(item)
+        if (!isOpen(item.day)) {
+            if (!item.isIncome) leaveOut(source, item.day to item.amount, item.currency)
+            return@mapNotNull null
+        }
         val change = if (item.isIncome) item.amount else item.amount.negate()
         val wallet = wallets[item.walletId] ?: return@mapNotNull open(source, day, change, item.currency)
-        val inWallet = convert(change, item.currency, wallet.currency) ?: return@mapNotNull null
+        val inWallet = convert(change, item.currency, wallet.currency)
+        if (inWallet == null) {
+            if (!item.isIncome) leaveOut(source, day to item.amount, item.currency)
+            return@mapNotNull null
+        }
         Movement(day, money(source, day, item.amount, item.currency), mapOf(wallet.id to inWallet), isConverted = wallet.currency != item.currency)
     }
 
-    /** What nobody has named an account for. Null when no everyday money is known that it could come out of. */
+    /** What nobody has named an account for. Null, and not counted, when no everyday money is known that it could come out of. */
     private fun open(source: PlannedMoney.Source, day: Long, change: BigDecimal, currency: String): Movement? {
-        val payIn = currency.takeIf { it in everyday } ?: default?.code?.takeIf { it in everyday } ?: return null
-        val amount = convert(change, currency, payIn) ?: return null
+        val payIn = currency.takeIf { it in everyday } ?: default?.code?.takeIf { it in everyday }
+        val amount = payIn?.let { convert(change, currency, it) }
+        if (payIn == null || amount == null) {
+            if (change.signum() < 0) leaveOut(source, day to change.abs(), currency)
+            return null
+        }
         return Movement(day, money(source, day, change.abs(), currency), open = payIn to amount, isConverted = payIn != currency)
     }
 
-    private fun ofCards(): List<Movement> = sources.wallets.filter { it.isCard && it.isInTotal && it.dueDay != null && CardBills.calendarOf(it) != null }
-        .flatMap(::ofCard)
+    private fun ofCards(): List<Movement> {
+        val (dated, undated) = sources.wallets.filter { it.isCard && it.isInTotal }.partition { it.dueDay != null && CardBills.calendarOf(it) != null }
+        undated.filter { card -> startOf(card).signum() < 0 || rules.any { it.fromWalletId == card.id && datesOf(it).isNotEmpty() } }
+            .forEach { leaveOut(PlannedMoney.Source.Card(it, null), today to startOf(it).abs(), it.currency) }
+        return dated.flatMap(::ofCard)
+    }
 
     /** The bills of the card, each less what is planned to be paid for it by then or a little later. */
     private fun ofCard(card: Wallet): List<Movement> {
@@ -322,7 +361,12 @@ class ShortfallCalculator(private val sources: ShortfallSources) {
                 val day = maxOf(due, today)
                 // The next bills are not to pay for this one
                 paidUntilThen += CardChange(day, bill.open)
-                if (isOpen(due)) open(PlannedMoney.Source.Card(card, bill), day, bill.open.negate(), card.currency) else null
+                if (isOpen(due)) {
+                    open(PlannedMoney.Source.Card(card, bill), day, bill.open.negate(), card.currency)
+                } else {
+                    leaveOut(PlannedMoney.Source.Card(card, bill), due to bill.open, card.currency)
+                    null
+                }
             }
     }
 
