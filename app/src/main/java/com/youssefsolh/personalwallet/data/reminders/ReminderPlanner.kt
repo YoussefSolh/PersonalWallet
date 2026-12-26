@@ -62,6 +62,8 @@ class ReminderPlanner @Inject constructor(
         }
         // What is shown when app lock is switched on may name people and amounts
         lockWatch = lockWatch ?: scope.launch {
+            // It may have been on for long, with something still there from before
+            resultOf { notifier.coverLeftovers() }.onFailure { Log.w("ReminderPlanner", "Looking through the notifications failed", it) }
             userPreferences.appLockEnabled.distinctUntilChanged().drop(1).collect { isOn -> if (isOn) notifier.coverNames() }
         }
     }
@@ -84,6 +86,8 @@ class ReminderPlanner @Inject constructor(
         resultOf {
             val settings = store.settings.first()
             val today = LocalDays.number(now)
+            // Here, because no other place is passed every day, also while the phone shows nothing
+            store.forgetTold(today)
             val lastRun = if (justRan == ReminderWorker.DAILY) today else store.lastDailyRun().takeUnless { canTellNow(today, it) }
             planRun(ReminderWorker.DAILY, ReminderTimes.next(now, settings.morningTime, lastRun))
             if (settings.evening) {

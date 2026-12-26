@@ -11,6 +11,7 @@ import com.youssefsolh.personalwallet.domain.repository.BackupRepository
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.math.abs
 
 /** A backup that can be restored. */
 sealed interface BackupSource {
@@ -41,6 +42,18 @@ class BackupRestorer @Inject constructor(
         is BackupSource.File -> files.open(source.uri, password)
         is BackupSource.Kept -> resultOf { source.content ?: source.storage.read(source.backup).also { source.content = it } }
             .fold(onSuccess = { openKept(it, password) }, onFailure = { Result.failure(it) })
+    }
+
+    /** Whether other backups in the place of this one are locked with a password. Of a single file nobody knows its place. */
+    suspend fun hasLockedNeighbors(source: BackupSource): Boolean {
+        if (source !is BackupSource.Kept) return false
+        return resultOf {
+            val others = source.storage.backups().filter { it.key != source.backup.key && it.isWhole }
+                .sortedBy { abs(it.time - source.backup.time) }
+            others.any { it.isLocked == true } ||
+                // Each of these is a download. The next ones in time are the most telling
+                others.filter { it.isLocked == null }.take(MOST_TO_READ).any { files.isLocked(source.storage.read(it)) }
+        }.onFailure { Log.w(TAG, "The other backups there can't be looked at", it) }.getOrDefault(false)
     }
 
     private suspend fun openKept(content: ByteArray, password: CharArray?): Result<BackupFiles.Opened> {
@@ -82,5 +95,6 @@ class BackupRestorer @Inject constructor(
 
     private companion object {
         const val TAG = "BackupRestorer"
+        const val MOST_TO_READ = 3
     }
 }

@@ -26,17 +26,13 @@ class ReminderAnswers @Inject constructor(
 ) {
     /** The bill of a card comes back tomorrow, with the other reminders of that day. Nothing about the money changes. */
     suspend fun putOffCard(cardId: String, closingDay: Long, now: Long = System.currentTimeMillis()) {
+        if (isFromBeforeAppLock()) return
         alerts.putOff(listOf(Reminder.CardBill.keyOf(cardId, closingDay)), LocalDays.number(now) + 1)
         notifier.removeCard(cardId)
     }
 
     suspend fun answer(action: ReminderAction, ruleId: String, index: Int, now: Long = System.currentTimeMillis()) {
-        // The notification is from before app lock was switched on. Nothing may be changed without
-        // unlocking, so ones that open the app take the place of all
-        if (userPreferences.appLockEnabled.first()) {
-            notifier.coverNames()
-            return
-        }
+        if (isFromBeforeAppLock()) return
         when (action) {
             ReminderAction.LATER -> {
                 planner.remindLater(ruleId, index, now)
@@ -57,5 +53,15 @@ class ReminderAnswers @Inject constructor(
                     recurringRepository.get().getById(ruleId)?.let { notifier.showBillFailed(it) }
                 }
         }
+    }
+
+    /**
+     * While app lock is on nothing may be changed without unlocking the app, and its notifications have no button that does.
+     * So this one is older, and ones that open the app take the place of all.
+     */
+    private suspend fun isFromBeforeAppLock(): Boolean {
+        val isLocked = userPreferences.appLockEnabled.first()
+        if (isLocked) notifier.coverNames()
+        return isLocked
     }
 }

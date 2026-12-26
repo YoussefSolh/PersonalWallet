@@ -16,10 +16,12 @@ import com.youssefsolh.personalwallet.domain.model.SkippedRate
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 
 /**
  * Theme mode options for the app
@@ -65,7 +67,7 @@ class UserPreferences @Inject constructor(
         private val APP_LOCK_KEY = booleanPreferencesKey("app_lock_enabled")
     }
 
-    private val appLock = AppLockSetting(store, APP_LOCK_KEY, note = File(context.noBackupFilesDir, "app_lock"))
+    private val appLock = NotedSwitch(store, APP_LOCK_KEY, note = File(context.noBackupFilesDir, "app_lock"))
 
     /** Whether the app asks for fingerprint, face or the device PIN when opened. */
     val appLockEnabled: Flow<Boolean> = appLock.enabled
@@ -148,6 +150,8 @@ class UserPreferences @Inject constructor(
 
     /** Removes all settings, except for how the app looks and whether it is locked. */
     suspend fun forgetEverything() {
+        // First, or it would count as soon as the settings have no answer
+        withContext(Dispatchers.IO) { HiddenAmountsStore.noteIn(context).delete() }
         val staying = setOf<Preferences.Key<*>>(THEME_MODE_KEY, LookSettings.WALLPAPER_COLORS, LookSettings.DRAWN_ICONS, APP_LOCK_KEY)
         store.edit { settings -> (settings.asMap().keys - staying).forEach { settings.remove(it) } }
     }

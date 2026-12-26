@@ -120,4 +120,13 @@ class ReminderAnswersTest {
         verify { notifier.coverNames() }
         verify(exactly = 0) { notifier.removeAll() }
     }
+
+    @Test
+    fun `nor can the bill of a card be put off from one`() = runTest {
+        appLock.value = true
+        answers.putOffCard("visa", 20_500, now)
+        assertThat(alerts.marks.value.putOff).isEmpty()
+        verify { notifier.coverNames() }
+        verify(exactly = 0) { notifier.removeCard(any()) }
+    }
 }

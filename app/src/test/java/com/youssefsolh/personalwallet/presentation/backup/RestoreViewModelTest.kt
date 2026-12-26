@@ -129,6 +129,7 @@ class RestoreViewModelTest {
         coEvery { attachmentRepository.countMissing() } returns 0
         coEvery { restorer.open(any(), any()) } returns Result.success(opened)
         coEvery { restorer.restore(any(), any(), any()) } returns Result.success(0)
+        coEvery { restorer.hasLockedNeighbors(any()) } returns false
     }
 
     @After
@@ -591,5 +592,51 @@ class RestoreViewModelTest {
             viewModel.onReplaceAnswered(false)
             advanceUntilIdle()
         }
+    }
+
+    // A lock that is missing
+
+    @Test
+    fun `on a new phone a backup without a lock is asked about when others there have one`() = runTest(testDispatcher) {
+        coEvery { restorer.hasLockedNeighbors(any()) } returns true
+        viewModel.openFolder(picked)
+        advanceUntilIdle()
+        viewModel.restoreFromFolder(newer)
+        advanceUntilIdle()
+        assertThat(state.opened?.isUnexpectedlyOpen).isTrue()
+        assertThat(state.opened?.replacesData).isFalse()
+        coVerify(exactly = 0) { restorer.restore(any(), any(), any()) }
+
+        viewModel.onReplaceAnswered(true)
+        advanceUntilIdle()
+        coVerify(exactly = 1) { restorer.restore(any(), data, null) }
+        // Still a new phone, which is asked about its backups
+        assertThat(state.finished?.goOnIn).isEqualTo(BackupPlace.FOLDER)
+    }
+
+    @Test
+    fun `where backups have a password, one without is asked about, and one with it is not`() = runTest(testDispatcher) {
+        lockControl.turnOn("a password".toCharArray())
+        viewModel.restoreFile(file)
+        advanceUntilIdle()
+        assertThat(state.opened?.isUnexpectedlyOpen).isTrue()
+        viewModel.onReplaceAnswered(false)
+        advanceUntilIdle()
+        coVerify(exactly = 0) { restorer.restore(any(), any(), any()) }
+
+        coEvery { restorer.open(any(), any()) } returns Result.success(opened.copy(isLocked = true))
+        viewModel.restoreFile(file)
+        advanceUntilIdle()
+        assertThat(state.opened).isNull()
+        coVerify(exactly = 1) { restorer.restore(any(), any(), any()) }
+    }
+
+    @Test
+    fun `nobody who uses no password is asked about it`() = runTest(testDispatcher) {
+        withData()
+        viewModel.restoreFile(file)
+        advanceUntilIdle()
+        assertThat(state.opened?.isUnexpectedlyOpen).isFalse()
+        assertThat(state.opened?.replacesData).isTrue()
     }
 }

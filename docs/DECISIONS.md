@@ -196,6 +196,10 @@ fine, but it should be made on purpose.
   is paid if the user wants that. A part that is paid on the due day or later is followed by one more reminder on the day
   after it was written down. All that holds as long as the transfer is there. If it is deleted or undone, the bill is as
   open as before.
+- **"Add" in the notification of a bill needs an unlocked phone.** From Android 12 on the button asks for that, before that
+  it opens the bill in the app. The app itself looks as well, before it books anything.
+- **What names something doesn't stay when it must not.** At every start the app replaces notifications that app lock would
+  not let through, and those with amounts while these are hidden.
 - **Nothing is booked from the notification of a card.** The app can't know when and from where it was paid.
 - **"Remind me tomorrow"** brings the bill back with the other reminders of that day. It adds one and takes none away.
 - **Only in the app, quiet, normal, urgent** are groups of their own, because Android lets the app decide only once how
@@ -555,7 +559,7 @@ fine, but it should be made on purpose.
   button in its last message, because on a new phone nothing else would ever ask.
 - **After a restore or its undo the reminders of the day start over**, because what is due today in the other data was not
   told of. What had made its sound that day is shown again without one. It is known by a checksum, because a restore gives
-  everything other ids.
+  everything other ids. The checksums are encrypted with a key in the Keystore and go when the day is over.
 
 ## The password for backups
 
@@ -568,6 +572,9 @@ fine, but it should be made on purpose.
   are safer.
 - **Letters count as the user sees them.** The same letters, composed in another way by another
   keyboard, are the same password (Unicode NFKC). Spaces at both ends don't count.
+- **A backup without a lock is not restored without a question** when this phone has a password, or when other backups in
+  the same place are locked. It can be from before the password, so the user decides. In Google Drive the names don't tell,
+  so the app looks into the three backups that are nearest in time.
 - **Automatic backups don't ask for it.** The app keeps a random key, protected by Android's key
   store, and puts it into each backup, locked with the password. When the key store loses it, the
   app makes no backup at all rather than a readable one. It says so on Home and asks for the password.

@@ -50,7 +50,9 @@ data class StoredBackup(
     /** This phone has made it, and may clear it away once there are enough newer ones. */
     val isOwn: Boolean,
     /** False when only a part of it has arrived. */
-    val isWhole: Boolean = true
+    val isWhole: Boolean = true,
+    /** Whether it is locked with a password. Null where the name does not tell. */
+    val isLocked: Boolean? = null
 )
 
 /** The file of a photo in a [BackupStorage]. */

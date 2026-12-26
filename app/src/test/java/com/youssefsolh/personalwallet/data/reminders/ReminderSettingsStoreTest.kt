@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.data.reminders
 
+import com.youssefsolh.personalwallet.data.local.KeyVault
 import com.youssefsolh.personalwallet.domain.model.AlertKind
 import com.youssefsolh.personalwallet.domain.model.CardReminderPlan
 import com.youssefsolh.personalwallet.domain.model.NewBill
@@ -7,8 +8,10 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.domain.model.ReminderSettings
+import com.youssefsolh.personalwallet.testutil.FakeKeyVault
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
@@ -22,7 +25,7 @@ class ReminderSettingsStoreTest {
     val folder = TemporaryFolder()
 
     private val preferences by lazy { PreferenceDataStoreFactory.create { File(folder.root, "settings.preferences_pb") } }
-    private val store by lazy { ReminderSettingsStore(preferences) }
+    private val store by lazy { ReminderSettingsStore(preferences, FakeKeyVault()) }
 
     @Test
     fun `it starts with sensible settings and keeps what was changed`() = runBlocking {
@@ -91,5 +94,36 @@ class ReminderSettingsStoreTest {
         store.setToldOn(5, setOf("a", "b"))
         assertThat(store.toldOn(5)).containsExactly("a", "b")
         assertThat(store.toldOn(6)).isEmpty()
+    }
+
+    private suspend fun noted() = preferences.data.first().asMap().filterKeys { it.name.startsWith("reminders_told") }
+
+    @Test
+    fun `what was told is sealed, and goes when the day is over`() = runBlocking<Unit> {
+        store.setToldOn(5, setOf("bill of today"))
+        assertThat(noted().values.joinToString()).doesNotContain("bill")
+        store.forgetTold(today = 5)
+        assertThat(store.toldOn(5)).containsExactly("bill of today")
+        store.forgetTold(today = 6)
+        assertThat(noted()).isEmpty()
+        assertThat(store.toldOn(5)).isEmpty()
+    }
+
+    @Test
+    fun `a note that is not sealed is removed at once`() = runBlocking<Unit> {
+        preferences.edit { it[stringSetPreferencesKey("reminders_told")] = setOf("a") }
+        store.forgetTold(today = 5)
+        assertThat(noted()).isEmpty()
+    }
+
+    @Test
+    fun `without a key nothing is noted`() = runBlocking<Unit> {
+        val broken = object : KeyVault by FakeKeyVault() {
+            override fun create(alias: String) = throw IllegalStateException("no Keystore")
+        }
+        val store = ReminderSettingsStore(preferences, broken)
+        store.setToldOn(5, setOf("bill of today"))
+        assertThat(store.toldOn(5)).isEmpty()
+        assertThat(noted().values.joinToString()).doesNotContain("bill")
     }
 }

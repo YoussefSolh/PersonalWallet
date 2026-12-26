@@ -145,6 +145,15 @@ class BackupPicturesTest : ScreenPictures() {
     fun restoreQuestionLargeText() = captureLargeText("restore_question") { Restore(BackupSampleData.restoreQuestion, hasData = true) }
 
     @Test
+    fun restoreOpen() = capture("restore_open_backup") { Restore(BackupSampleData.restoreOpen) }
+
+    @Test
+    fun restoreOpenArabic() = captureArabic("restore_open_backup") { Restore(BackupSampleData.restoreOpen) }
+
+    @Test
+    fun restoreOpenLargeText() = captureLargeText("restore_open_backup") { Restore(BackupSampleData.restoreOpen) }
+
+    @Test
     fun restored() = capture("restore_finished") { Restore(BackupSampleData.restored) }
 
     @Test

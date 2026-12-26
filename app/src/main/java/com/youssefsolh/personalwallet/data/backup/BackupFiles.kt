@@ -57,7 +57,7 @@ class BackupFiles(
     }
 
     /** What is in a file. Only an archive ([isArchive]) can hold the photos that [backup] speaks of. */
-    data class Opened(val backup: BackupData, val isArchive: Boolean)
+    data class Opened(val backup: BackupData, val isArchive: Boolean, val isLocked: Boolean = false)
 
     /** Fails with PASSWORD_NEEDED or WRONG_PASSWORD when the backup is locked and [password] does not open it. */
     suspend fun open(uri: Uri, password: CharArray? = null): Result<Opened> = withContext(Dispatchers.IO) {
@@ -69,13 +69,17 @@ class BackupFiles(
         resultWithinMemory { open(content.inputStream().buffered(), password) }
     }
 
+    /** Whether the file of a backup starts like a locked one. */
+    fun isLocked(content: ByteArray): Boolean = lock.isLocked(content.inputStream().buffered())
+
     /** Like [open], for who only needs the data. */
     suspend fun read(uri: Uri, password: CharArray? = null): Result<BackupData> = open(uri, password).map { it.backup }
 
     private suspend fun open(file: BufferedInputStream, password: CharArray?): Opened {
+        val isLocked = lock.isLocked(file)
         val content = unlocked(file, password)
         val isArchive = BackupArchive.isArchive(content)
-        return Opened(if (isArchive) archive.readBackup(content, maxBytes) else BackupFormat.decodeFile(readText(content)), isArchive)
+        return Opened(if (isArchive) archive.readBackup(content, maxBytes) else BackupFormat.decodeFile(readText(content)), isArchive, isLocked)
     }
 
     private suspend fun unlocked(file: BufferedInputStream, password: CharArray?): BufferedInputStream =
