@@ -148,10 +148,12 @@ def holds(field, text):
 
 
 def is_typed(text):
-    """Whether one of the text fields has it now or in a moment."""
+    """Whether the field that is being typed into has it now or in a moment."""
     deadline = time.time() + 5
     while time.time() < deadline:
-        if any(node.get("class") == TEXT_FIELD and holds(node, text) for node in nodes()):
+        fields = [node for node in nodes() if node.get("class") == TEXT_FIELD]
+        # Another field can have the same words, as with a password that is typed twice
+        if any(holds(field, text) for field in [field for field in fields if field.get("focused") == "true"] or fields):
             return True
         time.sleep(0.5)
     return False
