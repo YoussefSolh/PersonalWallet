@@ -45,7 +45,14 @@ data class RecurringTransaction(
      * The [DebitCard] it is paid with. It stays here when the card is deleted or switched off, so that it counts again when
      * the card comes back. Until then the transactions are added without it.
      */
-    val debitCardId: String? = null
+    val debitCardId: String? = null,
+    /** Only the user says so. The app may suggest it. */
+    val isSubscription: Boolean = false,
+    /** The last day that costs nothing. This and the next day are numbers as in LocalDays. */
+    val trialEndsOn: Long? = null,
+    /** What it cost before [amount], and since when it costs [amount]. Both are null while the price has never changed. */
+    val previousAmount: @Serializable(with = BigDecimalSerializer::class) BigDecimal? = null,
+    val amountChangedOn: Long? = null
 ) {
     /** When the next transaction is due. */
     val nextDate: Long get() = dateOf(nextIndex)
