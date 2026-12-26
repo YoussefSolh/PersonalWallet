@@ -17,7 +17,9 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import javax.inject.Inject
@@ -68,17 +70,17 @@ class CircleAlerts @Inject constructor(
     private val currencyRepository: CurrencyRepository,
     private val settings: ReminderStore
 ) : AlertSource {
-    override fun observe(now: () -> Long): Flow<List<Alert>> = flow {
-        emitAll(
-            combine(circleRepository.observeAll(), currencyRepository.getAllCurrencies(), settings.settings) { circles, currencies, settings ->
-                val today = LocalDays.number(now())
-                val units = currencies.associate { it.code to it.unit }
-                circles.map { it.book() }.flatMap { book ->
-                    val unit = units[book.circle.currency] ?: MoneyUnit.ofCode(book.circle.currency)
-                    book.newsOn(today, settings.daysBefore).map { alert(Alert.Subject.Circle(book, it, unit, (it.day - today).toInt()), today, settings.daysBefore) }
-                }
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override fun observe(now: () -> Long): Flow<List<Alert>> = circleRepository.observeAll().flatMapLatest { circles ->
+        if (circles.isEmpty()) return@flatMapLatest flowOf(emptyList())
+        combine(currencyRepository.getAllCurrencies(), settings.settings) { currencies, settings ->
+            val today = LocalDays.number(now())
+            val units = currencies.associate { it.code to it.unit }
+            circles.map { it.book() }.flatMap { book ->
+                val unit = units[book.circle.currency] ?: MoneyUnit.ofCode(book.circle.currency)
+                book.newsOn(today, settings.daysBefore).map { alert(Alert.Subject.Circle(book, it, unit, (it.day - today).toInt()), today, settings.daysBefore) }
             }
-        )
+        }
     }
 
     private fun alert(subject: Alert.Subject.Circle, today: Long, daysBefore: Int): Alert {

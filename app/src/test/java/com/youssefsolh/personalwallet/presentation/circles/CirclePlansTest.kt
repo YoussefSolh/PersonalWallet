@@ -26,9 +26,12 @@ class CirclePlansTest {
 
     private fun day(date: String) = LocalDays.number(time.at(date))
 
-    private val circle = SavingsCircle(
-        "c", "Family", "EGP", BigDecimal("1000"), RecurrenceFrequency.MONTHLY, day("2026-01-31"), rounds = 4, walletId = "cash"
-    )
+    // Only once the rule has set the time zone
+    private val circle by lazy {
+        SavingsCircle(
+            "c", "Family", "EGP", BigDecimal("1000"), RecurrenceFrequency.MONTHLY, day("2026-01-31"), rounds = 4, walletId = "cash"
+        )
+    }
 
     private suspend fun add(circle: SavingsCircle = this.circle) =
         circles.insert(circle, listOf(CircleMember("me", "c", "", isMe = true, place = 2), CircleMember("Ali", "c", "Ali", place = 1)))

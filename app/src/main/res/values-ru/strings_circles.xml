@@ -2,9 +2,9 @@
 <resources>
     <!-- The list of groups, and the part of the Planning tab -->
     <string name="circles_title">Накопления в группе</string>
-    <string name="circles_empty_title">Групп для накоплений пока нет</string>
+    <string name="circles_empty_title">Групп накоплений пока нет</string>
     <string name="circles_empty_message">Все вносят одинаковую сумму, и каждый раз один человек получает всё, пока очередь не дойдёт до каждого.</string>
-    <string name="circles_load_failed">Не удалось загрузить группы для накоплений.</string>
+    <string name="circles_load_failed">Не удалось загрузить группы накоплений.</string>
     <string name="circles_show_ended">Показать завершённые группы</string>
     <string name="circles_hide_ended">Скрыть завершённые группы</string>
     <string name="circle_add">Добавить группу</string>
@@ -152,5 +152,5 @@
     <string name="notify_circle_pay">%1$s: внести %2$s</string>
     <string name="notify_circle_got">%1$s: ваша очередь получить %2$s</string>
     <string name="notify_circle_list">%1$s: ещё не оплачено %2$s</string>
-    <string name="notify_locked_circle">В группе для накоплений подошёл срок</string>
+    <string name="notify_locked_circle">В группе накоплений подошёл срок</string>
 </resources>
