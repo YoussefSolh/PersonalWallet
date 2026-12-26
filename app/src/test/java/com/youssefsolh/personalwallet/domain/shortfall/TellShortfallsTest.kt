@@ -11,6 +11,7 @@ import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.testutil.FakeAlertStore
 import com.youssefsolh.personalwallet.testutil.FixedTime
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
@@ -61,6 +62,18 @@ class TellShortfallsTest {
     fun `whoever has cleared it in the app is not told`() = runTest {
         alerts.clear(home.shortfalls("2026-03-10T08:00").map { it.key })
         assertThat(tell("2026-03-10T09:00")).isEmpty()
+    }
+
+    @Test
+    fun `what was cleared behind the bell stays away while its day moves a little`() = runTest {
+        val source = ShortfallAlerts(home.observeShortfalls, alerts)
+        suspend fun alert(at: String) = source.observe { time.at(at) }.first().single()
+        val first = alert("2026-03-10T08:00")
+        alerts.clear(listOf(first.key))
+        home.rule("car", "850", on = "2026-03-27")
+        assertThat(alert("2026-03-12T08:00").key).isEqualTo(first.key)
+        home.rule("car", "850", on = "2026-03-20")
+        assertThat(alert("2026-03-12T08:00").key).isNotEqualTo(first.key)
     }
 
     @Test

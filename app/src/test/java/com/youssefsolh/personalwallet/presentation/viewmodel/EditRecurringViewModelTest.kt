@@ -105,6 +105,38 @@ class EditRecurringViewModelTest {
     }
 
     @Test
+    fun `a free trial moves the first payment behind it, and an earlier one is refused`() = runTest(testDispatcher) {
+        viewModel.start(null)
+        advanceUntilIdle()
+        viewModel.onAmountChanged("9.99")
+        viewModel.onSubscriptionChanged(true)
+        val lastDay = LocalDays.number(state.nextDate) + 14
+        viewModel.onTrialPicked(lastDay * LocalDays.DAY_MILLIS)
+        assertThat(LocalDays.number(state.nextDate)).isEqualTo(lastDay + 1)
+        viewModel.onDatePicked((lastDay - 3) * LocalDays.DAY_MILLIS)
+        viewModel.save()
+        assertThat(state.dateError).isEqualTo(UiText.Resource(R.string.subs_trial_error))
+        viewModel.onDatePicked((lastDay + 5) * LocalDays.DAY_MILLIS)
+        viewModel.save()
+        advanceUntilIdle()
+        coVerify(exactly = 1) { repository.insert(match { it.isSubscription && it.trialEndsOn == lastDay && it.previousAmount == null }) }
+    }
+
+    @Test
+    fun `an income is no subscription, whatever was chosen before`() = runTest(testDispatcher) {
+        viewModel.start(null)
+        advanceUntilIdle()
+        viewModel.onAmountChanged("9.99")
+        viewModel.onSubscriptionChanged(true)
+        viewModel.onTrialPicked(state.nextDate)
+        viewModel.onTypeSelected(TransactionType.INCOME)
+        assertThat(state.canBeSubscription).isFalse()
+        viewModel.save()
+        advanceUntilIdle()
+        coVerify(exactly = 1) { repository.insert(match { !it.isSubscription && it.trialEndsOn == null }) }
+    }
+
+    @Test
     fun `every problem is shown next to its field`() = runTest(testDispatcher) {
         viewModel.start(null)
         advanceUntilIdle()

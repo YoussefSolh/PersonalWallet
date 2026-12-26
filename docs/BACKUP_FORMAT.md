@@ -177,4 +177,6 @@ has nothing to do with that of the lock, and `timestamp` the time of the backup.
   settings can be missing or unreadable: then a phone keeps its own. The times are minutes since midnight by the clock on the wall.
   `cardReminders` is JSON in a text, for all credit cards. A wallet has a field of the same name when that card has a plan of
   its own.
+- One in `recurring` with `isSubscription` is a subscription. `trialEndsOn`, the last day that costs nothing, and `amountChangedOn`, the
+  first day on which it costs its `amount` instead of `previousAmount`, are days counted from 1 January 1970.
 - A program should skip what it does not know. Newer versions of the app add to the records.

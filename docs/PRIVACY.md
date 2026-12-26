@@ -188,15 +188,17 @@ see them without unlocking the tablet, unless app lock is on.
 
 ## Notifications
 
-Reminders name bills, credit cards and debts with their amounts, and an account whose balance is low with that balance, for
+Reminders name bills, credit cards and debts with their amounts, an account whose balance is low with that balance, an account
+in which money will run short with what is missing and what is planned that day, and a free trial that ends with its price, for
 anyone who holds the unlocked phone. On
 the lock screen they follow your phone's settings: where those hide sensitive content, only
-that something is due or low is shown. While you hide the amounts in the app, reminders leave them out
+that something is due, low or about to run short is shown. While you hide the amounts in the app, reminders leave them out
 as well. While app lock is on, no notification holds a name or an amount. Reminders are made on
 your device, without a server. Android 13 and later ask for your permission when you turn one on, enter
 the first due day of a credit card or open the list of notifications in the app. Each kind can be turned
 off. Which reminders you want, at what time, and the day your month starts on are kept with the app's
-settings. So is what you have seen, cleared, put off or answered in that list, without names and amounts.
+settings. So is what you have seen, cleared, put off or answered in that list, what is only told of once, and which recurring
+expenses you have said to be no subscriptions, without names and amounts.
 What you were reminded of on a day is noted as checksums, encrypted with a key in the Android Keystore, and
 removed when the app next plans its reminders on another day, usually the next morning. The note is only
 there so that a restore on the same day does not make the same sounds again.

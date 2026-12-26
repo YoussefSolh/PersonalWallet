@@ -5,6 +5,7 @@ import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
+import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
@@ -72,7 +73,7 @@ object SubscriptionRules {
     const val TRIAL_DAYS_BEFORE = 3L
 
     /** Paying back a loan recurs, but nobody subscribes to it. */
-    private const val LOAN_REPAID = "loan_repaid"
+    private const val LOAN_REPAID = SystemCategories.LOAN_REPAID
 
     /** Whether the user can call it a subscription at all. */
     fun canBe(rule: RecurringTransaction): Boolean =

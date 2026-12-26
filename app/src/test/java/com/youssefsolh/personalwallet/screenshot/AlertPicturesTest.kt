@@ -56,6 +56,8 @@ class AlertPicturesTest : ScreenPictures() {
                     )
                 ),
                 alert("low", 0, Alert.Subject.LowBalance(bank.copy(name = "Everyday account", balance = BigDecimal("80.00"), lowBalance = BigDecimal("200")))),
+                alert("short", 0, Alert.Subject.RunsShort(SoonSamples.account), isNew = true),
+                alert("trial", 1, Alert.Subject.Trial(SoonSamples.trial, checkNotNull(SoonSamples.trial.trialEndsOn), SampleData.usd.unit)),
                 alert("interest", 2, Alert.Subject.Interest(bank.copy(name = "Savings account", accountType = AccountType.SAVINGS_ACCOUNT), ExpectedInterest(today - 2, BigDecimal("24.66")))),
                 alert("expiry", 2, Alert.Subject.CardExpiry(DebitCard("debit", "bank", "Visa Debit", expiry = 202604), isOver = false)),
                 alert("backup", 4, Alert.Subject.Backup(BackupWarning.None))
@@ -76,15 +78,15 @@ class AlertPicturesTest : ScreenPictures() {
     private fun Alerts(state: AlertsUiState = Samples.alerts) = AlertsContent(state, AlertsActions(), onNavigateBack = {})
 
     @Test
-    @Config(qualifiers = "+h1500dp")
+    @Config(qualifiers = "+h1800dp")
     fun alerts() = capture("alerts") { Alerts() }
 
     @Test
-    @Config(qualifiers = "+h1500dp")
+    @Config(qualifiers = "+h1800dp")
     fun alertsInArabic() = captureArabic("alerts") { Alerts() }
 
     @Test
-    @Config(qualifiers = "+h3200dp")
+    @Config(qualifiers = "+h4000dp")
     fun alertsInLargeText() = captureLargeText("alerts") { Alerts() }
 
     @Test
