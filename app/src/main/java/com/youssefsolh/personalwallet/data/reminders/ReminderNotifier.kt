@@ -110,7 +110,7 @@ class ReminderNotifier @Inject constructor(
             // Another round takes the place of the one before it, and of what was said while app lock was on
             fun isSame(other: String) = other.substringBeforeLast('/') == id.substringBeforeLast('/')
             removeCircles(::isSame)
-            renew(CIRCLE + id, notifications.circle(circle, amount).setSilent(!isFirst || circle in silent))
+            renew(CIRCLE + id.substringBeforeLast('/'), notifications.circle(circle, amount).setSilent(!isFirst || circle in silent))
             if (ReminderKind.BILLS !in blocked && circle !in silent) isFirst = false
         }
         for (debt in debts) {

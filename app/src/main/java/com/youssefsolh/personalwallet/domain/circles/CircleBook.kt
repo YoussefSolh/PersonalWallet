@@ -99,6 +99,7 @@ data class CircleBook(
         } else {
             (1..circle.rounds).flatMap { round -> mine.map { OpenPart(it, round, direction, missing(it, round)) } }
         }
+        if (amount.signum() > 0) return listOf(OpenPart(mine.first(), now, direction, amount))
         var left = amount
         val parts = open.mapNotNull { part ->
             val of = part.amount.min(left)
@@ -129,8 +130,7 @@ data class CircleBook(
     /** Nothing is left to be written down by the one whose list this is, and nothing stands between the user and the group. */
     val isOver: Boolean
         get() {
-            if (worth.signum() != 0) return false
-            if (isClosed) return true
+            if (isClosed) return worth.signum() == 0
             val counted = if (circle.isOrganiser) members else mine
             return counted.isNotEmpty() && counted.all { member ->
                 potLeft(member).signum() == 0 && (1..circle.rounds).all { missing(member, it).signum() == 0 }

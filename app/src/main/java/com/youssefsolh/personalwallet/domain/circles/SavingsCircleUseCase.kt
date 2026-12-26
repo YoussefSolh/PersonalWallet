@@ -86,7 +86,6 @@ class SavingsCircleUseCase @Inject constructor(
                         before.contribution.compareTo(circle.contribution) == 0
                 ) { "Something was paid already" }
                 require(current.payments.none { payment -> payment.memberId in removedIds || payment.round > circle.rounds }) { "It has payments" }
-                require(current.fewestRounds <= circle.rounds) { "The money for more rounds was handed over" }
                 members.forEach { member ->
                     val old = current.members.firstOrNull { it.id == member.id } ?: return@forEach
                     val hasPayments = current.payments.any { it.memberId == member.id }

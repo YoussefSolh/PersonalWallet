@@ -58,5 +58,5 @@ fun CircleBook.toldOn(days: LongRange, daysBefore: Int): List<CircleNews> {
         CircleNews.Kind.GET_POT -> news.day in days
         CircleNews.Kind.LIST -> news.day + 1 in days
     }
-    return newsOn(days.last, daysBefore).groupBy { it.kind }.values.filter { it.any(::isTold) }.map { news -> news.minBy { it.round } }
+    return newsOn(days.last, daysBefore).filter(::isTold)
 }

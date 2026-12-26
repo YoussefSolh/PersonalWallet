@@ -1,0 +1,6 @@
+testDebugUnitTest
+--tests
+*Circle*
+--tests
+*ReminderNotifierTest
+--continue
