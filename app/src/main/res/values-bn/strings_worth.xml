@@ -10,7 +10,7 @@
     <string name="worth_owe">যা আপনার দেনা</string>
     <string name="worth_line_title">কীভাবে বদলেছে</string>
     <string name="worth_line_description">প্রতি মাসের শেষে আপনার যা কিছু ছিল তার রেখাচিত্র। টেবিলে অঙ্কগুলো আছে।</string>
-    <string name="worth_explained">আপনার ওয়ালেট ও সঞ্চয়ের লক্ষ্য, আপনার যোগ করা জিনিস শেষ লেখা দামে, আর অন্যদের কাছে আপনার পাওনা। বাদ যায় ক্রেডিট কার্ড, ঋণ ও আপনার নেওয়া ধার। ভবিষ্যতের সুদ এতে নেই। অ্যাপ কখনো দাম খুঁজে দেখে না।</string>
+    <string name="worth_explained">আপনার ওয়ালেট ও সঞ্চয়ের লক্ষ্য, আপনার যোগ করা জিনিস শেষ লেখা দামে, আর অন্যদের কাছে বা সঞ্চয় দলে আপনার পাওনা। বাদ যায় ক্রেডিট কার্ড, ঋণ ও আপনার নেওয়া ধার। ভবিষ্যতের সুদ এতে নেই। অ্যাপ কখনো দাম খুঁজে দেখে না।</string>
     <string name="worth_line_explained">প্রতিটি জিনিস রেখায় আসে যেদিন থেকে অ্যাপ তা জানে। অন্য মুদ্রা আজকের বিনিময় হারে গোনা হয়।</string>
     <string name="worth_no_rate">%1$s-এর হার নেই</string>
     <string name="worth_old_value">পুরোনো দাম, %1$s-এর</string>
@@ -20,7 +20,7 @@
     <string name="worth_kind_belonging">জিনিস</string>
     <string name="worth_kind_lent">কাউকে ধার দেওয়া</string>
     <string name="worth_kind_borrowed">কারও কাছ থেকে ধার</string>
-    <string name="worth_kind_circle">সঞ্চয় সমিতি</string>
+    <string name="worth_kind_circle">সঞ্চয় দল</string>
     <string name="worth_kind_card">ক্রেডিট কার্ড</string>
     <string name="worth_kind_loan">ঋণ</string>
     <string name="worth_add">কিছু যোগ করুন</string>

@@ -10,7 +10,7 @@
     <string name="worth_owe">Ce que vous devez</string>
     <string name="worth_line_title">Son évolution</string>
     <string name="worth_line_description">Courbe de tout ce que vous possédez à la fin de chaque mois. Le tableau donne les montants.</string>
-    <string name="worth_explained">Vos portefeuilles et objectifs d\'épargne, les biens ajoutés avec leur dernière valeur saisie, et ce que l\'on vous doit. Moins les cartes de crédit, les prêts et l\'argent emprunté. Les intérêts à venir n\'y sont pas. L\'application ne recherche jamais de prix.</string>
+    <string name="worth_explained">Vos portefeuilles et objectifs d\'épargne, les biens ajoutés avec leur dernière valeur saisie, et ce que l\'on vous doit ou que vous avez versé à un groupe d\'épargne. Moins les cartes de crédit, les prêts et l\'argent emprunté. Les intérêts à venir n\'y sont pas. L\'application ne recherche jamais de prix.</string>
     <string name="worth_line_explained">Chaque élément figure sur la courbe depuis le jour où l\'application le connaît. Les autres devises comptent au taux de change du jour.</string>
     <string name="worth_no_rate">Pas de taux pour %1$s</string>
     <string name="worth_old_value">Ancienne valeur, du %1$s</string>

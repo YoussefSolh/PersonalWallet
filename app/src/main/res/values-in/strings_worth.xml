@@ -10,7 +10,7 @@
     <string name="worth_owe">Yang harus Anda bayar</string>
     <string name="worth_line_title">Perubahannya</string>
     <string name="worth_line_description">Grafik garis semua yang Anda miliki pada akhir setiap bulan. Tabel menampilkan jumlahnya.</string>
-    <string name="worth_explained">Dompet dan target tabungan Anda, barang yang Anda tambahkan dengan nilai terakhir yang dimasukkan, dan utang orang lain kepada Anda. Dikurangi kartu kredit, pinjaman, dan uang yang Anda pinjam. Bunga yang akan datang tidak termasuk. Aplikasi tidak pernah mencari harga.</string>
+    <string name="worth_explained">Dompet dan target tabungan Anda, barang yang Anda tambahkan dengan nilai terakhir yang dimasukkan, dan uang Anda pada orang lain atau di arisan. Dikurangi kartu kredit, pinjaman, dan uang yang Anda pinjam. Bunga yang akan datang tidak termasuk. Aplikasi tidak pernah mencari harga.</string>
     <string name="worth_line_explained">Setiap hal masuk ke garis sejak hari aplikasi mengetahuinya. Mata uang lain dihitung dengan kurs hari ini.</string>
     <string name="worth_no_rate">Tidak ada kurs %1$s</string>
     <string name="worth_old_value">Nilai lama, dari %1$s</string>

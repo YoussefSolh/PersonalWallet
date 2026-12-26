@@ -272,14 +272,14 @@ class LoanUseCaseTest {
     }
 
     @Test
-    fun `its transactions change only with it, and its interest can get another category`() = runTest {
+    fun `its transactions change only with it`() = runTest {
         val id = created()
         answer.add(rule(id).id, 0, at("2026-01-31")).getOrThrow()
         val principal = entries().single { it.categoryId == SystemCategories.LOAN_REPAID }
         assertThat(errorOf(delete(principal))).isEqualTo(DomainError.TRANSACTION_BELONGS_TO_LOAN)
         val interest = entries().single { it.categoryId == DefaultCategories.LOANS }
-        // One that the user has deleted is no obstacle for taking the payment back
-        delete(interest).getOrThrow()
+        // One that went with its wallet is no obstacle for taking the payment back
+        delete(interest, fromDebt = true).getOrThrow()
         useCase.removePayment(id, item(id).payments.single().id, now).getOrThrow()
         assertBalancesExplained()
         assertThat(store.balanceOf("bank")).isEquivalentAccordingToCompareTo("5000".amount())

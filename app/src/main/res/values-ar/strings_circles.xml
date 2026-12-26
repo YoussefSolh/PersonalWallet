@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The list of groups, and the part of the Planning tab -->
+    <string name="circles_title">الجمعيات</string>
+    <string name="circles_empty_title">لا توجد جمعية بعد</string>
+    <string name="circles_empty_message">يدفع الجميع المبلغ نفسه كل مرة، ويقبض واحد منهم المبلغ كله، إلى أن يأخذ كل واحد دوره.</string>
+    <string name="circles_load_failed">تعذّر تحميل الجمعيات.</string>
+    <string name="circles_show_ended">إظهار الجمعيات المنتهية</string>
+    <string name="circles_hide_ended">إخفاء الجمعيات المنتهية</string>
+    <string name="circle_add">إضافة جمعية</string>
+    <string name="circle_edit">تعديل الجمعية</string>
+    <string name="circle_load_failed">تعذّر تحميل هذه الجمعية.</string>
+    <string name="circle_save_failed">تعذّر حفظ الجمعية.</string>
+    <string name="error_circle_not_found">هذه الجمعية لم تعد موجودة.</string>
+
+    <!-- How a group stands. %1$s and %2$s are numbers, dates or amounts -->
+    <string name="circle_round">الدور %1$s من %2$s</string>
+    <string name="circle_round_short">الدور %1$s</string>
+    <string name="circle_starts">تبدأ في %1$s</string>
+    <string name="circle_ended">منتهية</string>
+    <string name="circle_stopped">توقفت في %1$s</string>
+    <string name="circle_each">%1$s للسهم الكامل</string>
+    <string name="circle_my_turn">دورك: رقم %1$s، في %2$s</string>
+    <string name="circle_turn_not_decided">لم يتحدد دورك بعد.</string>
+    <string name="circle_you_get">ستقبض %1$s</string>
+    <string name="circle_comes_back">دفعت أكثر مما قبضت بمقدار %1$s، وسيعود إليك هذا المبلغ.</string>
+    <string name="circle_still_owed">قبضت أكثر مما دفعت بمقدار %1$s، وما زال عليك دفع هذا المبلغ.</string>
+    <string name="circle_even">دفعت بقدر ما قبضت.</string>
+    <string name="circle_open_back">لم يُسوَّ بعد: دفعت أكثر مما قبضت بمقدار %1$s.</string>
+    <string name="circle_open_owed">لم يُسوَّ بعد: قبضت أكثر مما دفعت بمقدار %1$s.</string>
+    <string name="circle_given_up_back">تمت التسوية. لم تسترد %1$s.</string>
+    <string name="circle_given_up_owed">تمت التسوية. لم تدفع %1$s.</string>
+
+    <!-- What is due, and the buttons for it -->
+    <string name="circle_to_pay">عليك دفع: %1$s</string>
+    <string name="circle_to_get">ستقبض: %1$s</string>
+    <string name="circle_list_open">لم يدفع الجميع بعد: ينقص %1$s</string>
+    <string name="circle_paid">دفعت القسط</string>
+    <string name="circle_got">قبضت المبلغ</string>
+    <string name="circle_payment_hint">المتبقي: %1$s</string>
+    <string name="circle_too_much">المتبقي لا يزيد على %1$s.</string>
+    <string name="circle_nothing_open">لم يبق شيء لتسجيله هنا.</string>
+    <string name="circle_kept_back_title">خُصم قسطي عن هذا الدور من المبلغ</string>
+    <string name="circle_kept_back_text">عندها يُسجَّل مبلغ %1$s على أنه مدفوع.</string>
+    <string name="circle_no_expense">لا يُحسب هذا مصروفًا ولا دخلًا في تقاريرك.</string>
+    <string name="circle_payment_failed">تعذّر تسجيل الدفعة.</string>
+    <string name="circle_paid_notice">سُجّلت الدفعة</string>
+    <string name="circle_got_notice">سُجّل المبلغ المقبوض</string>
+    <string name="circle_history_paid">مدفوع</string>
+    <string name="circle_history_got">مقبوض</string>
+    <string name="circle_my_payments">مدفوعاتك</string>
+    <string name="circle_take_back">تراجع عن التسجيل</string>
+    <string name="circle_take_back_title">هل تريد التراجع عن هذه الدفعة؟</string>
+    <string name="circle_take_back_message">ستُعدّ غير مدفوعة من جديد.</string>
+    <string name="circle_take_back_wallet">ستُعدّ غير مدفوعة من جديد، ويعود رصيد محفظتك إلى ما كان عليه من دونها.</string>
+    <string name="circle_taken_back">تم التراجع عن الدفعة</string>
+
+    <!-- The list of the one who keeps it for all -->
+    <string name="circle_list_title">من دفع</string>
+    <string name="circle_gets">يقبض المبلغ: %1$s</string>
+    <string name="circle_gets_nobody">لم يُحدَّد صاحب هذا الدور بعد.</string>
+    <string name="circle_hand_over">تسجيل أنه قبض</string>
+    <string name="circle_handed_over">سُلّم في %1$s</string>
+    <string name="circle_handed_over_notice">سُجّل تسليم المبلغ</string>
+    <string name="circle_has_paid">تسجيل أنه دفع</string>
+    <string name="cd_circle_mark_paid">تسجيل أنه دفع: %1$s</string>
+    <string name="circle_all_others_paid">تسجيل أن الآخرين دفعوا</string>
+    <string name="circle_paid_on">دُفع في %1$s</string>
+    <string name="circle_not_paid">لم يُدفع بعد: %1$s</string>
+    <string name="circle_correct_title">طريقة الدفع</string>
+    <string name="circle_method_none">غير مسجّل</string>
+    <string name="circle_method_cash">نقدًا</string>
+    <string name="circle_method_transfer">تحويل</string>
+    <string name="cd_circle_round_before">الدور السابق</string>
+    <string name="cd_circle_round_after">الدور التالي</string>
+    <string name="circle_send_list">إرسال القائمة</string>
+    <string name="circle_me">أنا</string>
+    <string name="circle_half_of">%1$s (نصف سهم)</string>
+
+    <!-- The message of the organiser. It speaks of nobody as "you" or "I", because the whole group reads it -->
+    <string name="circle_message_organiser">منظّم الجمعية</string>
+    <string name="circle_message_share">السهم الكامل: %1$s</string>
+    <string name="circle_message_open">لم يدفع بعد:</string>
+    <string name="circle_message_paid">دفع:</string>
+    <string name="circle_all_paid">دفع الجميع.</string>
+
+    <!-- Turns -->
+    <string name="circle_turns">ترتيب الأدوار</string>
+    <string name="circle_my_turns">دورك</string>
+    <string name="circle_turn_label">الدور</string>
+    <string name="circle_turn_on">الدور %1$s · %2$s</string>
+    <string name="circle_turn_open">لم يتحدد بعد</string>
+    <string name="circle_change_turn">تغيير الدور</string>
+    <string name="circle_change_title">دور جديد لـ: %1$s</string>
+    <string name="circle_exchange_with">بالتبادل مع: %1$s</string>
+    <string name="circle_turn_changed">تم تغيير الدور</string>
+    <string name="circle_move_failed">تعذّر تغيير الدور.</string>
+
+    <!-- When a group stops early, and deleting it -->
+    <string name="circle_stop">توقفت الجمعية</string>
+    <string name="circle_stop_title">هل توقفت الجمعية؟</string>
+    <string name="circle_stop_message">لن يطلب التطبيق دفعات أخرى بعد ذلك. وما لم يُسوَّ يبقى كما هو إلى أن تسجّل دفعه أو تنهيه.</string>
+    <string name="circle_stop_confirm">نعم، توقفت</string>
+    <string name="circle_stopped_notice">أُوقفت الجمعية</string>
+    <string name="circle_go_on">الجمعية مستمرة</string>
+    <string name="circle_settle">لن يُدفع شيء آخر</string>
+    <string name="circle_settle_back">عندها لا يُحسب مبلغ %1$s الذي دفعته مالًا سيعود إليك. ولا يُسجَّل كمصروف.</string>
+    <string name="circle_settle_owed">عندها لا يُحسب مبلغ %1$s الذي قبضته دينًا عليك. ولا يُسجَّل كدخل.</string>
+    <string name="circle_settle_confirm">تسوية</string>
+    <string name="circle_settled_notice">تمت التسوية</string>
+    <string name="circle_unsettle">احتسابه من جديد</string>
+    <string name="circle_delete">حذف الجمعية</string>
+    <string name="circle_delete_title">هل تريد حذف هذه الجمعية؟</string>
+    <string name="circle_delete_message">تُزال الجمعية ودفعاتها، وتعود المحافظ التي مرّت بها إلى ما كانت عليه من دونها. أما الجمعية المنتهية فيمكنك تركها كما هي.</string>
+    <string name="circle_delete_failed">تعذّر حذف الجمعية.</string>
+
+    <!-- The form -->
+    <string name="circle_name_label">الاسم</string>
+    <string name="circle_name_hint">العائلة، الزملاء</string>
+    <string name="circle_amount_label">مبلغ كل دور</string>
+    <string name="circle_amount_hint">ما يدفعه السهم الكامل</string>
+    <string name="circle_amount_locked">لا يمكن تغييره لأن بعض الدفعات سُجّلت.</string>
+    <string name="circle_wallet_label">المحفظة التي تدفع منها</string>
+    <string name="circle_start_label">يوم الدور الأول</string>
+    <string name="circle_past_title">كل ما قبل اليوم مدفوع ومقبوض</string>
+    <string name="circle_past_text">تُحسب الأدوار السابقة مدفوعة، وتبقى محافظك كما هي.</string>
+    <string name="circle_rounds_label">عدد الأدوار</string>
+    <string name="circle_rounds_hint">بعدد الأسهم الكاملة</string>
+    <string name="circle_organiser_title">أنا منظّم الجمعية</string>
+    <string name="circle_organiser_text">يمكنك عندها تسجيل من دفع ومن قبض.</string>
+    <string name="circle_shares">الأسهم</string>
+    <string name="circle_my_shares">أسهمك</string>
+    <string name="circle_whole">سهم كامل</string>
+    <string name="circle_half">نصف سهم</string>
+    <string name="circle_add_person">إضافة شخص</string>
+    <string name="circle_add_me">إضافة نفسك</string>
+    <string name="circle_add_my_share">سهم آخر لك</string>
+    <string name="circle_my_name_label">اسمك في القائمة</string>
+    <string name="cd_circle_remove_share">إزالة السهم: %1$s</string>
+    <string name="circle_note_label">ملاحظة (اختياري)</string>
+    <string name="error_circle_name">أدخل اسمًا للجمعية.</string>
+    <string name="error_circle_half">لا يمكن قسمة هذا المبلغ إلى نصفين.</string>
+    <string name="error_circle_rounds">أدخل عددًا من %1$s إلى %2$s.</string>
+    <string name="error_circle_rounds_paid">سُجّلت دفعات للدور %1$s.</string>
+    <string name="error_circle_no_share">أضف سهمًا واحدًا على الأقل.</string>
+    <string name="error_circle_unnamed">يوجد في القائمة شخص بلا اسم.</string>
+    <string name="error_circle_too_many">عدد الأسهم أكبر من عدد الأدوار.</string>
+    <string name="error_circle_place">سهمان كاملان لهما الدور نفسه، أو يوجد دور بعد الدور الأخير.</string>
+
+    <!-- Notifications and the bell. %1$s is the name of the group, %2$s an amount -->
+    <string name="notify_circle_pay">%1$s: ادفع %2$s</string>
+    <string name="notify_circle_got">%1$s: حان دورك لقبض %2$s</string>
+    <string name="notify_circle_list">%1$s: لم يُدفع بعد %2$s</string>
+    <string name="notify_locked_circle">يوجد استحقاق في جمعية</string>
+</resources>

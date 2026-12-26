@@ -7,6 +7,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.youssefsolh.personalwallet.domain.worth.WorthKind
+import com.youssefsolh.personalwallet.presentation.circles.CircleRoute
 import com.youssefsolh.personalwallet.presentation.goals.GoalRoute
 import com.youssefsolh.personalwallet.presentation.loans.LoanRoute
 import com.youssefsolh.personalwallet.presentation.navigation.AddCurrencyRoute
@@ -75,5 +76,5 @@ private fun routeOf(kind: WorthKind, id: String): Any = when (kind) {
     WorthKind.BELONGING -> BelongingRoute(id)
     WorthKind.LENT, WorthKind.BORROWED -> PersonDebtRoute(id)
     WorthKind.LOAN -> LoanRoute(id)
-    WorthKind.CIRCLE -> error("Circles are not connected yet")
+    WorthKind.CIRCLE -> CircleRoute(id)
 }

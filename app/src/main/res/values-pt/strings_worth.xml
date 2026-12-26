@@ -10,7 +10,7 @@
     <string name="worth_owe">O que você deve</string>
     <string name="worth_line_title">Como mudou</string>
     <string name="worth_line_description">Gráfico de linhas de tudo o que você tem no fim de cada mês. A tabela mostra os valores.</string>
-    <string name="worth_explained">Suas carteiras e metas de poupança, os bens que você adicionou com o último valor informado e o que devem a você. Menos cartões de crédito, empréstimos e dinheiro que você pegou emprestado. Os juros futuros não estão incluídos. O app nunca consulta preços.</string>
+    <string name="worth_explained">Suas carteiras e metas de poupança, os bens que você adicionou com o último valor informado e o que devem a você ou está em grupos de poupança. Menos cartões de crédito, empréstimos e dinheiro que você pegou emprestado. Os juros futuros não estão incluídos. O app nunca consulta preços.</string>
     <string name="worth_line_explained">Cada item aparece na linha desde o dia em que o app o conhece. Outras moedas contam pela taxa de câmbio de hoje.</string>
     <string name="worth_no_rate">Sem taxa para %1$s</string>
     <string name="worth_old_value">Valor antigo, de %1$s</string>

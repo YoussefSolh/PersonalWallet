@@ -67,6 +67,7 @@ import com.youssefsolh.personalwallet.presentation.alerts.alertScreens
 import com.youssefsolh.personalwallet.presentation.backup.backupScreens
 import com.youssefsolh.personalwallet.presentation.cards.PayCardRoute
 import com.youssefsolh.personalwallet.presentation.cards.cardScreens
+import com.youssefsolh.personalwallet.presentation.circles.circles
 import com.youssefsolh.personalwallet.presentation.compare.CompareRoute
 import com.youssefsolh.personalwallet.presentation.compare.compareScreens
 import com.youssefsolh.personalwallet.presentation.deleted.DeletedRoute
@@ -614,6 +615,7 @@ private fun NavHostController.walletGraph(
         }
 
         goals(navController)
+        circles(navController)
 
         cardScreens(navController)
         accountScreens(navController)

@@ -10,7 +10,7 @@
     <string name="worth_owe">Lo que debes</string>
     <string name="worth_line_title">Cómo ha cambiado</string>
     <string name="worth_line_description">Gráfico de líneas de todo lo que tienes al final de cada mes. La tabla muestra las cantidades.</string>
-    <string name="worth_explained">Tus billeteras y metas de ahorro, los bienes que has añadido con el último valor que escribiste y lo que otros te deben. Se restan las tarjetas de crédito, los préstamos y el dinero que te prestaron. Los intereses futuros no están incluidos. La aplicación nunca consulta precios.</string>
+    <string name="worth_explained">Tus billeteras y metas de ahorro, los bienes que has añadido con el último valor que escribiste y lo que te deben otras personas o tienes en grupos de ahorro. Se restan las tarjetas de crédito, los préstamos y el dinero que te prestaron. Los intereses futuros no están incluidos. La aplicación nunca consulta precios.</string>
     <string name="worth_line_explained">Cada cosa aparece en la línea desde el día en que la aplicación la conoce. Las demás divisas cuentan al tipo de cambio de hoy.</string>
     <string name="worth_no_rate">Sin tipo de cambio para %1$s</string>
     <string name="worth_old_value">Valor antiguo, del %1$s</string>

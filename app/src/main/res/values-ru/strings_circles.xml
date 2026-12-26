@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The list of groups, and the part of the Planning tab -->
+    <string name="circles_title">Накопления в группе</string>
+    <string name="circles_empty_title">Групп для накоплений пока нет</string>
+    <string name="circles_empty_message">Все вносят одинаковую сумму, и каждый раз один человек получает всё, пока очередь не дойдёт до каждого.</string>
+    <string name="circles_load_failed">Не удалось загрузить группы для накоплений.</string>
+    <string name="circles_show_ended">Показать завершённые группы</string>
+    <string name="circles_hide_ended">Скрыть завершённые группы</string>
+    <string name="circle_add">Добавить группу</string>
+    <string name="circle_edit">Изменить группу</string>
+    <string name="circle_load_failed">Не удалось загрузить эту группу.</string>
+    <string name="circle_save_failed">Не удалось сохранить группу.</string>
+    <string name="error_circle_not_found">Этой группы больше нет.</string>
+
+    <!-- How a group stands. %1$s and %2$s are numbers, dates or amounts -->
+    <string name="circle_round">Круг %1$s из %2$s</string>
+    <string name="circle_round_short">Круг %1$s</string>
+    <string name="circle_starts">Начало: %1$s</string>
+    <string name="circle_ended">Завершена</string>
+    <string name="circle_stopped">Остановлена: %1$s</string>
+    <string name="circle_each">%1$s за целую долю</string>
+    <string name="circle_my_turn">Ваша очередь: круг %1$s, %2$s</string>
+    <string name="circle_turn_not_decided">Ваша очередь ещё не определена.</string>
+    <string name="circle_you_get">Вы получите %1$s</string>
+    <string name="circle_comes_back">Вы внесли на %1$s больше, чем получили. Эти деньги к вам вернутся.</string>
+    <string name="circle_still_owed">Вы получили на %1$s больше, чем внесли. Эту сумму ещё нужно внести.</string>
+    <string name="circle_even">Вы внесли столько же, сколько получили.</string>
+    <string name="circle_open_back">Не закрыто: вы внесли на %1$s больше, чем получили.</string>
+    <string name="circle_open_owed">Не закрыто: вы получили на %1$s больше, чем внесли.</string>
+    <string name="circle_given_up_back">Закрыто. %1$s вам не вернули.</string>
+    <string name="circle_given_up_owed">Закрыто. %1$s вы не внесли.</string>
+
+    <!-- What is due, and the buttons for it -->
+    <string name="circle_to_pay">Нужно внести: %1$s</string>
+    <string name="circle_to_get">Вы получаете: %1$s</string>
+    <string name="circle_list_open">Заплатили не все: не хватает %1$s</string>
+    <string name="circle_paid">Деньги внесены</string>
+    <string name="circle_got">Деньги получены</string>
+    <string name="circle_payment_hint">Осталось: %1$s</string>
+    <string name="circle_too_much">Осталось не больше %1$s.</string>
+    <string name="circle_nothing_open">Здесь больше нечего записывать.</string>
+    <string name="circle_kept_back_title">Мой взнос за этот круг вычли</string>
+    <string name="circle_kept_back_text">Тогда %1$s будет записано как внесённое.</string>
+    <string name="circle_no_expense">В отчётах это не считается ни расходом, ни доходом.</string>
+    <string name="circle_payment_failed">Не удалось записать платёж.</string>
+    <string name="circle_paid_notice">Платёж записан</string>
+    <string name="circle_got_notice">Получение денег записано</string>
+    <string name="circle_history_paid">Внесено</string>
+    <string name="circle_history_got">Получено</string>
+    <string name="circle_my_payments">Ваши платежи</string>
+    <string name="circle_take_back">Убрать запись</string>
+    <string name="circle_take_back_title">Убрать этот платёж?</string>
+    <string name="circle_take_back_message">Он снова будет считаться открытым.</string>
+    <string name="circle_take_back_wallet">Он снова будет считаться открытым, а баланс кошелька станет таким, как без него.</string>
+    <string name="circle_taken_back">Платёж убран</string>
+
+    <!-- The list of the one who keeps it for all -->
+    <string name="circle_list_title">Кто заплатил</string>
+    <string name="circle_gets">Деньги получает: %1$s</string>
+    <string name="circle_gets_nobody">Эта очередь пока ничья.</string>
+    <string name="circle_hand_over">Отметить как переданные</string>
+    <string name="circle_handed_over">Передано: %1$s</string>
+    <string name="circle_handed_over_notice">Передача записана</string>
+    <string name="circle_has_paid">Отметить оплату</string>
+    <string name="cd_circle_mark_paid">Отметить оплату: %1$s</string>
+    <string name="circle_all_others_paid">Отметить оплату остальных</string>
+    <string name="circle_paid_on">Оплачено: %1$s</string>
+    <string name="circle_not_paid">Ещё не оплачено: %1$s</string>
+    <string name="circle_correct_title">Как оплачено</string>
+    <string name="circle_method_none">Не указано</string>
+    <string name="circle_method_cash">Наличные</string>
+    <string name="circle_method_transfer">Перевод</string>
+    <string name="cd_circle_round_before">Предыдущий круг</string>
+    <string name="cd_circle_round_after">Следующий круг</string>
+    <string name="circle_send_list">Отправить список</string>
+    <string name="circle_me">Я</string>
+    <string name="circle_half_of">%1$s (полдоли)</string>
+
+    <!-- The message of the organiser. It speaks of nobody as "you" or "I", because the whole group reads it -->
+    <string name="circle_message_organiser">Организатор</string>
+    <string name="circle_message_share">Целая доля: %1$s</string>
+    <string name="circle_message_open">Ещё не заплатили:</string>
+    <string name="circle_message_paid">Заплатили:</string>
+    <string name="circle_all_paid">Все заплатили.</string>
+
+    <!-- Turns -->
+    <string name="circle_turns">Очерёдность</string>
+    <string name="circle_my_turns">Ваша очередь</string>
+    <string name="circle_turn_label">Очередь</string>
+    <string name="circle_turn_on">Круг %1$s · %2$s</string>
+    <string name="circle_turn_open">Ещё не определена</string>
+    <string name="circle_change_turn">Изменить очередь</string>
+    <string name="circle_change_title">Новая очередь: %1$s</string>
+    <string name="circle_exchange_with">Обмен с: %1$s</string>
+    <string name="circle_turn_changed">Очередь изменена</string>
+    <string name="circle_move_failed">Не удалось изменить очередь.</string>
+
+    <!-- When a group stops early, and deleting it -->
+    <string name="circle_stop">Группа остановилась</string>
+    <string name="circle_stop_title">Группа остановилась?</string>
+    <string name="circle_stop_message">Приложение больше не будет напоминать о взносах. Незакрытая сумма останется, пока вы не запишете её оплату или не закроете её.</string>
+    <string name="circle_stop_confirm">Остановилась</string>
+    <string name="circle_stopped_notice">Группа остановлена</string>
+    <string name="circle_go_on">Группа продолжается</string>
+    <string name="circle_settle">Платежей больше не будет</string>
+    <string name="circle_settle_back">Внесённые вами %1$s больше не будут считаться деньгами, которые вернутся. Как расход они не записываются.</string>
+    <string name="circle_settle_owed">Полученные вами %1$s больше не будут считаться вашим долгом. Как доход они не записываются.</string>
+    <string name="circle_settle_confirm">Закрыть</string>
+    <string name="circle_settled_notice">Закрыто</string>
+    <string name="circle_unsettle">Снова учитывать</string>
+    <string name="circle_delete">Удалить группу</string>
+    <string name="circle_delete_title">Удалить эту группу?</string>
+    <string name="circle_delete_message">Группа и её платежи будут удалены, а балансы кошельков станут такими, как будто её не было. Завершённую группу можно просто оставить.</string>
+    <string name="circle_delete_failed">Не удалось удалить группу.</string>
+
+    <!-- The form -->
+    <string name="circle_name_label">Название</string>
+    <string name="circle_name_hint">Семья, коллеги</string>
+    <string name="circle_amount_label">Сумма за круг</string>
+    <string name="circle_amount_hint">Взнос за целую долю</string>
+    <string name="circle_amount_locked">Нельзя изменить: уже есть платежи.</string>
+    <string name="circle_wallet_label">Кошелёк для взносов</string>
+    <string name="circle_start_label">День первого круга</string>
+    <string name="circle_past_title">Всё до сегодняшнего дня оплачено</string>
+    <string name="circle_past_text">Прошлые круги считаются оплаченными. Кошельки не изменятся.</string>
+    <string name="circle_rounds_label">Число кругов</string>
+    <string name="circle_rounds_hint">Столько, сколько целых долей</string>
+    <string name="circle_organiser_title">Я веду список для всех</string>
+    <string name="circle_organiser_text">Тогда можно отмечать, кто заплатил и кто получает деньги.</string>
+    <string name="circle_shares">Доли</string>
+    <string name="circle_my_shares">Ваши доли</string>
+    <string name="circle_whole">Целая доля</string>
+    <string name="circle_half">Полдоли</string>
+    <string name="circle_add_person">Добавить человека</string>
+    <string name="circle_add_me">Добавить себя</string>
+    <string name="circle_add_my_share">Ещё одна доля для вас</string>
+    <string name="circle_my_name_label">Ваше имя в списке</string>
+    <string name="cd_circle_remove_share">Убрать долю: %1$s</string>
+    <string name="circle_note_label">Заметка (необязательно)</string>
+    <string name="error_circle_name">Укажите название группы.</string>
+    <string name="error_circle_half">Эту сумму нельзя разделить пополам.</string>
+    <string name="error_circle_rounds">Введите число от %1$s до %2$s.</string>
+    <string name="error_circle_rounds_paid">В круге %1$s уже есть платежи.</string>
+    <string name="error_circle_no_share">Добавьте хотя бы одну долю.</string>
+    <string name="error_circle_unnamed">В списке у кого-то нет имени.</string>
+    <string name="error_circle_too_many">Долей больше, чем кругов.</string>
+    <string name="error_circle_place">На одну очередь приходится больше одной целой доли, или очередь позже последнего круга.</string>
+
+    <!-- Notifications and the bell. %1$s is the name of the group, %2$s an amount -->
+    <string name="notify_circle_pay">%1$s: внести %2$s</string>
+    <string name="notify_circle_got">%1$s: ваша очередь получить %2$s</string>
+    <string name="notify_circle_list">%1$s: ещё не оплачено %2$s</string>
+    <string name="notify_locked_circle">В группе для накоплений подошёл срок</string>
+</resources>

@@ -10,7 +10,7 @@
     <string name="worth_owe">你欠的</string>
     <string name="worth_line_title">变化情况</string>
     <string name="worth_line_description">每月月末全部财产的折线图。表格视图列出具体金额。</string>
-    <string name="worth_explained">包括你的钱包和储蓄目标、你添加的物品（按最近填写的价值）以及别人欠你的钱，减去信用卡欠款、贷款和你借入的钱。未来的利息不计入。应用从不查询价格。</string>
+    <string name="worth_explained">包括你的钱包和储蓄目标、你添加的物品（按最近填写的价值）以及别人欠你的钱和你在储蓄小组中的钱，减去信用卡欠款、贷款和你借入的钱。未来的利息不计入。应用从不查询价格。</string>
     <string name="worth_line_explained">每一项从应用得知它的那天起计入折线。其他货币按今天的汇率计算。</string>
     <string name="worth_no_rate">没有 %1$s 汇率</string>
     <string name="worth_old_value">旧价值，%1$s 填写</string>
@@ -20,7 +20,7 @@
     <string name="worth_kind_belonging">物品</string>
     <string name="worth_kind_lent">借给别人</string>
     <string name="worth_kind_borrowed">向别人借入</string>
-    <string name="worth_kind_circle">互助储蓄</string>
+    <string name="worth_kind_circle">储蓄小组</string>
     <string name="worth_kind_card">信用卡</string>
     <string name="worth_kind_loan">贷款</string>
     <string name="worth_add">添加物品</string>

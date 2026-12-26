@@ -1,8 +1,10 @@
 package com.youssefsolh.personalwallet.domain.worth
 
+import com.youssefsolh.personalwallet.domain.circles.CircleBook
 import com.youssefsolh.personalwallet.domain.model.BelongingKind
 import com.youssefsolh.personalwallet.domain.model.BelongingValue
 import com.youssefsolh.personalwallet.domain.model.BelongingWithValues
+import com.youssefsolh.personalwallet.domain.model.CirclePaymentDirection
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.LoanWithPayments
 import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
@@ -21,6 +23,7 @@ import java.math.BigDecimal
  *   One that the user leaves out of the total stays out here, and the page names it.
  * - Things, with the last value the user has entered.
  * - What is lent and borrowed between people, as far as it is not paid back.
+ * - What the user has in savings groups: paid in and not got back, or got early and still to be paid in.
  * - What is left of loans. Interest that is still to come is not owed yet.
  */
 
@@ -84,6 +87,15 @@ fun PersonDebtWithPayments.toHolding(): Holding {
         changes = listOf(WorthChange(first, debt.amount.signed())) +
             payments.map { WorthChange(maxOf(LocalDays.number(it.date), first), it.amount.negate().signed()) }
     )
+}
+
+fun CircleBook.toHolding(): Holding {
+    val own = mine.mapTo(HashSet()) { it.id }
+    val changes = payments.filter { it.memberId in own }
+        .map { WorthChange(it.day, if (it.direction == CirclePaymentDirection.PAID_IN) it.amount else it.amount.negate()) }
+    // From the day on which the user has given up what was open, it is worth nothing
+    val settled = circle.settledDay?.let { WorthChange(it, givenUp.negate()) }
+    return Holding(circle.id, circle.name, WorthKind.CIRCLE, circle.currency, amount = worth, changes = changes + listOfNotNull(settled))
 }
 
 fun LoanWithPayments.toHolding() = Holding(

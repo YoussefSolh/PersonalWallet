@@ -7,15 +7,21 @@ import com.youssefsolh.personalwallet.domain.loans.LoanPlanner
 import com.youssefsolh.personalwallet.domain.loans.PaymentSplit
 import com.youssefsolh.personalwallet.domain.model.Belonging
 import com.youssefsolh.personalwallet.domain.model.BelongingKind
+import com.youssefsolh.personalwallet.domain.model.CircleMember
+import com.youssefsolh.personalwallet.domain.model.CirclePayment
+import com.youssefsolh.personalwallet.domain.model.CirclePaymentDirection
 import com.youssefsolh.personalwallet.domain.model.Currency
 import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.DefaultCategories
 import com.youssefsolh.personalwallet.domain.model.LoanKind
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
+import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
+import com.youssefsolh.personalwallet.domain.model.SavingsCircle
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
+import com.youssefsolh.personalwallet.domain.util.BackupFormat
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.domain.worth.WorthKind
 import com.youssefsolh.personalwallet.domain.worth.WorthOverview
@@ -92,6 +98,9 @@ class LoansAndWorthTest {
         assertThat(report.categories.map { it.categoryId }).containsExactly(DefaultCategories.LOANS)
         assertThat(app.checkBalances().getOrThrow()).isEmpty()
 
+        // The interest has an ordinary category and belongs to the loan all the same
+        for (entry in app.transactions.getAllTransactions().first()) assertThat(app.deleteTransaction(entry).isFailure).isTrue()
+
         app.loanUseCase.delete(id, time.at("2026-02-02")).getOrThrow()
         assertSame(balance("bank"), "3000")
         assertThat(app.recurring.getAll().first()).isEmpty()
@@ -132,6 +141,43 @@ class LoansAndWorthTest {
         assertSame(worth.total, "3990")
         assertThat(overview.notCounted.map { it.id }).containsExactly("business")
         assertThat(worth.line.map { it.amount.stripTrailingZeros().toPlainString() }).containsExactly("3990", "3990", "3990").inOrder()
+    }
+
+    @Test
+    fun `what is in a savings group is counted until the user gives it up`() = runBlocking<Unit> {
+        val circle = SavingsCircle("c", "Family", "USD", "100".amount(), RecurrenceFrequency.MONTHLY, startDay = day("2026-01-15"), rounds = 4)
+        app.circles.insert(circle, listOf(CircleMember("me", "c", "", isMe = true, place = 2), CircleMember("sam", "c", "Sam", place = 1)))
+        fun payment(id: String, member: String, on: String, amount: String, direction: CirclePaymentDirection = CirclePaymentDirection.PAID_IN) =
+            CirclePayment(id, "c", member, 1, direction, amount.amount(), day(on))
+        app.circles.insertPayments(listOf(payment("1", "me", "2026-01-15", "100"), payment("2", "sam", "2026-01-15", "100")))
+        assertSame(worth("2026-02-10").worth.own.single { it.holding.kind == WorthKind.CIRCLE }.holding.amount, "100")
+        app.circles.insertPayments(listOf(payment("3", "me", "2026-02-15", "400", CirclePaymentDirection.GOT_POT)))
+        // Got early: that much is still to be paid in
+        assertSame(worth("2026-03-10").worth.owe.single().holding.amount, "-300")
+        app.circles.update(circle.copy(closedDay = day("2026-03-01"), settledDay = day("2026-03-12")))
+        with(worth("2026-04-10").worth) {
+            assertThat(owe).isEmpty()
+            assertThat(line.map { it.amount.toInt() }).containsExactly(3100, 2700, 3000, 3000).inOrder()
+        }
+    }
+
+    @Test
+    fun `loans and things come through a backup, and go on there`() = runBlocking<Unit> {
+        val id = loan(isReceived = true)
+        val rule = app.recurring.getAll().first().single()
+        app.answerBill.add(rule.id, 0, time.at("2026-01-31T10:00")).getOrThrow()
+        app.belongingUseCase.create(Belonging("car", "Car", BelongingKind.CAR, "USD"), "5000".amount(), day("2026-01-20"), start).getOrThrow()
+        val total = worth("2026-02-10").worth.total
+        val backup = BackupFormat.encode(app.backups.createBackup().getOrThrow())
+        app.loanUseCase.delete(id, time.at("2026-02-02")).getOrThrow()
+        app.belongingUseCase.delete("car", time.at("2026-02-02")).getOrThrow()
+
+        app.backups.restoreBackup(BackupFormat.decode(backup)).getOrThrow()
+        assertSame(worth("2026-02-10").worth.total, total.toPlainString())
+        val restored = app.recurring.getAll().first().single()
+        app.answerBill.add(restored.id, 1, time.at("2026-02-28T10:00")).getOrThrow()
+        assertSame(app.loans.observeAll().first().single().owed, "673.27")
+        assertThat(app.checkBalances().getOrThrow()).isEmpty()
     }
 
     @Test

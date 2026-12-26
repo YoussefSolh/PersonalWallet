@@ -1,8 +1,12 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.domain.circles.CircleNews
+import com.youssefsolh.personalwallet.domain.circles.book
+import com.youssefsolh.personalwallet.domain.circles.newsOn
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.PersonDebtWithPayments
 import com.youssefsolh.personalwallet.domain.repository.BudgetRepository
+import com.youssefsolh.personalwallet.domain.repository.CircleRepository
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
 import com.youssefsolh.personalwallet.domain.repository.ReminderStore
@@ -55,6 +59,38 @@ class DebtAlerts @Inject constructor(
         val due = LocalDays.number(date)
         val day = listOf(due - daysBefore, due, due + 1).filter { it <= today }.maxOrNull() ?: return null
         return Alert("debt/${item.debt.id}/$day", day, Alert.Subject.Debt(item, unit, date, daysLeft = (due - today).toInt()))
+    }
+}
+
+/** Payments into savings circles, the user's turn, and for an organiser who has not paid, until all of it is done. */
+class CircleAlerts @Inject constructor(
+    private val circleRepository: CircleRepository,
+    private val currencyRepository: CurrencyRepository,
+    private val settings: ReminderStore
+) : AlertSource {
+    override fun observe(now: () -> Long): Flow<List<Alert>> = flow {
+        emitAll(
+            combine(circleRepository.observeAll(), currencyRepository.getAllCurrencies(), settings.settings) { circles, currencies, settings ->
+                val today = LocalDays.number(now())
+                val units = currencies.associate { it.code to it.unit }
+                circles.map { it.book() }.flatMap { book ->
+                    val unit = units[book.circle.currency] ?: MoneyUnit.ofCode(book.circle.currency)
+                    book.newsOn(today, settings.daysBefore).map { alert(Alert.Subject.Circle(book, it, unit, (it.day - today).toInt()), today, settings.daysBefore) }
+                }
+            }
+        )
+    }
+
+    private fun alert(subject: Alert.Subject.Circle, today: Long, daysBefore: Int): Alert {
+        val news = subject.news
+        // As the notifications: a payment is told of in advance, on its day and once more on the next one
+        val days = when (news.kind) {
+            CircleNews.Kind.PAY_IN -> listOf(news.day - daysBefore, news.day, news.day + 1)
+            CircleNews.Kind.GET_POT -> listOf(news.day)
+            CircleNews.Kind.LIST -> listOf(news.day + 1)
+        }
+        val day = days.filter { it <= today }.maxOrNull() ?: today
+        return Alert("circle/${subject.book.circle.id}/${news.kind}/${news.round}/$day", day, subject)
     }
 }
 

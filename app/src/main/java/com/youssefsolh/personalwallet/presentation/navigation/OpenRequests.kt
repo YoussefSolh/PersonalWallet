@@ -5,6 +5,8 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.presentation.alerts.AlertsRoute
 import com.youssefsolh.personalwallet.presentation.alerts.CardsLaterRoute
 import com.youssefsolh.personalwallet.presentation.cards.PayCardRoute
+import com.youssefsolh.personalwallet.presentation.circles.CircleRoute
+import com.youssefsolh.personalwallet.presentation.circles.CirclesRoute
 import com.youssefsolh.personalwallet.presentation.left.LeftRoute
 import com.youssefsolh.personalwallet.presentation.planning.BillRoute
 import com.youssefsolh.personalwallet.presentation.planning.BillsLaterRoute
@@ -35,6 +37,10 @@ enum class OutsideScreen(val route: (id: String?) -> Any?) {
     /** One debt with a person. */
     DEBT({ id -> id?.let { PersonDebtRoute(it) } }),
     DEBTS({ DebtsRoute }),
+
+    /** One savings circle, for a payment that is due, and the list of all. */
+    CIRCLE({ id -> id?.let { CircleRoute(it) } }),
+    CIRCLES({ CirclesRoute }),
 
     /** Where the widgets with what is left until pay day and with the budgets lead. */
     LEFT({ LeftRoute }),

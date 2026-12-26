@@ -18,7 +18,7 @@
     <string name="worth_line_title">How it has changed</string>
     <!-- What a screen reader says about the chart -->
     <string name="worth_line_description">Line chart of everything you own at the end of each month. The table view lists the amounts.</string>
-    <string name="worth_explained">Your wallets and savings goals, the things you have added with the last value you entered, and what others owe you. Less credit cards, loans and money you borrowed. Interest that is still to come is not in it. The app never looks up prices.</string>
+    <string name="worth_explained">Your wallets and savings goals, the things you have added with the last value you entered, and what others owe you or a savings group has of yours. Less credit cards, loans and money you borrowed. Interest that is still to come is not in it. The app never looks up prices.</string>
     <string name="worth_line_explained">Each thing is in the line from the day the app knows of it. Other currencies count at today\'s exchange rates.</string>
     <!-- %1$s: the code of a currency. In place of an amount -->
     <string name="worth_no_rate">No rate for %1$s</string>
@@ -32,7 +32,7 @@
     <string name="worth_kind_belonging">Belonging</string>
     <string name="worth_kind_lent">Lent to someone</string>
     <string name="worth_kind_borrowed">Borrowed from someone</string>
-    <string name="worth_kind_circle">Savings circle</string>
+    <string name="worth_kind_circle">Savings group</string>
     <string name="worth_kind_card">Credit card</string>
     <string name="worth_kind_loan">Loan</string>
     <string name="worth_add">Add something</string>

@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.domain.loans
 
 import com.youssefsolh.personalwallet.domain.model.LoanKind
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
+import com.youssefsolh.personalwallet.domain.util.Limits
 import com.youssefsolh.personalwallet.domain.util.Recurrence
 import java.math.BigDecimal
 import java.math.MathContext
@@ -78,10 +79,10 @@ data class PaymentSplit(val principal: BigDecimal, val interest: BigDecimal) {
  */
 object LoanPlanner {
     /** A hundred years. */
-    const val MOST_PAYMENTS = 1_200
+    const val MOST_PAYMENTS = Limits.LOAN_PAYMENTS
 
     /** Percent a year. More is a slip of the finger, or not a loan that a plan could help with. */
-    val HIGHEST_RATE = BigDecimal(1_000)
+    val HIGHEST_RATE = BigDecimal(Limits.RATE_PER_YEAR)
 
     /** A rate that was worked out can't be more exact than this. */
     private const val RATE_DECIMALS = 4

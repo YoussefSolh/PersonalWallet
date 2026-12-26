@@ -6,6 +6,11 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.youssefsolh.personalwallet.presentation.circles.AddCircleRoute
+import com.youssefsolh.personalwallet.presentation.circles.CircleRoute
+import com.youssefsolh.personalwallet.presentation.circles.CirclesRoute
+import com.youssefsolh.personalwallet.presentation.circles.CirclesSummary
+import com.youssefsolh.personalwallet.presentation.circles.CirclesViewModel
 import com.youssefsolh.personalwallet.presentation.goals.AddGoalRoute
 import com.youssefsolh.personalwallet.presentation.goals.GoalRoute
 import com.youssefsolh.personalwallet.presentation.goals.GoalsRoute
@@ -16,13 +21,20 @@ import com.youssefsolh.personalwallet.presentation.planning.PlanningScreen
 import com.youssefsolh.personalwallet.presentation.worth.LoansPart
 import com.youssefsolh.personalwallet.presentation.worth.WorthLine
 
-/** The Planning tab with the savings goals, the loans and everything the user has. These parts of the app don't know each other. */
+/** The Planning tab with the savings goals, the savings circles, the loans and everything the user has. These parts of the app don't know each other. */
 @Composable
-fun PlanningTab(onOpen: (route: Any) -> Unit, goalsViewModel: GoalsViewModel = hiltViewModel(), loansViewModel: LoansViewModel = hiltViewModel()) {
+fun PlanningTab(
+    onOpen: (route: Any) -> Unit,
+    goalsViewModel: GoalsViewModel = hiltViewModel(),
+    circlesViewModel: CirclesViewModel = hiltViewModel(),
+    loansViewModel: LoansViewModel = hiltViewModel()
+) {
     val goals by goalsViewModel.uiState.collectAsStateWithLifecycle()
+    val circles by circlesViewModel.uiState.collectAsStateWithLifecycle()
     val loans by loansViewModel.uiState.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         goalsViewModel.refresh()
+        circlesViewModel.refresh()
         loansViewModel.refresh()
     }
     PlanningScreen(
@@ -37,6 +49,12 @@ fun PlanningTab(onOpen: (route: Any) -> Unit, goalsViewModel: GoalsViewModel = h
                     onAddGoal = { onOpen(AddGoalRoute) }
                 )
             }
+            CirclesSummary(
+                state = circles,
+                onOpen = { circleId -> onOpen(CircleRoute(circleId)) },
+                onOpenAll = { onOpen(CirclesRoute) },
+                onAdd = { onOpen(AddCircleRoute) }
+            )
         },
         more = {
             LoansPart(loans, onOpen)

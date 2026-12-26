@@ -76,6 +76,7 @@ class ReminderNotifier @Inject constructor(
         if (reminders.isEmpty() || !isAllowed()) return
         val bills = reminders.filterIsInstance<Reminder.Bill>()
         val debts = reminders.filterIsInstance<Reminder.Debt>()
+        val circles = reminders.filterIsInstance<Reminder.Circle>()
         val cards = cardsToShow(reminders.filterIsInstance<Reminder.CardBill>())
         val notifications = ReminderNotifications(context, hasDrawnIcons())
         if (isLocked()) {
@@ -85,6 +86,7 @@ class ReminderNotifier @Inject constructor(
             }
             if (bills.isNotEmpty()) renewShared(ALL_BILLS, bills.map { it.rule.id }) { notifications.lockedBills(it).setSilent(silent.containsAll(bills)) }
             if (debts.isNotEmpty()) renew(ALL_DEBTS, notifications.lockedDebts().setSilent(silent.containsAll(debts)))
+            if (circles.isNotEmpty()) renew(ALL_CIRCLES, notifications.lockedCircles().setSilent(silent.containsAll(circles)))
             return
         }
         val names = loadNames()
@@ -99,6 +101,12 @@ class ReminderNotifier @Inject constructor(
         }
         // From the time when app lock was on
         bills.forEach { dropFromShared(ALL_BILLS) { id -> id == it.rule.id } }
+        for (circle in circles) {
+            val amount = names.money(circle.news.amount, currencies.unitOf(circle.book.circle.currency))
+            val tag = "$CIRCLE${circle.book.circle.id}/${circle.news.kind}"
+            renew(tag, notifications.circle(circle, amount).setSilent(!isFirst || circle in silent))
+            if (ReminderKind.BILLS !in blocked && circle !in silent) isFirst = false
+        }
         for (debt in debts) {
             val amount = names.money(debt.debt.remaining, currencies.unitOf(debt.debt.debt.currency))
             renew(DEBT + debt.debt.debt.id, notifications.debt(debt, amount).setSilent(!isFirst || debt in silent))
@@ -297,6 +305,7 @@ class ReminderNotifier @Inject constructor(
         val bills = about(BILL, ALL_BILLS).ids()
         if (bills.isNotEmpty()) cover(ALL_BILLS, notifications.lockedBills(bills))
         if (about(DEBT, ALL_DEBTS).isNotEmpty()) cover(ALL_DEBTS, notifications.lockedDebts())
+        if (about(CIRCLE, ALL_CIRCLES).isNotEmpty()) cover(ALL_CIRCLES, notifications.lockedCircles())
         val low = about(LOW, ALL_LOW).ids()
         if (low.isNotEmpty()) cover(ALL_LOW, notifications.lockedLowBalance(low))
         if (shown.any { it.tag == ADDED }) cover(ADDED, notifications.lockedAdded())
@@ -358,6 +367,8 @@ class ReminderNotifier @Inject constructor(
         const val ALL_BILLS = "bills"
         const val ALL_DEBTS = "debts"
         const val ALL_CARDS = "cards"
+        const val CIRCLE = "circle:"
+        const val ALL_CIRCLES = "circles"
         const val ADDED = "added"
         const val EVENING = "evening"
         const val TEST = "test"
