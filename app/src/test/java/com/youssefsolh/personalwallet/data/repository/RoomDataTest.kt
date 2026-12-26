@@ -487,6 +487,9 @@ class RoomDataTest {
         fun contents(id: String): Map<String, String?> = db.query("SELECT ${columns.joinToString { it.name }} FROM wallets WHERE id = '$id'")
             .use { row -> row.moveToFirst(); columns.indices.associate { columns[it].name to row.getString(it) } }
         val before = listOf("alive", "just deleted").map(::contents)
+        fun whatStays() = db.query("SELECT currency, createdAt, updatedAt FROM wallets WHERE id = 'everything'")
+            .use { row -> row.moveToFirst(); List(3) { row.getString(it) } }
+        val stays = whatStays()
 
         RoomDataMaintenance(database).clearDeleted(now)
 
@@ -502,6 +505,8 @@ class RoomDataTest {
         }
         for (id in ids) assertWithMessage("Only $id was left").that(contents(id)).isEqualTo(empty)
         assertThat(listOf("alive", "just deleted").map(::contents)).isEqualTo(before)
+        // The export, the reminder to make a backup and the search for the last change need these, and the privacy texts name them
+        assertThat(whatStays()).isEqualTo(stays)
     }
 
     @Test

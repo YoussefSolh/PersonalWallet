@@ -43,9 +43,10 @@ interface WalletDao {
     suspend fun deleteWallet(id: String, userId: String, timestamp: Long = System.currentTimeMillis())
 
     /**
-     * Of every owner: empties what is left of wallets that were deleted before [deletedBefore]. Only
-     * their ids stay, with the currency and the dates, because an import can be undone as long as the
-     * wallets it brought are known. The conditions at the end leave alone what is empty already. A new
+     * Of every owner: empties what is left of wallets that were deleted before [deletedBefore]. Their
+     * ids stay, because an import can be undone as long as the wallets it brought are known. So does the
+     * currency, which the export names for a transfer to them, and the dates: the first one tells since
+     * when the app is used, and the last one what changed when. The conditions at the end leave alone what is empty already. A new
      * column belongs in both lists.
      */
     @Query("""

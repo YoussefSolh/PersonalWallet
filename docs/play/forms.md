@@ -305,7 +305,7 @@ Each line is a sentence in the policy. The code has to keep it. Before a release
 | The request for rates is the same for everyone | `OpenExchangeRateSource`: one fixed address, no name of the phone or its Android version |
 | Google Drive: only the hidden folder, and only the address of the account | One permission, `drive.appdata`. The question about the account asks for the address and nothing else |
 | Replaced data 7 days, what was deleted 30 days, exports one day, five backups in Drive | `KEEP_REPLACED_DATA_DAYS`, `KEEP_DELETED_DAYS`, `KEEP_EXPORTS_MILLIS`, `KEEP_BACKUPS`. The app clears away what is due each time it starts |
-| Of what was deleted, only names stay that a transaction still uses | `deleteForGood` in `CategoryDao` and `DebitCardDao`. `WalletDao.emptyDeleted` empties a wallet; `RoomDataTest` goes by the columns of the table, so a new one can't be forgotten |
+| Of what was deleted, only categories and debit cards that are still used stay, and of a wallet an empty entry with its currency and two dates | `deleteForGood` in `CategoryDao` and `DebitCardDao`. `WalletDao.emptyDeleted` empties a wallet; `RoomDataTest` goes by the columns of the table, so a new one can't be forgotten |
 | Photos of receipts are encrypted on the phone | the files next to the database, not only the database |
 | Exports are not encrypted; backups only with a password | Everything that writes a backup does it through `BackupLock.seal`. The texts on the screens say the same |
 | The app does not store that password | `BackupLockFile` keeps a random key that the password opens, and nothing of the password |

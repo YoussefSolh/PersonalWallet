@@ -28,10 +28,11 @@ What each version means for the people who use the app. The form follows
 - If a sentence names a currency that several countries have, such as dinars or dollars, and it isn't clear which one you
   mean, the app leaves the amount empty and asks.
 - Dialogs, sheets and menus take no tap while another app lies over the place, as the screens do.
-- 30 days after you deleted a wallet, nothing is left of it but an empty entry, also of its limit, its days and its interest.
+- 30 days after you deleted a wallet, only an empty entry is left of it, with its currency and the dates it was made and deleted. Its
+  limit, its days and its interest go too.
 - "Delete all my data" goes on to its end when something can't be deleted, and tells you. It does so too when the app was closed
   meanwhile and does the rest at the next start.
-- The privacy texts say which names stay after 30 days, and which settings "Delete all my data" keeps.
+- The privacy texts say what stays after 30 days, and which settings "Delete all my data" keeps.
 
 ## [0.6.0] - 2026-12-26
 

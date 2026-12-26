@@ -51,10 +51,11 @@ explains what the app does with your data.
   deletes them too.
 - **What you deleted**: a transaction with its photos, a wallet or a category stays in the same
   encrypted database for 30 days. After that it is gone from your device for good the next time
-  the app is opened. What stays is the name of a category, or of a debit card with the month it
-  expires, as long as one of your records uses it, and of a wallet an entry without a name, amounts, dates of bills or any
-  other detail, so that an import can still be undone.
-  Until then you can put a transaction back under "Recently deleted", or delete it for good right
+  the app is opened. A category stays as long as a transaction, a recurring transaction, a budget or a
+  subcategory uses it, and a debit card as long as a transaction or a recurring one does. Of a wallet an empty
+  entry stays, with its currency and the dates it was made and deleted: undoing an import, exports and the reminder to make
+  a backup need them.
+  For those 30 days you can put a transaction back under "Recently deleted", or delete it for good right
   away. A debt is gone at once.
 - **Data replaced by a restore**: when you restore a backup, the records it replaced stay in
   the same encrypted database for 7 days so that you can undo the restore. After that they are
