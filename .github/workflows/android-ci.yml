@@ -88,11 +88,12 @@ jobs:
 
       # Every library adds a little, and nobody notices except people with a slow connection or a full phone
       # 5,500 until 0.5.0. Version 0.6.0 added a set of drawn icons, the manual and the tours in ten languages
+      # 6,000 until 0.7.0. Version 0.8.0 added nine features and their texts in ten languages, and no library
       - name: Check the size of the app
         if: ${{ !cancelled() }}
         run: |
           python3 scripts/app_size.py --self-test
-          python3 scripts/app_size.py app/build/outputs/apk/release/app-release.apk --limit 6000
+          python3 scripts/app_size.py app/build/outputs/apk/release/app-release.apk --limit 6700
 
       - name: Compile instrumented tests
         if: ${{ !cancelled() }}
