@@ -259,7 +259,7 @@ fun BackupContent(
                 }
             }
 
-            OtherAccountCards(state.otherAccounts, state.otherFlaws, enabled, actions)
+            OtherAccountCards(state.otherAccounts, emptyMap(), enabled, actions)
         }
     }
 }

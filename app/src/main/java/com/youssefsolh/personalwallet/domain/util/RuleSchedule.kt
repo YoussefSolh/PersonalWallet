@@ -29,7 +29,7 @@ data class RuleSchedule(
          */
         fun goingOnWith(next: Long, frequency: RecurrenceFrequency, done: Int): RuleSchedule {
             val start = Recurrence.date(next, frequency, -done)
-            return if (start.isStorableDate() && Recurrence.date(start, frequency, done) == next) {
+            return if (Recurrence.date(start, frequency, done) == next) {
                 RuleSchedule(start, frequency, done)
             } else {
                 RuleSchedule(next, frequency, doneBefore = done)

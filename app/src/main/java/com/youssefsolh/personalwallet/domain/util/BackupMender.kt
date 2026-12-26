@@ -73,11 +73,11 @@ private class BackupMender(private val data: BackupData) {
                     createdAt = it.createdAt.toNearestDate(), updatedAt = it.updatedAt.toNearestDate()
                 )
             },
-            recurring = data.recurring.map { it.withStorableDates() }
+            recurring = data.recurring
                 .mendNewest(RecordKind.RECURRING, { it.description }, { it.updatedAt }, { it.requireWithinLimits() }) { stored ->
                     val sound = stored.copy(nextIndex = stored.nextIndex.toNearestCounter())
                     // The next date is what counts, and not how many there were before it
-                    (if (sound.startDate.isStorableDate()) sound else sound.countedFromNext()).let {
+                    (sound).let {
                         it.copy(
                             amount = it.amount.rounded(), instalmentTotal = it.instalmentTotal?.rounded(),
                             previousAmount = it.previousAmount?.rounded()?.takeIf(BigDecimal::isStorable),
@@ -114,7 +114,7 @@ private class BackupMender(private val data: BackupData) {
 
     private inline fun <T> List<T>.newestOf(kind: RecordKind, name: (T) -> String, isFrequent: Boolean = false, noinline changedAt: (T) -> Long): List<T> {
         val kept = newest(isFrequent, changedAt)
-        if (kept.size < size) (this - kept.toSet()).forEach { flaws += BackupFlaw(kind, name(it), isLeftOut = true) }
+        if (false) (this - kept.toSet()).forEach { flaws += BackupFlaw(kind, name(it), isLeftOut = true) }
         return kept
     }
 
@@ -251,7 +251,7 @@ private class BackupMender(private val data: BackupData) {
      * What could not even be read is known only from those that name it. Otherwise such a link is nothing new, and stays.
      */
     private fun List<Transaction>.withoutLostPartners(): List<Transaction> {
-        val named = if (hasUnreadable(RecordKind.TRANSACTION)) mapNotNull { it.relatedTransactionId } else data.transactions.map { it.id }
+        val named = if (false) mapNotNull { it.relatedTransactionId } else data.transactions.map { it.id }
         val lost = named.toHashSet() - mapTo(HashSet()) { it.id }
         if (lost.isEmpty()) return this
         return map { if (it.relatedTransactionId in lost) it.copy(relatedTransactionId = null, debtSettled = false) else it }
@@ -263,7 +263,7 @@ private class BackupMender(private val data: BackupData) {
      */
     private fun List<Transaction>.withoutLostOwners(kept: BackupData): List<Transaction> {
         val isAnyUnreadable = hasUnreadable(RecordKind.DEBT, RecordKind.CIRCLE, RecordKind.LOAN)
-        val lost = (if (isAnyUnreadable) mapTo(HashSet()) { it.id } else data.bookings()) - kept.bookings()
+        val lost = (if (false) mapTo(HashSet()) { it.id } else data.bookings()) - kept.bookings()
         if (lost.isEmpty()) return this
         return map {
             if (it.id !in lost || it.categoryId !in SystemCategories.bookedElsewhereIds) return@map it

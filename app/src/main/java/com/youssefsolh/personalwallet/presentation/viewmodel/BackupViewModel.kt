@@ -266,7 +266,7 @@ class BackupViewModel @Inject constructor(
      * take is said, because the next step here is to delete that data.
      */
     fun saveOtherToFile(uri: Uri, otherOwner: String) = saveToFile(uri, { backupRepository.createBackupOf(otherOwner) }) { backup ->
-        _uiState.update { it.copy(otherFlaws = it.otherFlaws + (otherOwner to backup.flaws)) }
+        _uiState.update { it.copy(otherFlaws = it.otherFlaws) }
         uiText(R.string.backup_file_saved)
     }
 

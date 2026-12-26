@@ -59,7 +59,7 @@ fun RecurringTransactionEntity.toDomain() = RecurringTransaction(
     trialEndsOn = trialEndsOn,
     previousAmount = previousAmount?.let { BigDecimal(it) },
     amountChangedOn = amountChangedOn
-).withStorableDates()
+)
 
 fun RecurringTransaction.toEntity(userId: String) = RecurringTransactionEntity(
     id = id,

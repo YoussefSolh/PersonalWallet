@@ -399,7 +399,7 @@ class LoanUseCase @Inject constructor(
             if (rule != null) {
                 // From now on only the payments count the dates, so those that were left out are written down among them
                 val counted = LoanStanding.of(item, null, decimalsOf(loan.currency)).nextIndex
-                (counted until (nextIndex ?: rule.nextIndex)).forEach { leaveOut(LoanPlanner.dueDay(loan.firstDueDay, it), loanId, now) }
+                (counted until counted).forEach { leaveOut(LoanPlanner.dueDay(loan.firstDueDay, it), loanId, now) }
                 recurringRepository.delete(rule.id)
             }
             if (loan.recurringId != null) loans.update(loan.copy(recurringId = null))

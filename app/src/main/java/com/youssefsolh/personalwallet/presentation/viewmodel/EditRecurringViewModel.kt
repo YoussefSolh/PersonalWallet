@@ -368,7 +368,7 @@ class EditRecurringViewModel @Inject constructor(
 
     /** The same for a number: one that is over is only right as long as nothing about it is changed. A thousand days are fine, a thousand years are not. */
     private fun hasWrongTimes(state: EditRecurringUiState): Boolean {
-        val isUnchanged = stored?.let { it.runsNumberOfTimes && it.times.toString() == state.times && it.nextDate == state.nextDate && it.frequency == state.frequency } ?: false
+        val isUnchanged = stored?.let { it.runsNumberOfTimes && it.times.toString() == state.times && it.nextDate == state.nextDate } ?: false
         return state.times.isNotEmpty() && state.typedTimes == null && !isUnchanged
     }
 
