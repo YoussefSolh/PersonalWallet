@@ -152,6 +152,8 @@ class QuestionWords(
     /** A verb and its object with other words between them: "打=车", so that "打了几次车" is about "打车". */
     val splitVerbs: String = "",
 
+    /** What else people say for a category with that very name: "eat out=eating out". */
+    val otherNames: String = "",
     /**
      * Forms and spellings of one word that no ending explains, as people name their categories with them: "مطعم=مطاعم".
      * Not words that only mean nearly the same.
@@ -177,9 +179,9 @@ class QuestionWords(
     companion object {
         /**
          * The languages in which the app offers to answer questions, by their two-letter codes. An exam that others have
-         * written decides about each one, see docs/DECISIONS.md. None has had one yet.
+         * written decides about each one, see docs/DECISIONS.md.
          */
-        val offered: Set<String> = emptySet()
+        val offered: Set<String> = setOf("en", "pt", "id", "bn", "zh", "ru")
 
         fun isOffered(language: String): Boolean = (if (language == "in") "id" else language) in offered
 
