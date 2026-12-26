@@ -1,0 +1,141 @@
+// The first exam, written by others before they or the rules had seen each other. No language passed. It is practice since then.
+@language id
+@zone Asia/Jakarta
+@now 2027-02-11T08:20
+@week monday
+@currency IDR
+@dates day-first
+@wallet bca IDR BCA
+@wallet mandiri IDR Mandiri
+@wallet cash IDR Tunai
+@wallet gopay IDR GoPay
+@card jenius Kartu Jenius
+@card blue Kartu Biru
+@category food Makan & minum
+@category coffee Kopi
+@category staples Sembako
+@category transport Transportasi
+@category petrol Bensin
+@category utilities Listrik & air
+@category phone Pulsa & internet
+@category rent Sewa kos
+@category health Kesehatan
+@category clothes Pakaian
+@category fun Hiburan
+@category education Pendidikan
+@category charity Sedekah & zakat
+@category care Perawatan diri
+@category gifts Hadiah
+@category +salary Gaji
+@category +bonus Bonus
+@category +sales Jualan online
+@tag Liburan Bali
+@tag Nikahan Rina
+@tag Servis motor
+@person Budi
+@person Mbak Sari
+@person Andi
+@description bakso
+@description gojek
+@description laundry
+
+Bulan ini aku udah habis berapa buat makan? | sum category=food when=2027-02
+pengeluaran kemarin berapa | sum when=2027-02-10
+Berapa total pengeluaran saya bulan lalu? | sum when=2027-01
+beli kopi minggu ini habis berapa ya | sum category=coffee when=2027-02-08..2027-02-14
+Saldo BCA sekarang berapa? | balance wallet=bca
+Hari ini sudah keluar uang berapa? | sum when=2027-02-11
+gojek minggu lalu abis brp? | sum words="gojek" when=2027-02-01..2027-02-07
+Berapa yang saya keluarkan untuk bensin di bulan Januari? | sum category=petrol when=2027-01
+Tahun ini saya sudah bayar sewa kos berapa? | sum category=rent when=2027
+Makan apa yang paling sering aku beli? | none
+bayar listrik bulan desember berapa? | sum category=utilities when=2026-12
+Berapa pemasukan saya bulan ini? | sum income when=2027-02
+Pengeluaran 7 hari terakhir berapa? | sum when=2027-02-05..2027-02-11
+total beli bakso tahun lalu | sum words="bakso" when=2026
+Berapa kali aku beli kopi bulan lalu? | number category=coffee when=2027-01
+Budi masih utang berapa ke aku? | balance person="Budi"
+sembako 30 hari terakhir habis berapa | sum category=staples when=2027-01-13..2027-02-11
+Mohon info, berapa pengeluaran kesehatan saya sejak Oktober? | sum category=health when=2026-10-01..2027-02-11
+Total beli pulsa bulan Januari berapa? | sum category=phone when=2027-01
+kopi 25rb | none
+Liburan Bali total habis berapa sih? | sum tag="Liburan Bali"
+Berapa biaya nikahan Rina semuanya? | sum tag="Nikahan Rina"
+Dari tanggal 1 sampai 15 Januari aku belanja berapa? | sum when=2027-01-01..2027-01-15
+Pengeluaran tanggal 5/1 berapa? | sum when=2027-01-05
+Bulan ini lebih boros dari bulan lalu nggak? | compare when=2027-02 with=2027-01
+Rata-rata pengeluaran per hari bulan Januari berapa? | average per=day when=2027-01
+Hari Sabtu aku habis berapa buat hiburan? | sum category=fun when=2027-02-06
+pengeluaran terbesar bulan lalu apa ya, berapa nilainya? | biggest when=2027-01
+Berapa sisa anggaran makan bulan ini? | budget-left category=food
+berapa gaji yang masuk tahun lalu? | sum income category=salary when=2026
+Pakai GoPay bulan ini udah keluar berapa? | sum wallet=gopay when=2027-02
+Kapan terakhir saya bayar listrik? | none
+Berapa belanja saya pakai Kartu Jenius bulan Januari? | sum card=jenius when=2027-01
+habis berapa buat bayar laundry 3 bulan terakhir | sum words="laundry" when=2026-11-12..2027-02-11
+Tolong hitung sedekah saya selama tahun 2026 | sum category=charity when=2026
+Total uang saya di semua dompet ada berapa? | balance
+beli baju bulan lalu brp totalnya | sum words="baju" when=2027-01
+Berapa pengeluaran pakaian sejak awal tahun? | sum category=clothes when=2027-01-01..2027-02-11
+Aku punya utang berapa sama Mbak Sari? | balance person="Mbak Sari"
+Minggu depan aku bakal keluar uang berapa? | none
+Senin kemarin saya habis berapa? | sum when=2027-02-08
+Uang transportasi bulan November berapa? | sum category=transport when=2026-11
+Berapa pemasukan dari jualan online bulan Januari? | sum income category=sales when=2027-01
+Berapa banyak transaksi saya bulan ini? | number any when=2027-02
+kemarin lusa keluar berapa? | sum when=2027-02-09
+Bayar internet Desember 2026 kena berapa? | sum category=phone when=2026-12
+skincare taun ini udah abis brapa | sum words="skincare" when=2027
+Berapa rata-rata pengeluaran saya per bulan tahun lalu? | average per=month when=2026
+Uang tunai yang kupegang sekarang berapa? | balance wallet=cash
+Pengeluaran saya paling banyak di kategori apa? | none
+Berapa habisnya buat hadiah di bulan Mei? | sum category=gifts when=2026-05
+makan minggu ini dibanding minggu lalu gimana? | compare category=food when=2027-02-08..2027-02-14 with=2027-02-01..2027-02-07
+Selama ini aku sudah keluar berapa buat servis motor? | sum tag="Servis motor"
+Berapa pengeluaran tunai saya minggu lalu? | sum wallet=cash when=2027-02-01..2027-02-07
+grab 2 minggu terakhir berapa | sum words="grab" when=2027-01-29..2027-02-11
+Tanggal 17 Agustus aku belanja berapa? | sum when=2026-08-17
+Berapa biaya pendidikan dari 1 Juli 2026 sampai 31 Desember 2026? | sum category=education when=2026-07-01..2026-12-31
+Pernah beli kopi paling mahal berapa? | biggest category=coffee
+Berapa kali aku naik gojek minggu ini? | number words="gojek" when=2027-02-08..2027-02-14
+makan sama kopi bulan ini berapa? | none
+Bonus tahun 2026 dapat berapa? | sum income category=bonus when=2026
+Jumat kemarin beli bensin berapa rupiah? | sum category=petrol when=2027-02-05
+Sisa budget keseluruhan masih berapa? | budget-left
+berapa uang masuk kemarin | sum income when=2027-02-10
+Pengeluaran makan pakai GoPay bulan Januari berapa? | sum category=food wallet=gopay when=2027-01
+Berapa pengeluaran saya waktu Lebaran? | none
+Biaya dokter gigi tahun lalu berapa ya? | sum words="dokter gigi" when=2026
+Berapa kali gaji masuk ke Mandiri tahun lalu? | number income category=salary wallet=mandiri when=2026
+Pengeluaran Januari lebih besar dari Desember? | compare when=2027-01 with=2026-12
+rata2 sekali beli kopi berapa | average per=entry category=coffee
+Berapa total belanja sembako di Indomaret bulan lalu? | sum category=staples words="indomaret" when=2027-01
+10 hari terakhir habis berapa ya? | sum when=2027-02-02..2027-02-11
+Tampilkan semua pengeluaran makan minggu lalu | none
+Biaya air sama listrik bulan lalu berapa? | sum category=utilities when=2027-01
+Andi sama aku, utang piutangnya tinggal berapa? | balance person="Andi"
+netflix sejak september udah bayar brp? | sum words="netflix" when=2026-09-01..2027-02-11
+Berapa pengeluaran saya tahun 2025? | sum when=2025
+Kamis lalu keluar uang berapa? | sum when=2027-02-04
+Berapa saldo Mandiri saya akhir tahun lalu? | none
+masih boleh keluar berapa buat hiburan bulan ini, sesuai anggaran? | budget-left category=fun
+Pemasukan 6 bulan terakhir berapa? | sum income when=2026-08-12..2027-02-11
+Berapa pengeluaran bulan ini di luar sewa kos? | none
+Rata-rata tiap minggu habis berapa buat bensin? | average per=week category=petrol
+beli bakso sebulan rata-rata berapa duit? | average per=month words="bakso"
+Pemasukan terbesar tahun lalu berapa? | biggest income when=2026
+Bisa tolong cek berapa kali saya belanja pakai Kartu Biru bulan lalu? | number card=blue when=2027-01
+Kurs dolar hari ini berapa? | none
+Berapa yang dihabiskan untuk makan selama liburan Bali? | sum category=food tag="Liburan Bali"
+Di BCA ada berapa transaksi semuanya? | number any wallet=bca
+Bandingkan pengeluaran transportasi tahun 2026 dengan 2025 | compare category=transport when=2026 with=2025
+parkir hari ini berapa | sum words="parkir" when=2027-02-11
+Berapa persen gaji saya habis buat makan? | none
+Potong rambut sepanjang tahun lalu berapa totalnya? | sum words="potong rambut" when=2026
+Berapa transaksi yang nilainya di atas 500 ribu bulan lalu? | none
+Rata-rata pemasukan jualan online saya berapa per bulan? | average per=month income category=sales
+Pengeluaran paling gede minggu lalu berapa? | biggest when=2027-02-01..2027-02-07
+Dodi utang berapa sama saya? | none
+Hari Minggu kemarin beli makan habis berapa? | sum category=food when=2027-02-07
+Berapa perawatan diri saya dari 20 Desember sampai 10 Januari? | sum category=care when=2026-12-20..2027-01-10
+Kenapa pengeluaranku bulan lalu besar banget? | none

@@ -1,0 +1,70 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language zh
+@zone Asia/Shanghai
+@now 2026-06-09T08:15
+@week monday
+@currency CNY
+@wallet wechat CNY 微信
+@wallet alipay CNY 支付宝
+@wallet cmb CNY 招商银行
+@wallet cash CNY 现金
+@wallet hkd HKD 港币
+@card ccb 建行储蓄卡
+@category dining 餐饮
+@category market 买菜
+@category transport 交通
+@category rent 房租
+@category utilities 水电燃气
+@category clothes 衣服和鞋子
+@category medical 医疗
+@category education 教育
+@category fun 娱乐
+@category daily 日用品
+@category pets 宠物
+@category beauty 护肤/美妆
+@category phone 话费和网费
+@category gifts 人情/红包
+@category sport 运动
+@category +salary 工资
+@category +bonus 奖金
+@category +side 兼职
+@tag 云南之行
+@tag 装修
+@tag 搬家
+@person 小李
+@person 王姐
+@person 表弟
+@description 奶茶
+@description 打车
+@description 猫粮
+@description 加油
+昨天一共花了多少钱呀 | sum when=2026-06-08
+奶茶这个月花了我多少 | sum words="奶茶" when=2026-06-01..2026-06-30
+支付宝余额多少 | balance wallet=alipay
+表弟还欠我多少 | balance person="表弟"
+我欠王姐多少钱来着 | balance person="王姐"
+搬家花了多少 | sum tag="搬家"
+打车平均一次多少钱 | average per=entry words="打车"
+五月份买菜花了多少钱 | sum category=market when=2026-05-01..2026-05-31
+上周最贵的一笔是什么 | biggest when=2026-06-01..2026-06-07
+房租今年已经交了多少 | sum category=rent when=2026-01-01..2026-12-31 | sum category=rent when=2026-01-01..2026-06-09
+今年和去年比娱乐花得多还是少 | compare category=fun when=2026-01-01..2026-12-31 with=2025-01-01..2025-12-31
+话费和网费上个月多少 | sum category=phone when=2026-05-01..2026-05-31
+奖金一共拿了多少 | sum income category=bonus
+从4月到现在一共花了多少 | sum when=2026-04-01..2026-06-09
+用微信付了几笔 | number wallet=wechat
+建行储蓄卡这个月刷了多少 | sum card=ccb when=2026-06-01..2026-06-30
+买鞋子花了多少 | sum words="鞋子" | sum category=clothes
+查一下所有的支出明细 | none
+股票涨了多少 | none
+我什么时候交的房租 | none
+小李花了多少钱 | none
+一个月存多少合适 | none
+宠物预算超了吗 | none | budget-left category=pets
+过去30天护肤花了多少 | sum category=beauty when=2026-05-11..2026-06-09
+上周五花了多少 | sum when=2026-06-05
+5月1日到5月7日花了多少 | sum when=2026-05-01..2026-05-07
+今年一共赚了多少钱 | sum income when=2026-01-01..2026-12-31
+港币还有多少 | balance wallet=hkd
+周末花了多少 | none
+医疗去年总共多少 | sum category=medical when=2025-01-01..2025-12-31

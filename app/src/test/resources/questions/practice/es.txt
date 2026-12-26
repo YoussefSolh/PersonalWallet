@@ -142,7 +142,7 @@ pon un presupuesto de 200 para comida | none
 ¿Cuándo pagué el alquiler por última vez? | none
 ¿Cuánto me gasto en cada compra en Mercadona? | average per=entry words="Mercadona"
 ¿Cuánta plata tengo? | balance
-¿Cuánto he pagado de facturas en lo que va de año? | sum category=bills when=2026
+¿Cuánto he pagado de facturas en lo que va de año? | sum category=bills when=2026-01-01..2026-03-18
 
 ¿Pagué el alquiler este mes? | none
 ¿Cuál fue mi compra más barata? | none

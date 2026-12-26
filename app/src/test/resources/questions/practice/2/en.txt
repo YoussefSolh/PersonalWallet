@@ -1,0 +1,73 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language en
+@zone America/Chicago
+@now 2026-11-18T09:10
+@week sunday
+@currency USD
+@dates month-first
+@wallet chk USD Chase checking
+@wallet sav USD Ally savings
+@wallet cash USD Cash
+@card amex Amex Gold
+@category groc Groceries
+@category din Dining out
+@category gas Gas & fuel
+@category rent Rent
+@category util Utilities
+@category car Car insurance
+@category med Medical
+@category sub Subscriptions
+@category pet Pets
+@category kid Daycare
+@category trav Travel
+@category +pay Paycheck
+@category +side Etsy shop
+@tag Denver 2026
+@tag Bathroom remodel
+@person Marcus
+@person Aunt Rosa
+@description Starbucks
+@description Target
+@description Uber
+how much did we blow on dining out last month lol | sum category=din when=2026-10-01..2026-10-31
+total spent at Target since August | sum words="Target" when=2026-08-01..2026-11-18
+what's my average weekly grocery bill | average per=week category=groc
+how many Ubers did I take in October | number words="Uber" when=2026-10-01..2026-10-31
+how much is in my checking account right now | balance wallet=chk
+does Marcus still owe me anything | balance person="Marcus"
+whats left of the gas budget | budget-left category=gas
+did I spend more on groceries in October than in September | compare category=groc when=2026-10-01..2026-10-31 with=2026-09-01..2026-09-30
+how much did the bathroom remodel cost all in | sum tag="Bathroom remodel"
+what was my biggest expense this year | biggest when=2026-01-01..2026-12-31
+how much did I charge to the Amex this month | sum card=amex when=2026-11-01..2026-11-30
+how much money came in last month | sum income when=2026-10-01..2026-10-31
+how much did I make on Etsy this year | sum income category=side when=2026-01-01..2026-12-31
+how much did I spend between June 1st and June 15th | sum when=2026-06-01..2026-06-15
+how much have I spent on the dog this year | sum words="dog" when=2026-01-01..2026-12-31 | none
+um how much for utilities in september | sum category=util when=2026-09-01..2026-09-30
+how much did I spent yesterday | sum when=2026-11-17
+how much did I spend on Monday | sum when=2026-11-16
+coffee spending last 30 days | sum words="coffee" when=2026-10-20..2026-11-18
+Can you tell me what I paid for car insurance in 2025? | sum category=car when=2025-01-01..2025-12-31
+number of transactions this week | number any when=2026-11-15..2026-11-21
+how often did I go to Starbucks last month | number words="Starbucks" when=2026-10-01..2026-10-31
+how much should I be spending on groceries | none
+which category do I spend the most on | none
+will I run out of money | none
+how much did we spend on the Denver trip | sum tag="Denver 2026" | none
+what do I owe Aunt Rosa | balance person="Aunt Rosa"
+how much can I still spend on dining out this month | budget-left category=din
+priciest thing I bought in July | biggest when=2026-07-01..2026-07-31
+how much have I spent on gas since labor day | none
+show me everything I spent at Target | none
+how much do I usually spend on takeout a month | average per=month words="takeout" | none
+What did I spend on 10/31? | sum when=2026-10-31
+how mcuh did i spend on groceries this month | sum category=groc when=2026-11-01..2026-11-30
+compare this month's spending with last month's | compare when=2026-11-01..2026-11-30 with=2026-10-01..2026-10-31
+total income in 2025 | sum income when=2025-01-01..2025-12-31
+how much cash do I have | balance wallet=cash
+how much did I spend on groceries and gas | none
+how much did I spend not counting rent | none
+how much did my sister spend | none
+how much did I actually spend on subscriptions in the past 3 months | sum category=sub when=2026-08-19..2026-11-18
+how much have I paid the daycare so far this year | sum category=kid when=2026-01-01..2026-11-18

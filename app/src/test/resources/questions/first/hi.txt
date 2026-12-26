@@ -1,0 +1,142 @@
+// The first exam, written by others before they or the rules had seen each other. No language passed. It is practice since then.
+@language hi
+@zone Asia/Kolkata
+@now 2026-08-19T20:40
+@week monday
+@currency INR
+@dates day-first
+@wallet cash INR कैश
+@wallet sbi INR SBI बैंक
+@wallet hdfc INR HDFC
+@wallet paytm INR Paytm
+@card rupay RuPay कार्ड
+@category grocery राशन और किराना
+@category food बाहर खाना
+@category petrol पेट्रोल
+@category rent मकान किराया
+@category power बिजली और पानी
+@category mobile मोबाइल रिचार्ज
+@category health दवाई और डॉक्टर
+@category school बच्चों की पढ़ाई
+@category clothes कपड़े
+@category fun मनोरंजन
+@category ride ऑटो और मेट्रो
+@category gift गिफ्ट
+@category maid कामवाली
+@category salon सैलून
+@category emi EMI
+@category puja पूजा और दान
+@category +salary सैलरी
+@category +tuition ट्यूशन
+@tag गोवा ट्रिप
+@tag दीदी की शादी
+@tag घर की मरम्मत
+@person राहुल
+@person सुनीता भाभी
+@person शर्मा जी
+@person अमित
+@description स्विगी
+@description चाय
+@description दूध
+@description जिम
+
+राशन का बजट कितना बचा है | budget-left category=grocery
+SBI में कितने पैसे हैं? | balance wallet=sbi
+मेरी सैलरी का कितने प्रतिशत किराए में जाता है | none
+गोवा ट्रिप में बाहर खाने पर कितना लगा था | sum category=food tag="गोवा ट्रिप"
+राहुल पर इस साल कितना खर्च हुआ? | sum words="राहुल" when=2026
+फरवरी में पिज़्ज़ा पर कितना खर्च किया | sum words="पिज़्ज़ा" when=2026-02
+घर की मरम्मत पर जून में कितना पैसा लगा था | sum tag="घर की मरम्मत" when=2026-06
+आज सोने का भाव क्या है | none
+2025 में हर महीने औसतन कितनी कमाई हुई? | average per=month income when=2025
+आज कितना खर्च किया मैंने | sum when=2026-08-19
+Paytm से इस हफ्ते कितना खर्च किया | sum wallet=paytm when=2026-08-17..2026-08-23
+इस महीने राशन पर कितना खर्च हुआ? | sum category=grocery when=2026-08
+सब्ज़ी पे इस हफ्ते कितना गया? | sum words="सब्ज़ी" when=2026-08-17..2026-08-23
+सैलून में कितने पैसे गए इस साल | sum category=salon when=2026
+RuPay कार्ड से जुलाई में कितने की खरीदारी की? | sum card=rupay when=2026-07
+मई 2025 में मकान किराया कितना दिया था | sum category=rent when=2025-05
+पेटीएम में कितना बैलेंस बचा है | balance wallet=paytm
+इस महीने कितने ट्रांजैक्शन हुए | number any when=2026-08
+अमित के साथ मेरा कितना लेना-देना बाकी है? | balance person="अमित"
+पिछले 10 दिनों में रोज़ औसतन कितना खर्च हुआ | average per=day when=2026-08-10..2026-08-19
+मंगलवार को कितना खर्च हुआ था | sum when=2026-08-18
+कल कितने पैसे खर्च हुए थे? | sum when=2026-08-18
+5/8 को कितने रुपए खर्च किए | sum when=2026-08-05
+इस साल सैलरी कितनी आई | sum income category=salary when=2026
+१५ अगस्त को कितना खर्च किया था? | sum when=2026-08-15
+पिछले शुक्रवार को किराने में कितना लगा था? | sum category=grocery when=2026-08-14
+पिछले साल टोटल कितना खर्च हुआ? | sum when=2025
+शर्मा जी का कितना हिसाब बाकी है? | balance person="शर्मा जी"
+स्विगी पर इस महीने कितना ख़र्च हुआ? | sum words="स्विगी" when=2026-08
+पिछले महीने के आख़िर में SBI में कितना बैलेंस था? | none
+HDFC में इस महीने कितना पैसा आया? | sum income wallet=hdfc when=2026-08
+अमेज़न से इस साल कितनी बार सामान मँगवाया? | number words="अमेज़न" when=2026
+इस साल राशन पर महीने का औसत खर्च कितना रहा | average per=month category=grocery when=2026
+उबर पर पिछले 30 दिनों में कितना खर्च हुआ? | sum words="उबर" when=2026-07-21..2026-08-19
+राशन और पेट्रोल पर मिलाकर इस महीने कितना खर्च हुआ | none
+इस साल मैंने कितनी बचत की? | none
+सैलरी कितनी आई थी पिछ्ले महीने | sum income category=salary when=2026-07
+पिछले वीकेंड पर कितने पैसे उड़ाए | none
+एक बार में औसतन कितने का पेट्रोल भरवाती हूँ? | average per=entry category=petrol
+कैश कितना है मेरे पास | balance wallet=cash
+दीदी की शादी में अब तक कितना खर्च हो गया | sum tag="दीदी की शादी"
+अगले महीने कितना खर्च होगा? | none
+इस महीने बाहर खाने के बजट में कितना बाकी है? | budget-left category=food
+पिछले 6 महीने में डॉक्टर पर कितना खर्च आया | sum category=health when=2026-02-20..2026-08-19
+सुनीता भाभी को कितना देना बाकी है मुझे | balance person="सुनीता भाभी"
+1 जुलाई से 10 जुलाई तक किराने पर कितना खर्च हुआ | sum category=grocery when=2026-07-01..2026-07-10
+बाहर खाने पर इस महीने पिछले महीने से कम खर्च किया या ज्यादा? | compare category=food when=2026-08 with=2026-07
+पिछले महीने पेट्रोल पे कितना गया | sum category=petrol when=2026-07
+एक हफ्ते में औसतन कितना खर्च करती हूँ मैं | average per=week
+चाय 20 रुपये | none
+पिछले महीने कितनी बार पेट्रोल भरवाया? | number category=petrol when=2026-07
+पिछले हफ्ते के मुकाबले इस हफ्ते कितना खर्च हुआ है | compare when=2026-08-17..2026-08-23 with=2026-08-10..2026-08-16
+इस साल एक बार में कपड़ों पर सबसे ज़्यादा कितना खर्च किया | biggest category=clothes when=2026
+कैश में कितना खर्च हुआ पिछले महीने? | sum wallet=cash when=2026-07
+इस महीने 500 रुपये से ऊपर के कितने खर्चे हुए? | none
+ट्यूशन से अप्रैल में कितने पैसे आए थे | sum income category=tuition when=2026-04
+इस महीने पिछले महीने से ज़्यादा खर्च हुआ क्या? | compare when=2026-08 with=2026-07
+साल की शुरुआत से अब तक कितनी आमदनी हुई है? | sum income when=2026-01-01..2026-08-19
+1 अगस्त से आज तक कितना खर्च हो गया? | sum when=2026-08-01..2026-08-19
+अब तक का मेरा सबसे बड़ा खर्च कितने का है? | biggest
+इस महीने का सबसे बड़ा खर्च कितने का था? | biggest when=2026-08
+25 दिसंबर को कितना खर्च हुआ था? | sum when=2025-12-25
+इस महीने के कुल बजट में से अभी कितना और खर्च कर सकती हूँ? | budget-left
+पिछले महीने कुल कितनी कमाई हुई? | sum income when=2026-07
+बेटा ज़रा देख के बताना HDFC खाते में अभी कितना पैसा पड़ा है | balance wallet=hdfc
+दूध पर पिछले महीने कितने गए | sum words="दूध" when=2026-07
+आखिरी बार पेट्रोल कब भरवाया था? | none
+जून और जुलाई का पेट्रोल खर्च compare करो | compare category=petrol when=2026-07 with=2026-06
+चाय पर रोज़ का औसत खर्च कितना है | average per=day words="चाय"
+पिछले हफ्ते बाहर खाने में कितना उड़ा दिया | sum category=food when=2026-08-10..2026-08-16
+दिवाली पर कितना खर्च हुआ था | none
+कल बारिश होगी क्या | none
+इस हफ्ते के सारे खर्चे दिखाओ | none
+पेट्रोल के बजट में कितना बचा | budget-left category=petrol
+मेरे सारे खातों को मिलाकर कितना बैलेंस है? | balance
+जनवरी से अब तक EMI में कितना दे चुकी हूँ | sum category=emi when=2026-01-01..2026-08-19
+नवंबर में गिफ्ट पर कितने पैसे खर्च किए थे | sum category=gift when=2025-11
+मकान किराया छोड़कर पिछले महीने कितना खर्च हुआ? | none
+मोबाइल रिचार्ज पर औसतन कितना खर्च करती हूँ? | average per=month category=mobile
+अप्रैल से जून तक मनोरंजन पर कितना खर्च हुआ | sum category=fun when=2026-04-01..2026-06-30
+इस महीने सबसे ज़्यादा खर्च किस चीज़ पर हुआ? | none
+राहुल से मुझे कितने पैसे लेने हैं? | balance person="राहुल"
+मार्च में बच्चों की पढ़ाई पर कितना लगा? | sum category=school when=2026-03
+पूजा और दान पर इस साल कितना खर्च हुआ | sum category=puja when=2026
+कामवाली को पिछले साल कुल कितना दिया | sum category=maid when=2025
+पिछले 7 दिन में कितना खरचा हुआ | sum when=2026-08-13..2026-08-19
+परसों मैंने कुल कितना खर्च किया था? | sum when=2026-08-17
+मेरे पास कुल कितना पैसा है अभी | balance
+2025 और 2026 की सैलरी की तुलना करके बताओ | compare income category=salary when=2026 with=2025
+ज़रा बताइए, इस साल दवाइयों पर कुल कितना खर्च हो चुका है | sum category=health when=2026
+कल मेट्रो में कितना लगा था? | sum category=ride when=2026-08-18
+जिम पर इस साल कितना खर्च किया | sum words="जिम" when=2026
+पिछले 3 महीनों में ऑटो पर कितने रुपये लगे? | sum category=ride when=2026-05-20..2026-08-19
+SBI में इस महीने कितने लेन-देन हुए | number any wallet=sbi when=2026-08
+कपड़ों पर दिसंबर में कितना खर्च किया था | sum category=clothes when=2025-12
+जुलाई में बिजली का कितना खर्चा आया? | sum category=power when=2026-07
+पिछले महीने की सबसे बड़ी आमदनी कितने की थी | biggest income when=2026-07
+2024 में बिजली पे कितना खर्च हुआ? | sum category=power when=2024
+गोवा ट्रिप पर टोटल कितना लगा? | sum tag="गोवा ट्रिप"
+हर महीने औसतन कितना खर्च होता है? | average per=month

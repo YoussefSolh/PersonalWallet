@@ -1,0 +1,71 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language pt
+@zone America/Sao_Paulo
+@now 2026-08-20T19:40
+@week sunday
+@currency BRL
+@dates day-first
+@wallet itau BRL Itaú
+@wallet nubank BRL Nubank
+@wallet cash BRL Dinheiro
+@wallet dollar USD Conta em dólar
+@card caixa Cartão Caixa
+@category groceries Mercado
+@category restaurants Restaurantes & delivery
+@category transport Transporte
+@category fuel Combustível
+@category rent Aluguel
+@category utilities Luz & água
+@category internet Internet & celular
+@category health Saúde
+@category pharmacy Farmácia
+@category education Educação
+@category clothes Roupas & calçados
+@category leisure Lazer
+@category travel Viagens
+@category pets Pets
+@category gifts Presentes
+@category subscriptions Assinaturas
+@category +salary Salário
+@category +freelance Freelas
+@category +refunds Reembolsos
+@tag Praia Floripa
+@tag Reforma cozinha
+@tag Aniversário Bia
+@person Rafael
+@person Dona Célia
+@person Juliana
+@description padaria
+@description uber
+@description corte de cabelo
+@description ração
+quanto saiu da minha conta do Itaú esse mês | sum wallet=itau when=2026-08-01..2026-08-31
+quanto deu a farmácia mês passado | sum category=pharmacy when=2026-07-01..2026-07-31
+quanto já foi na reforma da cozinha | sum tag="Reforma cozinha"
+tô devendo quanto pro Rafael | balance person="Rafael"
+Dona Célia me deve quanto | balance person="Dona Célia"
+quanto tenho guardado no Nubank | balance wallet=nubank
+em julho gastei quanto de uber | sum words="uber" when=2026-07-01..2026-07-31
+quantas vezes cortei o cabelo esse ano | number words="cabelo" when=2026-01-01..2026-12-31 | number words="corte de cabelo" when=2026-01-01..2026-12-31
+meu maior gasto da semana | biggest when=2026-08-16..2026-08-22
+quanto gastei nos últimos 15 dias | sum when=2026-08-06..2026-08-20
+ainda tenho quanto pra gastar em lazer | budget-left category=leisure
+quanto recebi de freela em julho | sum income category=freelance when=2026-07-01..2026-07-31
+quanto pago de aluguel por ano | average per=year category=rent
+gastos com presentes em dezembro | sum category=gifts when=2025-12-01..2025-12-31
+gastei menos com combustível em julho do que em junho? | compare category=fuel when=2026-07-01..2026-07-31 with=2026-06-01..2026-06-30
+quanto gastei no Cartão Caixa segunda-feira | sum card=caixa when=2026-08-17
+listar compras de ontem | none
+quanto está o dólar hoje | none
+quanto a Juliana gastou em roupa | none
+quanto dá pra economizar | none
+quanto vou receber | none
+quanto gastei desde o dia 10 | sum when=2026-08-10..2026-08-20
+quanto custou o aniversário da Bia | sum tag="Aniversário Bia"
+média de gastos por dia em julho | average per=day when=2026-07-01..2026-07-31
+quanto gastei com ração pro cachorro | sum words="ração" | none | sum words="ração pro cachorro"
+quantas compras fiz no mercado em julho | number category=groceries when=2026-07-01..2026-07-31
+quanto foi minhas assinaturas esse mes | sum category=subscriptions when=2026-08-01..2026-08-31
+quanto gastei na praia de Floripa | sum tag="Praia Floripa"
+quanto recebi e quanto gastei | none
+quanto gasteii ontem | sum when=2026-08-19

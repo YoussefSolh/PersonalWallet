@@ -1,0 +1,69 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language pt
+@zone America/Sao_Paulo
+@now 2026-06-24T18:30
+@week sunday
+@currency BRL
+@dates day-first
+@wallet nu BRL Nubank
+@wallet itau BRL Conta Itaú
+@wallet din BRL Dinheiro
+@card xp Cartão XP
+@category merc Supermercado
+@category rest Restaurante e bar
+@category alu Aluguel
+@category casa Contas da casa
+@category uber Transporte
+@category sau Saúde
+@category esc Escola
+@category roupa Roupa
+@category pet Cachorro
+@category laz Lazer
+@category +sal Salário
+@category +free Freela
+@tag Viagem Bahia
+@tag Reforma do banheiro
+@person Rafa
+@person Dona Lúcia
+@description iFood
+@description academia
+@description padaria
+quanto torrei no iFood esse mês | sum words="iFood" when=2026-06-01..2026-06-30
+quanto foi de mercado semana passada | sum category=merc when=2026-06-14..2026-06-20
+quanto tem na conta do Itaú | balance wallet=itau
+o Rafa ainda me deve? | balance person="Rafa"
+quanto eu devo pra Dona Lúcia | balance person="Dona Lúcia"
+a viagem pra Bahia saiu por quanto | sum tag="Viagem Bahia"
+qual meu gasto médio por mês com cachorro | average per=month category=pet
+quantas vezes fui na padaria em maio | number words="padaria" when=2026-05-01..2026-05-31
+qual foi a compra mais cara do mês passado | biggest when=2026-05-01..2026-05-31
+gastei mais em lazer esse mês ou no mês passado | compare category=laz when=2026-06-01..2026-06-30 with=2026-05-01..2026-05-31
+quanto ainda posso gastar com roupa | budget-left category=roupa
+quanto entrou de freela esse ano | sum income category=free when=2026-01-01..2026-12-31
+quanto recebi em maio | sum income when=2026-05-01..2026-05-31
+quanto gastei entre 5 e 20 de maio | sum when=2026-05-05..2026-05-20
+quanto passei no cartão XP ontem | sum card=xp when=2026-06-23
+gastos com escola de janeiro a março | sum category=esc when=2026-01-01..2026-03-31
+quanto paguei de academia desde fevereiro | sum words="academia" when=2026-02-01..2026-06-24
+me mostra o que gastei ontem | none
+quanto vou gastar mês que vem | none
+quanto a Dona Lúcia gastou | none
+em que eu gasto mais | none
+quanto gastei com o Rafa | sum words="Rafa"
+quanto sobrou do orçamento do lazer | budget-left category=laz
+quanto gastei sábado | sum when=2026-06-20
+total de gastos em 2025 | sum when=2025-01-01..2025-12-31
+então, quanto deu a reforma do banheiro? | sum tag="Reforma do banheiro"
+quanto gastei com saude nos ultimos 6 meses | sum category=sau when=2025-12-25..2026-06-24
+quantos gastos eu tive hoje | number when=2026-06-24
+quanto gasto por semana no mercado em média | average per=week category=merc
+quanto eu tenho em dinheiro vivo | balance wallet=din
+quanto dinheiro eu tenho no total | balance
+quanto custa um uber até o aeroporto | none
+quanto economizei esse ano | none
+quanto gastei fora aluguel | none
+quato gastei com transporte ontem | sum category=uber when=2026-06-23
+quanto já paguei de aluguel esse ano até agora | sum category=alu when=2026-01-01..2026-06-24
+quanto gastei no primeiro semestre | none
+quanto foi embora com besteira | sum words="besteira" | none
+quanto gastamos com restaurante e lazer | none

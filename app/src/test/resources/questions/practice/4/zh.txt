@@ -1,0 +1,54 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language zh
+@zone Asia/Shanghai
+@now 2026-06-09T08:15
+@week monday
+@currency CNY
+@wallet wechat CNY 微信
+@wallet alipay CNY 支付宝
+@wallet cmb CNY 招商银行
+@wallet cash CNY 现金
+@wallet hkd HKD 港币
+@card ccb 建行储蓄卡
+@category dining 餐饮
+@category market 买菜
+@category transport 交通
+@category rent 房租
+@category utilities 水电燃气
+@category clothes 衣服和鞋子
+@category medical 医疗
+@category education 教育
+@category fun 娱乐
+@category daily 日用品
+@category pets 宠物
+@category beauty 护肤/美妆
+@category phone 话费和网费
+@category gifts 人情/红包
+@category sport 运动
+@category +salary 工资
+@category +bonus 奖金
+@category +side 兼职
+@tag 云南之行
+@tag 装修
+@tag 搬家
+@person 小李
+@person 王姐
+@person 表弟
+@description 奶茶
+@description 打车
+@description 猫粮
+@description 加油
+周末一般花多少 | none
+我借给小李多少钱 | none
+哪个月花得最多 | none
+转到支付宝多少 | none
+超过100元的支出有几笔 | none
+房租占工资的百分之几 | none
+谁欠我钱 | none
+早上花了多少 | none
+明天要花多少 | none
+小李工资多少 | none
+餐饮和交通一共多少 | none
+房租涨了多少 | none
+还有几天发工资 | none
+今年比去年多存了多少 | none

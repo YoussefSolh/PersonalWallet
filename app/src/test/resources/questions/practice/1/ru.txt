@@ -1,0 +1,65 @@
+// Practice, not an exam: written by the author of the rules before the rules had seen it. See questions/FORM.txt for how this is written.
+@language ru
+@zone Asia/Novosibirsk
+@now 2026-10-15T18:00
+@week monday
+@currency RUB
+@dates day-first
+@wallet tb RUB Т-Банк
+@wallet nal RUB Наличка
+@wallet kop RUB Копилка
+@card mir Карта Мир
+@category prod Продукты
+@category kafe Кафе и доставка
+@category avto Машина и бензин
+@category kom Коммуналка
+@category deti Дети и кружки
+@category zdor Аптека и врачи
+@category odez Одежда и обувь
+@category otd Развлечения
+@category rem Ремонт
+@category kot Кот
+@category +zp Зарплата
+@category +podr Подработка
+@tag Отпуск Алтай
+@tag Свадьба Кати
+@person Катя
+@person Дядя Витя
+@description Озон
+@description маникюр
+@description маршрутка
+так, сколько я уже потратила на кафе в этом месяце | sum category=kafe when=2026-10
+скок ушло на бензин на той неделе | none | sum category=avto when=2026-10-05..2026-10-11
+сколько заплатили за коммуналку в сентябре | sum category=kom when=2026-09
+отпуск алтай во сколько нам вышел | sum tag="Отпуск Алтай"
+сколько спустила на озоне в прошлом месяце, ужас | none | sum words="Озон" when=2026-09
+с 1 по 20 августа сколько потратил | sum when=2026-08-01..2026-08-20
+на кота за этот год сколько ушло | sum category=kot when=2026
+сколка я потратил вчера | sum when=2026-10-14
+сколько списали с карты мир вчера | sum card=mir when=2026-10-14
+сколько ушло из копилки в сентябре | sum wallet=kop when=2026-09
+а на ремонт в прошлом году? | sum category=rem when=2025
+сколько пришло зарплаты за последние 3 месяца | sum income category=zp when=2026-07-16..2026-10-15
+заработал на подработке в этом году сколько | sum income category=podr when=2026
+сколько раз была на маникюре в этом году | number words="маникюр" when=2026
+сколько покупок было вчера | number when=2026-10-14
+сколько операций по карте мир за сентябрь | number any card=mir when=2026-09
+сколько в среднем уходит на продукты за неделю | average per=week category=prod
+средняя трата на аптеку в месяц | average per=month category=zdor
+сколько обычно трачу за один заказ на озоне | average per=entry words="Озон"
+самая дорогая покупка одежды | biggest category=odez
+на что я больше всего потратил за раз в этом году | none | biggest when=2026
+сколько лежит в копилке | balance wallet=kop
+сколько налички у меня осталось | balance wallet=nal
+дядя витя мне ещё должен? | balance person="Дядя Витя"
+сколько я кате должна | balance person="Катя"
+сколько ещё можно потратить на развлечения, чтобы уложиться в бюджет | budget-left category=otd
+остались ли деньги в бюджете на одежду | budget-left category=odez
+на бензин ушло больше, чем в прошлом месяце? | compare category=avto when=2026-10 with=2026-09
+сравни август и сентябрь по продуктам | compare category=prod when=2026-09 with=2026-08
+покажи все покупки на озоне | none
+выведи список трат за вчера | none
+сколько катя потратила на свадьбу | none
+сколько сейчас стоит бензин | none
+что я купил в понедельник | none
+сколько мне откладывать каждый месяц | none
