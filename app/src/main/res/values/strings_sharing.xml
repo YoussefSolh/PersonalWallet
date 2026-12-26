@@ -60,5 +60,12 @@
     <string name="share_give_up_borrowed_message">The %2$s you still owe to %1$s is taken off your expense, because you don\'t pay it. What you have paid back stays.</string>
     <string name="share_give_up_borrowed">Take off</string>
     <string name="share_given_up">Expense changed</string>
+    <!-- Below the question before something is deleted: two debts that were settled up together -->
+    <string name="share_set_off_linked">What was set off against another debt is open again there.</string>
+    <string name="share_set_off_unknown">A payment without a wallet may have been set off against another debt. That debt stays paid, so please check it afterwards.</string>
+    <!-- After an import. %1$s is the choice with the text of debt_no_wallet -->
+    <string name="share_import_debts">Debts are not in this file. If something is still open from expenses you split with friends, add it in Debts with “%1$s”.</string>
+    <!-- A column of the exported payments. Both halves of what was set off have the same code -->
+    <string name="export_column_set_off">Set off (code)</string>
     <string name="share_wallet_delete">What friends still owe you from split expenses stays in Debts.</string>
 </resources>

@@ -314,6 +314,7 @@ class ExportTables(private val data: ExportData, private val choice: ExportChoic
         column(ExportColumn.CURRENCY) { (debt, _) -> textCell(debt.debt.currency) }
         column(ExportColumn.DESCRIPTION) { (debt, _) -> textCell(debt.debt.description) }
         column(ExportColumn.WALLET) { (_, payment) -> textCell(walletOf(payment.transactionId)?.let(walletNames::of).orEmpty()) }
+        if (debts.any { debt -> debt.payments.any { it.setOffId != null } }) column(ExportColumn.SET_OFF) { (_, payment) -> textCell(payment.setOffId.orEmpty()) }
     }
 
     // Savings circles, loans and belongings

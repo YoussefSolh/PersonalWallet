@@ -57,6 +57,7 @@ import com.youssefsolh.personalwallet.domain.model.userDescription
 import com.youssefsolh.personalwallet.domain.usecase.DeletedTransaction
 import com.youssefsolh.personalwallet.domain.usecase.belongsElsewhere
 import com.youssefsolh.personalwallet.presentation.tags.TagsFact
+import com.youssefsolh.personalwallet.presentation.people.withSetOffs
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
 import com.youssefsolh.personalwallet.presentation.ui.common.ErrorState
@@ -148,7 +149,7 @@ fun TransactionDetailsHost(
     if (actions.state.asksAbout != null) {
         ConfirmDialog(
             title = stringResource(R.string.share_delete_title),
-            message = stringResource(R.string.share_delete_message),
+            message = withSetOffs(stringResource(R.string.share_delete_message), actions.state.paidBack),
             confirmLabel = stringResource(R.string.action_delete),
             destructive = true,
             onConfirm = { actions.onAnswer(true) },

@@ -15,7 +15,7 @@ class OwnTablesTest {
     /** Unit tests run in the folder of the app module. */
     private val languages: Map<String, Map<String, String>> =
         File("src/main/res").listFiles { file -> File(file, "strings_export.xml").exists() }.orEmpty().associate { folder ->
-            folder.name to listOf("strings.xml", "strings_export.xml", "strings_split.xml", "strings_photos.xml", "strings_tags.xml").flatMap { name ->
+            folder.name to listOf("strings.xml", "strings_export.xml", "strings_split.xml", "strings_photos.xml", "strings_tags.xml", "strings_export_records.xml").flatMap { name ->
                 Regex("<string name=\"(\\w+)\">(.*?)</string>").findAll(File(folder, name).readText())
                     .map { it.groupValues[1] to it.groupValues[2].replace("\\'", "'") }
             }.toMap()
@@ -26,7 +26,8 @@ class OwnTablesTest {
         "amount" to ImportField.AMOUNT, "currency" to ImportField.CURRENCY, "category" to ImportField.CATEGORY,
         "subcategory" to ImportField.SUBCATEGORY, "description" to ImportField.DESCRIPTION, "other_wallet" to ImportField.OTHER_WALLET,
         "other_amount" to ImportField.OTHER_AMOUNT, "other_currency" to ImportField.OTHER_CURRENCY, "in_default" to null,
-        "default_currency" to null, "part_note" to ImportField.PART_NOTE, "tags" to ImportField.TAGS, "id" to ImportField.ENTRY_ID
+        "default_currency" to null, "part_note" to ImportField.PART_NOTE, "tags" to ImportField.TAGS, "id" to ImportField.ENTRY_ID,
+        "paid_for_all" to ImportField.PAID_FOR_ALL
     )
     private val inShortTable = setOf("date", "type", "wallet", "amount", "currency", "category", "subcategory", "description", "tags")
 
@@ -119,13 +120,25 @@ class OwnTablesTest {
         assertThat(content.unreadableCount).isEqualTo(0)
     }
 
-    /** An expense that somebody else has paid is in no wallet. The file says nothing about that, so the user has to decide. */
     @Test
-    fun `a row without a wallet is read and not refused`() {
-        val content = read(CsvTable.read("$header\n2026-03-01,10:00:00,Expense,,-15.00,EUR,Food,,Dinner,,,"))
-        val entry = content.entries.single()
-        assertThat(entry.wallet).isEqualTo(FileWallet("", "EUR"))
-        assertThat(entry.amount).isEqualTo(BigDecimal("15.00"))
+    fun `an expense without a wallet was paid by somebody else`() {
+        val content = read(
+            CsvTable.read(
+                """
+                $header,Transaction code,Paid for everyone
+                2026-03-01,10:00:00,Expense,,-10.00,EUR,Food,,Dinner,,,,a,60.00
+                2026-03-01,10:00:00,Expense,,-5.00,EUR,Drinks,,Dinner,,,,a,
+                2026-03-02,10:00:00,Expense,Cash,-15.00,EUR,Food,,Lunch,,,,b,30.00
+                """.trimIndent()
+            )
+        )
+        val (dinner, lunch) = content.entries
+        assertThat(dinner.isPaidByOthers).isTrue()
+        assertThat(dinner.amount).isEqualTo(BigDecimal("15.00"))
+        assertThat(dinner.sharedTotal).isEqualTo(BigDecimal("60.00"))
+        assertThat(dinner.wallet.currency).isEqualTo("EUR")
+        assertThat(lunch.isPaidByOthers).isFalse()
+        assertThat(lunch.amount).isEqualTo(BigDecimal("15.00"))
     }
 
     @Test

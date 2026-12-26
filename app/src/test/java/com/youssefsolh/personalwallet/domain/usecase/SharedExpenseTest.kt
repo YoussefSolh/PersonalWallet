@@ -1,5 +1,10 @@
 package com.youssefsolh.personalwallet.domain.usecase
 
+import com.youssefsolh.personalwallet.testutil.RoomWallet.Companion.transfer
+import com.youssefsolh.personalwallet.domain.util.PaymentPlanner
+import com.youssefsolh.personalwallet.domain.model.PersonDebt
+import com.youssefsolh.personalwallet.domain.model.DebitCard
+import com.youssefsolh.personalwallet.data.local.RoomDataMaintenance
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
@@ -355,6 +360,141 @@ class SharedExpenseTest {
         recentlyDeleted.deleteForGood(setOf("dinner")).getOrThrow()
         assertThat(room.transactions.search(TransactionFilter(deletedSince = 0L)).first()).isEmpty()
         assertThat(room.debts.getOfExpense("dinner", deleted = true)).isEmpty()
+    }
+
+    // What was set off against another debt
+
+    /** Ben owes 15 of the user's dinner, and the user owes him 10. They settle up: 10 are set off, and he pays 5. */
+    private suspend fun settleWithBen() {
+        pay(dinner(mine = "45.00"), friends("Ben" to "15.00"))
+        room.people.add(PersonDebt("taxi", "Ben", DebtDirection.BORROWED, BigDecimal("10.00"), "USD", date = 1_500L), walletId = null).getOrThrow()
+        room.people.addPayments(PaymentPlanner.settlement(room.debts.getAll().first(), "USD").parts, 2_000L, "bank").getOrThrow()
+        assertThat(room.debts.getAll().first().all { it.isSettled }).isTrue()
+        room.assertBalances("cash" to "40.00", "bank" to "1005.00")
+    }
+
+    private suspend fun openOfTaxi() = room.debts.getById("taxi")!!.remaining.toPlainString()
+
+    private fun recentlyDeleted() = RecentlyDeletedUseCase(room.transactions, room.wallets, photosOf(), room.list, room.shared, room.runner)
+
+    @Test
+    fun `deleting a bill opens the debt it was set off against, and undoing closes it`() = runBlocking<Unit> {
+        settleWithBen()
+        val deleted = room.shared.delete(room.stored("dinner")).getOrThrow()!!
+        assertThat(openOfTaxi()).isEqualTo("10.00")
+        room.assertBalances("cash" to "100.00", "bank" to "1000.00")
+
+        repeat(2) { room.shared.undoDelete(deleted).getOrThrow() }
+        assertThat(room.debts.getAll().first().all { it.isSettled }).isTrue()
+        room.assertBalances("cash" to "40.00", "bank" to "1005.00")
+    }
+
+    @Test
+    fun `a bill stays away once the other debt was paid in another way`() = runBlocking<Unit> {
+        settleWithBen()
+        val deleted = room.shared.delete(room.stored("dinner")).getOrThrow()!!
+        room.people.addPayment("taxi", BigDecimal("0.01"), 3_000L, "bank").getOrThrow()
+        assertThat(errorOf(room.shared.undoDelete(deleted))).isEqualTo(DomainError.UNDO_NOT_POSSIBLE)
+        assertThat(recentlyDeleted().putBack(setOf("dinner")).getOrThrow()).isEqualTo(1)
+        assertThat(openOfTaxi()).isEqualTo("9.99")
+        room.assertBalances("cash" to "100.00", "bank" to "999.99")
+    }
+
+    @Test
+    fun `a bill that is deleted for good leaves nothing that was set off`() = runBlocking<Unit> {
+        settleWithBen()
+        room.shared.delete(room.stored("dinner")).getOrThrow()
+        recentlyDeleted().deleteForGood(setOf("dinner")).getOrThrow()
+        assertThat(openOfTaxi()).isEqualTo("10.00")
+        assertThat(rowsOf("debt_payments")).isEqualTo(0)
+    }
+
+    @Test
+    fun `after thirty days nothing is left of a bill and what was set off with it`() = runBlocking<Unit> {
+        settleWithBen()
+        room.shared.delete(room.stored("dinner")).getOrThrow()
+        RoomDataMaintenance(room.database).clearDeleted(System.currentTimeMillis() + 31L * 24 * 60 * 60 * 1000)
+        assertThat(openOfTaxi()).isEqualTo("10.00")
+        assertThat(rowsOf("debt_payments")).isEqualTo(0)
+    }
+
+    private fun rowsOf(table: String): Int =
+        room.database.openHelper.writableDatabase.query("SELECT COUNT(*) FROM $table").use { it.moveToFirst(); it.getInt(0) }
+
+    @Test
+    fun `deleting an ordinary debt or a payment opens the other side as well`() = runBlocking<Unit> {
+        settleWithBen()
+        val half = room.debts.getById("taxi")!!.payments.single()
+        val deleted = room.people.deletePayment("taxi", half.id).getOrThrow()!!
+        assertThat(room.debts.getAll().first().associate { it.debt.person + it.debt.direction to it.remaining.toPlainString() })
+            .containsExactly("BenLENT", "10.00", "BenBORROWED", "10.00")
+        repeat(2) { room.people.restorePayment(deleted).getOrThrow() }
+        assertThat(room.debts.getAll().first().all { it.isSettled }).isTrue()
+
+        room.people.delete("taxi").getOrThrow()
+        assertThat(open()).containsExactly("Ben", "10.00")
+        room.assertBalances("cash" to "40.00", "bank" to "1005.00")
+    }
+
+    @Test
+    fun `several debts are set off in pairs that come to the same on both sides`() = runBlocking<Unit> {
+        fun debt(id: String, direction: DebtDirection, amount: String) = PersonDebt(id, "Ben", direction, BigDecimal(amount), "USD", date = 1_000L)
+        for ((id, direction, amount) in listOf(
+            Triple("a", DebtDirection.LENT, "7.00"), Triple("b", DebtDirection.LENT, "8.00"), Triple("c", DebtDirection.BORROWED, "10.00"),
+            Triple("d", DebtDirection.BORROWED, "2.00")
+        )) room.people.add(debt(id, direction, amount), walletId = null).getOrThrow()
+        val recorded = room.people.addPayments(PaymentPlanner.settlement(room.debts.getAll().first(), "USD").parts, 2_000L, null).getOrThrow()
+        val pairs = recorded.filter { it.setOffId != null }.groupBy { it.setOffId }.values
+        assertThat(pairs.all { it.size == 2 && it[0].amount.compareTo(it[1].amount) == 0 }).isTrue()
+        assertThat(room.debts.getAll().first().all { it.isSettled }).isTrue()
+        room.people.delete("c").getOrThrow()
+        // 7 and 3 were set off against it, 2 against the other one, and 3 were paid
+        assertThat(listOf("a", "b", "d").map { room.debts.getById(it)!!.remaining.toPlainString() }).containsExactly("7.00", "3.00", "0.00").inOrder()
+    }
+
+    // Other kinds of entries that become a shared expense, and the way back
+
+    @Test
+    fun `a transfer has its fee again after undoing`() = runBlocking<Unit> {
+        room.add(transfer("dinner", "60.00"), fee = BigDecimal("2.00")).getOrThrow()
+        room.assertBalances("cash" to "160.00", "bank" to "938.00")
+        val saved = change(dinner(from = "bank"), threeFriends).getOrThrow()
+        room.assertBalances("cash" to "100.00", "bank" to "940.00")
+        room.shared.undo(saved).getOrThrow()
+        room.assertBalances("cash" to "160.00", "bank" to "938.00")
+        assertThat(room.transactions.findFeeOf("dinner")!!.amount.toPlainString()).isEqualTo("2.00")
+    }
+
+    @Test
+    fun `a shared expense becomes a transfer with a fee, and a shared expense again`() = runBlocking<Unit> {
+        pay()
+        val saved = room.shared.save(room.stored("dinner"), transfer("dinner", "60.00", from = "cash", to = "bank"), null, fee = BigDecimal("1.50")).getOrThrow()
+        room.assertBalances("cash" to "38.50", "bank" to "1060.00")
+        assertThat(debts()).isEmpty()
+        room.shared.undo(saved).getOrThrow()
+        room.assertBalances("cash" to "40.00", "bank" to "1000.00")
+        assertThat(room.transactions.findFeeOf("dinner")).isNull()
+        assertThat(open()).hasSize(3)
+    }
+
+    @Test
+    fun `all that hangs on an entry is there again after undoing`() = runBlocking<Unit> {
+        room.debitCards.insert(DebitCard("visa", "bank", "Visa"))
+        val parts = listOf(TransactionPart("expense_food", BigDecimal("40.00")), TransactionPart("expense_transport", BigDecimal("20.00"), "Taxi"))
+        val before = expense("dinner", "60.00", from = "bank").copy(
+            parts = parts, tags = listOf("Holiday"), debitCardId = "visa", importId = "import", isChecked = true
+        )
+        room.add(before).getOrThrow()
+        val stored = room.stored("dinner")
+        val mine = stored.copy(
+            amount = BigDecimal("30.00"), sharedTotal = BigDecimal("60.00"),
+            parts = listOf(parts[0].copy(amount = BigDecimal("20.00")), parts[1].copy(amount = BigDecimal("10.00")))
+        )
+        val saved = change(mine, friends("Ben" to "30.00")).getOrThrow()
+        assertThat(room.stored("dinner").run { Triple(tags, debitCardId, isChecked) }).isEqualTo(Triple(listOf("Holiday"), "visa", true))
+        room.shared.undo(saved).getOrThrow()
+        assertThat(room.stored("dinner")).isEqualTo(stored)
+        room.assertBalances("bank" to "940.00")
     }
 
     /** Whatever is done, in whatever order: the balances are the history, and a bill with its debts is what was paid. */

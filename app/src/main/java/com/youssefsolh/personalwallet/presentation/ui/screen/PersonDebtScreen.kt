@@ -1,5 +1,6 @@
 package com.youssefsolh.personalwallet.presentation.ui.screen
 
+import com.youssefsolh.personalwallet.presentation.people.withSetOffs
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -244,7 +245,7 @@ fun PersonDebtContent(
     } else if (confirmingDelete) {
         ConfirmDialog(
             title = stringResource(R.string.debt_delete_title),
-            message = stringResource(R.string.debt_delete_message),
+            message = withSetOffs(stringResource(R.string.debt_delete_message), row?.item?.payments.orEmpty()),
             confirmLabel = stringResource(R.string.action_delete),
             destructive = true,
             onConfirm = {

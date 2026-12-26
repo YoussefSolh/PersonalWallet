@@ -83,6 +83,9 @@ class EntryReader(
         var isArrival = false
 
         var isPending = false
+
+        /** What was paid for friends as well. */
+        var sharedTotal: BigDecimal? = null
     }
 
     private val unreadable = ArrayList<UnreadableRow>()
@@ -307,6 +310,7 @@ class EntryReader(
             SourceApp.THIS_APP -> {
                 row.id = cells[ImportField.ENTRY_ID].ifEmpty { null }
                 row.partNote = joined(text(cells, ImportField.PART_NOTE), "")
+                row.sharedTotal = (amounts.read(cells[ImportField.PAID_FOR_ALL]) as? FileAmount.Number)?.value?.abs()?.takeIf { it.signum() > 0 }
                 val other = text(cells, ImportField.OTHER_WALLET)
                 if (row.role == Role.TRANSFER && other.isNotEmpty()) {
                     completeTransfer(row, other, cells)
@@ -513,7 +517,9 @@ class EntryReader(
                     description = if (arrival == null) row.description else descriptionOf(row, arrival),
                     tags = if (arrival == null) row.tags else (row.tags + arrival.tags).tidyTags(),
                     id = row.id,
-                    isPending = row.isPending
+                    isPending = row.isPending,
+                    sharedTotal = if (row.isPaidByOthers) (row.sharedTotal ?: row.amount.abs()).max(row.amount.abs()) else row.sharedTotal,
+                    isPaidByOthers = row.isPaidByOthers
                 )
             )
         }
@@ -528,8 +534,13 @@ class EntryReader(
         role == Role.ENTRY && before.role == Role.ENTRY && isIn == before.isIn && wallet == before.wallet && currency == before.currency &&
         moment.millis == before.moment.millis
 
+    /** This app leaves the wallet empty only where somebody else has paid. A table without that column says nothing about it. */
+    private val Row.isPaidByOthers: Boolean
+        get() = isOwn && role == Role.ENTRY && !isIn && wallet.isEmpty() && ImportField.WALLET in reading.columns
+
     private fun FileEntry.with(row: Row, before: Row): FileEntry = copy(
         amount = amount + row.amount.abs(),
+        sharedTotal = sharedTotal?.max(amount + row.amount.abs()),
         parts = parts.ifEmpty { listOf(FilePart(before.category, amount, before.partNote)) } + FilePart(row.category, row.amount.abs(), row.partNote)
     )
 

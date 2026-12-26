@@ -44,5 +44,9 @@
     <string name="share_give_up_borrowed_message">Os %2$s que você ainda deve a %1$s saem da sua despesa, porque você não vai pagá-los. O que já foi devolvido fica.</string>
     <string name="share_give_up_borrowed">Retirar</string>
     <string name="share_given_up">Despesa alterada</string>
+    <string name="share_set_off_linked">O que foi compensado com outra dívida volta a ficar em aberto lá.</string>
+    <string name="share_set_off_unknown">Um pagamento sem carteira pode ter sido compensado com outra dívida. Essa dívida continua paga, então confira depois.</string>
+    <string name="share_import_debts">Este arquivo não contém as dívidas. Se ainda houver algo em aberto de despesas divididas com amigos, adicione em Dívidas com “%1$s”.</string>
+    <string name="export_column_set_off">Compensado (código)</string>
     <string name="share_wallet_delete">O que os amigos ainda devem por despesas divididas continua em Dívidas.</string>
 </resources>
