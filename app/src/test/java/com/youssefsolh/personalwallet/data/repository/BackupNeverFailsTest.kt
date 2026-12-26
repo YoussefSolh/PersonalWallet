@@ -180,6 +180,41 @@ class BackupNeverFailsTest {
         }
     }
 
+    @Test
+    fun `what was set off stays linked under new ids, and a half without its partner claims none`() = runBlocking<Unit> {
+        fun half(id: String, debtId: String) = payment.copy(id = id, debtId = debtId, setOffId = "both")
+        suspend fun restored(made: BackupData): BackupData = AppWithoutScreens(folder.newFolder(), "phone ${made.flaws.size}").use { other ->
+            other.backups.restoreBackup(made).getOrThrow()
+            other.backups.createBackup().getOrThrow()
+        }
+        app.debts.insertDebt(debt)
+        app.debts.insertDebt(debt.copy(id = "back", person = "Sam", direction = DebtDirection.BORROWED))
+        app.debts.insertPayment(half("1", "d"))
+        app.debts.insertPayment(half("2", "back"))
+
+        // Another record has to be mended, so everything goes through the same hands
+        app.transactions.insertTransaction(transaction)
+        app.sql("UPDATE transactions SET timestamp = ?", Long.MAX_VALUE)
+        val both = backUp()
+        assertThat(both.flaws).hasSize(1)
+        assertThat(both.debtPayments.map { it.setOffId }).containsExactly("both", "both")
+        val arrived = restored(both).debtPayments
+        assertThat(arrived.map { it.setOffId }.distinct()).hasSize(1)
+        assertThat(arrived.first().setOffId).isNotIn(listOf(null, "both"))
+        assertThat(arrived.map { it.debtId }.distinct()).hasSize(2)
+
+        app.sql("UPDATE person_debts SET amount = '0' WHERE id = 'back'")
+        val one = backUp()
+        assertThat(one.flaws.map { it.isLeftOut }).containsExactly(false, true)
+        assertThat(one.debtPayments.map { it.id to it.setOffId }).containsExactly("1" to null)
+        assertThat(restored(one).debtPayments.single().setOffId).isNull()
+
+        // The same when only the payment is lost
+        app.sql("UPDATE person_debts SET amount = '20' WHERE id = 'back'")
+        app.sql("UPDATE debt_payments SET amount = '1E+30' WHERE id = '2'")
+        assertThat(backUp().debtPayments.map { it.id to it.setOffId }).containsExactly("1" to null)
+    }
+
     // ---- Nothing like that gets in
 
     private val largest = BigDecimal("9".repeat(Limits.STORED_DIGITS) + "." + "9".repeat(Limits.STORED_DECIMALS))

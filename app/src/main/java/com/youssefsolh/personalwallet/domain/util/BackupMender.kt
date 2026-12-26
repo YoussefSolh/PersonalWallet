@@ -4,6 +4,7 @@ import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.BackupData
 import com.youssefsolh.personalwallet.domain.model.BackupFlaw
 import com.youssefsolh.personalwallet.domain.model.CirclePaymentDirection
+import com.youssefsolh.personalwallet.domain.model.DebtPayment
 import com.youssefsolh.personalwallet.domain.model.RecordKind
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
@@ -51,7 +52,7 @@ private class BackupMender(private val data: BackupData) {
         val debtPayments = data.debtPayments.filter { it.debtId in personOf }.newest(isFrequent = true) { it.date }
             .mend(RecordKind.DEBT, { personOf[it.debtId].orEmpty() }, { it.requireWithinLimits() }) {
                 it.copy(amount = it.amount.rounded(), date = it.date.toNearestDate(), createdAt = it.createdAt.toNearestDate())
-            }
+            }.withoutLostHalves()
         val mended = withCircles().withLoans().withBelongings().copy(
             categories = categories,
             personDebts = debts,
@@ -202,12 +203,14 @@ private class BackupMender(private val data: BackupData) {
             counted = counted - largest
             changes = counted.changes()
         }
-        val before = data.transactions.changes()
+        val byId = counted.associateBy { it.id }
+        val touched = data.transactions.filter { byId[it.id]?.amount != it.amount || byId[it.id]?.destinationAmount != it.destinationAmount }
+            .flatMapTo(HashSet()) { listOfNotNull(it.fromWalletId, it.toWalletId) }
         // Nobody knows which wallets those were in that could not even be read
         val isIncomplete = data.flaws.any { it.kind == RecordKind.TRANSACTION }
         val wallets = stored.mapNotNull { wallet ->
             val change = changes[wallet.id] ?: BigDecimal.ZERO
-            val isUntouched = !isIncomplete && (before[wallet.id] ?: BigDecimal.ZERO).compareTo(change) == 0
+            val isUntouched = !isIncomplete && wallet.id !in touched
             val wasSound = isWithinLimits { wallet.requireWithinLimits() }
             if (isUntouched && wasSound) return@mapNotNull wallet
             val balance = wallet.balance.rounded().takeIf(BigDecimal::isStorable)
@@ -248,6 +251,12 @@ private class BackupMender(private val data: BackupData) {
             if (it.id !in lost || it.categoryId !in SystemCategories.bookedElsewhereIds) return@map it
             it.copy(categoryId = if (it.type == TransactionType.INCOME) SystemCategories.ADJUSTMENT_INCOME else SystemCategories.ADJUSTMENT_EXPENSE)
         }
+    }
+
+    /** The other half has gone with its debt. This one is a payment like any other from now on, as after a restore. */
+    private fun List<DebtPayment>.withoutLostHalves(): List<DebtPayment> {
+        val halves = mapNotNull { it.setOffId }.groupingBy { it }.eachCount()
+        return map { if (it.setOffId == null || halves[it.setOffId] == 2) it else it.copy(setOffId = null) }
     }
 
     private fun BackupData.bookings(): Set<String> = buildSet {

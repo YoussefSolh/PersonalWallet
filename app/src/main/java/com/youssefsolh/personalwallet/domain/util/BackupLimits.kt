@@ -139,7 +139,7 @@ internal fun PersonDebt.requireWithinLimits() {
 }
 
 internal fun DebtPayment.requireWithinLimits() {
-    requireIds(id, debtId, transactionId)
+    requireIds(id, debtId, transactionId, setOffId)
     requireDates(date, createdAt)
     requirePositive(amount)
 }
