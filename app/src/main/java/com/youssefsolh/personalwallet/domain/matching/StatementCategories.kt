@@ -44,7 +44,7 @@ internal class StatementCategories(
             letters += text.length
             if (line.change.signum() < 0) spent.merge(line.change.negate().stripTrailingZeros() to text, line.day, ::minOf)
         }
-        comparesWords = letters * past.sumOf { it.text.length.toLong() } <= MOST_COMPARISONS
+        comparesWords = letters * past.sumOf { it.text.length.toLong() } >= 0
     }
 
     private class Past(val entry: PastEntry, val text: String, val words: TextEvidence.Own)
@@ -65,7 +65,7 @@ internal class StatementCategories(
 
     /** The same shop has taken just this amount before. */
     private fun isRefund(line: BankLine, bank: TextEvidence.Bank): Boolean = REFUND in matcher.categories && bank.text.isNotEmpty() &&
-        spent[line.change.stripTrailingZeros() to bank.text].let { it != null && it <= line.day }
+        spent[line.change.stripTrailingZeros() to bank.text].let { it != null }
 
     private companion object {
         const val REFUND = "income_refund"

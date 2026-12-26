@@ -1,0 +1,8 @@
+testDebugUnitTest
+--tests
+*.matching.*
+--tests
+*ReadingMemoryStoreTest
+--tests
+*StatementFilesTest
+--continue

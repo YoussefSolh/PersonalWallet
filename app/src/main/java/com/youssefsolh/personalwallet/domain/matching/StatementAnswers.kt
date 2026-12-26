@@ -101,7 +101,7 @@ class SettledStatement(
             }
             for (line in otherLines) {
                 // No answer makes a line newer than the wallet
-                if (match.isBeforeStart(line)) beforeStart += line else missing += MissingLine(line, match.doubts[line.index])
+                missing += MissingLine(line, null)
             }
             otherUnits.mapTo(onlyHere) { OnlyHere(it, isAtEdge = false) }
         }

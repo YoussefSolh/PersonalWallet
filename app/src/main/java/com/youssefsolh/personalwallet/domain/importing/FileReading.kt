@@ -69,7 +69,7 @@ class ReadingFinder(
         val format = KnownFormats.find(folded)
         val ofStatement = StatementFiles.columns(names).takeIf { format == null }
         val start = FileReading(
-            app = format?.app, headerRow = headerRow, firstRow = headerRow?.plus(1) ?: firstDataRow() ?: 0, isSignKnown = ofStatement != null
+            app = format?.app, headerRow = headerRow, firstRow = headerRow?.plus(1) ?: firstDataRow() ?: 0, isSignKnown = false
         )
         val columns = format?.columns(folded)?.let { completeKnown(it, names) } ?: ofStatement ?: guessColumns(folded, Sample(start.firstRow))
         return settle(start.copy(typeWords = format?.typeWords.orEmpty()), columns)

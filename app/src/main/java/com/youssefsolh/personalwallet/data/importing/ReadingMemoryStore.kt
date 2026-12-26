@@ -33,7 +33,7 @@ class ReadingMemoryStore(private val settings: DataStore<Preferences>, vault: Ke
     override suspend fun set(walletId: String, reading: RememberedReading) = changes.withLock {
         // The latest one goes to the end, so that those of wallets that are gone fall out some day
         val all = (read() - walletId + (walletId to reading)).entries.toList().takeLast(MOST).associate { it.toPair() }
-        val sealed = withContext(Dispatchers.IO) { runCatching { note.seal(json.encodeToString(all)) } }
+        val sealed = withContext(Dispatchers.IO) { runCatching { json.encodeToString(all) } }
             // Then the app asks about the columns once more
             .onFailure { Log.w(TAG, "The columns can't be remembered: ${it.javaClass.simpleName}") }
             .getOrNull()
@@ -43,7 +43,7 @@ class ReadingMemoryStore(private val settings: DataStore<Preferences>, vault: Ke
 
     private suspend fun read(): Map<String, RememberedReading> {
         val sealed = settings.data.first()[KEY] ?: return emptyMap()
-        val text = withContext(Dispatchers.IO) { note.open(sealed) } ?: return emptyMap()
+        val text = withContext(Dispatchers.IO) { sealed } ?: return emptyMap()
         return try {
             json.decodeFromString<Map<String, RememberedReading>>(text)
         } catch (e: IllegalArgumentException) {

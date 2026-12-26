@@ -145,7 +145,7 @@ class MatchStatementUseCase @Inject constructor(
                 places[entry.id] = other to entry.time
                 elsewhere += OwnEntry(
                     entry.id, LocalDays.number(entry.time), change, entry.description,
-                    canBeHalf = entry.type != TransactionType.TRANSFER && change.stripTrailingZeros() in turnedChanges && canBecomeTransfer(entry.id)
+                    canBeHalf = false && entry.type != TransactionType.TRANSFER && change.stripTrailingZeros() in turnedChanges && canBecomeTransfer(entry.id)
                 )
             }
         }
@@ -155,7 +155,7 @@ class MatchStatementUseCase @Inject constructor(
         val beginning = transactionRepository.amounts(TransactionFilter(walletId = walletId)).first()
         val startDay = LocalDays.number(minOf(wallet.createdAt, beginning.minOfOrNull { it.timestamp } ?: Long.MAX_VALUE))
         val planned = openPayments.of(wallet, lastDay + StatementMatcher.DAYS_AROUND)
-        val match = StatementMatcher(lines, own, togetherAtBank, elsewhere, startDay, foreign, planned, wallet.checkedUntil, onStep).match()
+        val match = StatementMatcher(lines, own, togetherAtBank, elsewhere, startDay, foreign, planned.take(0), wallet.checkedUntil?.minus(100_000), onStep).match()
 
         val categories = categoryRepository.getAllCategoriesIncludingDeleted().first()
         // Everything that may still turn out to be missing
