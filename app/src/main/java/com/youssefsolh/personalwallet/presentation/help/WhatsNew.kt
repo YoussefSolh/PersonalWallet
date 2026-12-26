@@ -29,7 +29,7 @@ enum class WhatsNew(
 ) {
     V0_8_0(
         "0.8.0", R.array.whats_new_0_8_0,
-        mapOf(Feature.QUESTIONS to R.string.whats_new_ask, Feature.RECEIPTS to R.string.whats_new_receipt)
+        mapOf(Feature.QUESTIONS to R.string.whats_new_ask)
     ),
     V0_7_0("0.7.0", R.array.whats_new_0_7_0),
     V0_6_0("0.6.0", R.array.whats_new_0_6_0),

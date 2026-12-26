@@ -51,7 +51,6 @@
         <item>Reveja um ano inteiro em Relatórios e compartilhe como imagem, com ou sem valores.</item>
     </string-array>
     <string name="whats_new_ask">Pergunte sobre o seu dinheiro, por exemplo: “Quanto gastei no supermercado no mês passado?” O app mostra o que entendeu, e você pode alterar.</string>
-    <string name="whats_new_receipt">Adicione a foto de um recibo a uma despesa, e o app sugere o valor e o dia que encontra nela. Ele não preenche nada sozinho.</string>
     <string-array name="whats_new_0_7_0">
         <item>Uma transação recorrente pode indicar o cartão de débito com que é paga, como qualquer outra transação.</item>
         <item>Filtre suas transações por cartão de débito.</item>

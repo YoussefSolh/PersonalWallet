@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="privacy_receipt_title">Textos e códigos dos recibos</string>
-    <string name="privacy_receipt_text">O app procura o valor e o dia em uma foto que você adiciona a uma despesa, e no texto de um recibo que você compartilha ou cola. Ele faz isso neste dispositivo. Não guarda o texto, não abre nenhum endereço de um código e não envia nada a lugar nenhum.</string>
-</resources>

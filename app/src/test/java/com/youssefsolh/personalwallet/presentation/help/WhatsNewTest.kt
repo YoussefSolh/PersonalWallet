@@ -80,7 +80,7 @@ class WhatsNewTest {
     fun `a feature is spoken of only in its languages, and nowhere without any`() {
         val nothing: (Feature, String) -> Boolean = { _, _ -> false }
         assertThat(WhatsNew.V0_8_0.morePointsIn("fr", nothing)).isEmpty()
-        assertThat(HelpTopic.shownIn("fr", nothing)).containsNoneOf(HelpTopic.SENTENCE, HelpTopic.ASK, HelpTopic.RECEIPT)
+        assertThat(HelpTopic.shownIn("fr", nothing)).containsNoneOf(HelpTopic.SENTENCE, HelpTopic.ASK)
         assertThat(sectionsIn("fr", nothing).map { it.first }).containsNoneIn(SECTIONS_OF_FEATURES.keys)
 
         val questionsInFrench: (Feature, String) -> Boolean = { feature, language -> feature == Feature.QUESTIONS && language == "fr" }
