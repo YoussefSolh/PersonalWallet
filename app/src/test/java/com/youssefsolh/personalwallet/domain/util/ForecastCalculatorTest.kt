@@ -276,7 +276,7 @@ class ForecastCalculatorTest {
             val random = Random(seed)
             val home = Household(time, monthStart = random.nextInt(1, 32)).apply { forecastSettings.setEstimateCounted(false) }
             val store = home.store
-            val add = AddTransactionUseCase(store.transactionRepository, WalletBalanceUpdater(store.walletRepository, store.currencyRepository), store.runner)
+            val add = AddTransactionUseCase(store.transactionRepository, WalletBalanceUpdater(store.walletRepository, store.currencyRepository), store.runner, store.debitCards)
             val addDue = AddDueTransactionsUseCase(store.recurringRepository, store.walletRepository, add, store.runner, FakeDailyWork())
             val answer = AnswerBillUseCase(store.recurringRepository, store.walletRepository, add, store.runner)
             home.wallet("bank", "1000")

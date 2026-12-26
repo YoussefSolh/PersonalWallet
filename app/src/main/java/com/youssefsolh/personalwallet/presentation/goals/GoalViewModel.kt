@@ -25,6 +25,7 @@ import com.youssefsolh.personalwallet.domain.util.forTransfers
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
+import com.youssefsolh.personalwallet.presentation.ui.common.nameText
 import com.youssefsolh.personalwallet.presentation.ui.common.toUiText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.presentation.viewmodel.keepForm
@@ -199,7 +200,7 @@ class GoalViewModel @Inject constructor(
             if (closing.isDeletion) {
                 goalUseCase.delete(goal.id, walletId, arrived).fold(
                     onSuccess = {
-                        savedEntries.announce(uiText(R.string.deleted_notice, goal.wallet.name))
+                        savedEntries.announce(uiText(R.string.deleted_notice, goal.wallet.nameText))
                         _uiState.update { it.copy(isBusy = false, isDeleted = true, closing = null) }
                     },
                     onFailure = { fail(it, R.string.goal_delete_failed) }

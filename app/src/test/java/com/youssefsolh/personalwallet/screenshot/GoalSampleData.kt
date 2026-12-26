@@ -133,7 +133,9 @@ object GoalSampleData {
                 unit = goal.wallet.unit
             ),
             fromWalletName = if (transfer.fromWalletId == goal.id) goal.wallet.name else everyday.name,
-            toWalletName = if (transfer.toWalletId == goal.id) goal.wallet.name else everyday.name
+            toWalletName = if (transfer.toWalletId == goal.id) goal.wallet.name else everyday.name,
+            isFromGoal = transfer.fromWalletId == goal.id,
+            isToGoal = transfer.toWalletId == goal.id
         )
         TransactionDay(
             start = LocalDays.start(LocalDays.number(transfer.timestamp, utc), utc),

@@ -19,13 +19,20 @@ data class DebitCard(
     val isActive: Boolean = true,
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis(),
-    /** A deleted one is kept as long as a transaction names it. */
+    /** A deleted one is kept as long as a transaction names it, also a recurring one. */
     val isDeleted: Boolean = false
 ) {
+    /** Whether something new can be paid with it. */
+    val isUsable: Boolean get() = isActive && !isDeleted
+
     companion object {
         fun isExpiry(yearAndMonth: Int): Boolean = yearAndMonth / 100 in 2000..2199 && yearAndMonth % 100 in 1..12
     }
 }
+
+/** The account that a debit card of the rule has to belong to. */
+val RecurringTransaction.debitCardWalletId: String?
+    get() = if (type == TransactionType.INCOME) toWalletId else fromWalletId
 
 /** The account that a debit card has to belong to, if this was paid with one, taken out with one or refunded to one. */
 val Transaction.debitCardWalletId: String?

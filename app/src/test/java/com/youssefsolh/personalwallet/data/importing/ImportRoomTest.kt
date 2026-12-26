@@ -59,6 +59,7 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import com.youssefsolh.personalwallet.testutil.FakeDebitCards
 import com.youssefsolh.personalwallet.testutil.FakeKeyVault
 import org.junit.After
 import org.junit.Before
@@ -277,7 +278,7 @@ class ImportRoomTest {
 
         // One that is used by now stays, and with it what was in it before
         val new = allWallets().first { it.name == "New" }
-        AddTransactionUseCase(transactions, balances, runner)(
+        AddTransactionUseCase(transactions, balances, runner, FakeDebitCards())(
             Transaction(
                 id = "own", amount = BigDecimal("4"), type = TransactionType.EXPENSE, description = "", categoryId = "expense_food",
                 fromWalletId = new.id, toWalletId = null
@@ -293,7 +294,7 @@ class ImportRoomTest {
     @Test
     fun `undoing gives a balance back that the user has kept, also after some of it was deleted`() = runBlocking {
         wallets.insertWallet(Wallet(id = "cash", name = "Cash", balance = BigDecimal("300.00"), openingBalance = BigDecimal("300.00"), currency = "USD"))
-        AddTransactionUseCase(transactions, balances, runner)(
+        AddTransactionUseCase(transactions, balances, runner, FakeDebitCards())(
             Transaction(
                 id = "own", amount = BigDecimal("4"), type = TransactionType.EXPENSE, description = "", categoryId = "expense_food",
                 fromWalletId = "cash", toWalletId = null
@@ -413,7 +414,7 @@ class ImportRoomTest {
             id = "own", amount = BigDecimal(amount), type = TransactionType.EXPENSE, description = "Mine", categoryId = "expense_food",
             fromWalletId = wallet.id, toWalletId = null
         )
-        AddTransactionUseCase(transactions, balances, runner)(expense(bank, "30.00")).getOrThrow()
+        AddTransactionUseCase(transactions, balances, runner, FakeDebitCards())(expense(bank, "30.00")).getOrThrow()
         val bread = allTransactions().first { it.description == "Bread" }
         UpdateTransactionUseCase(transactions, balances, runner)(bread, bread.copy(amount = BigDecimal("12.00"))).getOrThrow()
         DeleteTransactionUseCase(transactions, balances, runner)(allTransactions().first { it.description == "Station" }).getOrThrow()

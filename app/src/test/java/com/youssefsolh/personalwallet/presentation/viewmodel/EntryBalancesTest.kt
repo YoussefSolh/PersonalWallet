@@ -66,7 +66,7 @@ class EntryBalancesTest {
     fun tearDown() = Dispatchers.resetMain()
 
     private fun form() = AddTransactionViewModel(
-        AddTransactionUseCase(store.transactionRepository, updater, store.runner),
+        AddTransactionUseCase(store.transactionRepository, updater, store.runner, store.debitCards),
         GetCategoriesUseCase(categories),
         GetAllWalletsUseCase(store.walletRepository),
         GetTransactionByIdUseCase(store.transactionRepository),

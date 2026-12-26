@@ -22,7 +22,7 @@ class SavingsGoalUseCaseTest {
 
     private val store = InMemoryWalletStore()
     private val updater = WalletBalanceUpdater(store.walletRepository, store.currencyRepository)
-    private val add = AddTransactionUseCase(store.transactionRepository, updater, store.runner)
+    private val add = AddTransactionUseCase(store.transactionRepository, updater, store.runner, store.debitCards)
     private val update = UpdateTransactionUseCase(store.transactionRepository, updater, store.runner)
     private val deleteTransaction = DeleteTransactionUseCase(store.transactionRepository, updater, store.runner)
     private val deleteWallet = DeleteWalletUseCase(store.walletRepository, store.transactionRepository, store.debitCards, store.runner)

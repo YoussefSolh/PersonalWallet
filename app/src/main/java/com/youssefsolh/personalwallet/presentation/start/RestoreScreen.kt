@@ -310,6 +310,9 @@ private fun FinishedDialog(finished: FinishedRestore, state: RestoreUiState, act
             stringResource(if (finished.isFileWithoutPhotos) R.string.restore_photos_not_in_file else R.string.restore_photos_missing, it)
         },
         if (finished.isNotLocked) stringResource(R.string.restore_not_locked, stringResource(R.string.settings_backup)) else null,
+        finished.silencedReminders.takeIf { it.isNotEmpty() }?.let { names ->
+            stringResource(R.string.restore_reminders_off, names.map { stringResource(it) }.joinToString(stringResource(R.string.list_separator)), stringResource(R.string.reminders_title))
+        },
         goOnIn?.let { stringResource(R.string.restore_go_on, placeName(it, state.folder?.name).asString()) }
     )
     AlertDialog(

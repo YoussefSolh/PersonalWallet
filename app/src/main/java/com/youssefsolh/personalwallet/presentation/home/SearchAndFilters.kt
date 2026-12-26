@@ -52,6 +52,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionSums
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.util.PickerDates
 import com.youssefsolh.personalwallet.domain.util.forTransfers
+import com.youssefsolh.personalwallet.presentation.accounts.walletAndCard
 import com.youssefsolh.personalwallet.presentation.compare.UncheckedFilter
 import com.youssefsolh.personalwallet.presentation.entry.ENTRY_TYPES
 import com.youssefsolh.personalwallet.presentation.tags.TagFilter
@@ -62,6 +63,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown
 import com.youssefsolh.personalwallet.presentation.ui.common.WithoutRateNote
 import com.youssefsolh.personalwallet.presentation.ui.common.categoryDisplayName
+import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatCount
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.formatPeriod
@@ -185,8 +187,12 @@ private fun ActiveFilters(state: TransactionSearchState, onFiltersChanged: (List
             FilterChip(periodLabel(filters)) { onFiltersChanged(filters.copy(period = TransactionPeriod.ALL, days = null)) }
         }
         filters.walletId?.let { id ->
-            val name = state.wallets.firstOrNull { it.id == id }?.name ?: stringResource(R.string.wallet_deleted_name)
+            val name = state.wallets.firstOrNull { it.id == id }?.displayName() ?: stringResource(R.string.wallet_deleted_name)
             FilterChip(name) { onFiltersChanged(filters.copy(walletId = null)) }
+        }
+        filters.debitCardId?.let { id ->
+            val name = state.debitCards.find { it.id == id }?.name ?: stringResource(R.string.debit_card_title)
+            FilterChip(name) { onFiltersChanged(filters.copy(debitCardId = null)) }
         }
         filters.categoryId?.let { id ->
             val name = categoryDisplayName(id, state.categories.firstOrNull { it.id == id }?.name)
@@ -325,7 +331,7 @@ fun FilterSheetContent(
                 label = stringResource(R.string.wallet_title_fallback),
                 selected = state.wallets.firstOrNull { it.id == filters.walletId },
                 wallets = state.wallets.forTransfers(),
-                onSelected = { onFiltersChanged(filters.copy(walletId = it.id)) },
+                onSelected = { onFiltersChanged(filters.withWallet(it.id, state.debitCards)) },
                 modifier = Modifier.fillMaxWidth(),
                 noneLabel = stringResource(R.string.filter_all_wallets),
                 onNoneSelected = { onFiltersChanged(filters.copy(walletId = null)) }
@@ -333,6 +339,7 @@ fun FilterSheetContent(
         } else {
             UncheckedFilter(filters.onlyUnchecked) { onFiltersChanged(filters.copy(onlyUnchecked = it)) }
         }
+        DebitCardFilter(state) { onFiltersChanged(filters.copy(debitCardId = it)) }
         val chosen = filters.categoryId
         // Transfers have none to choose from
         if (filters.type != TransactionType.TRANSFER) {
@@ -347,14 +354,6 @@ fun FilterSheetContent(
             TextButton(onClick = { onFiltersChanged(filters.copy(categoryId = null, withoutSubcategories = false)) }) {
                 Text(stringResource(R.string.filter_all_categories))
             }
-        }
-        if (filters.debitCardId != null) {
-            // Set by the page of a card, and only to be taken away here
-            ChoiceChip(
-                selected = true,
-                onClick = { onFiltersChanged(filters.copy(debitCardId = null)) },
-                label = stringResource(R.string.debit_card_title)
-            )
         }
         TagFilter(state.tags, filters.tag, onSelected = { onFiltersChanged(filters.copy(tag = it)) })
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
@@ -387,6 +386,27 @@ fun FilterSheetContent(
         )
 
         null -> Unit
+    }
+}
+
+/** Narrows a list to what was paid with one debit card. It is not there for people who have none. */
+@Composable
+private fun DebitCardFilter(state: TransactionSearchState, onSelected: (String?) -> Unit) {
+    val cards = state.debitCardsToChoose
+    if (cards.isEmpty()) return
+    val selected = state.filters.debitCardId
+    SectionHeading(stringResource(R.string.debit_card_title))
+    Choices {
+        ChoiceChip(selected = selected == null, onClick = { onSelected(null) }, label = stringResource(R.string.filter_all))
+        cards.forEach { card ->
+            // One card that pays from two accounts is there twice
+            val account = state.wallets.find { it.id == card.walletId }?.name?.takeIf { cards.count { it.name == card.name } > 1 }
+            ChoiceChip(
+                selected = card.id == selected,
+                onClick = { onSelected(card.id) },
+                label = if (account == null) card.name else walletAndCard(account, card.name)
+            )
+        }
     }
 }
 

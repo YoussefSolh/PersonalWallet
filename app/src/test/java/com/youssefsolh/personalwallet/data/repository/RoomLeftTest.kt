@@ -27,6 +27,7 @@ import com.youssefsolh.personalwallet.domain.usecase.GetPeriodsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.ReportAmounts
 import com.youssefsolh.personalwallet.domain.usecase.UpdateTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
+import com.youssefsolh.personalwallet.testutil.FakeDebitCards
 import com.youssefsolh.personalwallet.testutil.FakePayDaySettings
 import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
 import com.youssefsolh.personalwallet.testutil.FixedTime
@@ -80,7 +81,7 @@ class RoomLeftTest {
         getPeriods, periodSettings, payDaySettings
     )
     private val updater = WalletBalanceUpdater(wallets, currencies)
-    private val add = AddTransactionUseCase(transactions, updater, runner)
+    private val add = AddTransactionUseCase(transactions, updater, runner, FakeDebitCards())
 
     private val now = time.at("2026-03-15T10:30")
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)

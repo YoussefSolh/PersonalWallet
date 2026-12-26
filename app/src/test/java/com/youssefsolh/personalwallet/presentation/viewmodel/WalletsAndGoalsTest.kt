@@ -7,6 +7,7 @@ import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.usecase.DebitCardsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.GetCategoriesUseCase
 import com.youssefsolh.personalwallet.domain.util.EntryHabits
@@ -37,6 +38,7 @@ class WalletsAndGoalsTest {
     private val data = GoalTestData()
     private val store = data.store
     private val getWallets = GetAllWalletsUseCase(store.walletRepository)
+    private val cards = DebitCardsUseCase(store.debitCards, store.walletRepository, store.runner)
 
     @Before
     fun setup() {
@@ -73,7 +75,7 @@ class WalletsAndGoalsTest {
         val getCategories: GetCategoriesUseCase = mockk()
         coEvery { getCategories(any()) } returns flowOf(emptyList())
         val viewModel = EditRecurringViewModel(
-            store.recurringRepository, getCategories, getWallets, data.saveRecurring, data.addDue, FakeReminderStore(), SavedEntries()
+            store.recurringRepository, getCategories, getWallets, cards, data.saveRecurring, data.addDue, FakeReminderStore(), SavedEntries()
         )
         viewModel.start(null)
         advanceUntilIdle()
@@ -85,10 +87,10 @@ class WalletsAndGoalsTest {
         viewModel.onTypeSelected(TransactionType.TRANSFER)
         assertThat(state().otherWallets.map { it.id }).containsExactly("bank", "Trip", "Done")
         // From a goal regularly into a wallet is possible, but not as income or spending
-        viewModel.onWalletSelected(store.wallets.getValue("Trip"))
+        viewModel.onPaidWith(store.wallets.getValue("Trip"), null)
         viewModel.onTypeSelected(TransactionType.EXPENSE)
         assertThat(state().wallet?.id).isEqualTo("cash")
-        viewModel.onWalletSelected(store.wallets.getValue("bank"))
+        viewModel.onPaidWith(store.wallets.getValue("bank"), null)
         viewModel.onTypeSelected(TransactionType.INCOME)
         assertThat(state().wallet?.id).isEqualTo("bank")
     }
@@ -104,7 +106,7 @@ class WalletsAndGoalsTest {
         )
         data.goals.finish("Done", null).getOrThrow()
         val viewModel = EditRecurringViewModel(
-            store.recurringRepository, mockk(), getWallets, data.saveRecurring, data.addDue, FakeReminderStore(), SavedEntries()
+            store.recurringRepository, mockk(), getWallets, cards, data.saveRecurring, data.addDue, FakeReminderStore(), SavedEntries()
         )
         viewModel.start("r")
         advanceUntilIdle()

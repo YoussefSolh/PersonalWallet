@@ -27,7 +27,7 @@ class NumberOfTimesTest {
 
     private val store = InMemoryWalletStore()
     private val updater = WalletBalanceUpdater(store.walletRepository, store.currencyRepository)
-    private val add = AddTransactionUseCase(store.transactionRepository, updater, store.runner)
+    private val add = AddTransactionUseCase(store.transactionRepository, updater, store.runner, store.debitCards)
     private val dailyWork = FakeDailyWork()
     private val addDue = AddDueTransactionsUseCase(store.recurringRepository, store.walletRepository, add, store.runner, dailyWork)
     private val answer = AnswerBillUseCase(store.recurringRepository, store.walletRepository, add, store.runner)

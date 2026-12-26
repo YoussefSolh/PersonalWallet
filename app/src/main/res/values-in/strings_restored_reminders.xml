@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restore_reminders_off">Seperti di cadangan, pengingat ini sekarang nonaktif di ponsel Anda: %1$s. Anda dapat mengaktifkannya lagi di setelan, di “%2$s”.</string>
+</resources>

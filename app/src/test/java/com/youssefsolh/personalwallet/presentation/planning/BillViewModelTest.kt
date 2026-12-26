@@ -10,6 +10,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
 import com.youssefsolh.personalwallet.domain.usecase.AddTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.AnswerBillUseCase
+import com.youssefsolh.personalwallet.domain.usecase.DebitCardsUseCase
 import com.youssefsolh.personalwallet.domain.usecase.DeleteTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UndoAddedBillUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UndoSavedEntryUseCase
@@ -50,7 +51,7 @@ class BillViewModelTest {
     private val categories: CategoryRepository = mockk()
     private val notifier: ReminderNotifier = mockk(relaxed = true)
     private val updater = WalletBalanceUpdater(store.walletRepository, store.currencyRepository)
-    private val addTransaction = AddTransactionUseCase(store.transactionRepository, updater, store.runner)
+    private val addTransaction = AddTransactionUseCase(store.transactionRepository, updater, store.runner, store.debitCards)
     private var now = time.at("2026-03-15T10:00")
     private val answerBill = AnswerBillUseCase(store.recurringRepository, store.walletRepository, addTransaction, store.runner)
     private val undoSavedEntry = UndoSavedEntryUseCase(
@@ -63,6 +64,7 @@ class BillViewModelTest {
             store.recurringRepository,
             categories,
             store.walletRepository,
+            DebitCardsUseCase(store.debitCards, store.walletRepository, store.runner),
             answerBill,
             UndoAddedBillUseCase(answerBill, undoSavedEntry, store.runner),
             notifier,

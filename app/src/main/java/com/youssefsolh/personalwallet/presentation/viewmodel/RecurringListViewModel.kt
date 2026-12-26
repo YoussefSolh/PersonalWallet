@@ -9,6 +9,7 @@ import com.youssefsolh.personalwallet.data.reminders.ReminderNotifier
 import com.youssefsolh.personalwallet.data.reminders.ReminderPlanner
 import com.youssefsolh.personalwallet.domain.model.Category
 import com.youssefsolh.personalwallet.domain.model.DailyWorkTimes
+import com.youssefsolh.personalwallet.domain.model.DebitCard
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.CategoryRepository
@@ -216,6 +217,8 @@ data class RecurringRow(
     /** The wallets are null when the rule has none, or when it was deleted. */
     val fromWallet: Wallet?,
     val toWallet: Wallet?,
+    /** The debit card it will be paid with, for a page that names the wallet. */
+    val debitCard: DebitCard? = null,
     /** For what waits for the user: how many of its dates have come without an answer. */
     val openDates: Int = 0,
     /** Until the next date: 0 today, below that when it has passed. */

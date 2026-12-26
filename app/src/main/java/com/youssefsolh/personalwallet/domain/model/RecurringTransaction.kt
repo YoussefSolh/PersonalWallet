@@ -40,7 +40,12 @@ data class RecurringTransaction(
     /** True for a bill the user wants to confirm: it is not added by itself, the app asks when it is due. */
     val asksFirst: Boolean = false,
     /** For a purchase that is paid in instalments: what it costs altogether. The last one takes what rounding has left over. */
-    val instalmentTotal: @Serializable(with = BigDecimalSerializer::class) BigDecimal? = null
+    val instalmentTotal: @Serializable(with = BigDecimalSerializer::class) BigDecimal? = null,
+    /**
+     * The [DebitCard] it is paid with. It stays here when the card is deleted or switched off, so that it counts again when
+     * the card comes back. Until then the transactions are added without it.
+     */
+    val debitCardId: String? = null
 ) {
     /** When the next transaction is due. */
     val nextDate: Long get() = dateOf(nextIndex)
@@ -141,5 +146,6 @@ fun RecurringTransaction.toTransaction(now: Long, amount: BigDecimal = nextAmoun
     toWalletId = toWalletId,
     timestamp = date,
     createdAt = now,
-    updatedAt = now
+    updatedAt = now,
+    debitCardId = debitCardId
 )

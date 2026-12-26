@@ -84,7 +84,8 @@ private fun Person.anyRule(books: Books, id: String): RecurringTransaction? {
             TransactionType.EXPENSE -> null
         },
         frequency = frequency, startDate = start, createdAt = clock.now, updatedAt = clock.now,
-        endDate = if (oneIn(4)) start + random.nextInt(0, 200) * DAY else null, asksFirst = oneIn(3)
+        endDate = if (oneIn(4)) start + random.nextInt(0, 200) * DAY else null, asksFirst = oneIn(3),
+        debitCardId = books.debitCardsOf(wallet).pick()?.get("id")?.takeIf { oneIn(2) }
     )
 }
 

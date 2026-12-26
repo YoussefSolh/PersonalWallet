@@ -55,7 +55,7 @@ class RoomWallet(photos: AttachmentRepository = photosOf()) : AutoCloseable {
     val debitCards = DebitCardRepositoryImpl(database.debitCardDao(), owner)
 
     val balances = WalletBalanceUpdater(wallets, currencies)
-    val add = AddTransactionUseCase(transactions, balances, runner)
+    val add = AddTransactionUseCase(transactions, balances, runner, debitCards)
     val update = UpdateTransactionUseCase(transactions, balances, runner)
     val delete = DeleteTransactionUseCase(transactions, balances, runner)
     val undoDelete = UndoDeleteTransactionUseCase(transactions, balances, runner)

@@ -5,6 +5,19 @@ What each version means for the people who use the app. The form follows
 
 ## [Unreleased]
 
+### Added
+
+- A recurring transaction can name the debit card it is paid with, as any other transaction can. If the card is deleted or
+  switched off later, the transaction goes on without it.
+- The filters of the transactions have your debit cards, if you have any. The list says which card it is narrowed to.
+- Backups hold the settings of your reminders: which ones, the plan for credit card bills, the times and the low balance. They
+  come back with a restore. If a reminder is off after that, the app says which one. Older backups change nothing about them.
+
+### Changed
+
+- With drawn icons, the names of savings goals no longer begin with an emoji, on the screens and in notifications. If you
+  have chosen emoji, they stay.
+
 ## [0.6.0] - 2026-12-26
 
 ### Added

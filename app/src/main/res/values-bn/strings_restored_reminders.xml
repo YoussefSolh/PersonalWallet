@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restore_reminders_off">ব্যাকআপে যেমন ছিল, আপনার ফোনে এই রিমাইন্ডারগুলো এখন বন্ধ: %1$s। সেটিংসে “%2$s”-এ গিয়ে এগুলো আবার চালু করতে পারেন।</string>
+</resources>

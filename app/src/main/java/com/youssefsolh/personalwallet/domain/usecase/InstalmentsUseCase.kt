@@ -53,7 +53,8 @@ class InstalmentsUseCase @Inject constructor(
             createdAt = now,
             updatedAt = now,
             endDate = RuleSchedule(purchase.timestamp, RecurrenceFrequency.MONTHLY).lastOf(months),
-            instalmentTotal = purchase.amount
+            instalmentTotal = purchase.amount,
+            debitCardId = purchase.debitCardId
         )
         transactionRunner.runInTransaction {
             val booked = mutableListOf<Transaction>()

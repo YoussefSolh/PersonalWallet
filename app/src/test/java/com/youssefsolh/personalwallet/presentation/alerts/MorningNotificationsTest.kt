@@ -6,6 +6,8 @@ import android.app.NotificationManager
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.data.local.HiddenAmountsStore
+import com.youssefsolh.personalwallet.data.local.Look
+import com.youssefsolh.personalwallet.data.local.LookSettings
 import com.youssefsolh.personalwallet.data.local.UserPreferences
 import com.youssefsolh.personalwallet.data.reminders.ReminderNotifier
 import com.youssefsolh.personalwallet.domain.model.CardReminderPlan
@@ -70,7 +72,8 @@ class MorningNotificationsTest {
     private val preferences: UserPreferences = mockk { every { appLockEnabled } returns appLock }
     private val hidden: HiddenAmountsStore = mockk { every { areHidden } returns MutableStateFlow(false) }
     private val categories: CategoryRepository = mockk { coEvery { getAllCategoriesIncludingDeleted() } returns flowOf(emptyList()) }
-    private val notifier = ReminderNotifier(app, preferences, hidden, { walletRepository }, { categories }, { store.currencyRepository })
+    private val look: LookSettings = mockk { every { look } returns MutableStateFlow(Look()) }
+    private val notifier = ReminderNotifier(app, preferences, hidden, look, { walletRepository }, { categories }, { store.currencyRepository })
     private var now = 0L
     private val cards = CardRemindersUseCase(
         ObserveCardUseCase(walletRepository, store.transactionRepository, store.recurringRepository, mockk()),

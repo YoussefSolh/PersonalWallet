@@ -24,7 +24,7 @@ class PersonDebtUseCaseTest {
         store.personDebtRepository,
         store.transactionRepository,
         store.walletRepository,
-        AddTransactionUseCase(store.transactionRepository, updater, store.runner),
+        AddTransactionUseCase(store.transactionRepository, updater, store.runner, store.debitCards),
         deleteTransaction,
         UndoDeleteTransactionUseCase(store.transactionRepository, updater, store.runner),
         store.runner

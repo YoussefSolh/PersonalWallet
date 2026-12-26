@@ -8,6 +8,7 @@ import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.util.CurrencyDecimals
 import com.youssefsolh.personalwallet.domain.util.atRecordedRate
+import com.youssefsolh.personalwallet.domain.util.canHaveDebitCards
 import com.youssefsolh.personalwallet.domain.util.canReturnTo
 import com.youssefsolh.personalwallet.domain.util.isGoal
 import com.youssefsolh.personalwallet.domain.util.isStorable
@@ -130,6 +131,8 @@ class WalletBalanceUpdater @Inject constructor(
     /** Whether there is a wallet that counts [transaction]. */
     suspend fun hasWallet(transaction: Transaction): Boolean =
         listOfNotNull(transaction.fromWalletId, transaction.toWalletId).any { walletRepository.getWalletById(it) != null }
+
+    suspend fun canHaveDebitCards(walletId: String): Boolean = walletRepository.getWalletById(walletId)?.canHaveDebitCards == true
 
     /** Whether [transaction] can be put back the way it was stored, see [canReturnTo]. */
     suspend fun canReturn(transaction: Transaction): Boolean = transaction.canReturnTo(

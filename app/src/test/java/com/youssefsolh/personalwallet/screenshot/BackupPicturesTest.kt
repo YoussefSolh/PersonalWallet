@@ -156,6 +156,15 @@ class BackupPicturesTest : ScreenPictures() {
     @Test
     fun restoredWithoutPhotos() = capture("restore_without_photos") { Restore(BackupSampleData.restoredWithoutPhotos) }
 
+    @Test
+    fun restoredQuieter() = capture("restore_reminders_off") { Restore(BackupSampleData.restoredQuieter) }
+
+    @Test
+    fun restoredQuieterArabic() = captureArabic("restore_reminders_off") { Restore(BackupSampleData.restoredQuieter) }
+
+    @Test
+    fun restoredQuieterLargeText() = captureLargeText("restore_reminders_off") { Restore(BackupSampleData.restoredQuieter) }
+
     // Home
 
     @Composable

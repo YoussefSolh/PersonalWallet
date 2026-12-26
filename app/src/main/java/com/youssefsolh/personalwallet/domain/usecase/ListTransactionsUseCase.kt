@@ -18,6 +18,7 @@ import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.TransactionRepository
 import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.util.LocalDays
+import com.youssefsolh.personalwallet.domain.util.isGoal
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
@@ -120,6 +121,8 @@ private class ListBuilder(
             ),
             fromWalletName = from?.name,
             toWalletName = to?.name,
+            isFromGoal = from?.isGoal == true,
+            isToGoal = to?.isGoal == true,
             arrivedUnit = to?.unit.takeIf {
                 isTransfer && seenFrom == transaction.fromWalletId && to?.currency != currencyOf(from, transaction)
             },

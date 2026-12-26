@@ -86,7 +86,7 @@ class ReminderRunsTest {
             store.recurringRepository,
             store.walletRepository,
             AddTransactionUseCase(
-                store.transactionRepository, WalletBalanceUpdater(store.walletRepository, store.currencyRepository), store.runner
+                store.transactionRepository, WalletBalanceUpdater(store.walletRepository, store.currencyRepository), store.runner, store.debitCards
             ),
             store.runner,
             FakeDailyWork()

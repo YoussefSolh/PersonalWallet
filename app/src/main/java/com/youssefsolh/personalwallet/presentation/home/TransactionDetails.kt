@@ -320,7 +320,7 @@ private fun Facts(row: ListedTransaction, fee: @Composable (Transaction) -> Unit
             }
             Fact(
                 stringResource(R.string.wallet_title_fallback),
-                row.fromWalletName ?: row.toWalletName ?: stringResource(R.string.wallet_deleted_name)
+                ownWalletName(row)
             )
         }
         fee(transaction)

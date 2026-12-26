@@ -336,11 +336,13 @@ fun WalletDropdown(
         modifier = modifier.below(room).showsProblem(error)
     ) {
         OutlinedTextField(
-            value = selected?.let { walletAndCard(it.name, selectedCard?.name) } ?: noneLabel ?: stringResource(R.string.wallet_select),
+            value = selected?.let { walletAndCard(it.displayName(), selectedCard?.name) } ?: noneLabel ?: stringResource(R.string.wallet_select),
             onValueChange = {},
             readOnly = true,
             enabled = enabled,
-            singleLine = true,
+            // With large text the card, which comes last, would not be there to see
+            singleLine = selectedCard == null,
+            maxLines = if (selectedCard == null) 1 else 3,
             label = { FieldLabel(label, room = room) },
             isError = error != null,
             supportingText = supportingLine(
@@ -367,7 +369,7 @@ fun WalletDropdown(
                 DropdownMenuItem(
                     text = {
                         Column {
-                            Text(wallet.name)
+                            Text(wallet.displayName())
                             Text(
                                 text = walletLine(wallet),
                                 style = MaterialTheme.typography.bodySmall,

@@ -68,6 +68,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffe
 import com.youssefsolh.personalwallet.presentation.ui.common.SwitchRow
 import com.youssefsolh.personalwallet.presentation.ui.common.WithoutRateNote
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.icons.AccountAvatar
@@ -218,7 +219,7 @@ private fun LazyListScope.wallets(left: LeftUntilPayDay, onOpen: (route: Any) ->
     val notCounted = left.notCounted
     if (notCounted.isNotEmpty()) {
         item(key = "not-counted") {
-            PartNote(stringResource(R.string.left_not_counted, formatList(notCounted.map { it.name })))
+            PartNote(stringResource(R.string.left_not_counted, formatList(notCounted.map { it.displayName() })))
         }
     }
     if (!left.withoutRate.isEmpty) {

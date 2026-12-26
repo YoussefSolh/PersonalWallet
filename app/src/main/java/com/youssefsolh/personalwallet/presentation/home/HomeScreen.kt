@@ -91,6 +91,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.WithoutRateNote
 import com.youssefsolh.personalwallet.presentation.ui.common.amountColor
 import com.youssefsolh.personalwallet.presentation.ui.common.asButton
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.formatSignedMoney
@@ -317,7 +318,7 @@ private fun TotalCard(state: HomeUiState, actions: HomeActions) = Box {
             }
             if (total.notCounted.isNotEmpty()) {
                 Text(
-                    text = stringResource(R.string.home_not_counted, formatList(total.notCounted.map { it.name })),
+                    text = stringResource(R.string.home_not_counted, formatList(total.notCounted.map { it.displayName() })),
                     style = MaterialTheme.typography.bodySmall
                 )
             }

@@ -27,7 +27,7 @@ class StoredAmountsTest {
 
     private val store = InMemoryWalletStore()
     private val updater = WalletBalanceUpdater(store.walletRepository, store.currencyRepository)
-    private val add = AddTransactionUseCase(store.transactionRepository, updater, store.runner)
+    private val add = AddTransactionUseCase(store.transactionRepository, updater, store.runner, store.debitCards)
     private val update = UpdateTransactionUseCase(store.transactionRepository, updater, store.runner)
     private val delete = DeleteTransactionUseCase(store.transactionRepository, updater, store.runner)
     private val undoDelete = UndoDeleteTransactionUseCase(store.transactionRepository, updater, store.runner)

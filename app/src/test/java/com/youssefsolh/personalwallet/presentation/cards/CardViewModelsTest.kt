@@ -45,7 +45,7 @@ class CardViewModelsTest {
     private val dispatcher = StandardTestDispatcher()
     private val store = InMemoryWalletStore()
     private val updater = WalletBalanceUpdater(store.walletRepository, store.currencyRepository)
-    private val add = AddTransactionUseCase(store.transactionRepository, updater, store.runner)
+    private val add = AddTransactionUseCase(store.transactionRepository, updater, store.runner, store.debitCards)
     private val delete = DeleteTransactionUseCase(store.transactionRepository, updater, store.runner)
     private val instalments = InstalmentsUseCase(store.recurringRepository, store.transactionRepository, add, delete, store.runner)
     private val observe = ObserveCardUseCase(

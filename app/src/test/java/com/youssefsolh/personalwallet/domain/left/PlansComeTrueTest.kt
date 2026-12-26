@@ -33,7 +33,7 @@ class PlansComeTrueTest {
     private class App(home: Household) {
         private val store = home.store
         private val updater = WalletBalanceUpdater(store.walletRepository, store.currencyRepository)
-        private val add = AddTransactionUseCase(store.transactionRepository, updater, store.runner)
+        private val add = AddTransactionUseCase(store.transactionRepository, updater, store.runner, store.debitCards)
         val addDue = AddDueTransactionsUseCase(store.recurringRepository, store.walletRepository, add, store.runner, FakeDailyWork())
         val answerBill = AnswerBillUseCase(store.recurringRepository, store.walletRepository, add, store.runner)
         val debts = PersonDebtUseCase(

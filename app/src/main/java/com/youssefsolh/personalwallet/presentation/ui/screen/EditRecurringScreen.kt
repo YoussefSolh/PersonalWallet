@@ -37,6 +37,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.DebitCard
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
@@ -69,7 +70,7 @@ class EditRecurringActions(
     val onAmountChanged: (String) -> Unit = {},
     val onDescriptionChanged: (String) -> Unit = {},
     val onCategorySelected: (Category) -> Unit = {},
-    val onWalletSelected: (Wallet) -> Unit = {},
+    val onPaidWith: (Wallet, DebitCard?) -> Unit = { _, _ -> },
     val onDestinationSelected: (Wallet) -> Unit = {},
     val onFrequencySelected: (RecurrenceFrequency) -> Unit = {},
     val onDatePicked: (pickerMillis: Long) -> Unit = {},
@@ -104,7 +105,7 @@ fun EditRecurringScreen(
             onAmountChanged = viewModel::onAmountChanged,
             onDescriptionChanged = viewModel::onDescriptionChanged,
             onCategorySelected = viewModel::onCategorySelected,
-            onWalletSelected = viewModel::onWalletSelected,
+            onPaidWith = viewModel::onPaidWith,
             onDestinationSelected = viewModel::onDestinationSelected,
             onFrequencySelected = viewModel::onFrequencySelected,
             onDatePicked = viewModel::onDatePicked,
@@ -178,9 +179,12 @@ fun EditRecurringContent(state: EditRecurringUiState, actions: EditRecurringActi
             ),
             selected = state.wallet,
             wallets = state.walletChoices,
-            onSelected = actions.onWalletSelected,
+            onSelected = { actions.onPaidWith(it, null) },
             modifier = Modifier.fillMaxWidth(),
-            error = state.walletError
+            error = state.walletError,
+            selectedCard = state.debitCard,
+            cards = state.debitCards,
+            onCardSelected = actions.onPaidWith
         )
         if (state.type == TransactionType.TRANSFER) {
             WalletDropdown(

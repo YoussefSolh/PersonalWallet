@@ -12,6 +12,7 @@ import com.youssefsolh.personalwallet.domain.model.isTransferFee
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.builtInCategoryNameRes
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
+import com.youssefsolh.personalwallet.presentation.ui.common.nameText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import java.util.Locale
 
@@ -75,6 +76,6 @@ private fun entryName(
 ): UiText = when {
     description.isNotBlank() -> UiText.Plain(description)
     type == TransactionType.TRANSFER ->
-        uiText(R.string.transaction_transfer_to, toWallet?.let { UiText.Plain(it.name) } ?: uiText(R.string.wallet_deleted_name))
+        uiText(R.string.transaction_transfer_to, toWallet?.nameText ?: uiText(R.string.wallet_deleted_name))
     else -> categoryName(categoryId, category)
 }

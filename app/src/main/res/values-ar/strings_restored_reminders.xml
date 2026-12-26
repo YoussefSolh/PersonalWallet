@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restore_reminders_off">كما في النسخة الاحتياطية، أصبحت هذه التذكيرات متوقفة على هاتفك: %1$s. يمكنك تشغيلها من جديد في الإعدادات ضمن «%2$s».</string>
+</resources>

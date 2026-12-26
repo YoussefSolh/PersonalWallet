@@ -26,12 +26,14 @@ import com.youssefsolh.personalwallet.presentation.tags.tagsInList
 import com.youssefsolh.personalwallet.presentation.ui.common.categoryNames
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.ui.common.formatSignedMoney
+import com.youssefsolh.personalwallet.presentation.ui.common.goalName
 import com.youssefsolh.personalwallet.presentation.ui.common.labelRes
 import com.youssefsolh.personalwallet.presentation.ui.common.markedWhileOpen
 import com.youssefsolh.personalwallet.presentation.ui.common.opening
 import com.youssefsolh.personalwallet.presentation.ui.common.ownDirection
 import com.youssefsolh.personalwallet.presentation.ui.common.transactionTitle
 import com.youssefsolh.personalwallet.presentation.ui.icons.CategoryAvatar
+import com.youssefsolh.personalwallet.ui.theme.LocalDrawnIcons
 import com.youssefsolh.personalwallet.ui.theme.moneyColors
 import java.math.BigDecimal
 
@@ -163,7 +165,7 @@ private fun whereItBelongs(row: ListedTransaction, showWallet: Boolean): List<St
         },
         when {
             transaction.type == TransactionType.TRANSFER || !showWallet -> null
-            else -> row.fromWalletName ?: row.toWalletName ?: stringResource(R.string.wallet_deleted_name)
+            else -> ownWalletName(row)
         },
         when {
             !transaction.isDebt -> null
@@ -173,14 +175,24 @@ private fun whereItBelongs(row: ListedTransaction, showWallet: Boolean): List<St
     )
 }
 
+/** The wallet of an income or an expense. */
+@Composable
+internal fun ownWalletName(row: ListedTransaction): String = row.fromName() ?: row.toName() ?: stringResource(R.string.wallet_deleted_name)
+
+@Composable
+private fun ListedTransaction.fromName() = fromWalletName?.let { if (isFromGoal) goalName(it, LocalDrawnIcons.current) else it }
+
+@Composable
+private fun ListedTransaction.toName() = toWalletName?.let { if (isToGoal) goalName(it, LocalDrawnIcons.current) else it }
+
 /** "Everyday account → Savings" */
 @Composable
 fun transferRoute(row: ListedTransaction): String {
     val deleted = stringResource(R.string.wallet_deleted_name)
     return stringResource(
         R.string.transfer_route,
-        ownDirection(row.fromWalletName ?: deleted),
-        ownDirection(row.toWalletName ?: deleted)
+        ownDirection(row.fromName() ?: deleted),
+        ownDirection(row.toName() ?: deleted)
     )
 }
 

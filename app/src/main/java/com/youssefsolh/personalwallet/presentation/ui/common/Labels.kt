@@ -2,16 +2,21 @@ package com.youssefsolh.personalwallet.presentation.ui.common
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.res.stringResource
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.domain.model.DefaultCategories
 import com.youssefsolh.personalwallet.domain.model.Category
+import com.youssefsolh.personalwallet.domain.model.GoalLabel
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.TransactionWithCategory
+import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.isSplit
 import com.youssefsolh.personalwallet.domain.model.isTransferFee
 import com.youssefsolh.personalwallet.domain.model.userDescription
+import com.youssefsolh.personalwallet.domain.util.isGoal
+import com.youssefsolh.personalwallet.ui.theme.LocalDrawnIcons
 
 @StringRes
 fun TransactionType.labelRes(): Int = when (this) {
@@ -94,6 +99,22 @@ fun categoryDisplayName(categoryId: String?, storedName: String?): String {
 
 @Composable
 fun Category.displayName(): String = categoryDisplayName(id, name)
+
+/**
+ * What a wallet is called on a screen. A savings goal is stored as "🏖️ Holiday". Where icons are drawn, no text shows the
+ * emoji: only the name is left, and the drawn icon stands where a goal has a picture.
+ */
+@Composable
+@ReadOnlyComposable
+fun Wallet.displayName(): String = shownName(LocalDrawnIcons.current)
+
+fun Wallet.shownName(drawnIcons: Boolean): String = if (isGoal) goalName(name, drawnIcons) else name
+
+/** The same for what only knows that [stored] is the name of a goal. */
+internal fun goalName(stored: String, drawnIcons: Boolean): String = if (drawnIcons) GoalLabel.of(stored).name else stored
+
+/** The same for a view model and for notifications. */
+val Wallet.nameText: UiText get() = if (isGoal) UiText.GoalName(name) else UiText.Plain(name)
 
 /** The category of a transaction, or all that it belongs to: "Groceries, Household". */
 @Composable

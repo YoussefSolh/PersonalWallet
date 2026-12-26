@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restore_reminders_off">बैकअप की तरह, आपके फ़ोन पर ये रिमाइंडर अब बंद हैं: %1$s। आप इन्हें सेटिंग में “%2$s” में जाकर फिर से चालू कर सकते हैं।</string>
+</resources>

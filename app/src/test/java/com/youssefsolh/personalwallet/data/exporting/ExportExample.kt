@@ -52,6 +52,7 @@ import com.youssefsolh.personalwallet.domain.usecase.SetDefaultCurrencyUseCase
 import com.youssefsolh.personalwallet.domain.usecase.SettleDebtUseCase
 import com.youssefsolh.personalwallet.domain.usecase.UndoDeleteTransactionUseCase
 import com.youssefsolh.personalwallet.domain.usecase.WalletBalanceUpdater
+import com.youssefsolh.personalwallet.testutil.FakeDebitCards
 import com.youssefsolh.personalwallet.testutil.FakePeriodSettings
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import io.mockk.coEvery
@@ -81,7 +82,7 @@ class ExportExample(context: Application, private val time: FixedTime) {
     val attachments = AttachmentRepositoryImpl(context, database.attachmentDao(), photoStore, mockk(), owner, runner)
 
     private val balances = WalletBalanceUpdater(wallets, currencies)
-    val add = AddTransactionUseCase(transactions, balances, runner)
+    val add = AddTransactionUseCase(transactions, balances, runner, FakeDebitCards())
     private val delete = DeleteTransactionUseCase(transactions, balances, runner)
     private val debitCards = DebitCardRepositoryImpl(database.debitCardDao(), owner)
     private val deleteWallet = DeleteWalletUseCase(wallets, transactions, debitCards, runner)

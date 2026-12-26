@@ -56,6 +56,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.SectionHeading
 import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffect
 import com.youssefsolh.personalwallet.presentation.ui.common.WithoutRateNote
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatMoney
 import com.youssefsolh.personalwallet.presentation.viewmodel.DebtRow
@@ -317,8 +318,8 @@ private fun DebtCard(row: DebtRow, settleEnabled: Boolean, onSettle: () -> Unit)
                     Text(
                         text = stringResource(
                             R.string.debts_route,
-                            row.fromWallet?.name ?: deletedWallet,
-                            row.toWallet?.name ?: deletedWallet
+                            row.fromWallet?.displayName() ?: deletedWallet,
+                            row.toWallet?.displayName() ?: deletedWallet
                         ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -373,8 +374,8 @@ private fun SettleDialog(row: DebtRow, onConfirm: () -> Unit, onDismiss: () -> U
                 stringResource(
                     R.string.debts_settle_message,
                     formatMoney(row.amountToReturn, row.returnUnit),
-                    row.toWallet?.name ?: deletedWallet,
-                    row.fromWallet?.name ?: deletedWallet
+                    row.toWallet?.displayName() ?: deletedWallet,
+                    row.fromWallet?.displayName() ?: deletedWallet
                 )
             )
         },

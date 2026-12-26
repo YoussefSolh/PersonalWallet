@@ -12,6 +12,7 @@ import com.youssefsolh.personalwallet.domain.usecase.SavedEntry
 import com.youssefsolh.personalwallet.domain.util.cutTo
 import com.youssefsolh.personalwallet.presentation.ui.common.UiText
 import com.youssefsolh.personalwallet.presentation.ui.common.builtInCategoryNameRes
+import com.youssefsolh.personalwallet.presentation.ui.common.nameText
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -68,7 +69,7 @@ fun savedEntryText(
     val what = when {
         transaction.description.isNotEmpty() -> UiText.Plain(transaction.description.shortened())
         transaction.type == TransactionType.TRANSFER && destination != null ->
-            uiText(R.string.transaction_transfer_to, destination.name)
+            uiText(R.string.transaction_transfer_to, destination.nameText)
         transaction.isSplit -> UiText.Listed(transaction.parts.zip(partCategories) { part, of -> nameOf(part.categoryId, of) }.distinct())
         else -> nameOf(transaction.categoryId, category)
     }
@@ -76,7 +77,7 @@ fun savedEntryText(
         R.string.entry_saved,
         what,
         UiText.Money(transaction.amount, source?.unit ?: MoneyUnit.ofCode(transaction.originalCurrency)),
-        source?.let { UiText.Plain(it.name) } ?: uiText(R.string.wallet_deleted_name)
+        source?.nameText ?: uiText(R.string.wallet_deleted_name)
     )
 }
 

@@ -2,6 +2,7 @@ package com.youssefsolh.personalwallet.data.backup
 
 import android.net.Uri
 import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.data.reminders.ReminderPlanner
 import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.BackupData
@@ -24,7 +25,8 @@ class BackupRestorerTest {
     private val repository: BackupRepository = mockk()
     private val records = BackupRecords(MemorySettings())
     private val photoReturn: PhotoReturn = mockk(relaxUnitFun = true)
-    private val restorer = BackupRestorer(files, repository, records, photoReturn).also { it.now = { NOW } }
+    private val planner: ReminderPlanner = mockk(relaxUnitFun = true)
+    private val restorer = BackupRestorer(files, repository, records, photoReturn, planner).also { it.now = { NOW } }
 
     private val backup = BackupData(emptyList(), emptyList(), emptyList(), timestamp = 7)
     private val storage = FakeStorage(place = BackupPlace.DRIVE).apply { put("b7", time = 7) }

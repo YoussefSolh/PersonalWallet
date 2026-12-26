@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restore_reminders_off">与备份中一样，你手机上的这些提醒现已关闭：%1$s。你可以在设置的“%2$s”中重新开启。</string>
+</resources>

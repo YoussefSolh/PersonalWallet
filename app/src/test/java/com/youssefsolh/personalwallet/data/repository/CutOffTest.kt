@@ -45,7 +45,8 @@ class CutOffTest {
 
         private val times = object : BackupTimeStore by app.preferences {
             override suspend fun setRestoreTime(userId: String, time: Long?) = step { app.preferences.setRestoreTime(userId, time) }
-            override suspend fun setRestoreTimes(times: Map<String, Long?>) = step { app.preferences.setRestoreTimes(times) }
+            override suspend fun setRestoreTimes(times: Map<String, Long?>, remindersBefore: Map<String, String?>) =
+                step { app.preferences.setRestoreTimes(times, remindersBefore) }
             override suspend fun releaseAutoBackup() = step { app.preferences.releaseAutoBackup() }
         }
         private val runner = object : TransactionRunner {
@@ -54,7 +55,7 @@ class CutOffTest {
         val backups: BackupRepository = with(app.database) {
             BackupRepositoryImpl(
                 walletDao(), transactionDao(), categoryDao(), currencyDao(), budgetDao(), recurringTransactionDao(), personDebtDao(),
-                attachmentDao(), debitCardDao(), app.userData, mockk(), mockk(), app.owner, runner, times
+                attachmentDao(), debitCardDao(), app.userData, mockk(), mockk(), app.owner, runner, times, app.reminders
             )
         }
     }

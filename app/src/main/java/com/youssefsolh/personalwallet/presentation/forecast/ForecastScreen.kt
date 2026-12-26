@@ -55,6 +55,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.SnackbarMessageEffe
 import com.youssefsolh.personalwallet.presentation.ui.common.SwitchRow
 import com.youssefsolh.personalwallet.presentation.ui.common.WithoutRateNote
 import com.youssefsolh.personalwallet.presentation.ui.common.asString
+import com.youssefsolh.personalwallet.presentation.ui.common.displayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatAxisDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
 import com.youssefsolh.personalwallet.presentation.ui.common.formatList
@@ -251,7 +252,7 @@ private fun Explained(forecast: Forecast) = Column(verticalArrangement = Arrange
     Note(stringResource(R.string.forecast_explained))
     if (!forecast.hasIncome) Note(stringResource(R.string.forecast_no_income))
     if (forecast.notCounted.isNotEmpty()) {
-        Note(stringResource(R.string.left_not_counted, formatList(forecast.notCounted.map { it.name })))
+        Note(stringResource(R.string.left_not_counted, formatList(forecast.notCounted.map { it.displayName() })))
     }
     WithoutRateNote(forecast.withoutRate)
 }

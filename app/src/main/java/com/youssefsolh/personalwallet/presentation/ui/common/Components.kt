@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
 import com.youssefsolh.personalwallet.R
 import com.youssefsolh.personalwallet.ui.HoldStartScreen
+import com.youssefsolh.personalwallet.ui.theme.LocalDrawnIcons
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** Centered spinner for a screen or list that is still loading. At the start of the app the start screen stays instead. */
@@ -289,12 +290,13 @@ fun SnackbarMessageEffect(
     onAction: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    val drawnIcons = LocalDrawnIcons.current
     val frame = LocalFrameMessages.current
     LaunchedEffect(message, actionKey) {
         if (message == null) return@LaunchedEffect
         // Both are in the same place, and what the screen has to say is newer
         if (snackbarHostState !== frame) frame?.currentSnackbarData?.dismiss()
-        val text = message.asString(context)
+        val text = message.asString(context, drawnIcons)
         val result = when {
             actionLabel == null -> snackbarHostState.showSnackbar(text)
             context.isReadOut -> withTimeoutOrNull(READ_OUT_MILLIS) {

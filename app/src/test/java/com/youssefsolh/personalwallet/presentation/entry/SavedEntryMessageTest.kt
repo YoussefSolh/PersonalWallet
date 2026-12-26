@@ -73,7 +73,7 @@ class SavedEntryMessageTest {
     }
 
     private fun save() = runBlocking {
-        AddTransactionUseCase(store.transactionRepository, updater, store.runner)(coffee).getOrThrow()
+        AddTransactionUseCase(store.transactionRepository, updater, store.runner, store.debitCards)(coffee).getOrThrow()
         savedEntries.announce(savedEntryText(coffee, category, cash, null), SavedEntry(store.transactions.getValue("t")))
     }
 

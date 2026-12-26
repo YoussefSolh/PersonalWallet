@@ -40,6 +40,12 @@
     <string name="contact_no_mail_message">Puedes escribir a esta dirección desde otro dispositivo:</string>
 
     <string name="about_version">Versión %1$s</string>
+    <string-array name="whats_new_0_7_0">
+        <item>Una transacción recurrente puede indicar la tarjeta de débito con la que se paga, como cualquier otra.</item>
+        <item>Filtra tus transacciones por tarjeta de débito.</item>
+        <item>Las copias de seguridad guardan ahora tus ajustes de recordatorios y, al restaurar, llegan a un teléfono nuevo. Si eso desactiva un recordatorio, la app te lo dice.</item>
+        <item>Con los iconos dibujados, los nombres de las metas de ahorro ya no empiezan con un emoji.</item>
+    </string-array>
     <string-array name="whats_new_0_6_0">
         <item>Iconos nuevos, dibujados en un mismo estilo, para las categorías, los objetivos de ahorro y toda la aplicación. Hay unos 100 para elegir, con búsqueda. Si prefieres los emojis, puedes recuperarlos en los ajustes.</item>
         <item>Indica qué es cada billetera: efectivo, cuenta bancaria, cuenta de ahorro, billetera digital y más.</item>
