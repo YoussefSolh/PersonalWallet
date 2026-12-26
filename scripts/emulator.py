@@ -273,4 +273,5 @@ def prepare():
 def print_log():
     """What the phone wrote about the app, for when a test has failed."""
     lines = adb("logcat", "-d", check=False).split("\n")
-    print("\n".join([line for line in lines if "AndroidRuntime" in line or PACKAGE in line or CODE in line][-120:]))
+    # Looking at the screen starts a program of its own each time, which writes several lines about itself
+    print("\n".join([line for line in lines if " E AndroidRuntime" in line or PACKAGE in line or CODE in line][-300:]))
