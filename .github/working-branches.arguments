@@ -1,0 +1,13 @@
+testDebugUnitTest
+--tests
+*.matching.*
+--tests
+*MatchPicturesTest
+--tests
+*ComparePicturesTest
+--tests
+*NamesInTextsTest
+--tests
+*.compare.*
+--tests
+*StatementFilesTest
