@@ -98,6 +98,8 @@
     <string name="error_loan_day">Выберите сегодняшний или более ранний день.</string>
     <string name="loan_thing_message">Если вы купили на эти деньги то, что у вас ещё есть, добавьте и это. Иначе на странице «%1$s» будет виден только долг.</string>
     <string name="loan_thing_add">Добавить покупку</string>
+    <string name="owner_open_loan">Открыть кредит</string>
+    <string name="owner_open_circle">Открыть группу</string>
     <plurals name="loan_preview_count">
         <item quantity="one">Остался примерно %1$d платёж</item>
         <item quantity="few">Осталось примерно %1$d платежа</item>

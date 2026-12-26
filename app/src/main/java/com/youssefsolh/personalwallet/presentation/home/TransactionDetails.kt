@@ -28,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
@@ -40,7 +41,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.youssefsolh.personalwallet.R
+import com.youssefsolh.personalwallet.domain.error.DomainError
 import com.youssefsolh.personalwallet.domain.model.ListedTransaction
+import com.youssefsolh.personalwallet.domain.model.RecordOwner
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
@@ -53,7 +56,6 @@ import com.youssefsolh.personalwallet.domain.model.isTransferFee
 import com.youssefsolh.personalwallet.domain.model.userDescription
 import com.youssefsolh.personalwallet.domain.usecase.DeletedTransaction
 import com.youssefsolh.personalwallet.domain.usecase.belongsElsewhere
-import com.youssefsolh.personalwallet.presentation.loans.LocalOpenLoans
 import com.youssefsolh.personalwallet.presentation.tags.TagsFact
 import com.youssefsolh.personalwallet.presentation.ui.common.BackButton
 import com.youssefsolh.personalwallet.presentation.ui.common.ConfirmDialog
@@ -72,6 +74,9 @@ import com.youssefsolh.personalwallet.presentation.ui.common.inTheMiddle
 import com.youssefsolh.personalwallet.presentation.ui.common.opening
 import com.youssefsolh.personalwallet.presentation.ui.common.transactionTitle
 import com.youssefsolh.personalwallet.presentation.ui.icons.CategoryAvatar
+
+/** Opens the loan or the savings circle that a transaction belongs to. Null where nothing can be opened. */
+val LocalOpenOwner = staticCompositionLocalOf<((RecordOwner) -> Unit)?> { null }
 
 /** What can be done with a transaction once its details are open. */
 class TransactionActions(
@@ -260,6 +265,8 @@ fun TransactionDetailsContent(
 ) {
     val transaction = row.item.transaction
     val belongsToDebt = transaction.categoryId in SystemCategories.personDebtIds
+    // The interest of a loan is an ordinary expense, and only the loan knows that it is its own
+    val elsewhere = transaction.belongsElsewhere ?: DomainError.TRANSACTION_BELONGS_TO_LOAN.takeIf { row.owner is RecordOwner.Loan }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -291,15 +298,13 @@ fun TransactionDetailsContent(
         }
         Facts(row, fee)
         photos(row.id)
-        transaction.belongsElsewhere?.let { Text(stringResource(it.messageRes()), style = MaterialTheme.typography.bodyMedium) }
+        elsewhere?.let { Text(stringResource(it.messageRes()), style = MaterialTheme.typography.bodyMedium) }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (belongsToDebt) {
                 FilledTonalButton(onClick = onOpenDebts) { ButtonContent(R.drawable.symbol_handshake, stringResource(R.string.debts_title)) }
-            } else if (transaction.categoryId in SystemCategories.loanIds) {
-                LocalOpenLoans.current?.let { open ->
-                    FilledTonalButton(onClick = open) { ButtonContent(R.drawable.symbol_account_balance, stringResource(R.string.loans_title)) }
-                }
-            } else if (transaction.belongsElsewhere == null) {
+            } else if (elsewhere != null) {
+                row.owner?.let { OwnerButton(it) }
+            } else {
                 FilledTonalButton(onClick = onEdit) {
                     // A fee is changed where it was entered
                     ButtonContent(R.drawable.symbol_edit, stringResource(if (transaction.isTransferFee) R.string.fee_edit else R.string.action_edit))
@@ -312,6 +317,18 @@ fun TransactionDetailsContent(
                     isDestructive = true
                 ) { ButtonContent(R.drawable.symbol_delete, stringResource(R.string.action_delete)) }
             }
+        }
+    }
+}
+
+/** The way to the only place where it can be changed. */
+@Composable
+private fun OwnerButton(owner: RecordOwner) {
+    val open = LocalOpenOwner.current ?: return
+    FilledTonalButton(onClick = { open(owner) }) {
+        when (owner) {
+            is RecordOwner.Loan -> ButtonContent(R.drawable.symbol_account_balance, stringResource(R.string.owner_open_loan))
+            is RecordOwner.Circle -> ButtonContent(R.drawable.symbol_autorenew, stringResource(R.string.owner_open_circle))
         }
     }
 }

@@ -6,6 +6,7 @@ import com.youssefsolh.personalwallet.domain.model.DefaultCategories
 import com.youssefsolh.personalwallet.domain.model.Loan
 import com.youssefsolh.personalwallet.domain.model.LoanPayment
 import com.youssefsolh.personalwallet.domain.model.LoanWithPayments
+import com.youssefsolh.personalwallet.domain.model.PlannedPayment
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
 import com.youssefsolh.personalwallet.domain.model.SystemCategories
@@ -29,6 +30,11 @@ import com.youssefsolh.personalwallet.domain.util.resultOf
 import java.math.BigDecimal
 import java.util.UUID
 import javax.inject.Inject
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 
 /** What the form of a loan is about. */
 data class LoanDetails(
@@ -229,6 +235,24 @@ class LoanUseCase @Inject constructor(
 
     override suspend fun onMoved(rule: RecurringTransaction, now: Long) {
         loans.findByRule(rule.id)?.let { syncRule(it.loan.id, now) }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override fun withPlans(rules: Flow<List<RecurringTransaction>>): Flow<List<RecurringTransaction>> = rules.flatMapLatest { all ->
+        // Most people have no loan, and then nothing is read
+        if (all.none(::owns)) {
+            flowOf(all)
+        } else {
+            combine(loans.observeAll(), currencyRepository.getAllCurrencies()) { items, currencies ->
+                val byRule = items.associateBy { it.loan.recurringId }
+                val decimals = currencies.associate { it.code to it.decimals }
+                all.map { rule ->
+                    val item = byRule[rule.id]?.takeIf { owns(rule) } ?: return@map rule
+                    val standing = LoanStanding.of(item, rule, decimals[item.loan.currency] ?: CurrencyDecimals.of(item.loan.currency))
+                    rule.copy(plan = standing.plan?.steps?.map { PlannedPayment(it.total, it.interest) })
+                }
+            }
+        }
     }
 
     // How it is done

@@ -1,12 +1,14 @@
 package com.youssefsolh.personalwallet.data.repository
 
 import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.domain.left.PayDay
 import com.youssefsolh.personalwallet.domain.loans.LoanAnswer
 import com.youssefsolh.personalwallet.domain.loans.LoanDetails
 import com.youssefsolh.personalwallet.domain.loans.LoanPlanner
 import com.youssefsolh.personalwallet.domain.loans.PaymentSplit
 import com.youssefsolh.personalwallet.domain.model.Belonging
 import com.youssefsolh.personalwallet.domain.model.BelongingKind
+import com.youssefsolh.personalwallet.domain.model.Budget
 import com.youssefsolh.personalwallet.domain.model.CircleMember
 import com.youssefsolh.personalwallet.domain.model.CirclePayment
 import com.youssefsolh.personalwallet.domain.model.CirclePaymentDirection
@@ -15,9 +17,12 @@ import com.youssefsolh.personalwallet.domain.model.DebtDirection
 import com.youssefsolh.personalwallet.domain.model.DefaultCategories
 import com.youssefsolh.personalwallet.domain.model.LoanKind
 import com.youssefsolh.personalwallet.domain.model.PersonDebt
+import com.youssefsolh.personalwallet.domain.model.RecordOwner
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.SavingsCircle
+import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.TransactionFilter
 import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.model.WalletKind
@@ -117,6 +122,83 @@ class LoansAndWorthTest {
         repeat(2) { app.answerBill.add(rule.id, it, time.at("2026-02-28T12:00")).getOrThrow() }
         val later = app.observeForecast { time.at("2026-03-01T09:00") }.first()
         assertThat((later.balance - later.months.last().balance).toDouble()).isWithin(0.5).of(690.2)
+    }
+
+    private suspend fun left(at: String) = app.observeLeft { time.at(at) }.first().left!!
+
+    @Test
+    fun `a budget for the interest counts it once in what is left until pay day`() = runBlocking<Unit> {
+        app.payDaySettings.setPayDay(PayDay.DayOfMonth(1))
+        loan()
+        assertSame(left("2026-01-10T09:00").amount, "2827.45")
+        suspend fun leftWithBudget(categoryId: String, amount: String): BigDecimal {
+            app.budgets.setBudget(Budget("b", categoryId, amount.amount(), "USD", createdAt = start, updatedAt = start))
+            return left("2026-01-10T09:00").amount
+        }
+        for (category in listOf(DefaultCategories.LOANS, Budget.ALL_SPENDING)) {
+            // 10 of the 50 are the interest, which the payment has in it already
+            assertSame(leftWithBudget(category, "50"), "2787.45")
+            assertSame(leftWithBudget(category, "10"), "2827.45")
+            // The interest is more than the budget has, and gives nothing back
+            assertSame(leftWithBudget(category, "4"), "2827.45")
+        }
+        app.budgets.deleteBudget("b")
+        // Paid: the interest is spent, and nothing is planned before pay day any more
+        app.answerBill.add(app.recurring.getAll().first().single().id, 0, time.at("2026-01-11T10:00")).getOrThrow()
+        assertSame(left("2026-01-12T09:00").amount, "2827.45")
+        assertSame(leftWithBudget(DefaultCategories.LOANS, "50"), "2787.45")
+    }
+
+    /** 1200 at 12 percent, 100 of it every month: 112, 111 and so on until 101. */
+    private suspend fun shrinkingLoan(walletId: String) {
+        val terms = (LoanPlanner.terms("1200".amount(), LoanKind.EQUAL_PRINCIPAL, "12".amount(), null, 12, 2) as LoanAnswer.Terms).terms
+        val details = LoanDetails("Home", currency = "USD", owed = "1200".amount(), terms = terms, nextDueDay = day("2026-01-31"), walletId = walletId)
+        app.loanUseCase.create(details, start).getOrThrow()
+    }
+
+    @Test
+    fun `payments that get smaller count with what each of them is`() = runBlocking<Unit> {
+        app.wallets.deleteWallet("bank")
+        wallet("small", "222.50")
+        shrinkingLoan("small")
+        val forecast = app.observeForecast { start }.first()
+        assertThat(forecast.months.map { it.planned.toInt() }).containsExactly(112, 111, 110, 109, 108, 107, 106, 105, 104, 103, 102, 101, 0).inOrder()
+        assertSame(forecast.balance - forecast.months.last().balance, "1278")
+
+        val shortfall = app.observeShortfalls { time.at("2026-01-30T09:00") }.first().single()
+        assertThat(LocalDate.ofEpochDay(shortfall.day).toString()).isEqualTo("2026-02-28")
+        assertSame(shortfall.missing, "0.50")
+        // What is stored about the payments is only the next one
+        assertThat(app.recurring.getAll().first().single().plan).isNull()
+
+        app.payDaySettings.setPayDay(PayDay.EveryWeeks(2, countedFrom = day("2026-03-05")))
+        assertSame(left("2026-02-25T09:00").amount, "-0.50")
+    }
+
+    @Test
+    fun `a list knows whose transaction it is`() = runBlocking<Unit> {
+        val id = loan(isReceived = true)
+        app.answerBill.add(app.recurring.getAll().first().single().id, 0, time.at("2026-01-31T10:00")).getOrThrow()
+        app.addTransaction(
+            Transaction("mine", "5".amount(), TransactionType.EXPENSE, "Fee", DefaultCategories.LOANS, "bank", null, timestamp = time.at("2026-02-01"))
+        ).getOrThrow()
+        app.circles.insert(
+            SavingsCircle("c", "Family", "USD", "100".amount(), RecurrenceFrequency.MONTHLY, startDay = day("2026-01-15"), rounds = 4),
+            listOf(CircleMember("me", "c", "", isMe = true))
+        )
+        app.addTransaction(
+            Transaction("paid", "100".amount(), TransactionType.EXPENSE, "Family", SystemCategories.CIRCLE_PAID_IN, "bank", null, timestamp = time.at("2026-02-02"))
+        ).getOrThrow()
+        app.circles.insertPayments(
+            listOf(CirclePayment("p", "c", "me", 1, CirclePaymentDirection.PAID_IN, "100".amount(), day("2026-02-02"), transactionId = "paid"))
+        )
+        val rows = app.listTransactions(TransactionFilter()).first().rows
+        assertThat(rows.filter { it.owner == RecordOwner.Loan(id) }.map { it.item.transaction.categoryId })
+            .containsExactly(SystemCategories.LOAN_RECEIVED, SystemCategories.LOAN_REPAID, DefaultCategories.LOANS)
+        assertThat(rows.single { it.id == "paid" }.owner).isEqualTo(RecordOwner.Circle("c"))
+        assertThat(rows.single { it.id == "mine" }.owner).isNull()
+        val interest = rows.single { it.owner != null && it.item.transaction.categoryId == DefaultCategories.LOANS }
+        assertThat(app.listTransactions.single(interest.id).first()!!.owner).isEqualTo(RecordOwner.Loan(id))
     }
 
     @Test
