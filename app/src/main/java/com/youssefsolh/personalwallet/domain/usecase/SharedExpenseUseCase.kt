@@ -284,6 +284,7 @@ class SharedExpenseUseCase @Inject constructor(
             val expense = deletion.transaction
             // Already back: undoing twice must not count it twice
             if (transactionRepository.getTransactionById(expense.id) != null) return@runInTransaction
+            if (!canComeBack(expense)) throw DomainException(DomainError.UNDO_NOT_POSSIBLE, "Something else was paid in the meantime")
             undoDeleteTransaction(deletion).getOrThrow()
             if (expense.sharedTotal == null) return@runInTransaction
             deletedDebtsOf(expense.id).transactionIds().forEach { id ->
@@ -292,6 +293,19 @@ class SharedExpenseUseCase @Inject constructor(
                     ?.let { undoDeleteTransaction(DeletedTransaction(it)).getOrThrow() }
             }
             debtRepository.markOfExpense(expense.id, isDeleted = false, System.currentTimeMillis())
+        }
+    }
+
+    /**
+     * Whether the debts of a deleted expense still fit. What was set off against another debt was open there while the expense
+     * was gone. If that was paid in another way since, it would be paid twice.
+     */
+    suspend fun canComeBack(expense: Transaction): Boolean {
+        if (expense.sharedTotal == null) return true
+        val halves = deletedDebtsOf(expense.id).flatMap { it.payments }.mapNotNull { debtRepository.getOtherHalf(it) }
+        return halves.groupBy { it.debtId }.all { (debtId, own) ->
+            val open = debtRepository.getById(debtId)?.remaining
+            open == null || own.fold(BigDecimal.ZERO) { sum, half -> sum + half.amount } <= open
         }
     }
 

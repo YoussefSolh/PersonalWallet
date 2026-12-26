@@ -21,8 +21,14 @@ interface PersonDebtRepository {
     suspend fun insertDebt(debt: PersonDebt)
     suspend fun updateDebt(debt: PersonDebt)
 
-    /** Deletes the debt with its payments and photos, for good. */
+    /**
+     * Deletes the debt with its payments and photos, for good. What was set off against another debt goes there as well: as
+     * much is open again.
+     */
     suspend fun deleteDebt(id: String)
     suspend fun insertPayment(payment: DebtPayment)
+
+    /** The payment that this one was set off with, also when its debt is deleted. Null when there is none. */
+    suspend fun getOtherHalf(payment: DebtPayment): DebtPayment?
     suspend fun deletePayment(id: String)
 }

@@ -40,6 +40,7 @@ class RoomDataMaintenance @Inject constructor(private val database: WalletDataba
             with(database.personDebtDao()) {
                 deleteForGood(deletedBefore)
                 deletePaymentsWithoutDebt()
+                deleteHalvesAlone()
             }
             with(database.savingsCircleDao()) {
                 deleteForGood(deletedBefore)

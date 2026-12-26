@@ -16,6 +16,7 @@ import com.youssefsolh.personalwallet.domain.repository.WalletRepository
 import com.youssefsolh.personalwallet.domain.util.Limits
 import com.youssefsolh.personalwallet.domain.util.PaymentPart
 import com.youssefsolh.personalwallet.domain.util.cutTo
+import com.youssefsolh.personalwallet.domain.util.inPairs
 import com.youssefsolh.personalwallet.domain.util.personKey
 import com.youssefsolh.personalwallet.domain.util.resultOf
 import com.youssefsolh.personalwallet.domain.util.tidyName
@@ -28,7 +29,9 @@ import javax.inject.Inject
 data class DeletedPayment(
     val payment: DebtPayment,
     /** What was taken out of a wallet with it. Null when the payment did not go through one. */
-    val transaction: DeletedTransaction? = null
+    val transaction: DeletedTransaction? = null,
+    /** The payment of another debt that it was set off with. One is worth nothing without the other. */
+    val otherHalf: DebtPayment? = null
 )
 
 /**
@@ -74,11 +77,17 @@ class PersonDebtUseCase @Inject constructor(
     /**
      * Records one payment for several debts, all of it or nothing. The [parts] are those the user has
      * seen, see [com.youssefsolh.personalwallet.domain.util.PaymentPlanner]. Money goes through the
-     * wallet, but not what is only set off. Returns what was recorded, for [undoPayments].
+     * wallet, but not what is only set off, which is recorded in pairs, one half on each side. Returns what was
+     * recorded, for [undoPayments].
      */
     suspend fun addPayments(parts: List<PaymentPart>, date: Long, walletId: String?): Result<List<DebtPayment>> = resultOf {
         transactionRunner.runInTransaction {
-            parts.map { part -> pay(part.debtId, part.amount, date, walletId.takeUnless { part.isSetOff }) }
+            val (setOff, paid) = parts.partition { it.isSetOff }
+            // Both halves one after the other: before the second is there, the first does not count
+            setOff.inPairs { find(it).debt.direction == DebtDirection.LENT }.flatMap { pair ->
+                val setOffId = UUID.randomUUID().toString()
+                listOf(pair.lentId, pair.borrowedId).map { pay(it, pair.amount, date, walletId = null, setOffId) }
+            } + paid.map { pay(it.debtId, it.amount, date, walletId) }
         }
     }
 
@@ -89,7 +98,7 @@ class PersonDebtUseCase @Inject constructor(
         }
     }
 
-    private suspend fun pay(debtId: String, amount: BigDecimal, date: Long, walletId: String?): DebtPayment {
+    private suspend fun pay(debtId: String, amount: BigDecimal, date: Long, walletId: String?, setOffId: String? = null): DebtPayment {
         require(amount.signum() > 0) { "A payment needs an amount" }
         val current = find(debtId)
         if (amount > current.remaining) {
@@ -111,7 +120,8 @@ class PersonDebtUseCase @Inject constructor(
             debtId = debtId,
             amount = amount,
             date = date,
-            transactionId = transactionId
+            transactionId = transactionId,
+            setOffId = setOffId
         )
         debtRepository.insertPayment(payment)
         return payment
@@ -151,7 +161,7 @@ class PersonDebtUseCase @Inject constructor(
     }
 
     /**
-     * Takes a payment back, also from the wallet it went through. Returns what [restorePayment] needs
+     * Takes a payment back, also from the wallet it went through, and from the debt it was set off against. Returns what [restorePayment] needs
      * to undo that, or null when the payment was gone already.
      */
     suspend fun deletePayment(debtId: String, paymentId: String): Result<DeletedPayment?> = resultOf {
@@ -161,26 +171,27 @@ class PersonDebtUseCase @Inject constructor(
     private suspend fun PersonDebtWithPayments.takeBack(paymentId: String): DeletedPayment? {
         val payment = payments.firstOrNull { it.id == paymentId } ?: return null
         val transaction = payment.transactionId?.let { unbook(it) }
-        debtRepository.deletePayment(paymentId)
-        return DeletedPayment(payment, transaction)
+        val otherHalf = debtRepository.getOtherHalf(payment)
+        listOfNotNull(payment, otherHalf).forEach { debtRepository.deletePayment(it.id) }
+        return DeletedPayment(payment, transaction, otherHalf)
     }
 
     /** Puts a deleted payment back the way it was, with its transaction. */
     suspend fun restorePayment(deleted: DeletedPayment): Result<Unit> = resultOf {
         transactionRunner.runInTransaction {
             val payment = deleted.payment
-            val current = find(payment.debtId)
             // Already back: undoing twice must not count it twice
-            if (current.payments.any { it.id == payment.id }) return@runInTransaction
-            if (payment.amount > current.remaining) {
+            if (find(payment.debtId).payments.any { it.id == payment.id }) return@runInTransaction
+            val halves = listOfNotNull(payment, deleted.otherHalf)
+            if (halves.any { it.amount > find(it.debtId).remaining }) {
                 throw DomainException(DomainError.UNDO_NOT_POSSIBLE, "Something else was paid in the meantime")
             }
             deleted.transaction?.let { undoDeleteTransactionUseCase(it).getOrThrow() }
-            debtRepository.insertPayment(payment)
+            halves.forEach { debtRepository.insertPayment(it) }
         }
     }
 
-    /** Deletes the debt with its payments, as if it had never been there: the wallets go back too. */
+    /** Deletes the debt with its payments, as if it had never been there: the wallets go back too, and what was set off is open again. */
     suspend fun delete(debtId: String): Result<Unit> = resultOf {
         transactionRunner.runInTransaction {
             val current = find(debtId)
