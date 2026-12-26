@@ -170,7 +170,7 @@ has nothing to do with that of the lock, and `timestamp` the time of the backup.
 - `interestRate` is percent a year. `interestMonth` is one of the months in which interest is paid, when that is not every month.
   `interestSettledUntil` is a day, counted from 1 January 1970. The app does not ask for interest up to it any more.
 - `reminders` says what the user wants to be reminded of, since version 7. It is missing or `null` in older backups, and each of its
-  settings can be missing: then a phone keeps its own. The times are minutes since midnight by the clock on the wall.
+  settings can be missing or unreadable: then a phone keeps its own. The times are minutes since midnight by the clock on the wall.
   `cardReminders` is JSON in a text, for all credit cards. A wallet has a field of the same name when that card has a plan of
   its own.
 - A program should skip what it does not know. Newer versions of the app add to the records.

@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.youssefsolh.personalwallet.domain.model.CardReminderPlan
 import com.youssefsolh.personalwallet.domain.model.ReminderSettings
 import com.youssefsolh.personalwallet.domain.repository.ReminderStore
@@ -74,6 +75,15 @@ class ReminderSettingsStore @Inject constructor(private val store: DataStore<Pre
         store.edit { it[LAST_TOLD] = day }
     }
 
+    override suspend fun toldOn(day: Long): Set<String> = store.data.first().let { stored -> stored[TOLD].orEmpty().takeIf { stored[TOLD_ON] == day }.orEmpty() }
+
+    override suspend fun setToldOn(day: Long, contents: Set<String>) {
+        store.edit {
+            it[TOLD_ON] = day
+            it[TOLD] = contents
+        }
+    }
+
     override suspend fun lastEvening(): Long? = store.data.first()[LAST_EVENING]
 
     override suspend fun setLastEvening(day: Long) {
@@ -93,6 +103,8 @@ class ReminderSettingsStore @Inject constructor(private val store: DataStore<Pre
         val EVENING_TIME = intPreferencesKey("reminders_evening_time")
         val LAST_DAILY_RUN = longPreferencesKey("reminders_last_daily_run")
         val LAST_TOLD = longPreferencesKey("reminders_last_told")
+        val TOLD_ON = longPreferencesKey("reminders_told_on")
+        val TOLD = stringSetPreferencesKey("reminders_told")
         val LAST_EVENING = longPreferencesKey("reminders_last_evening")
     }
 }

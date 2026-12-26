@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performScrollToNode
 import com.google.common.truth.Truth.assertThat
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.presentation.goals.GoalsRoute
 import com.youssefsolh.personalwallet.presentation.importing.ImportRoute
 import com.youssefsolh.personalwallet.presentation.navigation.AddTransactionRoute
@@ -206,5 +207,14 @@ class HomeContentTest {
         for (title in listOf("Budgets", "Coming up in the next 7 days", "Latest transactions", "Wallets")) {
             list.performScrollToNode(hasText(title) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
         }
+    }
+
+    @Test
+    fun `a savings goal without a rate is named without its emoji`() {
+        val total = HomeSamples.home.total!!
+        val goal = total.leftOut.firstOrNull() ?: HomeSamples.home.wallets.first()
+        show(HomeSamples.home.copy(total = total.copy(leftOut = listOf(goal.copy(name = "🏖️ Holiday", currency = "LBP", kind = WalletKind.SAVINGS)))))
+        rule.onNodeWithText("Holiday (LBP)", substring = true).assertExists()
+        rule.onNodeWithText("🏖️", substring = true).assertDoesNotExist()
     }
 }

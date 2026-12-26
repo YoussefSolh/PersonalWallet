@@ -15,6 +15,9 @@ interface BackupRepository {
      */
     fun observeUndoableRestore(): Flow<Long?>
 
+    /** Whether [undoRestore] also sets the reminders as they were. A backup from before 0.7.0 has left them alone. */
+    suspend fun undoSetsReminders(): Boolean
+
     /** Puts back what the last restore replaced. Everything added since that restore is lost. */
     suspend fun undoRestore(): Result<Unit>
 

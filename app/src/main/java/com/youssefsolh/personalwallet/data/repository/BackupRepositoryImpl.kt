@@ -237,6 +237,8 @@ class BackupRepositoryImpl @Inject constructor(
         emitAll(backupTimeStore.restoreTime(owner.id()))
     }
 
+    override suspend fun undoSetsReminders(): Boolean = backupTimeStore.remindersBefore(owner.id()) != null
+
     override suspend fun undoRestore(): Result<Unit> = resultOf {
         val userId = owner.id()
         val restores = restores(userId)

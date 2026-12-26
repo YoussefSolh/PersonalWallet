@@ -241,4 +241,22 @@ class ReminderPlannerTest {
         appLock.value = true
         eventually { verify(atLeast = 1) { notifier.coverNames() } }
     }
+
+    @Test
+    fun `after a restore a run of today is done again at once, and one that is still to come stays`() = runTest {
+        val yesterday = day("2026-03-14")
+        store.dailyRun = day("2026-03-15")
+        store.told = day("2026-03-15")
+        planner().startOver(time.at("2026-03-15T14:00"))
+        assertThat(planned["reminders_daily"]).isEqualTo(time.at("2026-03-15T14:00"))
+        assertThat(listOf(store.dailyRun, store.told)).containsExactly(yesterday, yesterday)
+        verify { notifier.removeAll() }
+
+        // The days on which nothing could be told are still made up for
+        store.told = day("2026-03-10")
+        store.dailyRun = yesterday
+        planner().startOver(time.at("2026-03-15T07:00"))
+        assertThat(planned["reminders_daily"]).isEqualTo(time.at("2026-03-15T09:00"))
+        assertThat(listOf(store.dailyRun, store.told)).containsExactly(yesterday, day("2026-03-10")).inOrder()
+    }
 }

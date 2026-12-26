@@ -31,7 +31,7 @@ import java.util.Locale
  */
 class ReminderNotifications(
     private val context: Context,
-    /** Whether the names of savings goals come without their emoji. */
+    /** Whether the names of savings goals come without their emoji. It has to be said for what names one. */
     private val drawnIcons: Boolean = true
 ) {
 
@@ -78,7 +78,7 @@ class ReminderNotifications(
     }
 
     fun card(reminder: Reminder.CardBill, amount: String): NotificationCompat.Builder {
-        val due = cardDueText(reminder, locale).asString(localized)
+        val due = cardDueText(reminder, locale).asString(localized, drawnIcons)
         return builder(cardGroup(reminder), cardTitle(reminder, amount), due, hidden = R.string.notify_locked_card)
             .setStyle(
                 NotificationCompat.BigTextStyle()
@@ -212,7 +212,7 @@ class ReminderNotifications(
                 }
             }
 
-    private fun due(date: Long, daysLeft: Int): String = dueText(date, daysLeft, locale).asString(localized)
+    private fun due(date: Long, daysLeft: Int): String = dueText(date, daysLeft, locale).asString(localized, drawnIcons)
 
     private fun text(@StringRes id: Int): String = localized.getString(id)
 

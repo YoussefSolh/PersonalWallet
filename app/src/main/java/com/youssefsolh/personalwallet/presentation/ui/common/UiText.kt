@@ -34,7 +34,7 @@ sealed interface UiText {
     data class Money(val amount: BigDecimal, val unit: MoneyUnit) : UiText
 
     /** Where no screen is, [drawnIcons] has to be read from the settings. */
-    fun asString(context: Context, drawnIcons: Boolean = true): String = when (this) {
+    fun asString(context: Context, drawnIcons: Boolean): String = when (this) {
         is Resource -> if (args.isEmpty()) {
             context.getString(id)
         } else {

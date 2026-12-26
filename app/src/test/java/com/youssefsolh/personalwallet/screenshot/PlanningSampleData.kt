@@ -165,6 +165,10 @@ object PlanningSampleData {
 
     val editRecurringWithCard by lazy { editRecurring.copy(debitCards = listOf(debitCard), debitCardId = debitCard.id) }
 
+    val editRecurringWithCardOff by lazy {
+        editRecurring.copy(unusableCard = debitCard.copy(isActive = false), debitCardId = debitCard.id)
+    }
+
     val billWithCard by lazy { bill.copy(row = bill.row?.copy(debitCard = debitCard)) }
 
     private fun debt(person: String, direction: DebtDirection, amount: String, daysLeft: Int?) = PlanningDebt(

@@ -12,6 +12,7 @@ import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
@@ -60,6 +61,7 @@ import com.youssefsolh.personalwallet.presentation.ui.common.WalletDropdown
 import com.youssefsolh.personalwallet.presentation.ui.common.askBeforeLeaving
 import com.youssefsolh.personalwallet.presentation.ui.common.categoryDisplayName
 import com.youssefsolh.personalwallet.presentation.ui.common.formatDate
+import com.youssefsolh.personalwallet.presentation.ui.common.ownDirection
 import com.youssefsolh.personalwallet.presentation.viewmodel.EditRecurringUiState
 import com.youssefsolh.personalwallet.presentation.viewmodel.EditRecurringViewModel
 import kotlinx.coroutines.launch
@@ -183,9 +185,16 @@ fun EditRecurringContent(state: EditRecurringUiState, actions: EditRecurringActi
             modifier = Modifier.fillMaxWidth(),
             error = state.walletError,
             selectedCard = state.debitCard,
-            cards = state.debitCards,
+            cards = state.debitCardChoices,
             onCardSelected = actions.onPaidWith
         )
+        state.debitCard?.takeIf { !it.isActive }?.let { card ->
+            Text(
+                text = stringResource(R.string.recurring_card_off, ownDirection(card.name)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
         if (state.type == TransactionType.TRANSFER) {
             WalletDropdown(
                 label = stringResource(R.string.transaction_destination_label),

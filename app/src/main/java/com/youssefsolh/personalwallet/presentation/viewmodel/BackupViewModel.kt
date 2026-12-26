@@ -49,6 +49,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -88,7 +89,9 @@ class BackupViewModel @Inject constructor(
         observe(records.times(BackupRecords.FILE)) { copy(lastFile = it.madeAt) }
         observe(lock.isOn) { copy(isLocked = it) }
         observe(attachmentRepository.observeRecordsWithPhotos()) { copy(hasPhotos = it.isNotEmpty()) }
-        observe(backupRepository.observeUndoableRestore()) { copy(undoableRestore = it) }
+        observe(backupRepository.observeUndoableRestore().map { it to (it != null && backupRepository.undoSetsReminders()) }) { (time, setsReminders) ->
+            copy(undoableRestore = time, undoSetsReminders = setsReminders)
+        }
         observe(photoReturn.state) { copy(photoReturn = it) }
 
         observe(backupFolder.chosen) { copy(chosenFolder = it) }
@@ -368,6 +371,7 @@ data class BackupUiState(
     val isAutoBackupHeld: Boolean = false,
     /** When a restore replaced data that can still be put back. */
     val undoableRestore: Long? = null,
+    val undoSetsReminders: Boolean = false,
     /** The photos of a restored backup that are still on their way back. */
     val photoReturn: PhotoReturn.State = PhotoReturn.State(),
     /** Accounts an earlier version of the app left data of on this phone. */

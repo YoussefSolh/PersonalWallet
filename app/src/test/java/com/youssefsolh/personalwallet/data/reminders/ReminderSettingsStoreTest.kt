@@ -84,4 +84,12 @@ class ReminderSettingsStoreTest {
         assertThat(store.lastDailyRun()).isEqualTo(20_000)
         assertThat(store.lastEvening()).isEqualTo(20_001)
     }
+
+    @Test
+    fun `what was told is known for that day only`() = runBlocking<Unit> {
+        assertThat(store.toldOn(5)).isEmpty()
+        store.setToldOn(5, setOf("a", "b"))
+        assertThat(store.toldOn(5)).containsExactly("a", "b")
+        assertThat(store.toldOn(6)).isEmpty()
+    }
 }

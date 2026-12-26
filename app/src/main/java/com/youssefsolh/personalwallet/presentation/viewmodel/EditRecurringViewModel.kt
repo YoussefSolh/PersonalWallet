@@ -112,12 +112,14 @@ class EditRecurringViewModel @Inject constructor(
         viewModelScope.launch {
             resultOf {
                 val wallets = getAllWalletsUseCase().first()
-                val cards = debitCards.usable()
                 val rule = ruleId?.let {
                     recurringRepository.getById(it) ?: throw DomainException(DomainError.TRANSACTION_NOT_FOUND)
                 }
+                val cards = debitCards.usable()
+                // It stays with the rule until the user changes something about it
+                val own = rule?.debitCardId?.takeIf { id -> cards.none { it.id == id } }?.let { debitCards.find(it) }
                 stored = rule
-                form.filledIn { _uiState.update { it.copy(wallets = wallets, debitCards = cards, isLoading = false).filledFrom(rule, wallets) } }
+                form.filledIn { _uiState.update { it.copy(wallets = wallets, debitCards = cards, unusableCard = own, isLoading = false).filledFrom(rule, wallets) } }
                 form.kept()?.let { kept -> _uiState.update { it.restored(kept) } }
                 selectedType.value = _uiState.value.type
             }.onFailure { e ->
@@ -449,6 +451,8 @@ data class EditRecurringUiState(
     val wallets: List<Wallet> = emptyList(),
     /** Those that can be paid with. Each stands below its account. */
     val debitCards: List<DebitCard> = emptyList(),
+    /** The card of the rule that is edited, when it is switched off, or when its account is a credit card now. */
+    val unusableCard: DebitCard? = null,
     val amountError: UiText? = null,
     val walletError: UiText? = null,
     val destinationError: UiText? = null,
@@ -468,8 +472,11 @@ data class EditRecurringUiState(
 ) {
     val wallet: Wallet? get() = wallets.firstOrNull { it.id == walletId }
 
-    /** What it is paid with, when that is a card of the wallet. A card that is gone or switched off is none. */
-    val debitCard: DebitCard? get() = debitCards.find { it.id == debitCardId && it.walletId == walletId }
+    /** What it is paid with, when that is a card of the wallet. A deleted one is none. */
+    val debitCard: DebitCard? get() = (debitCards + listOfNotNull(unusableCard)).find { it.id == debitCardId && it.walletId == walletId }
+
+    /** The cards to choose from. One that can't be used is only there as long as it is the chosen one. */
+    val debitCardChoices: List<DebitCard> get() = debitCards + listOfNotNull(unusableCard?.takeIf { it == debitCard })
     val destination: Wallet? get() = wallets.firstOrNull { it.id == destinationId }
 
     /** What the money can come out of, or go into for income. */
