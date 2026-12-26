@@ -1,0 +1,7 @@
+testDebugUnitTest
+--tests
+*Circle*
+--tests
+*ReminderSettings*
+--tests
+*ForecastViewModelTest
