@@ -383,6 +383,17 @@ class StatementMatcherTest {
     }
 
     @Test(timeout = 20_000)
+    fun `many amounts that are nearly or just turned the same, with long texts, do not either`() {
+        val text = "EUR " + "long text ".repeat(400)
+        val lines = List(2_000) { BankLine(it, 1, BigDecimal("1.00") + BigDecimal(it).movePointLeft(5), text) }
+        val own = List(2_000) { OwnEntry("o$it", 1, BigDecimal("1.01") + BigDecimal(it).movePointLeft(6), text) }
+        match(lines, own, foreign = setOf("EUR"))
+        val turned = List(50_000) { BankLine(it, 1, BigDecimal("1.00")) }
+        val other = List(20_000) { OwnEntry("o$it", 1, BigDecimal("-1.00")) }
+        assertThat(match(turned, other, elsewhere = other).missing).hasSize(50_000)
+    }
+
+    @Test(timeout = 20_000)
     fun `a file made to take forever does not`() {
         val lines = List(100_000) { BankLine(it, it % 3L, BigDecimal("-1.00"), "word$it same text") }
         val own = List(2_000) { OwnEntry("o$it", it % 3L, BigDecimal("-1.00"), "word$it") }

@@ -42,6 +42,8 @@ import com.youssefsolh.personalwallet.domain.util.resultOf
 import java.math.BigDecimal
 import java.util.UUID
 import javax.inject.Inject
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -103,6 +105,9 @@ class MatchStatementUseCase @Inject constructor(
 
     /** The lines of [account] in the file. Null when the wallet is gone, or when the file has nothing about that account. */
     suspend operator fun invoke(walletId: String, content: FileContent, account: FileWallet): Statement? {
+        // Whoever leaves the page waits for nothing any more, and neither should the phone go on
+        val caller = currentCoroutineContext()
+        val onStep = { caller.ensureActive() }
         val wallets = walletRepository.getAllWallets().first()
         val wallet = wallets.firstOrNull { it.id == walletId } ?: return null
         val entries = LinkedHashMap<Int, FileEntry>()
@@ -143,13 +148,13 @@ class MatchStatementUseCase @Inject constructor(
         // What it began with was entered on the day it was created. Transactions from before that day came with an import
         val beginning = transactionRepository.amounts(TransactionFilter(walletId = walletId)).first()
         val startDay = LocalDays.number(minOf(wallet.createdAt, beginning.minOfOrNull { it.timestamp } ?: Long.MAX_VALUE))
-        val match = StatementMatcher(lines, own, togetherAtBank, elsewhere, startDay, foreign).match()
+        val match = StatementMatcher(lines, own, togetherAtBank, elsewhere, startDay, foreign, onStep).match()
 
         val categories = categoryRepository.getAllCategoriesIncludingDeleted().first()
         // Everything that may still turn out to be missing
         val open = match.missing.map { it.line } + match.unclear.flatMap { it.lines }
         val past = if (open.isEmpty()) emptyList() else TYPES.flatMap { history.descriptions(it) }
-        val suggested = StatementCategories(categories, categoryNames, past, open)
+        val suggested = StatementCategories(categories, categoryNames, past, open, onStep)
         val transferWallets = wallets.forTransfers().filter { it.id in sameCurrency }
         val afterwards = beginning.filter { LocalDays.number(it.timestamp) > lastDay }.changesByWallet()[walletId] ?: BigDecimal.ZERO
         return Statement(
@@ -158,7 +163,7 @@ class MatchStatementUseCase @Inject constructor(
             match = match,
             rows = rows.associateBy { it.id },
             suggestions = open.associate { it.index to LineTarget.Category(suggested.of(it, entries.getValue(it.index).category)) },
-            namedWallets = namedWallets(open, transferWallets),
+            namedWallets = namedWallets(open, transferWallets, onStep),
             elsewhere = places,
             transferWallets = transferWallets,
             categories = categories.filter { !it.isDeleted && it.id !in SystemCategories.ids },
@@ -166,7 +171,7 @@ class MatchStatementUseCase @Inject constructor(
             lastDay = lastDay,
             balanceAtEnd = wallet.balance - afterwards,
             statedBalance = content.balances[account],
-            seemsReversed = StatementMatcher.areSignsReversed(lines, own, togetherAtBank),
+            seemsReversed = StatementMatcher.areSignsReversed(lines, own, togetherAtBank, onStep),
             lastBookedDay = lines.filter { !it.isPending }.maxOfOrNull { it.day }
         )
     }
@@ -184,11 +189,12 @@ class MatchStatementUseCase @Inject constructor(
         }
     )
 
-    private fun namedWallets(lines: List<BankLine>, wallets: List<Wallet>): Map<Int, String> {
+    private fun namedWallets(lines: List<BankLine>, wallets: List<Wallet>, onStep: () -> Unit): Map<Int, String> {
         val evidence = TextEvidence(emptyList())
         val names = wallets.filter { it.name.fold().length >= 4 }.map { it.id to evidence.Own(it.name) }
         if (names.isEmpty()) return emptyMap()
         return lines.mapNotNull { line ->
+            onStep()
             val bank = TextEvidence.Bank(line)
             names.firstOrNull { it.second.isIn(bank) }?.let { line.index to it.first }
         }.toMap()

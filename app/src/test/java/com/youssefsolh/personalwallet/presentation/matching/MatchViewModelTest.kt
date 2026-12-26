@@ -34,6 +34,7 @@ import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.presentation.entry.SavedEntries
 import com.youssefsolh.personalwallet.presentation.ui.common.uiText
 import com.youssefsolh.personalwallet.presentation.viewmodel.ChoreSignal
+import com.youssefsolh.personalwallet.testutil.FakeKeyVault
 import com.youssefsolh.personalwallet.testutil.FixedTime
 import com.youssefsolh.personalwallet.testutil.MemorySettings
 import com.youssefsolh.personalwallet.testutil.RoomWallet
@@ -72,6 +73,7 @@ class MatchViewModelTest {
     private val files: ImportFiles = mockk()
     private val savedEntries = SavedEntries()
     private val settings = MemorySettings()
+    private val vault = FakeKeyVault()
     private val debts = room.debts
     private val loans = LoanRepositoryImpl(room.database.loanDao(), room.owner, room.runner)
     private val opened = mutableListOf<MatchViewModel>()
@@ -104,7 +106,7 @@ class MatchViewModelTest {
         ),
         SaveStatementUseCase(room.transactions, room.wallets, room.add, room.update, room.runner),
         UndoStatementUseCase(room.transactions, room.wallets, room.delete, room.undoSaved, room.runner),
-        ReadingMemoryStore(settings), savedEntries, ChoreSignal(), saved
+        ReadingMemoryStore(settings, vault), savedEntries, ChoreSignal(), saved
     ).apply {
         opened += this
         start(walletId)

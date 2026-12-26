@@ -1,0 +1,16 @@
+testDebugUnitTest
+--tests
+*.matching.*
+--tests
+*ReadingMemoryStoreTest
+--tests
+*LastImportStoreTest
+--tests
+*StatementFilesTest
+--tests
+*StartupViewModelTest
+--tests
+*MatchPicturesTest
+--tests
+*UnfinishedDeletionTest
+--continue
