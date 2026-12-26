@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The list of groups, and the part of the Planning tab -->
+    <string name="circles_title">多人轮流储蓄</string>
+    <string name="circles_empty_title">还没有储蓄小组</string>
+    <string name="circles_empty_message">每人每次存入相同金额，每次由一人领取全部，直到每个人都轮到一次。</string>
+    <string name="circles_load_failed">无法加载你的储蓄小组。</string>
+    <string name="circles_show_ended">显示已结束的小组</string>
+    <string name="circles_hide_ended">隐藏已结束的小组</string>
+    <string name="circle_add">添加小组</string>
+    <string name="circle_edit">编辑小组</string>
+    <string name="circle_load_failed">无法加载这个小组。</string>
+    <string name="circle_save_failed">无法保存小组。</string>
+    <string name="error_circle_not_found">这个小组已不存在。</string>
+
+    <!-- How a group stands. %1$s and %2$s are numbers, dates or amounts -->
+    <string name="circle_round">第 %1$s 轮，共 %2$s 轮</string>
+    <string name="circle_round_short">第 %1$s 轮</string>
+    <string name="circle_starts">开始日期：%1$s</string>
+    <string name="circle_ended">已结束</string>
+    <string name="circle_stopped">已中止：%1$s</string>
+    <string name="circle_each">每整份 %1$s</string>
+    <string name="circle_my_turn">轮到你：第 %1$s 轮，%2$s</string>
+    <string name="circle_turn_not_decided">还没确定什么时候轮到你。</string>
+    <string name="circle_you_get">你将领取 %1$s</string>
+    <string name="circle_comes_back">你存入的比领取的多 %1$s，这笔钱会回到你手中。</string>
+    <string name="circle_still_owed">你领取的比存入的多 %1$s，这笔钱还需要存入。</string>
+    <string name="circle_even">你存入的与领取的一样多。</string>
+    <string name="circle_open_back">尚未结清：你存入的比领取的多 %1$s。</string>
+    <string name="circle_open_owed">尚未结清：你领取的比存入的多 %1$s。</string>
+    <string name="circle_given_up_back">已结清。有 %1$s 没有收回。</string>
+    <string name="circle_given_up_owed">已结清。有 %1$s 没有存入。</string>
+
+    <!-- What is due, and the buttons for it -->
+    <string name="circle_to_pay">待存入：%1$s</string>
+    <string name="circle_to_get">你可领取：%1$s</string>
+    <string name="circle_list_open">还有人未付：差 %1$s</string>
+    <string name="circle_paid">我已存入</string>
+    <string name="circle_got">我已领取</string>
+    <string name="circle_payment_hint">未结：%1$s</string>
+    <string name="circle_too_much">未结金额不超过 %1$s。</string>
+    <string name="circle_nothing_open">这里没有需要记录的了。</string>
+    <string name="circle_kept_back_title">我这一轮的存款已扣除</string>
+    <string name="circle_kept_back_text">%1$s 会同时记为已存入。</string>
+    <string name="circle_no_expense">在报告中，这既不算支出，也不算收入。</string>
+    <string name="circle_payment_failed">无法记录这笔付款。</string>
+    <string name="circle_paid_notice">付款已记录</string>
+    <string name="circle_got_notice">领取已记录</string>
+    <string name="circle_history_paid">已存入</string>
+    <string name="circle_history_got">已领取</string>
+    <string name="circle_my_payments">你的收付记录</string>
+    <string name="circle_take_back">撤回记录</string>
+    <string name="circle_take_back_title">撤回这笔记录？</string>
+    <string name="circle_take_back_message">它会重新变为未结。</string>
+    <string name="circle_take_back_wallet">它会重新变为未结，钱包余额也会还原为没有这笔记录时的状态。</string>
+    <string name="circle_taken_back">记录已撤回</string>
+
+    <!-- The list of the one who keeps it for all -->
+    <string name="circle_list_title">付款情况</string>
+    <string name="circle_list_note">其他人支付的钱不属于你，即使暂时由你保管，也不会计入你的钱包。</string>
+    <string name="circle_gets">本轮领取人：%1$s</string>
+    <string name="circle_gets_nobody">这一轮还没有人领取。</string>
+    <string name="circle_hand_over">标记为已交付</string>
+    <string name="circle_handed_over">交付日期：%1$s</string>
+    <string name="circle_handed_over_notice">交付已记录</string>
+    <string name="circle_has_paid">标为已付</string>
+    <string name="cd_circle_mark_paid">标为已付：%1$s</string>
+    <string name="circle_all_others_paid">将其他人都标为已付</string>
+    <string name="circle_paid_on">付款日期：%1$s</string>
+    <string name="circle_not_paid">未付：%1$s</string>
+    <string name="circle_correct_title">付款方式</string>
+    <string name="circle_method_none">未注明</string>
+    <string name="circle_method_cash">现金</string>
+    <string name="circle_method_transfer">转账</string>
+    <string name="cd_circle_round_before">上一轮</string>
+    <string name="cd_circle_round_after">下一轮</string>
+    <string name="circle_send_list">发送名单</string>
+    <string name="circle_me">我</string>
+    <string name="circle_half_of">%1$s（半份）</string>
+
+    <!-- The message of the organiser. It speaks of nobody as "you" or "I", because the whole group reads it -->
+    <string name="circle_message_organiser">组织者</string>
+    <string name="circle_message_share">每整份：%1$s</string>
+    <string name="circle_message_open">未付：</string>
+    <string name="circle_message_paid">已付：</string>
+    <string name="circle_all_paid">所有人都已付款。</string>
+
+    <!-- Turns -->
+    <string name="circle_turns">领取顺序</string>
+    <string name="circle_my_turns">轮到你的时间</string>
+    <string name="circle_turn_label">轮次</string>
+    <string name="circle_turn_on">第 %1$s 轮 · %2$s</string>
+    <string name="circle_turn_open">尚未确定</string>
+    <string name="circle_change_turn">更改轮次</string>
+    <string name="circle_change_title">新的轮次：%1$s</string>
+    <string name="circle_exchange_with">与此人交换：%1$s</string>
+    <string name="circle_turn_changed">轮次已更改</string>
+    <string name="circle_move_failed">无法更改轮次。</string>
+
+    <!-- When a group stops early, and deleting it -->
+    <string name="circle_stop">小组已中止</string>
+    <string name="circle_stop_title">小组中止了吗？</string>
+    <string name="circle_stop_message">应用将不再提醒付款。未结的金额会保留，直到你记录为已付或将其结清。</string>
+    <string name="circle_stop_confirm">已中止</string>
+    <string name="circle_stopped_notice">小组已中止</string>
+    <string name="circle_go_on">小组继续</string>
+    <string name="circle_settle">不会再有付款</string>
+    <string name="circle_settle_back">你存入的 %1$s 将不再算作会收回的钱，也不会记为支出。</string>
+    <string name="circle_settle_owed">你领取的 %1$s 将不再算作欠款，也不会记为收入。</string>
+    <string name="circle_settle_confirm">结清</string>
+    <string name="circle_settled_notice">已结清</string>
+    <string name="circle_unsettle">重新计入</string>
+    <string name="circle_delete">删除小组</string>
+    <string name="circle_delete_title">删除这个小组？</string>
+    <string name="circle_delete_message">这个小组及其收付记录将被移除，相关钱包的余额会还原为没有这个小组时的状态。已结束的小组可以直接保留。</string>
+    <string name="circle_delete_failed">无法删除小组。</string>
+
+    <!-- The form -->
+    <string name="circle_name_label">名称</string>
+    <string name="circle_name_hint">家人、同事</string>
+    <string name="circle_amount_label">每轮金额</string>
+    <string name="circle_amount_hint">每整份存入的金额</string>
+    <string name="circle_amount_locked">已有付款，无法更改。</string>
+    <string name="circle_wallet_label">付款钱包</string>
+    <string name="circle_start_label">第一轮日期</string>
+    <string name="circle_past_title">今天之前的都已结清</string>
+    <string name="circle_past_text">之前的轮次视为已付，钱包保持不变。</string>
+    <string name="circle_rounds_label">轮数</string>
+    <string name="circle_rounds_hint">与整份的数量相同</string>
+    <string name="circle_organiser_title">由我管理所有人的名单</string>
+    <string name="circle_organiser_text">这样你可以记录谁已付款、谁领取。</string>
+    <string name="circle_shares">份额</string>
+    <string name="circle_my_shares">你的份额</string>
+    <string name="circle_whole">整份</string>
+    <string name="circle_half">半份</string>
+    <string name="circle_add_person">添加成员</string>
+    <string name="circle_add_me">添加自己</string>
+    <string name="circle_add_my_share">为自己再加一份</string>
+    <string name="circle_my_name_label">你在名单中的名字</string>
+    <string name="cd_circle_remove_share">移除份额：%1$s</string>
+    <string name="circle_note_label">备注（可选）</string>
+    <string name="error_circle_name">请为小组命名。</string>
+    <string name="error_circle_half">这个金额无法平分成两半。</string>
+    <string name="error_circle_rounds">请输入 %1$s 到 %2$s 之间的数字。</string>
+    <string name="error_circle_rounds_paid">第 %1$s 轮已有付款。</string>
+    <string name="error_circle_no_share">请至少添加一份。</string>
+    <string name="error_circle_unnamed">名单中有人还没有填写名字。</string>
+    <string name="error_circle_too_many">份额多于轮数。</string>
+    <string name="error_circle_place">同一轮超过了一整份，或有轮次排在最后一轮之后。</string>
+
+    <!-- Notifications and the bell. %1$s is the name of the group, %2$s an amount -->
+    <string name="notify_circle_pay">%1$s：存入 %2$s</string>
+    <string name="notify_circle_got">%1$s：轮到你领取 %2$s</string>
+    <string name="notify_circle_list">%1$s：还有 %2$s 未付</string>
+    <string name="notify_locked_circle">储蓄小组有待办事项</string>
+</resources>

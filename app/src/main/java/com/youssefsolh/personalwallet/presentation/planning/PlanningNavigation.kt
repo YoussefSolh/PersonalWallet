@@ -8,6 +8,11 @@ import androidx.navigation.toRoute
 import com.youssefsolh.personalwallet.presentation.alerts.CardPlanRoute
 import com.youssefsolh.personalwallet.presentation.home.TransactionListRoute
 import com.youssefsolh.personalwallet.presentation.home.transactionsOf
+import com.youssefsolh.personalwallet.presentation.loans.EditLoanRoute
+import com.youssefsolh.personalwallet.presentation.loans.LoanPaymentScreen
+import com.youssefsolh.personalwallet.presentation.loans.LoanScreen
+import com.youssefsolh.personalwallet.presentation.loans.PayLoanRoute
+import com.youssefsolh.personalwallet.presentation.loans.UnlessOfLoan
 import com.youssefsolh.personalwallet.presentation.navigation.AddRecurringRoute
 import com.youssefsolh.personalwallet.presentation.navigation.BudgetsRoute
 import com.youssefsolh.personalwallet.presentation.navigation.EditRecurringRoute
@@ -16,6 +21,7 @@ import com.youssefsolh.personalwallet.presentation.navigation.from
 import com.youssefsolh.personalwallet.presentation.ui.screen.BudgetsScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.EditRecurringScreen
 import com.youssefsolh.personalwallet.presentation.ui.screen.RecurringListScreen
+import com.youssefsolh.personalwallet.presentation.worth.AddBelongingRoute
 import kotlinx.serialization.Serializable
 
 /** The form for a budget: a new one, or the one with this id. */
@@ -79,11 +85,15 @@ fun NavGraphBuilder.planningScreens(navController: NavHostController) {
     }
 
     composable<BillRoute> { entry ->
-        BillScreen(
-            ruleId = entry.toRoute<BillRoute>().ruleId,
-            onNavigateBack = { navController.from(entry) { popBackStack() } },
-            onEdit = { ruleId -> navController.from(entry) { navigate(EditRecurringRoute(ruleId)) } }
-        )
+        val billId = entry.toRoute<BillRoute>().ruleId
+        val back = { navController.from(entry) { popBackStack() } }
+        UnlessOfLoan(billId, ofLoan = { LoanPaymentScreen(it, isExtra = false, onNavigateBack = { back() }) }) {
+            BillScreen(
+                ruleId = billId,
+                onNavigateBack = { back() },
+                onEdit = { ruleId -> navController.from(entry) { navigate(EditRecurringRoute(ruleId)) } }
+            )
+        }
     }
 
     composable<AddRecurringRoute> { entry ->
@@ -91,10 +101,23 @@ fun NavGraphBuilder.planningScreens(navController: NavHostController) {
     }
 
     composable<EditRecurringRoute> { entry ->
-        EditRecurringScreen(
-            onNavigateBack = { navController.from(entry) { popBackStack() } },
-            ruleId = entry.toRoute<EditRecurringRoute>().ruleId
-        )
+        val editedId = entry.toRoute<EditRecurringRoute>().ruleId
+        val back = { navController.from(entry) { popBackStack() } }
+        UnlessOfLoan(
+            ruleId = editedId,
+            ofLoan = { loanId ->
+                LoanScreen(
+                    loanId = loanId,
+                    onNavigateBack = { back() },
+                    onEdit = { navController.from(entry) { navigate(EditLoanRoute(loanId)) } },
+                    onPay = { navController.from(entry) { navigate(PayLoanRoute(loanId)) } },
+                    onPayExtra = { navController.from(entry) { navigate(PayLoanRoute(loanId, isExtra = true)) } },
+                    onAddThing = { name, currency -> navController.from(entry) { navigate(AddBelongingRoute(name, currency)) } }
+                )
+            }
+        ) {
+            EditRecurringScreen(onNavigateBack = { back() }, ruleId = editedId)
+        }
     }
 
     composable<RemindersRoute> { entry ->

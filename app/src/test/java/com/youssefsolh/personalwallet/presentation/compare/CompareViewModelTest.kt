@@ -63,7 +63,7 @@ class CompareViewModelTest {
     private suspend fun save(transaction: Transaction) = room.add(transaction).getOrThrow()
 
     private fun open(saved: SavedStateHandle = SavedStateHandle(), walletId: String = "bank") = CompareViewModel(
-        CompareBalanceUseCase(room.wallets, room.transactions, room.list, room.sum, room.add, room.runner),
+        CompareBalanceUseCase(room.wallets, room.transactions, room.list, room.sum, room.add, room.runner, room.debts),
         room.list, savedEntries, saved, Dispatchers.IO
     ).apply {
         opened += this

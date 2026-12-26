@@ -89,6 +89,8 @@ private fun Parts(
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.semantics { heading() }
         )
+        // The amount at the top of the form is more than this
+        state.spentText()?.let { Text(text = it.asString(), style = MaterialTheme.typography.bodyMedium) }
         OpenAmount(state)
     }
     state.parts.forEachIndexed { place, part ->
@@ -164,7 +166,7 @@ private fun Part(
             value = state.amountOfPart(place),
             onValueChange = { actions.onAmountChanged(place, it) },
             label = stringResource(R.string.transaction_amount_label),
-            unit = state.sourceWallet?.unit,
+            unit = state.unit,
             modifier = fieldModifier,
             error = part.amountError,
             spokenLabel = stringResource(R.string.split_amount_of, spokenPart)
@@ -192,7 +194,7 @@ private fun Part(
 }
 
 @Composable
-private fun ButtonWithIcon(@DrawableRes icon: Int, text: String, onClick: () -> Unit, modifier: Modifier = Modifier) =
+internal fun ButtonWithIcon(@DrawableRes icon: Int, text: String, onClick: () -> Unit, modifier: Modifier = Modifier) =
     TextButton(onClick = onClick, modifier = modifier) {
         Icon(painterResource(icon), contentDescription = null, modifier = Modifier.padding(end = 8.dp).size(ButtonDefaults.IconSize))
         Text(text)

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_action">和朋友分摊</string>
+    <string name="share_stop">不分摊</string>
+    <string name="share_i_paid">我付的</string>
+    <string name="share_other_paid">别人付的</string>
+    <string name="share_add_person">添加一个人</string>
+    <string name="share_equally">平均</string>
+    <string name="share_by_shares">按份数</string>
+    <string name="share_by_amounts">按金额</string>
+    <string name="share_me">你</string>
+    <string name="share_fewer">减少：%1$s</string>
+    <string name="share_more">增加：%1$s</string>
+    <string name="share_payer">谁付的？</string>
+    <string name="share_people">人数（包括你）</string>
+    <string name="share_my_part_label">你的部分</string>
+    <string name="share_my_part">你的部分：%1$s</string>
+    <string name="share_saved">已保存：%1$s · %2$s，你的部分 %3$s</string>
+    <plurals name="share_with">
+        <item quantity="other">与 %1$d 人分摊</item>
+    </plurals>
+    <string name="share_paid_by">付款人：%1$s</string>
+    <string name="share_total">为所有人支付</string>
+    <string name="share_paid_back">已还 %1$s</string>
+    <string name="share_error_nobody">请至少添加一个人。</string>
+    <string name="share_error_payer">请输入付款人。</string>
+    <string name="share_error_too_small">金额太小，无法这样分摊。</string>
+    <string name="share_error_too_much">各部分之和超过了总额。</string>
+    <string name="share_error_nothing_for_me">没有属于你的部分。如果你只是替别人付款，请在“债务”中添加。</string>
+    <string name="share_error_paid_back">%1$s 已还 %2$s，这部分不能比它更少。</string>
+    <string name="error_shared_part_paid_back">已还金额超过了新的部分。请先在“债务”中删除那笔还款。</string>
+    <string name="error_expense_is_shared">这笔支出与朋友分摊。请打开后再修改。</string>
+    <string name="share_delete_title">删除这笔支出？</string>
+    <string name="share_delete_message">其中一部分已经还了。债务和这些还款会随支出一起删除，你的钱包会恢复到这一切没有发生时的状态。</string>
+    <string name="share_debt_from">来自分摊的支出：%1$s</string>
+    <string name="share_debt_open">打开支出</string>
+    <string name="share_debt_correct_hint">金额和日期需在产生这笔债务的支出中修改。</string>
+    <string name="share_give_up_lent_title">由你承担未还部分？</string>
+    <string name="share_give_up_lent_message">%1$s 不再欠你 %2$s。这笔钱从现在起算作你自己的支出部分。你的钱包保持不变。</string>
+    <string name="share_give_up_lent">由我承担</string>
+    <string name="share_give_up_borrowed_title">不用再还这笔钱？</string>
+    <string name="share_give_up_borrowed_message">你还欠 %1$s 的 %2$s 会从你的支出中扣除，因为你不用付这笔钱。已还的部分保留。</string>
+    <string name="share_give_up_borrowed">扣除</string>
+    <string name="share_given_up">支出已更改</string>
+    <string name="share_wallet_delete">朋友在分摊支出中还欠你的钱会保留在“债务”中。</string>
+</resources>

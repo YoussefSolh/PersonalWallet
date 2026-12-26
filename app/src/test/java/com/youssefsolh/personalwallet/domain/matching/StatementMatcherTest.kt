@@ -1,0 +1,394 @@
+package com.youssefsolh.personalwallet.domain.matching
+
+import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
+import org.junit.Test
+import java.math.BigDecimal
+import kotlin.random.Random
+
+/**
+ * Made-up statements next to made-up transactions. "3 -12.50 LIDL" is a line or a transaction of the third day; those of
+ * the wallet have an id in front: "shop 1 -12.50 Groceries". A "?" behind the day of a line says that it is pending.
+ */
+class StatementMatcherTest {
+
+    private fun lines(vararg texts: String) = texts.mapIndexed { index, text ->
+        val (day, change) = text.split(' ')
+        BankLine(index, day.removeSuffix("?").toLong(), BigDecimal(change), text.split(' ').drop(2).joinToString(" "), isPending = day.endsWith("?"))
+    }
+
+    private fun own(vararg texts: String) = texts.map { text ->
+        val (id, day, change) = text.split(' ')
+        OwnEntry(id, day.toLong(), BigDecimal(change), text.split(' ').drop(3).joinToString(" "))
+    }
+
+    private fun match(
+        lines: List<BankLine>, own: List<OwnEntry>, groups: List<EntryGroup> = emptyList(), elsewhere: List<OwnEntry> = emptyList(),
+        startDay: Long? = null, foreign: Set<String> = emptySet()
+    ) = StatementMatcher(lines, own, groups, elsewhere, startDay, foreign).match()
+
+    private fun StatementMatch.pairs() = found.associate { it.line.index to it.unit.ids.joinToString("+") }
+    private fun StatementMatch.missingOnes() = missing.map { it.line.index }
+    private fun StatementMatch.here() = onlyHere.map { it.unit.ids.joinToString("+") }
+    private fun StatementMatch.asked() = unclear.map { group -> group.reason to (group.lines.map { it.index }.sorted() to group.units.flatMap { it.ids }.sorted()) }
+
+    // Dates
+
+    @Test
+    fun `the bank may book some days later, or the user write it down later`() {
+        val match = match(
+            lines("3 -12.50 LIDL SAGT DANKE", "8 -80.00 SHELL 4711", "9 -5.20 BAKERY"),
+            own("a 3 -12.50 Groceries", "b 3 -80.00 Petrol", "c 11 -5.20 Bread")
+        )
+        assertThat(match.pairs()).containsExactly(0, "a", 1, "b", 2, "c")
+        assertThat(match.missing).isEmpty()
+        assertThat(match.onlyHere).isEmpty()
+        assertThat(match.unclear).isEmpty()
+    }
+
+    @Test
+    fun `many days apart it is a question`() {
+        val match = match(lines("1 -1.00 X", "10 -80.00 HOTEL"), own("a 2 -80.00 Hotel", "x 1 -1.00"))
+        assertThat(match.asked()).containsExactly(UnclearGroup.Reason.FAR_APART to (listOf(1) to listOf("a")))
+        assertThat(match.unclear.single().isPair).isTrue()
+    }
+
+    @Test
+    fun `beyond that they are two different things`() {
+        val match = match(lines("1 -80.00 HOTEL", "20 -80.00 HOTEL"), own("a 1 -80.00", "b 5 -30.00"))
+        assertThat(match.pairs()).containsExactly(0, "a")
+        assertThat(match.missingOnes()).containsExactly(1)
+        assertThat(match.here()).containsExactly("b")
+    }
+
+    // Amounts
+
+    @Test
+    fun `a cent makes another amount, and decimals written or not do not`() {
+        val match = match(lines("1 -12.51", "2 -30", "3 -7.00"), own("a 1 -12.50", "b 2 -30.00", "c 3 -7"))
+        assertThat(match.pairs()).containsExactly(1, "b", 2, "c")
+        assertThat(match.missingOnes()).containsExactly(0)
+        assertThat(match.here()).containsExactly("a")
+    }
+
+    @Test
+    fun `yen and dinars`() {
+        val match = match(lines("1 -1200", "2 -3.125"), own("a 1 -1200", "b 1 -3.125", "c 2 -3.12"))
+        assertThat(match.pairs()).containsExactly(0, "a", 1, "b")
+        assertThat(match.here()).containsExactly("c")
+    }
+
+    @Test
+    fun `money that came is never money that went`() {
+        val match = match(lines("3 25.00 REFUND SHOP"), own("a 1 -25.00 Shoes"))
+        assertThat(match.found).isEmpty()
+        assertThat(match.missing.single().doubt).isNull()
+    }
+
+    @Test
+    fun `an amount written down in the wrong direction is pointed out`() {
+        val match = match(lines("1 -1.00", "3 25.00 REFUND SHOP"), own("a 3 -25.00 Shoes", "x 1 -1.00"))
+        assertThat(match.missing.single().doubt).isEqualTo(Doubt.OtherDirection("a"))
+        assertThat(match.here()).containsExactly("a")
+    }
+
+    @Test
+    fun `a purchase and its refund are found side by side`() {
+        val match = match(lines("1 -25.00 SHOP", "4 25.00 SHOP"), own("a 1 -25.00 Shoes", "b 4 25.00 Money back"))
+        assertThat(match.pairs()).containsExactly(0, "a", 1, "b")
+    }
+
+    // The same amount several times
+
+    @Test
+    fun `as many on both sides are all found`() {
+        val match = match(lines("1 -3.50 CAFE", "1 -3.50 CAFE", "3 -3.50 CAFE"), own("a 1 -3.50", "b 1 -3.50", "c 2 -3.50"))
+        assertThat(match.pairs()).containsExactly(0, "a", 1, "b", 2, "c")
+    }
+
+    @Test
+    fun `one coffee too few here, and nobody can say which`() {
+        val match = match(lines("1 -3.50", "2 -3.50", "3 -3.50"), own("a 1 -3.50", "b 3 -3.50"))
+        assertThat(match.found).isEmpty()
+        assertThat(match.missing).isEmpty()
+        assertThat(match.asked()).containsExactly(UnclearGroup.Reason.SAME_AMOUNT to (listOf(0, 1, 2) to listOf("a", "b")))
+    }
+
+    @Test
+    fun `one too many here may be entered twice`() {
+        val match = match(lines("2 -60.00 POWER"), own("a 1 -60.00 Electricity", "b 1 -60.00 electricity"))
+        assertThat(match.onlyHere).isEmpty()
+        assertThat(match.unclear.single().seemsTwice).isTrue()
+        val others = match(lines("2 -60.00 POWER"), own("a 1 -60.00 Electricity", "b 1 -60.00 Dinner"))
+        assertThat(others.unclear.single().seemsTwice).isFalse()
+    }
+
+    @Test
+    fun `what is paid every week stays apart, and the missing week is clear`() {
+        val match = match(
+            lines("1 -10.00 GYM", "8 -10.00 GYM", "15 -10.00 GYM", "22 -10.00 GYM"),
+            own("a 1 -10.00 Sports", "b 8 -10.00 Sports", "c 22 -10.00 Sports")
+        )
+        assertThat(match.pairs()).containsExactly(0, "a", 1, "b", 3, "c")
+        assertThat(match.missingOnes()).containsExactly(2)
+    }
+
+    @Test
+    fun `only those in doubt are asked about`() {
+        // Two weeks lie between the two places, so the first pair can't be drawn into it
+        val match = match(lines("1 -2.50", "15 -2.50", "16 -2.50"), own("a 1 -2.50", "b 15 -2.50"))
+        assertThat(match.pairs()).containsExactly(0, "a")
+        assertThat(match.asked()).containsExactly(UnclearGroup.Reason.SAME_AMOUNT to (listOf(1, 2) to listOf("b")))
+    }
+
+    @Test
+    fun `a ticket every day that the bank books days later`() {
+        val days = 1..20
+        val match = match(lines(*days.map { "${it + 3} -2.50 BUS" }.toTypedArray()), own(*days.map { "t$it $it -2.50 Bus" }.toTypedArray()))
+        assertThat(match.pairs()).isEqualTo(days.associate { it - 1 to "t$it" })
+    }
+
+    @Test
+    fun `tickets over weekends, which the bank books on Monday`() {
+        // Day 1 is a Monday
+        fun booked(day: Int) = when (day % 7) { 6 -> day + 2; 0 -> day + 1; else -> day + 1 }
+        val days = (1..28).toList()
+        val match = match(lines(*days.map { "${booked(it)} -2.50 BUS" }.toTypedArray()), own(*days.map { "t$it $it -2.50 Bus" }.toTypedArray()))
+        assertThat(match.found).hasSize(28)
+        assertThat(match.unclear).isEmpty()
+    }
+
+    @Test
+    fun `two that only come out even with a long wait are a question`() {
+        // The pizza of day 3 is on the statement of day 3. The cinema may be missing there, and the parking here
+        val match = match(lines("3 -12.00 RESTAURANT", "8 -12.00 PARKING"), own("cinema 1 -12.00", "pizza 3 -12.00"))
+        assertThat(match.found).isEmpty()
+        assertThat(match.unclear.single().lines).hasSize(2)
+    }
+
+    // Texts
+
+    @Test
+    fun `a name that both have decides between equal amounts`() {
+        val match = match(
+            lines("2 -20.00 CARD PAYMENT LIDL SAGT DANKE 4711", "1 -1.00"),
+            own("a 1 -20.00 Cinema", "b 1 -20.00 Lidl", "x 1 -1.00")
+        )
+        assertThat(match.pairs()).containsExactly(0, "b", 1, "x")
+        assertThat(match.here()).containsExactly("a")
+    }
+
+    @Test
+    fun `names in other scripts`() {
+        val arabic = match(lines("2 -20.00 شراء كارفور القاهرة"), own("a 1 -20.00 قهوة", "b 1 -20.00 كارفور"))
+        assertThat(arabic.pairs()).containsExactly(0, "b")
+        val chinese = match(lines("2 -20.00 上海星巴克咖啡有限公司"), own("a 1 -20.00 午餐", "b 1 -20.00 星巴克"))
+        assertThat(chinese.pairs()).containsExactly(0, "b")
+        val russian = match(lines("2 -20.00 ОПЛАТА ПЯТЕРОЧКА 5512"), own("a 1 -20.00 Аптека", "b 1 -20.00 Пятёрочка"))
+        assertThat(russian.pairs()).containsExactly(0, "b")
+    }
+
+    @Test
+    fun `words that say nothing decide nothing`() {
+        val match = match(lines("2 -20.00 CARD PAYMENT 4711"), own("a 1 -20.00 Card payment", "b 1 -20.00 Lunch"))
+        assertThat(match.found).isEmpty()
+        assertThat(match.unclear).hasSize(1)
+        // The bank writes it on every line
+        val often = match(
+            lines("2 -20.00 KONTAKTLOS 1", "2 -7.00 KONTAKTLOS 2", "2 -8.00 KONTAKTLOS 3"),
+            own("a 1 -20.00 Kontaktlos", "b 1 -20.00 Lunch", "c 1 -7.00", "d 1 -8.00")
+        )
+        assertThat(often.asked()).containsExactly(UnclearGroup.Reason.SAME_AMOUNT to (listOf(0) to listOf("a", "b")))
+    }
+
+    @Test
+    fun `a name that two lines have decides nothing`() {
+        val match = match(lines("1 -5.00 TRAM", "2 -5.00 TRAM"), own("a 1 -5.00 Tram"))
+        assertThat(match.found).isEmpty()
+        assertThat(match.unclear).hasSize(1)
+    }
+
+    @Test
+    fun `other words on both sides are no reason against it`() {
+        assertThat(match(lines("2 -20.00 SUMUP *J MILLER"), own("a 1 -20.00 Haircut")).pairs()).containsExactly(0, "a")
+    }
+
+    // Several transactions that are one line
+
+    @Test
+    fun `a bill split with friends is one line of all that was paid`() {
+        val match = match(
+            lines("2 -60.00 RESTAURANT", "3 -15.00 BOOKS"),
+            own("mine 1 -15.00 Dinner", "ali 1 -15.00 Ali", "mona 1 -15.00 Mona", "sam 1 -15.00 Sam", "book 3 -15.00 Book"),
+            groups = listOf(EntryGroup(listOf("mine", "ali", "mona", "sam")))
+        )
+        assertThat(match.pairs()).containsExactly(0, "mine+ali+mona+sam", 1, "book")
+        assertThat(match.onlyHere).isEmpty()
+    }
+
+    @Test
+    fun `a loan payment is one line, and never found by its parts`() {
+        val own = own("principal 1 -400.00", "interest 1 -52.30")
+        val groups = listOf(EntryGroup(listOf("principal", "interest")))
+        assertThat(match(lines("2 -452.30 LOAN"), own, groups).pairs()).containsExactly(0, "principal+interest")
+        val other = match(lines("2 -400.00 SOMETHING"), own, groups)
+        assertThat(other.missingOnes()).containsExactly(0)
+        assertThat(other.unclear).isEmpty()
+    }
+
+    @Test
+    fun `the fee of a transfer is in the line or has one of its own`() {
+        val own = own("transfer 1 -100.00", "fee 1 -1.50")
+        val groups = listOf(EntryGroup(listOf("transfer", "fee"), mayBeApart = true))
+        assertThat(match(lines("1 -101.50 TRANSFER"), own, groups).pairs()).containsExactly(0, "transfer+fee")
+        assertThat(match(lines("1 -100.00 TRANSFER", "1 -1.50 FEE"), own, groups).pairs()).containsExactly(0, "transfer", 1, "fee")
+        val without = match(lines("1 -100.00 TRANSFER"), own, groups)
+        assertThat(without.pairs()).containsExactly(0, "transfer")
+        assertThat(without.here()).containsExactly("fee")
+    }
+
+    @Test
+    fun `amounts are not added up without being told`() {
+        val match = match(lines("1 -30.00 SHOP"), own("a 1 -10.00 Food", "b 1 -20.00 Clothes"))
+        assertThat(match.found).isEmpty()
+        assertThat(match.missingOnes()).containsExactly(0)
+    }
+
+    // Other currencies
+
+    @Test
+    fun `the bank has another rate`() {
+        val own = listOf(OwnEntry("a", 1, BigDecimal("92.00"), isConverted = true), OwnEntry("b", 1, BigDecimal("-50.00")))
+        val match = match(lines("2 91.37 FROM USD ACCOUNT", "1 -49.50 SHOP"), own)
+        assertThat(match.asked()).containsExactly(UnclearGroup.Reason.OTHER_RATE to (listOf(0) to listOf("a")))
+        // Without another currency nearly the same is not the same
+        assertThat(match.missingOnes()).containsExactly(1)
+        assertThat(match.here()).containsExactly("b")
+    }
+
+    @Test
+    fun `a purchase abroad is known by the code of its currency`() {
+        val lines = lines("2 -21.87 MUSEO PRADO EUR 20,00")
+        assertThat(match(lines, own("a 1 -21.50 Museum"), foreign = setOf("EUR")).unclear.single().reason).isEqualTo(UnclearGroup.Reason.OTHER_RATE)
+        assertThat(match(lines, own("a 1 -21.50 Museum"), foreign = setOf("GBP")).unclear).isEmpty()
+        // Too far from it for a rate
+        assertThat(match(lines, own("a 1 -25.00 Museum"), foreign = setOf("EUR")).unclear).isEmpty()
+    }
+
+    @Test
+    fun `two that could be it at another rate are only pointed out`() {
+        val match = match(lines("2 -21.87 PRADO EUR 20,00"), own("a 2 -21.50", "b 2 -22.00"), foreign = setOf("EUR"))
+        assertThat(match.unclear).isEmpty()
+        assertThat(match.missing.single().doubt).isEqualTo(Doubt.Similar("a"))
+        assertThat(match.here()).containsExactly("a", "b")
+    }
+
+    // Around the edges
+
+    @Test
+    fun `lines from before the wallet began are set aside`() {
+        val match = match(lines("1 -9.00", "4 -7.00", "5 -8.00", "6 -6.00"), own("a 6 -6.00", "b 5 -7.00"), startDay = 5)
+        assertThat(match.beforeStart.map { it.index }).containsExactly(0)
+        assertThat(match.pairs()).containsExactly(1, "b", 3, "a")
+        assertThat(match.missing.single().doubt).isEqualTo(Doubt.FirstDay)
+    }
+
+    @Test
+    fun `only what is in the time of the statement can be missing there`() {
+        val match = match(lines("10 -1.00", "30 -2.00"), own("early 7 -5.00", "in 15 -6.00", "late 28 -7.00", "after 31 -8.00", "x 10 -1.00", "y 30 -2.00"))
+        assertThat(match.onlyHere.associate { it.unit.ids.single() to it.isAtEdge }).containsExactly("in", false, "late", true)
+    }
+
+    @Test
+    fun `pending lines are found, and never added without a look`() {
+        val match = match(lines("1? -5.00 CAFE", "1? -6.00 BAR"), own("a 1 -5.00"))
+        assertThat(match.found.single().line.isPending).isTrue()
+        assertThat(match.missing.single().doubt).isEqualTo(Doubt.Pending)
+    }
+
+    @Test
+    fun `another wallet that has it is pointed out`() {
+        val match = match(lines("2 -40.00 SHOP"), emptyList(), elsewhere = own("cash 1 -40.00 Shoes", "far 20 -40.00"))
+        assertThat(match.missing.single().doubt).isEqualTo(Doubt.OtherWallet("cash"))
+    }
+
+    @Test
+    fun `a card whose bill has the signs the other way round`() {
+        val own = own("a 1 -5.00", "b 2 -6.00", "c 3 -7.00", "pay 4 18.00")
+        val turned = lines("1 5.00", "2 6.00", "3 7.00", "4 -18.00")
+        assertThat(StatementMatcher.areSignsReversed(turned, own, emptyList())).isTrue()
+        assertThat(StatementMatcher.areSignsReversed(lines("1 -5.00", "2 -6.00", "3 -7.00"), own, emptyList())).isFalse()
+        assertThat(StatementMatcher.areSignsReversed(lines("1 5.00", "2 6.00"), own, emptyList())).isFalse()
+    }
+
+    @Test
+    fun `nothing on one side`() {
+        assertThat(match(emptyList(), own("a 1 -5.00")).onlyHere).isEmpty()
+        assertThat(match(lines("1 -5.00"), emptyList()).missingOnes()).containsExactly(0)
+    }
+
+    // Whatever comes
+
+    @Test
+    fun `everything ends up in one place, and what is certain is certain in every order`() {
+        val random = Random(7)
+        repeat(3_000) { round ->
+            val own = List(random.nextInt(0, 9)) { OwnEntry("o$it", random.nextLong(1, 20), BigDecimal(-random.nextInt(1, 4))) }
+            val lines = List(random.nextInt(1, 9)) { BankLine(it, random.nextLong(1, 20), BigDecimal(-random.nextInt(1, 4))) }
+            val match = match(lines, own)
+            val places = match.found.map { it.line.index } + match.missingOnes() + match.unclear.flatMap { group -> group.lines.map { it.index } }
+            assertWithMessage("round $round").that(places).containsExactlyElementsIn(lines.indices)
+            val ids = match.found.flatMap { it.unit.ids } + match.here() + match.unclear.flatMap { group -> group.units.flatMap { it.ids } }
+            assertThat(ids).containsNoDuplicates()
+            match.found.forEach { assertThat(it.line.day - it.unit.day).isIn(-2L..5L) }
+
+            // No other way of finding as many leaves one of them out, by trying all of them
+            for (amount in 1..3) {
+                val change = BigDecimal(-amount)
+                val someLines = lines.filter { it.change == change }
+                val someOwn = own.filter { it.change == change }
+                val always = alwaysFound(someLines, someOwn)
+                val sure = match.found.filter { it.line.change == change }
+                assertWithMessage("round $round").that(always.first).containsAtLeastElementsIn(sure.map { it.line.index })
+                assertWithMessage("round $round").that(always.second).containsAtLeastElementsIn(sure.map { it.unit.ids.single() })
+                // And what is called missing is left over in all of them
+                val possible = someLines.filter { line -> someOwn.any { line.day - it.day in -2L..5L } }.map { it.index }
+                assertThat(match.missingOnes().filter { it in possible }).isEmpty()
+            }
+        }
+    }
+
+    /** The lines and the transactions that every largest set of pairs has. */
+    private fun alwaysFound(lines: List<BankLine>, own: List<OwnEntry>): Pair<Set<Int>, Set<String>> {
+        var most = -1
+        var always: Pair<Set<Int>, Set<String>> = emptySet<Int>() to emptySet()
+        fun go(index: Int, pairs: List<Pair<Int, String>>) {
+            if (index == lines.size) {
+                val these = pairs.map { it.first }.toSet() to pairs.map { it.second }.toSet()
+                if (pairs.size > most) {
+                    most = pairs.size
+                    always = these
+                } else if (pairs.size == most) {
+                    always = (always.first intersect these.first) to (always.second intersect these.second)
+                }
+                return
+            }
+            go(index + 1, pairs)
+            for (entry in own) {
+                if (lines[index].day - entry.day in -2L..5L && pairs.none { it.second == entry.id }) go(index + 1, pairs + (lines[index].index to entry.id))
+            }
+        }
+        go(0, emptyList())
+        return always
+    }
+
+    @Test(timeout = 20_000)
+    fun `a file made to take forever does not`() {
+        val lines = List(100_000) { BankLine(it, it % 3L, BigDecimal("-1.00"), "word$it same text") }
+        val own = List(2_000) { OwnEntry("o$it", it % 3L, BigDecimal("-1.00"), "word$it") }
+        assertThat(match(lines, own).unclear).hasSize(1)
+        val years = List(20_000) { BankLine(it, it / 6L, BigDecimal(-(it % 50) - 1), "SHOP $it EUR 5") }
+        val entries = List(20_000) { OwnEntry("o$it", it / 6L, BigDecimal(-(it % 50) - 1), "Shop") }
+        assertThat(match(years, entries, foreign = setOf("EUR")).found.size).isAtLeast(19_000)
+    }
+}

@@ -12,6 +12,8 @@ import com.youssefsolh.personalwallet.domain.util.CardExpiry
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.presentation.accounts.DebitCardRoute
 import com.youssefsolh.personalwallet.presentation.accounts.enterInterest
+import com.youssefsolh.personalwallet.presentation.circles.CircleRoute
+import com.youssefsolh.personalwallet.presentation.circles.titleOf
 import com.youssefsolh.personalwallet.presentation.home.transactionsOf
 import com.youssefsolh.personalwallet.presentation.navigation.BackupRoute
 import com.youssefsolh.personalwallet.presentation.navigation.EditRecurringRoute
@@ -68,6 +70,7 @@ val Alert.title: UiText
                 UiText.Money(remaining, subject.unit)
             )
         }
+        is Alert.Subject.Circle -> titleOf(subject.book, subject.news, UiText.Money(subject.news.amount, subject.unit))
         is Alert.Subject.Budget -> uiText(
             if (subject.status.isOver) R.string.alerts_budget_over else R.string.alerts_budget_close, budgetName(subject.status)
         )
@@ -91,6 +94,7 @@ fun Alert.lines(today: Long): List<UiText> = when (val subject = subject) {
         listOf(dueText(date, (LocalDays.number(date) - LocalDays.number(today)).toInt()), UiText.Money(rule.nextAmount, unit))
     }
     is Alert.Subject.Debt -> listOf(dueText(subject.date, subject.daysLeft))
+    is Alert.Subject.Circle -> listOf(dueText(LocalDays.start(subject.news.day), subject.daysLeft))
     is Alert.Subject.Budget -> with(subject.status) {
         listOf(
             uiText(if (isOver) R.string.budget_over else R.string.budget_left, UiText.Money(remaining.abs(), subject.unit)),
@@ -132,6 +136,7 @@ val Alert.destination: Any
         is Alert.Subject.CardBill -> WalletDetailRoute(subject.bill.card.id)
         is Alert.Subject.Bill -> BillRoute(subject.entry.rule.id)
         is Alert.Subject.Debt -> PersonDebtRoute(subject.debt.debt.id)
+        is Alert.Subject.Circle -> CircleRoute(subject.book.circle.id)
         is Alert.Subject.Budget -> transactionsOf(subject.status)
         is Alert.Subject.LowBalance -> WalletDetailRoute(subject.account.id)
         is Alert.Subject.RunsShort -> ShortfallsRoute

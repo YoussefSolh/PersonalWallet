@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -21,6 +22,7 @@ import com.youssefsolh.personalwallet.domain.model.ListedTransaction
 import com.youssefsolh.personalwallet.domain.model.MoneyUnit
 import com.youssefsolh.personalwallet.domain.model.TransactionDay
 import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.model.isPaidByOthers
 import com.youssefsolh.personalwallet.domain.model.userDescription
 import com.youssefsolh.personalwallet.presentation.tags.tagsInList
 import com.youssefsolh.personalwallet.presentation.ui.common.categoryNames
@@ -114,7 +116,7 @@ fun TransactionRow(
     val showTick = item.transaction.isChecked && !showWallet && showPicture
     val title = transactionTitle(item)
     // In a list of one category, only what belongs there counts. Below it stands how much the whole transaction was
-    val whole = row.countedAmount?.let { stringResource(R.string.split_of, unsignedAmountText(row)) }
+    val whole = row.countedAmount?.let { stringResource(R.string.split_of, unsignedAmountText(row)) } ?: partOfBill(row)
     val amount = row.countedAmount?.let { formatSignedMoney(it, item.unit, item.isIncoming) } ?: amountText(row)
     val spokenAmount = row.countedAmount?.let { formatMoney(it, item.unit) } ?: unsignedAmountText(row)
     val where = whereItBelongs(row, showWallet).let { where ->
@@ -122,6 +124,8 @@ fun TransactionRow(
         if (where.size > 1 || item.transaction.type == TransactionType.TRANSFER) where else where + listOfNotNull(tagsInList(item.transaction.tags))
     }
     val separator = stringResource(R.string.list_separator)
+    val sharedWith = sharedWith(row)
+    val lineBelow = listOfNotNull(sharedWith, more).joinToString(" · ").ifEmpty { null }
     MoneyRow(
         title = title,
         amount = amount,
@@ -130,6 +134,7 @@ fun TransactionRow(
             stringResource(R.string.cd_transaction_amount, stringResource(item.transaction.type.labelRes()), spokenAmount),
             whole,
             where.takeIf { it.isNotEmpty() }?.joinToString(separator),
+            sharedWith,
             more,
             date,
             stringResource(R.string.cd_transaction_with_photo).takeIf { row.hasPhoto },
@@ -138,7 +143,7 @@ fun TransactionRow(
         onClick = onClick,
         modifier = modifier,
         subtitle = where.joinToString(" · "),
-        details = more?.let {
+        details = lineBelow?.let {
             { Text(text = it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         },
         amountColor = amountColor(row),
@@ -153,6 +158,24 @@ fun TransactionRow(
     )
 }
 
+/** Next to all that was paid for a bill, the user's own part. Next to only that part, what the bill was. */
+@Composable
+private fun partOfBill(row: ListedTransaction): String? {
+    val total = row.item.transaction.sharedTotal ?: return null
+    return if ((row.sharing?.lentHere?.signum() ?: 0) > 0) {
+        stringResource(R.string.share_my_part, formatMoney(row.item.transaction.amount, row.item.unit))
+    } else {
+        stringResource(R.string.split_of, formatMoney(total, row.item.unit))
+    }
+}
+
+/** "Split with 3 people". When somebody else has paid, their name stands in place of the wallet. */
+@Composable
+private fun sharedWith(row: ListedTransaction): String? {
+    val people = row.sharing?.debts?.size?.takeIf { it > 0 && !row.item.transaction.isPaidByOthers } ?: return null
+    return pluralStringResource(R.plurals.share_with, people, people)
+}
+
 /** The second line: the category unless the title says it already, the wallet or both of them, and a debt's status. */
 @Composable
 private fun whereItBelongs(row: ListedTransaction, showWallet: Boolean): List<String> {
@@ -164,7 +187,7 @@ private fun whereItBelongs(row: ListedTransaction, showWallet: Boolean): List<St
             else -> categoryNames(row.item)
         },
         when {
-            transaction.type == TransactionType.TRANSFER || !showWallet -> null
+            transaction.type == TransactionType.TRANSFER || !showWallet && !transaction.isPaidByOthers -> null
             else -> ownWalletName(row)
         },
         when {
@@ -177,7 +200,9 @@ private fun whereItBelongs(row: ListedTransaction, showWallet: Boolean): List<St
 
 /** The wallet of an income or an expense. */
 @Composable
-internal fun ownWalletName(row: ListedTransaction): String = row.fromName() ?: row.toName() ?: stringResource(R.string.wallet_deleted_name)
+internal fun ownWalletName(row: ListedTransaction): String =
+    row.fromName() ?: row.toName() ?: row.sharing?.payer?.let { stringResource(R.string.share_paid_by, it) }
+        ?: stringResource(if (row.item.transaction.isPaidByOthers) R.string.share_other_paid else R.string.wallet_deleted_name)
 
 @Composable
 private fun ListedTransaction.fromName() = fromWalletName?.let { if (isFromGoal) goalName(it, LocalDrawnIcons.current) else it }
@@ -198,9 +223,9 @@ fun transferRoute(row: ListedTransaction): String {
 
 /** With "+" or "-" when money came in or went out, without a sign when it only moved. */
 fun amountText(row: ListedTransaction): String =
-    if (row.isInOrOut) formatSignedMoney(row.item.amountInWallet, row.item.unit, row.item.isIncoming) else unsignedAmountText(row)
+    if (row.isInOrOut) formatSignedMoney(row.amount, row.item.unit, row.item.isIncoming) else unsignedAmountText(row)
 
-private fun unsignedAmountText(row: ListedTransaction): String = formatMoney(row.item.amountInWallet, row.item.unit)
+private fun unsignedAmountText(row: ListedTransaction): String = formatMoney(row.amount, row.item.unit)
 
 /** What arrived, when it was changed into another currency on the way. */
 fun arrivedText(row: ListedTransaction): String? =

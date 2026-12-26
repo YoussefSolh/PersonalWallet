@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_action">Partager avec des amis</string>
+    <string name="share_stop">Ne pas partager</string>
+    <string name="share_i_paid">J\'ai payé</string>
+    <string name="share_other_paid">Quelqu\'un d\'autre a payé</string>
+    <string name="share_add_person">Ajouter une personne</string>
+    <string name="share_equally">À parts égales</string>
+    <string name="share_by_shares">Par parts</string>
+    <string name="share_by_amounts">Par montants</string>
+    <string name="share_me">Vous</string>
+    <string name="share_fewer">Moins : %1$s</string>
+    <string name="share_more">Plus : %1$s</string>
+    <string name="share_payer">Qui a payé ?</string>
+    <string name="share_people">Personnes, vous compris</string>
+    <string name="share_my_part_label">Votre part</string>
+    <string name="share_my_part">Votre part : %1$s</string>
+    <string name="share_saved">Enregistré : %1$s · %2$s, votre part %3$s</string>
+    <plurals name="share_with">
+        <item quantity="one">Partagé avec %1$d personne</item>
+        <item quantity="many">Partagé avec %1$d personnes</item>
+        <item quantity="other">Partagé avec %1$d personnes</item>
+    </plurals>
+    <string name="share_paid_by">Payé par %1$s</string>
+    <string name="share_total">Payé pour tout le monde</string>
+    <string name="share_paid_back">Remboursé : %1$s</string>
+    <string name="share_error_nobody">Ajoutez au moins une personne.</string>
+    <string name="share_error_payer">Indiquez qui a payé.</string>
+    <string name="share_error_too_small">Ce montant est trop petit pour être partagé ainsi.</string>
+    <string name="share_error_too_much">Les parts dépassent le total.</string>
+    <string name="share_error_nothing_for_me">Il ne reste rien pour vous. Si vous avez payé seulement pour les autres, ajoutez-le dans Dettes.</string>
+    <string name="share_error_paid_back">%1$s a déjà remboursé %2$s. Sa part ne peut pas être inférieure.</string>
+    <string name="error_shared_part_paid_back">Le montant déjà remboursé dépasse la nouvelle part. Supprimez d\'abord le paiement dans Dettes.</string>
+    <string name="error_expense_is_shared">Cette dépense est partagée avec des amis. Ouvrez-la pour la modifier.</string>
+    <string name="share_delete_title">Supprimer cette dépense ?</string>
+    <string name="share_delete_message">Une partie a déjà été remboursée. Les dettes et ces paiements sont supprimés avec la dépense, et vos portefeuilles redeviennent comme si rien de tout cela n\'avait eu lieu.</string>
+    <string name="share_debt_from">D\'une dépense partagée : %1$s</string>
+    <string name="share_debt_open">Ouvrir la dépense</string>
+    <string name="share_debt_correct_hint">Le montant et la date se modifient dans la dépense d\'où vient cette dette.</string>
+    <string name="share_give_up_lent_title">Prendre le reste à votre charge ?</string>
+    <string name="share_give_up_lent_message">%1$s ne vous devra plus %2$s. Ce montant comptera dans votre part de la dépense. Vos portefeuilles ne changent pas.</string>
+    <string name="share_give_up_lent">Prendre en charge</string>
+    <string name="share_give_up_borrowed_title">Vous ne devez plus ce montant ?</string>
+    <string name="share_give_up_borrowed_message">Les %2$s que vous devez encore à %1$s sont retirés de votre dépense, puisque vous ne les payez pas. Ce que vous avez remboursé reste.</string>
+    <string name="share_give_up_borrowed">Retirer</string>
+    <string name="share_given_up">Dépense modifiée</string>
+    <string name="share_wallet_delete">Ce que vos amis vous doivent encore pour des dépenses partagées reste dans Dettes.</string>
+</resources>

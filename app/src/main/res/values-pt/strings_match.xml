@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Matching a wallet with a file from the bank. Counts and dates in parameters are written in the language already. -->
+<resources>
+    <string name="match_title">Comparar com um arquivo do banco</string>
+    <string name="match_use_file">Usar um arquivo do seu banco</string>
+    <string name="match_intro">O app procura cada linha do extrato do banco nesta carteira e mostra o que falta de cada lado. Nada muda antes de você ver, e o arquivo não sai deste celular.</string>
+    <string name="match_file_hint">No site do banco, geralmente dá para baixar as transações. Serve um arquivo CSV, OFX ou QIF.</string>
+    <string name="match_account_title">Qual conta do arquivo é “%1$s”?</string>
+    <string name="match_account_unnamed">Conta sem nome</string>
+    <string name="match_other_currency">Os valores deste arquivo estão em %1$s e esta carteira está em %2$s. Confira a moeda abaixo ou escolha outro arquivo.</string>
+    <string name="match_outdated">Algo mudou nesse meio-tempo. Dê mais uma olhada, por favor.</string>
+    <string name="match_saving">Salvando</string>
+    <string name="match_save_failed">Não foi possível salvar. Nada mudou.</string>
+    <string name="match_saved">O extrato foi comparado.</string>
+    <string name="match_finish">Concluir</string>
+    <string name="match_unclear_title">Dê uma olhada</string>
+    <string name="match_unclear_message">Aqui há mais de uma resposta possível. O que você deixar em aberto fica como está.</string>
+    <string name="match_missing_title">Faltam aqui</string>
+    <string name="match_missing_message">O banco tem estas. As marcadas serão adicionadas.</string>
+    <string name="match_here_title">Só aqui</string>
+    <string name="match_here_message">O extrato não tem estas. Nada acontece com elas. Toque em uma para mudar ou excluir.</string>
+    <string name="match_here_edge">Pode estar em outro extrato</string>
+    <string name="match_found_title">Encontradas dos dois lados: %1$s</string>
+    <string name="match_count_found">Encontradas</string>
+    <string name="match_all_found">Tudo foi encontrado</string>
+    <string name="match_ask_again">Mudar minhas respostas</string>
+    <string name="match_at_bank">Banco: %1$s, %2$s</string>
+    <string name="match_at_bank_day">Banco: %1$s</string>
+    <string name="match_pending">ainda pendente</string>
+    <string name="match_question_rate">O valor é quase igual. É a mesma, com o câmbio do banco?</string>
+    <string name="match_question_far">O mesmo valor, mas com alguns dias de diferença. É a mesma?</string>
+    <string name="match_question_several">O mesmo valor várias vezes. Marque o que se corresponde, a mesma quantidade de cada lado.</string>
+    <string name="match_twice">Talvez uma delas tenha sido anotada duas vezes.</string>
+    <string name="match_side_bank">No banco</string>
+    <string name="match_side_here">Nesta carteira</string>
+    <string name="match_no_text">Sem descrição</string>
+    <string name="match_same">É a mesma</string>
+    <string name="match_same_rate">É a mesma, mudar para %1$s</string>
+    <string name="match_not_same">Não é a mesma</string>
+    <string name="match_open">Abrir</string>
+    <string name="cd_match_open">Abrir: %1$s</string>
+    <string name="cd_match_add">Adicionar: %1$s, %2$s</string>
+    <string name="match_doubt_wallet">“%1$s” tem o mesmo valor em %2$s. Talvez já esteja lá.</string>
+    <string name="match_doubt_direction">O mesmo valor de %1$s está aqui no sentido contrário. Talvez receita e despesa tenham sido trocadas.</string>
+    <string name="match_doubt_similar">Aqui há quase o mesmo valor em %1$s. Talvez só o câmbio seja diferente.</string>
+    <string name="match_doubt_first_day">É do dia em que a carteira foi adicionada. Talvez já esteja no saldo inicial.</string>
+    <string name="match_doubt_pending">Ainda pendente. O valor pode mudar ou ela pode desaparecer.</string>
+    <string name="match_doubt_transfer">Pode ser uma transferência com “%1$s”.</string>
+    <string name="match_transfer_from">Transferência de %1$s</string>
+    <string name="match_target_title">O que é?</string>
+    <string name="match_balance_title">Saldo em %1$s</string>
+    <string name="match_bank_label">Saldo no banco nesse dia</string>
+    <string name="match_balance_explained">A diferença é de %1$s. É exatamente o que o banco não tem.</string>
+    <string name="match_balance_differs">A diferença é de %1$s.</string>
+    <string name="match_before_message">O saldo inicial desta carteira já as inclui, por isso não são adicionadas.</string>
+    <string name="match_checked_title">Conferido até %1$s</string>
+    <string name="match_checked_hint">A carteira lembra este dia, para você saber de onde continuar na próxima vez.</string>
+    <plurals name="match_saved_added">
+        <item quantity="one">Extrato comparado, %1$d transação adicionada</item>
+        <item quantity="many">Extrato comparado, %1$d de transações adicionadas</item>
+        <item quantity="other">Extrato comparado, %1$d transações adicionadas</item>
+    </plurals>
+    <plurals name="match_finish_adding">
+        <item quantity="one">Adicionar %1$s transação e concluir</item>
+        <item quantity="many">Adicionar %1$s de transações e concluir</item>
+        <item quantity="other">Adicionar %1$s transações e concluir</item>
+    </plurals>
+    <plurals name="match_before_title">
+        <item quantity="one">%1$s linha é anterior a esta carteira</item>
+        <item quantity="many">%1$s de linhas são anteriores a esta carteira</item>
+        <item quantity="other">%1$s linhas são anteriores a esta carteira</item>
+    </plurals>
+    <plurals name="match_unreadable_title">
+        <item quantity="one">Não é possível ler %1$s linha</item>
+        <item quantity="many">Não é possível ler %1$s de linhas</item>
+        <item quantity="other">Não é possível ler %1$s linhas</item>
+    </plurals>
+</resources>

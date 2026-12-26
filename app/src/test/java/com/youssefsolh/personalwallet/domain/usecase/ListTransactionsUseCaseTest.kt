@@ -28,7 +28,7 @@ class ListTransactionsUseCaseTest {
     private val store = InMemoryWalletStore()
     private val categories: CategoryRepository = mockk()
     private val list = ListTransactionsUseCase(
-        store.transactionRepository, categories, store.walletRepository, store.currencyRepository, photosOf("receipt")
+        store.transactionRepository, categories, store.walletRepository, store.currencyRepository, photosOf("receipt"), store.personDebtRepository
     )
 
     private val utc = TimeZone.getTimeZone("UTC")

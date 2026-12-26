@@ -80,7 +80,11 @@ class WalletDetailViewModel @Inject constructor(
 
     /** The screen came to the front. */
     fun onShown() {
-        if (walletId != null) search.onShown()
+        val id = walletId ?: return
+        search.onShown()
+        viewModelScope.launch {
+            resultOf { deleteWalletUseCase.leavesDebts(id) }.onSuccess { leaves -> _uiState.update { it.copy(leavesDebts = leaves) } }
+        }
     }
 
     /** Deletes the wallet being viewed. [WalletDetailUiState.walletDeleted] turns true once it is gone. */
@@ -133,7 +137,8 @@ class WalletDetailViewModel @Inject constructor(
 
     private suspend fun allRows(list: TransactionSearchState): List<TransactionWithCategory> {
         val rows = if (list.hasMore) search.everything().rows else list.rows.toList()
-        return rows.map { it.item }
+        // What was lent with a bill is a transaction of its own in the file, or its amounts would not be the balance
+        return rows.flatMap { row -> listOf(row.item) + row.sharing?.lentRows.orEmpty().map { it.item } }
     }
 
     private suspend fun export(rows: List<TransactionWithCategory>, wallet: Wallet, detailed: Boolean): Uri =
@@ -155,6 +160,8 @@ data class WalletDetailUiState(
     val isExporting: Boolean = false,
     /** A CSV file that is ready to be shared. */
     val exportedFile: Uri? = null,
+    /** Friends still owe something of what this wallet has paid. The question before it is deleted says that this stays. */
+    val leavesDebts: Boolean = false,
     /** The wallet was deleted from this screen, which should now close. */
     val walletDeleted: Boolean = false
 )

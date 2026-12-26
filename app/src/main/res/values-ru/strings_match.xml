@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Matching a wallet with a file from the bank. Counts and dates in parameters are written in the language already. -->
+<resources>
+    <string name="match_title">Сверить с файлом из банка</string>
+    <string name="match_use_file">Взять файл из банка</string>
+    <string name="match_intro">Приложение ищет каждую строку банковской выписки в этом кошельке и показывает, чего не хватает с каждой стороны. Ничего не меняется, пока вы этого не увидите, а файл остаётся на этом телефоне.</string>
+    <string name="match_file_hint">На сайте банка обычно можно скачать список операций. Подойдёт файл CSV, OFX или QIF.</string>
+    <string name="match_account_title">Какой счёт в файле — это «%1$s»?</string>
+    <string name="match_account_unnamed">Счёт без названия</string>
+    <string name="match_other_currency">Суммы в этом файле указаны в %1$s, а кошелёк ведётся в %2$s. Проверьте валюту ниже или выберите другой файл.</string>
+    <string name="match_outdated">Тем временем что-то изменилось. Пожалуйста, проверьте ещё раз.</string>
+    <string name="match_saving">Сохранение</string>
+    <string name="match_save_failed">Не удалось сохранить. Ничего не изменилось.</string>
+    <string name="match_saved">Выписка сверена.</string>
+    <string name="match_finish">Завершить</string>
+    <string name="match_unclear_title">Нужно проверить</string>
+    <string name="match_unclear_message">Здесь возможен не один ответ. Без ответа всё останется как есть.</string>
+    <string name="match_missing_title">Нет в приложении</string>
+    <string name="match_missing_message">Они есть в банке. Отмеченные будут добавлены.</string>
+    <string name="match_here_title">Только в приложении</string>
+    <string name="match_here_message">В выписке их нет. С ними ничего не произойдёт. Нажмите на операцию, чтобы изменить или удалить её.</string>
+    <string name="match_here_edge">Может быть в другой выписке</string>
+    <string name="match_found_title">Найдено с обеих сторон: %1$s</string>
+    <string name="match_count_found">Найдено</string>
+    <string name="match_all_found">Всё найдено</string>
+    <string name="match_ask_again">Изменить мои ответы</string>
+    <string name="match_at_bank">Банк: %1$s, %2$s</string>
+    <string name="match_at_bank_day">Банк: %1$s</string>
+    <string name="match_pending">ещё в обработке</string>
+    <string name="match_question_rate">Суммы почти равны. Это одна и та же операция по курсу банка?</string>
+    <string name="match_question_far">Сумма та же, но между ними несколько дней. Это одна и та же операция?</string>
+    <string name="match_question_several">Одна и та же сумма несколько раз. Отметьте то, что относится друг к другу, поровну с каждой стороны.</string>
+    <string name="match_twice">Возможно, одна из них записана дважды.</string>
+    <string name="match_side_bank">В банке</string>
+    <string name="match_side_here">В этом кошельке</string>
+    <string name="match_no_text">Без описания</string>
+    <string name="match_same">Та же операция</string>
+    <string name="match_same_rate">Та же, изменить на %1$s</string>
+    <string name="match_not_same">Не та</string>
+    <string name="match_open">Открыть</string>
+    <string name="cd_match_open">Открыть: %1$s</string>
+    <string name="cd_match_add">Добавить: %1$s, %2$s</string>
+    <string name="match_doubt_wallet">В «%1$s» есть такая же сумма, %2$s. Возможно, операция уже записана там.</string>
+    <string name="match_doubt_direction">Такая же сумма за %1$s записана здесь в другую сторону. Возможно, доход и расход перепутаны.</string>
+    <string name="match_doubt_similar">Здесь есть почти такая же сумма за %1$s. Возможно, отличается только курс.</string>
+    <string name="match_doubt_first_day">Это день, когда был добавлен кошелёк. Возможно, начальный баланс уже учитывает её.</string>
+    <string name="match_doubt_pending">Ещё в обработке. Сумма может измениться, а операция — исчезнуть.</string>
+    <string name="match_doubt_transfer">Возможно, это перевод, связанный с «%1$s».</string>
+    <string name="match_transfer_from">Перевод из %1$s</string>
+    <string name="match_target_title">Что это?</string>
+    <string name="match_balance_title">Баланс на %1$s</string>
+    <string name="match_bank_label">Баланс в банке на этот день</string>
+    <string name="match_balance_explained">Разница — %1$s. Это как раз то, чего нет в банке.</string>
+    <string name="match_balance_differs">Разница — %1$s.</string>
+    <string name="match_before_message">Начальный баланс кошелька уже учитывает их, поэтому они не добавляются.</string>
+    <string name="match_checked_title">Проверено по %1$s</string>
+    <string name="match_checked_hint">Кошелёк запомнит этот день, и в следующий раз вы будете знать, откуда продолжить.</string>
+    <plurals name="match_saved_added">
+        <item quantity="one">Выписка сверена, добавлена %1$d операция</item>
+        <item quantity="few">Выписка сверена, добавлены %1$d операции</item>
+        <item quantity="many">Выписка сверена, добавлено %1$d операций</item>
+        <item quantity="other">Выписка сверена, добавлено %1$d операции</item>
+    </plurals>
+    <plurals name="match_finish_adding">
+        <item quantity="one">Добавить %1$s операцию и завершить</item>
+        <item quantity="few">Добавить %1$s операции и завершить</item>
+        <item quantity="many">Добавить %1$s операций и завершить</item>
+        <item quantity="other">Добавить %1$s операции и завершить</item>
+    </plurals>
+    <plurals name="match_before_title">
+        <item quantity="one">%1$s строка относится ко времени до этого кошелька</item>
+        <item quantity="few">%1$s строки относятся ко времени до этого кошелька</item>
+        <item quantity="many">%1$s строк относятся ко времени до этого кошелька</item>
+        <item quantity="other">%1$s строки относятся ко времени до этого кошелька</item>
+    </plurals>
+    <plurals name="match_unreadable_title">
+        <item quantity="one">Не удалось прочитать %1$s строку</item>
+        <item quantity="few">Не удалось прочитать %1$s строки</item>
+        <item quantity="many">Не удалось прочитать %1$s строк</item>
+        <item quantity="other">Не удалось прочитать %1$s строки</item>
+    </plurals>
+</resources>

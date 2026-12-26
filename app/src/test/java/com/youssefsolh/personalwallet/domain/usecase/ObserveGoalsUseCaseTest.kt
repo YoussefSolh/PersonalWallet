@@ -32,7 +32,7 @@ class ObserveGoalsUseCaseTest {
     private val goals = SavingsGoalUseCase(
         store.walletRepository, store.transactionRepository, store.recurringRepository,
         AddTransactionUseCase(store.transactionRepository, updater, store.runner, store.debitCards),
-        DeleteWalletUseCase(store.walletRepository, store.transactionRepository, store.debitCards, store.runner), updater, store.runner
+        DeleteWalletUseCase(store.walletRepository, store.transactionRepository, store.debitCards, store.runner, store.personDebtRepository), updater, store.runner
     )
     private val periodSettings = FakePeriodSettings()
     private val observe = ObserveGoalsUseCase(

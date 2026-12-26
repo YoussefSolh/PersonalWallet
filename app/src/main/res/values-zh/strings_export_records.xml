@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="export_table_circles">互助储蓄</string>
-    <string name="export_table_circle_shares">互助储蓄份额</string>
-    <string name="export_table_circle_payments">互助储蓄收付记录</string>
+    <string name="export_table_circles">储蓄小组</string>
+    <string name="export_table_circle_shares">储蓄小组份额</string>
+    <string name="export_table_circle_payments">储蓄小组收付记录</string>
     <string name="export_table_loans">贷款</string>
     <string name="export_table_loan_payments">贷款还款记录</string>
     <string name="export_table_belongings">财产</string>

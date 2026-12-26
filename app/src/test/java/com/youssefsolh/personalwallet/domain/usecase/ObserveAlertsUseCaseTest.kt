@@ -5,6 +5,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import com.google.common.truth.Truth.assertThat
+import com.youssefsolh.personalwallet.domain.model.CircleMember
+import com.youssefsolh.personalwallet.domain.model.CirclePayment
+import com.youssefsolh.personalwallet.domain.model.CirclePaymentDirection
+import com.youssefsolh.personalwallet.domain.model.SavingsCircle
 import com.youssefsolh.personalwallet.domain.model.AccountType
 import com.youssefsolh.personalwallet.domain.model.Budget
 import com.youssefsolh.personalwallet.domain.model.BudgetStatus
@@ -21,6 +25,7 @@ import com.youssefsolh.personalwallet.domain.model.TransactionType
 import com.youssefsolh.personalwallet.domain.model.WalletKind
 import com.youssefsolh.personalwallet.domain.util.LocalDays
 import com.youssefsolh.personalwallet.testutil.FakeAlertStore
+import com.youssefsolh.personalwallet.testutil.FakeCircles
 import com.youssefsolh.personalwallet.testutil.FakeDailyWork
 import com.youssefsolh.personalwallet.testutil.FakeReminderStore
 import com.youssefsolh.personalwallet.testutil.FixedTime
@@ -62,12 +67,14 @@ class ObserveAlertsUseCaseTest {
         )
     )
     private val debts = DebtAlerts(store.personDebtRepository, store.currencyRepository, settings)
+    private val circleStore = FakeCircles()
+    private val circles = CircleAlerts(circleStore, store.currencyRepository, settings)
     private val tight = BudgetAlerts(
         mockk { coEvery { getBudgets() } answers { flowOf(budgets.map { it.budget }) } },
         store.walletRepository,
         mockk { coEvery { this@mockk.invoke(any()) } answers { Result.success(GetBudgetStatusUseCase.Budgets("USD", MoneyUnit("$"), budgets)) } }
     )
-    private val observe = ObserveAlertsUseCase(setOf(cards, bills, debts, tight), marks)
+    private val observe = ObserveAlertsUseCase(setOf(cards, bills, debts, circles, tight), marks)
 
     @Before
     fun setup() {
@@ -190,6 +197,24 @@ class ObserveAlertsUseCaseTest {
         now = time.at("2026-04-01T09:00")
         marks.markSeen(listOf("something else"))
         assertThat(days()).containsEntry("expiry", "2026-04-01")
+    }
+
+    @Test
+    fun `a savings circle is there from its day on, and again on the next one, until it is paid`() = runTest {
+        val start = LocalDays.number(time.at("2026-03-10"))
+        val payment = CirclePayment("p", "c", "me", 1, CirclePaymentDirection.PAID_IN, BigDecimal.TEN, start)
+        circleStore.insert(
+            SavingsCircle("c", "Family", "USD", BigDecimal.TEN, RecurrenceFrequency.MONTHLY, start, rounds = 3),
+            listOf(CircleMember("me", "c", "", isMe = true, place = 2))
+        )
+        assertThat(keys("2026-03-09T12:00")).isEmpty()
+        assertThat(keys("2026-03-10T12:00")).containsExactly("circle/c/PAY_IN/1 2026-03-10")
+        marks.clear(alerts("2026-03-10T12:00").list.map { it.key })
+        assertThat(keys("2026-03-10T12:00")).isEmpty()
+        assertThat(keys("2026-03-15T12:00")).containsExactly("circle/c/PAY_IN/1 2026-03-11")
+        circleStore.insertPayments(listOf(payment))
+        assertThat(keys("2026-03-15T12:00")).isEmpty()
+        assertThat(keys("2026-04-10T12:00")).containsExactly("circle/c/PAY_IN/2 2026-04-10", "circle/c/GET_POT/2 2026-04-10")
     }
 
     @Test

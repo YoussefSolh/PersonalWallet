@@ -5,6 +5,7 @@ import com.youssefsolh.personalwallet.domain.error.DomainException
 import com.youssefsolh.personalwallet.domain.model.DailyWorkTimes
 import com.youssefsolh.personalwallet.domain.model.RecurrenceFrequency
 import com.youssefsolh.personalwallet.domain.model.RecurringTransaction
+import com.youssefsolh.personalwallet.domain.model.SystemCategories
 import com.youssefsolh.personalwallet.domain.model.Transaction
 import com.youssefsolh.personalwallet.domain.model.toTransaction
 import com.youssefsolh.personalwallet.domain.repository.DailyWorkStore
@@ -74,7 +75,8 @@ class AddDueTransactionsUseCase @Inject constructor(
     /** Adds the next transaction of the rule if it is due, and returns it. */
     private suspend fun addNext(ruleId: String, now: Long): Transaction? = transactionRunner.runInTransaction {
         val rule = recurringRepository.getById(ruleId)
-        if (rule == null || rule.asksFirst || !rule.isDue(now)) return@runInTransaction null
+        // What belongs to a loan is booked there, and only when the user says so
+        if (rule == null || rule.asksFirst || rule.categoryId in SystemCategories.bookedElsewhereIds || !rule.isDue(now)) return@runInTransaction null
 
         if (!walletsExist(rule) || BacklogRule.isTooLong(rule.startDate, rule.frequency, rule.nextIndex, now, rule.endDate)) {
             // Nowhere to book it, or a flood. The rule stays, so the user can put it right

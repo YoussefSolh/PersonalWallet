@@ -99,6 +99,7 @@ fun transactionActions(
         onOpenDebts = onOpenDebts,
         onDelete = viewModel::delete,
         onUndo = viewModel::undo,
+        onAnswer = viewModel::onAnswer,
         onMessageShown = viewModel::onMessageShown,
         fee = { transaction ->
             DebitCardFact(transaction)

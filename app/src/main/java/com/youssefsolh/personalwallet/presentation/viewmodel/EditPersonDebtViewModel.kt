@@ -92,6 +92,7 @@ class EditPersonDebtViewModel @Inject constructor(
                         _uiState.update {
                             it.copy(
                                 isEditMode = true,
+                                isOfExpense = debt.expenseId != null,
                                 direction = debt.direction,
                                 person = debt.person,
                                 description = debt.description,
@@ -281,6 +282,8 @@ class EditPersonDebtViewModel @Inject constructor(
 
 data class EditPersonDebtUiState(
     val isEditMode: Boolean = false,
+    /** It came from a shared expense, where its amount and date are changed. */
+    val isOfExpense: Boolean = false,
     val direction: DebtDirection = DebtDirection.LENT,
     val person: String = "",
     /** The names of all people there are debts with already, the most recent first. */

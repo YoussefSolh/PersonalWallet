@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="export_table_circles">সঞ্চয় সমিতি</string>
-    <string name="export_table_circle_shares">সঞ্চয় সমিতির ভাগ</string>
-    <string name="export_table_circle_payments">সঞ্চয় সমিতির লেনদেন</string>
+    <string name="export_table_circles">সঞ্চয় দল</string>
+    <string name="export_table_circle_shares">সঞ্চয় দলের ভাগ</string>
+    <string name="export_table_circle_payments">সঞ্চয় দলের লেনদেন</string>
     <string name="export_table_loans">ঋণ</string>
     <string name="export_table_loan_payments">ঋণের কিস্তি</string>
     <string name="export_table_belongings">সম্পত্তি</string>
     <string name="export_table_belonging_values">সম্পত্তির মূল্য</string>
-    <string name="export_column_circle">সমিতি</string>
+    <string name="export_column_circle">সঞ্চয় দল</string>
     <string name="export_column_contribution">প্রতি রাউন্ডে এক ভাগ</string>
     <string name="export_column_rounds">রাউন্ডের সংখ্যা</string>
     <string name="export_column_paid_in">আপনি জমা দিয়েছেন</string>

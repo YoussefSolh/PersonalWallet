@@ -25,7 +25,7 @@ class DeleteWalletUseCaseTest {
         store.addWallet("b", "100.00")
         val updater = WalletBalanceUpdater(store.walletRepository, store.currencyRepository)
         add = AddTransactionUseCase(store.transactionRepository, updater, store.runner, store.debitCards)
-        delete = DeleteWalletUseCase(store.walletRepository, store.transactionRepository, store.debitCards, store.runner)
+        delete = DeleteWalletUseCase(store.walletRepository, store.transactionRepository, store.debitCards, store.runner, store.personDebtRepository)
     }
 
     private fun tx(id: String, type: TransactionType, amount: String, from: String?, to: String?) =

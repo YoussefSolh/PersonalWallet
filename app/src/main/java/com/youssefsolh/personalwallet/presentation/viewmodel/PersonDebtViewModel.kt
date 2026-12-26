@@ -1,5 +1,7 @@
 package com.youssefsolh.personalwallet.presentation.viewmodel
 
+import com.youssefsolh.personalwallet.domain.util.resultOf
+import com.youssefsolh.personalwallet.presentation.ui.common.builtInCategoryNameRes
 import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -9,7 +11,9 @@ import com.youssefsolh.personalwallet.domain.model.Wallet
 import com.youssefsolh.personalwallet.domain.repository.CurrencyRepository
 import com.youssefsolh.personalwallet.domain.repository.PersonDebtRepository
 import com.youssefsolh.personalwallet.domain.usecase.GetAllWalletsUseCase
+import com.youssefsolh.personalwallet.domain.usecase.ExpenseName
 import com.youssefsolh.personalwallet.domain.usecase.PersonDebtUseCase
+import com.youssefsolh.personalwallet.domain.usecase.SharedExpenseUseCase
 import com.youssefsolh.personalwallet.domain.util.MoneyFormatter
 import com.youssefsolh.personalwallet.domain.util.MoneyParser
 import com.youssefsolh.personalwallet.domain.util.PickerDates
@@ -38,6 +42,7 @@ class PersonDebtViewModel @Inject constructor(
     private val getAllWalletsUseCase: GetAllWalletsUseCase,
     private val personDebtUseCase: PersonDebtUseCase,
     private val savedEntries: SavedEntries,
+    private val sharedExpense: SharedExpenseUseCase,
     savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
@@ -68,6 +73,7 @@ class PersonDebtViewModel @Inject constructor(
                 )
             }
         }
+        readExpense(debtId)
         viewModelScope.launch {
             try {
                 combine(
@@ -107,6 +113,17 @@ class PersonDebtViewModel @Inject constructor(
             }
         }
     }
+
+    private fun readExpense(debtId: String) {
+        viewModelScope.launch {
+            resultOf { sharedExpense.nameOfExpense(debtId) }.onSuccess { name -> _uiState.update { it.copy(expenseName = name?.let(::nameText)) } }
+        }
+    }
+
+    /** An expense without a description is called by its category. */
+    private fun nameText(name: ExpenseName): UiText =
+        name.description?.let { UiText.Plain(it) } ?: builtInCategoryNameRes(name.categoryId)?.let { uiText(it) }
+            ?: UiText.Plain(name.categoryName.orEmpty())
 
     /** Opens the form for a payment, filled in for paying back everything that is left. */
     fun startPayment() = form.filledIn {
@@ -182,7 +199,13 @@ class PersonDebtViewModel @Inject constructor(
         val id = debtId ?: return
         val debt = _uiState.value.row?.item?.debt
         run(R.string.debt_delete_failed) {
-            personDebtUseCase.delete(id).map {
+            // The money for a bill was spent, whoever pays it in the end
+            (if (debt?.expenseId != null) sharedExpense.giveUp(id) else personDebtUseCase.delete(id)).map {
+                if (debt?.expenseId != null) {
+                    savedEntries.announce(uiText(R.string.share_given_up))
+                    _uiState.update { it.copy(isDeleted = true) }
+                    return@map
+                }
                 val name = listOfNotNull(debt?.person, debt?.description?.ifEmpty { null }).joinToString(" · ")
                 savedEntries.announce(uiText(R.string.deleted_notice, name))
                 _uiState.update { it.copy(isDeleted = true) }
@@ -222,6 +245,8 @@ data class PersonDebtUiState(
     /** The wallets a payment can go through. */
     val wallets: List<Wallet> = emptyList(),
     val payment: PaymentForm? = null,
+    /** What the expense that the debt came from is called. Null for any other debt. */
+    val expenseName: UiText? = null,
     val isBusy: Boolean = false,
     /** The debt was deleted from this screen, which should now close. */
     val isDeleted: Boolean = false,
