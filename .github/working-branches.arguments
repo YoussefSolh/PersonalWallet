@@ -1,0 +1,10 @@
+testDebugUnitTest
+--continue
+--tests
+*LongUseTest
+--tests
+*MatchViewModelTest
+--tests
+*SharedExpenseTest
+-PlongUse=120x60
+-PlongUse.first=1
