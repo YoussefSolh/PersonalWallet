@@ -1,0 +1,144 @@
+package com.youssefsolh.personalwallet.data.repository
+
+import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
+import com.youssefsolh.personalwallet.domain.exporting.CsvStyle
+import com.youssefsolh.personalwallet.domain.exporting.ExportCell
+import com.youssefsolh.personalwallet.domain.exporting.ExportChoice
+import com.youssefsolh.personalwallet.domain.exporting.ExportColumn
+import com.youssefsolh.personalwallet.domain.exporting.ExportTable
+import com.youssefsolh.personalwallet.domain.exporting.ExportTarget
+import com.youssefsolh.personalwallet.domain.exporting.PlainWords
+import com.youssefsolh.personalwallet.domain.model.Budget
+import com.youssefsolh.personalwallet.domain.model.Currency
+import com.youssefsolh.personalwallet.domain.model.Transaction
+import com.youssefsolh.personalwallet.domain.model.TransactionFilter
+import com.youssefsolh.personalwallet.domain.model.TransactionType
+import com.youssefsolh.personalwallet.domain.model.Wallet
+import com.youssefsolh.personalwallet.domain.pdf.PdfChoice
+import com.youssefsolh.personalwallet.domain.pdf.PdfReportTarget
+import com.youssefsolh.personalwallet.domain.pdf.PdfSummary
+import com.youssefsolh.personalwallet.domain.pdf.PdfTransaction
+import com.youssefsolh.personalwallet.domain.util.BackupFormat
+import com.youssefsolh.personalwallet.domain.util.ReportBuckets
+import com.youssefsolh.personalwallet.testutil.AppWithoutScreens
+import java.math.BigDecimal
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+/**
+ * Somebody else has paid, so the user's part of the bill is in no wallet. It is in euros here, while the default currency and the
+ * only wallet are in dollars: whoever takes the currency from a wallet, or falls back to the default one, gets another number.
+ */
+@RunWith(RobolectricTestRunner::class)
+class ExpenseWithoutWalletTest {
+
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private lateinit var app: AppWithoutScreens
+    private val now = System.currentTimeMillis()
+    private val period = ReportBuckets.Range(now - 1_000, now + 1_000)
+    private val dinner = Transaction(
+        id = "dinner", amount = BigDecimal("15.00"), type = TransactionType.EXPENSE, description = "Dinner", categoryId = "expense_food", fromWalletId = null,
+        toWalletId = null, timestamp = now, createdAt = now, updatedAt = now, originalCurrency = "EUR", sharedTotal = BigDecimal("60.00")
+    )
+
+    @Before
+    fun open() = runBlocking<Unit> {
+        app = AppWithoutScreens(folder.newFolder())
+        app.currencies.insertCurrency(Currency("USD", "US Dollar", "$", isDefault = true))
+        app.currencies.insertCurrency(Currency("EUR", "Euro", "€", BigDecimal("0.50")))
+        app.wallets.insertWallet(Wallet("w", "Cash", BigDecimal("100.00"), openingBalance = BigDecimal("100.00")))
+        val stamped = app.balances.withCurrencyStamp(dinner)
+        assertThat(listOf(stamped.originalCurrency, stamped.amountInDefaultCurrency)).containsExactly("EUR", BigDecimal("30.00"))
+        app.transactions.insertTransaction(stamped)
+    }
+
+    @After
+    fun close() = app.close()
+
+    private fun assertWorth(what: String, amount: BigDecimal?, expected: String) =
+        assertWithMessage(what).that(amount).isEquivalentAccordingToCompareTo(BigDecimal(expected))
+
+    @Test
+    fun `it is spent in its own currency, and in no wallet`() = runBlocking<Unit> {
+        val list = app.listTransactions(TransactionFilter()).first()
+        assertThat(list.rows.single().item.unit.symbol).isEqualTo("€")
+        assertWorth("The day", list.days.single().total, "-30")
+        assertThat(app.listTransactions(TransactionFilter(text = "dinner")).first().rows).hasSize(1)
+        assertThat(app.listTransactions(TransactionFilter(walletId = "w")).first().rows).isEmpty()
+        assertWorth("Sum", app.sumTransactions(TransactionFilter()).first().moneyOut, "30")
+
+        val report = app.report(period.start, period.end).getOrThrow()
+        assertWorth("Report", report.totalExpense, "30")
+        assertThat(report.withoutRate).isEmpty()
+        app.saveBudget(Budget("b", "expense_food", BigDecimal("100"), "USD"), now).getOrThrow()
+        assertWorth("Budget", app.budgetStatus(now).getOrThrow().single().spent, "30")
+        assertThat(app.checkBalances().getOrThrow()).isEmpty()
+        assertThat(app.compare.observe("w", now).first()!!.openCount).isEqualTo(0)
+    }
+
+    @Test
+    fun `changing and deleting it changes no balance`() = runBlocking<Unit> {
+        val deleted = app.deleteTransaction(dinner).getOrThrow()!!
+        assertThat(deleted.transaction.originalCurrency).isEqualTo("EUR")
+        assertWorth("Cash", app.wallets.getWalletById("w")!!.balance, "100")
+        app.maintenance.clearDeleted(now + 31L * 24 * 60 * 60 * 1000)
+        assertThat(app.rows("SELECT id FROM transactions")).isEmpty()
+    }
+
+    @Test
+    fun `a backup brings it back as it was`() = runBlocking<Unit> {
+        app.backups.restoreBackup(BackupFormat.decode(BackupFormat.encode(app.backups.createBackup().getOrThrow()))).getOrThrow()
+        val restored = app.transactions.getAllTransactions().first().single()
+        assertThat(listOf(restored.originalCurrency, restored.fromWalletId, restored.sharedTotal)).containsExactly("EUR", null, BigDecimal("60.00")).inOrder()
+        assertThat(app.checkBalances().getOrThrow()).isEmpty()
+    }
+
+    @Test
+    fun `the export and the report on paper have it, unless they are about some wallets`() = runBlocking<Unit> {
+        suspend fun exported(choice: ExportChoice): List<Map<String, ExportCell>> {
+            val rows = ArrayList<Map<String, ExportCell>>()
+            val target = object : ExportTarget {
+                override suspend fun addTable(name: String, headings: List<String>, write: suspend (addRow: (List<ExportCell>) -> Unit) -> Unit) =
+                    write { if (name == ExportTable.TRANSACTIONS.name) rows += headings.zip(it).toMap() }
+                override suspend fun addText(name: String, text: String) = Unit
+                override suspend fun addPicture(folder: String, name: String, picture: ByteArray) = Unit
+            }
+            app.exportEverything(choice, PlainWords, CsvStyle.WITH_POINT, target)
+            return rows
+        }
+        val row = exported(ExportChoice()).single()
+        assertThat(row[ExportColumn.WALLET.name]).isEqualTo(ExportCell.Empty)
+        assertThat(row[ExportColumn.CURRENCY.name]).isEqualTo(ExportCell.Text("EUR"))
+        assertWorth("Export", (row[ExportColumn.AMOUNT.name] as ExportCell.Number).value, "-15")
+        assertThat(exported(ExportChoice(walletIds = setOf("w")))).isEmpty()
+
+        suspend fun paper(walletIds: Set<String>?): Pair<PdfSummary, List<PdfTransaction>> {
+            lateinit var begun: PdfSummary
+            val rows = ArrayList<PdfTransaction>()
+            val target = object : PdfReportTarget {
+                override fun begin(summary: PdfSummary) { begun = summary }
+                override fun add(transactions: List<PdfTransaction>) { rows += transactions }
+            }
+            app.writePdfReport(PdfChoice(period, null, walletIds, withTransactions = true), PlainWords, target, now)
+            return begun to rows
+        }
+        val (summary, rows) = paper(null)
+        assertThat(summary.transactionCount).isEqualTo(1)
+        assertWorth("Spent on paper", summary.report.totalExpense, "30")
+        val change = rows.single().changes.single()
+        assertThat(listOf(change.wallet, change.amount, change.unit.symbol)).containsExactly("", BigDecimal("-15.00"), "€").inOrder()
+        val (ofWallet, none) = paper(setOf("w"))
+        assertThat(ofWallet.transactionCount).isEqualTo(0)
+        assertThat(none).isEmpty()
+    }
+}
