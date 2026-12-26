@@ -85,6 +85,8 @@ class MatchViewModel @Inject constructor(
         /** The user, or an earlier statement of this wallet, has said that it is read rightly. */
         val isPastColumns: Boolean = false,
         val account: FileWallet? = null,
+        /** That of the last statement, see [RememberedReading.account]. */
+        val accountBefore: Int? = null,
         /** The app has looked whether what was spent is written without a minus. */
         val hasLookedAtSigns: Boolean = false,
         val answers: StatementAnswers = StatementAnswers()
@@ -152,7 +154,7 @@ class MatchViewModel @Inject constructor(
                 reading = new.reading ?: asBefore ?: found,
                 isPastColumns = new.isPastColumns || asBefore != null,
                 hasLookedAtSigns = new.hasLookedAtSigns || asBefore != null,
-                account = new.account ?: remembered?.account?.takeIf { asBefore != null }?.let { FileWallet(it, (asBefore ?: found).currency) }
+                accountBefore = new.accountBefore ?: remembered?.account?.takeIf { asBefore != null }
             )
             if (new.isPastColumns || asBefore != null || found.isSure) showResult() else showColumns()
         }
@@ -216,10 +218,14 @@ class MatchViewModel @Inject constructor(
     }
 
     fun finishColumns() {
-        // A choice may still be on its way into the reading
-        if (_uiState.value.columns?.isComplete != true || columnsJob?.isActive == true) return
-        task = task?.copy(isPastColumns = true)
-        work(MatchWork.READING) { showResult() }
+        if (_uiState.value.columns?.isComplete != true) return
+        viewModelScope.launch {
+            // A choice may still be on its way into the reading
+            columnsJob?.join()
+            if (_uiState.value.columns?.isComplete != true) return@launch
+            task = task?.copy(isPastColumns = true)
+            work(MatchWork.READING) { showResult() }
+        }
     }
 
     fun changeColumns() = work(MatchWork.READING) { showColumns() }
@@ -237,6 +243,7 @@ class MatchViewModel @Inject constructor(
         val possible = accounts.keys.filter { it.currency == wallet.currency }
         return possible.firstOrNull { it == current.account }
             ?: possible.singleOrNull()
+            ?: possible.singleOrNull { it.name.hashCode() == current.accountBefore }
             ?: possible.singleOrNull { it.name.isNotEmpty() && it.name.fold() == wallet.name.fold() }
     }
 
@@ -324,7 +331,7 @@ class MatchViewModel @Inject constructor(
         val result = state.result ?: return
         if (state.work != null || state.isSaved) return
         work(MatchWork.SAVING) {
-            val saved = saveStatement(result.statement, result.settled, ::publish)
+            val saved = saveStatement(result.statement, result.settled, result.isChecked, ::publish)
             if ((saved.exceptionOrNull() as? ImportException)?.failure == ImportFailure.CHOICE_OUTDATED) {
                 showResult()
                 _uiState.update { it.copy(message = uiText(R.string.match_outdated)) }
