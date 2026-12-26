@@ -337,18 +337,21 @@ class HomeFlowTest {
     fun `what was deleted on one screen can be brought back on the next`() {
         val climbing = Category("climbing", "Climbing", "🧗", "#009688", TransactionType.EXPENSE, isCustom = true)
         runBlocking { database.categoryDao().insertCategory(climbing.toEntity(OWNER)) }
+        val inTheList = hasContentDescription(app.getString(R.string.cd_category_delete, climbing.name)) and hasClickAction()
         fun isThere() = runBlocking { database.categoryDao().getCategoryById(OWNER, climbing.id) } != null
 
         tap(button(R.string.nav_settings))
         tap(button(R.string.settings_categories))
-        tap(hasContentDescription(app.getString(R.string.cd_category_delete, climbing.name)) and hasClickAction())
+        tap(inTheList)
         waitFor(hasText(app.getString(R.string.deleted_notice, climbing.name)))
         assertThat(isThere()).isFalse()
 
         tap(button(R.string.action_back))
         waitFor(hasText(name(R.string.settings_section_app)))
         tap(button(R.string.action_undo))
-        rule.waitUntil(TIMEOUT_MS) { isThere() }
+        tap(button(R.string.settings_categories))
+        waitFor(inTheList)
+        assertThat(isThere()).isTrue()
     }
 
     private companion object {

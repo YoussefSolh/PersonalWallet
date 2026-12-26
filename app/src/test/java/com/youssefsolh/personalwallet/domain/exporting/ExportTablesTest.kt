@@ -220,7 +220,7 @@ class ExportTablesTest {
         val card = DebitCard("v", "w1", "Visa")
         fun table(vararg cards: DebitCard) =
             tables(data(recurring = listOf(phone, phone.copy(debitCardId = null)), debitCards = cards.toList())).find(ExportTable.RECURRING)
-        assertThat(table(card).column(ExportColumn.DEBIT_CARD)).containsExactly("Visa", "").inOrder()
+        assertThat(table(card).column(ExportColumn.DEBIT_CARD)).containsExactly("Visa", null).inOrder()
         for (gone in listOf(emptyArray(), arrayOf(card.copy(isDeleted = true)), arrayOf(card.copy(isActive = false)))) {
             assertThat(table(*gone).columns).doesNotContain(ExportColumn.DEBIT_CARD)
         }
